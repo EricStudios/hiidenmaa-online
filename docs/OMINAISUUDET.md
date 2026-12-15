@@ -428,6 +428,21 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Ohjaus (v2.53, ent. Ohjaus ja ääni):** rulla pikapaikoille, kameran etäisyys, käänteinen pystyhiiri; äänet omalla sivullaan Äänet ja musiikki. Oletukset merkitty, sivukohtainen palautus.
 - **Piirtoetäisyys karsii:** maisema sumuun, puut ruuduittain, rakennukset, viholliset (ei animointia), staattiset kohteet, ulottuvuudet.
 
+## Moninpeli (Online v4.44 = m0.01, vaihe 1)
+- **Valikko:** Yksinpeli (omat maailmat, 6) ja Moninpeli (moninpelimaailmat omassa listassaan, 6). Moninpeli-näkymä: Nimesi, Liity peliin (6-merkkinen koodi),
+  Moninpelimaailmat (Isännöi, Nimeä, Yksinpeliin, Poista, Uusi moninpelimaailma), Tuo yksinpelistä (Siirrä / Kopioi), Lisäasetukset (yhteyspalvelin).
+  Pelissä yksinpelimaailman voi avata moninpeliin (Siirrä tai Kopioi). Koodi näkyy Moninpeli-näkymässä ja päävalikossa ("Moninpeli: nimi · koodi X").
+- **Isäntä** pyörittää maailmaa ja tallentaa sen moninpelilistaan. **Vieras** (enintään 3) näkee isännän maailman (sama kartta, seed ja tilanne liittyessä),
+  liikkuu vapaasti, mutta ei vielä voi lyödä, käyttää (E), rakentaa tai pudottaa ("Vieraana et voi vielä muuttaa maailmaa."). Vieras ei tallenna mitään;
+  hänen omat maailmansa ja asetuksensa eivät muutu. Vieraan reppu on tyhjä (oma reppu tulee vaiheessa 4).
+- **Muut pelaajat** näkyvät hahmoina nimikyltin kanssa (kädessä oleva esine ja panssari, kävely/juoksu/kyykky/hyppy/uinti), liike pehmeästi (100 ms puskuri).
+  Vain samassa paikassa (ulkona / sama ulottuvuus). Liittyminen ja poistuminen ilmoitetaan chatissa. Isännän lopettaessa vieras palaa valikkoon.
+- **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
+  Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
+- **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
+  10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
+- Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
+
 ## 16. Tallennus (save.js)
 
 - **Online v4.43 – erillään yksinpelistä:** online-versio tallentaa omiin avaimiinsa (`hmo_*`, kuvakaappaukset IndexedDB `hmo_kuvat`), joten se ei koskaan koske

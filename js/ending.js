@@ -345,7 +345,9 @@ function endImgsClear(){for(const q of END.imgs)q.e.remove();END.imgs=[];if(END.
    sen jälkeen vanhin vaihdetaan 30 min välein. Kuva 640 × 360 JPEG piirron jälkeen (main.js frame → shotGrab). */
 const SHOT={acc:0,want:false,db:null,busy:false,gap:[240,540,540],re:1800,n:-1,slot:-2};
 function shotDb(cb){if(SHOT.db)return cb(SHOT.db);try{const r=indexedDB.open('hmo_kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onsuccess=()=>{SHOT.db=r.result;cb(SHOT.db);};r.onerror=()=>cb(null);}catch(e){cb(null);}}
-function shotKey(){return 'slot'+(typeof curSlot==='number'?curSlot:0)+':'+MAP_ID+':'+SEED;}
+function shotKey(){return shotKeyOf(curList,typeof curSlot==='number'?curSlot:0,MAP_ID,SEED);}   /* v4.44 moninpelilistalla 'mp<i>:…' */
+/* v4.44 maailman siirto/kopio listalta toiselle (save.js worldMove): kuvat uudelle avaimelle (del = vanha pois) */
+function shotCopy(a,b,del){shotDb(db=>{if(!db)return;try{const tx=db.transaction('shots','readwrite'),st=tx.objectStore('shots'),q=st.get(a);q.onsuccess=()=>{if(Array.isArray(q.result)&&q.result.length){st.put(q.result,b);if(del)st.delete(a);}};}catch(e){}});}
 function shotGet(cb){shotDb(db=>{if(!db)return cb([]);try{const q=db.transaction('shots').objectStore('shots').get(shotKey());q.onsuccess=()=>cb(Array.isArray(q.result)?q.result:[]);q.onerror=()=>cb([]);}catch(e){cb([]);}});}
 function shotPut(a){shotDb(db=>{if(!db)return;try{db.transaction('shots','readwrite').objectStore('shots').put(a,shotKey());}catch(e){}});}
 function shotLoad(cb){let done=false;const fin=v=>{if(!done){done=true;cb(v);}};setTimeout(()=>fin([]),1500);shotGet(a=>fin(a.map(s=>s.d).filter(Boolean)));}

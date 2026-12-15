@@ -249,7 +249,7 @@ function validPlace(t,x,y,z,rot,f=0){
     const px=clamp(P.pos.x,b.minX,b.maxX),pz=clamp(P.pos.z,b.minZ,b.maxZ);if(dist2(px,pz,P.pos.x,P.pos.z)<.16&&b.maxY>P.pos.y+.3&&b.minY<P.pos.y+1.8){lastInvalid='Seisot tiellä.';return false;}}
   return true;
 }
-function placeBuild(){
+function placeBuild(){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */
   if(!buildSel){togglePanel('build');return;}
   if(P.inDun&&(!P.realm||buildSel!=='tyopenkki')){msg(P.realm?'Ulottuvuuksissa ei voi rakentaa – vain työpenkin voi asettaa.':'Hautakummussa ei voi rakentaa.','warn');return;}   // v1.99
   if(!ghostPos||!ghost||!ghost.visible){if(P.inDun)msg('Tähtää lattiaan – työpenkki asetetaan vapaalle lattialle.','warn');return;}
