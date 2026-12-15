@@ -900,6 +900,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poistu-ruksi** tallentaa pelin aina juuri ennen sulkemista (kuten Tallenna nyt), sulkuruutu vahvistaa tallennuksen.
 - **Korjattu:** lapion virhe kaadetun puun vieressä, kirveen hakkuun nykäisy, Windows-tekstin ja logon keskitys, vinkki katoaa valikon avautuessa/sulkeutuessa.
 
+## Hiidenmaa Online – aloitus
+
+- Päävalikossa logon alla lukee **ONLINE**, selaimen välilehdellä "Hiidenmaa Online". Moninpeliominaisuudet tulevat vaiheittain (`docs/MONINPELI.md`). Muuten peli on yksinpelin 1.0 (v4.42).
+
 ## v4.42 – versio 1.0
 
 - Päävalikossa logon alla lukee nyt **1.0** (ennen BETA 1.0): kultainen, hohtava ja hitaasti kiiltävä, molemmin puolin koristeviivat. Repon etusivulla "EricStudios · versio 1.0".

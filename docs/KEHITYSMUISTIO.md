@@ -3,6 +3,14 @@
 Tämä on projektin muisti. Päivitä se jokaisen muutoserän jälkeen: versioloki, muuttuneet arvot,
 uudet päätökset ja ideajono. Lyhyesti ja asiallisesti, ei keskustelulokia.
 
+## 🌐 HIIDENMAA ONLINE (15.12.2026)
+
+Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta on yksinpeli v4.42 (= Hiidenmaa 1.0,
+`EricStudios/hiidenmaa`). Suunnitelma ja vaiheet: `docs/MONINPELI.md`. Alla oleva historia on yksinpelin historiaa.
+
+- Online-aloitus: README ilman kuvia (kehitysversio), `<title>` ja manifestien nimi "Hiidenmaa Online",
+  päävalikon logon alla **ONLINE** (yksinpelissä 1.0; tarkistusrivit päivitetty). Seuraavaksi vaihe 0 (tallennusten erotus `hmo_`).
+
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
 - **Versio 4.42 – peli 1.0 (BETA pois)** (käyttäjä 15.12.): päävalikon logon alla nyt näyttävä kultainen "1.0" (`.mBetaT`: Cinzel Decorative 25 px, kultaliukuma + hehku, hidas kiilto `mVerShine`, koristeviivat; `display:flex` + `max-content` – inline-flex nosti väliä otsikon rivikorkeuden takia), README "versio 1.0". Tarkistusrivit päivitetty.
