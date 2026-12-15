@@ -1,4 +1,7 @@
-# Hiidenmaa – ohjeet Claudelle
+# Hiidenmaa Online – ohjeet Claudelle
+
+**Tämä on moninpeliversio** (`EricStudios/hiidenmaa-online`, kopio yksinpelistä v4.42 = 1.0). Suunnitelma ja vaiheet: `docs/MONINPELI.md` – lue se aina ensin.
+Verkkokoodi omiin tiedostoihin (`js/net*.js`); kun `NET.mode==='off'`, peli toimii täsmälleen kuin yksinpeli. Käyttäjän ohje: `docs/ALOITUSOHJE.md`. README on oma (ei kuvia, kehitysversio).
 
 Hiidenmaa on selaimessa toimiva 3D-selviytymispeli: viikinkihenkinen saari, keräily, valmistus,
 rakentaminen, taistelu, luolasto ja yksi pomo. Valheim on inspiraatio, mutta peli on oma teos:
@@ -180,9 +183,9 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
 
 ## Julkaisu
 
-- Repo: `EricStudios/hiidenmaa` (käyttäjänimi vaihtui 11/2026, vanha `erboiyprogamer-source` ohjautuu vain repon osalta), GitHub Pages haarasta `main` (juuri), `.nojekyll` käytössä.
-- Peli: https://ericstudios.github.io/hiidenmaa/ (vanha `erboiyprogamer-source.github.io` EI ohjaudu; päivittyy noin minuutissa, kun `main` muuttuu).
-- Testilinkit: `https://raw.githack.com/EricStudios/hiidenmaa/<haara tai SHA>/index.html`.
+- Repo: `EricStudios/hiidenmaa-online` (julkinen; yksinpeli = yläjuoksu `EricStudios/hiidenmaa`, korjausten tuonti `docs/MONINPELI.md` kohta 8), GitHub Pages haarasta `main` (juuri), `.nojekyll` käytössä.
+- Peli: https://ericstudios.github.io/hiidenmaa-online/ (toimii, kun käyttäjä on laittanut Pagesin päälle – `docs/ALOITUSOHJE.md`; vasta vaiheen 0 jälkeen).
+- Testilinkit: `https://raw.githack.com/EricStudios/hiidenmaa-online/<haara tai SHA>/index.html`.
 - Käyttäjä työskentelee yleensä pilvisessiossa. Kun erä on valmis ja testattu: commit, push ja
   pull request `main`-haaraan. Kerro käyttäjälle lyhyesti mitä muuttui ja muistuta yhdistämään PR
   (Merge), jos et voi tehdä sitä itse.

@@ -1,0 +1,39 @@
+# Hiidenmaa Online – aloitusohje (ei vaadi IT-taitoja)
+
+## Kerran tehtävä: pelin julkaisu omaan osoitteeseen
+
+Repo on julkinen, joten GitHub voi julkaista pelin ilmaiseksi (GitHub Pages). Tee tämä kerran GitHubin
+verkkosivulla, kirjautuneena:
+
+1. Avaa https://github.com/EricStudios/hiidenmaa-online/settings/pages
+2. Kohdassa **Build and deployment**: Source = **Deploy from a branch**, Branch = **main**, kansio **/ (root)** → **Save**.
+3. Odota pari minuuttia. Peli aukeaa osoitteesta **https://ericstudios.github.io/hiidenmaa-online/**
+
+Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt (Merge) uuden PR:n.
+
+> Tee tämä vasta, kun vaihe 0 on yhdistetty. Siihen asti online-versio jakaisi tallennukset yksinpelin
+> kanssa (sama osoite `ericstudios.github.io`), ja vaihe 0 erottaa ne.
+
+## Pelaaminen kaverin kanssa (kun moninpeli on valmis)
+
+1. Molemmat avaavat osoitteen https://ericstudios.github.io/hiidenmaa-online/ (tietokone tai puhelin).
+2. **Isäntä:** Moninpeli → Luo peli → valitse maailma. Ruudulle tulee 6-merkkinen koodi.
+3. **Kaveri:** Moninpeli → Liity → kirjoita koodi.
+4. Pelatkaa. Isännän maailma tallentuu isännän laitteelle.
+
+Ei asennuksia, ei maksuja, ei palvelinta. Toimii samassa wifissä ja eri paikoista internetin yli.
+
+## Jos ei toimi
+
+| Ongelma | Kokeile |
+| --- | --- |
+| Koodi ei toimi | Tarkista, että isäntä on vielä pelissä ja koodi on kirjoitettu oikein. Luo uusi peli. |
+| "Eri versio" | Molemmat päivittävät sivun (vedä alas puhelimella / F5 tietokoneella). |
+| "Yhteys ei auennut" | Kokeilkaa samaa wifiä. Osa mobiili- ja koulu-/työverkoista estää suoran yhteyden. |
+| Peli on vanha versio | Päivitä sivu. Uusi versio näkyy noin minuutin päästä Mergestä. |
+| Kaikki muu | Yksinpeli toimii aina: https://ericstudios.github.io/hiidenmaa/ |
+
+## Uuden Claude-session aloitus
+
+Avaa uusi Claude Code -sessio, valitse repoksi **EricStudios/hiidenmaa-online** ja liitä siihen viimeksi saamasi
+prompt. Claude lukee `CLAUDE.md`:n ja `docs/MONINPELI.md`:n, joissa on koko suunnitelma.

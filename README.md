@@ -1,58 +1,34 @@
-<p align="center">
-  <a href="https://ericstudios.github.io/hiidenmaa/"><img src="docs/kuvat/banneri.jpg" alt="Hiidenmaa – selviytymisseikkailu suomalaisen kansanuskon saarella" width="100%"></a>
-</p>
+# Hiidenmaa Online
 
-<p align="center">
-  <a href="https://ericstudios.github.io/hiidenmaa/"><img src="docs/kuvat/pelaa.png" alt="Pelaa nyt selaimessa" width="360"></a>
-</p>
+**Hiidenmaan moninpeliversio – kehitteillä.**
 
-<p align="center">
-  <b>Ilmainen</b> · <b>Pelaa suoraan selaimessa</b> · <b>Tietokone ja puhelin</b> · <b>Suomeksi</b><br>
-  <sub>EricStudios · versio 1.0</sub>
-</p>
+Tässä repossa rakennetaan Hiidenmaahan moninpeli: kaverit voivat liittyä samaan maailmaan koodilla ja
+seikkailla yhdessä. Työ on vielä kesken, eikä tämä versio ole valmis pelattavaksi.
 
----
+> **Haluatko pelata valmista peliä?** Hiidenmaa 1.0 (yksinpeli) on täällä:
+> **[ericstudios.github.io/hiidenmaa](https://ericstudios.github.io/hiidenmaa/)** ·
+> [repo](https://github.com/EricStudios/hiidenmaa)
 
-## Tervetuloa Hiidenmaahan
+## Tila
 
-Haaksirikko jättää sinut tuntemattomalle saarelle. Yhdeksän talven ajan sitä on hallinnut kivinen
-**Kalmanvartija**, ja yöllä metsistä kuuluu askelia, jotka eivät ole ihmisen.
+| Vaihe | Sisältö | Tila |
+| --- | --- | --- |
+| 0 | Erotus yksinpelistä (omat tallennukset, nimi, osoitteet) | tulossa |
+| 1 | Prototyyppi: pelaajat näkevät toisensa samassa maailmassa | tulossa |
+| 2 | Yhteinen maailma: kaato, keräily, rakentaminen, kellonaika ja sää | tulossa |
+| 3 | Olennot ja taistelu yhdessä | tulossa |
+| 4 | Jokaisella oma reppu, taso ja varusteet | tulossa |
+| 5 | Ulottuvuudet, pomot, nukkuminen ja loppujakso | tulossa |
 
-Selviydy, rakenna oma kotisi ja ota saari takaisin. Mitä kauemmas uskallat, sitä vanhempia
-salaisuuksia maa paljastaa.
+Suunnitelma: [docs/MONINPELI.md](docs/MONINPELI.md) · Aloitusohje: [docs/ALOITUSOHJE.md](docs/ALOITUSOHJE.md)
 
-<p align="center">
-  <img src="docs/kuvat/iltasateet.jpg" width="49%" alt="Ilta-aurinko siivilöityy koivikon läpi">
-  <img src="docs/kuvat/mokki.jpg" width="49%" alt="Oma hirsimökki järven rannalla">
-  <img src="docs/kuvat/taistelu.jpg" width="49%" alt="Susi hyökkää">
-  <img src="docs/kuvat/nuotio.jpg" width="49%" alt="Nuotio yöllisessä metsässä">
-</p>
+## Miten moninpeli toimii
 
-<p align="center">
-  <b>Selviydy.</b> &nbsp;·&nbsp; <b>Rakenna.</b> &nbsp;·&nbsp; <b>Taistele.</b> &nbsp;·&nbsp; <b>Löydä saaren salaisuus.</b>
-</p>
-
-<p align="center">
-  <img src="docs/kuvat/saari.jpg" width="100%" alt="Hiidenmaan saari pilvien takaa">
-</p>
-
-## Pelaa
-
-Avaa **[ericstudios.github.io/hiidenmaa](https://ericstudios.github.io/hiidenmaa/)** ja valitse **Aloita seikkailu**.
-Ei latauksia eikä rekisteröitymistä, ja peli tallentuu automaattisesti.
-Toimii ajantasaisella selaimella tietokoneella ja puhelimella.
-
-## Palaute ja keskustelu
-
-- 🐞 **[Ilmoita ongelmasta](https://github.com/EricStudios/hiidenmaa/issues/new/choose)** – jokin ei toimi niin kuin pitäisi.
-- 💡 **[Kerro toiveesi](https://github.com/EricStudios/hiidenmaa/issues/new/choose)** – idea, jonka haluaisit nähdä pelissä.
-- 💬 **[Keskustelu](https://github.com/EricStudios/hiidenmaa/discussions)** – kysy neuvoa ja juttele muiden pelaajien kanssa.
-
-<sub>Tarvitset ilmaisen GitHub-tunnuksen. Kirjoitukset näkyvät kaikille, joten älä jaa henkilötietoja.</sub>
+- Ei omaa palvelinta eikä kuukausimaksuja: selaimet yhdistetään suoraan toisiinsa (WebRTC).
+- Maailman luonut pelaaja on isäntä, ja muut liittyvät hänen maailmaansa koodilla.
+- Toimii samassa wifissä ja internetin yli, tietokoneella ja puhelimella.
 
 ---
 
-<p align="center">
-  <sub>© 2026 EricStudios ja KSPK-Tech. Kaikki oikeudet pidätetään.<br>
-  Hiidenmaa, Hiidenmaa-logo, pelin tarina, hahmot, kuvat, musiikki ja äänet ovat tekijöidensä omaisuutta.</sub>
-</p>
+<sub>© 2026 EricStudios ja KSPK-Tech. Kaikki oikeudet pidätetään.<br>
+Hiidenmaa, Hiidenmaa-logo, pelin tarina, hahmot, kuvat, musiikki ja äänet ovat tekijöidensä omaisuutta.</sub>

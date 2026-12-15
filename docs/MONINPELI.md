@@ -1,0 +1,178 @@
+# Hiidenmaa Online – moninpelin suunnitelma
+
+Tämä repo (`EricStudios/hiidenmaa-online`, julkinen) on Hiidenmaan moninpeliversio. Se alkoi kopiona yksinpelin
+reposta (`EricStudios/hiidenmaa`, versio 4.42 = Hiidenmaa 1.0, 15.12.2026), historia mukana. Yksinpelin repo pysyy ennallaan.
+Tähän peliin tulee valikkoon kaksi tapaa aloittaa maailma: **Yksinpeli** (kuten ennen) ja **Moninpeli**.
+
+Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät päätökset on merkitty **PÄÄTÖS**.
+
+## 1. Lähtökohdat (miksi näin)
+
+- **PÄÄTÖS: peliä ei kirjoiteta alusta uudelleen.** Koko peli (noin 16 000 tiivistä riviä: tekoäly,
+  fysiikka, sää, rakentaminen, kalastus, pomot) pyörii selaimessa ja on sidottu three.js:ään ja DOM:iin.
+  Pelin siirto palvelimelle olisi käytännössä uusi peli ja veisi kuukausia.
+- **PÄÄTÖS: isäntämalli.** Maailman luoneen pelaajan selain (isäntä) pyörittää maailmaa kuten yksinpelissä:
+  olennot, saaliit, rakennukset, kellonaika ja sää. Vieraat lähettävät isännälle oman liikkeensä ja
+  pyyntönsä ("lyön puuta 4123", "rakennan tähän seinän"), isäntä tarkistaa ja kertoo tuloksen kaikille.
+  Verkosta tuleva viesti ei koskaan muuta vapaasti kenenkään tilaa.
+- **PÄÄTÖS: ei omaa palvelinta, ei kuukausimaksua.** Yhteys selainten välillä suoraan (WebRTC,
+  kirjasto **PeerJS**). Peli itse on GitHub Pagesissa kuten yksinpelikin. Ainoa ulkopuolinen palvelu on
+  PeerJS:n ilmainen yhteydenavauspalvelin (0.peerjs.com), joka vain auttaa selaimia löytämään toisensa;
+  pelidata ei kulje sen kautta.
+- **Tavoite käyttäjälle:** pelaaminen ilman IT-taitoja. Ei asennuksia, ei palvelimen ylläpitoa:
+  avaa linkki → Moninpeli → Luo peli → kerro koodi kaverille. Jos jokin palvelu joskus lakkaa toimimasta,
+  sen voi vaihtaa asetuksesta (kohta 7) ilman koodimuutoksia.
+- **Repon etusivu (README)** on tarkoituksella pelkistetty ilman kuvia: tämä on kehitysversio, ei 1.0-julkaisu.
+  Pelin oma sisältö (kuvat, äänet, musiikki) on mukana kuten yksinpelissä.
+
+### Pelissä valmiina olevat avut
+
+- Sama `SEED` + kartta (`MAP_ID`) tuottaa saman saaren. Vieraan selain rakentaa maaston, puut ja paikat
+  itse – maailmaa ei tarvitse lähettää.
+- `serialize()`/`loadData()` (save.js) = valmis tilannekuva liittyvälle vieraalle (rakennukset, siirretyt
+  solmut, liput, kellonaika, sää …).
+- `makePlayer()` (models.js) = muiden pelaajien hahmomalli.
+- `window.__game`-testirajapinta ja Playwright-testit (`tools/tarkistus.mjs`, `tools/full157.mjs`).
+
+### Suurimmat työt (realistinen arvio)
+
+- Koodissa on noin 2 600 viittausta yhteen pelaajaan (`P.`), olentojen tekoälyssä 113 viittausta
+  `P.pos`:iin. Olentojen pitää oppia valitsemaan kohteekseen **lähin pelaaja** (vaihe 3).
+- Maailmaa muuttavat toiminnot (kaato, poiminta, rakentaminen, arkut, pudotukset) pitää ohjata isännän
+  kautta ja antaa niille pysyvät tunnisteet (vaihe 2).
+
+## 2. Tekniikka
+
+| Osa | Valinta |
+| --- | --- |
+| Yhteys | WebRTC DataChannel (UDP, salattu DTLS) PeerJS-kirjastolla. Kirjasto kopioidaan repoon `js/lib/peerjs.min.js` (npm-paketista `peerjs`, UMD-versio; ei build-vaihetta, ei CDN-riippuvuutta). |
+| Yhteyden avaus | PeerJS:n julkinen pilvipalvelin (oletus). Vaihdettavissa asetuksella `SET.netHost`/`?peerHost=` omaan PeerServeriin (npm `peer`). |
+| Reitin etsintä | STUN (Googlen julkinen `stun:stun.l.google.com:19302`, PeerJS:n oletus). TURN-välityspalvelinta ei aluksi ole – ks. kohta 6. |
+| Kanavat | Kaksi yhteyttä vierasta kohden: **luotettava** (tapahtumat, pyynnöt, tilannekuva) ja **epäluotettava** (sijainnit 15/s). |
+| Topologia | Tähti: vieraat ↔ isäntä. Isäntä välittää muiden sijainnit. Enintään 4 pelaajaa (isännän laite laskee maailman). |
+| Viestit | JSON, kenttä `t` = tyyppi. Versionumero mukaan liittyessä: eri versiot eivät liity (selkeä ilmoitus). |
+| Huonekoodi | 6 merkkiä (A–Z ja 2–9 ilman sekoittuvia O/0, I/1). PeerJS-tunnus `hiidenmaa-online-<KOODI>`. |
+
+### Uudet tiedostot (kaikki verkkokoodi omissa tiedostoissaan)
+
+- `js/net.js` – yhteys (PeerJS), huone, viestien lähetys/vastaanotto, tilat `NET.mode` = `'off' | 'host' | 'guest'`,
+  versiotarkistus, yhteyden katkeamisen käsittely. Kun `NET.mode==='off'`, mikään ei muutu yksinpelistä.
+- `js/netplayers.js` – muiden pelaajien hahmot (`makePlayer()` + nimikyltti), sijaintien puskurointi ja
+  interpolointi (100 ms viive, ei nykimistä), animaation tila.
+- `js/networld.js` (vaihe 2→) – maailman tapahtumat isännän kautta.
+- Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
+  (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
+- Kaikki uudet tiedostot `window.__GJS`-listaan oikeaan kohtaan (ks. CLAUDE.md, latausjärjestys).
+
+### Liittymisen kulku
+
+1. Isäntä: Moninpeli → Luo peli → valitsee/luo maailman → saa koodin.
+2. Vieras: Moninpeli → Liity → kirjoittaa koodin → yhteys isäntään → isäntä lähettää `{ver, seed, mapId}`.
+3. Kartta ja seed valitaan pelissä ennen skriptien latausta, joten vieras tallentaa liittymistiedot
+   **sessionStorageen** (`hmo_netjoin`) – EI omiin kartta-/seed-asetuksiinsa – ja lataa sivun uudelleen.
+4. Uudelleenlatauksen jälkeen vieras yhdistää uudelleen ja pyytää tilannekuvan → `loadData()` vierastilassa:
+   ei tallennusta vieraan omiin paikkoihin, ei automaattitallennusta.
+5. Isäntä lähettää jatkuvasti muiden pelaajien sijainnit; vieraan oma hahmo liikkuu paikallisesti (ei viivettä).
+
+## 3. Vaiheet
+
+Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myös yksinpelinä.
+
+### Vaihe 0 – erottaminen yksinpelistä (tee ensin)
+
+- **Tallennusten erotus:** molemmat pelit ovat samassa osoitteessa `ericstudios.github.io`, joten ne
+  jakavat selaimen localStoragen. Yksinpelin avaimet alkavat `hiidenmaa_` (noin 40 avainta, esim.
+  `hiidenmaa_save_v1`, `hiidenmaa_slots`, `hiidenmaa_set`, `hiidenmaa_map`, `hiidenmaa_seed`; myös sessionStorage)
+  ja IndexedDB `hiidenmaa_kuvat`. **Online-version kaikki avaimet vaihdetaan etuliitteeseen `hmo_`**, jotta
+  versiot eivät koskaan ylikirjoita toistensa tallennuksia. Lisää valikkoon kertatoiminto
+  "Tuo yksinpelin maailmat" (kopioi `hiidenmaa_*` → `hmo_*`, ei poista alkuperäisiä).
+- Nimi ja tunnisteet: pelin nimi valikkoon "Hiidenmaa Online", `manifest.webmanifest`/`manifest-pc.webmanifest`
+  oma `id`/`start_url`/`scope` (`/hiidenmaa-online/`), ettei sovellukseksi asennettu peli sekoitu yksinpeliin.
+- Linkit ja testilinkit `EricStudios/hiidenmaa-online`-osoitteisiin (CLAUDE.md, `.github`-pohjat, raw.githack).
+- Tarkistusrivi: mikään koodi ei käytä `hiidenmaa_`-avainta (paitsi tuontitoiminto).
+
+### Vaihe 1 – prototyyppi: näette toisenne
+
+- PeerJS repoon, `js/net.js` + `js/netplayers.js`, valikon Moninpeli-näkymä.
+- Isäntä luo huoneen, vieras liittyy koodilla, sama maailma (seed, kartta, tilannekuva).
+- Muiden pelaajien hahmot: sijainti, suunta, kävely/juoksu/hyppy/uinti/kyykky-animaatio, kädessä oleva
+  esine, nimikyltti. Oma hahmo piirtyy vain kerran.
+- Poistuminen ja katkeaminen: hahmo katoaa, ilmoitus chattiin (`msg`, enintään 90 merkkiä).
+  Isännän lähtiessä vieras palaa valikkoon ilmoituksen kera.
+- Vieras ei vielä voi muuttaa maailmaa (lyönti, rakentaminen, poiminta estetty vierastilassa selkeällä
+  ilmoituksella) – nämä tulevat vaiheessa 2.
+- Mobiili: valikon napit toimivat kosketuksella (`MOB.on`), tietokoneen näkymä ei muutu.
+- Testit: ks. kohta 5.
+
+### Vaihe 2 – yhteinen maailma
+
+- Kellonaika ja sää isännältä (`dayT`, `weather`, tuuli) säännöllisesti.
+- Pysyvät tunnisteet: rakennusosat (`pieces`), pudotetut esineet (`drops`), arkut. Solmuilla on jo `n.id`.
+- Pyynnöt isännälle: osuma solmuun (puu, kivi), poiminta, rakentaminen, purku, korjaus, arkun avaus ja
+  siirrot, maahan pudotus. Isäntä tarkistaa (etäisyys, aineet) ja lähettää tuloksen kaikille.
+- Työpisteet (nuotio, uuni, pata, sulatus): tila isännällä, vieraalle päivitykset.
+
+### Vaihe 3 – olennot ja taistelu
+
+- Isäntä lähettää lähellä pelaajia olevien olentojen tilan (tunniste, tyyppi, sijainti, suunta, HP, animaatio) 10/s.
+  Vieraalla olennot ovat "nukkeja", joita interpoloidaan.
+- Tekoäly valitsee kohteeksi lähimmän pelaajan (apufunktio `nearestPlayer(x,z)`; korvaa `P.pos`-viittaukset vaiheittain).
+- Vieraan lyönnit ja nuolet → pyyntö isännälle; isännän osumat vieraaseen → `hurt`-viesti (`mobHurtP`-reitti).
+- Kuolema ja uudelleensyntyminen kullekin pelaajalle omana.
+
+### Vaihe 4 – pelaajakohtainen tila
+
+- Jokaisella oma reppu, varusteet, taso, XP, nälkä ja HP. Vieraan hahmo tallentuu vieraan omaan
+  selaimeen maailmakohtaisesti (`hmo_char_<maailman tunniste>`), isännän maailma isännän paikkaan.
+- Arkut ja rakennukset ovat yhteisiä.
+
+### Vaihe 5 – loput
+
+- Ulottuvuudet ja luolastot (kaikki samaan ulottuvuuteen; portaali vie vain astujan), pomot ja pomomusiikki,
+  nukkuminen (kaikkien pitää olla sängyssä), loppujakso ja lopputekstit, kierrokset (cycle.js).
+- Yhteyden palautus katkoksen jälkeen (sama nimi → sama hahmo).
+- Tekstichat (valinnainen).
+
+## 4. Tasapaino ja säännöt
+
+- Fysiikka ja säännöt samat kuin yksinpelissä (CLAUDE.md: alusta ei muuta pelilogiikkaa).
+- Olentojen määrä ja vaikeus voivat myöhemmin kasvaa pelaajamäärän mukaan – päätetään vaiheessa 3 käyttäjän kanssa.
+
+## 5. Testaus
+
+- Pilvisessiossa julkinen PeerJS-palvelin voi olla verkon estämä. Testeissä ajetaan **oma PeerServer**:
+  `npm install peer` testikansioon (scratchpad, ei repoon) ja `npx peerjs --port 9000`, peli osoitteella
+  `?peerHost=localhost&peerPort=9000`. Kaksi Playwright-sivua (isäntä + vieras) samassa selaimessa →
+  WebRTC toimii saman koneen sisällä.
+- Uusi testi `tools/nettest.mjs`: isäntä luo huoneen, vieras liittyy, molemmat näkevät toisen hahmon,
+  liike välittyy, poistuminen siivoaa hahmon, versioero estää liittymisen, yksinpeli ennallaan.
+- Lisäksi aina `tools/tarkistus.mjs` (KAIKKI OK) ja tarvittaessa `tools/full157.mjs`.
+
+## 6. Kun suora yhteys ei aukea
+
+Joissain verkoissa (osa mobiiliyhteyksistä, koulu- ja työpaikkaverkot) WebRTC tarvitsee TURN-välityspalvelimen.
+Aluksi sitä ei ole – peli näyttää selkeän ilmoituksen ("Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa").
+Myöhemmin vaihtoehdot: ilmainen TURN-palvelu tai oma pieni palvelin. **Mitään maksullista ei oteta käyttöön ilman
+käyttäjän lupaa.**
+
+## 7. Ylläpito ilman IT-taitoja
+
+- Peli on staattinen sivu GitHub Pagesissa: ei palvelinta, jota pitäisi käynnistää tai maksaa.
+- Asetukset › Moninpeli: yhteydenavauspalvelimen osoite (`SET.netHost`, tyhjä = PeerJS-pilvi). Jos pilvi joskus
+  lakkaa, tilalle voi panna oman ilmaisen PeerServerin (ohje lisätään tähän, kun tarve tulee).
+- Käyttäjän ohje: `docs/ALOITUSOHJE.md`.
+
+## 8. Korjaukset yksinpelistä
+
+Yksinpelin repo on tämän repon "yläjuoksu". Kun yksinpeliin tehdään korjaus, sen voi tuoda tänne:
+
+```bash
+git remote add yksinpeli https://github.com/EricStudios/hiidenmaa
+git fetch yksinpeli main
+git merge yksinpeli/main
+```
+
+Koska verkkokoodi on omissa tiedostoissaan (`js/net*.js`), ristiriitoja tulee vähän. Ristiriidat ratkaistaan
+niin, että moninpelin muutokset säilyvät. README pidetään online-version omana (yksinpelin README:tä ei tuoda).
+Huom. vaiheen 0 avainten uudelleennimeäminen: yksinpelistä tulevissa uusissa `hiidenmaa_`-avaimissa vaihda etuliite
+(tarkistusrivi huomaa).
