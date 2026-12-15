@@ -13,7 +13,12 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
 - **Versio 4.43 – vaihe 0 (erotus yksinpelistä):** kaikki localStorage-/sessionStorage-avaimet `hiidenmaa_` → `hmo_`, IndexedDB `hmo_kuvat`; tuonti
   "Tuo yksinpelin maailmat" (save.js `spImport`, kopio vapaisiin paikkoihin, `hmo_spDone`); manifestit `id`/`start_url`/`scope` `/hiidenmaa-online/`,
   linkin esikatselu (og/twitter) ja `.github`-pohjat uuteen osoitteeseen. **PÄÄTÖS:** yksinpelin etuliite vain `SP_PFX`:ssä (tarkistusrivi v4.43).
-  Tallennuksen ladattava tiedosto `hiidenmaa-online_paiva….txt`. Seuraavaksi vaihe 1 (prototyyppi).
+  Tallennuksen ladattava tiedosto `hiidenmaa-online_paiva….txt`.
+- **Versio 4.44 (m0.01) – vaihe 1 (prototyyppi):** pelaajat näkevät toisensa (PeerJS, isäntämalli, `js/net.js`, `js/netplayers.js`, `js/netmenu.js`).
+  **PÄÄTÖS (käyttäjä 15.12.):** päävalikossa Yksinpeli / Moninpeli, moninpelimaailmoilla oma lista (`hmo_mp_*`), siirto ja kopio listojen välillä,
+  vanhan maailman voi avata moninpeliin milloin tahansa (docs/MONINPELI.md › Maailmalistat). **PÄÄTÖS:** moninpelin versio `m0.xx` versionumeron perässä,
+  nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
+  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.02.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -986,6 +991,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.44 = m0.01 (Online vaihe 1: prototyyppi, 15.12.)
+- Moninpeli (PeerJS 1.5.5 repossa `js/lib/peerjs.min.js`, ladataan vasta tarvittaessa): isäntä avaa huoneen (6-merkkinen koodi A–Z/2–9 ilman O/0/I/1,
+  PeerJS-tunnus `hiidenmaa-online-<KOODI>`), vieras liittyy koodilla → uudelleenlataus isännän kartalla ja seedillä (sessionStorage `hmo_netjoin`,
+  ei vieraan omiin asetuksiin) → tilannekuva (serialize paloina 16 000 merkkiä, reppu tyhjä). Versioero → "Eri versio: isännällä X, sinulla Y".
+- Muut pelaajat: makePlayer + nimikyltti, käsiesine, panssari, kävely/juoksu/kyykky/hyppy/uinti/kuollut, interpolointi 100 ms, 15 viestiä/s,
+  enintään 4 pelaajaa, katkos 10 s. Poistuminen ja katkeaminen siivotaan + ilmoitus; isännän lopetus palauttaa vieraan valikkoon syyn kera.
+- Vieras: ei tallennusta (`saveGame` → false, Tallenna nyt piilossa), lyönti/E/rakentaminen/pudotus estetty ilmoituksella (`netGuestBlock`).
+- Valikko: Yksinpeli (ent. Maailmat) / Moninpeli. Moninpeli-näkymä: nimi, Liity, moninpelimaailmat (Isännöi, Nimeä, Yksinpeliin, Poista, uusi),
+  Tuo yksinpelistä (Siirrä/Kopioi), pelissä "Avaa tämä maailma moninpeliin", Lisäasetukset › yhteyspalvelin (`hmo_nethost`, `?peerHost=`).
+- Maailmalistat save.js: `curList`, `listKey`/`listMeta`/`worldMove` (kuvat mukana, `shotCopy`); kuvakaappausavain moninpelissä `mp<i>:…`.
+- Päävalikon ONLINE: kirjaimet nousevat hehkuen yksitellen, kultainen kiiltoaalto, sykkivä hehku, kipinät (css `.olOn`). Versio "4.44 m0.01".
+- Testit: `tools/nettest.mjs` 22 × OK (oma PeerServer), tarkistus.mjs KAIKKI OK (+3 riviä), full157 kartat 0 ja 3 ilman virheitä. KORJAUKSET 196.
 
 ### v4.43 (Online vaihe 0: erotus yksinpelistä, 15.12.)
 - Selaimen tallennusavaimet `hmo_` (ennen `hiidenmaa_`, ~40 avainta: maailmat, asetukset, näppäimet, kartta, seed, vinkit …), sessionStorage samoin, IndexedDB `hmo_kuvat`.

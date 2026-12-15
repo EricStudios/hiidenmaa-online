@@ -11,11 +11,27 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | Vaihe | Sisältö | Tila |
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
-| 1 | Prototyyppi: pelaajat näkevät toisensa | tulossa |
+| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat | valmis (v4.44, m0.01) |
 | 2 | Yhteinen maailma | tulossa |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
+
+## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
+
+Käyttäjä: "saa valita, haluaako yksinpeliin vai moninpeliin, vanhojakin maailmoja voi avata moninpeliksi milloin haluaa, moninpelit tallentuvat
+eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleistä käytäntöä (isännöi oma maailma / liity koodilla, vieraan hahmo erikseen):
+
+- **PÄÄTÖS:** päävalikossa kaksi nappia: **Yksinpeli** (entinen Maailmat, 6 paikkaa ennallaan) ja **Moninpeli** (oma näkymä).
+- **PÄÄTÖS: moninpelimaailmoilla oma lista** (6 paikkaa, avaimet `hmo_mp_save_<i>` + `hmo_mp_slots`, save.js `curList` 'mp'). Isäntä tallentaa
+  moninpelimaailman sinne kuten yksinpelissä (automaattitallennus, Tallenna nyt). Vieras ei tallenna mitään omiin maailmoihinsa.
+- Moninpeli-näkymä: **Nimesi** · **Liity peliin** (koodi) · **Moninpelimaailmat** (Isännöi, Nimeä, Yksinpeliin = siirto takaisin, Poista,
+  Uusi moninpelimaailma) · **Tuo yksinpelistä** (jokaisen yksinpelimaailman Siirrä tai Kopioi) · Lisäasetukset (yhteyspalvelin).
+- **Vanhan maailman avaaminen milloin tahansa:** pelissä yksinpelimaailmassa Moninpeli-näkymässä "Avaa tämä maailma moninpeliin" → Siirrä
+  (sama maailma siirtyy moninpelilistalle) tai Kopioi (yksinpelin maailma jää ennalleen, peli jatkuu kopiossa). Kumpikin avaa pelin heti.
+- **Isännöi** = maailma latautuu ja peli aukeaa itsestään (myös jos sivu latautuu uudelleen toisen kartan vuoksi: `hmo_nethost`). Koodi on uusi
+  joka isännöintikerralla. Jos isäntä vaihtaa maailmaa tai siirtää sen yksinpeliin, moninpeli sulkeutuu ja vieraat palaavat valikkoon.
+- Moninpelin oma versionumero **m0.xx** näkyy versionumeron perässä (käyttäjä 15.12.; v4.44 = m0.01) ja nousee joka erässä.
 
 ## 1. Lähtökohdat (miksi näin)
 
@@ -102,7 +118,7 @@ Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myö
 - Linkit ja testilinkit `EricStudios/hiidenmaa-online`-osoitteisiin (CLAUDE.md, `.github`-pohjat, raw.githack).
 - Tarkistusrivi: mikään koodi ei käytä `hiidenmaa_`-avainta (paitsi tuontitoiminto).
 
-### Vaihe 1 – prototyyppi: näette toisenne
+### Vaihe 1 – prototyyppi: näette toisenne (valmis v4.44, m0.01)
 
 - PeerJS repoon, `js/net.js` + `js/netplayers.js`, valikon Moninpeli-näkymä.
 - Isäntä luo huoneen, vieras liittyy koodilla, sama maailma (seed, kartta, tilannekuva).
@@ -114,6 +130,11 @@ Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myö
   ilmoituksella) – nämä tulevat vaiheessa 2.
 - Mobiili: valikon napit toimivat kosketuksella (`MOB.on`), tietokoneen näkymä ei muutu.
 - Testit: ks. kohta 5.
+
+Toteutus (v4.44): `js/net.js`, `js/netplayers.js`, `js/netmenu.js`, kirjasto `js/lib/peerjs.min.js` (PeerJS 1.5.5, ladataan vasta Moninpeli-toiminnoissa).
+Sijainnit 15/s, piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva ilman isännän reppua (vieraan reppu tyhjä vaiheeseen 4 asti).
+Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
+Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
 
 ### Vaihe 2 – yhteinen maailma
 

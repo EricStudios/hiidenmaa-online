@@ -14,6 +14,27 @@ function slotMeta(){let m=null;try{m=JSON.parse(localStorage.getItem('hmo_slots'
   return m;}
 function setSlotMeta(m){try{localStorage.setItem('hmo_slots',JSON.stringify(m));}catch(e){}}
 function setCurSlot(i){curSlot=i;try{sessionStorage.setItem('hmo_cur',String(i));}catch(e){}}
+/* v4.44 ONLINE: kaksi maailmalistaa (docs/MONINPELI.md › Maailmalistat). 'sp' = Yksinpeli (slotKey/slotMeta, ennallaan), 'mp' = Moninpeli (omat avaimet
+   hmo_mp_save_<i>, lista hmo_mp_slots). Pelissä oleva maailma = curList + curSlot (curList säilyy uudelleenlatauksen yli: sessionStorage hmo_list).
+   Maailman voi siirtää tai kopioida listalta toiselle (worldMove) – myös pelissä olevan. */
+const MP_SKEY='hmo_mp_save',MP_META='hmo_mp_slots',mpKey=i=>MP_SKEY+'_'+i;
+let curList='sp';try{if(sessionStorage.getItem('hmo_list')==='mp')curList='mp';}catch(e){}
+function setCurList(L){curList=L==='mp'?'mp':'sp';try{sessionStorage.setItem('hmo_list',curList);}catch(e){}}
+function listKey(L,i){return L==='mp'?mpKey(i):slotKey(i);}
+function listMeta(L){if(L!=='mp')return slotMeta();let m=null;try{m=JSON.parse(localStorage.getItem(MP_META)||'null');}catch(e){}if(!Array.isArray(m))m=[];while(m.length<SLOTS)m.push(null);return m.slice(0,SLOTS);}
+function setListMeta(L,m){if(L!=='mp'){setSlotMeta(m);return;}try{localStorage.setItem(MP_META,JSON.stringify(m));}catch(e){}}
+function listData(L,i){try{return JSON.parse(localStorage.getItem(listKey(L,i))||'null');}catch(e){return null;}}
+function listDelete(L,i){if(L!=='mp'){deleteSlot(i);return;}try{localStorage.removeItem(mpKey(i));}catch(e){}const m=listMeta('mp');m[i]=null;setListMeta('mp',m);if(curList==='mp'&&curSlot===i&&!started)setCurSlot(-1);}
+const isCurWorld=(L,i)=>typeof started!=='undefined'&&started&&curList===L&&curSlot===i;
+const shotKeyOf=(L,i,mid,sd)=>(L==='mp'?'mp':'slot')+i+':'+mid+':'+sd;
+/* siirto/kopio listalta toiselle: palauttaa uuden paikan (tai -1, jos kohdelista on täynnä). Pelissä oleva maailma tallennetaan ensin ja seuraa mukana. */
+function worldMove(L,i,copy){const T=L==='mp'?'sp':'mp',cur=isCurWorld(L,i);if(cur&&!saveGame(true))return -1;
+  const raw=(()=>{try{return localStorage.getItem(listKey(L,i));}catch(e){return null;}})(),mm=listMeta(L),tm=listMeta(T),j=tm.findIndex(x=>!x);if(!raw||!mm[i]||j<0)return -1;
+  try{localStorage.setItem(listKey(T,j),raw);}catch(e){return -1;}
+  const o=Object.assign({},mm[i]);if(copy)o.name=o.name+' (kopio)';tm[j]=o;setListMeta(T,tm);
+  let d=null;try{d=JSON.parse(raw);}catch(e){}if(d&&typeof shotCopy==='function')shotCopy(shotKeyOf(L,i,d.mapId||0,d.seed|0),shotKeyOf(T,j,d.mapId||0,d.seed|0),!copy);
+  if(!copy){if(cur){setCurList(T);setCurSlot(j);}try{localStorage.removeItem(listKey(L,i));}catch(e){}const m2=listMeta(L);m2[i]=null;setListMeta(L,m2);}
+  return j;}
 function freeSlot(){const m=slotMeta();return m.findIndex(x=>!x);}
 function slotData(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){return null;}}
 function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}const m=slotMeta();m[i]=null;setSlotMeta(m);if(curSlot===i&&!started)setCurSlot(-1);}
@@ -53,7 +74,7 @@ function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.i
   nodes:nodes.filter(n=>!n.alive&&!n.thin).map(n=>n.respD!=null?[n.id,0,+(n.respD-dayN-dayT).toFixed(3)]:[n.id,isFinite(n.respawnAt)?Math.round(n.respawnAt-playTime):-1]),   /* v2.99 kivet: jäljellä olevat päivät; -1 = kaukouusiutuva poiminta */graves:graves.map(g=>({x:g.x,y:g.y,z:g.z,items:g.items,dim:g.dim})),dk:dunKilled,
   explored:btoa(String.fromCharCode.apply(null,packBits(explored)))};}
 function packBits(a){const o=new Uint8Array(Math.ceil(a.length/8));for(let i=0;i<a.length;i++)if(a[i])o[i>>3]|=1<<(i&7);return Array.from(o);}
-function saveGame(silent){if(ENDG.noSave)return false;   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */try{if(curSlot<0){const f=freeSlot();setCurSlot(f<0?0:f);}localStorage.setItem(slotKey(curSlot),JSON.stringify(serialize()));{const m=slotMeta(),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setSlotMeta(m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
+function saveGame(silent){if(ENDG.noSave)return false;   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
 function loadData(s){
   resetWorld();
   playTime=s.playTime||0;dayT=s.dayT??.3;dayN=s.dayN||1;weather=s.weather||weather;weather.until=Math.min(weather.until,playTime+300);

@@ -8,7 +8,7 @@ const FIST_W={n:'Nyrkit',dmg:3,dt:'blunt',range:1.8,st:4,spd:.45};
 function curWeapon(){const w=equipped('weapon');if(!w)return{...FIST_W,id:null,q:1};const d=ITEMS[w.id]||{};const o={...d,id:w.id,q:w.q||1};for(const k of['dmg','range','st','spd'])if(!(typeof o[k]==='number'&&isFinite(o[k])))o[k]=FIST_W[k];if(!o.dt)o.dt='blunt';return o;}
 let lastStamMsgT=-99;
 function onPrimary(){
-  if(P.dead||P.stagger>0)return;
+  if(P.dead||P.stagger>0)return;if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */
   const w=curWeapon();
   if(w.cat==='bowl'){bowlUse();return;}   // v2.91 kulho / vesikulho
   if(w.cat==='fish'){const s=equipped('weapon');if(s){eat(s);updateGear();}return;}   // v3.42 kala kädessä: myös vasen syö (ei lyöntiä)
@@ -288,7 +288,7 @@ function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(P
   case 'ahjo':return 'Käytä ahjoa';
   default:return null;}}
 const E_ANIM_T=.42;   // v3.06 E-toiminnon käsiliike (player.js)
-function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
+function interact(){if(ENDG.lock)return;if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */   /* v3.61 loppujakso */if(P.insp)inspectStop();
   if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
   if(t.kind==='resin'){resinInteract(t.n);return;}   // v2.91
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js

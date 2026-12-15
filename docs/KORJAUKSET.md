@@ -1274,3 +1274,16 @@ if(now-t0>=20000&&(now-window.__ldLast>=25000||now-t0>=180000)){if(!w.shown){w.s
 - **Oire:** puhelimella kortin pitkällä painalluksella aukeava tietoikkuna oli valikon korkuinen ja pitkä; kun sitä yritti vierittää, se sulkeutui.
 - **Syy:** buildinfo.js:n mobiilikuuntelija sulki ikkunan **mistä tahansa** kosketuksesta (myös ikkunan sisältä). Lisäksi ui.js:n "napsautus paneelin ulkopuolelle sulkee valikon" (`mousedown`) piti `#binfo`a ulkopuolena (se on bodyn lapsi, ei paneelin).
 - **Ratkaisu:** puhelimella ikkuna aukeaa ensin vain 3D-kuvan kokoisena (`biCompact`, `binfoMobPlace`) kortin kohdalla. Kosketus ikkunan sisällä ei sulje (`binfoMobIn`), ensimmäinen vieritys avaa sen paneelin korkuiseksi (`binfoMobOpen`, `biOpen`), alhaalla "Lukitse auki" (`BI.pin`, ei häivy; uusi napautus sulkee). Irrotuksen jälkeinen näkyvyys 1,5 → 3 s, sisällä koskettamisen jälkeen 10 s. `#binfo` lisätty ui.js:n poikkeuksiin. Tietokone: `binfoPlace` poistaa mobiililuokat, tekstit ennallaan. Tarkistusrivi v4.41.
+
+## 196. Vieraan liittyminen katkesi heti: "Isäntä sulki yhteyden" (v4.44, kehitysvaiheessa)
+- **Oire:** nettest: vieras sai isännältä hyväksynnän (`welcome`), mutta liittyminen päättyi virheeseen "Isäntä sulki yhteyden.".
+- **Syy:** PeerJS:n `DataConnection.close()` laukaisee `close`-tapahtuman **heti samassa kutsussa**. Vieras sulki ensimmäisen (tarkistus)yhteyden ennen kuin merkitsi
+  vaiheen valmiiksi, joten `close`-käsittelijä luuli isännän katkaisseen yhteyden.
+- **Ratkaisu (net.js netConnect):** `done(true,d)` ensin, vasta sitten `c.close()`:
+```js
+if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
+```
+- **Muista:** PeerJS-yhteyden sulkeminen omasta aloitteesta → merkitse tila (valmis/lopetus) ennen `close()`:a. Testi `tools/nettest.mjs`.
+- **Huom. satunnaiset tarkistusrivit:** `tarkistus.mjs`:n "v1.90 pomon kuolema" ja "v4.14 esineet eivät mene seinän läpi" epäonnistuivat kerran kumpikin
+  (satunnaisuus, ei muutosten syytä) – sama ajo uudelleen = KAIKKI OK. Aja uudelleen ennen kuin etsit vikaa.
+

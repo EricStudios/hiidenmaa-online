@@ -681,10 +681,10 @@ function dropAt(g,i,all){const arr=uxArr(g),s=arr[i];if(!s)return false;const n=
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0){arr[i]=null;if(g==='i'&&selSlot===i)selSlot=-1;if(chestSel&&chestSel.g===g&&chestSel.i===i)chestSel=null;}
   sfx('pickup',.8,.5);invDirty=true;uxRerender();updGhost();return true;}
 // v1.57: pikapaikan pudotus pelissä (Q yksi, Shift+Q koko pino)
-function dropHot(all){const s=inv[hotSel];if(!s){msg('Pikapaikka on tyhjä.');return;}const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
+function dropHot(all){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */const s=inv[hotSel];if(!s){msg('Pikapaikka on tyhjä.');return;}const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0)inv[hotSel]=null;sfx('pickup',.8,.5);invDirty=true;}
 // Valitun esineen pudotus (Q yksi, Shift+Q kaikki).
-function dropSel(all){const s=inv[selSlot];if(!s)return;const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
+function dropSel(all){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */const s=inv[selSlot];if(!s)return;const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0){inv[selSlot]=null;selSlot=-1;selEq=null;}sfx('pickup',.8,.5);invDirty=true;renderInv();}
 
 /* ---------------- MAP ---------------- */
