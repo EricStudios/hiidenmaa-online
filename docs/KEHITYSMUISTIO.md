@@ -20,7 +20,12 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
 - **Versio 4.45 (m0.02) – chat** (käyttäjä 15.12.): Enter avaa (T on tehtävän piilotus), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä.
   Katkosvahti ajastimeen + taustavälilehti + latauksen armonaika (KORJAUKSET 197). Isännän lagi: docs/MONINPELI.md › Isännän hitaus.
-  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.03.
+- **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
+  ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
+  maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
+  Nimi pakollinen ennen peliä, vaihdettavissa kesken pelin. **PÄÄTÖS (tauko):** vain isäntä pysäyttää, ja se pysähtyy kaikilla; vieraan valikko ei pysäytä.
+  Chat: ilmoitusääni, puhelimessa paikka laatikoiden alla.
+  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.04.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -993,6 +998,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.46 = m0.03 (moninpelin hallinta, 15.12.)
+- **Vieras putoaa pelistä** (isäntä lopetti, yhteys katkesi, poistui itse): ei uudelleenlatausta. Peli jäätyy (`state` 'netend'), häipyy mustaan 1,4 s ("Yhteys katkesi"
+  + syy), päävalikko ilman avointa maailmaa (`started=false`), ikkuna "Yhteys katkesi. Syy: …" (itse poistuessa ei ikkunaa). netmenu.js `nmLeave`, `#netFade`.
+  Syyt isännältä `{t:'bye',why}` (`NET_BYE`: stop/world/quit). Muistissa isännän maailma → `NET.dirty` → seuraava `playSave`/`startNewGame` lataa sivun (main.js `netDirty`).
+- **Isäntä:** Uusi koodi `netNewCode` (uusi PeerJS-tunnus, vanha `peer.disconnect()` – yhteydet säilyvät, `NET.old` suljetaan netStopissa); Lukitse `netLock`
+  (`deny why:'lock'` → "Peli on lukittu – isäntä ei ota nyt uusia pelaajia."; kesken liittymisen olevat pääsevät lipulla `NET.tickets`, 120 s). Lukko säilyy sivun latauksen yli.
+- **Viimeisin koodi** kentässä (`hmo_netlast`). **Nimi** pakollinen ennen isännöintiä/liittymistä (`nmNeedName`), vaihto kesken pelin `netRename` → `{t:'name'}`,
+  chatiin "X on nyt Y.", nimikyltti vaihtuu.
+- **Tauko:** vain isäntä (Tauko-tila valikossa) → `{t:'pause'}` → vieraalla maailma seis (`netFrozen`, main.js `netFrozenM`), banneri `#netPause`, äänet hiljaa.
+  Vieraalla aina Käynnissä-tila (`netRunForce`, Tila-nappi piilossa) – oma valikko ei pysäytä; asetus palautuu poistuessa.
+- **Chat:** viesti tulee/lähtee → ilmoitusääni (`chatSnd`, asetus Ilmoitusäänet). Puhelimessa chat vasemman yläkulman laatikoiden alle (`chatMobPos`), 5 riviä.
+- Testit: nettest 37 × OK, tarkistus.mjs KAIKKI OK (+1 rivi).
 
 ### v4.45 = m0.02 (chat, 15.12.)
 - Chat `js/netchat.js`: avaus `BIND.chat` (oletus Enter, Asetukset › Näppäimet), Enter lähettää, Esc sulkee; viestit isännän kautta (`{t:'chat'}`), 100 merkkiä,
