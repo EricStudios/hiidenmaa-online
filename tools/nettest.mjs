@@ -18,8 +18,8 @@ const ready=p=>p.waitForFunction('window.__game&&typeof NET!=="undefined"',null,
 try{
   // ---------- yksinpeli ennallaan ----------
   const s=await page('yksin');await s.goto(BASE);await ready(s);
-  ok('yksinpeli: NET pois, kirjastoa ei ladattu, netTick ei tee mitään',await s.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play');for(let i=0;i<5;i++)g.update(1/30);netTick(1/30);
-    return NET.mode==='off'&&typeof window.Peer==='undefined'&&NP.size===0&&!document.querySelector('script[src*="peerjs"]')||'tila '+NET.mode+' '+typeof window.Peer;}));
+  ok('yksinpeli: NET pois, kirjastoa ei ladattu, netTick ei tee mitään, chat ei aukea',await s.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play');for(let i=0;i<5;i++)g.update(1/30);netTick(1/30);
+    return NET.mode==='off'&&!chatOpen()&&!document.getElementById('netChat')&&typeof window.Peer==='undefined'&&NP.size===0&&!document.querySelector('script[src*="peerjs"]')||'tila '+NET.mode+' '+typeof window.Peer;}));
   await s.context().close();
 
   // ---------- isäntä ----------
@@ -66,6 +66,14 @@ try{
   ok('vieras ei tallenna eikä muuta maailmaa (lyönti/E/rakentaminen/pudotus estetty)',await g.evaluate(()=>{const n=localStorage.length,a=saveGame(true)===false&&localStorage.length===n;
     const p0=pieces.length,d0=drops.length;onPrimary();interact();placeBuild();dropHot(true);const b=pieces.length===p0&&drops.length===d0&&msgLog.some(m=>/Vieraana et voi vielä muuttaa maailmaa/.test(m.t));
     return a&&b&&$('#bSave').hidden||`tallennus ${a} muutos ${b}`;})||'vieras');
+  // chat (v4.45): avautuu näppäimellä, viesti kulkee molempiin suuntiin, ilmoitus 10 s liittymisen jälkeen
+  ok('chat: ilmoitus 10 s liittymisen jälkeen (näppäin mainittu)',await g.evaluate(()=>new Promise(res=>{const t0=Date.now(),chk=()=>{const m=msgLog.find(x=>/^Chat auki: paina Enter/.test(x.t));if(m)return res(m.t.length<=90&&CHAT_TIP_T===10||m.t);if(Date.now()-t0>15000)return res('ei ilmoitusta');setTimeout(chk,250);};chk();})));
+  await g.waitForFunction('!ldBusy()',null,{timeout:60000});   /* latausruudun aikana peli ohittaa näppäimet (tarkoituksella) */
+  await g.evaluate(()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();});await g.keyboard.press('Enter');await sleep(200);
+  const co=await g.evaluate(()=>NETC.open&&document.activeElement===NETC.inp);await g.keyboard.type('Hei <b>isanta</b>!');await g.evaluate(()=>{NETC.inp.value=NETC.inp.value.replace('isanta','isäntä');});   /* ä erikseen: Playwrightin insertText voi raskaassa kuormassa korvata kentän sisällön (testityökalun ilmiö) */await g.keyboard.press('Enter');await sleep(700);
+  ok('chat: vieras avaa Enterillä, kirjoittaa, isäntä saa viestin (teksti, ei HTML:ää)',co&&await h.evaluate(()=>{const l=NETC.lines.find(x=>x.n==='Vieras');const d=[...document.querySelectorAll('#netChat .ncL')].find(e=>/isäntä/.test(e.textContent));return !!l&&l.m==='Hei <b>isäntä</b>!'&&!!d&&!d.querySelector('b b')&&d.textContent==='Vieras: Hei <b>isäntä</b>!';})&&await g.evaluate(()=>!NETC.open&&NETC.lines.some(x=>x.me))||'chat vieras→isäntä '+co+' H:'+await h.evaluate(()=>JSON.stringify(NETC.lines.map(x=>[x.n,x.m])))+' G:'+await g.evaluate(()=>JSON.stringify([NETC.open,NETC.lines.map(x=>[x.n,x.m])])));
+  await h.evaluate(()=>{chatOpen();NETC.inp.value='Tervetuloa';chatSubmit();});await sleep(700);
+  ok('chat: isännän viesti vieraalle, liittymisrivi chatissa, yksinpelissä Enter ei avaa',await g.evaluate(()=>NETC.lines.some(x=>x.n==='Isäntä'&&x.m==='Tervetuloa')&&!NETC.lines.some(x=>x.sys&&/Vieras liittyi/.test(x.m)))&&await h.evaluate(()=>NETC.lines.some(x=>x.sys&&/Vieras liittyi peliin/.test(x.m)))||'chat isäntä→vieras');
   // pelaajalista valikossa
   ok('Moninpeli-valikossa koodi ja pelaajat',await h.evaluate(()=>{pauseGame();setMenuView('net');const t=$('#netView').textContent;const r=t.includes(NET.code)&&/Pelaajat 2 \/ 4/.test(t)&&/Vieras/.test(t);$('#bResume').click();return r||t.slice(0,200);}));
   // vieras poistuu → isännältä hahmo pois + ilmoitus

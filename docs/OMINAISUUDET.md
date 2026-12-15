@@ -439,6 +439,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Vain samassa paikassa (ulkona / sama ulottuvuus). Liittyminen ja poistuminen ilmoitetaan chatissa. Isännän lopettaessa vieras palaa valikkoon.
 - **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
   Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
+- **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
+  10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

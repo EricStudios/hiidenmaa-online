@@ -18,7 +18,9 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **PÄÄTÖS (käyttäjä 15.12.):** päävalikossa Yksinpeli / Moninpeli, moninpelimaailmoilla oma lista (`hmo_mp_*`), siirto ja kopio listojen välillä,
   vanhan maailman voi avata moninpeliin milloin tahansa (docs/MONINPELI.md › Maailmalistat). **PÄÄTÖS:** moninpelin versio `m0.xx` versionumeron perässä,
   nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
-  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.02.
+- **Versio 4.45 (m0.02) – chat** (käyttäjä 15.12.): Enter avaa (T on tehtävän piilotus), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä.
+  Katkosvahti ajastimeen + taustavälilehti + latauksen armonaika (KORJAUKSET 197). Isännän lagi: docs/MONINPELI.md › Isännän hitaus.
+  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.03.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -991,6 +993,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.45 = m0.02 (chat, 15.12.)
+- Chat `js/netchat.js`: avaus `BIND.chat` (oletus Enter, Asetukset › Näppäimet), Enter lähettää, Esc sulkee; viestit isännän kautta (`{t:'chat'}`), 100 merkkiä,
+  2 / s; rivit vasemmalla (#netChat), häipyvät 10 s; auki = 50 viimeistä vieritettävänä; liittymiset/poistumiset chatissa. Mobiili: Lisää › Chat (näkyy vain moninpelissä).
+- 10 s liittymisestä (vieras) / pelin avautumisesta (isäntä): "Chat auki: paina Enter ja kirjoita viesti." (puhelimella "napauta Lisää › Chat").
+- Yhteys: katkosvahti ajastimessa, taustavälilehti pitää yhteyden, latauksen armonaika (KORJAUKSET 197). Nimikyltti 2,2 × 0,55 m.
+- Testit: nettest 25 × OK, tarkistus.mjs KAIKKI OK (+1 rivi).
 
 ### v4.44 = m0.01 (Online vaihe 1: prototyyppi, 15.12.)
 - Moninpeli (PeerJS 1.5.5 repossa `js/lib/peerjs.min.js`, ladataan vasta tarvittaessa): isäntä avaa huoneen (6-merkkinen koodi A–Z/2–9 ilman O/0/I/1,

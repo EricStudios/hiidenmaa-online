@@ -22,7 +22,7 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: Esc → Moninpeli →
      **Avaa tämä maailma moninpeliin**.
 3. **Kaveri:** Moninpeli → kirjoita nimi ja koodi → **Liity peliin**.
-4. Pelatkaa. Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
+4. Pelatkaa. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
 
 Yksinpelin maailmat (Hiidenmaa 1.0) saa kerran tuotua: Yksinpeli → **Tuo yksinpelin maailmat**. Alkuperäiset jäävät yksinpeliin.
 

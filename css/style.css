@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.44';
+:root{--css-v:'4.45';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1553,3 +1553,14 @@ html.mob #binfo .biPin{cursor:pointer;font-size:13px;padding:8px 6px;color:#e8c2
 @keyframes olSpark{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-34px) scale(.3)}}
 @media (prefers-reduced-motion:reduce){.mTitle .mBetaT.olOn .olL,.mTitle .mBetaT.olOn::before,.mTitle .mBetaT.olOn::after{animation:none}.mTitle .mBetaT.olOn .olSp{display:none}}
 .mTitle .mVer .mMv{text-transform:none;letter-spacing:.08em;color:#e8c27a}
+
+/* v4.45 moninpelin chat (js/netchat.js): rivit vasemmalla, häipyvät 10 s; auki = historia + kirjoituskenttä */
+#netChat{position:absolute;left:calc(16px + var(--saL,0px));top:30%;width:min(440px,calc(var(--vw,1vw)*42));display:flex;flex-direction:column;gap:6px;pointer-events:none;z-index:6;font:500 15px/1.35 'Alegreya Sans',sans-serif}
+#netChat .ncList{display:flex;flex-direction:column;gap:2px;max-height:calc(var(--vh,1vh)*30);overflow:hidden}
+#netChat .ncL{align-self:flex-start;max-width:100%;padding:3px 9px;border-radius:4px;background:rgba(10,8,6,.55);color:#f3e6d8;text-shadow:0 1px 2px #000;overflow-wrap:anywhere;transition:opacity .8s ease}
+#netChat .ncL b{color:#f0c36a;font-weight:700}#netChat .ncL.me b{color:#9fd6a0}#netChat .ncL.sys{color:#c9b9a2;font-style:italic}
+#netChat .ncL.gone{opacity:0}
+#netChat .ncRow{display:none;gap:6px}
+#netChat.open{pointer-events:auto}#netChat.open .ncList{overflow-y:auto;background:rgba(10,8,6,.35);padding:4px;border-radius:5px}#netChat.open .ncL.gone{opacity:1}
+#netChat.open .ncRow{display:flex}#netChat .ncIn{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid rgba(232,164,74,.6);border-radius:4px;background:rgba(10,8,6,.85);color:#f3e6d8;font:inherit;outline:none;user-select:text;-webkit-user-select:text}
+html.mob #netChat{top:calc(var(--vh,1vh)*22);width:min(400px,calc(var(--vw,1vw)*46));font-size:13px}html.mob #netChat .ncIn{height:34px}

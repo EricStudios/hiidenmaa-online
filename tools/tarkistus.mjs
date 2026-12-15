@@ -2318,6 +2318,13 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!a)e.push('kopio');if(!b)e.push('siirto');void was5;}
     finally{for(const k of ks){if(keep[k]===null)Lc.removeItem(k);else Lc.setItem(k,keep[k]);}curList=cl;curSlot=cs;}
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.45 (m0.02) chat moninpelissä: oma näppäin (oletus Enter, vaihdettavissa), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä; yksinpelissä ei aukea; yhteys pysyy taustalla ja latauksen ajan',()=>{const e=[];
+    if(BIND_DEF.chat!=='Enter'||!ACTIONS.some(a=>a[0]==='chat'))e.push('näppäin');{const x=new XMLHttpRequest();x.open('GET','js/input.js?'+Date.now(),false);x.send();if(!/c===BIND\.chat&&typeof netOn==='function'&&netOn\(\)&&!openPanel\)\{e\.preventDefault\(\);chatOpen\(\)/.test(x.responseText))e.push('input.js');}
+    if(!MOB_BY.chat||MOB_BY.chat[3]!=='x'||!MOB_ICO.chat)e.push('mobiilinappi');if(CHAT_TIP_T!==10||CHAT_FADE!==10||CHAT_MAX!==100)e.push('vakiot');
+    if(chatOpen()||NETC.open)e.push('yksinpelissä aukesi');if(!/chatTipLater\(\)/.test(String(netGuestResume)))e.push('ilmoitus vieraalle');
+    if(!/textContent/.test(String(chatRender))||/innerHTML/.test(String(chatRender)))e.push('teksti ei textContent');
+    if(!/NET_LOAD_GRACE/.test(String(netHostJoin))||!/gap>2000/.test(String(netTick))||typeof netWatch!=='function'||/netGuestEnd/.test(String(netGuestTick)))e.push('katkosvahti');
+    return e.length?'virhe '+e.join(', '):true;});
   t('v4.44 käyttäjä: eeppinen animoitu ONLINE päävalikossa (kirjaimet, kiilto, hehku, kipinät) ja moninpelin versio m0.xx versionumeron perässä',()=>{const e=$('.mTitle .mBetaT'),L=e.querySelectorAll('.olL'),cs=L.length?getComputedStyle(L[0]):null;
     if(!e.classList.contains('olOn')||e.textContent!=='ONLINE'||L.length!==6||e.querySelectorAll('.olSp').length<6)return 'kirjaimet';if(!cs||!/olIn/.test(cs.animationName)||!/olShine/.test(cs.animationName)||!/olGlow/.test(cs.animationName))return 'animaatiot '+(cs&&cs.animationName);
     const mv=$('.mTitle .mVer .mMv');if(!mv||!/^m\d+\.\d\d$/.test(mv.textContent)||getComputedStyle(mv).textTransform!=='none')return 'm-versio';return true;});

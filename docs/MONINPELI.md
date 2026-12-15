@@ -11,7 +11,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | Vaihe | Sisältö | Tila |
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
-| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat | valmis (v4.44, m0.01) |
+| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02) |
 | 2 | Yhteinen maailma | tulossa |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
@@ -136,6 +136,15 @@ Sijainnit 15/s, piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva il
 Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
 Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
 
+**Chat (v4.45, m0.02, käyttäjä 15.12.):** `js/netchat.js`. Avaus Enter (T on jo tehtävän piilotus; näppäin vaihdettavissa, mobiilissa Lisää › Chat),
+Enter lähettää, Esc sulkee. Viestit isännän kautta (enintään 100 merkkiä, 2 / s), rivit häipyvät 10 s, auki = 50 viimeistä. Liittymisestä (ja pelin
+avautumisesta isännälle) 10 s:n päästä ilmoitus, millä chat aukeaa. Liittymiset ja poistumiset näkyvät myös chatissa.
+
+**Isännän hitaus (lagi):** isännän kone laskee koko maailman. Jos isännän peli hidastuu, maailma (olennot, aika) hidastuu kaikille, mutta
+jokainen liikkuu omalla koneellaan sulavasti ja muiden hahmot liikkuvat pehmeästi (100 ms puskuri). Yhteys ei katkea isännän jumitukseen tai
+taustalla olevaan välilehteen (KORJAUKSET 197). Ratkaisut: isännäksi tehokkain kone, isännälle kevyempi grafiikka (vaikuttaa vain näkymään),
+pelaajia enintään 4. Myöhemmin (vaihe 3) mahdollista: olentojen tila vain lähellä pelaajia, harvempi päivitys kaukaisille.
+
 ### Vaihe 2 – yhteinen maailma
 
 - Kellonaika ja sää isännältä (`dayT`, `weather`, tuuli) säännöllisesti.
@@ -163,7 +172,7 @@ Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkist
 - Ulottuvuudet ja luolastot (kaikki samaan ulottuvuuteen; portaali vie vain astujan), pomot ja pomomusiikki,
   nukkuminen (kaikkien pitää olla sängyssä), loppujakso ja lopputekstit, kierrokset (cycle.js).
 - Yhteyden palautus katkoksen jälkeen (sama nimi → sama hahmo).
-- Tekstichat (valinnainen).
+- ~~Tekstichat~~ – tehty jo v4.45 (m0.02, käyttäjän pyyntö).
 
 ## 4. Tasapaino ja säännöt
 

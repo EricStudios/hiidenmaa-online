@@ -1287,3 +1287,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Huom. satunnaiset tarkistusrivit:** `tarkistus.mjs`:n "v1.90 pomon kuolema" ja "v4.14 esineet eivät mene seinän läpi" epäonnistuivat kerran kumpikin
   (satunnaisuus, ei muutosten syytä) – sama ajo uudelleen = KAIKKI OK. Aja uudelleen ennen kuin etsit vikaa.
 
+## 197. Vieras putosi pelistä "Yhteys isäntään katkesi" (v4.45, kehitysvaiheessa)
+- **Oire:** testissä vieras palasi valikkoon kesken pelin, vaikka yhteys oli kunnossa. Pahimmillaan heti liittymisen jälkeen.
+- **Syy:** 1) katkosvahti oli pelin ruutupäivityksessä (`requestAnimationFrame`). Raskaalla koneella ruutu voi ehtiä ennen jonossa odottavia verkkoviestejä,
+  ja maailman lataus jumittaa selaimen yli 10 s → viestejä "ei tullut". 2) Taustalla olevassa välilehdessä selain pysäyttää ruutupäivityksen → isäntä
+  lakkasi lähettämästä ja vieras katkesi 10 s:ssa. 3) Isäntä pudotti vieraan, joka latasi vielä maailmaa (ei sijainteja).
+- **Ratkaisu (net.js):** katkosvahti `netWatch` ajastimessa (1 s, kaksi peräkkäistä havaintoa); oma jumitus yli 2 s ei ole katkos (`gap>2000` → aikaleimat
+  nollautuvat); taustalla `setInterval` ajaa `netTick`:iä, ja saapuvaan vastataan heti (`NET_KEEP`); vieraalla latauksen armonaika `NET_LOAD_GRACE` 50 s.
+- **Testissä huomattavaa:** latausruudun aikana (`ldBusy()`) peli ohittaa näppäimet tarkoituksella – odota `!ldBusy()` ennen näppäilyä. Playwrightin
+  `keyboard.type` syöttää ä/ö-merkit `insertText`:llä, joka raskaassa kuormassa voi korvata kentän sisällön (työkalun ilmiö, ei pelin vika).
+
