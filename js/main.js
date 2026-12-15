@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.45';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.46';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -18,7 +18,7 @@ function hasSave(){return slotMeta().some(Boolean);}
 // v1.43 (lista 4, kohta 32): taukovalikon tila – Tauko (maailma pysähtyy) tai Käynnissä (maailma päivittyy valikon takana)
 let pauseRun=false,intro=null,menuVis=true,uiAlt=false;   // intro ennen karttavaihdon jatkoa (KORJAUKSET 22)
 try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}
-function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){b.hidden=!inGame;$('#bRunT').textContent='Tila: '+(pauseRun?'Käynnissä':'Tauko');b.classList.toggle('on',pauseRun);}}
+function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){b.hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.46 vieras ei voi pysäyttää peliä */$('#bRunT').textContent='Tila: '+(pauseRun?'Käynnissä':'Tauko');b.classList.toggle('on',pauseRun);}}
   const m=slotMeta(),cm=listMeta(curList);$('#mapName').textContent=inGame?`Kartta: ${MAP.name}`:'';$('#curWorld').textContent=(typeof NET!=='undefined'&&NET.mode==='guest')?`Vieraana: ${NET.hostName}`:(inGame&&curSlot>=0&&cm[curSlot]?`${curList==='mp'?'Moninpeli':'Maailma'}: ${cm[curSlot].name}${typeof NET!=='undefined'&&NET.mode==='host'?' · koodi '+NET.code:''}`:'');renderWorlds();
   // v1.46: sankaripainike – jatka viimeisintä maailmaa tai aloita ensimmäinen; Maailmat-painikkeen alateksti
   {const used=m.filter(Boolean).length,li=lastWorld(m),c=$('#bContinue');if(c){c.hidden=inGame;
@@ -205,9 +205,12 @@ function switchMap(id,pending,data,seed){try{localStorage.setItem('hmo_map',Stri
   reloading=true;$('#fade').style.opacity=1;const mp=window.__mus&&window.__mus.state.playing;if(mp){window.__mus.stop(.5);setTimeout(()=>location.reload(),550);}else location.reload();return true;}   // v2.53 musiikki häivyttäen
 /* v2.69 uusi maailma: uusi seed ja satunnainen kartta → uudelleenlataus. Tuore (käyttämätön) ladattu maailma käytetään sellaisenaan (ensikäynti). */
 function worldFresh(){try{return localStorage.getItem('hmo_fresh')===MAP_ID+':'+SEED;}catch(e){return false;}}
-function startNewGame(o){o=o||{};const fresh=worldFresh()&&!o.seed,id=fresh?MAP_ID:Math.floor(Math.random()*MAPS.length),sd=o.seed||(fresh?SEED:newSeed());
-  if((id!==MAP_ID||sd!==SEED)&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hmo_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
-function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();setCurSlot(f<0?0:f);}const mid=s.mapId||0,sd=s.seed|0;if((mid!==MAP_ID||sd!==SEED)&&switchMap(mid,'load',JSON.stringify(s),sd))return;saveLoad(s,welcome);}
+function startNewGame(o){o=o||{};const fresh=worldFresh()&&!o.seed&&!netDirty(),id=fresh?MAP_ID:Math.floor(Math.random()*MAPS.length),sd=o.seed||(fresh?SEED:newSeed());
+  if((id!==MAP_ID||sd!==SEED||netDirty())&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hmo_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
+/* v4.46 vieraana ollut maailma on yhä muistissa (net.js NET.dirty) → seuraava maailma aina uudelleenlatauksella */
+function netFrozenM(){return typeof netFrozen==='function'&&netFrozen();}
+function netDirty(){return typeof NET!=='undefined'&&!!NET.dirty;}
+function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();setCurSlot(f<0?0:f);}const mid=s.mapId||0,sd=s.seed|0;if((mid!==MAP_ID||sd!==SEED||netDirty())&&switchMap(mid,'load',JSON.stringify(s),sd))return;saveLoad(s,welcome);}
 /* v2.59 TALLENNUKSEN JATKAMINEN LATAUSNÄYTÖLLÄ (ennen loadData jäädytti näytön): riimukivi (__ldShow) → lataus seuraavassa ruudussa → muutama
    ruutu varjostimille → valmis-leimahdus, häivytys peliin (__ldDone). Pelaaja suojassa (P.spawnProt) latausnäytön ajan. */
 const SAVE_LD_FRAMES=20;
@@ -509,14 +512,14 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
-    if(state==='play'||state==='ui')worldStep(Math.min(WSTEP_MAX,raw));   // v2.93 DEV maailman nopeus
+    if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(WSTEP_MAX,raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof tutTick==='function')tutTick(dt);   // v2.71 opastus ja kertavinkit
     if(state==='dead')deathTick(dt);   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana
     else if(state==='menu'&&MENU_V2_OFF)menuCamOld(dt);
     else if(state==='menu'){uwOverlayOff();   /* v2.18: vedenalainen sävy ja hukkumisreunat eivät jää valikon päälle (KORJAUKSET 47: ei omaksi if-riviksi ketjun keskelle) */
       if(SET.menuBg==='3d'){mbgShow(false);menuCam(Math.min(.25,raw));}else{mbgFrame(now);skip3d=true;}}   // v1.25: kuvat = ei 3D-piirtoa valikossa   // v1.25: kuvat = ei 3D-piirtoa valikossa
     else if(state==='intro'){update(dt);introCam(dt);}
-    else if(state==='paused'&&pauseRun)worldStep(dt);   // v1.43: Käynnissä-tila
+    else if(state==='paused'&&pauseRun&&!netFrozenM())worldStep(dt);   // v1.43: Käynnissä-tila
     else if(state==='paused'){updateEnvironment(0);updateGrass();updateLights();if(typeof updateMist==='function')updateMist(0);}   // v1.35 (kohta 18): asetusmuutokset näkyvät heti myös tauolla
     else if(state==='dead'||state==='win'){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}
     else if(state==='end'&&endSkip3d())skip3d=true;   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä

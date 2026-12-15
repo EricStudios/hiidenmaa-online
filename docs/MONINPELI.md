@@ -11,7 +11,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | Vaihe | Sisältö | Tila |
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
-| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02) |
+| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
 | 2 | Yhteinen maailma | tulossa |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
@@ -135,6 +135,11 @@ Toteutus (v4.44): `js/net.js`, `js/netplayers.js`, `js/netmenu.js`, kirjasto `js
 Sijainnit 15/s, piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva ilman isännän reppua (vieraan reppu tyhjä vaiheeseen 4 asti).
 Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
 Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
+
+**Hallinta (v4.46, m0.03, käyttäjä 15.12.):** isännän Uusi koodi (`netNewCode`: uusi PeerJS-tunnus, vanha irti palvelimesta `disconnect()`, yhteydet säilyvät)
+ja Lukitse (`netLock`, vieras saa `deny lock`; liittymislippu `tk` päästää jo aloittaneen uudelleenlatauksen jälkeen). Nimi pakollinen, vaihto `{t:'name'}`.
+**PÄÄTÖS (tauko):** vain isäntä pysäyttää → `{t:'pause'}` → vieraalla maailma seis; vieraalla aina Käynnissä-tila. **PÄÄTÖS (putoaminen):** vieras ei lataa
+sivua, vaan häipyy päävalikkoon (`nmLeave`), syy `{t:'bye',why}`. Muistissa isännän maailma → seuraava maailma uudelleenlatauksella (`NET.dirty`).
 
 **Chat (v4.45, m0.02, käyttäjä 15.12.):** `js/netchat.js`. Avaus Enter (T on jo tehtävän piilotus; näppäin vaihdettavissa, mobiilissa Lisää › Chat),
 Enter lähettää, Esc sulkee. Viestit isännän kautta (enintään 100 merkkiä, 2 / s), rivit häipyvät 10 s, auki = 50 viimeistä. Liittymisestä (ja pelin
