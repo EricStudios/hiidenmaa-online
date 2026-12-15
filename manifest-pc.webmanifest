@@ -1,10 +1,10 @@
 {
-  "id": "./index.html",
+  "id": "/hiidenmaa-online/",
   "name": "Hiidenmaa Online",
   "short_name": "Hiidenmaa Online",
   "description": "Selviytymispeli saarella – keräily, rakentaminen, taistelu ja ulottuvuudet.",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/hiidenmaa-online/index.html",
+  "scope": "/hiidenmaa-online/",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#0a0806",

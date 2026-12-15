@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Keskustelu ja kysymykset
-    url: https://github.com/EricStudios/hiidenmaa/discussions
+    url: https://github.com/EricStudios/hiidenmaa-online/discussions
     about: Juttele muiden pelaajien kanssa, kysy neuvoa tai kerro omista seikkailuistasi.
-  - name: Pelaa Hiidenmaata
-    url: https://ericstudios.github.io/hiidenmaa/
+  - name: Pelaa Hiidenmaa Onlinea
+    url: https://ericstudios.github.io/hiidenmaa-online/
     about: Peli selaimessa, ilmaiseksi.

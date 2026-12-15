@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- v3.50 puhelimen aloitusnäyttö (vain mobiilissa käytössä; manifest lisätään boot.js:ssä puhelimella) -->
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hiidenmaa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Hiidenmaa Online">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Hiidenmaa Online</title>
 <!-- v4.31 linkin esikatselu (WhatsApp, Discord, Messenger, iMessage …): kuva img/esikatselu.jpg 1200×630 (bannerista), otsikko ja kuvaus -->
 <meta name="description" content="Selviytymisseikkailu suomalaisen kansanuskon saarella: kerää, rakenna, kalasta ja kohtaa Kalmanvartija. Pelaa suoraan selaimessa.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Hiidenmaa"><meta property="og:locale" content="fi_FI">
-<meta property="og:title" content="Hiidenmaa – selviytymisseikkailu"><meta property="og:description" content="Selviytymisseikkailu suomalaisen kansanuskon saarella: kerää, rakenna, kalasta ja kohtaa Kalmanvartija. Pelaa suoraan selaimessa.">
-<meta property="og:url" content="https://ericstudios.github.io/hiidenmaa/"><meta property="og:image" content="https://ericstudios.github.io/hiidenmaa/img/esikatselu.jpg"><meta property="og:image:secure_url" content="https://ericstudios.github.io/hiidenmaa/img/esikatselu.jpg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Hiidenmaa Online"><meta property="og:locale" content="fi_FI">
+<meta property="og:title" content="Hiidenmaa Online – selviytymisseikkailu"><meta property="og:description" content="Selviytymisseikkailu suomalaisen kansanuskon saarella: kerää, rakenna, kalasta ja kohtaa Kalmanvartija. Pelaa suoraan selaimessa.">
+<meta property="og:url" content="https://ericstudios.github.io/hiidenmaa-online/"><meta property="og:image" content="https://ericstudios.github.io/hiidenmaa-online/img/esikatselu.jpg"><meta property="og:image:secure_url" content="https://ericstudios.github.io/hiidenmaa-online/img/esikatselu.jpg">
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Hiidenmaa – seikkailija mäen rinteellä metsäisen saaren yllä">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hiidenmaa – selviytymisseikkailu"><meta name="twitter:description" content="Selviytymisseikkailu suomalaisen kansanuskon saarella: kerää, rakenna, kalasta ja kohtaa Kalmanvartija. Pelaa suoraan selaimessa."><meta name="twitter:image" content="https://ericstudios.github.io/hiidenmaa/img/esikatselu.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hiidenmaa Online – selviytymisseikkailu"><meta name="twitter:description" content="Selviytymisseikkailu suomalaisen kansanuskon saarella: kerää, rakenna, kalasta ja kohtaa Kalmanvartija. Pelaa suoraan selaimessa."><meta name="twitter:image" content="https://ericstudios.github.io/hiidenmaa-online/img/esikatselu.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4.42">
+<link rel="stylesheet" href="css/style.css?v=4.43">
 </head>
 <body>
 
@@ -48,8 +48,8 @@
 (function(){var n=0;
   /* v1.52: haetaan elementit joka kutsulla, koska latausnäyttö voidaan näyttää uudelleen (uusi maailma, __ldShow) */
   window.__ldSet=function(k){window.__ldLast=Date.now();var R=document.querySelectorAll('#loadScr .lsR'),bar=document.getElementById('lsBarI');if(!bar)return;k=Math.max(0,Math.min(1,k));var on=Math.round(k*R.length);for(var i=0;i<R.length;i++)R[i].classList.toggle('on',i<on);bar.style.width=(k*100)+'%';ldMu(k);};
-  /* v3.66 varmistus: jos päävalikon kappale ei vielä alkanut (lyhyt intro aloittaa sen jo ennen logoa, boot.js), se alkaa käynnistyksen latauksessa, kun riimukivi on puolivälissä; pitkän intron teema jatkuu (muMenu); ei, jos peli jatkuu suoraan peliin (hiidenmaa_pending) */
-  function ldMu(k){if(window.__ldMuDone||k<.5||window.__splashOn)return;var s=document.getElementById('loadScr');if(!s||s.dataset.later)return;try{if(sessionStorage.getItem('hiidenmaa_pending'))return;}catch(e){}
+  /* v3.66 varmistus: jos päävalikon kappale ei vielä alkanut (lyhyt intro aloittaa sen jo ennen logoa, boot.js), se alkaa käynnistyksen latauksessa, kun riimukivi on puolivälissä; pitkän intron teema jatkuu (muMenu); ei, jos peli jatkuu suoraan peliin (hmo_pending) */
+  function ldMu(k){if(window.__ldMuDone||k<.5||window.__splashOn)return;var s=document.getElementById('loadScr');if(!s||s.dataset.later)return;try{if(sessionStorage.getItem('hmo_pending'))return;}catch(e){}
     if(!window.__mus||!window.__mus.menu)return;window.__ldMuDone=1;try{window.__mus.menu();}catch(e){}}
   document.addEventListener('load',function(e){var t=e.target;if(t&&t.tagName==='SCRIPT'&&t.src){n++;window.__ldSet(n/(window.__ldT||29)*.94);}},true);
   var V=['Kivi muistaa myrskyn äänen,<br>juuret juoksun vanhan veden.','Yhdeksän on talven taakka,<br>yksi tuli yötä vastaan.',
@@ -90,51 +90,51 @@
 </div>
 <script>/* v1.60: pelin skriptit (latausjärjestys!) ladataan js/boot.js:ssä vasta aloitusjakson ja testin jälkeen. Ensimmäinen = three.js. */
 window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'js/core.js?v=4.42',
-  'js/world.js?v=4.42',
-  'js/render.js?v=4.42',
-  'js/zfight.js?v=4.42',
-  'js/collision.js?v=4.42',
-  'js/items.js?v=4.42',
-  'js/audio.js?v=4.42',
-  'js/models.js?v=4.42',
-  'js/bossmodels.js?v=4.42',
-  'js/resources.js?v=4.42',
-  'js/landmarks.js?v=4.42',
-  'js/pieces.js?v=4.42',
-  'js/mobs.js?v=4.42',
-  'js/dungeons.js?v=4.42',
-  'js/story.js?v=4.42',
-  'js/state.js?v=4.42',
-  'js/effects.js?v=4.42',
-  'js/settings.js?v=4.42',
-  'js/input.js?v=4.42',
-  'js/actions.js?v=4.42',
-  'js/resin.js?v=4.42',
-  'js/pot.js?v=4.42',
-  'js/farm.js?v=4.42',
-  'js/smelt.js?v=4.42',
-  'js/fish.js?v=4.42',
-  'js/tackle.js?v=4.42',
-  'js/fishbook.js?v=4.42',
-  'js/fishphys.js?v=4.42',
-  'js/inspect.js?v=4.42',
-  'js/building.js?v=4.42',
-  'js/environment.js?v=4.42',
-  'js/forestrays.js?v=4.42',
-  'js/player.js?v=4.42',
-  'js/ai.js?v=4.42',
-  'js/camera.js?v=4.42',
-  'js/ui.js?v=4.42',
-  'js/buildinfo.js?v=4.42',
-  'js/progress.js?v=4.42',
-  'js/tutorial.js?v=4.42',
-  'js/save.js?v=4.42',
-  'js/menubg.js?v=4.42',
-  'js/ending.js?v=4.42','js/cycle.js?v=4.42',
-  'js/mobile.js?v=4.42',
-  'js/main.js?v=4.42'];</script>
-<script src="js/boot.js?v=4.42"></script>
+  'js/core.js?v=4.43',
+  'js/world.js?v=4.43',
+  'js/render.js?v=4.43',
+  'js/zfight.js?v=4.43',
+  'js/collision.js?v=4.43',
+  'js/items.js?v=4.43',
+  'js/audio.js?v=4.43',
+  'js/models.js?v=4.43',
+  'js/bossmodels.js?v=4.43',
+  'js/resources.js?v=4.43',
+  'js/landmarks.js?v=4.43',
+  'js/pieces.js?v=4.43',
+  'js/mobs.js?v=4.43',
+  'js/dungeons.js?v=4.43',
+  'js/story.js?v=4.43',
+  'js/state.js?v=4.43',
+  'js/effects.js?v=4.43',
+  'js/settings.js?v=4.43',
+  'js/input.js?v=4.43',
+  'js/actions.js?v=4.43',
+  'js/resin.js?v=4.43',
+  'js/pot.js?v=4.43',
+  'js/farm.js?v=4.43',
+  'js/smelt.js?v=4.43',
+  'js/fish.js?v=4.43',
+  'js/tackle.js?v=4.43',
+  'js/fishbook.js?v=4.43',
+  'js/fishphys.js?v=4.43',
+  'js/inspect.js?v=4.43',
+  'js/building.js?v=4.43',
+  'js/environment.js?v=4.43',
+  'js/forestrays.js?v=4.43',
+  'js/player.js?v=4.43',
+  'js/ai.js?v=4.43',
+  'js/camera.js?v=4.43',
+  'js/ui.js?v=4.43',
+  'js/buildinfo.js?v=4.43',
+  'js/progress.js?v=4.43',
+  'js/tutorial.js?v=4.43',
+  'js/save.js?v=4.43',
+  'js/menubg.js?v=4.43',
+  'js/ending.js?v=4.43','js/cycle.js?v=4.43',
+  'js/mobile.js?v=4.43',
+  'js/main.js?v=4.43'];</script>
+<script src="js/boot.js?v=4.43"></script>
 <div id="game"></div>
 <div id="bossDark"></div><div id="uwTint"></div><div id="drownV"></div><div id="hurt"></div>
 <div id="introT" hidden><b>Hiidenmaa</b><i></i><small id="introMap"></small><span class="skip">Ohita: napsauta hiirellä</span></div>
@@ -265,7 +265,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   <canvas id="menuFx"></canvas>
   <!-- v1.46: päänäkymä (ei vieritystä) ja vaihtuva leveä näkymä (Maailmat / Näppäimet / Asetukset), Takaisin-painike tai P -->
   <div class="inner mHome">
-    <h1 class="title mTitle"><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span><span class="mBeta"><span class="mBetaT">ONLINE</span><span class="mVer">Selviytymispeli · versio 4.42</span></span></h1>
+    <h1 class="title mTitle"><span class="tWord" data-text="Hiidenmaa">Hiidenmaa</span><span class="tRunes" aria-hidden="true">ᚺᛁᛁᛞᛖᚾᛗᚨᚨ</span><span class="mBeta"><span class="mBetaT">ONLINE</span><span class="mVer">Selviytymispeli · versio 4.43</span></span></h1>
     <p class="lede">Haaksirikko jätti sinut saarelle, jota yhdeksän talven ajan on hallinnut kivinen Kalmanvartija. Kaada puita, rakenna suoja ennen yötä, tao kuparista ase ja herätä vartija kivikehässä.</p>
     <div class="menuBtns">
       <p class="note" id="mapName" style="margin:0 0 6px"></p>
@@ -319,7 +319,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <script>
 /* v1.26 käynnistysvahti: näyttää virheet ruudulla (versio mukana) ja ohjeen, jos peli ei käynnisty 20 s:ssa.
    Syy: v1.23:ssa peli kaatui käynnistyksessä hiljaa (musta ruutu); raw.githack/selain voi myös näyttää vanhaa versiota välimuistista. */
-window.HV='4.42';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);
+window.HV='4.43';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);
     /* v3.78 käyttäjä: 4 napautusta / klikkausta 2 s:n sisällä piilottaa ruudun (ettei se peitä peliä); uusi virhe tuo sen takaisin */
     var tp=[];b.addEventListener('pointerdown',function(ev){ev.stopPropagation();var n0=Date.now();tp.push(n0);while(tp.length&&n0-tp[0]>2000)tp.shift();if(tp.length>=4){tp=[];b.hidden=true;b.dataset.m='';}},true);
     b.addEventListener('click',function(ev){ev.stopPropagation();},true);}

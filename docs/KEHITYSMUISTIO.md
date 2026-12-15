@@ -9,7 +9,11 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
 `EricStudios/hiidenmaa`). Suunnitelma ja vaiheet: `docs/MONINPELI.md`. Alla oleva historia on yksinpelin historiaa.
 
 - Online-aloitus: README ilman kuvia (kehitysversio), `<title>` ja manifestien nimi "Hiidenmaa Online",
-  päävalikon logon alla **ONLINE** (yksinpelissä 1.0; tarkistusrivit päivitetty). Seuraavaksi vaihe 0 (tallennusten erotus `hmo_`).
+  päävalikon logon alla **ONLINE** (yksinpelissä 1.0; tarkistusrivit päivitetty).
+- **Versio 4.43 – vaihe 0 (erotus yksinpelistä):** kaikki localStorage-/sessionStorage-avaimet `hiidenmaa_` → `hmo_`, IndexedDB `hmo_kuvat`; tuonti
+  "Tuo yksinpelin maailmat" (save.js `spImport`, kopio vapaisiin paikkoihin, `hmo_spDone`); manifestit `id`/`start_url`/`scope` `/hiidenmaa-online/`,
+  linkin esikatselu (og/twitter) ja `.github`-pohjat uuteen osoitteeseen. **PÄÄTÖS:** yksinpelin etuliite vain `SP_PFX`:ssä (tarkistusrivi v4.43).
+  Tallennuksen ladattava tiedosto `hiidenmaa-online_paiva….txt`. Seuraavaksi vaihe 1 (prototyyppi).
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -982,6 +986,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.43 (Online vaihe 0: erotus yksinpelistä, 15.12.)
+- Selaimen tallennusavaimet `hmo_` (ennen `hiidenmaa_`, ~40 avainta: maailmat, asetukset, näppäimet, kartta, seed, vinkit …), sessionStorage samoin, IndexedDB `hmo_kuvat`.
+- Maailmat-näkymään "Tuo yksinpelin maailmat (N)": kopioi maailmat (+ kuvakaappaukset uudella paikkanumerolla) ja puuttuvat yleiset tiedot (`SP_COPY`). Ei poista alkuperäisiä.
+- Manifestit (`/hiidenmaa-online/`), og/twitter-osoitteet ja otsikot "Hiidenmaa Online", `.github/ISSUE_TEMPLATE/config.yml` uuteen repoon.
+- Tarkistusrivit: avaimet + manifestit + og:url, tuonti (kopio, ei kahdesti, alkuperäiset säilyvät).
 
 ### v4.42 (käyttäjä 15.12.: 1.0-julkaisu)
 - BETA-teksti pois päävalikosta: logon alla "1.0". README:n alarivi "EricStudios · versio 1.0".

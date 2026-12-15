@@ -317,12 +317,12 @@ function tkDecoSync(){for(const e of PKW.list){const sg=pakkiSig(e.o.box);if(sg!
   for(const p of pieces)if(p.t==='kalapoyta'&&p.data.pk&&pakkiSig(p.data.pk.box)!==p.data.pk._sig)tkTableVis(p);
   {const o=equipped('offhand');if(o&&o.id==='kalapakki'&&offKey&&offKey.split('#')[2]!==pakkiSig(o.box))updateGear();}}
 /* ---------------- HUD ---------------- */
-/* v3.38 käyttäjä: vavan vihjeet (mato koukkuun / solmi siima / ei siimaa) vain ensimmäisellä kerralla, 8 s (localStorage hiidenmaa_tkHint) */
+/* v3.38 käyttäjä: vavan vihjeet (mato koukkuun / solmi siima / ei siimaa) vain ensimmäisellä kerralla, 8 s (localStorage hmo_tkHint) */
 const TK_HINT_T=8000,_tkHS={};
 // v3.42 'jää pahasti kalaan' -kerroin tekstinä
 function tkDeepTxt(k){k=k??1;return (k>=1.35?'usein':k>=1.1?'melko usein':k>.9?'tavallisesti':k>.75?'harvemmin':'harvoin')+` (×${tkFmt(k)})`;}
-function tkHintOnce(k){let seen={};try{seen=JSON.parse(localStorage.getItem('hiidenmaa_tkHint')||'{}');}catch(e){}const now=performance.now();
-  if(_tkHS[k]==null){if(seen[k])return false;_tkHS[k]=now;seen[k]=1;try{localStorage.setItem('hiidenmaa_tkHint',JSON.stringify(seen));}catch(e){}}
+function tkHintOnce(k){let seen={};try{seen=JSON.parse(localStorage.getItem('hmo_tkHint')||'{}');}catch(e){}const now=performance.now();
+  if(_tkHS[k]==null){if(seen[k])return false;_tkHS[k]=now;seen[k]=1;try{localStorage.setItem('hmo_tkHint',JSON.stringify(seen));}catch(e){}}
   return now-_tkHS[k]<TK_HINT_T;}
 function tkHud(el){if(TKA.on){el.hidden=false;el.className='wait';el.innerHTML=`<div class="fb"><i class="pr" style="width:${Math.round(TKA.t/TKA.T*100)}%"></i></div>`;return true;}
   if(FS.st==='spin'){el.hidden=true;return true;}   // v3.54 käyttäjä: ei virvelin selostusriviä

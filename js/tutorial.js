@@ -33,10 +33,10 @@ const TUT_STEPS=[
 const TUT_MOVE_DONE=['fwd','left','back','right','run','jump','crouch'];   // v2.80 kyykky (C) pakollinen kuten muut
 const tutOn=()=>TUT.on;
 // opastuksen oletus uuden maailman valinnassa: ensimmäinen maailma koskaan (ei tallennuksia eikä läpikäytyä opastusta) tai asetus päällä
-function tutDefault(){let done=false;try{done=localStorage.getItem('hiidenmaa_tutdone')==='1';}catch(e){}return !!SET.tutNext||(!done&&!slotMeta().some(Boolean));}
-function tutChoose(on){try{sessionStorage.setItem('hiidenmaa_tutgo',on?'1':'0');}catch(e){}}
+function tutDefault(){let done=false;try{done=localStorage.getItem('hmo_tutdone')==='1';}catch(e){}return !!SET.tutNext||(!done&&!slotMeta().some(Boolean));}
+function tutChoose(on){try{sessionStorage.setItem('hmo_tutgo',on?'1':'0');}catch(e){}}
 // kutsutaan uuden maailman newGame()-kutsun jälkeen (main.js, molemmat polut): opastus alkaa alkulennon jälkeen (endIntro → tutMaybeStart)
-function tutOnNewWorld(){let go=null;try{go=sessionStorage.getItem('hiidenmaa_tutgo');sessionStorage.removeItem('hiidenmaa_tutgo');}catch(e){}
+function tutOnNewWorld(){let go=null;try{go=sessionStorage.getItem('hmo_tutgo');sessionStorage.removeItem('hmo_tutgo');}catch(e){}
   if(go===null)go=tutDefault()?'1':'0';if(go==='1'){if(SET.tutNext)flags.tipsRe=1;flags.tut=1;flags.tips={};TUT.pending=true;}}   // v3.02 erikseen päälle laitettu opastus → nähdyt vinkit uudelleen tässä maailmassa (flags.tipsRe), ohitus peruu
 function tutMaybeStart(){if(!TUT.pending||TUT.on)return;if(typeof MOB!=='undefined'&&MOB.on){TUT.pending=false;return;}   /* v3.49 näppäinopastus ei mobiilissa (jumittaisi) */const ld=document.getElementById('loadScr');
   if((ld&&!ld.classList.contains('out')&&getComputedStyle(ld).display!=='none')||state!=='play'){setTimeout(tutMaybeStart,400);return;}   // odota latausnäytön ja alkulennon loppu
@@ -60,7 +60,7 @@ function tutPlace(){const S=TUT_STEPS[TUT.i],d=TUT.el;if(!S||!d)return;const car
   if(r.bottom+230<innerHeight){card.style.top=(r.bottom+18)+'px';card.classList.add('up');}else{card.style.top=Math.max(12,r.top-18-card.offsetHeight)+'px';card.classList.add('dn');}}
 function tutNext(){const S=TUT_STEPS[TUT.i];if(!S||!TUT.on)return;if(typeof mSnd==='function')mSnd('napit','klikkaus');TUT.i++;if(TUT.i>=TUT_STEPS.length){tutEnd(false);return;}tutShow();}
 function tutSkipAsk(){keyDialog('Ohitetaanko opastus?',[['Vahvista',()=>tutEnd(true)],['Peruuta',null]],'Opastuksen voi ottaa uudelleen käyttöön: Asetukset › Ohjaus › Opastus seuraavassa uudessa maailmassa.');}
-function tutEnd(skipped){TUT.on=false;TUT.hold=false;TUT.pending=false;if(TUT.el)TUT.el.hidden=true;try{localStorage.setItem('hiidenmaa_tutdone','1');}catch(e){}
+function tutEnd(skipped){TUT.on=false;TUT.hold=false;TUT.pending=false;if(TUT.el)TUT.el.hidden=true;try{localStorage.setItem('hmo_tutdone','1');}catch(e){}
   if(SET.tutNext){SET.tutNext=false;saveSet();}if(skipped&&flags){flags.tut=0;flags.tipsRe=0;}   /* v3.02 ohitettu → nähtyjä vinkkejä ei toisteta (uudet vinkit näkyvät silti) */
   if(!skipped)msg('Opastus valmis – hyvää matkaa Hiidenmaassa!','loot');if(state==='play'&&!openPanel&&!locked)requestLock();}
 // näppäimet opastuksen aikana (input.js): pysäytyksessä vain vaiheen sallimat toiminnot, Enter = jatka. Palauttaa true, kun näppäin käsiteltiin tai estettiin.
@@ -106,11 +106,11 @@ const TIPS=[
   {id:'ulottuvuus',c:()=>P.inDun&&!!P.realm&&tipRealmT>=TIP_REALM_DELAY,d:()=>`Ulottuvuudessa portti vie takaisin saarelle. Pomo herää, kun astut sen kammioon – varaa ruokaa ja parannusjuomia.`},
   {id:'taso',u:()=>openPanel==='prog',c:()=>playerLevel()>=2,d:()=>`Uusi taso! ${kL('prog')} näyttää, mitä sait ja mitä seuraavat tasot avaavat.`},
 ];
-/* v2.82 / v3.02 VINKIT KERRAN PELAAJALLE (käyttäjä): nähty vinkki muistetaan kaikkien maailmojen yli (localStorage hiidenmaa_tipseen) – sama vinkki ei
+/* v2.82 / v3.02 VINKIT KERRAN PELAAJALLE (käyttäjä): nähty vinkki muistetaan kaikkien maailmojen yli (localStorage hmo_tipseen) – sama vinkki ei
    tule uudelleen eri eikä uudessa maailmassa. Uusi pelaaja saa kaikki vinkit ensimmäisessä maailmassaan (myös ilman opastusta). Nähdyt vinkit
    toistuvat VAIN, kun alun opastus on laitettu erikseen päälle (Asetukset › Opastus seuraavassa uudessa maailmassa → flags.tipsRe) eikä sitä ohiteta. */
-function tipSeenG(){try{return JSON.parse(localStorage.getItem('hiidenmaa_tipseen')||'{}')||{};}catch(e){return {};}}
-function tipSeenSet(id){const o=tipSeenG();o[id]=1;try{localStorage.setItem('hiidenmaa_tipseen',JSON.stringify(o));}catch(e){}}
+function tipSeenG(){try{return JSON.parse(localStorage.getItem('hmo_tipseen')||'{}')||{};}catch(e){return {};}}
+function tipSeenSet(id){const o=tipSeenG();o[id]=1;try{localStorage.setItem('hmo_tipseen',JSON.stringify(o));}catch(e){}}
 const TIP_REALM_DELAY=15;let tipRealmT=0;   // v3.77 käyttäjä: ulottuvuusvinkki vasta 15 s portista tulon jälkeen
 function tipsTick(dt){if(!flags||state!=='play'||P.dead||ENDG.mute)return;tipRealmT=P.inDun&&P.realm?tipRealmT+dt:0;if(typeof MOB!=='undefined'&&MOB.on)return;   // v3.49 näppäinvinkit eivät koske mobiilia
  if(typeof hintL1==='function'&&!hintL1()){tipDismiss();return;}   // v3.08 porras 1: ei kertavinkkejä

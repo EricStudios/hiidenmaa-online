@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.42';
+:root{--css-v:'4.43';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -493,6 +493,9 @@ button:focus,select:focus{outline:none}
 #menu .world .wBtns{margin-top:auto;gap:6px}#menu .world .wBtns .btn{flex:1;padding:8px 10px;font-weight:700;transition:transform .15s,box-shadow .2s,border-color .2s}
 #menu .world .wBtns .btn:hover{transform:translateY(-1px);box-shadow:0 0 12px rgba(232,164,74,.3)}
 #menu .world::after{content:"ᛗ";position:absolute;right:14px;top:10px;font:400 26px serif;color:#e8a44a;opacity:.25}
+#menu .wImp{grid-column:1/-1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 14px;border:1px solid rgba(232,164,74,.35);border-radius:5px;background:rgba(232,164,74,.06)}
+#menu .wImp .note{margin:0}
+#menu .wImpDone{grid-column:1/-1;margin:0;color:#e8c27a}
 #menu .wNew{grid-column:1/-1;display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;padding:14px;border:1px dashed rgba(232,164,74,.5);border-radius:5px;background:rgba(232,164,74,.04)}
 #menu .wNew input.search{flex:1;min-width:200px;font-size:16px}#menu .wNew .mbtn{flex:1;min-width:260px;margin:0}
 @media (max-height:760px){:where(html:not(.rot)) .mTitle .tWord{font-size:clamp(44px,calc(var(--vw,1vw)*6.2),84px)}:where(html:not(.rot)) #menu .lede{font-size:14px;line-height:1.4}:where(html:not(.rot)) #menu .mbtn{min-height:48px;padding-top:7px;padding-bottom:7px}:where(html:not(.rot)) #menu .mbtn.mHero{min-height:72px}:where(html:not(.rot)) #menu .menuBtns{gap:6px}}@media (max-width:760px){:where(html.rot) .mTitle .tWord{font-size:clamp(44px,calc(var(--vw,1vw)*6.2),84px)}:where(html.rot) #menu .lede{font-size:14px;line-height:1.4}:where(html.rot) #menu .mbtn{min-height:48px;padding-top:7px;padding-bottom:7px}:where(html.rot) #menu .mbtn.mHero{min-height:72px}:where(html.rot) #menu .menuBtns{gap:6px}}

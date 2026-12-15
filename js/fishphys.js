@@ -319,7 +319,7 @@ function fpSwimDir(F){let best=Math.random()*TAU,bd=-1e9;for(let i=0;i<12;i++){c
 /* ---------------- SYVÄLLE NIELTY KOUKKU: minipeli ---------------- */
 /* v3.35 käyttäjä: alue ei nopeudu ollenkaan (ennen +0,07 / yritys ja kapeni) – nopeus vaihtelee pehmeästi ±16 % (HG_SPV) perusnopeuden HG_SP0 ympärillä,
    suunta kääntyy pehmeästi (nopeus lähestyy tavoitetta kExp). Ilmoitus: koukku/uistin jäi kiduksiin. Ohjeena hiiren kuva, joka liikkuu sivuttain silmukassa;
-   häipyy kun hiirtä liikutetaan; näytetään 10 ensimmäisellä kerralla (localStorage hiidenmaa_hgHint). */
+   häipyy kun hiirtä liikutetaan; näytetään 10 ensimmäisellä kerralla (localStorage hmo_hgHint). */
 /* v3.83 käyttäjä: punaisen alueen leveys vaihtelee tilanteittain HG_ZW … HG_ZW×HG_ZW_MIN (puolet kapeampi) – hgWidth: arpa (kapein harvinainen, HG_ZW_POW),
    arvokas kala ja syvälle nielty (FS.deepK) kaventavat; leveys pysyy saman irrotuksen ajan (myös uusissa yrityksissä). */
 const HG_SP0=.16,HG_SPV=.16,HG_ZW=.2,HG_ZW_MIN=.5,HG_ZW_POW=1.5,HG_HINT_N=10;
@@ -328,7 +328,7 @@ function fpDeepK(){const r=FS.slot&&FS.slot.rig;if(!r)return 1;if(FS.spin&&r.lur
 function fpHookP(){const V=typeof fishValue==='function'?fishValue(FS.sp,FS.kg,FS.cm||fbLen(FS.sp,FS.kg,.5)):null;const dk=FS.deepK||1;return Math.min(.3*(dk>1?2:1),lerp(FP_HOOK_P[0],FP_HOOK_P[1],V?clamp(V.pct,0,1):.3)*fpDeepK()*dk);}   // v3.53 myöhäinen isku: nielty syvälle (FS.deepK)
 function hgWidth(){const V=typeof fishValue==='function'&&FS.sp?fishValue(FS.sp,FS.kg,FS.cm||fbLen(FS.sp,FS.kg,.5)):null;
   const d=clamp(Math.pow(Math.random(),HG_ZW_POW)*.8+(V?clamp(V.pct,0,1):.3)*.2+((FS.deepK||1)>1?.1:0),0,1);return {zw:HG_ZW*(1-(1-HG_ZW_MIN)*d),d};}
-function hgHintN(v){try{if(v!=null)localStorage.setItem('hiidenmaa_hgHint',String(v));return +(localStorage.getItem('hiidenmaa_hgHint')||0);}catch(e){return 0;}}
+function hgHintN(v){try{if(v!=null)localStorage.setItem('hmo_hgHint',String(v));return +(localStorage.getItem('hmo_hgHint')||0);}catch(e){return 0;}}
 const HG_MOUSE='<svg viewBox="0 0 40 46" width="40" height="46"><path d="M4 23h-3m3 0l3-3m-3 3l3 3M36 23h3m-3 0l-3-3m3 3l-3 3" stroke="#f3e6c4" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".75"/><rect x="11" y="6" width="18" height="30" rx="9" fill="rgba(20,16,12,.55)" stroke="#f3e6c4" stroke-width="2"/><line x1="20" y1="6" x2="20" y2="17" stroke="#f3e6c4" stroke-width="1.6"/><rect x="18.6" y="10" width="2.8" height="5" rx="1.4" fill="#e8a44a"/></svg>';
 function fpUnhookStart(){const lure=!!(FS.spin&&FS.rod&&FS.rod.lureId),thing=lure?'Uistin':'Koukku';
   const W=hgWidth();Object.assign(HG,{on:true,c:.5,cv:0,dir:Math.random()<.5?-1:1,zw:W.zw,d:W.d,mk:.5,fill:.35,tries:0,t:0,ph:[Math.random()*6,Math.random()*6],moved:0});FS.st='unhook';

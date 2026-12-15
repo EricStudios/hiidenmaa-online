@@ -7,7 +7,7 @@ const maps=(process.env.MAPS||'0,1,2,3,4,5').split(',').map(Number);
 for(const mid of maps){
   const p=await br.newPage({viewport:{width:900,height:560}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1]));
   p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::/.test(m.text()))errs.push('console: '+m.text());});
-  await p.addInitScript(id=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_map',String(id));},mid);
+  await p.addInitScript(id=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map',String(id));},mid);
   await p.route('**/three.min.js',r=>r.fulfill({path:THREE_JS,contentType:'application/javascript'}));
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());
   await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window.__game',null,{timeout:180000});

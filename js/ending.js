@@ -340,11 +340,11 @@ function endImgsTick(dt){const L=END.list;if(!L||!L.length)return;END.imgT-=dt;c
     if(q.y<-q.h-20){q.e.remove();END.imgs.splice(i,1);}}}
 function endImgsClear(){for(const q of END.imgs)q.e.remove();END.imgs=[];if(END.backs)for(const b of END.backs){b.style.opacity=0;}}
 
-/* ---------------- PELAAJAN KUVAKAAPPAUKSET (3 / maailma, IndexedDB 'hiidenmaa_kuvat') ----------------
+/* ---------------- PELAAJAN KUVAKAAPPAUKSET (3 / maailma, IndexedDB 'hmo_kuvat') ----------------
    Otetaan automaattisesti hyvällä hetkellä (päivä, ulkona, ei paneelia, ei veden alla): ensimmäinen 4 min pelin jälkeen, sitten 9 min välein kunnes 3,
    sen jälkeen vanhin vaihdetaan 30 min välein. Kuva 640 × 360 JPEG piirron jälkeen (main.js frame → shotGrab). */
 const SHOT={acc:0,want:false,db:null,busy:false,gap:[240,540,540],re:1800,n:-1,slot:-2};
-function shotDb(cb){if(SHOT.db)return cb(SHOT.db);try{const r=indexedDB.open('hiidenmaa_kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onsuccess=()=>{SHOT.db=r.result;cb(SHOT.db);};r.onerror=()=>cb(null);}catch(e){cb(null);}}
+function shotDb(cb){if(SHOT.db)return cb(SHOT.db);try{const r=indexedDB.open('hmo_kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onsuccess=()=>{SHOT.db=r.result;cb(SHOT.db);};r.onerror=()=>cb(null);}catch(e){cb(null);}}
 function shotKey(){return 'slot'+(typeof curSlot==='number'?curSlot:0)+':'+MAP_ID+':'+SEED;}
 function shotGet(cb){shotDb(db=>{if(!db)return cb([]);try{const q=db.transaction('shots').objectStore('shots').get(shotKey());q.onsuccess=()=>cb(Array.isArray(q.result)?q.result:[]);q.onerror=()=>cb([]);}catch(e){cb([]);}});}
 function shotPut(a){shotDb(db=>{if(!db)return;try{db.transaction('shots','readwrite').objectStore('shots').put(a,shotKey());}catch(e){}});}

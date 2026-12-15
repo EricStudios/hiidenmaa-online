@@ -430,7 +430,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## 16. Tallennus (save.js)
 
-- `localStorage` (`hiidenmaa_save_v1`, automaattisesti 90 s välein), pakattu tallennuskoodi (`HM2:`) ja .txt-tiedosto.
+- **Online v4.43 – erillään yksinpelistä:** online-versio tallentaa omiin avaimiinsa (`hmo_*`, kuvakaappaukset IndexedDB `hmo_kuvat`), joten se ei koskaan koske
+  yksinpelin tallennuksiin (molemmat osoitteessa ericstudios.github.io). **Maailmat › Tuo yksinpelin maailmat (N)** (näkyy, kun yksinpelissä on tuomattomia maailmoja):
+  kopioi yksinpelin maailmat vapaisiin paikkoihin (nimi, päivä, taso, kartta, seed ja kuvakaappaukset mukana) ja näppäimet, profiilit, seikkailijan nimen sekä kertavinkit,
+  jos online-versiossa ei vielä ole omia. Alkuperäiset säilyvät. Sama maailma ei tule kahdesti; jos paikat loppuvat, loput voi tuoda maailman poistamisen jälkeen.
+- `localStorage` (`hmo_save_v1`, automaattisesti 90 s välein; Online v4.43: kaikki avaimet `hmo_`, yksinpeli `hiidenmaa_` erillään), pakattu tallennuskoodi (`HM2:`) ja .txt-tiedosto.
 - Tallentuu: pelaaja, reppu, rakennukset, maanmuokkaukset, kaadetut ja siirtyneet puut, haudat, liput (`flags`: tarina, löydöt, avaimet,
   ulottuvuuksien siemenet, kaatuneet pomot, avatut arkut). Ei tallennu: maassa olevat esineet, kaukaiset viholliset.
 
@@ -512,7 +516,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## Lista 4, erä E (v1.43)
 - Latausnäyttö: riimukiven riimut syttyvät latauksen edetessä, sumu, kipinät ja säe.
 - Palaava kävijä näkee käynnistyksessä HIIDENMAA-otsikon (häivytys sisään/ulos, 3,6 s) ja sitten latausnäytön. Otsikossa vain häivytys.
-- Vain ensimmäisellä käynnillä (merkintä localStorage hiidenmaa_intro; F5 ei tyhjennä) 7 s suorituskykytesti ENNEN latausnäyttöä omassa metsänäkymässään (palkki, laskuri, eläva FPS; tulos 9 s:
+- Vain ensimmäisellä käynnillä (merkintä localStorage hmo_intro; F5 ei tyhjennä) 7 s suorituskykytesti ENNEN latausnäyttöä omassa metsänäkymässään (palkki, laskuri, eläva FPS; tulos 9 s:
   FPS, taso, valittu esiasetus + ohje Asetukset › Grafiikka) säätää grafiikan automaattisesti (suositus: ≥50 Medium, 35–50 Medium-, 22–35 Low+, <22 Low).
   Palaavalla pelaajalla ei introa eikä testiä (suoraan latausnäyttöön), eikä grafiikkaa säädetä.
 - Uusi maailma alkaa 6 s introlla pilvien yläpuolelta (ohitettavissa millä tahansa näppäimellä). Ei aloitusjaksoa. Alle Medium-grafiikalla
