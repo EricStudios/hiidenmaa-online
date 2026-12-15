@@ -15,9 +15,9 @@ const ACTIONS=[
 ];
 const BIND_DEF={};for(const a of ACTIONS)BIND_DEF[a[0]]=a[3];
 const BIND=Object.assign({},BIND_DEF);
-try{const k=JSON.parse(localStorage.getItem('hiidenmaa_keys')||'{}');for(const a in k)if(a in BIND_DEF&&typeof k[a]==='string')BIND[a]=k[a];
+try{const k=JSON.parse(localStorage.getItem('hmo_keys')||'{}');for(const a in k)if(a in BIND_DEF&&typeof k[a]==='string')BIND[a]=k[a];
   if(BIND.log===BIND.hud&&!k.hud)BIND.log='KeyL';   /* v1.18: loki siirtyi T → L, T = tehtävä/tavoite (vanha tallennettu T ei törmää) */}catch(e){}
-function saveBinds(){try{localStorage.setItem('hiidenmaa_keys',JSON.stringify(BIND));}catch(e){}}
+function saveBinds(){try{localStorage.setItem('hmo_keys',JSON.stringify(BIND));}catch(e){}}
 // Onko toiminnon näppäin pohjassa (juoksu toimii kummallakin Shiftillä kun oletus)
 const kd=a=>!!keys[BIND[a]]||(a==='run'&&BIND.run==='ShiftLeft'&&!!keys.ShiftRight)||(typeof MOB!=='undefined'&&MOB.on&&mobKd(a));   // v3.49 mobiili (mobile.js)
 function keyLabel(c){if(!c)return '–';if(/^Key/.test(c))return c.slice(3);if(/^Digit/.test(c))return c.slice(5);
@@ -59,7 +59,7 @@ const PRESETS=[
 function presetIdx(){return PRESETS.findIndex(p=>Object.keys(p).every(k=>String(SET[k])===String(p[k])));}
 function applyPreset(i){Object.assign(SET,PRESETS[i]);saveSet();applyGfx();}
 const SET=Object.assign({},SET_DEF);
-try{const sv=JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}');Object.assign(SET,sv);
+try{const sv=JSON.parse(localStorage.getItem('hmo_set')||'{}');Object.assign(SET,sv);
   /* v2.53 äänenvoimakkuudet uudelle asteikolle: 100 % = entinen oletus (olennot ja pelaaja 0,8, valikot 0,7), maksimi 150 % */
   if(!(sv._sv>=1)){for(const [k,b] of [['creVol',.8],['plVol',.8],['uiVol',.7]])if(k in sv)SET[k]=Math.min(1.5,Math.round(sv[k]/b*20)/20);SET._sv=1;}
   // v1.44: uudet esiasetusavaimet (terrLod, mergeSt, shFar) vanhaan tallenteeseen sen esiasetuksen mukaan, jottei nimi muutu Customiksi
@@ -87,7 +87,7 @@ if(!(SET._v>=8)){const MK=['flare','raysQ'],i=PRESETS.findIndex(p=>Object.keys(p
 if(!(SET._v>=9)){const MK=['tallGrass'],i=PRESETS.findIndex(p=>Object.keys(p).every(k=>MK.includes(k)||k==='weeds'||String(SET[k])===String(p[k])));if(i>=0)SET.tallGrass=PRESETS[i].tallGrass;SET._v=9;}
 if(!(SET._v>=10)){const MK=['weeds'],i=PRESETS.findIndex(p=>Object.keys(p).every(k=>MK.includes(k)||String(SET[k])===String(p[k])));if(i>=0)SET.weeds=PRESETS[i].weeds;SET._v=10;}   // v3.06 Ultra-rikkaruohot
 if(!(SET._v>=11)){const i=PRESETS.findIndex(p=>Object.keys(p).every(k=>k==='forestRays'||String(SET[k])===String(p[k])));if(i>=0)SET.forestRays=PRESETS[i].forestRays;SET._v=11;}   // v4.25 valopylväät myös Medium ja Medium+
-function saveSet(){try{localStorage.setItem('hiidenmaa_set',JSON.stringify(SET));}catch(e){}}
+function saveSet(){try{localStorage.setItem('hmo_set',JSON.stringify(SET));}catch(e){}}
 let RDK=1,DETK=1,PF=1,hotSel=0,lastShadowOn=null;
 /* v1.12 automaattisäätö: tasot nousevat kun peli nykii (main.js autoQuality), kertoimet otetaan käyttöön applyGfx:ssä.
    res = 3D-resoluutio, fx = hiukkaset/usva/ruoho, dist = piirtoetäisyys. Varjojen taso on QUAL.lvl (render.js). */
@@ -200,12 +200,12 @@ function pfDot(k){const x=SET_PAGES.xgfx.includes(k),l=x?pfLvlRel(k):pfLvl(k);if
 const setRow=(label,key,opts,note='')=>row(label+pfDot(key)+(isDef(key)?' <span class="defTag">oletus</span>':''),opts?optSel('s_'+key,opts,SET[key],SET_DEF[key]):tglHTML('s_'+key,!!SET[key]),note);
 function bindSet(keys){for(const k of keys){const el=$('#s_'+k);if(!el||el.type==='range')continue;if(el.classList.contains('tgl')){el.onclick=()=>{SET[k]=!SET[k];saveSet();if(k==='mobMotion'&&SET[k]&&window.__rot&&__rot.motionAsk)__rot.motionAsk(true);applyGfx();renderSettings();};continue;}/* v4.06 liikeanturin lupa napautuksesta (ele) */el.onchange=()=>{const d=SET_DEF[k];SET[k]=el.type==='checkbox'?el.checked:typeof d==='boolean'?el.value==='true':(typeof d==='number'&&el.value!=='native'?+el.value:el.value);saveSet();applyGfx();renderSettings();};}}
 /* v3.08 käyttäjä: Extra-grafiikan pikanapit – Kevyin = kaikki pois (oletukset), Vaativin = kaikki raskaimmilleen (XGFX_MAX). Vaativin kysyy varmistuksen
-   ensimmäisellä kerralla (localStorage hiidenmaa_xmaxok). */
+   ensimmäisellä kerralla (localStorage hmo_xmaxok). */
 const XGFX_MAX={noAuto:true,shUltra:'wide',waterHQ:true,waterMega:true,shoreSpray:true,waterSmooth:true,smokeUltra:true,torchSharp:true,terrFineX:'8'};
 function xgfxAll(max){const go=()=>{for(const k of SET_PAGES.xgfx)SET[k]=max&&k in XGFX_MAX?XGFX_MAX[k]:SET_DEF[k];saveSet();applyGfx();renderSettings();if(max)mSnd('esiasetus','ultra');};
-  let ok=false;try{ok=localStorage.getItem('hiidenmaa_xmaxok')==='1';}catch(e){}
+  let ok=false;try{ok=localStorage.getItem('hmo_xmaxok')==='1';}catch(e){}
   if(!max||ok){go();return;}
-  keyDialog('Kaikki Extra-grafiikka raskaimmilleen?',[['Vahvista',()=>{try{localStorage.setItem('hiidenmaa_xmaxok','1');}catch(e){}go();}],['Peruuta',null]],'Vaativin kytkee päälle kaikki tämän sivun raskaat asetukset (erittäin tarkat varjot, mega-aallot, 8× maaston väritys ym.) ja sammuttaa automaattisäädön. Tämä on tarkoitettu vain hyvin tehokkaille koneille – peli voi hidastua selvästi. Kysymme tätä vain kerran.');}
+  keyDialog('Kaikki Extra-grafiikka raskaimmilleen?',[['Vahvista',()=>{try{localStorage.setItem('hmo_xmaxok','1');}catch(e){}go();}],['Peruuta',null]],'Vaativin kytkee päälle kaikki tämän sivun raskaat asetukset (erittäin tarkat varjot, mega-aallot, 8× maaston väritys ym.) ja sammuttaa automaattisäädön. Tämä on tarkoitettu vain hyvin tehokkaille koneille – peli voi hidastua selvästi. Kysymme tätä vain kerran.');}
 /* v3.08 käyttäjä: OHJEET JA VIHJEET kolmessa portaassa (Asetukset › Ohjaus, oletus kaikki näkyvissä). Ylempi porras piilottaa myös alemmat.
    1 helpTxt: valikkojen .note-ohjetekstit (paitsi .keep) + kertavinkit (tipsTick). 2 keyHints: Sulje/Päävalikko-opasteet, #buildhint-näppäimet, jousen ohje.
    3 actHints: E-kehote (#prompt). Piilotus kysyy varmistuksen (2: punainen, 3: punaisin). Body-luokat noHelp/noKeyH/noActH (hintApply). */
@@ -223,7 +223,7 @@ function hintRowsBind(){for(const k in HINT_CONF){const el=$('#s_'+k);if(!el)con
 /* v4.00 MUSIIKKILISTA (käyttäjä 11.12.): Äänet ja musiikki -sivun alaosassa kaikki pelin kappaleet, kun peli on läpäisty (tai DEV). Toisto boot.js
    __mus.jb (yksi kappale kerrallaan, samat häivytykset ja taso; loppuessa normaali toisto jatkuu). Läpäisy muistetaan kaikille maailmoille: JB_LS
    (ending.js endAutoSave, ladattu voitettu maailma flags.won, tai vanhat tallennukset käydään kerran läpi). */
-const JB_LS='hiidenmaa_won',JB_CAT=[['valikko','Valikko'],['maailma','Maailma'],['ulottuvuudet','Ulottuvuudet'],['pomot','Pomot'],['tapahtumat','Tapahtumat']],JB_UI_DT=250;
+const JB_LS='hmo_won',JB_CAT=[['valikko','Valikko'],['maailma','Maailma'],['ulottuvuudet','Ulottuvuudet'],['pomot','Pomot'],['tapahtumat','Tapahtumat']],JB_UI_DT=250;
 let jbScan=false,jbTm=0;
 function jbWon(){try{localStorage.setItem(JB_LS,'1');}catch(e){}}
 function jbIsWon(){let w=false;try{w=localStorage.getItem(JB_LS)==='1';}catch(e){}
@@ -250,9 +250,9 @@ function jbBind(){const el=$('#jbList');if(!el)return;const M=window.__mus;
   jbRun();}
 function resetPage(page){keyDialog('Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{for(const k of SET_PAGES[page])SET[k]=SET_DEF[k];saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
 const resetBtn=`<div class="row" style="margin-top:10px"><button class="btn" id="bPageReset">Palauta sivun oletusasetukset</button></div>`;
-// v1.35 (kohta 19): asetusprofiilit localStorage-avaimessa hiidenmaa_profiles = {nimi: {set, bind, at}}.
-function loadProfiles(){try{return JSON.parse(localStorage.getItem('hiidenmaa_profiles')||'{}')||{};}catch(e){return {};}}
-function saveProfiles(p){try{localStorage.setItem('hiidenmaa_profiles',JSON.stringify(p));}catch(e){}}
+// v1.35 (kohta 19): asetusprofiilit localStorage-avaimessa hmo_profiles = {nimi: {set, bind, at}}.
+function loadProfiles(){try{return JSON.parse(localStorage.getItem('hmo_profiles')||'{}')||{};}catch(e){return {};}}
+function saveProfiles(p){try{localStorage.setItem('hmo_profiles',JSON.stringify(p));}catch(e){}}
 function presetOf(set){const i=PRESETS.findIndex(p=>Object.keys(p).every(k=>String(set[k])===String(p[k])));return i<0?'':PRESET_N[i];}
 function openSettings(tab){if(tab==='shadow')tab='gfx';if(tab)setTab=tab;$('#settings').hidden=false;renderSettings();}
 /* v2.63 silmäpainike: vain grafiikkasivuilla (SEE_TABS); päällä #menu.seeThru = ei taustaa (peli tai päävalikossa 3D-maailma näkyy läpi).
@@ -425,7 +425,7 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       if(ad)ad.onclick=()=>{if(started)pNameClear();else pNameDef('');if(an)an.textContent='Aseta nimi';ad.hidden=true;};}   // v3.30 käyttäjä: nimen voi pyyhkiä pois
     $('#s_oldLoad').onclick=()=>{const go=()=>{try{if(started&&!P.dead)saveGame(true);}catch(e){}SET.oldLoad=!SET.oldLoad;saveSet();location.reload();};   // v3.10
       keyDialog(SET.oldLoad?'Palataanko uuteen maailman lataukseen?':'Otetaanko vanha maailman lataus (v3.09) käyttöön?',[['Vahvista',go],['Peruuta',null]],'Peli tallennetaan ja ladataan uudelleen.');};
-    $('#s_devOn').onclick=()=>{const go=()=>{try{if(started&&!P.dead)saveGame(true);localStorage.setItem('hiidenmaa_devon',DEV?'0':'1');}catch(e){}location.reload();};
+    $('#s_devOn').onclick=()=>{const go=()=>{try{if(started&&!P.dead)saveGame(true);localStorage.setItem('hmo_devon',DEV?'0':'1');}catch(e){}location.reload();};
       if(DEV){keyDialog('Poistetaanko kehittäjätyökalut käytöstä?',[['Poista käytöstä',go],['Peruuta',null]],'Sivu ladataan uudelleen.');return;}
       devPwDialog(go);};
     bindSld('sChat',v=>{SET.chatScale=+v;$('#sChatV').textContent=Math.round(SET.chatScale*100)+' %';hudScaleApply();},()=>saveSet());   // v2.99

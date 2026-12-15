@@ -6,7 +6,7 @@ const maps=(process.env.MAPS||'0,1,2,3,4,5').split(',').map(Number),seeds=(proce
 const all={};let bad=0;
 for(const m of maps)for(const sd of seeds){
   const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(([m,sd])=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_map',String(m));localStorage.setItem('hiidenmaa_seed',String(sd));},[m,sd]);
+  await p.addInitScript(([m,sd])=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map',String(m));localStorage.setItem('hmo_seed',String(sd));},[m,sd]);
   await p.route('**/three.min.js',r=>T?r.fulfill({path:T,contentType:'application/javascript'}):r.continue());await p.route('**/fonts.googleapis.com/**',r=>r.abort());
   await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window.__game',null,{timeout:180000});
   const r=await p.evaluate(()=>{const E=s=>(0,eval)(s);const g=window.__game;g.newGame();

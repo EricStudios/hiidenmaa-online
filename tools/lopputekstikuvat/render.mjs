@@ -7,7 +7,7 @@ const OUT=process.env.OUT||'/tmp/lopputekstikuvat/';fs.mkdirSync(OUT,{recursive:
 const MAP=process.argv[3]||'0',PRE=process.argv[4]||'5';
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1280,height:720}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1]));
-await p.addInitScript(m=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_map',m);localStorage.setItem('hiidenmaa_seed','0');localStorage.setItem('hiidenmaa_intro','1');},MAP);
+await p.addInitScript(m=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map',m);localStorage.setItem('hmo_seed','0');localStorage.setItem('hmo_intro','1');},MAP);
 await p.route('**/three.min.js',r=>r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
 await p.route('**/fonts.googleapis.com/**',r=>r.abort());
 await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window.__game',null,{timeout:180000});await p.waitForTimeout(2500);

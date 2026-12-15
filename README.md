@@ -13,7 +13,7 @@ seikkailla yhdessä. Työ on vielä kesken, eikä tämä versio ole valmis pelat
 
 | Vaihe | Sisältö | Tila |
 | --- | --- | --- |
-| 0 | Erotus yksinpelistä (omat tallennukset, nimi, osoitteet) | tulossa |
+| 0 | Erotus yksinpelistä (omat tallennukset, nimi, osoitteet) | valmis |
 | 1 | Prototyyppi: pelaajat näkevät toisensa samassa maailmassa | tulossa |
 | 2 | Yhteinen maailma: kaato, keräily, rakentaminen, kellonaika ja sää | tulossa |
 | 3 | Olennot ja taistelu yhdessä | tulossa |

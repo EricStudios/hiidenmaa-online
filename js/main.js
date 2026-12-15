@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.42';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.43';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -17,7 +17,7 @@ function hasSave(){return slotMeta().some(Boolean);}
 // ja Uusi maailma omalla nimellä. Pelin aikana toiseen maailmaan siirtyminen tallentaa nykyisen ensin.
 // v1.43 (lista 4, kohta 32): taukovalikon tila – Tauko (maailma pysähtyy) tai Käynnissä (maailma päivittyy valikon takana)
 let pauseRun=false,intro=null,menuVis=true,uiAlt=false;   // intro ennen karttavaihdon jatkoa (KORJAUKSET 22)
-try{pauseRun=localStorage.getItem('hiidenmaa_prun')==='1';}catch(e){}
+try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}
 function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame;{const b=$('#bRun');if(b){b.hidden=!inGame;$('#bRunT').textContent='Tila: '+(pauseRun?'Käynnissä':'Tauko');b.classList.toggle('on',pauseRun);}}
   const m=slotMeta();$('#mapName').textContent=inGame?`Kartta: ${MAP.name}`:'';$('#curWorld').textContent=inGame&&curSlot>=0&&m[curSlot]?`Maailma: ${m[curSlot].name}`:'';renderWorlds();
   // v1.46: sankaripainike – jatka viimeisintä maailmaa tai aloita ensimmäinen; Maailmat-painikkeen alateksti
@@ -29,7 +29,7 @@ function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSa
   $('#menu').classList.toggle('inGame',inGame);menuStagger();}
 /* v3.21 käyttäjä: valikon nappien itsestäänselvät ohjerivit (.bh) näkyvät vain siihen asti, kun nappia on käytetty kerran (localStorage BH_KEY, kaikille maailmoille).
    Asetukset › Ohjaus › Näytä valikon nappien ohjeet aina (SET.alwaysBtnHints, body.showBH). */
-const BH_KEY='hiidenmaa_btnUsed',BH_IDS=['bRun','bSave','bWorlds','bKeys','bMenuToggle','bNewWorld'];
+const BH_KEY='hmo_btnUsed',BH_IDS=['bRun','bSave','bWorlds','bKeys','bMenuToggle','bNewWorld'];
 function bhUsed(){try{return JSON.parse(localStorage.getItem(BH_KEY)||'{}')||{};}catch(e){return {};}}
 function bhMark(id){const o=bhUsed();if(o[id])return;o[id]=1;try{localStorage.setItem(BH_KEY,JSON.stringify(o));}catch(e){}}
 function bhApply(){const o=bhUsed();for(const id of BH_IDS){const b=document.getElementById(id);if(b)b.classList.toggle('bhUsed',!!o[id]);}}
@@ -57,7 +57,7 @@ function renderWorlds(){const el=$('#worlds');if(!el)return;const m=slotMeta(),u
   el.innerHTML=`<h3>Maailmat <span class="note">${used} / ${SLOTS}</span></h3>`+m.map((w,i)=>!w?'':`<div class="world${started&&i===curSlot?' cur':i===lw?' last':''}" data-i="${i}" title="Tuplaklikkaus: pelaa · pidä pohjassa 1 s: kopioi maailman koodi">
     ${started&&i===curSlot?'<span class="wTag cur">Pelaat nyt</span>':i===lw?'<span class="wTag last">Viimeksi pelattu</span>':''}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1} · ${(MAPS[w.mapId||0]||MAPS[0]).name}${w.seed?` · seed ${w.seed}`:''}${w.min?` · ${w.min} min`:''}</span></div>
     <div class="wBtns"><button class="btn pri" data-play="${i}">${started&&i===curSlot?'Pelissä':'Pelaa'}</button><button class="btn" data-ren="${i}">Nimeä</button><button class="btn" data-del="${i}">Poista</button></div></div>`).join('')+
-    (free>=0?`<div class="wNew"><input id="newName" class="search" maxlength="28" placeholder="Maailma ${free+1}">${DEV?`<input id="newSeed" class="search" type="number" min="1" max="${SEED_MAX}" placeholder="Seed (DEV, tyhjä = satunnainen)">`:''}<label class="wTut"><input type="checkbox" id="newTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNewWorld"><i class="mIco">ᚨ</i>Uusi maailma<small class="bh">Aloita rannalta ilman mitään – kartta arvotaan · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
+    spImpHtml(free)+(free>=0?`<div class="wNew"><input id="newName" class="search" maxlength="28" placeholder="Maailma ${free+1}">${DEV?`<input id="newSeed" class="search" type="number" min="1" max="${SEED_MAX}" placeholder="Seed (DEV, tyhjä = satunnainen)">`:''}<label class="wTut"><input type="checkbox" id="newTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNewWorld"><i class="mIco">ᚨ</i>Uusi maailma<small class="bh">Aloita rannalta ilman mitään – kartta arvotaan · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
       :`<div class="note">Kaikki ${SLOTS} paikkaa ovat käytössä. Poista maailma tehdäksesi uuden.</div>`);
   el.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const i=+b.dataset.play;if(started&&i===curSlot){$('#bResume').click();return;}
     const go=()=>{const d=slotData(i);if(!d){$('#saveMsg').textContent='Tallennus puuttuu tai on rikki.';return;}setCurSlot(i);playSave(d,`Tervetuloa takaisin: ${m[i].name}.`);};
@@ -66,6 +66,8 @@ function renderWorlds(){const el=$('#worlds');if(!el)return;const m=slotMeta(),u
     const done=ok=>{if(inp.dataset.done)return;inp.dataset.done=1;if(ok&&inp.value.trim()){const mm=slotMeta();mm[i].name=inp.value.trim();setSlotMeta(mm);}refreshMenu();};
     inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')done(true);else if(e.key==='Escape')done(false);};inp.onblur=()=>done(true);});
   el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;keyDialog(`Poistetaanko maailma «${m[i].name}» pysyvästi?`,[['Vahvista',()=>{deleteSlot(i);refreshMenu();}],['Peruuta',null]],'Poistoa ei voi perua.');});
+  {const ib=$('#bSpImport');if(ib)ib.onclick=()=>{if(started)saveGame(true);ib.disabled=true;spImport((n,full)=>{refreshMenu();renderWorlds();
+    const h=$('#worlds h3'),d=document.createElement('div');d.className='note wImpDone';d.textContent=(n?`Tuotu ${n} yksinpelin maailmaa. Alkuperäiset säilyivät.`:'Ei uusia tuotavia maailmoja.')+(full?` ${full} jäi tuomatta: vapaat paikat loppuivat.`:'');if(h)h.after(d);});};}
   const nb=$('#bNewWorld');if(nb){const ni=$('#newName');ni.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nb.click();};
     const si=$('#newSeed');if(si)si.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nb.click();};
     const go=()=>{const name=ni.value.trim()||`Maailma ${free+1}`,sv=si?clamp(Math.floor(+si.value)||0,0,SEED_MAX):0;if(started)saveGame(true);const mm=slotMeta();mm[free]={name,at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setSlotMeta(mm);setCurSlot(free);{const tc=$('#newTut');tutChoose(!!(tc&&tc.checked));}startNewGame(sv?{seed:sv}:null);};
@@ -76,6 +78,9 @@ function renderWorlds(){const el=$('#worlds');if(!el)return;const m=slotMeta(),u
   // v3.13 käyttäjä: kortin tuplaklikkaus = Pelaa (tai jatka, jos käynnissä); kortti pohjassa 1 s = maailman tallennuskoodi leikepöydälle
   el.querySelectorAll('.world[data-i]').forEach(c=>{const i=+c.dataset.i;c.ondblclick=e=>{if(e.target.closest('button,input'))return;const b=c.querySelector('[data-play]');if(b)b.click();};
     holdBtn(c,CODE_HOLD,()=>worldCodeCopy(i,c),null,e=>!e.target.closest('button,input'));});bhApply();}
+/* v4.43 ONLINE vaihe 0: "Tuo yksinpelin maailmat" (save.js spImport) – näkyy, kun yksinpelissä on maailmoja, joita ei vielä ole tuotu */
+function spImpHtml(free){const w=spPending();if(!w.length)return '';return `<div class="wImp"><button class="btn pri" id="bSpImport"${free<0?' disabled':''}>Tuo yksinpelin maailmat (${w.length})</button>
+  <span class="note">${free<0?'Kaikki paikat ovat käytössä – poista ensin maailma.':'Kopioi Hiidenmaa-yksinpelin maailmat tänne. Alkuperäiset säilyvät yksinpelissä.'}</span></div>`;}
 const NEW_HOLD=.6,CODE_HOLD=1,NEWW={go:null};   // v3.20 NEWW.go = uuden maailman aloitus (Aloita seikkailu -napille)
 // pito-nappi: --qp etenee nollasta ykköseen (CSS-palkki), lyhyt painallus kutsuu tap-funktiota, ok-ehto rajaa mistä painallus saa alkaa
 function holdBtn(b,T,done,tap,ok){let t0=0,raf=0,fired=false;const stop=()=>{t0=0;cancelAnimationFrame(raf);b.style.setProperty('--qp','0');b.classList.remove('holding');};
@@ -196,12 +201,12 @@ function pauseGame(){if(state!=='play'||openPanel||P.dead||ENDG.lock)return;try{
 addEventListener('beforeunload',e=>{if(started&&!flags.won&&!reloading&&!QUIT.closing){   /* v4.23 Poistu-napin sulku: tallennettu jo, ei kyselyä (muuten selain estää/kysyy window.close():ssa) */ e.preventDefault();e.returnValue='';}});
 // Maailma rakennetaan skriptien latautuessa, joten kartan vaihto = sivun uudelleenlataus.
 let reloading=false;
-function switchMap(id,pending,data,seed){try{localStorage.setItem('hiidenmaa_map',String(id));if(seed!==undefined)localStorage.setItem('hiidenmaa_seed',String(seed|0));   /* v2.69 seed */sessionStorage.setItem('hiidenmaa_pending',pending);if(data)sessionStorage.setItem('hiidenmaa_data',data);}catch(e){return false;}
+function switchMap(id,pending,data,seed){try{localStorage.setItem('hmo_map',String(id));if(seed!==undefined)localStorage.setItem('hmo_seed',String(seed|0));   /* v2.69 seed */sessionStorage.setItem('hmo_pending',pending);if(data)sessionStorage.setItem('hmo_data',data);}catch(e){return false;}
   reloading=true;$('#fade').style.opacity=1;const mp=window.__mus&&window.__mus.state.playing;if(mp){window.__mus.stop(.5);setTimeout(()=>location.reload(),550);}else location.reload();return true;}   // v2.53 musiikki häivyttäen
 /* v2.69 uusi maailma: uusi seed ja satunnainen kartta → uudelleenlataus. Tuore (käyttämätön) ladattu maailma käytetään sellaisenaan (ensikäynti). */
-function worldFresh(){try{return localStorage.getItem('hiidenmaa_fresh')===MAP_ID+':'+SEED;}catch(e){return false;}}
+function worldFresh(){try{return localStorage.getItem('hmo_fresh')===MAP_ID+':'+SEED;}catch(e){return false;}}
 function startNewGame(o){o=o||{};const fresh=worldFresh()&&!o.seed,id=fresh?MAP_ID:Math.floor(Math.random()*MAPS.length),sd=o.seed||(fresh?SEED:newSeed());
-  if((id!==MAP_ID||sd!==SEED)&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hiidenmaa_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
+  if((id!==MAP_ID||sd!==SEED)&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hmo_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
 function playSave(s,welcome){if(curSlot<0){const f=freeSlot();setCurSlot(f<0?0:f);}const mid=s.mapId||0,sd=s.seed|0;if((mid!==MAP_ID||sd!==SEED)&&switchMap(mid,'load',JSON.stringify(s),sd))return;saveLoad(s,welcome);}
 /* v2.59 TALLENNUKSEN JATKAMINEN LATAUSNÄYTÖLLÄ (ennen loadData jäädytti näytön): riimukivi (__ldShow) → lataus seuraavassa ruudussa → muutama
    ruutu varjostimille → valmis-leimahdus, häivytys peliin (__ldDone). Pelaaja suojassa (P.spawnProt) latausnäytön ajan. */
@@ -210,7 +215,7 @@ function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(we
   window.__ldShow('Maailma herää…');if(window.__ldSet)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
     const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
-$('#bRun').onclick=()=>{pauseRun=!pauseRun;try{localStorage.setItem('hiidenmaa_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};
+$('#bRun').onclick=()=>{pauseRun=!pauseRun;try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
 $('#bSave').onclick=()=>{const ok=saveGame(true);if(ok)QUIT.saved=true;refreshMenu();const lbl=$('#bSave .bLbl'),prevT='Tallenna nyt';$('#bSave').classList.toggle('saved',!!ok);   // v1.49: oma tekstielementti (firstChild on riimulaatta)
@@ -223,8 +228,8 @@ $('#bRespawn').onclick=respawn;
 $('#bWinCont').onclick=()=>{$('#winS').hidden=true;$('#hud').hidden=false;state='play';requestLock();};
 refreshMenu();scrollHints($("#menu"));
 // Kartanvaihdon jälkeinen jatko: aloita uusi peli tai lataa tallennus automaattisesti.
-(function(){let p=null,d=null;try{p=sessionStorage.getItem('hiidenmaa_pending');d=sessionStorage.getItem('hiidenmaa_data');sessionStorage.removeItem('hiidenmaa_pending');sessionStorage.removeItem('hiidenmaa_data');}catch(e){}
-  if(p==='new'){window.__ldSndOnce=1;try{localStorage.removeItem('hiidenmaa_fresh');}catch(e){}newGame();tutOnNewWorld();startPlay();saveGame(true);setTimeout(()=>msg(`Kartta: ${MAP.name}`),300);startIntro(true);introVeil(true);window.__ldAfter=introRelease;}
+(function(){let p=null,d=null;try{p=sessionStorage.getItem('hmo_pending');d=sessionStorage.getItem('hmo_data');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_data');}catch(e){}
+  if(p==='new'){window.__ldSndOnce=1;try{localStorage.removeItem('hmo_fresh');}catch(e){}newGame();tutOnNewWorld();startPlay();saveGame(true);setTimeout(()=>msg(`Kartta: ${MAP.name}`),300);startIntro(true);introVeil(true);window.__ldAfter=introRelease;}
   else if(p==='load'&&d){window.__ldSndOnce=1;try{loadData(JSON.parse(d));startPlay();setTimeout(()=>msg('Tervetuloa takaisin.','loot'),300);}catch(e){}}})();
 
 /* v1.43 (lista 4, kohta 11): uuden maailman intro ~6 s. 4 s korkealla pilvien yläpuolella (175 m, hidas kierto pelaajan ympäri),
@@ -376,15 +381,15 @@ function introCloudsTick(dt){if(!IC)return;IC.t+=Math.min(dt,.05);const k=Math.m
 function introCloudsClear(){if(!IC)return;for(const c of IC.L){scene.remove(c.m);c.m.material.dispose();}IC=null;}
 /* v3.20 käyttäjä: INTRON OHITUS. Näppäimet eivät koskaan ohita introa eivätkä liikuta hahmoa (latausruutu + intro); ensimmäistä introa (INTRO_SEEN_K puuttuu) ei voi ohittaa
    ollenkaan, myöhemmin vain hiiren napsautuksella (tai kosketuksella) INTRO_SKIP_MIN s alusta. Hahmo liikkuu vasta, kun kamera on paikallaan (endIntro → keysClear). */
-const INTRO_SEEN_K='hiidenmaa_introSeen',INTRO_SKIP_MIN=.6;
+const INTRO_SEEN_K='hmo_introSeen',INTRO_SKIP_MIN=.6;
 function introSeen(){let ok=true;try{ok=localStorage.getItem(INTRO_SEEN_K)==='1'||slotMeta().some((w,i)=>w&&i!==curSlot);}catch(e){}return ok;}   // aiemmat maailmat = ei ensimmäinen intro
 function introCanSkip(){return introSeen()&&!!intro&&!intro.hold&&intro.t>=INTRO_SKIP_MIN;}
 addEventListener('keydown',e=>{if(state==='intro'){e.stopPropagation();e.preventDefault();}},true);
 addEventListener('mousedown',e=>{if(state==='intro'){e.stopPropagation();e.preventDefault();if(introCanSkip())endIntro();}},true);
 addEventListener('touchstart',()=>{if(state==='intro'&&introCanSkip())endIntro();},{capture:true,passive:true});
-/* v1.43/v1.60: suorituskykytesti tehdään ennen pelin latausta (js/boot.js, oma kevyt 3D-näkymä). Tulos on localStorage hiidenmaa_perf;
+/* v1.43/v1.60: suorituskykytesti tehdään ennen pelin latausta (js/boot.js, oma kevyt 3D-näkymä). Tulos on localStorage hmo_perf;
    pend:1 = esiasetusta ei ole vielä otettu käyttöön → otetaan tässä (perfApply) ja merkitään tehdyksi. */
-function perfApply(){try{const r=JSON.parse(localStorage.getItem('hiidenmaa_perf')||'null');if(!r||!r.pend)return;if(SET.noAuto){r.pend=0;localStorage.setItem('hiidenmaa_perf',JSON.stringify(r));return;}   /* v2.65 noAuto: testin esiasetusta ei oteta käyttöön */applyPreset(clamp(r.idx|0,0,7));r.pend=0;localStorage.setItem('hiidenmaa_perf',JSON.stringify(r));}catch(e){}}
+function perfApply(){try{const r=JSON.parse(localStorage.getItem('hmo_perf')||'null');if(!r||!r.pend)return;if(SET.noAuto){r.pend=0;localStorage.setItem('hmo_perf',JSON.stringify(r));return;}   /* v2.65 noAuto: testin esiasetusta ei oteta käyttöön */applyPreset(clamp(r.idx|0,0,7));r.pend=0;localStorage.setItem('hmo_perf',JSON.stringify(r));}catch(e){}}
 /* ---------------- MAIN LOOP ---------------- */
 let last=performance.now(),slowT=0,saveT=0,lightT=0,menuA=0;
 function update(dt){
@@ -477,7 +482,7 @@ function timeSpd(){return DEV&&DEVF.tspd>0?DEVF.tspd:1;}
 /* v3.18 käyttäjä: PELATTU AIKA YHTEENSÄ (kaikki maailmat, selainkohtainen localStorage PT_KEY). Laskee oikeaa aikaa, kun peli on käynnissä (pelissä, paneelit auki,
    intro, kuolinruutu); EI tauolla (myöskään Käynnissä-tilassa), päävalikossa tai kun välilehti on piilossa. Alkaa ensimmäisestä pelistä (PT.first). Ensimmäisellä kerralla
    mukaan lasketaan jo tallennettujen maailmojen peliaika (PT.seed). Näkyy Asetukset › Profiilit alimpana tuntien tarkkuudella yhdellä desimaalilla. Tallennus 10 s välein + sulkiessa. v3.80 käyttäjä: 60 s välein (PT_SAVE_T) + sulkiessa, piiloon mennessä ja automaattitallennuksessa. */
-const PT_SAVE_T=60,PT_KEY='hiidenmaa_playtotal',PT_STATES=['play','ui','intro','dead','win'],PT={s:0,first:0,seed:0,ld:0,saveT:0};
+const PT_SAVE_T=60,PT_KEY='hmo_playtotal',PT_STATES=['play','ui','intro','dead','win'],PT={s:0,first:0,seed:0,ld:0,saveT:0};
 function ptLoad(){if(PT.ld)return;PT.ld=1;let o=null;try{o=JSON.parse(localStorage.getItem(PT_KEY)||'null');}catch(e){}
   if(o){PT.s=+o.s||0;PT.first=+o.first||0;PT.seed=+o.seed||0;return;}
   try{let s=0;for(let i=0;i<SLOTS;i++){const d=JSON.parse(localStorage.getItem(slotKey(i))||'null');if(d&&d.playTime>0)s+=d.playTime;}if(s>0){PT.s=s;PT.seed=Math.round(s);}}catch(e){}}

@@ -37,16 +37,16 @@ const MAPS=[
     loc:{spawn:[-112,4],barrow:[6,-118],circle:[52,-128],ruinF:[-82,-82],ruinM:[88,96],ruinC:[134,-24],rune1:[-106,8],rune2:[-48,-90],rune3:[58,62]},
     center:[-112,4],peak:[92,92,58,52],mtn:null,moor:[8,-112],moorR:88,meadowT:.46,lakes:[[0,0,66,14]],east:0,aarni:[[-92,92,40]]},
 ];
-const MAP_ID=(()=>{try{const v=+localStorage.getItem('hiidenmaa_map');return v>=0&&v<MAPS.length?v|0:0;}catch(e){return 0;}})();
+const MAP_ID=(()=>{try{const v=+localStorage.getItem('hmo_map');return v>=0&&v<MAPS.length?v|0:0;}catch(e){return 0;}})();
 const MAP=MAPS[MAP_ID];
 /* v2.69 MAAILMAN SEED: löytöpaikat (portit, rauniot, arkkukivet, riimukivet paitsi rannan aloituskivi, Avaimen kätkijä, leirit, kiviröykkiöt,
    kyltit) ja kasvillisuus arvotaan seedin mukaan; saaren muoto, aloituspaikka, Hautakumpu ja Kalmankehä pysyvät kartan mukaan. Seed valitaan
-   ennen skriptien latausta (localStorage hiidenmaa_seed, kuten kartta) → vaihto = sivun uudelleenlataus (main.js switchMap). SEED 0 = vanhat
-   kiinteät paikat (tallennukset ennen v2.69). Ensikäynnillä arvotaan heti uusi seed ja maailma merkitään tuoreeksi (hiidenmaa_fresh), jolloin
+   ennen skriptien latausta (localStorage hmo_seed, kuten kartta) → vaihto = sivun uudelleenlataus (main.js switchMap). SEED 0 = vanhat
+   kiinteät paikat (tallennukset ennen v2.69). Ensikäynnillä arvotaan heti uusi seed ja maailma merkitään tuoreeksi (hmo_fresh), jolloin
    ensimmäinen uusi maailma alkaa ilman uudelleenlatausta. */
 const SEED_MAX=999999,newSeed=()=>1+Math.floor(Math.random()*SEED_MAX);
-const SEED=(()=>{try{const raw=localStorage.getItem('hiidenmaa_seed');if(raw===null&&/"name"/.test(localStorage.getItem('hiidenmaa_slots')||'')){localStorage.setItem('hiidenmaa_seed','0');return 0;}   /* vanha pelaaja: tallennukset ovat seed 0:ssa → ei turhaa uudelleenlatausta */
-  if(raw===null){const v=newSeed();localStorage.setItem('hiidenmaa_seed',String(v));localStorage.setItem('hiidenmaa_fresh',MAP_ID+':'+v);return v;}
+const SEED=(()=>{try{const raw=localStorage.getItem('hmo_seed');if(raw===null&&/"name"/.test(localStorage.getItem('hmo_slots')||'')){localStorage.setItem('hmo_seed','0');return 0;}   /* vanha pelaaja: tallennukset ovat seed 0:ssa → ei turhaa uudelleenlatausta */
+  if(raw===null){const v=newSeed();localStorage.setItem('hmo_seed',String(v));localStorage.setItem('hmo_fresh',MAP_ID+':'+v);return v;}
   const v=+raw;return v>0&&v<=SEED_MAX?v|0:0;}catch(e){return 0;}})();
 // seedin sekoitus satunnaislukujen siemeneen: SEED 0 palauttaa alkuperäisen (vanhat tallennukset pysyvät ennallaan)
 function seedMix(a){return SEED?(Math.imul((a^Math.imul(SEED,0x9E3779B1))>>>0,2654435761)^SEED)>>>0:a;}

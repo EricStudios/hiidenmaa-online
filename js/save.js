@@ -3,20 +3,48 @@
 'use strict';
 
 /* ---------------- SAVE / LOAD ---------------- */
-const SKEY='hiidenmaa_save_v1';
+const SKEY='hmo_save_v1';
 /* v1.36 (lista 3, kohdat 20–21): 5 tallennuspaikkaa. Paikka 0 = SKEY (vanha tallennus jatkuu siinä nimellä "Maailma 1"), paikat 1–4 =
-   SKEY+'_1'…'_4'. Tiedot listaa varten avaimessa hiidenmaa_slots = [{name, at, day, lvl, mapId, min} | null] ×5. Nykyinen paikka curSlot
-   säilyy kartanvaihdon uudelleenlatauksen yli (sessionStorage hiidenmaa_cur). */
+   SKEY+'_1'…'_4'. Tiedot listaa varten avaimessa hmo_slots = [{name, at, day, lvl, mapId, min} | null] ×5. Nykyinen paikka curSlot
+   säilyy kartanvaihdon uudelleenlatauksen yli (sessionStorage hmo_cur). */
 const SLOTS=6,   /* v3.13 käyttäjä: 6 maailmaa (3 × 2 korttia) */slotKey=i=>i?SKEY+'_'+i:SKEY;
-let curSlot=-1;try{const c=sessionStorage.getItem('hiidenmaa_cur');if(c!==null)curSlot=+c;}catch(e){}
-function slotMeta(){let m=null;try{m=JSON.parse(localStorage.getItem('hiidenmaa_slots')||'null');}catch(e){}if(!Array.isArray(m))m=[];while(m.length<SLOTS)m.push(null);
+let curSlot=-1;try{const c=sessionStorage.getItem('hmo_cur');if(c!==null)curSlot=+c;}catch(e){}
+function slotMeta(){let m=null;try{m=JSON.parse(localStorage.getItem('hmo_slots')||'null');}catch(e){}if(!Array.isArray(m))m=[];while(m.length<SLOTS)m.push(null);
   for(let i=0;i<SLOTS;i++)if(!m[i]){let d=null;try{d=JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){}if(d)m[i]={name:'Maailma '+(i+1),at:Date.now(),day:d.dayN||1,lvl:0,mapId:d.mapId||0,min:Math.round((d.playTime||0)/60)};}
   return m;}
-function setSlotMeta(m){try{localStorage.setItem('hiidenmaa_slots',JSON.stringify(m));}catch(e){}}
-function setCurSlot(i){curSlot=i;try{sessionStorage.setItem('hiidenmaa_cur',String(i));}catch(e){}}
+function setSlotMeta(m){try{localStorage.setItem('hmo_slots',JSON.stringify(m));}catch(e){}}
+function setCurSlot(i){curSlot=i;try{sessionStorage.setItem('hmo_cur',String(i));}catch(e){}}
 function freeSlot(){const m=slotMeta();return m.findIndex(x=>!x);}
 function slotData(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){return null;}}
 function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}const m=slotMeta();m[i]=null;setSlotMeta(m);if(curSlot===i&&!started)setCurSlot(-1);}
+/* v4.43 ONLINE vaihe 0 (docs/MONINPELI.md): online-versio käyttää omia avaimia hmo_* (yksinpelin avaimet samassa osoitteessa ericstudios.github.io).
+   Kertatoiminto "Tuo yksinpelin maailmat" (Maailmat-näkymä, main.js renderWorlds) KOPIOI yksinpelin maailmat vapaisiin paikkoihin – alkuperäisiä ei muuteta.
+   SP_PFX on ainoa paikka, jossa yksinpelin etuliite saa esiintyä (tarkistusrivi v4.43). Kuvakaappaukset kopioidaan IndexedDB:stä uudella paikkanumerolla. */
+const SP_PFX='hiidenmaa_',SP_DONE='hmo_spDone',SP_COPY=['keys','profiles','pname','won','tutdone','tipseen','hgHint','tkHint','aimst','aimblink','intro','introSeen'];
+function spGet(k){try{return localStorage.getItem(SP_PFX+k);}catch(e){return null;}}
+function spWorlds(){let m=null;try{m=JSON.parse(spGet('slots')||'null');}catch(e){}if(!Array.isArray(m))m=[];const out=[];
+  for(let i=0;i<SLOTS;i++){const raw=spGet('save_v1'+(i?'_'+i:''));if(!raw)continue;let d=null;try{d=JSON.parse(raw);}catch(e){}if(!d||typeof d!=='object')continue;
+    const w=Object.assign({},m[i]||{name:'Maailma '+(i+1),at:Date.now(),day:d.dayN||1,lvl:0,mapId:d.mapId||0,min:Math.round((d.playTime||0)/60)});out.push({i,meta:w,raw,mid:d.mapId||0,sd:d.seed|0});}
+  return out;}
+const spSame=(a,b)=>!!a&&!!b&&a.name===b.name&&a.at===b.at;
+function spPending(){let done=false;try{done=!!localStorage.getItem(SP_DONE);}catch(e){}if(done)return [];const mm=slotMeta();return spWorlds().filter(w=>!mm.some(x=>spSame(x,w.meta)));}
+function spImport(cb){const W=spPending(),mm=slotMeta(),map=[];let n=0,full=0;
+  for(const w of W){const j=mm.findIndex(x=>!x);if(j<0){full++;continue;}
+    try{localStorage.setItem(slotKey(j),w.raw);}catch(e){full++;continue;}   /* tila loppui: jää tuomatta */
+    mm[j]=Object.assign({},w.meta);map.push([w.i,j,w.mid,w.sd]);n++;}
+  setSlotMeta(mm);
+  for(const k of SP_COPY){const v=spGet(k);try{if(v!=null&&localStorage.getItem('hmo_'+k)==null)localStorage.setItem('hmo_'+k,v);}catch(e){}}
+  if(!full)try{localStorage.setItem(SP_DONE,String(Date.now()));}catch(e){}
+  spShots(map,()=>{if(cb)cb(n,full);});}
+/* kuvakaappaukset: avain 'slot<i>:<kartta>:<seed>' → uusi paikka. Jos yksinpelin kantaa ei ole, se luodaan täsmälleen kuten ending.js shotDb (tyhjä 'shots'). */
+function spShots(map,cb){let fin=false;const end=()=>{if(!fin){fin=true;cb();}};setTimeout(end,3000);if(!map.length||typeof indexedDB==='undefined')return end();
+  try{const r=indexedDB.open(SP_PFX+'kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onerror=end;
+    r.onsuccess=()=>{const src=r.result;const got=[];let left=map.length;
+      const put=()=>{src.close();if(!got.length)return end();shotDb(db=>{if(!db)return end();try{const tx=db.transaction('shots','readwrite');for(const g of got)tx.objectStore('shots').put(g[1],g[0]);tx.oncomplete=end;tx.onerror=end;}catch(e){end();}});};
+      try{const st=src.transaction('shots').objectStore('shots');for(const [i,j,mid,sd] of map){const q=st.get('slot'+i+':'+mid+':'+sd);
+        q.onsuccess=()=>{if(Array.isArray(q.result)&&q.result.length)got.push(['slot'+j+':'+mid+':'+sd,q.result]);if(--left===0)put();};q.onerror=()=>{if(--left===0)put();};}}
+      catch(e){src.close();end();}};}
+  catch(e){end();}}
 function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.id)).map(d=>({id:d.id,n:d.n,q:d.q})),mapId:MAP_ID,bossPending:!!(boss&&!boss.dead&&!flags.boss),playTime,dayT,dayN,weather,flags,P:{x:P.pos.x,y:P.pos.y,z:P.pos.z,hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,inDun:P.inDun,realm:P.realm||null,packLv:P.packLv},cam:[camYaw,camPitch],inv,
   pieces:pieces.map(p=>({t:p.t,x:p.x,y:p.y,z:p.z,r:p.rot,f:p.f||0,hp:p.hp,d:PIECES[p.t].store?{items:p.data.items,lv:p.data.lv}:isFirePiece(p.t)?Object.assign({fuel:p.data.fuel,burn:p.data.burn,cook:p.data.cook,full:p.data.full,ember:p.data.ember||0},p.t==='patanuotio'?{pot:p.data.pot,spo:p.data.spo,lid:p.data.lid,job:p.data.job,doneT:p.data.doneT,char:p.data.char}:{}):isTorch(p.t)?{burn:p.data.burn,full:p.data.full}:p.t==='sulatin'?{q:p.data.q,fuel:+(p.data.fuel||0).toFixed(1),lit:p.data.lit?1:0,coal:Math.round(p.data.coal||0),heat:+(p.data.heat||0).toFixed(3),prog:+(p.data.prog||0).toFixed(2),done:p.data.done,idone:p.data.idone,glass:p.data.glass||0,rh:p.data.rh||0}:p.t==='vedenkeraaja'?{w:p.data.w||0}:p.t==='pelto'?{c:p.data.c||null,g:p.data.g?1:0}:p.t==='kohopenkki'?{s:(p.data.s||[]).map(q=>({c:q.c||null,g:q.g?1:0}))}:p.t==='katiska'?{f:p.data.f||[],t:Math.round(p.data.t||0),b:p.data.b||0}:p.t==='savustin'?{q:p.data.q||[],t:Math.round(p.data.t||0),out:p.data.out||0}:p.t==='kalanaulakko'||p.t==='palkintotaulu'?{fs:nauNorm(p).fs}:p.t==='kalapoyta'?{pk:p.data.pk||null}:bt(p.t)==='ovi'?{open:p.data.open,dir:p.data.dir}:{}})),
   moved:nodes.filter(n=>n.x!==n.ox||n.z!==n.oz||n.s!==n.s0).map(n=>[n.id,+n.x.toFixed(2),+n.z.toFixed(2),+n.s.toFixed(2)]),
@@ -90,5 +118,5 @@ function wireSaveIO(){const msgEl=$('#ioMsg'),say=t=>{msgEl.textContent=t;};
   $('#bCopy').onclick=async()=>{if(!started&&!$('#saveCode').value){say('Aloita tai jatka peliä ensin.');return;}const t=$('#saveCode');const c=t.value||await make();navigator.clipboard.writeText(c).then(()=>say('Kopioitu leikepöydälle.')).catch(()=>{t.select();say('Valittu – kopioi Ctrl+C:llä.');});};
   $('#bImport').onclick=async()=>{try{const s=await unpackSave($('#saveCode').value);playSave(s,'Peli ladattu koodista.');}catch(e){say('Koodi ei kelpaa.');}};
   $('#bDownload').onclick=async()=>{if(!started){say('Aloita tai jatka peliä ensin.');return;}const c=await make();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));
-    a.download=`hiidenmaa_paiva${dayN}_${new Date().toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);say('Tiedosto ladattu (tallennus: päivä '+dayN+').');};
+    a.download=`hiidenmaa-online_paiva${dayN}_${new Date().toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);say('Tiedosto ladattu (tallennus: päivä '+dayN+').');};
   $('#fUpload').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const s=await unpackSave(await f.text());playSave(s,'Peli ladattu tiedostosta.');}catch(err){say('Tiedosto ei kelpaa tallenteeksi.');}e.target.value='';};}

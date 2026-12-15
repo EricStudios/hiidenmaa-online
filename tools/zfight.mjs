@@ -5,7 +5,7 @@
 const pw=await import(process.env.PW||'playwright');
 const b=await pw.chromium.launch();const p=await (await b.newContext({viewport:{width:800,height:600}})).newPage();
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_intro','1');});
+await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_intro','1');});
 if(process.env.THREE)await p.route('**/three.min.js',r=>r.fulfill({path:process.env.THREE,contentType:'application/javascript'}));
 await p.route('**/fonts.googleapis.com/**',r=>r.abort());
 await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window.__game',null,{timeout:180000});

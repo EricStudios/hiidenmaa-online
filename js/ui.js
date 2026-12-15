@@ -835,14 +835,14 @@ applyHudMode();
    d:n matkalla ≈ ½·g·(d/v)², kulma atan(pudotus/d) → pikseleinä kameran näkökentän mukaan. Lyhyemmät viivat kauemmas, numerot oikealla. */
 /* v2.03 KYYKKYTÄHTÄIN (täysi veto kyykyssä): lentorata projisoidaan ruudulle (bowTraj – katsekulma, painovoima, tuuli). Ohut viiva tähtäyspisteestä alas
    lentoradan merkkien kautta, merkit (leveys kapenee etäisyyden mukaan), pienet metrit sivussa (m vain viimeisessä) ja maahan osuma ▼. Z vaihtaa tyyliä:
-   Viivasto / Pisteet / Kevyt / Pois (localStorage hiidenmaa_aimst). Vilkkuminen: ks. aimBlinkOp (v2.04). */
-const AIM_ST=['Viivasto','Pisteet','Kevyt','Pois'];   /* v2.05: viimeinen = apuviivasto pois */let aimSt=0;try{aimSt=(+localStorage.getItem('hiidenmaa_aimst')||0)%AIM_ST.length;}catch(e){}
-function aimStyleNext(){aimSt=(aimSt+1)%AIM_ST.length;try{localStorage.setItem('hiidenmaa_aimst',aimSt);}catch(e){}dropT=0;sfx('pickup',1.6,.3);}
+   Viivasto / Pisteet / Kevyt / Pois (localStorage hmo_aimst). Vilkkuminen: ks. aimBlinkOp (v2.04). */
+const AIM_ST=['Viivasto','Pisteet','Kevyt','Pois'];   /* v2.05: viimeinen = apuviivasto pois */let aimSt=0;try{aimSt=(+localStorage.getItem('hmo_aimst')||0)%AIM_ST.length;}catch(e){}
+function aimStyleNext(){aimSt=(aimSt+1)%AIM_ST.length;try{localStorage.setItem('hmo_aimst',aimSt);}catch(e){}dropT=0;sfx('pickup',1.6,.3);}
 let dropT=0;
-/* v2.04 VILKKUMINEN (oletus pois, X kytkee jousta jännittäessä; localStorage hiidenmaa_aimblink): täydellä vedolla piste ja apuviivat himmenevät
+/* v2.04 VILKKUMINEN (oletus pois, X kytkee jousta jännittäessä; localStorage hmo_aimblink): täydellä vedolla piste ja apuviivat himmenevät
    SAMAAN AIKAAN 3 s välein (3 s näkyvä, 3 s himmeä 0,55, pehmeä 0,4 s siirtymä) – yksi yhteinen ajastin, ei erillisiä CSS-animaatioita. */
-let aimBlink=false;try{aimBlink=localStorage.getItem('hiidenmaa_aimblink')==='1';}catch(e){}
-function aimBlinkToggle(){aimBlink=!aimBlink;try{localStorage.setItem('hiidenmaa_aimblink',aimBlink?'1':'0');}catch(e){}aimHintK='';sfx('pickup',1.6,.3);msg(`Tähtäimen vilkkuminen ${aimBlink?'päällä':'pois'}.`);}
+let aimBlink=false;try{aimBlink=localStorage.getItem('hmo_aimblink')==='1';}catch(e){}
+function aimBlinkToggle(){aimBlink=!aimBlink;try{localStorage.setItem('hmo_aimblink',aimBlink?'1':'0');}catch(e){}aimHintK='';sfx('pickup',1.6,.3);msg(`Tähtäimen vilkkuminen ${aimBlink?'päällä':'pois'}.`);}
 function aimBlinkOp(){if(!aimBlink)return 1;const t=(performance.now()/1000)%6;return t<3?.55+.45*sstep(0,.4,t):1-.45*sstep(3,3.4,t);}
 function updDropRet(dt){const el=$('#dropRet');if(!el)return;const on=P.drawing&&bowCrouch()&&(P.bowDraw||0)>=1&&state==='play'&&!P.dead&&!$('#hud').hidden;
   aimHint(on);if(!on){if(!el.hidden){el.hidden=true;el.innerHTML='';}return;}

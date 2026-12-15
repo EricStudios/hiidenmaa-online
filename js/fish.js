@@ -266,7 +266,7 @@ function fishMeshUpd(){if(!FS.bob)return;
   const vb=st==='pull'&&FS.tight?Math.max(0,(FS.T||0)-.65)*.045:0;   // v3.55 kireä siima värisee ylikuorman lähellä
   const n=FISH_LQ?10:FP_LN,a=FS.line.geometry.attributes.position;for(let i=0;i<n;i++){const t=i/(n-1);a.setXYZ(i,lerp(_fsTip.x,bx,t),lerp(_fsTip.y,by+(FS.fm?0:.1),t)-4*t*(1-t)*sag+(vb?Math.sin(playTime*57+t*19)*Math.sin(Math.PI*t)*vb:0),lerp(_fsTip.z,bz,t));}FS.line.geometry.setDrawRange(0,n);a.needsUpdate=true;if(typeof tkLineLook==='function')tkLineLook(FS.line.material);}   // v3.29 Low/Medium: 10 pistettä
 /* ---------------- HUD: tärppi ja väsytys ---------------- */
-/* v3.38 käyttäjä: kalastuksen OHJEET (vasen/oikea/E …) vain ensimmäisellä kerralla 8 s (tkHintOnce, localStorage hiidenmaa_tkHint); TIEDOT (voima, nimi, paino, palkit) näkyvät aina */
+/* v3.38 käyttäjä: kalastuksen OHJEET (vasen/oikea/E …) vain ensimmäisellä kerralla 8 s (tkHintOnce, localStorage hmo_tkHint); TIEDOT (voima, nimi, paino, palkit) näkyvät aina */
 const fhint=(k,t)=>typeof tkHintOnce==='function'&&tkHintOnce(k)?t:'';
 const fjoin=(...a)=>a.filter(Boolean).join(' · ');
 function fishHud(){const el=document.getElementById('fishHud');if(!el)return;if(typeof tkHud==='function'&&tkHud(el))return;
@@ -368,8 +368,8 @@ function nauPlaqueTick(){const el=document.getElementById('plaqueInfo')||(()=>{c
 // kalastajan nimi: näppäimistöllä kirjoitettava ikkuna (toimii hiiren lukituksessa), Enter hyväksyy, Esc peruu
 const ANG={on:false,v:'',cb:null};
 // v3.29 käyttäjä: yleinen seikkailijan nimi (flags.pname; vanha flags.angler siirretään)
-// v3.30: oletusnimi kaikille maailmoille (localStorage hiidenmaa_pname) – asetetaan myös päävalikosta; maailman oma nimi (flags.pname) menee edelle
-function pNameDef(v){try{if(v===undefined)return localStorage.getItem('hiidenmaa_pname')||'';if(v)localStorage.setItem('hiidenmaa_pname',v);else localStorage.removeItem('hiidenmaa_pname');}catch(e){}return v||'';}
+// v3.30: oletusnimi kaikille maailmoille (localStorage hmo_pname) – asetetaan myös päävalikosta; maailman oma nimi (flags.pname) menee edelle
+function pNameDef(v){try{if(v===undefined)return localStorage.getItem('hmo_pname')||'';if(v)localStorage.setItem('hmo_pname',v);else localStorage.removeItem('hmo_pname');}catch(e){}return v||'';}
 function pName(){if(!flags.pname&&flags.angler){flags.pname=flags.angler;delete flags.angler;}return flags.pname||pNameDef()||'';}
 // v3.30 käyttäjä: nimen pyyhkiminen (Asetukset › Seikkailija › Pyyhi). Jo kaiverretut laatat ja kirjan palkintolaatat säilyvät ennätyksinä; seuraava ripustus kysyy nimen uudelleen.
 function pNameClear(){const had=pName();delete flags.pname;delete flags.angler;pNameDef('');if(had&&typeof msg==='function')msg('Seikkailijan nimi pyyhitty.');}

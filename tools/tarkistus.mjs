@@ -6,7 +6,7 @@ const { chromium } = await import(process.env.PW||'/opt/node22/lib/node_modules/
 const THREE_JS=process.env.THREE;
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const p=await b.newPage({viewport:{width:1000,height:650}});const errs=[];p.on('pageerror',e=>errs.push(e.message+' @ '+(e.stack||'').split('\n')[1]));
-await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_map','0');localStorage.setItem('hiidenmaa_seed','0');});   // v2.69: toistettava (seed 0 = kiinteät paikat); seedit: tools/seedtest.mjs
+await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','0');});   // v2.69: toistettava (seed 0 = kiinteät paikat); seedit: tools/seedtest.mjs
 await p.route('**/three.min.js',r=>THREE_JS?r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}):r.continue());
 await p.route('**/fonts.googleapis.com/**',r=>r.abort());
 await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window.__game',null,{timeout:120000});
@@ -154,7 +154,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.68 hengitys, AFK-animaatio (3 s), pieni kävelykeinunta',()=>{const g=window.__game,st=state;state='play';for(const k in keys)keys[k]=false;P.vel.set(0,0,0);for(let i=0;i<130;i++)g.update(1/30);const ok=P.afkK>.5&&P.idleK>.9;state=st;return ok||'afk '+P.afkK;});
   t('v1.69 testin tasot Low–Ultra (indeksi 140 → Ultra), sininen ᚺ + kaartuva riimurivi, AFK-eleet ilman värinää',()=>{const L=window.__boot.perfLevel;return L(10)===0&&L(45)===3&&L(139)===6&&L(140)===7&&(!document.getElementById('splash')||!!$('#splash .stFin .h'))||'tasot '+[L(10),L(45),L(140)];});
   t('v1.70 kaatuvan puun vihje: sivuilmoitus osumasta, kuolinruudun vihje',()=>!!$('#deadTip')&&/deathCause='tree'/.test(crushPlayer.toString())&&/Väistä sivuun/.test(crushPlayer.toString())&&/deadTip/.test(deathScreen.toString())&&!!DEATH_INFO.tree||'puuttuu');
-  t('v1.71 ensikäynnin jaksoa ei voi ohittaa, merkintä vasta lopussa',()=>{const x=new XMLHttpRequest();x.open('GET','js/boot.js?t='+Date.now(),false);x.send();const n=(x.responseText.match(/if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/g)||[]).length;return /function skip\(e\)\{if\(needSplash(\|\|BS\.gate)?\)return;/  /* v3.50 myös mobiilin aloitusnappi */.test(x.responseText)&&n===1&&/function end\(\)\{[^\n]*if\(needSplash\)lsSet\('hiidenmaa_intro','1'\)/.test(x.responseText)||'puuttuu';});
+  t('v1.71 ensikäynnin jaksoa ei voi ohittaa, merkintä vasta lopussa',()=>{const x=new XMLHttpRequest();x.open('GET','js/boot.js?t='+Date.now(),false);x.send();const n=(x.responseText.match(/if\(needSplash\)lsSet\('hmo_intro','1'\)/g)||[]).length;return /function skip\(e\)\{if\(needSplash(\|\|BS\.gate)?\)return;/  /* v3.50 myös mobiilin aloitusnappi */.test(x.responseText)&&n===1&&/function end\(\)\{[^\n]*if\(needSplash\)lsSet\('hmo_intro','1'\)/.test(x.responseText)||'puuttuu';});
   t('v1.72 suorituskykytestin yläilmoitus (heikommat koneet, voi nostaa itse)',()=>!document.getElementById('splash')||/heikompia koneita/.test($('#splash .ppTop').textContent)||'puuttuu');
   t('v1.74 näppäinlistan kiinteät (I, Q repussa, Enter, mikä tahansa, DEV) ja hartiat/kaulus',()=>{const o=setTab;setTab='keys';renderSettings();const t=$('#setBody').textContent;setTab=o;renderSettings();return /reppu \(myös/.test(t)&&/herää uudelleen/.test(t)&&/repussa/.test(t)||'puuttuu';});
   t('v1.75 Kaikki toiminnot -ikkuna (tilanteittain, oletus + nyt: X)',()=>{const o=BIND.jump;BIND.jump='KeyU';showAllKeys();const d=$('#allKeys'),n=d.querySelectorAll('.akRow').length,now=!!d.querySelector('.now');d.hidden=true;BIND.jump=o;return n>40&&now&&ALL_KEYS.length>=6||'puuttuu '+n;});
@@ -493,10 +493,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v2.71 opastus: oma pysäytys (ei DEV freeze), vaiheet näppäimillä, ohitus varmistaa, liikkuminen viimeisenä, valinta uudessa maailmassa ja asetuksissa, kertavinkit',()=>{
     const a=TUT_STEPS.length>=15&&TUT_STEPS[TUT_STEPS.length-1].move&&TIPS.length>=8&&SET_DEF.tutNext===false&&SET_PAGES.ctl.includes('tutNext')&&/newTut/.test(String(renderWorlds))&&/tutOnNewWorld/.test(String(startNewGame));
     const b=/TUT\.hold\)\{tutHoldUpdate/.test(String(update))&&!/devOn|DEVF/.test(String(tutHoldUpdate)+String(tutTick)+String(tutStart))&&/TUT\.hold\)return/.test(String(requestLock))&&/tutKey/.test(document.body.innerHTML+String(tutKey))&&/tutSkipAsk/.test(String(tutBuild));
-    const sv={pt:playTime,td:localStorage.getItem('hiidenmaa_tutdone'),tn:SET.tutNext,ft:flags.tut};let c,d;
+    const sv={pt:playTime,td:localStorage.getItem('hmo_tutdone'),tn:SET.tutNext,ft:flags.tut};let c,d;
     try{tutStart();const pt=playTime;for(let i=0;i<5;i++)update(1/30);c=playTime===pt&&TUT.hold&&TUT.on;
-      while(TUT.on&&!TUT_STEPS[TUT.i].move)TUT.i++;tutShow();for(let i=0;i<3;i++)update(1/30);d=!TUT.hold&&playTime>pt;tutEnd(true);d=d&&!TUT.on&&localStorage.getItem('hiidenmaa_tutdone')==='1';}
-    finally{TUT.on=TUT.hold=false;if(TUT.el)TUT.el.hidden=true;if(sv.td===null)localStorage.removeItem('hiidenmaa_tutdone');SET.tutNext=sv.tn;flags.tut=sv.ft;}
+      while(TUT.on&&!TUT_STEPS[TUT.i].move)TUT.i++;tutShow();for(let i=0;i<3;i++)update(1/30);d=!TUT.hold&&playTime>pt;tutEnd(true);d=d&&!TUT.on&&localStorage.getItem('hmo_tutdone')==='1';}
+    finally{TUT.on=TUT.hold=false;if(TUT.el)TUT.el.hidden=true;if(sv.td===null)localStorage.removeItem('hmo_tutdone');SET.tutNext=sv.tn;flags.tut=sv.ft;}
     return a&&b&&c&&d||`virhe ${a}${b}${c}${d}`;});
   t('v2.73 tuli ja sade: kevyessäkään sateessa ei syty, märkyys muistetaan 2 s, sammumisen jälkeen 6 s jäähy, ei ilmoitusspämmiä',()=>{let msgs=0;const om=msg;msg=()=>{msgs++;};const sv=[wRain,shelterCache,P.burnT,P.igniteCd,P.hp,P.maxHp,P.pos.clone(),P.inWater,P.rainHitT];let res;
     try{const x=P.pos.x+3,z=P.pos.z,fp=addPiece('nuotio',x,terrainH(x,z),z,0);fp.data.fuel=5;P.pos.set(x,terrainH(x,z)+.01,z);P.hp=P.maxHp=1e5;
@@ -577,8 +577,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const T=TIPS.find(x=>x.id==='rakennusG');if(!T)return 'vinkki puuttuu';const txt=T.d();
     const a=/vapaa/.test(txt)&&/jatko/.test(txt)&&txt.includes(keyLabel(BIND.snap));
     const b=/tipSeenG\(\)/.test(tipsTick.toString())&&/tipSeenSet\(T\.id\)/.test(tipsTick.toString())&&/flags\.tipsRe/.test(tipsTick.toString())&&/tipsRe/.test(tutOnNewWorld.toString());   // v3.02 vinkit pelaajakohtaisia, toisto vain erikseen päälle laitetussa opastuksessa
-    const sv=localStorage.getItem('hiidenmaa_tipseen');let c;
-    try{localStorage.setItem('hiidenmaa_tipseen','{}');tipSeenSet('testi');c=tipSeenG().testi===1;}finally{if(sv===null)localStorage.removeItem('hiidenmaa_tipseen');else localStorage.setItem('hiidenmaa_tipseen',sv);}
+    const sv=localStorage.getItem('hmo_tipseen');let c;
+    try{localStorage.setItem('hmo_tipseen','{}');tipSeenSet('testi');c=tipSeenG().testi===1;}finally{if(sv===null)localStorage.removeItem('hmo_tipseen');else localStorage.setItem('hmo_tipseen',sv);}
     const W={t:'seina',x:0,y:0,z:0,rot:0,f:0},Bw=unionBox(worldBoxes('seina',0,0,0,0,0)),thinZ=Bw.maxZ-Bw.minZ<Bw.maxX-Bw.minX,n=thinZ?{x:0,y:0,z:-1}:{x:-1,y:0,z:0};
     const pt={x:thinZ?.73:Bw.minX,y:Bw.minY+1.13,z:thinZ?Bw.minZ:.73},rr=((Math.round(Math.atan2(n.x,n.z)/(Math.PI/4))%8)+8)%8,P0=m=>wallMountSnap({piece:W,n,pt},rr,m);
     const g=P0('ruudukko'),v=P0('vapaa'),e=P0('reuna'),d=/wallMountSnap\(hit,rot,mode0\)/.test(updateGhost.toString())&&Math.abs((thinZ?g.x:g.z))<1e-6&&Math.abs((thinZ?v.x:v.z)-.73)<1e-6&&Math.abs(thinZ?e.x:e.z)>.9&&Math.abs(g.y-v.y)>.05;
@@ -917,7 +917,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const bx=new XMLHttpRequest();bx.open('GET','js/boot.js',false);bx.send();if(!/Napauta ohittaaksesi/.test(bx.responseText))return 'mobiilin ohitusteksti';
       return true;})()===true);
     ck('v4.06 iPhonen kotinäyttö koko näyttöön + liikeanturin lupa kerran',(()=>{const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
-      for(const r of [/function fixDims\(w,h\)/,/Math\.max\(w,L\)/,/classList\.toggle\('fitFix',FIX\.on\)/,/MOTION_LS='hiidenmaa_motion'/,/m==='no'\|\|motionOff\(\)/,/SET\.mobMotion===false\)\)return/])if(!r.test(t))return 'boot.js: '+r;
+      for(const r of [/function fixDims\(w,h\)/,/Math\.max\(w,L\)/,/classList\.toggle\('fitFix',FIX\.on\)/,/MOTION_LS='hmo_motion'/,/m==='no'\|\|motionOff\(\)/,/SET\.mobMotion===false\)\)return/])if(!r.test(t))return 'boot.js: '+r;
       if(SET_DEF.mobMotion!==true||!SET_PAGES.ctl.includes('mobMotion'))return 'asetus mobMotion';const css=[...document.styleSheets].some(s=>{try{return [...s.cssRules].some(q=>/fitFix/.test(q.selectorText||''));}catch(e){return false;}});if(!css)return 'css fitFix';
       return !document.documentElement.classList.contains('fitFix')||'fitFix tietokoneella';})()===true);
     ck('v4.05 tärinä pelin tapahtumista, ei napeista',(()=>{if(typeof rumble!=='function'||typeof rumbleK!=='function'||!RUMBLE.hit||!RUMBLE.work||!RUMBLE.tree||!RUMBLE.thunder||!RUMBLE.slam)return 'rumble puuttuu';
@@ -1010,8 +1010,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return e.length?'puuttuu: '+e.join(', '):true;});
   t('v3.38: kalastuksen ohjeet vain ensimmäisellä kerralla (8 s), tiedot aina; usva vain porteilla ja Hautakummulla (ei raunioilla/arkkukivillä)',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
-    {let o=null;try{o=localStorage.getItem('hiidenmaa_tkHint');localStorage.removeItem('hiidenmaa_tkHint');}catch(x){}const a=tkHintOnce('_testi'),b=tkHintOnce('_testi');delete _tkHS._testi;const c=tkHintOnce('_testi');
-      try{if(o!=null)localStorage.setItem('hiidenmaa_tkHint',o);else localStorage.removeItem('hiidenmaa_tkHint');}catch(x){}ck('kerran '+a+b+c,a&&b&&!c&&TK_HINT_T===8000);}
+    {let o=null;try{o=localStorage.getItem('hmo_tkHint');localStorage.removeItem('hmo_tkHint');}catch(x){}const a=tkHintOnce('_testi'),b=tkHintOnce('_testi');delete _tkHS._testi;const c=tkHintOnce('_testi');
+      try{if(o!=null)localStorage.setItem('hmo_tkHint',o);else localStorage.removeItem('hmo_tkHint');}catch(x){}ck('kerran '+a+b+c,a&&b&&!c&&TK_HINT_T===8000);}
     ck('v3.54 selostustekstit pois',!/fhint\('wait'/.test(fishHud.toString())&&!/fhint\('hang'/.test(fishHud.toString())&&fishHeldHint(document.createElement('div'))===false&&!/tkHintOnce\(k\)/.test(tkHud.toString())&&!/fhint\('spin'/.test(tkHud.toString())&&!/onkiFar/.test(fpRetrStart.toString()));
     ck('usva',/L\.kind!=='portal'&&k!=='barrow'/.test(updateMist.toString())&&!/'ruin'/.test(updateMist.toString()));
     return e.length?'puuttuu: '+e.join(', '):true;});
@@ -2298,6 +2298,24 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!/RAYS_PK_R/.test(String(raysPeek)))return 'raysPeek';if(!(FLARE_SP_P>=.55&&FLARE_HALO_P>=.3))return 'taittumat';
     const lk=FR.lowK;try{FR.lowK=.6;const a=frElK(20)-frElK0(20),b=frElK(60)-frElK0(60);if(!(Math.abs(a-.05)<.002&&Math.abs(b-.05)<.002))return 'lisäys '+a.toFixed(3)+'/'+b.toFixed(3);
       if(frElK(16)!==0||frElK(42)!==1||frElK(70)!==0)return 'rajat';for(let e=16;e<70;e+=.25)if(Math.abs(frElK(e+.25)-frElK(e))>.1)return 'hyppy '+e;}finally{FR.lowK=lk;}return true;});
+  t('v4.43 ONLINE vaihe 0: omat avaimet hmo_ (localStorage, sessionStorage, IndexedDB hmo_kuvat); yksinpelin etuliite vain tuonnissa (save.js SP_PFX)',()=>{const get=u=>{const x=new XMLHttpRequest();x.open('GET',u+(u.includes('?')?'&':'?')+'t='+Date.now(),false);x.send();return x.status===200?x.responseText:'';};
+    const files=['index.html','js/boot.js',...window.__GJS.filter(u=>/^js\//.test(u)).map(u=>u.split('?')[0])],e=[];
+    for(const f of files){const n=(get(f).match(/hiidenmaa_/g)||[]).length,ok=f==='js/save.js'?1:0;if(n!==ok)e.push(f+' '+n);}
+    if(!/const SP_PFX='hiidenmaa_'/.test(get('js/save.js')))e.push('SP_PFX');if(!/indexedDB\.open\('hmo_kuvat'/.test(String(shotDb)))e.push('kuvat');
+    if(SKEY!=='hmo_save_v1')e.push('SKEY');for(const m of ['manifest.webmanifest','manifest-pc.webmanifest']){let j=null;try{j=JSON.parse(get(m));}catch(x){}if(!j||j.id!=='/hiidenmaa-online/'||j.start_url!=='/hiidenmaa-online/index.html'||j.scope!=='/hiidenmaa-online/')e.push(m);}
+    if(!/hiidenmaa-online\//.test(document.querySelector('meta[property="og:url"]').content))e.push('og:url');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.43 ONLINE: Tuo yksinpelin maailmat kopioi vapaisiin paikkoihin (alkuperäiset säilyvät, ei kahdesti)',()=>{const L=localStorage,keep={};const ks=['hiidenmaa_slots','hiidenmaa_save_v1_2','hiidenmaa_pname','hmo_slots','hmo_spDone','hmo_pname'];for(let i=0;i<SLOTS;i++)ks.push(slotKey(i));
+    for(const k of ks)keep[k]=L.getItem(k);
+    try{for(let i=0;i<SLOTS;i++)L.removeItem(slotKey(i));L.removeItem('hmo_slots');L.removeItem('hmo_spDone');L.removeItem('hmo_pname');
+      const mm=[{name:'Oma',at:5,day:3,lvl:2,mapId:0,min:1},null,null,null,null,null];L.setItem('hmo_slots',JSON.stringify(mm));L.setItem(slotKey(0),'{"v":12,"mapId":0}');
+      const sp=[null,null,{name:'Yksin',at:7,day:9,lvl:4,mapId:2,min:30}];L.setItem('hiidenmaa_slots',JSON.stringify(sp));L.setItem('hiidenmaa_save_v1_2','{"v":12,"mapId":2,"seed":77,"dayN":9}');L.setItem('hiidenmaa_pname','Testi');
+      const a=spPending().length===1&&/Tuo yksinpelin maailmat \(1\)/.test(spImpHtml(1));spImport();const m2=slotMeta();
+      const b=m2[0].name==='Oma'&&m2[1]&&m2[1].name==='Yksin'&&m2[1].mapId===2&&JSON.parse(L.getItem(slotKey(1))).seed===77;
+      const c=L.getItem('hiidenmaa_save_v1_2')!==null&&JSON.parse(L.getItem('hiidenmaa_slots'))[2].name==='Yksin'&&L.getItem('hmo_pname')==='Testi';
+      const d=spPending().length===0&&spImpHtml(1)==='';L.removeItem('hmo_spDone');const e2=spPending().length===0;   /* sama maailma ei tule kahdesti */
+      return a&&b&&c&&d&&e2||`virhe ${a} ${b} ${c} ${d} ${e2}`;}
+    finally{for(const k of ks){if(keep[k]===null)L.removeItem(k);else L.setItem(k,keep[k]);}}});
   t('v4.41 mobiilin rakennusosan tietoikkuna: aluksi vain kuva, vieritys avaa, lukitus napista; tietokone ennallaan',()=>{const e=[];
     for(const f of ['binfoMobPlace','binfoMobOpen','binfoMobIn'])if(typeof window[f]!=='function')e.push(f);
     if(!/biCompact/.test(binfoMobPlace.toString())||!/biOpen/.test(binfoMobOpen.toString()))e.push('luokat');if(!/biCompact','biOpen/.test(binfoPlace.toString()))e.push('tietokoneen nollaus');
@@ -2352,8 +2370,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const x=new XMLHttpRequest();x.open('HEAD','img/esikatselu.jpg',false);x.send();if(x.status!==200)return 'tiedosto '+x.status;return true;});
   t('v4.30 maailman käynnistys uudelleenlatauksella (uusi maailma / eri kartta) ei näytä puhelimen aloitusnappia (KORJAUKSET 175)',()=>{
     const src=[...document.scripts].map(s=>s.src).find(s=>/boot\.js/.test(s));const x=new XMLHttpRequest();x.open('GET',src||'js/boot.js',false);x.send();const t=x.responseText;
-    if(!/var gate=MB\.on&&!pend&&\(sndLocked/.test(t))return 'aloitusnappi näkyy maailman käynnistyksessä';if(!/pend=!!sessionStorage\.getItem\('hiidenmaa_pending'\)/.test(t))return 'pend';
-    if(!/sessionStorage\.setItem\('hiidenmaa_pending'/.test(String(switchMap)))return 'switchMap';return true;});
+    if(!/var gate=MB\.on&&!pend&&\(sndLocked/.test(t))return 'aloitusnappi näkyy maailman käynnistyksessä';if(!/pend=!!sessionStorage\.getItem\('hmo_pending'\)/.test(t))return 'pend';
+    if(!/sessionStorage\.setItem\('hmo_pending'/.test(String(switchMap)))return 'switchMap';return true;});
   t('v3.50 mobiili: puolitus pitkällä painalluksella, joystick 30 % + kotipaikka, iPhone-/kotinäyttösovitus, aloitusnappi, osumatärinä – tietokoneella ei muutoksia',()=>{const e=[],ck=(n,v)=>{if(!v)e.push(n);};
     ck('funktiot',typeof mobSlotLong==='function'&&typeof mobArea==='function'&&typeof mobFull==='function'&&typeof mobVibe==='function'&&typeof mobHitTick==='function'&&typeof mobIosWant==='function');
     ck('vakiot',MOB_JOY_ZONE===.30&&MOB_JOY_HOME_T===2000&&MOB_JOY_FOLLOW<.2);
@@ -2472,7 +2490,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v3.66 käynnistysmusiikki: päävalikon kappale latauksen puolivälissä, muMenu kerran, teema jatkuu, riimusiirtymän ääni ei kommentissa',()=>{const e=[];
     const g=u=>{const r=new XMLHttpRequest();r.open('GET',u+'?x='+Date.now(),false);r.send();return r.responseText;};const b=g('js/boot.js'),h=g('index.html');
     if(!/function ldMu\(k\)\{if\(window\.__ldMuDone\|\|k<\.5/.test(h))e.push('ldMu 50 % puuttuu');if(!/ldMu\(k\);\};/.test(h))e.push('__ldSet ei kutsu ldMu');
-    if(!/hiidenmaa_pending/.test(h))e.push('suoraan peliin -ehto');if(!/else window\.__mus\.menu\(\);\}/.test(b))e.push('lyhyt intro ei aloita kappaletta ennen logoa');if(!/MU\.menuDone\)return true/.test(b))e.push('muMenu ei ole kertakäyttöinen');
+    if(!/hmo_pending/.test(h))e.push('suoraan peliin -ehto');if(!/else window\.__mus\.menu\(\);\}/.test(b))e.push('lyhyt intro ei aloita kappaletta ennen logoa');if(!/MU\.menuDone\)return true/.test(b))e.push('muMenu ei ole kertakäyttöinen');
     if(!/teema_/.test(window.__mus.menu.toString()))e.push('teema ei jatku');
     const L=b.split('\n').find(l=>l.indexOf("'riimusiirtyma'")>=0)||'';const c=L.indexOf('//');if(!L||(c>=0&&c<L.indexOf("'riimusiirtyma'")))e.push('riimusiirtyma kommentissa');
     return e.length?'virhe '+e.join(','):true;});
@@ -2582,7 +2600,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v3.60 mobiiliversio aina vaakaan: pystyssä sivu kierretään 90° (näennäinen vaakanäkymä, kosketus ja mitat muunnettu), 180° kääntö selaimen tai liikeanturin mukaan, työpöytä ennallaan',()=>{const g=f=>{const r=new XMLHttpRequest();r.open('GET',f,false);r.send();return r.status===200?r.responseText:'';};
     const css=g('css/style.css'),bj=g('js/boot.js'),ih=g('index.html'),e=[];const R=window.__rot;
     if(!R||typeof R.a!=='number')return '__rot puuttuu';if(!(window.__mobB&&window.__mobB.on)&&(R.a!==0||document.documentElement.classList.contains('rot')))e.push('työpöytä kierretty');
-    for(const k of ['Touch.prototype','MouseEvent.prototype','getBoundingClientRect','elementFromPoint','elementsFromPoint','deviceorientation','requestPermission','hiidenmaa_rotpref','hiidenmaa_rotgs','orientationchange'])if(bj.indexOf(k)<0)e.push('boot '+k);
+    for(const k of ['Touch.prototype','MouseEvent.prototype','getBoundingClientRect','elementFromPoint','elementsFromPoint','deviceorientation','requestPermission','hmo_rotpref','hmo_rotgs','orientationchange'])if(bj.indexOf(k)<0)e.push('boot '+k);
     if(!/const Q=window\.__rot;if\(Q&&Q\.apply&&Q\.on!==on\)/.test(mobApply.toString()))e.push('asetus pois → ei kiertoa');
     if(!/ROT\.v2r=function/.test(bj)||!/ROT\.on&&H>W\*1\.05\?ROT\.pref:0/.test(bj))e.push('boot v2r/want');
     if(!/html\.rot body\{position:fixed;left:0;top:0;margin:0;width:var\(--rH\);height:var\(--rW\)/.test(css))e.push('css body');
@@ -2640,9 +2658,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return e.length?'virhe '+e.join(','):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});
-// v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hiidenmaa_pending') ei saa kaatua
+// v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hmo_pending') ei saa kaatua
 {const p2=await b.newPage({viewport:{width:800,height:500}});const e2=[];p2.on('pageerror',e=>e2.push(e.message));
-  await p2.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hiidenmaa_map','1');if(!sessionStorage.getItem('_t')){sessionStorage.setItem('_t','1');sessionStorage.setItem('hiidenmaa_pending','new');}});
+  await p2.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map','1');if(!sessionStorage.getItem('_t')){sessionStorage.setItem('_t','1');sessionStorage.setItem('hmo_pending','new');}});
   await p2.route('**/three.min.js',r2=>THREE_JS?r2.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}):r2.continue());await p2.route('**/fonts.googleapis.com/**',r2=>r2.abort());
   await p2.goto('http://localhost:8977/index.html',{waitUntil:'domcontentloaded',timeout:120000});let ok2=false;try{await p2.waitForFunction('window.__game',null,{timeout:120000});ok2=await p2.evaluate(()=>(state==='play'||state==='intro')&&$('#menu').hidden);}catch(e){}
   r['Karttavaihto + automaattinen aloitus ei kaadu (KORJAUKSET 22)']=ok2&&!e2.length||('ei käynnisty: '+e2.join('; '));await p2.close();}

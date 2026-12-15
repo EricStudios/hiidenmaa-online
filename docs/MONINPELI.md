@@ -6,6 +6,17 @@ Tähän peliin tulee valikkoon kaksi tapaa aloittaa maailma: **Yksinpeli** (kute
 
 Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät päätökset on merkitty **PÄÄTÖS**.
 
+## Tila
+
+| Vaihe | Sisältö | Tila |
+| --- | --- | --- |
+| 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
+| 1 | Prototyyppi: pelaajat näkevät toisensa | tulossa |
+| 2 | Yhteinen maailma | tulossa |
+| 3 | Olennot ja taistelu | tulossa |
+| 4 | Pelaajakohtainen tila | tulossa |
+| 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
+
 ## 1. Lähtökohdat (miksi näin)
 
 - **PÄÄTÖS: peliä ei kirjoiteta alusta uudelleen.** Koko peli (noin 16 000 tiivistä riviä: tekoäly,
@@ -78,7 +89,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 
 Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myös yksinpelinä.
 
-### Vaihe 0 – erottaminen yksinpelistä (tee ensin)
+### Vaihe 0 – erottaminen yksinpelistä (valmis v4.43)
 
 - **Tallennusten erotus:** molemmat pelit ovat samassa osoitteessa `ericstudios.github.io`, joten ne
   jakavat selaimen localStoragen. Yksinpelin avaimet alkavat `hiidenmaa_` (noin 40 avainta, esim.

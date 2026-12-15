@@ -3,15 +3,15 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.42';
+window.__BJV='4.43';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-  var pend=false;try{pend=!!sessionStorage.getItem('hiidenmaa_pending');}catch(e){}
+  var pend=false;try{pend=!!sessionStorage.getItem('hmo_pending');}catch(e){}
   /* v3.50 MOBIILI jo käynnistyksessä (sama tunnistus kuin mobile.js mobDetect + asetukset Mobiiliversio ja iPhone-sovitus): html.mobB = puhelimen
      aloitusjakso ja aloitusnappi, html.iosB = iPhone. Tietokoneella tämä ei tee mitään. */
-  var MB=(function(){var st={},ua=navigator.userAgent||'',det=false;try{st=JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}')||{};}catch(e){}
+  var MB=(function(){var st={},ua=navigator.userAgent||'',det=false;try{st=JSON.parse(localStorage.getItem('hmo_set')||'{}')||{};}catch(e){}
     try{var touch=(navigator.maxTouchPoints||0)>0||'ontouchstart' in window,coarse=matchMedia('(pointer:coarse)').matches,
       phoneUA=/Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua),ipad=/Macintosh/.test(ua)&&(navigator.maxTouchPoints||0)>1,
       small=Math.min(screen.width||9999,screen.height||9999)<=820;det=touch&&coarse&&(phoneUA||ipad||small);}catch(e){}
@@ -27,7 +27,7 @@ window.__BJV='4.42';
      turva-alueet (--sal…) kierretään ja leveys/korkeus-mediakyselyt on peilattu (html.rot). Tietokoneella ei mitään (MB.on). ROT.a = 0 / 90 / -90 (CSS-kierto myötäpäivään). */
   var ROT=window.__rot={a:0,pref:90,gs:1,on:!!MB.on};
   (function(){var de=document.documentElement;if(!MB.on){return;}
-    try{var gs=+localStorage.getItem('hiidenmaa_rotgs');if(gs===-1)ROT.gs=-1;var pf=+localStorage.getItem('hiidenmaa_rotpref');if(pf===-90)ROT.pref=-90;}catch(e){}
+    try{var gs=+localStorage.getItem('hmo_rotgs');if(gs===-1)ROT.gs=-1;var pf=+localStorage.getItem('hmo_rotpref');if(pf===-90)ROT.pref=-90;}catch(e){}
     function dsc(o,n){var d;while(o&&!(d=Object.getOwnPropertyDescriptor(o,n)))o=Object.getPrototypeOf(o);return d;}
     var dW=dsc(window,'innerWidth'),dH=dsc(window,'innerHeight');if(!dW||!dH||!dW.get||!dH.get){ROT.on=false;return;}
     /* v4.06 käyttäjä (kuva): iPhonen kotinäytöllä (ei selainpalkkeja, tilarivi läpinäkyvä) iOS voi antaa liian pienen innerWidth/innerHeight → sivu jää lyhyeksi ja
@@ -62,9 +62,9 @@ window.__BJV='4.42';
     addEventListener('orientationchange',function(){setTimeout(function(){if(ROT.apply())dispatchEvent(new Event('resize'));},120);});
     /* pystylukitus: 180° käännös liikeanturilla (gamma = kallistus sivulle; vasen reuna alas → näkymä myötäpäivään). Merkki kalibroidaan, kun selain itse on vaaka-asennossa. */
     var gT=0,gW=0;function onOri(e){var g=e.gamma;if(g==null||(typeof SET!=='undefined'&&SET.mobMotion===false))return;var W=rW(),H=rH(),now=performance.now();
-      if(W>H){var o=oAng();if(Math.abs(g)>55&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hiidenmaa_rotgs',String(sg));}catch(er){}}}return;}
+      if(W>H){var o=oAng();if(Math.abs(g)>55&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hmo_rotgs',String(sg));}catch(er){}}}return;}
       if(Math.abs(g)<55){gW=0;return;}var w=(g*ROT.gs<0)?90:-90;if(w===ROT.pref){gW=0;return;}if(gW!==w){gW=w;gT=now;return;}
-      if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hiidenmaa_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
+      if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hmo_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
     addEventListener('deviceorientation',onOri);ROT.onOri=onOri;
     // iPhone: anturin lupa kysytään kerran, kun näkymä on käännetty ja käyttäjä koskettaa (vaatii eleen)
     /* v4.02 käyttäjä: iPhone vaaka-asennossa avattuna jättää välillä HARMAAN PALKIN ALAS, kunnes puhelinta kääntää. Syy: iOS antaa latauksessa vanhan
@@ -101,16 +101,16 @@ window.__BJV='4.42';
     if(window.visualViewport)visualViewport.addEventListener('resize',function(){setTimeout(fitCheck,30);});
     /* v4.06 käyttäjä: "Would Like to Access Motion and Orientation – mikä tää on". Lupaa tarvitaan vain 180° käännökseen pystylukituksella. Kysytään KERRAN:
        peruttu → ei enää koskaan (MOTION_LS 'no'), sallittu → 'ok' (myöhemmillä kerroilla pyyntö hiljaa, iOS muistaa). Asetus Ohjaus › Liikeanturi (SET.mobMotion, settings.js). */
-    var MOTION_LS='hiidenmaa_motion',asked=false;ROT.motionLS=MOTION_LS;
-    function motionOff(){try{var s=JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}');return s.mobMotion===false;}catch(e){return false;}}
+    var MOTION_LS='hmo_motion',asked=false;ROT.motionLS=MOTION_LS;
+    function motionOff(){try{var s=JSON.parse(localStorage.getItem('hmo_set')||'{}');return s.mobMotion===false;}catch(e){return false;}}
     ROT.motionAsk=function(force){var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function')return;var m=null;try{m=localStorage.getItem(MOTION_LS);}catch(e){}
       if(!force&&(m==='no'||motionOff()))return;asked=true;try{D.requestPermission().then(function(r){try{localStorage.setItem(MOTION_LS,r==='granted'?'ok':'no');}catch(e){}}).catch(function(){try{localStorage.setItem(MOTION_LS,'no');}catch(e){}});}catch(e){}};
     addEventListener('touchend',function(){if(asked||!ROT.a)return;var D=window.DeviceOrientationEvent;if(!D||typeof D.requestPermission!=='function'){asked=true;return;}ROT.motionAsk(false);asked=true;},{capture:true,passive:true});
   })();
-  /* v1.62: aloitusjakso + testi VAIN ensimmäisellä käynnillä: merkintä localStorage 'hiidenmaa_intro' tallennetaan jakson lopussa (v1.71),
+  /* v1.62: aloitusjakso + testi VAIN ensimmäisellä käynnillä: merkintä localStorage 'hmo_intro' tallennetaan jakson lopussa (v1.71),
      ja jos se löytyy, mennään suoraan latausnäyttöön ja valikkoon (F5 ei tyhjennä sitä). Maailman käynnistys/karttavaihto (sivun
-     uudelleenlataus, sessionStorage hiidenmaa_pending) ei koskaan näytä jaksoa – ei edes ?splash=1-testilinkillä. */
-  var needSplash=!pend&&(/[?&]splash=1/.test(Q)||(!wd&&!ls('hiidenmaa_intro')));
+     uudelleenlataus, sessionStorage hmo_pending) ei koskaan näytä jaksoa – ei edes ?splash=1-testilinkillä. */
+  var needSplash=!pend&&(/[?&]splash=1/.test(Q)||(!wd&&!ls('hmo_intro')));
   var needPerf=!pend&&(/[?&]perf=1/.test(Q)||needSplash);
   /* v1.71: merkintä tallennetaan vasta jakson lopussa (end), jotta kesken suljettu ensikäynti näyttää jakson ja testin uudelleen */
   /* v1.63: palaava kävijä näkee käynnistäessään HIIDENMAA-otsikon (pelkkä häivytys sisään/ulos, 4,6 s) ja sitten latausnäytön.
@@ -138,7 +138,7 @@ window.__BJV='4.42';
   var SND_DELAY=2000,SND_HINT_MIN=2000,BS={ac:null,man:null,buf:{},hint:null,shown:0,unlocked:false};
   try{BS.ac=window.__AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
   var sndLocked=!wd&&!!BS.ac&&BS.ac.state!=='running';
-  function bsSet(){try{return JSON.parse(localStorage.getItem('hiidenmaa_set')||'{}')||{};}catch(e){return {};}}
+  function bsSet(){try{return JSON.parse(localStorage.getItem('hmo_set')||'{}')||{};}catch(e){return {};}}
   /* v2.53 sama kaava kuin audio.js volK: master × kategoria × perustaso; vanha tallenne (ei _sv) = entinen asteikko */
   var VB={ui:.7,music:1},VK={ui:'uiVol',music:'musicVol'};
   function bsVolK(c){var st=(typeof SET!=='undefined'&&SET)||bsSet();   /* pelin SET (myös liukusäädintä vedettäessä), muuten tallenne */if(st.sound===false||(c==='music'?st.musicOn===false:st.sfxOn===false))return 0;
@@ -386,7 +386,7 @@ window.__BJV='4.42';
       h.innerHTML=hintIco(true)+'<span>Äänet päällä</span>';h.classList.add('onS');hintFade(h,600);}).catch(function(){});
     if(window.__splashOn||(typeof state!=='undefined'&&state==='intro')){e.stopImmediatePropagation();e.stopPropagation();}}   // avaava painallus ei ohita jaksoa/introa
   /* v3.50 MOBIILI: aloitusnappi mustan näytön keskellä ("Napauta pelataksesi"); sen napautus avaa äänet ja musiikin ja käynnistää aloitusjakson. Tietokoneella ennallaan (kaiutinmerkki). */
-  /* v4.30 KORJAUKSET 175: maailman käynnistys sivun uudelleenlatauksella (uusi maailma / eri kartta tai seed, hiidenmaa_pending) ei näytä aloitusnappia –
+  /* v4.30 KORJAUKSET 175: maailman käynnistys sivun uudelleenlatauksella (uusi maailma / eri kartta tai seed, hmo_pending) ei näytä aloitusnappia –
      ennen puhelimella musta "Napauta pelataksesi" -näkymä ja maailman lataus odotti napautusta (näytti jäätymiseltä). Äänet avautuvat ensimmäisestä kosketuksesta (unlock). */
   var gate=MB.on&&!pend&&(sndLocked||/[?&]mobgate=1/.test(Q));
   function gateShow(){var g=document.createElement('div');g.id='mobGate';
@@ -438,12 +438,12 @@ window.__BJV='4.42';
 
   /* ---------- suorituskykytesti: oma pieni metsänäkymä (puita, kiviä, ruohoa, varjot, sumu), kuormaltaan pelin Medium-tason luokkaa.
      0,8 s lämmittely (varjostimien käännös), sitten 5 s mittaus. ≥ 50 FPS → Medium, 35–50 → Medium-, 22–35 → Low+, < 22 → Low.
-     Tulos: localStorage hiidenmaa_perf {fps, preset, idx, pend:1}; main.js ottaa esiasetuksen käyttöön ladattuaan (pend → 0). ---------- */
+     Tulos: localStorage hmo_perf {fps, preset, idx, pend:1}; main.js ottaa esiasetuksen käyttöön ladattuaan (pend → 0). ---------- */
   var pf=null;
   /* v1.69: taso kapasiteetista (Medium-tason testinäkymän FPS × kuormakerroin): < 22 Low, 22 Low+, 30 Medium-, 40 Medium, 55 Medium+,
      75 High, 100 High+, ≥ 140 Ultra. Selain tahdistaa piirron näytön virkistystaajuuteen (yleensä 60 Hz), joten pelkkä FPS ei erota tehokkaita koneita. */
   function perfLevel(sc){var i=0;while(i<PT.length&&sc>=PT[i])i++;return i;}
-  function perfStore(sc,fps){var i=perfLevel(sc);lsSet('hiidenmaa_perf',JSON.stringify({fps:Math.round(fps||sc),score:Math.round(sc),preset:LV[i],idx:i,pend:1,at:Date.now()}));return i;}
+  function perfStore(sc,fps){var i=perfLevel(sc);lsSet('hmo_perf',JSON.stringify({fps:Math.round(fps||sc),score:Math.round(sc),preset:LV[i],idx:i,pend:1,at:Date.now()}));return i;}
   function perfScene(cv){var T=window.THREE,W=innerWidth,H=innerHeight,r;
     try{r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(e){return null;}if(!r.getContext())return null;
     r.setPixelRatio(Math.min(devicePixelRatio||1,1.5));r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -518,7 +518,7 @@ window.__BJV='4.42';
     else if(n==='spTitle'){if(needSplash){window.__mus.want('valikko');window.__bootSnd('aloitus','otsikko');}else window.__mus.menu();}   /* v3.66 käyttäjä: lyhyessä introssa päävalikon kappale alkaa heti ennen logoa (logo 0,5 s:n päästä, --tw) */
     else if(n==='spTrans')window.__bootSnd('aloitus','riimusiirtyma');   // v2.52 (v3.66 KORJAUKSET 135: oli jäänyt //-kommentin sisään v3.61:ssä)
     if(n==='spPerf')setTimeout(function(){if(!over)perfRun(function(){next();});},700);else tm=setTimeout(next,ST[i][1]);}
-  function end(){if(over)return;over=true;clearTimeout(tm);S.classList.add('out');if(needSplash)lsSet('hiidenmaa_intro','1');
+  function end(){if(over)return;over=true;clearTimeout(tm);S.classList.add('out');if(needSplash)lsSet('hmo_intro','1');
     removeEventListener('keydown',skip,true);removeEventListener('mousedown',skip,true);removeEventListener('touchstart',skip,true);
     if(pf&&pf.tm)clearTimeout(pf.tm);
     var ld=document.getElementById('loadScr');if(ld)ld.classList.add('enter');
