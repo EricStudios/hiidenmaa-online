@@ -3,7 +3,7 @@
    Isäntä laskee olennot. Kaikki tämän tiedoston toiminnot palaavat heti, kun NET.mode==='off' (yksinpeli ennallaan: ai.js TP === P).
    - KOHDE: isännän olento seuraa lähintä elossa olevaa pelaajaa samassa tilassa (netMobTgt). Vieras on isännällä sijaintiproksi (nmProxy), jolla on
      samat kentät kuin P:llä (pos, vel, crouch, running, dead, spawnProt, inTent, inDun, uncrouchT, zone, hp) → ai.js:n tekoäly lukee TP:tä sellaisenaan.
-     Kohde pysyy (NM_TGT_K), ja lyöjä on etusijalla NM_AGGRO_T s (m.hitBy).
+     Uusi lähin vasta NM_SWITCH_T s jälkeen (v4.50), ja lyöjä on etusijalla NM_AGGRO_T s (m.hitBy).
    - OSUMAT VIERAASEEN: mobHurtP / olennon nuoli → jono proksiin (netHurtG, netProjHitG) → {t:'hurt'} → vieraan oma hurtPlayer (torjunta, panssari, kuolema
      vieraan koneella). Tönäisy kulkee samassa viestissä.
    - VIERAAN LYÖNNIT: damageMob nukkeen → {t:'mh'} (vain palaute paikallisesti, netMobPred) → isäntä tarkistaa (etäisyys, nuolen lähtö, tahti NM_HIT_RATE,
@@ -15,7 +15,7 @@
      syönti-, palamis- ja syntymäanimaatio, kuolema-animaatio. Vieras ei synnytä olentoja (spawner, vartijat).
    - KUOLEMA JA HERÄÄMINEN pelaajakohtaisia: kuollut pelaaja ei ole kohde; maailma jatkuu muille (netDeadStep); vieraan herätessä isäntä siivoaa
      heräämispaikan kuten yksinpelissä (respawnClear, {t:'rsp'}). Saalis syntyy isännän maailmaan (spawnDrop → networld.js), ei kopioita. */
-const NM_NEAR=50,NM_FAR=130,NM_HZ=10,NM_FAR_T=.5,NM_CAP_R=120,NM_DMG_MAX=250,NM_MELEE_R=9,NM_ARROW_R=160,NM_SHOT_T=8,NM_HIT_RATE=14,NM_TGT_K=1.5,NM_AGGRO_T=10,
+const NM_NEAR=50,NM_FAR=130,NM_HZ=10,NM_FAR_T=.5,NM_CAP_R=120,NM_DMG_MAX=250,NM_MELEE_R=9,NM_ARROW_R=160,NM_SHOT_T=8,NM_HIT_RATE=14,NM_AGGRO_T=10,
   NM_DL_NEAR=.15,NM_DL_FAR=.75,NM_ARW_R=150,NM_BUF=12,NM_IG_T=3,NM_RSP_R=25,NM_INBUF=3000;
 const NMOB={tg:new Map(),nid:0,ids:new Map(),sendT:0,q:0,by:null,dolls:new Map(),vis:0,buf:[],sTick:0};
 const nwR2=v=>Math.round(v*100)/100;
@@ -29,16 +29,28 @@ function nmProxy(pid,s){if(!netHost()||!Array.isArray(s))return;const x=+s[0],y=
   if(dt>0&&dt<1){T.vel.x+=((x-T.pos.x)/dt-T.vel.x)*.5;T.vel.z+=((z-T.pos.z)/dt-T.vel.z)*.5;}else T.vel.set(0,0,0);
   T.pos.set(x,y,z);T.yaw=+s[3]||0;const f=s[4]|0,cr=!!(f&2);if(T.crouch&&!cr)T.uncrouchT=playTime;
   T.crouch=cr;T.running=!!(f&1);T.dead=!!(f&16);T.torch=!!(f&32);T.inTent=!!(f&64);T.meat=!!(f&128);T.spawnProt=f&256?1:0;T.onGround=!(f&8);T.unseen=!!(f&2048);   /* v4.49 DEV Näkymätön (netdev.js) */
-  T.inDun=!!s[7];const it=ITEMS[s[5]];T.wcat=it&&it.cat||'';T.hp=s[8]!=null&&isFinite(+s[8])?clamp(+s[8],0,1)*100:100;
+  T.inDun=!!s[7];T.dim=String(s[7]||'');const it=ITEMS[s[5]];T.wcat=it&&it.cat||'';T.hp=s[8]!=null&&isFinite(+s[8])?clamp(+s[8],0,1)*100:100;
   if(playTime-T.zT>1){T.zT=playTime;T.zone=zoneAt(x,z);}}
 function nmPlayerGone(pid){NMOB.tg.delete(pid);}
-/* lähin elossa oleva pelaaja samassa tilassa; pomot ja ulottuvuudet seuraavat vielä isäntää (vaihe 5) */
-function netMobTgt(m){if(!NMOB.tg.size||NET.mode!=='host')return P;const a=m.def.ai;if(a==='boss'||a==='rboss'||m.dun)return P;
-  let best=null,bd=1e30;const hit=playTime-m.lastHit<NM_AGGRO_T?m.hitBy:null;
+/* KOHDE (v4.50 käyttäjä 17.12.): lähin elossa oleva pelaaja samassa tilassa. Jos lähin vaihtuu, uuden on pysyttävä lähimpänä NM_SWITCH_T s ennen kuin
+   olento vaihtaa (ei poukkoilua kahden välillä); eri olennot voivat jahdata eri pelaajia yhtä aikaa. Lyöjä on etusijalla NM_AGGRO_T s (heti).
+   Tarkistus vain NM_TGT_DT s välein porrastettuna (ei joka ruudussa), muuten edellinen kohde suoraan. Pomot: netBossTgt (netboss.js). */
+const NM_SWITCH_T=1,NM_TGT_DT=.2;
+function nmTgtGet(id){return id===''||id==null?P:NMOB.tg.get(id)||null;}
+function nmTgtOk(T){return !!T&&!T.dead&&!T.inDun;}
+function netMobTgt(m){if(!NMOB.tg.size||NET.mode!=='host')return P;const a=m.def.ai;if(a==='boss'||a==='rboss')return typeof netBossTgt==='function'?netBossTgt(m):P;if(m.dun)return P;
+  const cur=m.tgId===undefined?null:nmTgtGet(m.tgId),hit=playTime-m.lastHit<NM_AGGRO_T?m.hitBy:null;
+  if(cur&&nmTgtOk(cur)&&playTime<(m.tgN||0)&&!(hit!=null&&hit!==m.tgId&&m.hitT0!==m.lastHit))return cur;
+  m.tgN=playTime+NM_TGT_DT*(.75+Math.random()*.5);m.hitT0=m.lastHit;
+  let best=null,bd=1e30;
   const c=T=>{if(T.inDun)return;const id=T===P?'':T.id;let d=dist2(T.pos.x,T.pos.z,m.pos.x,m.pos.z);if(T.dead)d+=1e12;else if(T===P?devOn('unseen'):T.unseen)d+=1e11;   /* näkymätön vasta viimeisenä */
-    if(m.tgId===id)d/=NM_TGT_K*NM_TGT_K;if(hit===id)d*=.25;if(d<bd){bd=d;best=T;}};
+    if(hit===id)d*=.25;if(d<bd){bd=d;best=T;}};
   c(P);for(const T of NMOB.tg.values())c(T);
-  if(!best)return P;m.tgId=best===P?'':best.id;return best;}
+  if(!best)return P;const bid=best===P?'':best.id;
+  if(!cur||!nmTgtOk(cur)||bid===m.tgId||hit===bid){m.tgId=bid;m.tgC=null;return best;}   /* ei kohdetta / sama / lyöjä → heti */
+  if(m.tgC!==bid){m.tgC=bid;m.tgCT=playTime;return cur;}   /* uusi lähin: odotetaan NM_SWITCH_T */
+  if(playTime-m.tgCT<NM_SWITCH_T)return cur;
+  m.tgId=bid;m.tgC=null;return best;}
 function netSpawnTargets(){if(NET.mode!=='host'||!NMOB.tg.size)return null;return [P,...NMOB.tg.values()];}
 function netGuardNear(x,z,r,d2){if(netGuest())return false;if(d2<=r*r)return true;if(NET.mode!=='host')return false;
   for(const T of NMOB.tg.values())if(!T.inDun&&dist2(T.pos.x,T.pos.z,x,z)<=r*r)return true;return false;}
@@ -60,12 +72,12 @@ function netKillCredit(m){return NET.mode==='host'&&!!m.hitBy&&m.hitBy!==NET.id&
 /* ---------------- ISÄNTÄ: tila vieraille ---------------- */
 function nmRec(m){if(m._nmT===NMOB.sTick)return m._nmR;const ex={};
   if(m.nAk)ex.k=m.nAk;if(m.lunge&&typeof lungeLive==='function'&&lungeLive(m))ex.l=nwR(m.lunge.t);if(playTime-(m.hdT??-9)<.25)ex.h=1;if(m.eatT>0)ex.e=1;if(m.fly)ex.f=1;
-  if(m.born!==undefined)ex.b=nwR(m.born);if(m.burnT>0)ex.r=1;if(m.sunBurn)ex.s=1;if(m.actSnd&&playTime-(m.actT??-9)<.3)ex.a=m.actSnd;
+  if(typeof nbRec==='function')nbRec(m,ex);   /* v4.50 pomo (netboss.js) */if(m.born!==undefined)ex.b=nwR(m.born);if(m.burnT>0)ex.r=1;if(m.sunBurn)ex.s=1;if(m.actSnd&&playTime-(m.actT??-9)<.3)ex.a=m.actSnd;
   const r=[nwR2(m.pos.x),nwR2(m.pos.y),nwR2(m.pos.z),nwR2(m.yaw),Math.round(m.hp*10)/10,m.state||'idle',Object.keys(ex).length?ex:0];
   m._nmT=NMOB.sTick;m._nmR=r;m._nmS=JSON.stringify(r);return r;}
 function nmHostTick(dt){const now=performance.now();for(const T of NMOB.tg.values())if(now-T.t>250)T.vel.set(0,0,0);   /* paikallaan oleva vieras ei lähetä */
   if(!nwAny())return;NMOB.sendT-=dt;if(NMOB.sendT>0)return;NMOB.sendT=1/NM_HZ;NMOB.sTick++;
-  const live=new Set();for(const m of mobs){if(m.dun||m.menu)continue;const a=m.def.ai;if(a==='boss'||a==='rboss')continue;if(!m.nid)m.nid=++NMOB.nid;NMOB.ids.set(m.nid,m);live.add(m.nid);}
+  const live=new Set();for(const m of mobs){if(m.dun||m.menu)continue;const a=m.def.ai;if(a==='rboss')continue;   /* v4.50 Kalmanvartija (boss) vieraille; ulottuvuuspomot vaihe 5 */if(!m.nid)m.nid=++NMOB.nid;NMOB.ids.set(m.nid,m);live.add(m.nid);}
   const died=[],gone=[];
   for(const [k,m] of NMOB.ids){if(m.dead&&!m._nmK){m._nmK=1;died.push([k,m.sunKill?'':(m.hitBy||NET.id),m.ashDeath?1:0,m.sunKill?1:0]);}
     if(!live.has(k)){NMOB.ids.delete(k);if(!m._nmK)gone.push(k);}}
@@ -110,14 +122,14 @@ function netMobHitG(m,dmg,dt,kx,kz,kb){if(!netGuest())return false;if(m.nid)nwUp
 function netMobPred(m,dmg){m.nPd=(m.nPd||0)+dmg;m.nPdT=playTime;}
 function netMobIgniteG(m){if(!netGuest()||NMOB.vis)return false;if(m.nid&&playTime-(m.nIgT??-9)>.5){m.nIgT=playTime;nwUp({t:'mi',k:m.nid});}return true;}
 function netRespawnG(x,z){if(!netGuest())return false;nwUp({t:'rsp',x:nwR(x),z:nwR(z)});return true;}
-const NM_GT=new Set(['mc','ms','mr','mk','hurt','mmsg','arw']);
+const NM_GT=new Set(['mc','ms','mr','mk','hurt','mmsg','arw','bfx']);
 function netMobDataG(d){if(!NM_GT.has(d.t))return false;
   if(!(started&&NETW.ready)){if(d.t!=='ms'&&d.t!=='arw'&&NMOB.buf.length<NM_INBUF)NMOB.buf.push(d);return true;}   /* maailma latautuu vielä (loadData tyhjentäisi olennot) */
   const now=performance.now(),L=Array.isArray(d.l)?d.l:[];
   switch(d.t){
   case 'mc':for(const r of L)if(Array.isArray(r))nmDollAdd(r,d.q|0,now);break;
   case 'ms':for(const [A,far] of [[L,0],[Array.isArray(d.f)?d.f:[],1]])for(const r of A){if(!Array.isArray(r))continue;const m=NMOB.dolls.get(r[0]);if(!m||m.dead||(d.q|0)<m.nq)continue;m.nq=d.q|0;nmDollSet(m,r.slice(1),now,far);}break;
-  case 'mr':for(const k of L){const m=NMOB.dolls.get(k);NMOB.dolls.delete(k);if(m&&!m.dead&&mobs.includes(m)){if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<45*45&&m.f.g.visible)for(let i=0;i<3;i++)smokePuff(m.pos.x,m.pos.y+.6+i*.4,m.pos.z,1.2,.35);mobRemove(m);}}break;
+  case 'mr':for(const k of L){const m=NMOB.dolls.get(k);NMOB.dolls.delete(k);if(m&&!m.dead&&mobs.includes(m)){if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<45*45&&m.f.g.visible)for(let i=0;i<3;i++)smokePuff(m.pos.x,m.pos.y+.6+i*.4,m.pos.z,1.2,.35);mobRemove(m);}if(m&&m===boss)boss=null;}break;
   case 'mk':for(const r of L){if(!Array.isArray(r))continue;const [k,by,ash,sun]=r,m=NMOB.dolls.get(k);NMOB.dolls.delete(k);if(!m||m.dead)continue;
       m.dead=true;m.deadT=0;m.hp=0;m.ashDeath=!!ash;m.sunKill=!!sun;m.lunge=null;if(!creSnd(m,'death')&&!CRE_SILENT.has(m.type))sfx('die');
       if(by===NET.id&&!sun)mobKillStats(m);}break;   /* oma tappo: XP ja tilastot */
@@ -129,6 +141,7 @@ function netMobDataG(d){if(!NM_GT.has(d.t))return false;
     const kb=d.kb;if(Array.isArray(kb)&&!P.dead&&nwFin(+kb[0],+kb[1],+kb[2])){if(kb[0]||kb[1]){P.kbx=clamp(+kb[0],-40,40);P.kbz=clamp(+kb[1],-40,40);}if(+kb[2]>0)P.vy=Math.max(P.vy,Math.min(15,+kb[2]));}break;}
   case 'mmsg':if(typeof d.m==='string')msg(d.m.slice(0,90),d.c==='warn'?'warn':undefined);break;
   case 'arw':if(NM_ARW(d.a))nmArrowShow(d.a);break;
+  case 'bfx':if(Array.isArray(d.l)&&typeof nbFxShow==='function')nbFxShow(d.l.slice(0,20));break;   /* v4.50 pomon tehosteet */
   }
   return true;}
 function nmDollAdd(r,q,now){const [k,type,sc,fl,mhp,x,y,z,yaw,hp,st,ex]=r;if(!MOBDEF[type]||NMOB.dolls.has(k)||!nwFin(x,y,z,+yaw||0,+hp))return;
@@ -137,7 +150,7 @@ function nmDollAdd(r,q,now){const [k,type,sc,fl,mhp,x,y,z,yaw,hp,st,ex]=r;if(!MO
   Object.assign(m,{nid:k,doll:1,nq:q,yaw:+yaw||0,hp:+hp,nHp:+hp,maxHp:Math.max(1,+mhp||m.maxHp),state:String(st||'idle'),nb:[{t:now,x,y,z,r:+yaw||0}],ndl:NM_DL_NEAR,nFar:0});
   if((fl&2)&&typeof makeArcher==='function')makeArcher(m);
   if(ex&&ex.b!=null&&typeof bornStart==='function'){bornStart(m);m.born=+ex.b||0;}
-  nmEx(m,ex,true);NMOB.dolls.set(k,m);}
+  nmEx(m,ex,true);if(typeof nbDollAdd==='function')nbDollAdd(m,ex);NMOB.dolls.set(k,m);}
 function nmDollSet(m,r,now,far){const [x,y,z,yaw,hp,st,ex]=r;if(!nwFin(x,y,z,+yaw||0,+hp))return;const B=m.nb,L=B[B.length-1],gap=far?1000*NM_FAR_T:1000/NM_HZ;
   if(L&&now-L.t>gap*2.5)B.push(Object.assign({},L,{t:now-gap}));   /* liikkeelle lähtiessä ei nykäystä */
   B.push({t:now,x,y,z,r:+yaw||0});if(B.length>NM_BUF)B.splice(0,B.length-NM_BUF);m.nFar=far;
@@ -148,7 +161,7 @@ function nmEx(m,ex,first){ex=ex&&typeof ex==='object'?ex:{};
   m.nLg=ex.l!=null;if(m.nLg){if(!m.lunge)m.lunge={t:+ex.l||0,at:playTime};else m.lunge.t=Math.max(m.lunge.t,+ex.l||0);}
   m.nHd=!!ex.h;m.nEat=!!ex.e;m.fly=ex.f?(m.fly||{}):null;m.nBr=!!ex.r;m.sunBurn=ex.s?1:0;
   if(ex.a){m.actSnd=String(ex.a).slice(0,20);m.actT=playTime;}else if(m.actSnd)m.actT=-9;
-  if(ex.b!=null&&m.born!==undefined)m.born=Math.max(m.born,+ex.b||0);}
+  if(ex.b!=null&&m.born!==undefined)m.born=Math.max(m.born,+ex.b||0);if(typeof nbDollEx==='function')nbDollEx(m,ex);}
 /* vieraan updateMobs: isännän olennot nukkeina */
 function netMobDolls(dt){if(!netGuest())return false;const now=performance.now();
   if(NMOB.buf.length&&started&&NETW.ready){const B=NMOB.buf;NMOB.buf=[];for(const d of B)try{netMobDataG(d);}catch(e){console.error(e);}}
@@ -159,6 +172,7 @@ function netMobDolls(dt){if(!netGuest())return false;const now=performance.now()
     m.flash=Math.max(0,m.flash-dt);for(const mt of m.mats)mt.emissive.setHex(m.flash>0?0x661111:0x000000);
     if(m.nBr&&!m.fireFx){NMOB.vis=1;try{igniteMob(m);}finally{NMOB.vis=0;}}else if(!m.nBr&&!m.sunBurn&&m.fireFx)stopBurn(m);if(m.fireFx)burnVisTick(m,dt);
     if(m.born!==undefined&&bornTick(m,dt,dl))continue;
+    if(typeof nbDoll==='function'&&nbDoll(m,dt))continue;   /* v4.50 pomon asennot ja herätys (netboss.js) */
     if(m.wind>0){m.wind-=dt;if(m.wind<=0){tgSnd(m,'huitaisu');m.atkCd=m.def.cd||1;}}else m.atkCd=(m.atkCd||0)-dt;
     if(m.lunge){if(m.nLg){m.lunge.t+=dt;m.lunge.at=playTime;}else m.lunge=null;}
     if(m.nHd&&typeof headDown==='function')headDown(m);
@@ -176,5 +190,5 @@ function netDeadStep(dt){if(typeof NET==='undefined'||!(netGuest()||NET.mode==='
   playTime+=dt;if(!lk){dayT+=td/DAY_LEN;if(dayT>=1){dayT-=1;dayN++;}}if(fz)return;
   updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);
   if(drips.length)updateDrips(dt);updateBleeders(dt);updatePuffs(dt);corpseTick(dt);updateWeather();updateEnvironment(dt);}
-function netMobsTick(dt){if(NET.mode==='host')nmHostTick(dt);}
-function nmReset(){NMOB.tg.clear();NMOB.ids.clear();NMOB.dolls.clear();NMOB.buf=[];NMOB.by=null;NMOB.vis=0;}
+function netMobsTick(dt){if(NET.mode==='host'){nmHostTick(dt);if(typeof nbTick==='function')nbTick();}}
+function nmReset(){if(typeof nbReset==='function')nbReset();NMOB.tg.clear();NMOB.ids.clear();NMOB.dolls.clear();NMOB.buf=[];NMOB.by=null;NMOB.vis=0;}

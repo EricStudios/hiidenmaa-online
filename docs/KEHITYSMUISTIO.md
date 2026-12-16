@@ -40,7 +40,16 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   samaan teemaan kuin Yksinpeli. **PÄÄTÖS:** moninpelimaailmalla oma pysyvä koodi (Uusi koodi vaihtaa pysyvästi). **PÄÄTÖS:** vieraan DEV vain isännän
   luvalla (DEV-valikko › DEV-tila kaikille → vieraat latautuvat samaan peliin). **PÄÄTÖS: reilu peli** – DEV-tilassa avaaminen kysytään (moninpelissä muiden
   pelattua kahdesti), merkintä "DEV käytetty". DEV-salasana **060648**. Pysäytetyn pelin valikko piirtää 3D:n enintään 5/s, koristeanimaatiot pysähtyvät pelin aikana.
-  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.07.
+  ~~SEURAAVAKSI: vaihe 4~~ (siirtyi: ensin v4.50 käyttäjän PvP- ja pomotoiveet)
+- **Versio 4.50 (m0.07) – PvP, tehosteet muille, aggro ja pomot moninpelissä** (käyttäjä 17.12., uusi PR): `js/netpvp.js`, `js/netboss.js`.
+  **PÄÄTÖS:** pelaajat voivat lyödä toisiaan kuten olentoja (sama vahinko, tönäisyn matka, veri, ääni; kohteen oma torjunta ja panssari); **2 s suoja muilta
+  pelaajilta** peliin tullessa ja herätessä (olennot voivat satuttaa). Kaikki toiseen pelaajaan liittyvä näkyy muille: veri ja numero, palaminen, soihdun valo,
+  onkisiima ja koho, syöminen, jousen veto, istuminen, kaiverrus, kuoleman verilammikko, terveys nimen alla. **PÄÄTÖS (aggro):** lähin pelaaja, mutta uuden
+  lähimmän on pysyttävä lähimpänä 1 s ennen vaihtoa; tarkistus 5/s porrastettuna (ei joka ruudussa). **PÄÄTÖS (pomot):** satunnainen 5 s vaihto kauempaan,
+  kun matkat ovat lähes samat (≤ 1,5×, molemmat ≤ 30 m); heitot molempiin / vuorotellen / satunnaisesti; ryntäys kauempaan – myös kun toinen on lähitaistelussa
+  (jousella ei voi ampua turvasta); maapiikit kahtena rivinä (lähin, sitten seuraava lähin erikseen tarkistettuna); kivisade 50 % jaettuna, 50 % arvottuna.
+  Kalmanvartija näkyy vieraille (nukke, herätys, asennot, pomopalkki, musiikki, tehosteet tapahtumina). Uusi moninpelimaailma pitämällä kuten yksinpelissä.
+  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.08.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1019,6 +1028,25 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.50 = m0.07 (käyttäjä 17.12.: PvP, tehosteet muille, aggro 1 s, pomot moninpelissä, uusi moninpelimaailma pitämällä)
+- Uusi `js/netpvp.js` (`NETPV`): lähilyönti `netPvpMelee` (actions.js `doMeleeHit`, sama kaari/ulottuma/näköyhteys kuin olennoilla, säde `PV_R` .38), nuoli `netPvpArrow`
+  (state.js, pääosuma yli 1,5 m), `pvSend` → vieras `{t:'pv'}` → isäntä `netPvpData` (tahti `PV_RATE` 8/s, lähi `NM_MELEE_R`, nuoli vain ammuttua `NM_SHOT_T`, `PV_DMG_MAX` 150)
+  → `{t:'pvh'}` → kohteen `netPvpApply` (hurtPlayer, `HURT_K`=1/`cycDmgK()` – kierroksen pomokerroin ei koske pelaajia, tönäisy `PV_KB_K` = 4,5/7,5, soihtu sytyttää).
+  Suoja `PV_PROT_T` 2 s (peliin tullessa, herätessä), lippu 8192. Kuolinsyy `DEATH_INFO.pvp`, chat "X kaatui pelaajan Y iskuun." (`{k:'k'}` kaikille).
+- Tehosteet muille: liput `pvFlags` (4096 palaa, 8192 suoja, 16384 jousi, 32768 istuu, 65536 kaivertaa) + paikka 9 = kohon paikka (`pvFishEnd`), netplayers.js `npFx`
+  (liekit, valo `lightSources`, asennot, siima `fl3`/koho `fb`, verilammikko `PV_POOL_T`, terveyspalkki nimikyltissä `npTag(name,hp)`, 5 %:n portain).
+  Kertatapahtumat `{t:'pfx'}` jonossa (`netFxEv`, enintään 12/ruutu): osuma `h` (hurtPlayer `netFxHurt`, ääni audio.js `tgHit` → `netFxCat`), syöminen `e`; isäntä välittää `PV_FX_R` 90 m.
+- Aggro (netmobs.js `netMobTgt`): `NM_SWITCH_T` 1 s, `NM_TGT_DT` .2 s porrastettu välimuisti (`m.tgN`), lyöjä heti (`m.hitT0`). `NM_TGT_K` poistettu.
+- Uusi `js/netboss.js` (`NB`): `netBossTgt` (`NB_RATIO` 1,5, `NB_R` 30, `NB_SW_DT` 2 s, `NB_SW_P` .22, `NB_SW_T` 5 s, `NB_SW_CD` 6 s), `nbFar` (`NB_FAR` 9–30 m, `NB_CH_P` .2),
+  `nbThrowTgts` (both/alt/rnd), `nbRainTgts`, `nbSpike2` (`NB_SPK2` .45 s). ai.js: `bossTgts`/`bossHurt`/`stompDmgT`, `spikeLine(m,T)` → `spikeLineAt`, `rockRain` kohteittain,
+  vajoaminen vasta kun kaikki ovat yli 90 m. Vieraalle: `nbRec` (ak/at/p2/t/w), `nbDollAdd`/`nbDollEx`/`nbDoll` (herätys `bossRisePose`, asennot), `{t:'bfx'}` `nbFxShow`
+  (spk, rock, rain, slam, sw, roar, msg) `NB_FX_R` 150 m; kivet vieraalla `throwRock(…,'vis')` (ei vahinkoa, ei osu pomoon). Kiven roiske vieraille `netRockSplash`.
+  Ulottuvuuspomot (rboss) samoilla kohteilla, kun vaihe 5 avaa ulottuvuudet (heitto jo `TP`:hen).
+- netmenu.js: Uusi moninpelimaailma kuten yksinpelissä (`holdBtn` `NEW_HOLD`, varmistus isolla Aloita-napilla, opastus `#netNewTut`, DEV-seed `#netNewSeed`).
+- Testit: nettest +16 riviä (aggro, pomosäännöt, Kalmanvartija vieraalle, piikit/kivet/isku, PvP molempiin suuntiin, suoja, tehosteet, syöminen, PvP-kuolema, pitonappi),
+  tarkistus +1 rivi v4.50.
+- Korjaus: hitaasti latautuva vieras pudotettiin heti liittymisen jälkeen – vieraan 1. viesti nollasi isännän 50 s latausarmon (`netHostData` `Math.max`, KORJAUKSET 210).
 
 ### v4.49 = m0.06 (käyttäjä 16.12.: valikot, pysyvä koodi, DEV moninpelissä, reilu peli)
 - Päävalikko: `.tRunes` välilyönnein + `text-align-last:justify`, leveys = logon leveys, `margin-top:-14px`, `opacity:.28`, ei animaatiota eikä hover-siirtymää

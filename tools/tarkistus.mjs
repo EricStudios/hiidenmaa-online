@@ -1615,7 +1615,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return !r&&c||`virhe ${r} vakiot ${c}`;});
   t('v2.55 Kalmanvartija vaikeus 10: iskut +30 %, raivo alle 50 % (punaiset silmät ja mittari, kivisade, maapiikit, kolmen kiven viuhka), paraneminen 30 s, täysi HP noustessa, armo 5 kuolemasta',()=>{
     const a=VT.swipe===29&&VT.slam===36&&VT.charge===34&&VT.rock===26&&VARTIJA_REGEN_T===30&&bossMercyN('vartija')===5&&bossMercyN('kalmaherra')===3;
-    const src=bossAI.toString(),b=/vartijaRage\(m\)/.test(src)&&/k:'rain'/.test(src)&&/k:'spikes'/.test(src)&&/three:1/.test(src)&&/rockRain\(m\)/.test(src)&&/spikeLine\(m\)/.test(src)&&/toggle\('rage'/.test(bossBarTick.toString());
+    const src=bossAI.toString(),b=/vartijaRage\(m\)/.test(src)&&/k:'rain'/.test(src)&&/k:'spikes'/.test(src)&&/three:1/.test(src)&&/rockRain\(m\)/.test(src)&&/spikeLine\(m[,)]/.test(src)&&/toggle\('rage'/.test(bossBarTick.toString());
     const c=/if\(bossTired\('vartija'\)\)boss\.hp=/.test(useAltar.toString())&&/VARTIJA_REGEN_T/.test(updateMobs.toString());
     const pd=flags.bossDeaths;flags.bossDeaths={vartija:4};const d1=!bossTired('vartija');flags.bossDeaths={vartija:5};const d2=bossTired('vartija');flags.bossDeaths=pd;
     return a&&b&&c&&d1&&d2||`virhe arvot ${a} raivo ${b} nousu/paraneminen ${c} armo ${d1} ${d2}`;});
@@ -2363,6 +2363,20 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(tpMaxHp()!==maxHp()||tpArmedW()!==curWeapon()&&tpArmedW().cat!==curWeapon().cat)e.push('tp-apurit');
     if(!(NM_NEAR<NM_FAR&&NM_HZ>=5&&NM_FAR_T>=1/NM_HZ&&NM_CAP_R>=NM_NEAR&&NM_DMG_MAX>0&&NM_MELEE_R<=12))e.push('vakiot');
     if(/\bSET\./.test(L.length&&String([nmHostTick,netMobData,netMobDataG,netMobDolls,nmInterp,netMobTgt,netHurtG])))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.50 (m0.07) käyttäjä: PvP kuten olentoihin, 2 s suoja, tehosteet muille, aggro 1 s viive, Kalmanvartija moninpelissä (heitot, ryntäys, piikit, kivisade), uusi moninpelimaailma pitämällä',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
+    if(!(i('js/netpvp.js')>i('js/netdev.js')&&i('js/netboss.js')>i('js/netpvp.js')&&i('js/netboss.js')<i('js/netmenu.js')))e.push('järjestys');
+    /* yksinpeli: ei vaikutusta */
+    if(netMobTgt({def:{ai:'hostile'},pos:P.pos})!==P||netBossTgt&&nbPlayers({def:{ai:'boss'},pos:P.pos},30)!==null||bossTgts({def:{ai:'boss'},pos:P.pos},30).length!==(P.dead?0:1)||nbFar({def:{ai:'boss'},pos:P.pos})!==null)e.push('kohteet yksinpelissä');
+    if(netPvpMelee({range:3,dt:'slash'},10,0,1)!==false||netPvpArrow({dmg:5,v:new THREE.Vector3()},P.pos)!==false||pvTargets().length||pvOn())e.push('PvP yksinpelissä');
+    {const q=NETPV.q.length;netFxEv({k:'e'});netFxHurt(5,0,1);if(NETPV.q.length!==q)e.push('tehostejono yksinpelissä');}
+    if(PV_PROT_T!==2||NM_SWITCH_T!==1||NB_RATIO!==1.5||NB_SW_T!==5||Math.abs(PV_KB_K-4.5/7.5)>1e-9)e.push('arvot');
+    for(const [f,k] of [[doMeleeHit,'netPvpMelee'],[updateProjs,'netPvpArrow'],[updateProjs,'netPvpVisHit'],[updateProjs,'netRockSplash'],[hurtPlayer,'netFxHurt'],[eat,'netFxEv'],[drink,'netFxEv'],[tgHit,'netFxCat'],[netMyState,'pvFlags'],[netMyState,'pvFishEnd'],[netHostData,'netPvpData'],[netGuestData,'netPvpDataG'],[netTick,'netPvpTick'],[npTick,'npFx'],[npRemove,'npFxOff'],
+      [nmRec,'nbRec'],[nmDollAdd,'nbDollAdd'],[nmEx,'nbDollEx'],[netMobDolls,'nbDoll'],[netMobDataG,'nbFxShow'],[netMobsTick,'nbTick'],[bossAI,'nbFar'],[bossAI,'nbThrowTgts'],[bossAI,'nbSpike2'],[bossAI,'bossTgts'],[rockRain,'nbRainTgts'],[spikeLine,'nbFx'],[deathCauseOf,'pvp'],[netMobTgt,'NM_SWITCH_T']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(/hurtPlayer\(/.test(String(spikeLineAt))||!/bossHurt\(/.test(String(spikeLineAt))||/P\.pos\.x\+P\.vel/.test(String(rockRain)))e.push('piikit/kivisade vain P:lle');
+    if(!DEATH_INFO.pvp||!/kaksintaistelu/.test(DEATH_INFO.pvp.t))e.push('kuolinsyy pvp');
+    if(!/holdBtn\(nb,NEW_HOLD/.test(String(nmBind))||!/netNewTut/.test(String(netMenuRender)))e.push('uusi moninpelimaailma pitämällä');
+    {const c=npTag('Testi',.5),c2=npTag('Testi');if(!c||!c2)e.push('nimikyltti + terveys');npDisposeTag(c);npDisposeTag(c2);}
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.49 (m0.06) käyttäjä: päävalikko (logo vasemmalla, riimut venytettyinä logon alla, ei Näppäimet-nappia, kevyt pelin aikana), moninpelinäkymä korteilla, maailman pysyvä koodi, DEV moninpelissä isännän luvalla, reilun pelin varmistus',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if($('#bKeys')||!/Näppäimet/.test($('#bMenuToggle').textContent))e.push('Näppäimet-nappi');if(SET_TABS[0][0]!=='keys')e.push('näppäimet ensimmäisenä');
