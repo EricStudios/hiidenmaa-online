@@ -2302,10 +2302,11 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!(i('js/net.js')>i('js/save.js')&&i('js/net.js')<i('js/netplayers.js')&&i('js/netplayers.js')<i('js/netmenu.js')&&i('js/netmenu.js')<i('js/mobile.js')&&i('js/mobile.js')<i('js/main.js')))e.push('järjestys');
     if(NET.mode!=='off'||typeof window.Peer!=='undefined'||document.querySelector('script[src*="peerjs"]'))e.push('pois-tila');if(netWantHost)e.push('netWantHost');
     const x=new XMLHttpRequest();x.open('HEAD','js/lib/peerjs.min.js',false);x.send();if(x.status!==200)e.push('kirjasto '+x.status);
-    for(const f of [useTool,enterDungeon,portalUse,useAltar,sleepAt,resinInteract,careInteract,campRackSteal,sunkOpen,tkPakkiOpen])if(!/netGuestBlock\(\)/.test(String(f)))e.push('esto '+f.name);   /* v4.46 vaihe 2: lyönti, E, rakentaminen ja pudotus kulkevat isännän kautta; vielä yhteisiksi tekemättömät estetään */
+    for(const f of [enterDungeon,portalUse,useAltar,sleepAt])if(!/netGuestBlock\(\)/.test(String(f)))e.push('esto '+f.name);   /* vaihe 5 */
+    for(const f of [useTool,resinInteract,careInteract,campRackSteal,sunkOpen,tkPakkiOpen])if(/netGuestBlock\(\)/.test(String(f)))e.push('turha esto '+f.name);   /* v4.46 vaihe 2: lyönti, E, rakentaminen ja pudotus kulkevat isännän kautta; vielä yhteisiksi tekemättömät estetään */
     if(!/NET\.mode==='guest'\)return false/.test(String(saveGame)))e.push('saveGame');if(!/netTick\(raw\)/.test(String(frame)))e.push('frame');
     if(!/if\(NET\.mode==='off'&&!netWantHost\)return;/.test(String(netTick)))e.push('netTick');
-    if(NET_PFX!=='hiidenmaa-online-'||NET_MAX!==4||NET_HZ!==15||NP_DELAY!==100||NET_CODE_N!==6||/[01IO]/.test(NET_CODE_CH))e.push('vakiot');
+    if(NET_PFX!=='hiidenmaa-online-'||NET_MAX!==4||NET_HZ!==20||NET_IDLE_T>.2||NP_DELAY!==100||NET_CODE_N!==6||/[01IO]/.test(NET_CODE_CH))e.push('vakiot');
     if(!/NET_JOIN0/.test(String(MAP_ID))&&!/hmo_netjoin/.test((()=>{const r=new XMLHttpRequest();r.open('GET','js/world.js?'+Date.now(),false);r.send();return r.responseText;})()))e.push('world.js netjoin');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.46 ONLINE vaihe 2: yhteinen maailma (networld.js) – koukut paikallaan ja yksinpelissä ilman vaikutusta, sama vahinko ja tallennusmuoto',()=>{const L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k),e=[];
@@ -2320,7 +2321,17 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(chopDmg({chop:2,q:3})!==(5+2*4)*1.5||pickDmg({pick:1,q:1})!==12)e.push('vahinko');
     const A=addPiece('arkku',P.pos.x+40,terrainH(P.pos.x+40,P.pos.z),P.pos.z,0);A.data.items[0]={id:'puu',n:3,q:1};const S=serialize().pieces.find(q=>q.x===A.x&&q.t==='arkku');if(!S||JSON.stringify(S.d)!==JSON.stringify(pieceSaveData(A)))e.push('pieceSaveData');removePiece(A);
     if(pieces.length!==p0)e.push('osat');if(!nodes.some(x=>x.id!=null))e.push('solmujen id');
-    if(!(NW_SCAN<=.1&&NW_PSCAN<=.5&&NW_ENV<=2&&NW_REACH>=4&&NW_TAKE_R>=3))e.push('vakiot');
+    if(!(NW_SCAN<=.1&&NW_PSCAN<=.5&&NW_SLOW<=10&&NW_ENV_SYNC<=30&&NW_REACH>=4&&NW_TAKE_R>=3))e.push('vakiot');
+    /* tapahtumat: palaminen ei ole tapahtuma, syttyminen/sammuminen ja tavarat ovat */
+    if(nwKey({fuel:5,burn:2,items:[1]})!==nwKey({fuel:3,burn:9,items:[1]})||nwKey({fuel:5})===nwKey({fuel:0})||nwKey({done:1})===nwKey({done:2}))e.push('nwKey');
+    if(!/!nG/.test(String(updateWind)))e.push('vieraan tuuliarvonta');
+    /* v4.46 kaikki yhteisen maailman toiminnot: yksinpelissä ei vaikutusta; salama, maanmuokkaus ja liput kytketty */
+    if(netBolt({storm:1})!==false||netTerraG('dig',0,0,2.6,0)!==false||netPakkiOpen({x:0,z:0})!==false||(netFlagTouch('resin'),NETW.ft.size))e.push('yksinpeli: uudet koukut');
+    if(!/netBolt/.test(String(updateEnvironment))||!/netTerraG/.test(String(terraTool))||!/netTerraEv/.test(String(terraTool))||!/netNodeEv/.test(String(plantNode)))e.push('koukut');
+    for(const [f,m] of [[resinInteract,'resin'],[careInteract,'care'],[campRackSteal,'campX'],[campPileHit,'campX'],[sunkOpen,'sunk']])if(!new RegExp("netFlagTouch\\('"+m).test(String(f)))e.push('liput '+f.name);
+    if(Object.keys(NW_FLM).join()!=='resin,care,campX,sap,pakit,sunk'||Math.abs(NW_BOLT_P/NW_BOLT_S-1/9)>.002)e.push('liput/salama');
+    /* grafiikka- ja muut asetukset eivät vaikuta verkkoon: verkkokoodi ei lue SET-arvoja */
+    for(const f of [netWorldTick,netWorldData,netWorldDataG,nwHostScan,netHostSend,netGuestSend,npTick,netBolt,nwEnvTick])if(/\bSET\./.test(String(f)))e.push('SET '+f.name);if(typeof nwEnvTick!=='function'||typeof netSame!=='function')e.push('tapahtumafunktiot');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.44 ONLINE: Yksinpeli / Moninpeli valikossa, moninpelimaailmat omassa listassaan (hmo_mp_*), siirto ja kopio listalta toiselle',()=>{const e=[];
     if($('#bWorlds span').textContent!=='Yksinpeli'||$('#bNet span').textContent!=='Moninpeli'||!$('#netView'))e.push('napit');

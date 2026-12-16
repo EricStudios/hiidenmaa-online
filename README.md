@@ -15,7 +15,7 @@ seikkailla yhdessä. Työ on vielä kesken, eikä tämä versio ole valmis pelat
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset, nimi, osoitteet) | valmis |
 | 1 | Prototyyppi: pelaajat näkevät toisensa samassa maailmassa, chat | valmis (m0.02) |
-| 2 | Yhteinen maailma: kaato, keräily, rakentaminen, kellonaika ja sää | valmis (m0.03) |
+| 2 | Yhteinen maailma: kaato, keräily, rakentaminen, maanmuokkaus, viljely, pihka, leirit, kellonaika, sää ja salamat | valmis (m0.03) |
 | 3 | Olennot ja taistelu yhdessä | tulossa |
 | 4 | Jokaisella oma reppu, taso ja varusteet | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen ja loppujakso | tulossa |

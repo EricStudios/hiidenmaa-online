@@ -22,8 +22,9 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: Esc → Moninpeli →
      **Avaa tämä maailma moninpeliin**.
 3. **Kaveri:** Moninpeli → kirjoita nimi ja koodi → **Liity peliin**.
-4. Pelatkaa. Puut, kivet, marjat, maassa olevat tavarat, rakennukset, arkut ja nuotiot ovat yhteisiä, samoin kellonaika ja sää. Arkkua voi käyttää
-   yksi kerrallaan. Vieraana ei vielä voi muokata maata, istuttaa, mennä luolastoon eikä nukkua (tulossa). **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
+4. Pelatkaa. Puut, kivet, marjat, maassa olevat tavarat, rakennukset, arkut, nuotiot, maanmuokkaus, taimet, pihka ja leirit ovat yhteisiä,
+   samoin kellonaika, sää ja salamat. Arkkua voi käyttää yksi kerrallaan. Vieraana ei vielä voi mennä luolastoon eikä nukkua (tulossa).
+   Kummallakin on omat grafiikka-asetukset – ne eivät vaikuta toiseen. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
 
 Yksinpelin maailmat (Hiidenmaa 1.0) saa kerran tuotua: Yksinpeli → **Tuo yksinpelin maailmat**. Alkuperäiset jäävät yksinpeliin.
 

@@ -1304,3 +1304,16 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   ohittavat työn ehdolla `typeof netGuest==='function'&&netGuest()`. **Uusi koodi, joka pudottaa tavaraa solmun/rakennuksen muuttuessa → sama ehto.**
 - **Testissä huomattavaa:** `msgLog` pitää vain 10 viimeistä ilmoitusta (`msgLog.slice(n)` ei toimi pitkässä testissä) – nettest kerää ilmoitukset omaan
   listaansa (`window.__mc`). Kahden sivun testissä peliaika etenee hitaasti (~0,3 s/s): odota ehtoa (`waitForFunction`), ei kiinteää aikaa.
+
+## 199. Moninpeli: vieraan paikallinen palaminen kumosi isännän muutoksen (v4.46, kehitysvaiheessa)
+- **Oire (testi, satunnainen):** isäntä sammutti nuotion, mutta vieraalla se jäi palamaan. Vieraan kosketusikkunassa (`NW_TOUCH`) vieras lähetti
+  koko osan tilan joka kerta, kun se muuttui – palava nuotio muuttuu joka ruutu → vieraan vanha polttoainearvo ehti isännälle isännän muutoksen jälkeen.
+- **Ratkaisu:** tapahtumamalli. Jatkuvat luvut (`NW_CONT`: palaminen, lämpö, edistyminen, pihkan kertymä …) lasketaan kummallakin koneella itse; viesti
+  vain tapahtumasta (`nwKey`: luku 0 ↔ yli 0, tavarat, määrät, ovi). Vieras lähettää koko tilan vain `NW_FWD_T` 0,5 s oman toimintonsa jälkeen; isäntä tasaa
+  luvut `NW_SLOW` 10 s välein. **Uusi jatkuvasti muuttuva tallennusluku osaan tai yhteiseen lippuun → lisää sen nimi `NW_CONT`:iin**, muuten se lähettää
+  viestin joka tarkistuskierroksella.
+- **Toinen osa (testi: taimi ei kadonnut vieraalta):** vieras ohitti isännän päivitykset koko kosketusikkunan ajan (2,5 s), ja isännän uusi muutos tuona
+  aikana katosi pysyvästi (isäntä ei lähetä samaa uudestaan). **Ratkaisu:** vieraan muutokset numeroidaan (`q`, `NETW.sq`), isäntä kuittaa heti (`ack`) ennen
+  käsittelyä; vieras ohittaa isännän tiedon vain, kunnes kuittaus on tullut (`p._nq`/`NETW.fq` > `NETW.ack`) tai 0,5 s oman toiminnon jälkeen. Yhteys on
+  järjestyksessä, joten kuittauksen jälkeen tuleva tieto sisältää vieraan muutoksen.
+- **Testissä:** älä aja kahta nettest-ajoa yhtä aikaa (sama portti ja loki) – kaikki menevät sekaisin.

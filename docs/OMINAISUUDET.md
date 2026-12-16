@@ -446,8 +446,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   löydetyt arkut, kellonaika, päivä, sää ja tuuli näkyvät kaikille samoin. Vieraan lyönti, poiminta, rakentaminen, korjaus, purku ja pudotus kulkevat isännän
   kautta (sama vahinko ja säännöt kuin yksinpelissä; etäisyys vieraan sijainnista enintään 4,5 m lyönnissä, 3,6 m maasta poimiessa, 16 m rakentaessa).
   Purun palautukset tulevat vasta isännän vahvistettua. Arkun, padan, uunin ja Kalastajan pöydän ikkuna on auki yhdellä kerrallaan ("<nimi> käyttää tätä.").
-  Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): maanmuokkaus ja istutus, pihka, kastelu, leirien halkopino ja teline,
-  luolastot ja ulottuvuudet, alttari, uponnut arkku, maahan laskettu kalastuspakki, nukkuminen. Olennot ovat vielä kummallakin omat (vaihe 3).
+  Myös maanmuokkaus (lapio, kuokka), istutus ja taimet (kasvaneet puut samoina), pihkankeräys, kastelu ja madot, leirien halkopino ja kuivausteline,
+  uponnut arkku ja maahan lasketut kalastuspakit (yksi kerrallaan) ovat yhteisiä. Salamat näkyvät ja kuuluvat kaikilla samaan aikaan (yhteinen siemen
+  ja kello, keskimäärin 9 s välein myrskyssä kuten yksinpelissä). Asetukset (grafiikka, piirtoetäisyys) vaikuttavat vain omaan näkymään.
+  Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): luolastot ja ulottuvuudet, alttari, nukkuminen (vaihe 5).
+  Olennot ovat vielä kummallakin omat (vaihe 3).
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

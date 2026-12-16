@@ -91,7 +91,7 @@ function resinLabel(n,e){const h=resinHeldIds(),pk=h.w==='puukko',tool=pk||h.w==
   if(c<1){if(pk)return c>0?`Jatka pihkakuvion kaiverrusta (${Math.floor(c*100)} %)`:'Kaiverra pihkakuvio';if(c>0||tool)return 'Kaiverra ensin pihkakuvio puukolla';return null;}
   if((e.tot||0)>=eCap(e))return null;
   return 'Kiinnitä kulho narulla';}
-function resinInteract(n){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.46 pihka ei vielä yhteinen */const st=resinStore(),h=resinHeldIds();let e=st[n.id];
+function resinInteract(n){if(typeof netFlagTouch==='function')netFlagTouch('resin');   /* v4.46 moninpeli: muutos isännälle */const st=resinStore(),h=resinHeldIds();let e=st[n.id];
   if(e&&e.b&&!(h.w==='puukko'&&(e.c||0)<1&&!e.done)){resinDetach(n,e);return;}
   if(!isResinTree(n))return;
   const c=e?e.c||0:0;
@@ -112,7 +112,7 @@ function resinDetach(n,e){const k=Math.floor(e.acc||0);giveOrDrop('kulho',1,n.x,
   if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);e.acc-=k;bump('resin',k);oddEv('resin',k);addXp(k*4,'Pihkankeräys');}
   e.b=0;plSnd('pihka','kulho_kiinni');msg(k>0?`Irrotit kulhon: ${k} pihkaa.`:'Irrotit kulhon – pihkaa ei ollut vielä kertynyt.','loot');}
 // E ilman kohdetta: puukko kädessä aivan muun puun vieressä → selvä ilmoitus
-function resinNoTarget(){const h=resinHeldIds();if(h.w!=='puukko'&&h.w!=='kulho'&&h.o!=='naru')return;if(typeof netGuestBlock==='function'&&netGuestBlock())return;
+function resinNoTarget(){const h=resinHeldIds();if(h.w!=='puukko'&&h.w!=='kulho'&&h.o!=='naru')return;
   for(const n of nodesNear(P.pos.x,P.pos.z,1.6,_resNl)){if(n.def.kind!=='tree'||n.isLog)continue;const hw=resinKind(n)?resinHW(n):(n.def.r||.3)*n.s;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)>hw+.95)continue;
     if(!resinKind(n)){msg('Pihkaa valutetaan vain männyistä, kuusista ja aarnipuista.','warn');return;}
     if(n.s<RESIN_MIN_S){msg('Puu on liian nuori pihkankeräykseen.','warn');return;}

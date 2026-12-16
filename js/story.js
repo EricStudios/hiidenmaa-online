@@ -204,12 +204,12 @@ function campPileVis(c,hp){const L=c.pileLogs,n=Math.ceil(L.length*hp/CAMP_PILE_
   if(hp<=0&&c.pile.col){gridRemove(c.pile.col);c.pile.col=null;}}
 function campPileHit(w,fx,fz){const F=fo('campX');for(const c of CAMPS){const pl=c.pile;if(!pl||!pl.col)continue;const dx=pl.x-P.pos.x,dz=pl.z-P.pos.z,d=Math.hypot(dx,dz)-.55;
     if(d>w.range+.3||Math.abs(pl.y-P.pos.y)>2||(dx*fx+dz*fz)/Math.max(.01,Math.hypot(dx,dz))<.3)continue;
-    if(typeof netGuestBlock==='function'&&netGuestBlock())return true;   /* v4.46 leirit eivät vielä yhteisiä */
+    if(typeof netFlagTouch==='function')netFlagTouch('campX');   /* v4.46 moninpeli: halkopino isännälle (puut tulevat yhteisinä pudotuksina) */
     const key='pile:'+c.k;let hp=F[key]??CAMP_PILE_HP;hp=Math.max(0,hp-(5+w.chop*4)*(1+.25*((w.q||1)-1)));F[key]=hp;campPileVis(c,hp);shake(.06);
     burst(pl.x,pl.y+.5,pl.z,0x8a5a32,6,3);sfx(hp<=0?'logBreak':'chopLog');plSnd('osumat',hp<=0?'tukki_hajoaa':'osuma_puu',{pos:{x:pl.x,y:pl.y+.4,z:pl.z}});
     if(hp<=0){for(let j=0;j<CAMP_PILE_WOOD;j++)spawnDrop('puu',1,pl.x+(Math.random()-.5)*.8,pl.y+.6,pl.z+(Math.random()-.5)*.8);burst(pl.x,pl.y+.4,pl.z,0x6b4527,14,4);msg(`Halkopino hajosi: ${CAMP_PILE_WOOD} puuta.`,'loot');}
     return true;}return false;}
-function campRackSteal(c){if(typeof netGuestBlock==='function'&&netGuestBlock())return;const F=fo('campX'),k=c.rack.key;if(F[k])return;F[k]=1;for(const h of c.rack.hides)h.visible=false;const [id,n]=CAMP_RACK_LOOT[Math.random()*CAMP_RACK_LOOT.length|0];
+function campRackSteal(c){if(typeof netFlagTouch==='function')netFlagTouch('campX');const F=fo('campX'),k=c.rack.key;if(F[k])return;F[k]=1;for(const h of c.rack.hides)h.visible=false;const [id,n]=CAMP_RACK_LOOT[Math.random()*CAMP_RACK_LOOT.length|0];
   giveOrDrop(id,n,c.rack.x,c.rack.y+1,c.rack.z);msg(`Otit taljat kuivaustelineestä: ${ITEMS[id].n}${n>1?' ×'+n:''}.`,'loot');sfx('pickup');}
 function ensureCamps(){campSync();if(flags.camps)return;flags.camps=1;
   for(const c of CAMPS){const a=c.rot*Math.PI/4,fw=(d,s)=>[c.x+Math.sin(a)*d+Math.cos(a)*s,c.z+Math.cos(a)*d-Math.sin(a)*s];

@@ -13,8 +13,10 @@ function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==na
   const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name);f.g.add(tag);
   o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);return o;}
 function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.dispose();}
-function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name);
-  o.buf.push({t:performance.now(),x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||'')});if(o.buf.length>NP_BUF)o.buf.shift();}
+function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
+  /* v4.46 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
+  const L=o.buf[o.buf.length-1];if(L&&now-L.t>2000/NET_HZ)o.buf.push(Object.assign({},L,{t:now-1000/NET_HZ}));
+  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||'')});if(o.buf.length>NP_BUF)o.buf.shift();}
 function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);scene.remove(o.f.g);npDisposeTag(o.tag);}
 function npClear(){for(const id of [...NP.keys()])npRemove(id);}
 const npAng=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k;};

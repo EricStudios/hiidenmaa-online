@@ -9,7 +9,7 @@
    paloina NET_SNAP_CH merkkiä) → loadData vierastilassa (ei tallennusta: save.js saveGame). Viestit JSON, kenttä t = tyyppi.
    v4.46 vaihe 2: yhteinen maailma omassa tiedostossaan networld.js (pyynnöt netWorldData/netWorldDataG, tilannekuvan lisäosa s.netw).
    Vielä yhteisiksi tekemättömät toiminnot estetään vieraalta netGuestBlock-kutsulla. */
-const NET_PFX='hiidenmaa-online-',NET_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',NET_CODE_N=6,NET_MAX=4,NET_HZ=15,NET_JOIN_TO=15000,NET_SNAP_CH=16000,NET_DROP_T=10,NET_NAME_MAX=20,NET_KEEP=1,NET_LOAD_GRACE=50;
+const NET_PFX='hiidenmaa-online-',NET_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',NET_CODE_N=6,NET_MAX=4,NET_HZ=20,NET_JOIN_TO=15000,NET_SNAP_CH=16000,NET_DROP_T=10,NET_NAME_MAX=20,NET_KEEP=1,NET_LOAD_GRACE=50,NET_IDLE_T=.2;   /* v4.46 liikkeessä NET_HZ/s, paikallaan tai tauolla 5/s (NET_IDLE_T) */
 const NET={mode:'off',peer:null,code:'',name:'',id:'',hostId:'',hostName:'',conns:new Map(),uc:new Map(),r:null,u:null,list:'',slot:-1,sendT:0,lastIn:0,snap:null,
   names:new Map(),st:'',busy:false,blkT:-1e9,joinTm:0,lastOut:0,tickAt:0,watchN:0};
 const netVer=()=>String(window.HV||'');
@@ -81,8 +81,10 @@ function netHostDrop(pid,why){const g=NET.conns.get(pid);if(!g)return;NET.conns.
 function netHostTick(dt,now){
   if(curList!==NET.list||curSlot!==NET.slot){netStop('Moninpeli suljettiin: isäntä vaihtoi maailmaa.');return;}
   NET.sendT-=dt;if(NET.sendT>0)return;NET.sendT=1/NET_HZ;netHostSend();}
-function netHostSend(){NET.lastOut=performance.now();const l=[[NET.id,...netMyState()]];for(const g of NET.conns.values())if(g.joined&&g.s)l.push([g.id,...g.s]);
-  for(const g of NET.conns.values())if(g.joined)netSend(NET.uc.get(g.id)||g.r,{t:'ps',l});}
+function netHostSend(){const now=performance.now(),l=[[NET.id,...netMyState()]];for(const g of NET.conns.values())if(g.joined&&g.s)l.push([g.id,...g.s]);
+  if(netSame(l,now))return;NET.lastOut=now;for(const g of NET.conns.values())if(g.joined)netSend(NET.uc.get(g.id)||g.r,{t:'ps',l});}
+/* v4.46 ei turhia viestejä: sama tila kuin viimeksi → lähetetään vasta NET_IDLE_T s kuluttua */
+function netSame(o,now){const s=JSON.stringify(o);if(s===NET.lastS&&now-NET.lastOut<NET_IDLE_T*1000)return true;NET.lastS=s;return false;}
 
 /* ---------------- VIERAS ---------------- */
 /* 1. vaihe: tarkistetaan koodi ja versio, sitten uudelleenlataus isännän kartalla ja seedillä */
@@ -128,7 +130,7 @@ function netGuestEnd(why){if(NET.ending)return;NET.ending=true;try{sessionStorag
   try{netSend(NET.r,{t:'bye'});}catch(e){}if(typeof reloading!=='undefined')reloading=true;setTimeout(()=>{try{if(NET.peer)NET.peer.destroy();}catch(e){}location.reload();},250);}
 function netGuestTick(dt,now){
   NET.sendT-=dt;if(NET.sendT>0||!started)return;NET.sendT=1/NET_HZ;netGuestSend();}
-function netGuestSend(){NET.lastOut=performance.now();netSend(NET.u&&NET.u.open?NET.u:NET.r,{t:'p',s:netMyState()});}
+function netGuestSend(){const now=performance.now(),st=netMyState();if(netSame(st,now))return;NET.lastOut=now;netSend(NET.u&&NET.u.open?NET.u:NET.r,{t:'p',s:st});}
 /* v4.45 chat: oma viesti näkyy heti, isäntä välittää muille (netchat.js) */
 function netChatSend(m){m=chatClean(m);if(!m)return;if(NET.mode==='host'){chatAdd(NET.name,m);for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'chat',id:NET.id,n:NET.name,m});}
   else if(NET.mode==='guest'){chatAdd(NET.name,m);netSend(NET.r,{t:'chat',m});}}

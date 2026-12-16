@@ -51,7 +51,8 @@ try{
   await g.waitForNavigation({timeout:60000}).catch(()=>{});await ready(g);
   await g.waitForFunction('NET.mode==="guest"&&started&&state==="play"',null,{timeout:90000});
   const MC=()=>{if(window.__mc)return;window.__mc=[];const keep=window.msg;window.msg=function(t,c){window.__mc.push(String(t));return keep.apply(this,arguments);};};   /* msgLog pitää vain 10 viimeistä */
-  await g.evaluate(MC);await h.evaluate(MC);
+  for(let i=0;i<4;i++){try{await g.evaluate(MC);break;}catch(e){await sleep(1500);await ready(g);await g.waitForFunction('NET.mode==="guest"&&started&&state==="play"',null,{timeout:90000});}}   /* uudelleenlataus voi osua tähän */
+  await h.evaluate(MC);
   const hw=await h.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN}));const gw=await g.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN,lsMap:localStorage.getItem('hmo_map'),lsSeed:localStorage.getItem('hmo_seed'),slot:curSlot,oma:slotMeta()[0]&&slotMeta()[0].name,inv:inv.filter(Boolean).length}));
   ok('vieras: sama kartta ja seed (tilannekuva), omat asetukset ja maailmat koskematta, tyhjä reppu',gw.map===hw.map&&gw.seed===hw.seed&&gw.seed===4321&&gw.lsMap==='3'&&gw.lsSeed==='777'&&gw.slot===-1&&gw.oma==='Oma'&&gw.inv===0||JSON.stringify([hw,gw]));
   await sleep(1500);
@@ -102,7 +103,7 @@ try{
   ok('poiminta maasta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0])&&!drops.some(d=>d.nid===pk[0]),pk)&&await W(h,k=>!NETW.dm.has(k),pk[0])||await g.evaluate(pk=>JSON.stringify([invCount('puu'),pk,NETW.dm.has(pk[0])]),pk));
   // oma pudotus: paikallinen esine saa isännän tunnisteen (ei kahta kappaletta)
   const dq=await g.evaluate(()=>{invAdd('kivi',3);P.pos.x+=3;playerDrop('kivi',2,1);return drops.length;});
-  ok('vieraan pudotus: isännällä sama esine, vieraalla yksi kappale tunnisteella',await W(g,n=>{const d=drops.filter(x=>x.id==='kivi'&&x.n===2&&x.noPick);return d.length===1&&!!d[0].nid&&drops.length===n;},dq)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='kivi'&&d.n===2))||'pudotus');
+  ok('vieraan pudotus: isännällä sama esine, vieraalla yksi kappale tunnisteella',await W(g,n=>{const d=drops.filter(x=>x.id==='kivi'&&x.n===2&&x.noPick);return d.length===1&&!!d[0].nid&&drops.length===n;},dq)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='kivi'&&d.n===2))||'pudotus '+await g.evaluate(n=>JSON.stringify([n,drops.length,drops.filter(x=>x.id==='kivi').map(x=>[x.n,x.nid||0,x.cid||0,!!x.noPick])]),dq));
   // poiminta pensaasta (marjat ym.)
   const pn=await g.evaluate(()=>{const n=nodes.filter(q=>q.alive&&q.def.kind==='pick'&&q.def.item).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];P.pos.set(n.x+.8,terrainH(n.x+.8,n.z),n.z);P.vel.set(0,0,0);return [n.id,n.def.item,invCount(n.def.item)];});
   await sleep(400);await g.evaluate(id=>netPickG(nwNode(id)),pn[0]);
@@ -114,14 +115,66 @@ try{
   // nuotion tila: vieras lisää polttoainetta (E-koukku → muutos isännälle), isäntä muuttaa → vieraalle
   await g.evaluate(k=>{const p=NETW.pm.get(k);netPieceUse(p);p.data.fuel=9;},ids.f);
   ok('nuotio: vieraan muutos isännälle',await W(h,k=>NETW.pm.get(k).data.fuel>=8,ids.f)||'nuotio v→i');
-  await sleep(2800);await h.evaluate(k=>{NETW.pm.get(k).data.fuel=2;},ids.f);
-  ok('nuotio: isännän muutos vieraalle',await W(g,k=>NETW.pm.get(k).data.fuel<=3,ids.f)||'nuotio i→v');
+  await sleep(2800);await h.evaluate(k=>{const d=NETW.pm.get(k).data;d.fuel=0;d.burn=0;},ids.f);   /* sammuminen = tapahtuma */
+  ok('nuotio: isännän muutos (sammuminen) vieraalle',await W(g,k=>NETW.pm.get(k).data.fuel===0,ids.f)||'nuotio i→v');
   // arkun varaus: vieras avaa, isäntä ei pääse; tavara arkkuun ja sulkeminen → isännällä
   await g.evaluate(k=>{netPieceUse(NETW.pm.get(k));},ids.c);
   const lockOk=await W(g,k=>openPanel==='chest'&&curChest===NETW.pm.get(k),ids.c);
   const hostBlocked=await h.evaluate(k=>{const n=__mc.length;const r=netPieceUse(NETW.pm.get(k));return r===true&&__mc.slice(n).some(t=>/Vieras käyttää tätä/.test(t))&&openPanel!=='chest'||JSON.stringify([r,__mc.slice(n)]);},ids.c);
   await g.evaluate(k=>{const p=NETW.pm.get(k);p.data.items[0]={id:'kivi',n:4,q:1};closePanels();},ids.c);
   ok('arkku varataan: vieras avaa, isäntä ei samaan aikaan; sisältö isännälle sulkiessa ja varaus vapautuu',lockOk&&hostBlocked===true&&await W(h,k=>{const p=NETW.pm.get(k);return !!p.data.items[0]&&p.data.items[0].id==='kivi'&&p.data.items[0].n===4&&!NETW.locks.has('p'+k);},ids.c)||'arkku '+lockOk+' '+hostBlocked);
+  // työpisteet: sulatusuuni ja keittopata (tila isännällä, varaus, vieraan lisäys isännälle, isännän tila vieraalle)
+  const ws=await g.evaluate(()=>{const x=P.pos.x-3,z=P.pos.z-3;netBuildG('sulatin',x,terrainH(x,z),z,0,0);netBuildG('patanuotio',x-3,terrainH(x-3,z),z,0,0);return [x,z];});
+  await W(g,ws=>pieces.some(p=>p.t==='sulatin'&&Math.abs(p.x-ws[0])<.01&&p.nid)&&pieces.some(p=>p.t==='patanuotio'&&Math.abs(p.x-ws[0]+3)<.01&&p.nid),ws);
+  const wid=await g.evaluate(ws=>({s:pieces.find(p=>p.t==='sulatin'&&Math.abs(p.x-ws[0])<.01).nid,p:pieces.find(p=>p.t==='patanuotio'&&Math.abs(p.x-ws[0]+3)<.01).nid}),ws);
+  await sleep(600);
+  await g.evaluate(k=>{netPieceUse(NETW.pm.get(k));},wid.s);
+  const smOk=await W(g,k=>openPanel==='smelt'&&curSmelt===NETW.pm.get(k),wid.s);
+  const smBl=await h.evaluate(k=>{const n=__mc.length;netPieceUse(NETW.pm.get(k));return openPanel!=='smelt'&&__mc.slice(n).some(t=>/käyttää tätä/.test(t));},wid.s);
+  await g.evaluate(k=>{const p=NETW.pm.get(k);invAdd('puu',5);smFuel(p,'puu',5);},wid.s);await sleep(300);await g.evaluate(()=>closePanels());
+  ok('sulatusuuni: varaus, vieraan polttoaine isännälle',smOk&&smBl&&await W(h,k=>{const p=NETW.pm.get(k);return p.data.fuel>0&&!NETW.locks.has('p'+k);},wid.s)||'sulatin '+smOk+' '+smBl);
+  await sleep(2800);await h.evaluate(k=>{const p=NETW.pm.get(k);p.data.heat=1;p.data.done=3;},wid.s);
+  ok('sulatusuuni: isännän tila (lämpö, valmiit) vieraalle',await W(g,k=>{const p=NETW.pm.get(k);return p.data.heat>=.99&&p.data.done===3;},wid.s)||'sulatin i→v');
+  await g.evaluate(k=>{netPieceUse(NETW.pm.get(k));},wid.p);
+  const ptOk=await W(g,k=>openPanel==='pot'&&curPot===NETW.pm.get(k),wid.p);
+  const ptBl=await h.evaluate(k=>{const n=__mc.length;netPieceUse(NETW.pm.get(k));return openPanel!=='pot'&&__mc.slice(n).some(t=>/käyttää tätä/.test(t));},wid.p);
+  await g.evaluate(k=>{const p=NETW.pm.get(k);p.data.fuel=7;p.data.lid=1;closePanels();},wid.p);
+  ok('keittopata: varaus, vieraan muutos isännälle',ptOk&&ptBl&&await W(h,k=>{const p=NETW.pm.get(k);return p.data.fuel>=6&&p.data.lid===1&&!NETW.locks.has('p'+k);},wid.p)||'pata '+ptOk+' '+ptBl);
+  await sleep(2800);await h.evaluate(k=>{const p=NETW.pm.get(k);p.data.lid=0;p.data.fuel=2;},wid.p);   /* kansi = tapahtuma, polttoaine tulee mukana */
+  ok('keittopata: isännän tila vieraalle',await W(g,k=>{const p=NETW.pm.get(k);return !p.data.lid&&p.data.fuel<=3;},wid.p)||'pata i→v');
+  // v4.46 ei jatkuvaa kyselyä: paikallaan ollessa ei säätä/kelloa/osien tilaa, sijainnit enintään 5/s (palava nuotio ei lähetä)
+  await h.evaluate(k=>{const d=NETW.pm.get(k).data;d.fuel=6;d.burn=0;},ids.f);await sleep(1500);
+  const cnt=()=>{window.__nc={};if(!window.__ncW){window.__ncW=1;const o=netGuestData;window.netGuestData=function(d){if(d&&d.t)__nc[d.t]=(__nc[d.t]||0)+1;return o.apply(this,arguments);};}};
+  await g.evaluate(cnt);const still=()=>{P.vel.set(0,0,0);for(const k in keys)keys[k]=false;};await g.evaluate(still);await h.evaluate(still);await sleep(500);await g.evaluate(()=>{__nc={};});
+  const t0=Date.now();await sleep(4000);const sec=(Date.now()-t0)/1000;
+  const nc=await g.evaluate(()=>__nc);
+  ok('paikallaan: ei säätä, kelloa eikä palamisen tilaa jatkuvasti; sijainnit enintään 5/s',!nc.env&&!nc.pd&&(nc.ps||0)<=5*sec+2&&(nc.ps||0)>=2||JSON.stringify(nc)+' '+sec);
+  await h.evaluate(()=>{weather.cur=weather.cur==='myrsky'?'selkea':'myrsky';weather.until=playTime+999;});   /* kuin arvonta olisi vaihtanut sään */
+  ok('säänvaihto isännällä → yksi viesti, vieraalla sama sää',await W(g,()=>(__nc.env||0)>=1)&&await (async()=>{const hw=await h.evaluate(()=>weather.cur);return await W(g,w=>weather.cur===w,hw);})()||JSON.stringify(await g.evaluate(()=>__nc)));
+  // v4.46 salamointi: sama siemen + tasattu kello → sama salama kummallakin ilman viestejä
+  await h.evaluate(()=>{weather.cur='myrsky';weather.until=playTime+999;});await W(g,()=>weather.cur==='myrsky');
+  let bolt='';for(let i=0;i<8&&bolt!==true;i++){await sleep(700);const a=await h.evaluate(()=>JSON.stringify([NETW.bS,NETW.bR])),b=await g.evaluate(()=>JSON.stringify([NETW.bS,NETW.bR]));bolt=a===b&&JSON.parse(a)[1]!==null||a+' / '+b;}
+  ok('salama: sama jakso ja sama arvonta isännällä ja vieraalla (ei viestejä)',bolt);
+  // maanmuokkaus: vieras kaivaa → isäntä tekee ja kaikki toistavat → sama korkeus
+  const tf=await g.evaluate(()=>{const x=P.pos.x+2.5,z=P.pos.z-2.5,h=terrainH(x,z);netTerraG('dig',x,z,2.6,P.pos.y);return [x,z,h];});
+  ok('maanmuokkaus: vieraan kaivu isännälle ja takaisin, sama maan korkeus',await W(g,t=>terrainH(t[0],t[1])<t[2]-.05,tf)&&await (async()=>{await sleep(500);const a=await h.evaluate(t=>terrainH(t[0],t[1]),tf),b=await g.evaluate(t=>terrainH(t[0],t[1]),tf);return Math.abs(a-b)<.001||a+' '+b;})()||'kaivu');
+  // liput: leiri (vieras → isäntä, isäntä → vieras)
+  await g.evaluate(()=>{netFlagTouch('campX');fo('campX')['nettest']=1;});
+  ok('liput: vieraan leirimuutos isännälle',await W(h,()=>fo('campX')['nettest']===1)||'campX v→i');
+  await sleep(2800);await h.evaluate(()=>{fo('campX')['nettest2']=5;});
+  ok('liput: isännän leirimuutos vieraalle',await W(g,()=>fo('campX')['nettest2']===5)||'campX i→v');
+  // taimi: vieras istuttaa → isäntä; isäntä kasvattaa puuksi → vieraalla sama puu samalla tunnisteella
+  const sp=await g.evaluate(()=>{const s={t:'kuusi',x:+(P.pos.x+5).toFixed(2),z:+(P.pos.z+5).toFixed(2),rz:0,d:dayN};sapList().push(s);netFlagTouch('sap');sapMesh(s);return [s.x,s.z];});
+  ok('taimi: vieraan istutus isännälle',await W(h,sp=>sapList().some(s=>s.x===sp[0]&&s.z===sp[1]),sp)||'taimi');
+  const tid=await h.evaluate(sp=>{const L=sapList(),i=L.findIndex(s=>s.x===sp[0]&&s.z===sp[1]),s=L.splice(i,1)[0];const n=plantNode(s.t,s.x,s.z,.6,0);return n?n.id:null;},sp);
+  ok('taimi kasvaa puuksi isännällä → vieraalla sama puu ja tunniste, taimi pois',tid!=null&&await W(g,a=>nodes.some(n=>n.planted&&n.alive&&n.id===a[0]&&Math.abs(n.x-a[1][0])<.01)&&!sapList().some(s=>s.x===a[1][0]),[tid,sp])||'puu '+tid);
+  // maahan laskettu kalastuspakki: varaus, sisältö isännälle
+  await h.evaluate(()=>{const o=pakkiNorm({x:+(P.pos.x+1).toFixed(2),y:P.pos.y,z:+(P.pos.z+1).toFixed(2),ry:0,box:[],lv:0});pakkiList().push(o);tkPakkiSpawn(o);});
+  const pko=await W(g,()=>pakkiList().length>0)&&await g.evaluate(()=>{tkPakkiOpen(pakkiList()[0]);return true;});
+  const pkOk=pko&&await W(g,()=>openPanel==='chest'&&curChest&&curChest.pakki);
+  const pkBl=await h.evaluate(()=>{const n=__mc.length;tkPakkiOpen(pakkiList()[0]);return openPanel!=='chest'&&__mc.slice(n).some(t=>/käyttää tätä/.test(t));});
+  await g.evaluate(()=>{curChest.pakki.box[0]={id:'mato',n:3,q:1};closePanels();});
+  ok('kalastuspakki maassa: varaus ja sisältö isännälle',pkOk&&pkBl&&await W(h,()=>{const o=pakkiList()[0];return o&&o.box[0]&&o.box[0].id==='mato'&&!NETW.locks.has('gpakit');})||'pakki '+pkOk+' '+pkBl);
   // löytöarkku (flags.fc) samoin
   await g.evaluate(()=>openFound('nettest:1','Testiarkku',[['nahka',3]]));
   const fOk=await W(g,()=>openPanel==='chest'&&curChest&&curChest.found);const fBl=await h.evaluate(()=>netFoundOpen('nettest:1','Testiarkku',[])===true);
