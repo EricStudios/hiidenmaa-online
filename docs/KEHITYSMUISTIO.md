@@ -1074,6 +1074,8 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Riimukoriste (`.tRunes`) 2 px lähemmäs logoa suhteellisella `top:-2px` (ei `margin`, joka siirtäisi kaiken sen alla; käyttäjä: −5 px liian lähellä).
 - Tavallinen ONLINE-animaatio: kirjaimen valo häipyy pehmeästi (`olIn`-avainkohdissa sama `filter`-lista) ja animaatio alkaa alusta, kun käynnistyksen
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
+- Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
+  välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,

@@ -2385,6 +2385,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const t=npTag('Testi',.5,3);if(t.visible||t.material.opacity!==0||Math.abs(t.scale.x-1.98)>.001)e.push('kyltti näkyy heti / koko');npDisposeTag(t);}
     if(/SET\./.test(String(npDeathStep)+String(npSnd)+String(netSndOut)))e.push('verkkokoodi lukee SET');
     return e.length?e.join('; '):true;});
+  t('16.12. mediasoittimen kuva = sovelluskuvake (MU_ART), ONLINE-animaatio alusta käynnistyksessä (olReplay), olIn-avainkohdissa sama filter-lista',()=>{
+    const g=f=>{const x=new XMLHttpRequest();x.open('GET',f+'?'+Math.random(),false);x.send();return x.responseText;};const B=g('js/boot.js'),C=g('css/style.css'),I=g('index.html');
+    const k=(C.match(/@keyframes olIn\{[^\n]*/)||[''])[0],fl=[...k.matchAll(/filter:([^;}]*)/g)].map(m=>(m[1].match(/\b(blur|drop-shadow)(?=\()/g)||[]).join());
+    const e=[];if(!(/artwork:MU_ART/.test(B)&&/icons\/icon-'\+n\+'\.png/.test(B)))e.push('artwork');if(!(typeof olReplay==='function'&&window.__olReplay===olReplay&&/__olReplay\(\)/.test(I)))e.push('olReplay');
+    if(!(fl.length===3&&fl.every(x=>x===fl[0])))e.push('olIn filter '+fl.join(' | '));if(!/\.mTitle\.hasLogo \.tRunes\{position:relative;top:-2px\}/.test(C))e.push('riimut');
+    return e.length?e.join(', '):true;});
   t('v4.52 (m0.09) vaihe 5: Hautakumpu, ulottuvuudet, portit, alttari ja ulottuvuuspomot moninpelissä (isäntä lataa tilan, jossa joku on; vieraalla nuket; portti/alttari/Kalmanpesä isännän kautta; liput tapahtumina; yksinpeli ennallaan)',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netdun.js')>i('js/netchar.js')&&i('js/netdun.js')<i('js/netmenu.js')))e.push('järjestys');
     /* yksinpeli: ei vaikutusta */
