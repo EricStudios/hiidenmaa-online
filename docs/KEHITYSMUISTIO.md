@@ -1070,6 +1070,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Kuvake 3 (16.12.): välilehden 16 ja 24 px pelkkä H ilman ympyrää (`drawH`, piirretty suoraan pikseleinä, väri `HCOL`): pystyviivat lähekkäin (16 px: 2 px viivat, väli 4),
   poikkiviiva hieman vinossa portaana vasemmalta ylhäältä oikealle alas. 32 px→ ennallaan (ympyrä + maapallo, uuden välilehden ruutu). Linkit `?v=11`.
 
+### Päävalikon pienet korjaukset (16.12., ei versionnostoa)
+- Riimukoriste (`.tRunes`) 2 px lähemmäs logoa suhteellisella `top:-2px` (ei `margin`, joka siirtäisi kaiken sen alla; käyttäjä: −5 px liian lähellä).
+- Tavallinen ONLINE-animaatio: kirjaimen valo häipyy pehmeästi (`olIn`-avainkohdissa sama `filter`-lista) ja animaatio alkaa alusta, kun käynnistyksen
+  latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
+
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,
   `ND_REQ_TO` 6 s, `ND_HIT_GAP` 0,22 s, `ND_SPW_DMG` 60. Viestit vieraalta `pu`/`alt`/`spw`, isännältä `pur`/`alr`/`ndf`/`ndx`/`bv`.

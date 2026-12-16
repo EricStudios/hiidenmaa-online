@@ -1458,3 +1458,12 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   odotetaan kuolintila ja `respawn()` (toimii vain tilassa `'dead'` – kaatumisen aikana kutsu ei tee mitään) + suojan odotus; hautakasarivit hakevat kasan
   tunnisteella (`gid`), koska ylimääräinen kuolema tekee toisen kasan. Kuolema-animaatiorivi hyväksyy tuhkakuoleman (palava vieras → tuhkakasa, ei lammikkoa).
   **Testirivi, joka riippuu säästä tai satunnaisesta osumasta, pakottaa ehdon itse.**
+
+## 218. ONLINE-kirjainten valo katosi hetkessä, eikä animaatio näkynyt käynnistyksessä (v4.52, käyttäjä 16.12.)
+- **Oire:** päävalikon tavallisessa ONLINE-animaatiossa (ei `html.olHi`) kirjaimen tullessa syttyvä valo katosi järjestyksessä kerralla, ei häipyen. Pelin käynnistyksessä
+  animaatiota ei näkynyt ollenkaan (pausevalikossa näkyi).
+- **Syy:** `@keyframes olIn` -avainkohtien `filter`-listat olivat eri muotoa (55 % `blur drop-shadow drop-shadow`, 100 % `drop-shadow drop-shadow`) → selain ei
+  liu'uta eri listoja vaan vaihtaa arvon puolivälissä. Käynnistyksessä animaatio pyöri latausruudun alla ja oli päättynyt, kun ruutu häipyi.
+- **Ratkaisu:** jokaisessa avainkohdassa sama lista `blur(..) drop-shadow(..) drop-shadow(..)` (alussa läpinäkyvät varjot). Netmenu.js `olReplay`
+  (`window.__olReplay`) aloittaa animaatiot alusta (`getAnimations({subtree:true})` → `cancel()` + `play()`), kun käynnistyksen latausruutu häipyy päävalikon päältä (index.html `__ldDone`).
+  **CSS-animaation `filter`/`transform`-avainkohdissa aina samat funktiot samassa järjestyksessä.**
