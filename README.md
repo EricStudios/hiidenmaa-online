@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://ericstudios.github.io/hiidenmaa-online/"><img src="docs/kuvat/banneri-online.jpg" alt="Hiidenmaa Online – moninpeliselviytyminen suomalaisen kansanuskon saarella" width="100%"></a>
+  <a href="https://ericstudios.github.io/hiidenmaa-online/"><img src="docs/kuvat/online-yhdessa.jpg" alt="Hiidenmaa Online – Kokoa joukkosi. Ota saari takaisin." width="100%"></a>
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@ Yksin saari on armoton. Yhdessä se on teidän. Kutsu kaverit samaan maailmaan, 
 rakentakaa suoja ennen pimeää ja seiskää selät vastakkain, kun korven silmät syttyvät.
 
 <p align="center">
-  <img src="docs/kuvat/online-yhdessa.jpg" width="100%" alt="Hiidenmaa Online – kolme seikkailijaa rinteellä, metsän reunassa hehkuvasilmäiset olennot">
+  <img src="docs/kuvat/banneri-online.jpg" width="100%" alt="Hiidenmaa Online – moninpeliselviytyminen suomalaisen kansanuskon saarella">
 </p>
 
 <p align="center">
