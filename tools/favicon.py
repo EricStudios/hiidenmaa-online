@@ -5,14 +5,18 @@ from PIL import Image, ImageDraw, ImageFilter
 import math, os
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'icons')
-# v4.52 käyttäjä: välilehden kuvake oranssi kuten yksinpelin kuvake (sovelluskuvake icon-*.png pysyy petroolina), maapallo valkoisena
-RING = (238, 168, 76)
-RUNE = (255, 214, 150)
-BG_IN, BG_OUT = (34, 22, 12), (10, 8, 6)
-BADGE = (30, 20, 11)
+# v4.52 käyttäjä: välilehden kuvake oranssi kuten yksinpelin kuvake (sovelluskuvake icon-*.png pysyy petroolina), maapallo valkoisena.
+# 16.12. (2): hieman himmeämpi sävy, H aina ympyrän keskellä, maapallo valkoisena kiekkona tummin viivoin (erottuu pienenäkin).
+RING = (214, 146, 62)
+RUNE = (236, 192, 128)
+BG_IN, BG_OUT = (32, 21, 11), (10, 8, 6)
+GLOBE = (242, 240, 234)
+GDISC = (24, 18, 12)                      # maapallon kiekko tumma, viivat valkoiset (GLOBE)
 
 def draw(size, globe=True):
-    S = size * 8
+    K = 8
+    S = size * K
+    snap = lambda v: round(v * size) / size * S   # osuus → ylinäytekoordinaatti kokonaisiin kohdepikseleihin (terävät reunat)
     im = Image.new('RGBA', (S, S), (0, 0, 0, 0))
     # tausta: säteittäinen liukuma, rajattu ympyräksi
     bg = Image.new('RGBA', (S, S))
@@ -27,32 +31,39 @@ def draw(size, globe=True):
     mask = Image.new('L', (S, S), 0); ImageDraw.Draw(mask).ellipse((0, 0, S - 1, S - 1), fill=255)
     im.paste(bg, (0, 0), mask)
     d = ImageDraw.Draw(im)
-    # rengas reunalla (paksumpi pienissä koissa, jotta näkyy)
-    rw = S * (0.085 if size <= 32 else 0.07)
+    # rengas reunalla (vähintään 2 px pienissä koissa)
+    rw = max(S * 0.07, 2 * K if size <= 32 else 0)
     d.ellipse((rw / 2, rw / 2, S - rw / 2, S - rw / 2), outline=RING, width=int(rw))
-    # H: kaksi pystyviivaa ja suora vaakaviiva
-    sw = S * (0.14 if size <= 16 else 0.115 if size <= 32 else 0.095)
-    # käyttäjä 16.12.: tavallinen H – pystyviivat lähekkäin, lyhyt vaakaviiva keskellä; maapallon kanssa vasemmalle ylös (merkki ei peitä jalkaa)
-    xl, xr = (S * 0.325, S * 0.555) if globe else (S * 0.385, S * 0.615)
-    y0, y1 = (S * 0.215, S * 0.665) if globe else (S * 0.26, S * 0.74)
+    # H keskellä: pystyviivat lähekkäin, lyhyt vaakaviiva keskellä; mitat kokonaisiin pikseleihin ja symmetrisesti
+    swp = max(2 if size <= 32 else 0, round(size * (0.13 if size <= 16 else 0.10)))   # viivan paksuus kohdepikseleinä
+    sw = swp * K
+    half = max(swp + 1, round(size * (0.125 if globe else 0.135))) * K          # pystyviivojen keskikohtien etäisyys keskeltä
+    xl, xr = S / 2 - half, S / 2 + half
+    hh = round(size * (0.225 if globe else 0.245)) * K
+    y0, y1 = S / 2 - hh, S / 2 + hh
     for x in (xl, xr):
-        d.rectangle((x - sw / 2, y0, x + sw / 2, y1), fill=RUNE)
-    ym = (y0 + y1) / 2
-    d.rectangle((xl, ym - sw / 2, xr, ym + sw / 2), fill=RUNE)   # vaakaviiva keskellä
+        d.rectangle((x - sw / 2, y0, x + sw / 2 - 1, y1 - 1), fill=RUNE)
+    d.rectangle((xl, S / 2 - sw / 2, xr, S / 2 + sw / 2 - 1), fill=RUNE)
     if globe:
-        gc, gr = S * 0.80, S * 0.175
-        d.ellipse((gc - gr - S * .03, gc - gr - S * .03, gc + gr + S * .03, gc + gr + S * .03), fill=BG_OUT + (255,))
-        d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=BADGE + (255,), outline=RING, width=int(S * 0.035))
-        W = (255, 255, 255)
-        lw = int(S * (0.015 if size >= 96 else 0.019 if size >= 48 else 0.03))   # ohuemmat viivat: maapallo erottuu
-        ir = gr * 0.66
-        d.ellipse((gc - ir, gc - ir, gc + ir, gc + ir), outline=W, width=lw)
-        d.ellipse((gc - ir * .42, gc - ir, gc + ir * .42, gc + ir), outline=W, width=lw)
-        d.line([(gc - ir, gc), (gc + ir, gc)], fill=W, width=lw)
-        if size >= 48:
-            for k in (-.52, .52):
-                w = ir * math.sqrt(1 - k * k) * .96
-                d.line([(gc - w, gc + ir * k), (gc + w, gc + ir * k)], fill=W, width=lw)
+        # maapallo merkkinä oikeassa alakulmassa renkaan päällä: tumma kiekko, valkoiset viivat ja reuna, ei oranssia ääriviivaa (päiväntasaaja, pituuspiiri, leveyspiirit isoissa)
+        # merkki renkaan päällä kulmassa (neliön tyhjässä nurkassa), ei peitä H:ta
+        gr = snap(0.15 if size >= 64 else 0.17)
+        gc = S * (0.85 if size >= 64 else 0.83)
+        bw = max(K, S * 0.025)
+        d.ellipse((gc - gr - bw, gc - gr - bw, gc + gr + bw, gc + gr + bw), fill=BG_OUT + (255,))
+        d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=GDISC + (255,))
+        lw = K if size <= 64 else int(S * 0.012)               # 1 kohdepikseli pienissä
+        ir = gr * 0.78
+        mk = .45 if size >= 48 else .6                          # pienessä leveämpi pituuspiiri: kaksi kaarta erottuu
+        d.ellipse((gc - ir * mk, gc - ir, gc + ir * mk, gc + ir), outline=GLOBE, width=lw)
+        if size >= 48:   # pallon reuna valkoisena (32 px:ssä tukkoinen)
+            d.ellipse((gc - ir, gc - ir, gc + ir, gc + ir), outline=GLOBE, width=lw)   # pallon reuna valkoisena
+        d.line([(gc - ir, gc), (gc + ir, gc)], fill=GLOBE, width=lw)
+        if size >= 96:   # leveyspiirit ja keskiviiva vain isoissa (pienessä tukkoinen)
+            d.line([(gc, gc - ir), (gc, gc + ir)], fill=GLOBE, width=lw)
+            for k in (-.5, .5):
+                w = ir * math.sqrt(1 - k * k) * .95
+                d.line([(gc - w, gc + ir * k), (gc + w, gc + ir * k)], fill=GLOBE, width=lw)
     return im.resize((size, size), Image.LANCZOS)
 
 if __name__ == '__main__':
