@@ -62,7 +62,8 @@ function endBegin(m){if(END.ph)return;endFonts();END.skip=!!flags.won;if(typeof 
   if(typeof weather!=='undefined'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}   // v3.70 käyttäjä: kuolema → selkeä sää heti
   if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
   // v3.64 voittokappale käynnistyy aina (ennen vain jos pomopalkki oli ehtinyt rekisteröidä pomon – nopea kaato jätti kappaleen soimatta, KORJAUKSET 132)
-  const M=window.__mus;if(typeof MUS_FB!=='undefined'&&!MUS_FB.vd&&M&&M.has&&M.has('mu/pomot/vartijan_voitto_')){MUS_FB.m=null;MUS_FB.vd={t:playTime,seen:false};}}
+  const M=window.__mus;if(typeof MUS_FB!=='undefined'&&!MUS_FB.vd&&M&&M.has&&M.has('mu/pomot/vartijan_voitto_')){MUS_FB.m=null;MUS_FB.vd={t:playTime,seen:false};}
+  if(typeof netEndEv==='function')netEndEv(m);}   /* v4.53 moninpeli: loppujakso kaikilla, jokainen voi ohittaa omansa (netend.js) */
 // DEV: lopputekstien esikatselu (ei tallennusta, ei voittoruutua)
 function endPreview(){if(END.ph)return;endFonts();END.prev=true;END.peace=false;END.post=null;ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];if(openPanel)closePanels(true);endPh(2);}
 /* v3.89 käyttäjä: lopputekstit voi ohittaa toisesta kerrasta alkaen (nappi tai Esc) → tallennus, musiikki pois, suoraan häivytykseen peliin */
@@ -345,13 +346,13 @@ function endImgsClear(){for(const q of END.imgs)q.e.remove();END.imgs=[];if(END.
    sen jälkeen vanhin vaihdetaan 30 min välein. Kuva 640 × 360 JPEG piirron jälkeen (main.js frame → shotGrab). */
 const SHOT={acc:0,want:false,db:null,busy:false,gap:[240,540,540],re:1800,n:-1,slot:-2};
 function shotDb(cb){if(SHOT.db)return cb(SHOT.db);try{const r=indexedDB.open('hmo_kuvat',1);r.onupgradeneeded=()=>r.result.createObjectStore('shots');r.onsuccess=()=>{SHOT.db=r.result;cb(SHOT.db);};r.onerror=()=>cb(null);}catch(e){cb(null);}}
-function shotKey(){return shotKeyOf(curList,typeof curSlot==='number'?curSlot:0,MAP_ID,SEED);}   /* v4.44 moninpelilistalla 'mp<i>:…' */
+function shotKey(){const g=typeof netShotKey==='function'?netShotKey():'';if(g)return g;   /* v4.53 vieraan omat kuvat */return shotKeyOf(curList,typeof curSlot==='number'?curSlot:0,MAP_ID,SEED);}   /* v4.44 moninpelilistalla 'mp<i>:…' */
 /* v4.44 maailman siirto/kopio listalta toiselle (save.js worldMove): kuvat uudelle avaimelle (del = vanha pois) */
 function shotCopy(a,b,del){shotDb(db=>{if(!db)return;try{const tx=db.transaction('shots','readwrite'),st=tx.objectStore('shots'),q=st.get(a);q.onsuccess=()=>{if(Array.isArray(q.result)&&q.result.length){st.put(q.result,b);if(del)st.delete(a);}};}catch(e){}});}
 function shotGet(cb){shotDb(db=>{if(!db)return cb([]);try{const q=db.transaction('shots').objectStore('shots').get(shotKey());q.onsuccess=()=>cb(Array.isArray(q.result)?q.result:[]);q.onerror=()=>cb([]);}catch(e){cb([]);}});}
 function shotPut(a){shotDb(db=>{if(!db)return;try{db.transaction('shots','readwrite').objectStore('shots').put(a,shotKey());}catch(e){}});}
 function shotLoad(cb){let done=false;const fin=v=>{if(!done){done=true;cb(v);}};setTimeout(()=>fin([]),1500);shotGet(a=>fin(a.map(s=>s.d).filter(Boolean)));}
-function shotTick(dt){if(state!=='play'||!started||END.ph||openPanel||P.dead||P.inDun||typeof curSlot!=='number'||curSlot<0)return;
+function shotTick(dt){if(state!=='play'||!started||END.ph||openPanel||P.dead||P.inDun||(typeof curSlot!=='number'||curSlot<0)&&!(typeof netShotKey==='function'&&netShotKey()))return;
   if(SHOT.slot!==shotKey()){SHOT.slot=shotKey();SHOT.n=-1;SHOT.acc=0;shotGet(a=>{SHOT.n=a.length;});return;}if(SHOT.n<0)return;
   SHOT.acc+=dt;const need=SHOT.n<3?SHOT.gap[SHOT.n]:SHOT.re;if(SHOT.acc<need||SHOT.busy)return;
   if(lightK<.7||P.swim||(typeof CAM_UW!=='undefined'&&CAM_UW>0)||P.subm||mobs.some(m=>!m.dead&&m.def.ai!=='flee'&&m.def.ai!=='neutral'&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<400))return;

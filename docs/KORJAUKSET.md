@@ -1467,3 +1467,42 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** jokaisessa avainkohdassa sama lista `blur(..) drop-shadow(..) drop-shadow(..)` (alussa läpinäkyvät varjot). Netmenu.js `olReplay`
   (`window.__olReplay`) aloittaa animaatiot alusta (`getAnimations({subtree:true})` → `cancel()` + `play()`), kun käynnistyksen latausruutu häipyy päävalikon päältä (index.html `__ldDone`).
   **CSS-animaation `filter`/`transform`-avainkohdissa aina samat funktiot samassa järjestyksessä.**
+
+## 219. Moninpeli: vieraan rauharuutu täytti maailman arkut omassa kopiossaan (v4.50 → korjattu v4.53)
+- **Oire (löytyi vaiheen 6 läpikäynnissä):** kun viimeinen pomo kaatui, vieraan rauharuudun sulkeminen ajoi `peaceRefill`in: tyhjennetyt arkut täyttyivät vieraan
+  maailmankopiossa uusilla tavaroilla, joita isännällä ei ollut → arkun sisältö eri pelaajilla, otetut tavarat kopioita (KORJAUKSET 201 kirjanpito).
+- **Syy:** `bossVictory`/`winShow`/`peaceRefill` ovat pelaajakohtaisia (ruutu), mutta arkkujen täyttö on maailman muutos.
+- **Ratkaisu:** ai.js `peaceRefill`: vieraalla (`netGuest()`) vain ilmoitus ja ääni; täyttö tapahtuu isännällä ja leviää arkkujen tavallisella synkronoinnilla.
+  **Kun pelaajan ruutu tai ilmoitus tekee samalla maailmaan muutoksen, erota muutos isännälle (`netGuest()`-ehto).**
+
+## 220. Moninpeli: vieras ei voinut uhrata Kalmanuhreja heti voiton jälkeen (v4.53, kehityksessä)
+- **Oire:** vaiheen 6 testissä vieraan Kalmanuhri alttarilla ei tehnyt mitään (ei viestiä, ei kierrosta) loppujakson jälkeen.
+- **Syy:** kaatuneen Kalmanvartijan nukke on vieraalla `boss`-muuttujassa koko maatumisen ajan (`mobDeathAnim` → `mobRemove` vasta lopussa). `netCycG` ja isännän
+  `cyq` tarkistivat `if(boss)` → pyyntö pysähtyi hiljaa.
+- **Ratkaisu:** netend.js tarkistaa elävän pomon `boss&&!boss.dead`. **Moninpelin pomotarkistuksissa aina `!boss.dead`: nukke ja ruumis jäävät hetkeksi.**
+
+## 221. Moninpeli: pomon armosääntö laski vain isännän kaatumiset (v4.50 → korjattu v4.55)
+- **Oire:** moninpelissä pomo lakkasi parantumasta vasta, kun isäntä oli kaatunut sille 3 (vartija 5) kertaa; vieraan kaatumisilla ei ollut vaikutusta.
+- **Syy:** player.js `playerDie` kasvatti `flags.bossDeaths`:ia omassa selaimessa. Pomoa laskee isäntä (`bossTired` isännän lipuista), joten vieraan laskuri jäi
+  hänen omaan kopioonsa eikä vaikuttanut mihinkään.
+- **Ratkaisu:** netcoop.js `netBossDeath`: moninpelissä omat kaatumiset `flags.bdMine` (NCH_PF), vieras ilmoittaa isännälle `{t:'bd'}`, isäntä kirjaa
+  `flags.bossDP[tyyppi][uid]` ja nostaa `flags.bossDeaths`:n yksinpelin rajaan vasta, kun jokainen paikalla oleva on kaatunut 2 kertaa (käyttäjän sääntö 16.12.).
+  **Pomon tai maailman sääntöön vaikuttava pelaajan tapahtuma moninpelissä → isännälle viestinä, ei omaan `flags`-kopioon.**
+
+## 222. Testi: vanha pomorivi oletti kaksi pelaajaa (v4.54, kehityksessä)
+- **Oire:** nettestin v4.50-pomorivin kivisadetarkistus epäonnistui (`n` 24, odotettiin 16).
+- **Syy:** rivi lisää valepelaajan, mutta oikea vieras on samaan aikaan yhteydessä → pelaajia 3. Myös tarkistus.mjs:n v4.52-koukku `[fireLine,'TP.pos']`
+  vanheni, kun `fireLine` sai kohteen parametrina.
+- **Ratkaisu:** odotusarvo pelaajamäärästä (`nbPlayers(m,45).length`), koukku `'T=T||TP'`. **Testeissä pelaajamäärä luetaan, ei oleteta kahta.**
+
+## 223. Moninpeli: sankarin laatassa jokainen näki oman nimensä ja tasonsa (v3.88 → korjattu v4.56)
+- **Oire:** toisen pelaajan rakentamassa sankarin laatassa luki katsojan oma nimi ja taso.
+- **Syy:** pieces.js `heroPlaqueDraw` luki aina paikallisen `pName()`/`playerLevel()`; tieto ei kuulunut rakennukseen.
+- **Ratkaisu:** laatan omistaja rakennuksen tietona `p.data.hn/hu/hl` (pieceSaveData), isäntä merkitsee rakentajan ja päivittää tason (netcoop.js `netPlaqOwner`/`netPlaqTick`).
+  **Rakennusosan ulkoasu ei saa riippua katsojan paikallisesta tilasta – tieto kuuluu `pieceSaveData`:aan.**
+
+## 224. Moninpeli: toisen vapa näkyi ilman osia ja kala kädessä väärän kokoisena (v4.44 → korjattu v4.56)
+- **Oire:** muille näkyi pelkkä vavan runko (ei kelaa, siimaa, kohoa tai viehettä), heitetty koho oli punainen pallo, kalan koko kädessä riippui katsojan omasta kalasta.
+- **Syy:** sijaintiviestissä kulki vain käsiesineen tunniste; `makeHeld` luki kalan painon katsojan omasta varusteesta.
+- **Ratkaisu:** käsiesineen lisätieto (heldKeyn osa) kohdassa 12, `npHeldMesh` + `tkDressRod`, `makeHeld(id,kgX)`, koho/viehe vavan osista, roikkuva kala kohdassa 13.
+  **Kun oma ulkoasu riippuu esineen lisätiedosta (heldKey/offKey), sama tieto muille.**

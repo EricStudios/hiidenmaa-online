@@ -297,13 +297,14 @@ function fineSwap(g,fn){const C=new Map();g.traverse(o=>{if(!o.isMesh)return;con
 const fcyl=(rt,rb,h,m,x,y,z,n=12)=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);c.position.set(x,y,z);c.castShadow=true;return c;};
 /* v3.88 sankarin laatta: nimi, taso ja nimike; päivittyy tason noustessa (heroPlaqueRefresh, progress.js addXp) */
 const HERO_PLAQ=[];
-function heroPlaqueDraw(cv){const g=cv.getContext('2d'),W=cv.width,H=cv.height;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5a3c22');gr.addColorStop(1,'#3a2614');g.fillStyle=gr;g.fillRect(0,0,W,H);
+/* v4.56 moninpeli: laatta kuuluu rakentajalleen – p.data.hn (nimi), hu (tunniste), hl (taso; isäntä päivittää, netcoop.js netPlaqTick). Ilman hn (yksinpeli) oma nimi ja taso. */
+function heroPlaqueDraw(cv,p){const D=p&&p.data&&p.data.hn?p.data:null,mine=!D||(typeof ncUid==='function'&&D.hu===ncUid());const g=cv.getContext('2d'),W=cv.width,H=cv.height;const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#5a3c22');gr.addColorStop(1,'#3a2614');g.fillStyle=gr;g.fillRect(0,0,W,H);
   g.strokeStyle='rgba(217,183,90,.85)';g.lineWidth=6;g.strokeRect(14,14,W-28,H-28);g.lineWidth=2;g.strokeRect(26,26,W-52,H-52);g.textAlign='center';g.fillStyle='#e8cf8a';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=4;
-  const nm=(typeof pName==='function'&&pName())||'Seikkailija',L=typeof playerLevel==='function'?playerLevel():1,ti=typeof lvlTitle==='function'?lvlTitle(L):'';
+  const nm=(D?D.hn:typeof pName==='function'&&pName())||'Seikkailija',L=mine&&typeof playerLevel==='function'?playerLevel():Math.max(1,D&&D.hl|0),ti=typeof lvlTitle==='function'?lvlTitle(L):'';
   g.font='600 26px serif';g.fillText('ᚺᛁᛁᛞᛖᚾᛗᚨᚨ',W/2,64);const nm2=String(nm).slice(0,18);g.font=`700 ${nm2.length>12?50:62}px "Uncial Antiqua",serif`;g.fillText(nm2,W/2,142);
   g.font='700 38px "Alegreya Sans",sans-serif';g.fillText(ti,W/2,200);g.font='800 66px "Alegreya Sans",sans-serif';g.fillStyle='#f3e3b0';g.fillText('Taso '+L,W/2,272);}
 function heroPlaqueRefresh(pruneOnly){for(let i=HERO_PLAQ.length-1;i>=0;i--){const h=HERO_PLAQ[i];let o=h.m;while(o.parent)o=o.parent;if(o!==scene){HERO_PLAQ.splice(i,1);continue;}   /* poistetut ja esikatselut pois */
-  if(!pruneOnly){heroPlaqueDraw(h.cv);h.tx.needsUpdate=true;}}}
+  if(!pruneOnly){heroPlaqueDraw(h.cv,h.m.userData.piece);h.tx.needsUpdate=true;}}}
 function buildPieceMesh(t,f=0){
   const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);
   if(def.dim){g.add(bxw(def.dim[0]+.02,def.dim[1],.2,W,0,def.dim[1]/2,0));}
@@ -547,7 +548,7 @@ function addPiece(t,x,y,z,rot,hp,data,f=0){
   if(t==='tyopenkki')p.ring=makeBenchRing(x,z,y<DUN.y+5&&y>DUN.y-5&&Math.abs(y-terrainH(x,z))>3?y:null);
   if(def.store){p.data.lv=p.data.lv||0;p.data.items=p.data.items||[];while(p.data.items.length<storeSlots(p))p.data.items.push(null);}
   if(bt(t)==='ovi'){p.data.open=!!p.data.open;setDoor(p,p.data.open,p.data.dir||1,true);}
-  pieces.push(p);pieceRoots.push(mesh);setPieceDamage(p);markShadowDirty();if(def.roof)roofJoinNear(p);   /* v3.85 kattojen liitokset */if((t==='kalanaulakko'||t==='palkintotaulu')&&typeof nauVis==='function')nauVis(p);if(t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);if((t==='pelto'||t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);return p;
+  pieces.push(p);pieceRoots.push(mesh);setPieceDamage(p);markShadowDirty();if(def.roof)roofJoinNear(p);   /* v3.85 kattojen liitokset */if((t==='kalanaulakko'||t==='palkintotaulu')&&typeof nauVis==='function')nauVis(p);if(t==='sankarinlaatta'){if(typeof netPlaqOwner==='function')netPlaqOwner(p);heroPlaqueRefresh();}   /* v4.56 rakentajan nimi */if(t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);if((t==='pelto'||t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);return p;
 }
 function removePiece(p){markShadowDirty();scene.remove(p.mesh);if(p.ring){scene.remove(p.ring);p.ring.geometry.dispose();}for(const c of p.cols)gridRemove(c);pieces.splice(pieces.indexOf(p),1);pieceRoots.splice(pieceRoots.indexOf(p.mesh),1);if(PIECES[p.t]&&PIECES[p.t].roof)roofJoinNear(p);if(p.light){const i=lightSources.indexOf(p.light);if(i>=0)lightSources.splice(i,1);}}
 // Ovi aukeaa pelaajasta poispäin (dir ±1 = kummalle puolelle lehti kääntyy), sarana pysyy samassa kohdassa.

@@ -177,7 +177,7 @@ function tkLineLook(m){if(!m)return;const w=typeof equipped==='function'?equippe
 function tkDangle(sp,kg,hold){if(!FISH_DEF[sp]||typeof heldMesh==='undefined'||!heldMesh)return;const L=Math.min(.95,.16+Math.cbrt(Math.max(.02,kg))*.24);
   const piv=new THREE.Group(),fish=tkFishMesh(sp,L);fish.position.y=-.04-L*.5;piv.add(fish);   // suu ylhäällä koukussa
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));const ln=new THREE.Line(lg,new THREE.LineBasicMaterial({color:0xe8e8e0}));ln.frustumCulled=false;
-  scene.add(piv,ln);const D={piv,fish,ln,t:0,L,ph:Math.random()*6,sw:0,sv:2.5,hold:!!hold};TKD.push(D);tkSnd('kala_satkii');return D;}   // v3.27 hold: roikkuu kunnes otetaan
+  scene.add(piv,ln);const D={piv,fish,ln,t:0,L,ph:Math.random()*6,sw:0,sv:2.5,hold:!!hold,sp,kg};   /* v4.56 sp/kg: muille (netplayers.js netDangle) */TKD.push(D);tkSnd('kala_satkii');return D;}   // v3.27 hold: roikkuu kunnes otetaan
 const _tkTip=new THREE.Vector3();
 function tkDangleTick(dt){for(let i=TKD.length-1;i>=0;i--){const D=TKD[i];D.t+=dt;const tip=heldMesh&&heldMesh.userData.tip;
     if(!tip||(D.t>TK_DANGLE&&!D.hold)){scene.remove(D.piv,D.ln);D.piv.traverse(o=>{if(o.geometry)o.geometry.dispose();});D.ln.geometry.dispose();TKD.splice(i,1);continue;}

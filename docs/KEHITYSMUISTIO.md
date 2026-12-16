@@ -66,7 +66,35 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   vahvistuksesta. **PÄÄTÖS (pomon avain):** moninpelissä ulottuvuuspomon avain putoaa maahan pomon kohdalle (kuka tahansa voi poimia; arvoesine, ei kopioita).
   Herätys kenen tahansa astuessa pomohuoneeseen, iskut kaikkiin tilan pelaajiin, viestit/tärinä vain samassa tilassa.
   Ideajono (online): pomomusiikin tarkistus vieraalla ulottuvuudessa, ulottuvuuden olentojen uusiutumisjono (`flags.mq`) isännän ulkopuolisille tiloille.
-  **SEURAAVAKSI:** vaihe 6 (nukkuminen kaikki sängyssä, loppujakso ja lopputekstit, kierrokset, yhteyden palautus) – nosta m0.10.
+  ~~SEURAAVAKSI: vaihe 6~~ (tehty v4.53)
+- **Versio 4.53 (m0.10) – vaihe 6 (nukkuminen, loppujakso, kierrokset, yhteyden palautus):** `js/netend.js`. **PÄÄTÖS (uni):** yö kuluu, kun kaikki unen piiriin
+  kuuluvat ovat sängyssä; unen piiri = elossa ja ulkona (kuollut tai syvyyksissä oleva ei estä, kello hyppää hänelläkin, ei lepoa). Odottaja makaa sängyssä,
+  muille ilmoitus "Nimi meni nukkumaan (n/m)". Maailman yö (kasvu, viholliset, tallennus) vain isännällä. **PÄÄTÖS (loppujakso):** alkaa kaikilla samasta hetkestä,
+  jokainen voi ohittaa omat lopputekstinsä, maailma jatkuu isännällä, voittoruutu ja kuvat kunkin omia. **PÄÄTÖS (kierros):** Kalmanuhri isännän kautta, uusi
+  kierros vain kun kaikki ovat ulkona; sama nollaus kaikilla. **PÄÄTÖS (katkos):** isäntä pitää pudonneen hahmon 10 min; paluu tunnisteella tai samalla nimellä
+  (toinen laite → hahmo siirtyy, vanhalle hautakivi), arvoesineet takaisin, ei kopioita; "Yhdistä uudelleen" -nappi.
+  Ideajono (online): QR-koodi ja suora liittymislinkki (käyttäjä 16.12., arvioitava ennen työstöä), kauppa-/antoikkuna, isännän vapautus hylätylle hautakasalle.
+  ~~SEURAAVAKSI~~ (käyttäjä 16.12.: uusi vaihe 7 kriittisellä läpikäynnillä, tehty v4.54)
+- **Versio 4.54 (m0.11) – vaihe 7 (yhteispelin työkalut):** `js/netcoop.js`. Pelaajat kartalla ja minikartalla, pelaajalista (O / mobiili Lisää › Pelaajat),
+  yhteyden viive (isäntä mittaa), **PÄÄTÖS (PvP):** maailmakohtainen asetus, oletus päällä, isäntä päättää. **PÄÄTÖS (potkaisu):** isäntä voi poistaa pelaajan;
+  paluu estetty saman moninpelin ajan (tunniste + nimi), hahmo säilyy pelaajalla.
+  Ideajono (online): yhteinen karttamerkki, chat-mykistys, antoikkuna, QR-koodi + suora liittymislinkki (käyttäjän idea, arvioitu vastauksessa 16.12.).
+  ~~SEURAAVAKSI~~ (käyttäjä 16.12.: pomojen heitot, terveys ja armo, nimikyltti, synnytys – tehty v4.55)
+- **Versio 4.55 (m0.12) – pomot, armo, nimikyltti ja synnytys moninpelissä (käyttäjä 16.12.):** **PÄÄTÖS (heitot):** yksi arvottu pelaaja, kauempi painolla 1,1 ^ sija,
+  5 % kaikkiin. **PÄÄTÖS (viimeinen vaihe):** +0,4 s ennakko heittoihin ja kivisateeseen, vain moninpelissä (yksinpeli ennallaan). **PÄÄTÖS (terveys):** 1,5× / 2,3×
+  (4+: +0,8), pelaajat = isäntä + liittyneet. **PÄÄTÖS (armo):** jokainen paikalla oleva pelaaja 2 kaatumista; täyttyessä pysyvä kuten yksinpelissä. **PÄÄTÖS
+  (synnytys):** yhdessä olennot summa −30 %, viholliset −50 %, satunnainen tahti ja etäisyys, turvaraja 34 m muihin; erillään kuten yksinpelissä. Toisten tasoa
+  ei näytetä; kylläisyyspalkki alle 50 %:ssa. Tarkistettu: kilpi kuluu PvP:ssä kuten olennoilta, lyöntietäisyys sama kaava.
+  Tulevaisuuteen (käyttäjä: "palataan siihen myöhemmin"): suorituskyky 3+ pelaajalla (olentojen piirtoraja muille, synnytyksen jako).
+  ~~SEURAAVAKSI~~ (käyttäjä 17.12.: viivojen ennakko, näkyvyys, rakentaminen, tilat – tehty v4.56)
+- **Versio 4.56 (m0.13) – ennakko ja väistely, näkyvyys muille, rakentaminen, tilat (käyttäjä 17.12.):** **PÄÄTÖS (ennakko):** väistelijä = vähintään 2 yli 100° suunnanvaihtoa
+  5 s:ssa → ei ennakkoa (isku nykyiseen paikkaan); lisäksi 30 % kerroista ei ennakkoa koskaan ("välillä"); viivat (maapiikit, tulilinjat) ennakoivat 0,45 s vasta
+  pomon terveyden ollessa alle 10 %. Valittu arvonta "joka 3. heitto 50 %" -mallin sijaan, koska kiinteää rytmiä voi oppia hyödyntämään. Vain moninpelissä.
+  **Näkyvyys:** vavan osat (kela, siima, koho/viehe, syötti), heitetty koho/viehe, roikkuva kala, kala kädessä oikean kokoisena, kalapakki tasonsa näköisenä.
+  **Rakentaminen:** tarkistettu testillä (laji, paikka, kierto, asento, mallin osat ja koko samat); korjattu sankarin laatta (näytti jokaiselle oman nimen).
+  **Tilat:** kylmä/lämmin/märkä lasketaan kullakin itse yhteisistä tiedoista (tulet, rakennukset, sää, yö) → sama sääntö kaikilla; testattu nuotiolla.
+  **PÄÄTÖS (kalakirja, käyttäjän kysymys):** ei omistajaa – kirja näyttää aina lukijan oman saaliin, tiedot ovat pelaajassa, uuden voi tehdä; kanteen lukijan nimi.
+  **SEURAAVAKSI:** ajastettu vaihe 8 (käyttäjä: tilannekatsaus, optimointi, reiluus, lopputekstien "sinulle") ja QR-/linkki-päätös.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1076,6 +1104,53 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.56 = m0.13 (Online: väistely, näkyvyys, rakentaminen, laatta, kalakirja, 17.12.)
+- netboss.js: `NB_ZIG_A` 100°, `NB_ZIG_N` 2, `NB_ZIG_T` 5 s, `NB_ZIG_DT` 0,2 s, `NB_ZIG_V` 1,2 m/s, `NB_NOLEAD_P` 0,3, `NB_LINE_LEAD` 0,45 s, `NB_LINE_HP` 0,1;
+  `nbDirStep`/`nbDirTick` (nbTick), `nbZig`, `nbLead(m,T)`, `nbLineAim`. ai.js `spikeLine`, dungeons.js `fireLine` → `nbLineAim`; kivisade ja heitot ennakko pelaajittain.
+- Sijaintiviesti kohdat 12 (käsiesineen lisätieto `netHeldX` = heldKeyn osa #:n jälkeen) ja 13 (roikkuva kala `netDangle`, tackle.js `tkDangle` tallentaa sp/kg).
+  netplayers.js `npRig`/`npHeldMesh` (`o.heldKey`, `o.rig`, virveli vasempaan käteen), models.js `makeHeld(id,kgX)`; netpvp.js `npBobKey`/`npBobMesh`/`npDangle`/`npDangleOff`;
+  netchar.js 'pi' + `pk` (kalapakin taso, `tkPakkiHeld`).
+- Sankarin laatta: `p.data.hn/hu/hl` (pieceSaveData), pieces.js `heroPlaqueDraw(cv,p)`, netcoop.js `netPlaqOwner`/`netPlaqTick` (`NCO_PLAQ_T` 2 s); networld.js `netPieceApply` → refresh.
+- Kalakirja: netcoop.js `ncoBookNote` (fishbook.js `fbPages`).
+- Testit: nettest.mjs 9 uutta riviä (väistely, piikkien suunta, vapa/pakki, roikkuva kala, kalan koko, kalakirja, rakentaminen, laatta, kylmä), tarkistus v4.56.
+
+### v4.55 = m0.12 (Online: pomot, armo, nimikyltti ja synnytys, 16.12.)
+- netboss.js: `nbThrowTgts` uusiksi (`NB_THR_ALL` 0,05, `NB_THR_FAR` 1,1; tilat 'all'/'one', vanhat 'both'/'alt'/'rnd' pois), `nbLead` (`NB_FIN_LEAD` 0,4),
+  `nbRainSpot(T,i,N,lx)`, terveys `NB_HP_K`/`NB_HP_ADD`/`nbHpK`/`nbHpN`/`nbHpScale`/`nbHpTick` (`m.hpB`, `m.nbHpN`, nukelle `ex.mh`). Koukut: mobs.js `spawnMob` →
+  `nbHpScale`, ai.js `rockRain`/`bossAI` heitto → `nbLead`, dungeons.js `realmBossAI` heitto → `nbThrowTgts` + `nbLead`.
+- netcoop.js: armo `NB_MERCY_N` 2, `netBossDeath`/`netMercyAdd`/`netMercyCheck`/`ncoMercyTxt`, viestit `bd` (vieras) ja `btr` (isäntä), `NCO.tired`; player.js
+  `playerDie` → `netBossDeath` (moninpelissä ei `flags.bossDeaths`-lisäystä), kuolinruudun teksti `ncoMercyTxt`, herätyksen uupumisilmoitus vain yksinpelissä (`!bk.mp`).
+  NCH_PF + `bdMine`. tutorial.js yövinkki: moninpelin unisääntö.
+- netmobs.js: `netSpawnGroup`/`netSpawnSafe` (`NM_SP_KA` 0,7, `NM_SP_KH` 0,5, `NM_SP_JIT` 0,6–1,4, `NM_SP_VAR` −6…+16 m, `NM_SAFE_FAR` 34 m, `NM_SAFE_NEAR` 16 m);
+  ai.js `spawnFor`: `G`, `foeFull` (yksinpelissä `L` null → ennallaan).
+- Nimikyltti: `npTag(nimi,hp)` ilman tasoa (`userData.bw` = palkin leveys), pelaajalista ja Moninpeli-näkymä ilman tasoa (`ncLv` säilyy tietona);
+  kylläisyys `netMyState` kohta 11 (5 %:n portain), `npHuBar`/`npHuDraw`/`npHuTick` (`NP_HU_SHOW` 0,5, `NP_HU_FADE` 2 s, `NP_HU_IN` 0,3 s).
+- Testit: nettest.mjs 9 uutta riviä (heitot, ennakko, terveys, armo ×2, synnytys, kylläisyyspalkki, PvP-kilpi, lyöntietäisyys) + vanhat rivit päivitetty, tarkistus v4.55.
+
+### v4.54 = m0.11 (Online vaihe 7: yhteispelin työkalut, 16.12.)
+- Uusi `js/netcoop.js` (`NCO`, ladataan netend.js:n jälkeen). Vakiot `NCO_PING_T` 2 s, `NCO_LAT_Q` 10 ms, `NCO_LIST_T` 0,25 s, `NCO_LAT_BAD` 250 / `NCO_LAT_AWFUL` 600 ms,
+  `NCO_KICK_T` 0,4 s, värit `NCO_COL`. Viestit: isännältä `png`/`lat`/`pvp`/`kick`, vieraalta `pog`; kielto `deny` `kick`.
+- Koukut: ui.js `mapMarkers` → `netMapPlayers`; netpvp.js `pvTargets`/`netPvpData` → `ncoPvpOff`; net.js hello `ncoBanned`, viestit `netCoopData`/`netCoopDataG`,
+  `netTick` → `netCoopTick`; netmenu.js pelaajalistan Poista (`data-kick`), `#bNetPvp`, `nmLeave` `NET.kicked`. Uusi näppäin `plist` (O, `ALL_KEYS`), mobiilinappi
+  `plist` + kuvake `users`. Tyylit `#netList`.
+- Käyttäjä 16.12. (samassa erässä): **yön mörkö pelaajittain** (netend.js `netNightRoll`, `NS_REST_T` 30 s, `flags.nmiss`), **pomot 2–4 pelaajalla**: yllätysvaihto
+  kaikkiin 1,5× säännön täyttäviin (`NB_SW_MIN` 1 m), ryntäys `nbChargeTgt` (`NB_CH_FAR` 0,5; ulottuvuuspomot osuvat kaikkiin reitillä), kivisade `nbRainPlan`/`nbRainSpot`
+  (`NB_RAIN_FOCUS` 0,5, `NB_RAIN_LEAD` 1,3 s, `NB_RAIN_R` 11 m; korvaa `nbRainTgts`), viivat `nbLineN`/`nbNearest` (`NB_LINE_GAP` 1 s; korvaa `nbSpike2`/`NB_SPK2`),
+  dungeons.js `fireLine(m,T)`.
+- Testit: nettest.mjs vaihe 7 (8 riviä) + kolme pelaajaa, mörkö, luonnonvarat ja pomot (15 riviä), tarkistus v4.54.
+
+### v4.53 = m0.10 (Online vaihe 6: nukkuminen, loppujakso, kierrokset, yhteyden palautus, 16.12.)
+- Uusi `js/netend.js` (`NEND`, ladataan netdun.js:n jälkeen). Vakiot `NS_FLAG` 131072 (sängyssä, sijaintiviestin liput), `NS_TICK` 0,5 s, `NS_FEET` 0,9 m
+  (makuupaikka sängyn jalkopäästä), `NS_WAKE_T` 0,6 s, `NS_REQ_TO` 6 s, `NS_ALT_R` 80 m (alttarin musiikki), `NE_BUF` 64. Viestit vieraalta `slp`/`cyq`,
+  isännältä `sln`/`slg`/`sld`/`end`/`cyc`/`cyr`/`alw`.
+- Koukut yksinpelin koodiin (`typeof`): player.js `sleepAt` → `netSleepTry` (vieraan uniesto pois), `updatePlayer` → `nsBedMove`/`nsBedHold`; netplayers.js `nsNpPose`;
+  ending.js `endBegin` → `netEndEv`, `shotKey`/`shotTick` → `netShotKey`; main.js `frame` ('end'/'win') → `netEndStep`; cycle.js `cycAltarUse` → `netCycBlock`,
+  `cycStart` → `netCycEv`; actions.js `altarWake` → `netAltarEv`; netdun.js `netAltarG` → `netCycG` (pahuus voitettu), `ndFlags`/`ndApply` + `boss`.
+- netchar.js yhteyden palautus: `NCH_KEEP_T` 600 s, `NCH_BK_T` 5 s, varmuuskopio `{t:'chs'}` (`ncBackup`), `ncKeepFind`/`ncKeepTake`/`ncKeepHas`/`ncKeptVal`/`ncDupUid`,
+  hautakivi `flags.nchm`. net.js: hello `uid`, kielto `dup`, lukon ohitus palaavalle, `NET.reCode`. netmenu.js `nmRejoin`, napit `#bNetRe` ja ilmoituksen "Yhdistä uudelleen".
+- Korjattu (KORJAUKSET 219): vieraan `peaceRefill` täytti maailman arkut omassa kopiossaan. KORJAUKSET 220: kaatuneen pomon nukke esti vieraan Kalmanuhrin. Vieraan nukke-ylimys saa kierroksen kertoimen (`cycScale`).
+- Testit: nettest.mjs vaihe 6 (14 riviä omalla isäntä–vieras-parilla), tarkistus v4.53 + uni-koukkurivi päivitetty (`netSleepTry`).
 
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,

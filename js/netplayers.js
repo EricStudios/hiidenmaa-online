@@ -7,23 +7,34 @@ const NP=new Map(),NP_DELAY=100,NP_BUF=24,NP_TAG_Y=2.42;
 /* v4.52 käyttäjä: nimikyltti näkyy vain, kun toista pelaajaa katsoo (ruudun keskeltä lähtevä katse osuu hahmoon, ei seinän takaa), häipyy NP_TAG_FADE s;
    kyltti 8 % kapeampi (NP_TAG_W) ja 10 % pienempi (NP_TAG_S), hieman ylempänä pään yllä */
 const NP_TAG_W=.92,NP_TAG_S=.9,NP_TAG_FADE=1,NP_TAG_IN=.15,NP_AIM_R=.55,NP_AIM_MAX=70,NP_AIM_H=[.1,.5,.9,1.3,1.7],NP_LOS_T=.25;
-/* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp). v4.51 lv = pelaajan taso nimen perässä (netchar.js) */
-function npTag(name,hp,lv){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
-  const t0=name||'Pelaaja',t=lv>0?t0+' · taso '+(lv|0):t0;if(lv>0)g.font="700 26px 'Alegreya Sans',sans-serif";const w=Math.min(248,g.measureText(t).width+28)*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
+/* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp). v4.55 käyttäjä: toisten tasoa ei näytetä – vain nimi ja terveys
+   (v4.51:n "· taso N" pois kyltistä, pelaajalistasta ja valikosta) */
+function npTag(name,hp){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
+  const t0=name||'Pelaaja',t=t0;const w=Math.min(248,g.measureText(t).width+28)*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
   if(g.roundRect)g.roundRect(x0,10,w,44,12);else g.rect(x0,10,w,44);g.fill();g.fillStyle='#f3e6d8';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,33,w-10);
   if(hp!=null){const bw=Math.min(200,w-16)*NP_TAG_W,bx0=(256-bw)/2;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx0,50,bw,7);g.fillStyle=hp>.5?'#7fbf4a':hp>.25?'#d8b23a':'#d0452f';g.fillRect(bx0+1,51,Math.max(0,(bw-2)*hp),5);}
   const tx=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tx,depthTest:false,depthWrite:false,transparent:true});const s=new THREE.Sprite(m);
-  s.scale.set(2.2*NP_TAG_S,.55*NP_TAG_S,1);m.opacity=0;s.visible=false;s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t0;s.userData.lv=lv|0;return s;}
-const npLvOf=id=>typeof ncLv==='function'?ncLv(id):0;
-function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name,null,npLvOf(id));o.f.g.add(o.tag);o.hpS=undefined;}return o;}
-  const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name,null,npLvOf(id));f.g.add(tag);
+  s.scale.set(2.2*NP_TAG_S,.55*NP_TAG_S,1);m.opacity=0;s.visible=false;s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t0;s.userData.bw=Math.min(200,w-16)*NP_TAG_W;return s;}
+/* v4.55 käyttäjä: ohut oranssi kylläisyyspalkki terveyspalkin alla – näkyy vasta, kun kylläisyys on alle puolen (NP_HU_SHOW), ja häipyy NP_HU_FADE s,
+   kun se nousee yli. Kylläisyys tulee sijaintiviestin kohdassa 11 (net.js netMyState, 5 %:n portain); piirretään uudelleen vain arvon muuttuessa. */
+const NP_HU_SHOW=.5,NP_HU_FADE=2,NP_HU_IN=.3,NP_HU_Y=-.224,NP_HU_H=.032;
+function npHuBar(o){const c=document.createElement('canvas');c.width=256;c.height=8;const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,depthWrite:false,transparent:true,opacity:0});
+  const s=new THREE.Sprite(m);s.renderOrder=999;s.visible=false;s.userData.c=c;s.userData.v=-1;o.f.g.add(s);return s;}
+function npHuDraw(s,hu,bw){const c=s.userData.c,g=c.getContext('2d');g.clearRect(0,0,256,8);g.fillStyle='rgba(0,0,0,.7)';g.fillRect(0,0,256,8);g.fillStyle='#e8892a';g.fillRect(6,1,Math.max(0,244*hu),6);
+  s.material.map.needsUpdate=true;s.userData.v=hu;s.scale.set(2.2*NP_TAG_S*bw/256,NP_HU_H,1);}
+function npHuTick(o,dt){const hu=o.hu==null?1:o.hu,want=hu<NP_HU_SHOW;o.huA=clamp((o.huA||0)+(want?dt/NP_HU_IN:-dt/NP_HU_FADE),0,1);
+  const a=o.huA*(o.tagA||0);if(a<=.003){if(o.huS)o.huS.visible=false;return;}
+  if(!o.huS)o.huS=npHuBar(o);const s=o.huS,bw=o.tag.userData.bw||180;if(want&&(s.userData.v!==hu||s.userData.bw!==bw)){s.userData.bw=bw;npHuDraw(s,hu,bw);}
+  s.position.y=NP_TAG_Y+NP_HU_Y*NP_TAG_S;s.material.opacity=a;s.visible=true;}
+function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name,null);o.f.g.add(o.tag);o.hpS=undefined;}return o;}
+  const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name,null);f.g.add(tag);
   o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);if(typeof ncPiNew==='function')ncPiNew(o);   /* v4.51 kilpi, selkäesineet (netchar.js) */return o;}
 function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.dispose();}
 function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
   /* v4.47 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
   const L=o.buf[o.buf.length-1];if(L&&now-L.t>2000/NET_HZ)o.buf.push(Object.assign({},L,{t:now-1000/NET_HZ}));
-  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null});if(o.buf.length>NP_BUF)o.buf.shift();}
-function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);npDeathEnd(o,true);if(typeof npFxOff==='function')npFxOff(o);scene.remove(o.f.g);npDisposeTag(o.tag);}
+  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null});if(o.buf.length>NP_BUF)o.buf.shift();}
+function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);if(o.huS){o.huS.material.map.dispose();o.huS.material.dispose();}npDeathEnd(o,true);if(typeof npFxOff==='function')npFxOff(o);scene.remove(o.f.g);npDisposeTag(o.tag);}
 function npClear(){for(const id of [...NP.keys()])npRemove(id);}
 const npAng=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k;};
 function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?String(P.realm||'dun'):'';
@@ -31,12 +42,12 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     for(let i=B.length-1;i>=0;i--)if(B[i].t<=T){a=B[i];b=B[Math.min(i+1,B.length-1)];break;}
     const k=b.t>a.t?clamp((T-a.t)/(b.t-a.t),0,1):1,x=lerp(a.x,b.x,k),y=lerp(a.y,b.y,k),z=lerp(a.z,b.z,k),st=k<.5?a:b,F=o.f,g=F.g;
     if(o.dD&&!(st.f&16))npDeathEnd(o);else if(!(st.f&16))o.alive=1;   /* v4.52 herätessä ruumis jää maahan kuten omalla */
-    g.visible=st.d===myDim;if(!g.visible){if(typeof npFxOff==='function')npFxOff(o);o.tagA=0;o.tag.visible=false;continue;}
+    g.visible=st.d===myDim;if(!g.visible){if(typeof npFxOff==='function')npFxOff(o);o.tagA=0;o.tag.visible=false;if(o.huS)o.huS.visible=false;continue;}o.hu=st.f&16?null:st.hu;
     if(o.px!==null&&dt>0){const v=Math.hypot(x-o.px,z-o.pz)/dt;o.spd+= (Math.min(v,12)-o.spd)*kExp(10,dt);}o.px=x;o.pz=z;
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
-    if(st.h!==o.heldId){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;if(st.h&&ITEMS[st.h]){try{o.held=makeHeld(st.h);(ITEMS[st.h].cat==='bow'?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}
+    {const hk=st.h+(st.hx?'#'+st.hx:'');if(hk!==o.heldKey){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;o.heldKey=hk;o.rig=null;if(st.h&&ITEMS[st.h]){try{o.held=npHeldMesh(o,st.h,st.hx);(ITEMS[st.h].cat==='bow'||(o.rig&&o.rig.reel)?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}}   /* v4.56 vavan osat, kalan koko, virveli vasemmassa kädessä */
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=smat(armorCloth(aid));for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
-    npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
+    npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */
@@ -90,4 +101,15 @@ function npAimed(o){const g=o.f.g,c=camera.position;camera.getWorldDirection(_np
     o.losV=ok&&losClear(c.x,c.y,c.z,g.position.x,ty,g.position.z);}
   return !!o.losV;}
 function npTagVis(o,dt){const on=state==='play'&&npAimed(o);
-  o.tagA=clamp((o.tagA||0)+(on?dt/NP_TAG_IN:-dt/NP_TAG_FADE),0,1);const T=o.tag;T.material.opacity=o.tagA;T.visible=o.tagA>.003;}
+  o.tagA=clamp((o.tagA||0)+(on?dt/NP_TAG_IN:-dt/NP_TAG_FADE),0,1);const T=o.tag;T.material.opacity=o.tagA;T.visible=o.tagA>.003;npHuTick(o,dt);}
+
+/* ---------- v4.56 käyttäjä 17.12.: kaikki näkyvä muillekin – käsiesineen lisätieto ----------
+   Oma updateGear (state.js) tekee käsiesineen avaimen heldKey = id + '#' + lisätieto: vavalla osat (rigSig: siima|koukku|kela|koho|viehe|syötti), kalalla paino.
+   Lisätieto kulkee sijaintiviestin kohdassa 12 (vain muuttuessa), roikkuva kala kohdassa 13. Muut rakentavat saman näköisen vavan (tkDressRod) ja kalan. */
+function netHeldX(){if(typeof heldKey!=='string'||!heldId)return '';const i=heldKey.indexOf('#');return i<0?'':heldKey.slice(i+1,i+81);}
+function netDangle(){if(typeof TKD==='undefined'||!TKD.length)return 0;const D=TKD[TKD.length-1];return D.sp&&FISH_DEF[D.sp]?[D.sp,Math.round((+D.kg||0)*100)/100]:0;}
+function npRig(x){const a=String(x||'').split('|'),ok=(T,v)=>v&&T&&T[v]?v:null;
+  return {line:ok(TK_LINE,a[0]),lw:1,hook:ok(TK_HOOK,a[1])||'pienikoukku',reel:ok(TK_REEL,a[2]),float:ok(TK_FLOAT,a[3]),lure:ok(TK_LURE,a[4]),bait:a[5]==='1'?1:0};}
+function npHeldMesh(o,id,x){const d=ITEMS[id];if(d.cat==='fish')return makeHeld(id,clamp(+x||.4,.02,99));const g=makeHeld(id);
+  if(d.cat==='rod'&&x&&typeof tkDressRod==='function'){o.rig=npRig(x);tkDressRod(g,{id,rig:o.rig});}return g;}
+

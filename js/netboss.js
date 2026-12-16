@@ -1,14 +1,25 @@
 'use strict';
 /* Hiidenmaa Online – netboss.js (v4.50 = m0.07, käyttäjä 17.12.): pomot moninpelissä. Isäntä laskee pomon; yksinpelissä kaikki palaa heti (ai.js bossTgts = [P]).
    KOHDE netBossTgt: lähin elossa oleva pelaaja (vaihto NM_SWITCH_T s viiveellä kuten olennoilla). Jos kaksi pelaajaa on taisteluetäisyydellä (NB_R) ja kauempi on
-     enintään NB_RATIO × lähemmän matka (10 m ja alle 15 m), pomo voi satunnaisesti (NB_SW_P NB_SW_DT s välein, ei jatkuvasti) vaihtaa äkkiä kauempaan NB_SW_T s ajaksi.
+     enintään NB_RATIO × lähemmän matka (10 m ja alle 15 m), pomo voi satunnaisesti (v4.54: kenet tahansa näistä, myös 3–4 pelaajaa) (NB_SW_P NB_SW_DT s välein, ei jatkuvasti) vaihtaa äkkiä kauempaan NB_SW_T s ajaksi.
    HYÖKKÄYKSET (ai.js bossAI): heitto molempiin yhtä aikaa / vuorotellen / satunnaisesti (NB_THROW), ryntäys kauempaan (myös kun lähin on lähitaistelussa ja toinen
      on ryntäysmatkalla – jousella ampumista turvasta ei voi, NB_CH_P), maapiikit kahtena rivinä (lähin juuri silloin, sitten seuraava lähin erikseen tarkistettuna),
      kivisade 50 % jaettuna pelaajien kesken, 50 % jokainen kivi arvotaan. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella oleviin.
    VIERAILLE: pomo nukkena (netmobs.js nmRec: liike, isku ak/at, raivo p2, herätyksen aika t) → nbDoll toistaa asennot ja herätyksen; tehosteet tapahtumina
      {t:'bfx'} (piikkirivi, kivet, kivisade, maahanisku, karjaisu, viestit) vain NB_FX_R säteellä. Vahinko tulee isännältä hurt-viestinä (netmobs.js). */
-const NB_R=30,NB_RATIO=1.5,NB_SW_DT=2,NB_SW_P=.22,NB_SW_T=5,NB_SW_CD=6,NB_CH_P=.2,NB_FAR=[9,30],NB_FX_R=150,NB_SPK2=.45;
-const NB={q:[],dolls:0};
+const NB_THR_ALL=.05,NB_THR_FAR=1.1,NB_FIN_LEAD=.4,NB_LINE_GAP=1,NB_CH_FAR=.5,NB_RAIN_FOCUS=.5,NB_RAIN_LEAD=1.3,NB_RAIN_R=11,NB_SW_MIN=1,NB_R=30,NB_RATIO=1.5,NB_SW_DT=2,NB_SW_P=.22,NB_SW_T=5,NB_SW_CD=6,NB_CH_P=.2,NB_FAR=[9,30],NB_FX_R=150;
+const NB={q:[],dolls:0,hpT:0,zig:new Map(),zt:0};
+/* v4.55 käyttäjä 16.12.: pomon terveys pelaajamäärän mukaan – 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja). Pelaajat = isäntä + liittyneet vieraat.
+   Isäntä skaalaa luonnissa (mobs.js spawnMob → nbHpScale, herätetyn kierroksen kertoimen jälkeen) ja NB_HP_DT s välein (liittyminen/lähtö): osuus säilyy.
+   Perusarvo m.hpB; vieraan nukelle maxHp lisätiedossa mh (nbRec → nbDollEx). Yksinpelissä ei mitään. */
+const NB_HP_K=[1,1,1.5,2.3],NB_HP_ADD=.8,NB_HP_DT=1;
+function nbHpK(n){return n<NB_HP_K.length?NB_HP_K[Math.max(0,n)]:NB_HP_K[NB_HP_K.length-1]+NB_HP_ADD*(n-NB_HP_K.length+1);}
+function nbHpN(){if(typeof NET==='undefined'||NET.mode!=='host')return 1;let n=1;for(const g of NET.conns.values())if(g.joined)n++;return n;}
+function nbHpScale(m){if(typeof NET==='undefined'||NET.mode!=='host'||!m||m.doll||m.dead)return;const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;
+  const n=nbHpN();if((m.nbHpN||1)===n)return;if(m.hpB==null)m.hpB=m.maxHp;const f=m.maxHp>0?clamp(m.hp/m.maxHp,0,1):1;
+  m.maxHp=Math.max(1,Math.round(m.hpB*nbHpK(n)));m.hp=Math.max(m.hp>0?1:0,Math.round(m.maxHp*f));m.nbHpN=n;}
+function nbHpTick(){const t=performance.now();if(t<NB.hpT)return;NB.hpT=t+NB_HP_DT*1000;for(const m of mobs)if(m.def.ai==='boss'||m.def.ai==='rboss')nbHpScale(m);
+  if(typeof netMercyCheck==='function')netMercyCheck();}
 
 /* ---------------- ISÄNTÄ: kohteet ---------------- */
 function nbSame(m,T){if(T===P)return m.dun?P.inDun&&String(P.realm||'dun')===String(m.realm||'dun'):!P.inDun;return m.dun?!!T.inDun&&T.dim===String(m.realm||'dun'):!T.inDun;}
@@ -25,28 +36,61 @@ function netBossTgt(m){const all=[P,...NMOB.tg.values()].filter(T=>nbSame(m,T));
   let T=best;if(cur&&!cur.dead&&nbSame(m,cur)&&bid!==m.tgId){if(m.tgC!==bid){m.tgC=bid;m.tgCT=playTime;T=cur;}else if(playTime-m.tgCT<NM_SWITCH_T)T=cur;}   /* 1 s viive kuten olennoilla */
   if(T===best){m.tgId=bid;m.tgC=null;}
   /* satunnainen äkillinen vaihto kauempaan, kun molemmat ovat taistelussa ja matkat lähes samat */
-  if(live.length>1&&playTime>(m.nbSwN||0)&&m.state==='chase'){m.nbSwN=playTime+NB_SW_DT;const a=live[0],b=live[1],da=nbD(m,a),db=nbD(m,b);
-    if(db<=NB_R&&db<=Math.max(2,da)*NB_RATIO&&playTime>(m.nbSwCd||0)&&Math.random()<NB_SW_P){const o=nbId(T)===nbId(a)?b:a;m.nbF={id:nbId(o),u:playTime+NB_SW_T};m.nbSwCd=playTime+NB_SW_T+NB_SW_CD;m.tgId=nbId(o);m.tgC=null;return o;}}
+  if(live.length>1&&playTime>(m.nbSwN||0)&&m.state==='chase'){m.nbSwN=playTime+NB_SW_DT;const da=nbD(m,live[0]);
+    /* v4.54 kolme tai useampi pelaaja: kaikki taisteluetäisyydellä olevat ovat ehdokkaita (ennen vain kaksi lähintä) */
+    const C=live.filter(o=>nbId(o)!==nbId(T)&&nbD(m,o)<=NB_R&&nbD(m,o)<=Math.max(NB_SW_MIN,da)*NB_RATIO);   /* käyttäjä 16.12.: 1 m ja 1,5 m → voi vaihtaa */
+    if(C.length&&playTime>(m.nbSwCd||0)&&Math.random()<NB_SW_P){const o=C[(Math.random()*C.length)|0];m.nbF={id:nbId(o),u:playTime+NB_SW_T};m.nbSwCd=playTime+NB_SW_T+NB_SW_CD;m.tgId=nbId(o);m.tgC=null;return o;}}
   return T;}
 /* ryntäyksen kohde: kauimmainen pelaaja ryntäysmatkalla (yksinpelissä null) */
 function nbFar(m){const L=nbPlayers(m,NB_FAR[1]);if(!L||L.length<2)return null;let best=null,bd=NB_FAR[0];for(const T of L){const d=nbD(m,T);if(d>bd){bd=d;best=T;}}return best;}
-/* heiton kohteet: molemmat / vuorotellen / satunnainen (tila arvotaan heiton alussa) */
+/* v4.54 käyttäjä 16.12.: ryntäyksen kohde moninpelissä – NB_CH_FAR (50 %) kauimmainen pelaaja, muuten arvottu kaikkien taistelussa olevien kesken (myös lähin: ryntäys hänen läpi) */
+function nbChargeTgt(m,far){const L=nbPlayers(m,NB_FAR[1]);if(!L||L.length<2)return far;
+  if(Math.random()<NB_CH_FAR){let b=null,bd=-1;for(const T of L){const d=nbD(m,T);if(d>bd){bd=d;b=T;}}return b;}return L[(Math.random()*L.length)|0];}
+/* heiton kohteet (v4.55 käyttäjä 16.12.): NB_THR_ALL (5 %) heitoista kaikkiin pelaajiin yhtä aikaa, muuten yksi arvottu pelaaja – kauempi hieman
+   todennäköisemmin (paino NB_THR_FAR ^ sija etäisyysjärjestyksessä: 2 pelaajaa 1 : 1,1, 3 pelaajaa 1 : 1,1 : 1,21). Yksinpelissä [T0]. */
 function nbThrowTgts(m,a,T0){const L=nbPlayers(m,NB_R);if(!L||L.length<2)return [T0];
-  if(!a.mode)a.mode=['both','alt','rnd'][(Math.random()*3)|0];
-  if(a.mode==='both')return L;
-  if(a.mode==='alt'){L.sort((x,y)=>nbId(x)<nbId(y)?-1:1);m.nbAlt=((m.nbAlt|0)+1)%L.length;return [L[m.nbAlt]];}
-  return [L[(Math.random()*L.length)|0]];}
-/* kivisateen kohteet kivi kerrallaan: 50 % jaettuna, 50 % arvottuna (yksinpelissä aina T0) */
-function nbRainTgts(m,n,T0){const L=nbPlayers(m,45);if(!L||L.length<2)return null;const split=Math.random()<.5,o=[];
-  for(let i=0;i<n;i++)o.push(split?L[i%L.length]:L[(Math.random()*L.length)|0]);return o;}
+  if(!a.mode)a.mode=Math.random()<NB_THR_ALL?'all':'one';
+  if(a.mode==='all')return L;
+  L.sort((x,y)=>nbD(m,x)-nbD(m,y));let tot=0;const w=L.map((T,i)=>tot+=Math.pow(NB_THR_FAR,i));let r=Math.random()*tot;
+  for(let i=0;i<L.length;i++)if(r<w[i])return [L[i]];return [L[L.length-1]];}
+/* v4.55 käyttäjä: pomon terveyspalkin viimeisessä vaiheessa (Kalmanvartijan raivo, ulottuvuuspomon loppuraivo) heitot ja kivisateen alueet ennakoivat
+   kävelysuuntaa NB_FIN_LEAD s lisää. Vain moninpelissä (yksinpelissä 0 → ennallaan). */
+function nbLead(m,T){if(!nbPlayers(m,NB_R)||!(m.phase2||m.fin))return 0;if(T&&nbZig(T))return 0;return Math.random()<NB_NOLEAD_P?0:NB_FIN_LEAD;}   /* v4.56 väistelijä / välillä ei ennakkoa */
+/* v4.56 käyttäjä 17.12.: VÄISTELY JA "VÄLILLÄ EI ENNAKKOA". Isäntä seuraa jokaisen pelaajan kulkusuuntaa NB_ZIG_DT s välein (vain liikkuessa ≥ NB_ZIG_V m/s):
+   suunta vaihtuu, kun se poikkeaa viimeisestä pidetystä suunnasta yli NB_ZIG_A astetta (loiva kaarre < 45° päivittää suuntaa, ei laske). Kun vaihtoja on
+   NB_ZIG_N (2) viimeisen NB_ZIG_T (5) s aikana, pelaaja väistelee → kaikki ennakointi pois, isku suoraan nykyiseen paikkaan. Lisäksi NB_NOLEAD_P (30 %) kerroista
+   ennakkoa ei käytetä koskaan (arvaamattomuus). Viivahyökkäykset (maapiikit, tulilinjat) ennakoivat vasta, kun pomon terveys on alle NB_LINE_HP (10 %),
+   NB_LINE_LEAD s kävelysuuntaan. Vain moninpelissä (nbPlayers null → yksinpeli ennallaan). */
+const NB_ZIG_A=100,NB_ZIG_N=2,NB_ZIG_T=5,NB_ZIG_DT=.2,NB_ZIG_V=1.2,NB_NOLEAD_P=.3,NB_LINE_LEAD=.45,NB_LINE_HP=.1;
+function nbAngD(a,b){return Math.abs(((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI)*180/Math.PI;}
+function nbDirStep(T){const k=nbId(T);let z=NB.zig.get(k);if(!z){z={a:null,c:[]};NB.zig.set(k,z);}while(z.c.length&&playTime-z.c[0]>NB_ZIG_T)z.c.shift();
+  if(T.dead||Math.hypot(T.vel.x,T.vel.z)<NB_ZIG_V)return;const a=Math.atan2(T.vel.x,T.vel.z);if(z.a==null){z.a=a;return;}const d=nbAngD(a,z.a);
+  if(d>NB_ZIG_A){z.c.push(playTime);z.a=a;}else if(d<45)z.a=a;}
+function nbDirTick(){if(playTime<NB.zt&&playTime>NB.zt-1)return;NB.zt=playTime+NB_ZIG_DT;if(!NMOB.tg.size)return;nbDirStep(P);for(const T of NMOB.tg.values())nbDirStep(T);}
+function nbZig(T){const z=NB.zig.get(nbId(T));if(!z)return false;while(z.c.length&&playTime-z.c[0]>NB_ZIG_T)z.c.shift();return z.c.length>=NB_ZIG_N;}
+/* viivan tähtäyspiste: null = suoraan pelaajaan (yksinpeli, terveys ≥ 10 %, väistely tai arvonta) */
+function nbLineAim(m,T){if(!T||!nbPlayers(m,60)||!(m.maxHp>0&&m.hp/m.maxHp<NB_LINE_HP))return null;if(nbZig(T)||Math.random()<NB_NOLEAD_P)return null;
+  return {x:T.pos.x+T.vel.x*NB_LINE_LEAD,z:T.pos.z+T.vel.z*NB_LINE_LEAD};}
+/* kivisade moninpelissä (v4.54 käyttäjä 16.12.): NB_RAIN_FOCUS (50 %) kerroista KAIKKI kivet yhden arvotun pelaajan ympärille – kiviä yksinpelin määrä × pelaajamäärä,
+   laajempi alue (NB_RAIN_R) ja keskipiste ennakoiden kävelysuuntaa (NB_RAIN_LEAD s); muuten jokainen pelaaja saa yksinpelin kivimäärän omalle kohdalleen (tasan kaikille).
+   null = yksinpeli (ai.js rockRain käyttää TP:tä). */
+function nbRainPlan(m,n){const L=nbPlayers(m,45);if(!L||L.length<2)return null;
+  if(Math.random()<NB_RAIN_FOCUS)return {focus:L[(Math.random()*L.length)|0],n:n*L.length};
+  const o=[];for(const T of L)for(let i=0;i<n;i++)o.push(T);return {list:o,n:o.length};}
+/* keskitetyn sateen kiven paikka: 2 ensimmäistä suoraan ennakoituun kohtaan, puolet kävelysuunnan linjalle, loput laajalle ympärille */
+function nbRainSpot(T,i,N,lx){const ld=NB_RAIN_LEAD+(lx||0),cx=T.pos.x+T.vel.x*ld,cz=T.pos.z+T.vel.z*ld,sp=Math.hypot(T.vel.x,T.vel.z);
+  if(i<2){const a=Math.random()*TAU,r=Math.random()*1.2;return [cx+Math.cos(a)*r,cz+Math.sin(a)*r];}
+  if(sp>.5&&i<N/2){const ux=T.vel.x/sp,uz=T.vel.z/sp,s=(Math.random()*2-.6)*NB_RAIN_R*.8,w=(Math.random()-.5)*3;return [cx+ux*s-uz*w,cz+uz*s+ux*w];}
+  const a=Math.random()*TAU,r=2+Math.sqrt(Math.random())*NB_RAIN_R;return [cx+Math.cos(a)*r,cz+Math.sin(a)*r];}
 /* toinen maapiikkirivi: lähin juuri nyt, joka ei ollut ensimmäisen rivin kohde (tarkistetaan erikseen) */
-function nbSpike2(m,first){const L=nbPlayers(m,NB_R);if(!L||L.length<2)return null;L.sort((a,b)=>nbD(m,a)-nbD(m,b));return L.find(T=>T!==first)||null;}
+function nbLineN(m,R){const L=nbPlayers(m,R);return L&&L.length>1?L.length:1;}   /* v4.54 käyttäjä 16.12.: viivahyökkäyksiä (maapiikit, tulilinja) yhtä monta kuin pelaajia */
+function nbNearest(m,R){const L=nbPlayers(m,R);if(!L||!L.length)return null;let b=L[0],bd=nbD(m,b);for(const T of L){const d=nbD(m,T);if(d<bd){bd=d;b=T;}}return b;}
 /* kiven roiske maahan (state.js) myös vieraille */
 function netRockSplash(p,pos){if(NET.mode!=='host'||!NMOB.tg.size||p.owner==='vis')return;for(const T of NMOB.tg.values())if(!T.dead&&dist2(pos.x,pos.z,T.pos.x,T.pos.z)<9)T.hq.push({d:nwR(p.dmg),x:nwR(pos.x),z:nwR(pos.z),c:'murskaus',sz:1});}
 
 /* ---------------- ISÄNTÄ: tehosteet vieraille ---------------- */
 function nbFx(m,e){if(typeof NET==='undefined'||NET.mode!=='host'||!nwAny())return;e.x0=nwR(m.pos.x);e.z0=nwR(m.pos.z);if(m.nid)e.id=m.nid;e.dm=nmMDim(m);NB.q.push(e);}   /* v4.52 dm = tila (vain saman tilan vieraille) */
-function nbTick(){if(!NB.q.length)return;const l=NB.q.splice(0);
+function nbTick(){nbHpTick();nbDirTick();if(!NB.q.length)return;const l=NB.q.splice(0);
   for(const g of NET.conns.values()){if(!g.joined)continue;const T=NMOB.tg.get(g.id);if(!T)continue;const td=T.dim||'',L=l.filter(e=>(e.dm||'')===td&&dist2(e.x0,e.z0,T.pos.x,T.pos.z)<NB_FX_R*NB_FX_R);if(L.length)netSend(g.r,{t:'bfx',l:L});}}
 /* v4.52 HERÄTYS ulottuvuuspomolle: kuka tahansa elossa oleva pelaaja samassa ulottuvuudessa pomohuoneessa (yksinpelissä null → dungeons.js käyttää P:tä) */
 function nbWakeBy(m,gy,dist){const L=nbPlayers(m,1e4);if(!L)return null;
@@ -59,14 +103,14 @@ function nbFireHit(f){if(NET.mode!=='host'||!NMOB.tg.size||f.vis)return;f.hs=f.h
     if(!f.hs.has(T)){f.hs.add(T);T.hq.push({d:20,x:nwR(f.x0),z:nwR(f.z0),n:'Tulilinja',ty:'',b:1,c:'isku',sz:1});netMsgG(T,'Tulilinja polttaa!','warn');}
     if(playTime-T.igT>=NM_IG_T){T.igT=playTime;T.hq.push({ig:1});}}}
 /* nmRec: pomon lisätiedot nukelle */
-function nbRec(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;if(m.act){ex.ak=m.act.k;ex.at=nwR(m.act.t);}if(m.phase2)ex.p2=1;if(m.state==='rise'||m.state==='intro'||m.state==='sink')ex.t=nwR(m.t||0);if(m.woke)ex.w=1;
+function nbRec(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;if((m.nbHpN||1)>1)ex.mh=Math.round(m.maxHp);   /* v4.55 skaalattu terveys */if(m.act){ex.ak=m.act.k;ex.at=nwR(m.act.t);}if(m.phase2)ex.p2=1;if(m.state==='rise'||m.state==='intro'||m.state==='sink')ex.t=nwR(m.t||0);if(m.woke)ex.w=1;
   if(a==='rboss'){if((m.phase|0)>1)ex.ph=m.phase|0;if(m.fin)ex.fn=1;}}   /* v4.52 ulottuvuuspomo: vaihe ja loppuraivo */
 
 /* ---------------- VIERAS: pomon nukke ja tehosteet ---------------- */
 function nbDollAdd(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;m.nBoss=1;if(ex&&ex.w)m.woke=1;NB.dolls++;
   if(a==='rboss'){m.riseY=DUN.y;m.home={x:m.pos.x,z:m.pos.z};m.phase=1;if(m.state==='sleep'){m.pos.y=DUN.y;bossHide(m,(m.def.fh||4)+1.5);m.nSl=1;}}   /* v4.52 ulottuvuuspomon nukke: nukkuu piilossa kuten isännällä */
   else{m.riseY=terrainH(m.pos.x,m.pos.z);boss=m;}nbDollEx(m,ex||{});}
-function nbDollEx(m,ex){if(!m.nBoss)return;
+function nbDollEx(m,ex){if(!m.nBoss)return;if(ex.mh>0&&isFinite(+ex.mh))m.maxHp=+ex.mh;
   if(ex.ak){const k=String(ex.ak).slice(0,10),t=+ex.at||0;if(!m.act||m.act.k!==k||t+.05<m.act.t-.3)m.act={k,t,hit:0};else if(Math.abs(m.act.t-t)>.25)m.act.t=t;}else if(m.act){m.act=null;bossChargeReset(m);}
   if(ex.p2&&!m.phase2){m.phase2=true;if(m.type==='vartija'&&typeof vartijaRage==='function')vartijaRage(m);}
   if(ex.ph>(m.phase|0))m.phase=ex.ph|0;if(ex.fn&&!m.fin){m.fin=true;bossFinalGlow(m);}   /* v4.52 ulottuvuuspomo (ilmoitukset ja karjaisu tulevat bfx-tapahtumina) */
@@ -120,4 +164,4 @@ function nbFxShow(l){for(const e of l){if(!e||typeof e!=='object')continue;const
   }}}
 const nbCol=(c,d)=>typeof c==='number'&&c>=0&&c<=0xffffff?c:d;
 function nbShake(x,z,v){const d=Math.hypot(P.pos.x-x,P.pos.z-z);if(d<40)shake(v*(1-d/40));if(typeof rumble==='function')rumble('slam',rumbleK(x,z,6,30));}
-function nbReset(){NB.q.length=0;NB.dolls=0;}
+function nbReset(){NB.q.length=0;NB.dolls=0;NB.zig.clear();}

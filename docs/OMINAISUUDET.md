@@ -455,7 +455,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Olennot ja taistelu (v4.48, vaihe 3, `netmobs.js`):** isäntä laskee kaikki olennot; kaikki näkevät samat olennot samoissa paikoissa ja samoissa
   liikkeissä (vieraalla pehmeästi interpoloituna). Olento hyökkää lähimmän elossa olevan pelaajan kimppuun (pysyy kohteessaan, lyöjä on etusijalla 10 s);
   kyykky, juoksu, teltta, soihtu, liha repussa ja ase kädessä vaikuttavat kuten yksinpelissä kenellä tahansa. Olentoja syntyy jokaisen pelaajan ympärille
-  yksinpelin säännöillä (sama tiheys; määrää ja vaikeutta ei kerrota pelaajamäärällä), ja vartijat heräävät kenen tahansa lähellä. Osuma vieraaseen
+  yksinpelin säännöillä (v4.55: kaukana toisistaan kuten yksinpelissä; yhdessä ks. Synnytys ryhmässä), ja vartijat heräävät kenen tahansa lähellä. Osuma vieraaseen
   menee vieraan omaan torjuntaan ja panssariin (sama vahinko, ääni, tärinä ja tönäisy). Vieraan lyönnit ja nuolet tarkistaa isäntä (sama vahinko ja
   tönäisy kuin yksinpelissä); nuolet näkyvät kaikille. Tappaja saa XP:n ja tilastot; saalis putoaa yhteiseen maailmaan (ei kopioita). Kuolema ja herääminen
   ovat pelaajakohtaisia: kuollutta ei jahdata, maailma jatkuu muille (myös isännän kuollessa), ja heräämispaikka raivataan olennoista kuten yksinpelissä.
@@ -466,10 +466,30 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   ja chattiin "X kaatui pelaajan Y iskuun.".
 - **Muut pelaajat näkyvät kaikkineen (v4.50):** veri ja vahinkonumero osumasta, palaminen (liekit ja valo), soihdun valo, onkisiima ja koho, syöminen ja juominen,
   jousen veto, istuminen, pihkan kaiverrus, verilammikko kaatuessa ja terveyspalkki nimen alla (kun ei täynnä).
-- **Kalmanvartija moninpelissä (v4.50):** näkyy kaikille (herätys, liikkeet, pomopalkki, musiikki, piikit, kivet, maahaniskut); jahtaa lähintä. Kun kaksi pelaajaa
-  on taistelussa (molemmat ≤ 30 m, kauempi ≤ 1,5 × lähemmän matka), se vaihtaa joskus äkkiä kauempaan 5 s ajaksi. Heittää molempiin yhtä aikaa, vuorotellen tai
-  satunnaisesti; ryntää kauempaan (myös kun toinen on vieressä – turvasta ampuminen ei onnistu); maapiikit tulevat kahtena rivinä (lähin, sitten seuraava lähin);
-  kivisade jakautuu pelaajien kesken tai arvotaan kivi kerrallaan. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella. Vajoaa vasta, kun kaikki ovat yli 90 m päässä.
+- **Kalmanvartija moninpelissä (v4.50, v4.54 käyttäjä 16.12.):** näkyy kaikille (herätys, liikkeet, pomopalkki, musiikki, piikit, kivet, maahaniskut); jahtaa lähintä.
+  Kun toinen pelaaja on taistelussa (≤ 30 m ja enintään 1,5 × lähimmän matka, esim. 1 m ja 1,5 m), se voi vaihtaa äkkiä häneen 5 s ajaksi ja katsoo sitten taas lähimmän;
+  2–4 pelaajalla kuka tahansa ehdoista täyttävä voi joutua kohteeksi. **Heitot (v4.55):** jokainen heitto arvotaan yhdelle pelaajalle – kauempi hieman todennäköisemmin
+  (painot etäisyysjärjestyksessä 1 : 1,1 : 1,21); 5 % heitoista lähtee kaikkiin pelaajiin yhtä aikaa (myös ulottuvuuspomot). **Viimeinen vaihe (v4.55):** raivossa
+  (Kalmanvartija alle 50 %, ulottuvuuspomon loppuraivo) heitot ja kivisateen alueet ennakoivat kävelysuuntaa 0,4 s enemmän. **Alle 10 % (v4.56):** maapiikit ja
+  tulilinjat ennakoivat 0,45 s kävelysuuntaan. **Väistely (v4.56):** jos pelaaja vaihtaa suuntaa yli 100° vähintään 2 kertaa 5 sekunnissa, pomo ei ennakoi häntä
+  vaan iskee suoraan nykyiseen paikkaan; lisäksi noin joka kolmas isku osuu ilman ennakkoa (arvaamaton). **Ryntäys:** 50 % kerroista kauimmaisen
+  pelaajan luo, muuten arvottu pelaaja (myös lähin – ryntäys hänen läpi); osuu kaikkiin reitillä. **Maapiikit:** yhtä monta riviä kuin pelaajia, 1 s välein, jokainen
+  kohti sitä, joka on juuri silloin lähimpänä. **Kivisade:** puolet kerroista kaikki kivet yhden arvotun pelaajan ympärille (yksinpelin määrä × pelaajamäärä, laaja alue,
+  ennakoi kävelysuunnan), muuten jokainen pelaaja saa yksinpelin kivimäärän omalle kohdalleen. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella.
+  Vajoaa vasta, kun kaikki ovat yli 90 m päässä. Ulottuvuuspomot: sama ryntäyssääntö; Kalmaherran tulilinjoja +1 jokaista lisäpelaajaa kohden, 1,05 s välein, kukin lähintä kohti.
+- **Pomon terveys pelaajamäärän mukaan (v4.55, käyttäjä 16.12.):** 1 pelaaja 1×, 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja; herätetyn kierroksen kertoimen
+  päälle). Pelaajia = isäntä ja liittyneet vieraat; kun joku liittyy tai lähtee kesken taistelun, terveys skaalautuu 1 s:ssa ja osuus (%) säilyy.
+- **Armosääntö moninpelissä (v4.55, käyttäjä 16.12.):** pomo lakkaa palauttamasta terveyttään, kun **jokainen** paikalla oleva pelaaja on kaatunut sille 2 kertaa
+  (yksinpelissä 3, Kalmanvartija 5). Kuolinruudussa oma laskuri ("X kaatoi sinut (1/2). Kun jokainen pelaaja on kaatunut sille 2 kertaa, se ei enää palauta
+  terveyttään."), ja kun ehto täyttyy, kaikille ilmoitus "X on uupunut – se ei enää palauta terveyttään." Uupuminen on pysyvä kuten yksinpelissä.
+- **Synnytys ryhmässä (v4.55, käyttäjä 16.12.):** kaukana toisistaan jokaisen ympärille kuten yksinpelissä. Yhdessä (120 m sisällä) olentoja yhteensä enintään
+  pelaajamäärä × yksinpelin raja − 30 % ja vihollisia − 50 % (2 pelaajaa: olentoja 1,4×, vihollisia 1×; 3 pelaajaa 2,1× / 1,5×). Synnytyksen tahti vaihtelee
+  satunnaisesti (0,6–1,4×), etäisyys vaihtelee (ei rengasta), eikä mitään synny 34 m lähemmäs ketään muuta pelaajaa (lähisynty yöllä 16 m). Arvonta vain ajastimen
+  lauetessa (2,5 / 1,9 s välein pelaajaa kohden), ei verkkoliikennettä.
+- **Yön mörkö moninpelissä (v4.54, käyttäjä 16.12.):** valvotut yöt lasketaan pelaajittain. Sängyssä yön aikana vähintään 30 s maannut lasketaan nukkuneeksi,
+  vaikka yö ei kuluisi (muut eivät tulleet sänkyyn). Mörkö arvotaan kerran yössä kuten yksinpelissä, mutta vain niiden kesken, jotka eivät ole sängyssä eivätkä ole
+  nukkuneet: kohteeksi se, jolla on eniten valvottuja öitä (2 yötä → 90 %), tasatilanteessa arvonta. Mörkö syntyy hänen lähelleen ja jahtaa häntä; ilmoitus vain hänelle.
+  Puiden kasvu ja malmien uusiutuminen tapahtuvat vain, kun yö kuluu (kaikki sängyssä).
 - **Uusi moninpelimaailma (v4.50):** kuten yksinpelissä – napsautus kysyy, pohjassa pitäminen aloittaa heti; opastus valittavissa.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
@@ -500,7 +520,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Tallennus on jatkuva ja kirjanpidon mukainen: kun siirto maailman ja repun välillä on kesken, tallennukseen ei kirjata matkalla olevaa tavaraa (tavara ei
   koskaan ole kahdessa paikassa). Avaimet, sinetti, sirpaleet ja sydän eivät tallennu vieraan hahmoon – ne palaavat maailmaan, kun vieras lähtee.
   Isäntä tallentaa maailman aina, kun vieras lähtee. Kopioitu moninpelimaailma on uusi maailma (vieraiden hahmot eivät siirry kopioon).
-- **Taso ja varusteet muille (v4.51):** nimikyltissä nimi ja taso ("Nimi · taso 7"), Moninpeli-näkymän pelaajalistassa taso. Muut näkevät kädessä olevan
+- **Varusteet muille (v4.51):** (v4.55 käyttäjä: toisten tasoa ei näytetä – ei nimikyltissä, pelaajalistassa eikä Moninpeli-näkymässä). Muut näkevät kädessä olevan
   esineen, toisen käden esineen (kilpi), panssarin koristeluineen ja vaatteen värin sekä selkäesineet (kilpi, jousi ja nuolet, vasara, työkalu/ase).
 - **Syöminen, juominen ja parantuminen** vaikuttavat vain omaan hahmoon (muut näkevät syömisen, v4.50).
 - **Yhteinen tappo (v4.51):** jokainen, joka on osunut olentoon viimeisen 30 s aikana, saa tapon XP:n ja tilaston kuten yksinpelissä (ei jaettuna).
@@ -517,8 +537,37 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   vedessä vajoaminen, tulessa tuhkakasa). Herätessä ruumis jää maahan ja maatuu kuten omalla.
 - **Toisen pelaajan äänet (v4.52):** toimintaäänet (askeleet, lyönnit, rakentaminen, kalastus …) kuuluvat muille 30 % hiljempaa ja suun äänet (kipu, huuto,
   hengästys) vielä 30 % hiljempaa (49 %); ääni tulee hahmon kohdalta ja vaimenee etäisyyden mukaan (yli 70 m ei kuulu). Valikkoäänet eivät kuulu muille.
-- **Nimikyltti (v4.52):** toisen pelaajan nimi, taso ja terveys näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
-  muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä.
+- **Nimikyltti (v4.52):** toisen pelaajan nimi ja terveys (v4.55: ei tasoa) näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
+  muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä. **v4.55 kylläisyys:** terveyspalkin alla ohut oranssi palkki, kun sen
+  pelaajan kylläisyys on alle puolen; kun se nousee yli puolen, palkki häipyy 2 sekunnissa.
+- **Muut näkevät (v4.56):** vavan osat (kela, siima, koho tai viehe, mato), heitetyn kohon tai vieheen oikeanlaisena, koukussa roikkuvan saaliin, kädessä olevan
+  kalan oikean kokoisena, virvelin vasemmassa kädessä ja kalapakin tasonsa näköisenä (lisäksi aiemmin: selkäesineet, panssarin koristelu, kilpi, käsiesineet).
+- **Sankarin laatta moninpelissä (v4.56):** näyttää rakentajan nimen, tason ja nimikkeen kaikille (ennen jokainen näki oman nimensä); taso päivittyy.
+- **Kalastajan kirja moninpelissä (v4.56):** näyttää aina lukijan oman saaliin (tiedot ovat pelaajassa, eivät kirjassa). Kadonneen kirjan voi tehdä uudelleen
+  työpenkillä. Kansilehdellä "Lukija: nimi" ja selitys.
+- **Kylmä ja lämmin moninpelissä (v4.56):** jokainen laskee oman tilansa yhteisistä tiedoista (tulet, hiillos, rakennukset, kodin lämpö, sää, yö) – sama sääntö kuin
+  yksinpelissä; toisen pelaajan nuotio lämmittää sinuakin, soihtu kädessä ei lämmitä ketään. Hytinä kuuluu muille.
+- **PvP-tarkistukset (v4.55):** torjuttu pelaajan isku kuluttaa kilpeä ja vähentää vahinkoa täsmälleen kuten olennon isku (sama `hurtPlayer`); lyöntietäisyys on aseen
+  ulottuma + pelaajan säde 0,38 m (sama kaava kuin olennoilla, joilla säde on lajin oma).
+- **Nukkuminen yhdessä (v4.53, vaihe 6):** sänkyyn mennään kuten yksinpelissä, mutta yö kuluu vasta, kun kaikki elossa ja ulkona olevat pelaajat ovat sängyssä.
+  Muille ilmoitus "Nimi meni nukkumaan (1/3)" ja hahmo makaa sängyssä. Odottaessa voi nousta liikkumalla tai E:llä; aamu tai osuma herättää. Kuollut tai
+  Hautakummussa/ulottuvuudessa oleva ei estä unta (hänen kellonsa siirtyy muiden mukana, lepoa ei tule). Kun kaikki ovat sängyssä, kaikilla sama häivytys,
+  aamu ja oma lepo (Levännyt, nälkä, kodin lämpö); metsä ja pellot kasvavat isännän maailmassa.
+- **Loppujakso yhdessä (v4.53):** Kalmanvartijan kaatuminen käynnistää loppujakson ja lopputekstit kaikilla samaan aikaan. Moninpelissä jokainen voi ohittaa omat
+  lopputekstinsä (Esc / napautus), eikä se vaikuta muihin; maailma jatkuu taustalla. Voittoruutu ja kuvakaappaukset ovat kunkin omia.
+- **Kierrokset yhdessä (v4.53):** Kalmanuhrit voi uhrata kuka tahansa (taso ja uhrit omasta hahmosta), mutta uusi kierros alkaa vain, kun kaikki ovat ulkona
+  ("Kaikkien on oltava ulkona – Nimi on vielä syvyyksissä."). Nollaus, harmaa aalto ja pomojen vahvuus ovat samat kaikilla.
+- **Pomomusiikki (v4.53):** kun joku asettaa sirpaleet alttarille, lähellä (80 m) olevilla alkaa pomomusiikki heti; taistelu-, voitto- ja lopputekstimusiikki soivat kaikilla.
+- **Yhteyden palautus (v4.53):** jos yhteys katkeaa, ilmoituksessa ja Moninpeli-valikossa on nappi **Yhdistä uudelleen (KOODI)**. Isäntä pitää pudonneen pelaajan
+  hahmon 10 minuuttia: palatessa (samalta laitteelta tai toiselta samalla nimellä) saa saman hahmon – paikka, reppu, terveys, taso, varusteet ja arvoesineet –
+  ilman kopioita. Toiselle laitteelle siirtynyttä hahmoa ei saa enää vanhalla laitteella. Sama hahmo ei voi olla pelissä kahdesti.
+- **Pelaajat kartalla (v4.54, vaihe 7):** muut ulkona olevat pelaajat näkyvät isolla kartalla (nuoli ja nimi) ja minikartalla omalla värillään; kaatunut = risti.
+- **Pelaajalista (v4.54):** pidä O pohjassa (puhelimella Lisää › Pelaajat): jokaisen nimi, terveys (v4.55: ei tasoa), missä hän on (Saarella, Hautakummussa, ulottuvuudessa,
+  Sängyssä, Kaatunut) ja yhteyden viive millisekunteina (keltainen hidas, punainen erittäin hidas). Otsikossa näkyy, onko PvP päällä.
+- **PvP-asetus (v4.54):** isäntä voi kytkeä PvP:n pois Moninpeli-valikosta (PvP: päällä / pois). Pois päältä pelaajat eivät voi satuttaa toisiaan; asetus tallentuu maailmaan.
+  Oletuksena PvP on päällä.
+- **Pelaajan poistaminen (v4.54):** isäntä voi poistaa pelaajan Moninpeli-valikon pelaajalistasta (Poista). Poistettu palaa päävalikkoon ("Poistettu pelistä.") ja hänen
+  hahmonsa säilyy, mutta hän ei pääse takaisin ennen kuin isäntä sulkee moninpelin.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)
@@ -1601,6 +1650,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **v3.79:** jos portin avain on kadonnut kokonaan ja sen lähde on jo käyty (varareitti), portti aukeaa itsestään (15 s sisällä) ja näyttää avoimelta. Kehittäjätila aukeaa julkaistussa pelissä vain asetusten salasanalla (`?dev=1` vain omalla koneella).
 - **v3.78:** punainen virheruutu piiloon napauttamalla/klikkaamalla sitä 4 kertaa 2 s:n sisällä (uusi virhe tuo sen takaisin); "Peli ei käynnistynyt" vasta, kun lataus on ollut 25 s jumissa, ja se poistuu itsestään pelin käynnistyessä. Valikossa Early Access 1.4.
 - **v3.77:** ulottuvuuden kertavinkki tulee 15 s portista tulon jälkeen; kuolinruudun pomon armosääntö (n/3) näytetään vasta, kun samalle pomolle on kaaduttu 2 kertaa.
+  (v4.55 moninpelissä oma sääntö: jokainen pelaaja 2 kertaa, laskuri näkyy jo 1. kaatumisesta; yövinkki kertoo moninpelin unisäännön.)
 - **v3.76:** Kalmanvartijan kaaduttua sää selkenee täysin (pilvet, sade, pilvipäivä, pilvimatto) samaan tahtiin kuin kello kelautuu keskipäivään; selkeää keskipäivällä.
 - **v3.75:** rakennusvalikossa I lukitsee tietoikkunan vain, kun hakukenttä on tyhjä eikä aktiivinen ja hiiri on kortin päällä; muuten I kirjoittaa hakuun.
 - **v3.74:** välisoitto (6,6 s, ~6 dB hiljempi, fadet 0,8/1,5 s) päättyy suoraan Enkel Melodin alkuun ilman taukoa; lopputekstien kappaleiden väli 3 s; ennen välisoittoa 11,4 s hiljaisuutta; kokonaiskesto 4:43.

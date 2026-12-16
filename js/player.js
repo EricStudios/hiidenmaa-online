@@ -29,7 +29,7 @@ function updatePlayer(dt){
   let mx=0,mz=0;if(state==='play'&&P.stagger<=0){if(kd('fwd'))mx+=1;if(kd('back'))mx-=1;if(kd('right'))mz+=1;if(kd('left'))mz-=1;
     if(typeof MOB!=='undefined'&&MOB.on&&Math.hypot(MOB.jx,MOB.jy)>.2){mx=-MOB.jy;mz=MOB.jx;}}
   if(playTime<(P.lockT||0)){mx=mz=0;}
-  if(P.sit&&state==='play'&&(mx||mz||kd('jump'))&&P.sit.t>SIT_T)sitStand();   // v3.89 istumasta nousu liikkeellä tai hypyllä   // v3.49 mobiilin joystick analogisena (suunta)
+  if(P.sit&&state==='play'&&(mx||mz||kd('jump'))&&P.sit.t>SIT_T)sitStand();if(typeof nsBedMove==='function')nsBedMove(mx||mz||kd('jump'));   /* v4.53 moninpelin sängystä nousu */   // v3.89 istumasta nousu liikkeellä tai hypyllä   // v3.49 mobiilin joystick analogisena (suunta)
   let dx=fwd.x*mx+right.x*mz,dz=fwd.z*mx+right.z*mz;const dl=Math.hypot(dx,dz);if(dl>0){dx/=dl;dz/=dl;}
   P.blocking=state==='play'&&mouseR&&!!equipped('shield')&&w.cat!=='hammer'&&w.cat!=='bow'&&w.cat!=='shovel'&&P.stam>0&&!P.atk;   // v2.99 torjunta vain kilpi kädessä (ennen myös naru/tyhjä käsi)
   if(P.shTired){if(P.stam>=SHIELD_REST)P.shTired=false;else P.blocking=false;}   // v2.85 uupunut: kilpeä ei voi nostaa ennen kuin kestävyyttä on SHIELD_REST
@@ -107,6 +107,7 @@ function updatePlayer(dt){
   if(P.atk||P.blocking||P.drawing||(typeof FS!=='undefined'&&FS.st==='pull'&&FS.fx)){P.yaw=lerpAngle(P.yaw,camYaw+Math.PI,kExp(((P.turnWait||0)>0||(FS.st==='pull'&&!P.atk)?9:18),dt));}   // v3.54 väsytyksessä vapa (vartalo) katseen suuntaan – vapa vastaan kala
   else if(dl>0)P.yaw=lerpAngle(P.yaw,Math.atan2(P.vel.x,P.vel.z),kExp(10,dt));
   if(P.sit)sitHold(dt);   // v3.89 istuin lukitsee paikan ja suunnan
+  if(typeof nsBedHold==='function')nsBedHold(dt);   /* v4.53 moninpeli: sängyssä odottava makaa (netend.js) */
   // attack
   if(P.atk&&(P.turnWait||0)>0){P.turnWait-=dt;if(P.turnWait<=0)P.yaw=camYaw+Math.PI;}
   else if(P.atk&&!(P.atk.dur>0&&isFinite(P.atk.hitAt)))P.atk=null;   // v3.42 rikkinäinen lyönti pois (hahmo ei katoa)
@@ -431,7 +432,8 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
   /* v1.81: pomokuolemat. Tappaja = lähin elossa oleva pomo ≤ 45 m (sama tila: maailma/ulottuvuus). flags.bossDeaths[tyyppi] tallentuu pelin
      mukana; 3. kuolemasta alkaen se pomo ei enää palauta terveyttään (bossTired, ai.js). */
   {let kb=null,bd=45*45;for(const m of mobs){if(m.dead||!(m.def.ai==='boss'||m.def.ai==='rboss')||!!m.dun!==!!P.inDun)continue;const d=dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z);if(d<bd){bd=d;kb=m;}}
-   if(kb){const B=flags.bossDeaths||(flags.bossDeaths={});B[kb.type]=(B[kb.type]||0)+1;P.bossKill={n:kb.def.n,c:B[kb.type],t:kb.type,mn:bossMercyN(kb.type)};}else P.bossKill=null;}
+   const nb=kb&&typeof netBossDeath==='function'?netBossDeath(kb):null;   /* v4.55 moninpeli: jokainen pelaaja 2 kertaa (netcoop.js) */
+   if(nb)P.bossKill=nb;else if(kb){const B=flags.bossDeaths||(flags.bossDeaths={});B[kb.type]=(B[kb.type]||0)+1;P.bossKill={n:kb.def.n,c:B[kb.type],t:kb.type,mn:bossMercyN(kb.type)};}else P.bossKill=null;}
   const items=inv.filter(Boolean).map(s=>({id:s.id,n:s.n,q:s.q}));deathThrowGear();inv=new Array(invN()).fill(null);invDirty=true;updateGear();setBuildSel(null);   /* v3.08 varusteet jäävät kaatuvaan hahmoon, käsitavarat lentävät */
   const wd=!P.inDun&&(P.swim||P.pos.y+1.62<water.position.y);P.waterDeath=wd;   // v2.18: hukkuminen / kuolema vedessä
   const cause=deathCauseOf(wd);
@@ -442,7 +444,7 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
     else if(!P.inDun&&y<.2){const sp=shorePoint(gx,gz);if(sp){gx=sp.x;gz=sp.z;y=sp.y;}}
     makeGrave({x:gx,y,z:gz,items,dim,hid:true});P.graveAt={x:gx,z:gz,dim};if(typeof netGraveMine==='function')netGraveMine(graves[graves.length-1]);}else P.graveAt=null;   /* v4.51 moninpeli: kasa yhteiseen maailmaan (netchar.js) */
   startPlayerDeath(cause.k);   // v1.37 / v2.73: kaatuminen (effects.js)
-  const bk=P.bossKill,bTip=bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
+  const bk=P.bossKill,bTip=bk&&bk.mp&&typeof ncoMercyTxt==='function'?ncoMercyTxt(bk):bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
   P.bossKill=null;P.deathCause=null;P.voidDeath=false;
   closeAllForDeath();setTimeout(()=>{closeAllForDeath();if(!P.dead)return;state='dead';releaseLock();deathScreen(cause,bTip,items.length>0);$('#deadS').hidden=false;$('#hud').hidden=true;},wd?3800:cause.k==='void'?1700:3200);   // v2.18 vedessä vajoaminen; v2.73 kaatuminen ja kamera ehtivät näkyä
 }
@@ -529,7 +531,7 @@ function respawn(){if(!P.dead||state!=='dead')return;if(typeof deathDimReset==='
   /* v1.78: herätessä läheiset viholliset (≤ 35 m) katoavat savuna, jottei pelaaja kuole heti uudelleen. Pomot, vartijat ja
      ulottuvuuksien viholliset jäävät; eläimet jäävät, paitsi suuttunut neutraali. v4.48 moninpelin vieras: isäntä siivoaa (netRespawnG → respawnClear). */
   if(!(typeof netRespawnG==='function'&&netRespawnG(P.pos.x,P.pos.z)))respawnClear(P.pos.x,P.pos.z);
-  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
+  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&!bk.mp&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
 }
 /* v4.48 herätyksen siivous omana funktionaan: moninpelissä isäntä siivoaa myös vieraan heräämispaikan (netmobs.js 'rsp') */
 function respawnClear(x,z){let n=0;for(const m of [...mobs]){if(m.dead||m.dun||m.guard||m===boss)continue;const ai=m.def.ai;if(ai==='boss'||ai==='rboss'||ai==='flee'||(ai==='neutral'&&!m.angry))continue;   // suuttunut neutraali (esim. karhu) katoaa myös
@@ -571,10 +573,10 @@ function sitHold(dt){const S=P.sit;if(!S)return;if(!(S.p.camp||pieces.includes(S
 function sleepAt(p){
   P.spawn={x:p.x,z:p.z};msg('Herätyspaikka asetettu.','loot');
   if(!isNight())return;
-  if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 nukkuminen moninpelissä vasta vaiheessa 5 */
   bump('slept');
   if(!sheltered(p.x,p.y,p.z)){msg('Sänky tarvitsee katon yläpuolelleen.','warn');return;}
   if(mobs.some(m=>!m.dead&&m.def.ai==='hostile'&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<20*20)){msg('Et voi nukkua, vihollisia on lähellä.','warn');return;}
+  if(typeof netSleepTry==='function'&&netSleepTry(p))return;   /* v4.53 moninpeli: sänkyyn odottamaan, yö kuluu kun kaikki nukkuvat (netend.js) */
   const sh=HOME.inside&&!HOME.grey?(HOME.lvl===2?.2:HOME.lvl===1?.1:0):0;   // v2.09: nukkuminen parantaa vain kodin lämmössä (+10 % / +20 %), ei enää täyteen
   fadeTo(()=>{flags.sleptN=nightId();bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}dayT=.23;dayN++;P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);const gr=regrowForest();saveGame(true);msg(`Päivä ${dayN} alkaa.`+(gr.planted+gr.revived?' Metsä on kasvanut yön aikana.':''));},2000);P.lockT=playTime+2.9;   /* v3.89 käyttäjä: musta ruutu pysyy 2 s, liike lukossa */
 }

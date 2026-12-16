@@ -106,7 +106,7 @@ function fbHint(sp){const F=fishF();return !!(F.hint&&F.hint[sp]);}   // v3.27 h
 function fbKnown(sp){const F=fishF();return !!F.n[sp]||(DEV&&typeof DEVF!=='undefined'&&!!DEVF.fishReveal);}
 function fbPages(){const F=fishF(),P0=[],tot=fishTotal(F),known=FB_SP.filter(fbKnown).length,W=fbWish();
   const top=fbTopSp(F),toc=[['Arvoluokat',2],['Toivekalat',3],['Kalat',FB_FIRST_SP],['Vedet',FB_FIRST_SP+FB_SP.length],['Tavoitteet',FB_FIRST_SP+FB_SP.length+1],['Tietoa: vedet',FB_FIRST_SP+FB_SP.length+2],['Tietoa: ajat ja sää',FB_FIRST_SP+FB_SP.length+3],['Tietoa: vieheet ja varusteet',FB_FIRST_SP+FB_SP.length+4],['Tietoa: mikä vaikuttaa saaliiseen',FB_FIRST_SP+FB_SP.length+5]];
-  P0.push(`<div class="fbTitle">Kalastajan kirja</div><div class="fbOrn"></div><p class="fbC">Saaliita ${tot} · lajeja ${known}/${FB_SP.length}${F.wishN?` · toiveita täytetty ${F.wishN}`:''}</p>
+  P0.push(`<div class="fbTitle">Kalastajan kirja</div><div class="fbOrn"></div><p class="fbC">Saaliita ${tot} · lajeja ${known}/${FB_SP.length}${F.wishN?` · toiveita täytetty ${F.wishN}`:''}</p>${typeof ncoBookNote==='function'?ncoBookNote():''}
     <h4>Sisällys</h4><ol class="fbToc">${toc.map(([t,p])=>`<li data-go="${p}"><span>${t}</span><i></i><b>${p}</b></li>`).join('')}</ol>`);
   const cnt=F.cls||{};P0.push(`<h3>Arvoluokat</h3><p class="fbS">Jokaisen kalan arvo lasketaan painosta ja pituudesta lajin omaa jakaumaa vasten (paino 60 %, koko 40 %).</p>
     <table class="fbClsT">${FB_CLS.map((c,i)=>`<tr><td>${fbClsTag(i,c.p)}</td><td>${i?'vähintään parempi kuin '+fbPct(c.p)+' %':'heikoin 15 %'}</td><td>${cnt[i]||0}</td></tr>`).join('')}</table><p class="fbS">Viimeinen sarake: saamasi kalat luokittain.</p>`);

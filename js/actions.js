@@ -377,7 +377,7 @@ function useAltar(){if(typeof netAltarG==='function'&&netAltarG())return;   /* v
 /* v4.52 alttarin herätys kahdessa osassa: altarWake = maailma (isäntä), altarShow = pelaajan näkymä (moninpelissä myös vieras) */
 function altarShow(){if(typeof MUS_FB!=='undefined')MUS_FB.alt=playTime;   /* v3.70 käyttäjä: pomomusiikki alkaa jo sirpaleiden asettamisesta */msg('Sirpaleet hehkuvat… maa vapisee!','warn');sfx('roar');shake(.6);
   circleStones.forEach(r=>r.material=MAT.glow);}
-function altarWake(){flags.altarSt=0;syncAltar();
+function altarWake(){flags.altarSt=0;syncAltar();if(typeof netAltarEv==='function')netAltarEv();   /* v4.53 moninpeli: lähellä olevien vieraiden pomomusiikki */
   const L=LOC.circle;setTimeout(()=>{boss=spawnMob('vartija',L.x,L.z-4);if(flags.bossHp){if(bossTired('vartija'))boss.hp=Math.min(boss.maxHp,flags.bossHp);delete flags.bossHp;}   /* v2.55: noustessaan täysi terveys (armon jälkeen säilyy) */boss.state='rise';boss.t=0;boss.sinking=1;boss.pos.y-=7.5;shockwave(L.x,6,L.z-4,10);},1600);
 }
 function openSarc(i){

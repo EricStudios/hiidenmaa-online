@@ -99,7 +99,7 @@ const TIPS=[
   {id:'kirves',u:()=>!!P.atk&&tipEq((id,d)=>d.chop),c:()=>tipHas((id,d)=>d.chop),d:()=>`${tipTake((id,d)=>d.chop)}Kirves kaataa puita (hiiren vasen). Kaatuneesta puusta jää tukki – lyö sitä, niin saat puuta.`},
   {id:'jahti',c:()=>tipChased(),d:()=>`Eläin jahtaa sinua! Kyykyssä (${kL('crouch')}) olet huomaamattomampi – petojen on vaikeampi huomata sinua, ja paikallaan kyyristyvä ei säikytä riistaa.`},   // v3.24 käyttäjä
   {id:'uinti',u:()=>!P.swim,c:()=>P.swim,d:()=>`Uidessa ${kL('jump')} on veto pintaan (kuluttaa kestävyyttä). Veden alla happi loppuu – nouse ajoissa.`},
-  {id:'yo',c:()=>typeof isNight==='function'&&isNight()&&!P.inDun,d:()=>`Yö laskeutuu: sudet ja hiidet liikkuvat. Rakenna suoja ja nuotio – katon alla tulen ääressä lepäät. Sängyssä (${kL('interact')}) voit nukkua yön yli.`},
+  {id:'yo',c:()=>typeof isNight==='function'&&isNight()&&!P.inDun,d:()=>`Yö laskeutuu: sudet ja hiidet liikkuvat. Rakenna suoja ja nuotio – katon alla tulen ääressä lepäät. Sängyssä (${kL('interact')}) voit nukkua yön yli${typeof NET!=='undefined'&&NET.mode!=='off'?' – moninpelissä yö kuluu, kun kaikki ulkona olevat ovat sängyssä':''}.`},   /* v4.55 moninpelin sääntö (netend.js) */
   {id:'kuorma',u:()=>invWeight()<=MAXW,c:()=>typeof MAXW!=='undefined'&&invWeight()>MAXW,d:()=>`Ylikuorma: et voi juosta, ja kestävyys hupenee liikkuessa. Pudota tavaraa (${kL('up')}) tai vie se arkkuun.`},
   {id:'hp',u:()=>P.hp>=maxHp()*.5,c:()=>P.hp<maxHp()*.4&&!P.dead,d:()=>`Terveys vähissä! Peräänny, syö kypsää ruokaa (pikapaikka) ja lepää tulen ääressä.`},
   {id:'kumpu',c:()=>P.inDun&&!P.realm,d:()=>`Hautakumpu on pimeä – soihtu kädessä näet. Kirstut avataan ${kL('interact')}:llä; ylimys kantaa Kalmon sinettiä.`},

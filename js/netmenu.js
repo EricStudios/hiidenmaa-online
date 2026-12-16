@@ -8,15 +8,19 @@ const NETM={moveBusy:false};
 function nmStop(e){e.stopPropagation();}
 function nmInp(el,enter){if(!el)return;el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&enter)enter();});el.addEventListener('keyup',nmStop);}
 function netMenuStatus(){const e=$('#netView .netSt');if(e){e.textContent=NET.st||'';e.hidden=!NET.st;}}
-function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(typeof ncLv==='function'&&ncLv(id)?` <span class="netLv">taso ${ncLv(id)}</span>`:'')+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':''));
-  return `<div class="netPl"><span class="note">Pelaajat ${l.length} / ${NET_MAX}:</span> ${l.join(' · ')}</div>`;}
+function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':'')
+    +(NET.mode==='host'&&id!==NET.id&&NET.conns.has(id)?` <button class="lnk netKick" data-kick="${esc(id)}" title="Poista pelaaja pelistä (ei pääse takaisin ennen kuin suljet moninpelin)">Poista</button>`:''));   /* v4.54 vaihe 7 (netcoop.js netKick) */
+  const pv=typeof flags!=='undefined'&&flags&&flags.pvpOff;
+  return `<div class="netPl"><span class="note">Pelaajat ${l.length} / ${NET_MAX}:</span> ${l.join(' · ')}</div>`
+    +(NET.mode==='host'?`<div class="netPl"><button class="btn${pv?'':' pri'}" id="bNetPvp" title="Voivatko pelaajat satuttaa toisiaan lyönneillä ja nuolilla">PvP: ${pv?'pois':'päällä'}</button></div>`
+      :NET.mode==='guest'?`<div class="netPl"><span class="note">PvP ${pv?'pois päältä – pelaajat eivät voi satuttaa toisiaan':'päällä – lyönnit ja nuolet osuvat myös pelaajiin'} (isäntä päättää).</span></div>`:'');}
 function nmWorldInfo(w){return `${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1}${w.min?` · ${w.min} min`:''}`;}
 /* v4.49 käyttäjä: Moninpeli-näkymä samaan teemaan kuin Yksinpeli (maailmakortit, merkit, tuplaklikkaus, Uusi-laatikko); yläosa kahtena lohkona
    (Nimesi | Liity kaverin peliin / oma huone); maailman pysyvä koodi kortissa (Uusi koodi vaihtaa sen pysyvästi). */
 function nmTags(w,cur,last){const t=[];if(cur)t.push(`<span class="wTag cur">${NET.mode==='host'?(NET.locked?'Lukittu':'Auki'):'Pelaat nyt'}</span>`);else if(last)t.push('<span class="wTag last">Viimeksi pelattu</span>');
   if(w.dev)t.push('<span class="wTag dev" title="Maailmassa on käytetty DEV-tilaa">DEV käytetty</span>');return t.length?`<div class="wTags">${t.join('')}</div>`:'';}
 function netMenuRender(){const el=$('#netView');if(!el)return;
-  {const b=$('#bNetS');if(b){const n=listMeta('mp').filter(Boolean).length;b.textContent=NET.mode==='host'?(NET.locked?`Peli lukittu · koodi ${NET.code}`:`Peli auki · koodi ${NET.code}`):NET.mode==='guest'?`Vieraana: ${NET.hostName}`:n?`${n} moninpelimaailma${n>1?'a':''} · isännöi tai liity koodilla`:'Pelaa kavereiden kanssa: isännöi tai liity koodilla';}}
+  {const b=$('#bNetS');if(b){const n=listMeta('mp').filter(Boolean).length;b.textContent=NET.mode==='host'?(NET.locked?`Peli lukittu · koodi ${NET.code}`:`Peli auki · koodi ${NET.code}`):NET.mode==='guest'?`Vieraana: ${NET.hostName}`:NET.reCode?`Yhteys katkesi · Yhdistä uudelleen (${NET.reCode})`:n?`${n} moninpelimaailma${n>1?'a':''} · isännöi tai liity koodilla`:'Pelaa kavereiden kanssa: isännöi tai liity koodilla';}}
   if($('#menu').dataset.view!=='net'&&el.childElementCount)return;   /* piirretään, kun näkymä avataan */
   const guest=NET.mode==='guest',host=NET.mode==='host',mm=listMeta('mp'),used=mm.filter(Boolean).length,free=mm.findIndex(x=>!x),sp=slotMeta(),lw=started?-1:lastWorld(mm);let h='';
   h+=`<div class="note netSt"${NET.st?'':' hidden'}>${esc(NET.st)}</div>`;
@@ -26,7 +30,7 @@ function netMenuRender(){const el=$('#netView');if(!el)return;
     +`<button class="btn" id="bNetNewCode"${NET.busy?' disabled':''} title="Vanha koodi lakkaa toimimasta. Pelissä olevat jatkavat.">Uusi koodi</button><button class="btn${NET.locked?' pri':''}" id="bNetLock">${NET.locked?'Avaa lukko':'Lukitse'}</button><button class="btn" id="bNetStop">Sulje moninpeli</button></div>${nmPlayers()}`
     +`<span class="note">${NET.locked?'Lukittu: uudet pelaajat eivät pääse liittymään. Pelissä olevat jatkavat.':NET.tmpCode?'Tilapäinen koodi: maailman oma koodi oli varattu. Seuraavalla kerralla käytetään taas maailman koodia.':'Koodi pysyy tällä maailmalla samana – kaverisi voi liittyä sillä aina uudelleen.'}</span></div>`;
   else if(guest)h+=`<div class="netSec netRoom"><span class="netLbl">Olet vieraana</span><div class="netCodeRow"><b class="netHostN">${esc(NET.hostName)}</b><button class="btn" id="bNetLeave">Poistu pelistä</button></div>${nmPlayers()}<span class="note">Mitään ei tallennu omiin maailmoihisi. Vain isäntä voi pysäyttää pelin.</span></div>`;
-  else h+=`<div class="netSec netJoin"><span class="netLbl">Liity kaverin peliin</span><div class="netCodeRow"><input id="netJoinC" class="search netCodeIn" maxlength="${NET_CODE_N}" placeholder="KOODI" autocomplete="off" spellcheck="false" value="${esc(nmLastCode())}"><button class="btn pri" id="bNetJoin"${NET.busy?' disabled':''}>Liity peliin</button></div><span class="note">Kaverisi maailman koodi (${NET_CODE_N} merkkiä). Viimeisin koodi muistetaan.</span></div>`;
+  else h+=`<div class="netSec netJoin"><span class="netLbl">Liity kaverin peliin</span><div class="netCodeRow"><input id="netJoinC" class="search netCodeIn" maxlength="${NET_CODE_N}" placeholder="KOODI" autocomplete="off" spellcheck="false" value="${esc(nmLastCode())}"><button class="btn pri" id="bNetJoin"${NET.busy?' disabled':''}>Liity peliin</button></div><span class="note">Kaverisi maailman koodi (${NET_CODE_N} merkkiä). Viimeisin koodi muistetaan.</span>${NET.reCode?`<div class="netCodeRow netRe"><button class="btn pri" id="bNetRe"${NET.busy?' disabled':''}>Yhdistä uudelleen (${NET.reCode})</button><span class="note">Yhteys katkesi – palaat samaan hahmoon.</span></div>`:''}</div>`;
   h+='</div>';
   if(!guest){
     if(started&&curList==='sp'&&curSlot>=0&&sp[curSlot]&&!host)h+=`<div class="netBox netOpen"><span><b>${esc(sp[curSlot].name)}</b> on yksinpelimaailma.</span><button class="btn pri" id="bNetOpenCur">Avaa tämä maailma moninpeliin</button></div>`;
@@ -48,6 +52,10 @@ function nmBind(el){const q=s=>el.querySelector(s);
     if(b)b.onclick=()=>{if(!nmNeedName())return;const code=netCleanCode(c.value);if(code.length!==NET_CODE_N){netStatus(`Koodissa on ${NET_CODE_N} merkkiä.`);return;}
       const go=()=>{if(started&&curSlot>=0)saveGame(true);netJoin(code,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();});netMenuRender();};
       if(started)keyDialog('Liitytäänkö kaverin peliin?',[['Liity',go],['Peruuta',null]],'Nykyinen maailmasi tallennetaan ja suljetaan.');else go();};}
+  {const b=q('#bNetRe');if(b)b.onclick=()=>nmRejoin();}
+  {const b=q('#bNetPvp');if(b)b.onclick=()=>{if(typeof netPvpSet==='function')netPvpSet(!flags.pvpOff);netMenuRender();};}   /* v4.54 PvP-asetus */
+  for(const b of el.querySelectorAll('[data-kick]'))b.onclick=()=>{const id=b.dataset.kick,nm=NET.names.get(id)||'pelaaja';
+    keyDialog(`Poistetaanko ${nm} pelistä?`,[['Poista',()=>{if(typeof netKick==='function')netKick(id);setTimeout(netMenuRender,600);}],['Peruuta',null]],'Hahmo tallentuu hänelle. Hän ei pääse takaisin ennen kuin suljet moninpelin.',1);};   /* v4.54 potkaisu */   /* v4.53 yhteyden palautus */
   {const b=q('#bNetCopy');if(b)b.onclick=()=>{try{navigator.clipboard.writeText(NET.code).then(()=>netStatus('Koodi kopioitu.'),()=>netStatus('Koodi: '+NET.code));}catch(e){netStatus('Koodi: '+NET.code);}};}
   {const b=q('#bNetNewCode');if(b)b.onclick=()=>keyDialog('Arvotaanko uusi koodi?',[['Uusi koodi',()=>netNewCode(()=>netMenuRender())],['Peruuta',null]],'Vanha koodi lakkaa toimimasta. Pelissä olevat kaverit jatkavat normaalisti.');}
   {const b=q('#bNetLock');if(b)b.onclick=()=>netLock(!NET.locked);}
@@ -97,7 +105,7 @@ function nmNeedName(){const n=$('#netName'),v=netCleanName(n?n.value:pNameDef())
    lopputekstejä), häipyy mustaan NM_FADE s, päävalikko ilman avointa maailmaa (started=false), ilmoitus syystä. Itse poistuessa (own) ei ilmoitusta. */
 const NM_FADE=1.4,NM_HOLD=.6,NM_OUT=.8;
 function nmLeave(why,own){let f=$('#netFade');if(!f){f=document.createElement('div');f.id='netFade';f.innerHTML='<div class="nfT"></div><div class="nfS"></div>';document.body.appendChild(f);}
-  f.querySelector('.nfT').textContent=own?'Poistuit pelistä':'Yhteys katkesi';f.querySelector('.nfS').textContent=own?'':(why||'');f.hidden=false;f.classList.remove('on');
+  const kk=!!NET.kicked;f.querySelector('.nfT').textContent=own?'Poistuit pelistä':kk?'Sinut poistettiin pelistä':'Yhteys katkesi';f.querySelector('.nfS').textContent=own?'':(why||'');f.hidden=false;f.classList.remove('on');
   requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('on')));
   if(typeof releaseLock==='function')releaseLock();if(typeof chatClose==='function')chatClose();state='netend';mouseL=mouseR=false;if(typeof keysClear==='function')keysClear();
   try{if(window.__mus&&window.__mus.stop)window.__mus.stop(NM_FADE);}catch(e){}
@@ -106,7 +114,10 @@ function nmLeave(why,own){let f=$('#netFade');if(!f){f=document.createElement('d
     {const s=$('#loadScr');if(s){s.dataset.fin='1';s.remove();}window.__ldBusy=0;window.__ldAfter=null;}
     $('#menu').hidden=false;setMenuView('main');if(typeof logoRandom==='function')logoRandom();refreshMenu();netMenuRender();
     try{if(window.__mus&&window.__mus.menu)window.__mus.menu();}catch(e){}
-    f.classList.remove('on');setTimeout(()=>{f.hidden=true;NET.ending=false;if(!own)keyDialog('Yhteys katkesi.',[['OK',null]],'Syy: '+(why||'tuntematon.'));},NM_OUT*1000);},(NM_FADE+NM_HOLD)*1000);}
+    f.classList.remove('on');setTimeout(()=>{f.hidden=true;NET.ending=false;NET.kicked=false;if(!own)keyDialog(kk?'Poistettu pelistä.':'Yhteys katkesi.',NET.reCode?[['Yhdistä uudelleen',nmRejoin],['OK',null]]:[['OK',null]],'Syy: '+(why||'tuntematon.'));},NM_OUT*1000);},(NM_FADE+NM_HOLD)*1000);}
+/* v4.53 vaihe 6: yhteyden palautus – sama koodi uudelleen (netJoin lataa sivun ja liittyy; oma hahmo palaa netchar.js:n pidosta tai omasta selaimesta) */
+function nmRejoin(){const c=NET.reCode;if(!c||NET.busy||NET.mode!=='off')return;if(!nmNeedName())return;setMenuView('net');
+  netJoin(c,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();});netMenuRender();}
 /* v4.51 käyttäjä: Lisäasetukset-laatikko sekä yksin- että moninpelin maailmalistaan (DEV-seed ja tarvittaessa muut harvoin tarvittavat asetukset).
    Auki/kiinni-tila säilyy valikon uudelleenpiirrossa (MADV). Yksinpelissä laatikko näkyy vain, kun siinä on jotain. */
 const MADV={sp:false,mp:false};
