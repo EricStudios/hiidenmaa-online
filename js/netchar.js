@@ -79,13 +79,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)try{ncSave(
 
 /* ---------------- taso ja varusteet muille ---------------- */
 function ncLv(id){if(typeof NET!=='undefined'&&id===NET.id)return typeof lvlInfo==='function'?lvlInfo().L:0;const i=NCH.pi.get(id);return i?i.l|0:0;}
-function ncPiMine(){return {l:lvlInfo().L,g:[offId||'',...backSpec]};}   /* offId = näkyvä toisen käden esine (state.js updateGear) */
+function ncPiMine(){const pk=offId==='kalapakki'&&typeof offKey==='string'?(+offKey.split('#')[1]||0):0;return {l:lvlInfo().L,g:[offId||'',...backSpec],pk};}   /* v4.56 pk = kalapakin taso (ulkoasu) */   /* offId = näkyvä toisen käden esine (state.js updateGear) */
 function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArray(i.g)?i.g.slice(0,7):[],it=v=>typeof v==='string'&&ITEMS[v]?v:'';
-  return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0]};}
+  return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0],pk:clamp(i.pk|0,0,3)};}
 function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=typeof NP!=='undefined'&&NP.get(id);if(o)ncPiNew(o);if(typeof netMenuRender==='function'&&$('#menu')&&!$('#menu').hidden)netMenuRender();}
 /* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
 function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;
-  const off=i.g[0];if(off!==(o.offId||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}
+  const off=i.g[0],offK=off+'#'+(i.pk|0);if(offK!==(o.offK||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;o.offK=offK;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):off==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld({id:off,lv:i.pk|0,box:[]}):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}   /* v4.56 kalapakki tasonsa näköisenä */
   const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{backBuild(o.bk,i.g.slice(1));}catch(e){}}}
 function ncPiTick(){if(!started||(NET.mode==='guest'&&!NETW.ready))return;const i=ncPiMine(),s=JSON.stringify(i);if(s===NCH.my)return;NCH.my=s;
   if(NET.mode==='guest')netSend(NET.r,{t:'pi',i});else for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'pi',id:NET.id,i});}

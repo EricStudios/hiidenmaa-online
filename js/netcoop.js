@@ -78,7 +78,7 @@ function netCoopDataG(d){switch(d.t){
 /* ---------------- tick (net.js netTick) ---------------- */
 function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';NCO.tired.clear();if(NET.mode==='off')NCO.ban.clear();}
   if(NET.mode==='off'){if(NCO.el&&!NCO.el.hidden)NCO.el.hidden=true;return;}
-  if(NET.mode==='host')ncoPingTick(dt);ncoListTick(dt);}
+  if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);}ncoListTick(dt);}
 
 /* ---------------- v4.55 ARMOSÄÄNTÖ MONINPELISSÄ (käyttäjä 16.12.) ----------------
    Yksinpelissä pomo lakkaa palauttamasta terveyttään, kun pelaaja on kaatunut sille BOSS_MERCY kertaa (vartija 5, muut 3). Moninpelissä jokaisen
@@ -102,3 +102,25 @@ function netMercyCheck(only){if(NET.mode!=='host'||!flags.bossDP)return;const id
 function ncoMercyTxt(bk){if(bk.tired)return `<b>${bk.n} on uupunut.</b> Se ei enää palauta terveyttään – jatkakaa siitä, mihin jäitte!`;
   return bk.c>=bk.mn?`<b>${bk.n} on kaatanut sinut ${bk.c} kertaa.</b> Kun jokainen pelaaja on kaatunut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`
     :`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Kun jokainen pelaaja on kaatunut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`;}
+
+/* ---------------- v4.56 SANKARIN LAATTA MONINPELISSÄ ----------------
+   Ennen jokainen näki laatassa oman nimensä ja tasonsa (pieces.js heroPlaqueDraw luki paikallisen pName/playerLevel). Nyt isäntä merkitsee rakentajan
+   (p.data.hn nimi, hu tunniste, hl taso; vieraan rakentama: NETW.by), päivittää tason ja nimen NCO_PLAQ_T s välein ja tieto kulkee rakennuksen tietona (pieceSaveData).
+   Yksinpelissä rakennetut (ei hn) merkitään isännän omiksi, kun maailma avataan moninpeliin. */
+const NCO_PLAQ_T=2;
+function ncoSelfOwner(){return {hn:String(NET.name||(typeof pName==='function'&&pName())||'Seikkailija').slice(0,20),hu:typeof ncUid==='function'?ncUid():'',hl:playerLevel()};}
+function netPlaqOwner(p){if(typeof NET==='undefined'||NET.mode!=='host'||!p||p.data.hn)return;const g=NETW.by&&NET.conns.get(NETW.by);
+  Object.assign(p.data,g?{hn:String(g.name||'Vieras').slice(0,20),hu:g.uid||g.id,hl:Math.max(1,typeof ncLv==='function'?ncLv(g.id):1)}:ncoSelfOwner());}
+function netPlaqTick(dt){NCO.plT=(NCO.plT||0)-dt;if(NCO.plT>0)return;NCO.plT=NCO_PLAQ_T;let ch=false;const me=typeof ncUid==='function'?ncUid():'';
+  for(const p of pieces){if(p.t!=='sankarinlaatta')continue;const D=p.data;if(!D.hn){Object.assign(D,ncoSelfOwner());ch=true;continue;}
+    let L=0,n='';if(D.hu===me){L=playerLevel();n=ncoSelfOwner().hn;}else for(const g of NET.conns.values())if(g.joined&&(g.uid||g.id)===D.hu){L=typeof ncLv==='function'?ncLv(g.id):0;n=String(g.name||'').slice(0,20);}
+    if(L>0&&L!==D.hl){D.hl=L;ch=true;}if(n&&n!==D.hn){D.hn=n;ch=true;}}
+  if(ch&&typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}
+
+/* ---------------- v4.56 KALASTAJAN KIRJA MONINPELISSÄ (käyttäjä 17.12.) ----------------
+   PÄÄTÖS: kirja on tavallinen valmistettava esine (työpenkki: nahka + puu), ja sen sivut näyttävät aina LUKIJAN oman saaliin (flags.fish on pelaajan oma, NCH_PF).
+   Siksi kirjaa ei sidota omistajaan eikä tehdä katoamattomaksi: kadonnut kirja ei vie tietoja, ja uuden voi tehdä milloin vain. Toisen kirjaa lukiessa näkyy oma
+   saalis – kansilehdellä lukijan nimi ja selitys, jottei se hämmennä. Yksinpelissä ei muutosta. */
+function ncoBookNote(){if(typeof NET==='undefined'||NET.mode==='off')return '';const nm=(typeof pName==='function'&&pName())||NET.name||'';
+  return `<p class="fbS">${nm?'Lukija: <b>'+esc(nm)+'</b> · ':''}Kirja näyttää aina lukijan oman saaliin. Kadonneen kirjan voi tehdä uudelleen työpenkillä – tiedot eivät katoa.</p>`;}
+

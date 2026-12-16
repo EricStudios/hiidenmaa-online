@@ -8,7 +8,7 @@
    VIERAILLE: pomo nukkena (netmobs.js nmRec: liike, isku ak/at, raivo p2, herätyksen aika t) → nbDoll toistaa asennot ja herätyksen; tehosteet tapahtumina
      {t:'bfx'} (piikkirivi, kivet, kivisade, maahanisku, karjaisu, viestit) vain NB_FX_R säteellä. Vahinko tulee isännältä hurt-viestinä (netmobs.js). */
 const NB_THR_ALL=.05,NB_THR_FAR=1.1,NB_FIN_LEAD=.4,NB_LINE_GAP=1,NB_CH_FAR=.5,NB_RAIN_FOCUS=.5,NB_RAIN_LEAD=1.3,NB_RAIN_R=11,NB_SW_MIN=1,NB_R=30,NB_RATIO=1.5,NB_SW_DT=2,NB_SW_P=.22,NB_SW_T=5,NB_SW_CD=6,NB_CH_P=.2,NB_FAR=[9,30],NB_FX_R=150;
-const NB={q:[],dolls:0,hpT:0};
+const NB={q:[],dolls:0,hpT:0,zig:new Map(),zt:0};
 /* v4.55 käyttäjä 16.12.: pomon terveys pelaajamäärän mukaan – 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja). Pelaajat = isäntä + liittyneet vieraat.
    Isäntä skaalaa luonnissa (mobs.js spawnMob → nbHpScale, herätetyn kierroksen kertoimen jälkeen) ja NB_HP_DT s välein (liittyminen/lähtö): osuus säilyy.
    Perusarvo m.hpB; vieraan nukelle maxHp lisätiedossa mh (nbRec → nbDollEx). Yksinpelissä ei mitään. */
@@ -55,7 +55,22 @@ function nbThrowTgts(m,a,T0){const L=nbPlayers(m,NB_R);if(!L||L.length<2)return 
   for(let i=0;i<L.length;i++)if(r<w[i])return [L[i]];return [L[L.length-1]];}
 /* v4.55 käyttäjä: pomon terveyspalkin viimeisessä vaiheessa (Kalmanvartijan raivo, ulottuvuuspomon loppuraivo) heitot ja kivisateen alueet ennakoivat
    kävelysuuntaa NB_FIN_LEAD s lisää. Vain moninpelissä (yksinpelissä 0 → ennallaan). */
-function nbLead(m){return nbPlayers(m,NB_R)&&(m.phase2||m.fin)?NB_FIN_LEAD:0;}
+function nbLead(m,T){if(!nbPlayers(m,NB_R)||!(m.phase2||m.fin))return 0;if(T&&nbZig(T))return 0;return Math.random()<NB_NOLEAD_P?0:NB_FIN_LEAD;}   /* v4.56 väistelijä / välillä ei ennakkoa */
+/* v4.56 käyttäjä 17.12.: VÄISTELY JA "VÄLILLÄ EI ENNAKKOA". Isäntä seuraa jokaisen pelaajan kulkusuuntaa NB_ZIG_DT s välein (vain liikkuessa ≥ NB_ZIG_V m/s):
+   suunta vaihtuu, kun se poikkeaa viimeisestä pidetystä suunnasta yli NB_ZIG_A astetta (loiva kaarre < 45° päivittää suuntaa, ei laske). Kun vaihtoja on
+   NB_ZIG_N (2) viimeisen NB_ZIG_T (5) s aikana, pelaaja väistelee → kaikki ennakointi pois, isku suoraan nykyiseen paikkaan. Lisäksi NB_NOLEAD_P (30 %) kerroista
+   ennakkoa ei käytetä koskaan (arvaamattomuus). Viivahyökkäykset (maapiikit, tulilinjat) ennakoivat vasta, kun pomon terveys on alle NB_LINE_HP (10 %),
+   NB_LINE_LEAD s kävelysuuntaan. Vain moninpelissä (nbPlayers null → yksinpeli ennallaan). */
+const NB_ZIG_A=100,NB_ZIG_N=2,NB_ZIG_T=5,NB_ZIG_DT=.2,NB_ZIG_V=1.2,NB_NOLEAD_P=.3,NB_LINE_LEAD=.45,NB_LINE_HP=.1;
+function nbAngD(a,b){return Math.abs(((a-b+Math.PI)%TAU+TAU)%TAU-Math.PI)*180/Math.PI;}
+function nbDirStep(T){const k=nbId(T);let z=NB.zig.get(k);if(!z){z={a:null,c:[]};NB.zig.set(k,z);}while(z.c.length&&playTime-z.c[0]>NB_ZIG_T)z.c.shift();
+  if(T.dead||Math.hypot(T.vel.x,T.vel.z)<NB_ZIG_V)return;const a=Math.atan2(T.vel.x,T.vel.z);if(z.a==null){z.a=a;return;}const d=nbAngD(a,z.a);
+  if(d>NB_ZIG_A){z.c.push(playTime);z.a=a;}else if(d<45)z.a=a;}
+function nbDirTick(){if(playTime<NB.zt&&playTime>NB.zt-1)return;NB.zt=playTime+NB_ZIG_DT;if(!NMOB.tg.size)return;nbDirStep(P);for(const T of NMOB.tg.values())nbDirStep(T);}
+function nbZig(T){const z=NB.zig.get(nbId(T));if(!z)return false;while(z.c.length&&playTime-z.c[0]>NB_ZIG_T)z.c.shift();return z.c.length>=NB_ZIG_N;}
+/* viivan tähtäyspiste: null = suoraan pelaajaan (yksinpeli, terveys ≥ 10 %, väistely tai arvonta) */
+function nbLineAim(m,T){if(!T||!nbPlayers(m,60)||!(m.maxHp>0&&m.hp/m.maxHp<NB_LINE_HP))return null;if(nbZig(T)||Math.random()<NB_NOLEAD_P)return null;
+  return {x:T.pos.x+T.vel.x*NB_LINE_LEAD,z:T.pos.z+T.vel.z*NB_LINE_LEAD};}
 /* kivisade moninpelissä (v4.54 käyttäjä 16.12.): NB_RAIN_FOCUS (50 %) kerroista KAIKKI kivet yhden arvotun pelaajan ympärille – kiviä yksinpelin määrä × pelaajamäärä,
    laajempi alue (NB_RAIN_R) ja keskipiste ennakoiden kävelysuuntaa (NB_RAIN_LEAD s); muuten jokainen pelaaja saa yksinpelin kivimäärän omalle kohdalleen (tasan kaikille).
    null = yksinpeli (ai.js rockRain käyttää TP:tä). */
@@ -75,7 +90,7 @@ function netRockSplash(p,pos){if(NET.mode!=='host'||!NMOB.tg.size||p.owner==='vi
 
 /* ---------------- ISÄNTÄ: tehosteet vieraille ---------------- */
 function nbFx(m,e){if(typeof NET==='undefined'||NET.mode!=='host'||!nwAny())return;e.x0=nwR(m.pos.x);e.z0=nwR(m.pos.z);if(m.nid)e.id=m.nid;e.dm=nmMDim(m);NB.q.push(e);}   /* v4.52 dm = tila (vain saman tilan vieraille) */
-function nbTick(){nbHpTick();if(!NB.q.length)return;const l=NB.q.splice(0);
+function nbTick(){nbHpTick();nbDirTick();if(!NB.q.length)return;const l=NB.q.splice(0);
   for(const g of NET.conns.values()){if(!g.joined)continue;const T=NMOB.tg.get(g.id);if(!T)continue;const td=T.dim||'',L=l.filter(e=>(e.dm||'')===td&&dist2(e.x0,e.z0,T.pos.x,T.pos.z)<NB_FX_R*NB_FX_R);if(L.length)netSend(g.r,{t:'bfx',l:L});}}
 /* v4.52 HERÄTYS ulottuvuuspomolle: kuka tahansa elossa oleva pelaaja samassa ulottuvuudessa pomohuoneessa (yksinpelissä null → dungeons.js käyttää P:tä) */
 function nbWakeBy(m,gy,dist){const L=nbPlayers(m,1e4);if(!L)return null;
@@ -149,4 +164,4 @@ function nbFxShow(l){for(const e of l){if(!e||typeof e!=='object')continue;const
   }}}
 const nbCol=(c,d)=>typeof c==='number'&&c>=0&&c<=0xffffff?c:d;
 function nbShake(x,z,v){const d=Math.hypot(P.pos.x-x,P.pos.z-z);if(d<40)shake(v*(1-d/40));if(typeof rumble==='function')rumble('slam',rumbleK(x,z,6,30));}
-function nbReset(){NB.q.length=0;NB.dolls=0;}
+function nbReset(){NB.q.length=0;NB.dolls=0;NB.zig.clear();}

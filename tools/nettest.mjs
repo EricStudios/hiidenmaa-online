@@ -703,7 +703,7 @@ try{
       const S=[...c.keys()].sort((a,b)=>nbD(m,a)-nbD(m,b)),r=c.get(S[2])/c.get(S[0]);return S.length===3&&all/N>.03&&all/N<.075&&r>1.08&&r<1.38&&NB_THR_ALL===.05&&NB_THR_FAR===1.1||JSON.stringify([S.length,all,r]);}
     finally{mobRemove(m);if(boss===m)boss=null;}}));
   ok('v4.55 viimeinen vaihe: heitot ja kivisateen alueet ennakoivat kävelysuuntaa lisää (vain moninpelissä)',await h6.evaluate(()=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;
-    try{const a=nbLead(m);m.phase2=true;const b=nbLead(m);const T={pos:{x:0,z:0},vel:{x:4,z:0}},R=Math.random;Math.random=()=>.5;let q0,q1;try{q0=nbRainSpot(T,0,21,0);q1=nbRainSpot(T,0,21,b);}finally{Math.random=R;}
+    try{const R0=Math.random;Math.random=()=>.9;let a,b;try{a=nbLead(m);m.phase2=true;b=nbLead(m);}finally{Math.random=R0;}const T={pos:{x:0,z:0},vel:{x:4,z:0}},R=Math.random;Math.random=()=>.5;let q0,q1;try{q0=nbRainSpot(T,0,21,0);q1=nbRainSpot(T,0,21,b);}finally{Math.random=R;}
       return a===0&&b===NB_FIN_LEAD&&b>0&&Math.abs(q1[0]-q0[0]-4*b)<.01&&/nbLead/.test(String(rockRain))||JSON.stringify([a,b,q0,q1]);}finally{mobRemove(m);if(boss===m)boss=null;}}));
   ok('v4.55 pomon terveys pelaajamäärän mukaan: 3 pelaajaa 2,3×, vieraan lähtiessä 1,5× (osuus säilyy), nukelle maxHp',await h6.evaluate(gid=>{const m=spawnMob('vartija',P.pos.x+40,P.pos.z);m.devSpawn=true;const e=[];
     try{const b=Math.round(MOBDEF.vartija.hp*(m.cycK||1));if(m.hpB!==b||m.maxHp!==Math.round(b*2.3)||m.hp!==m.maxHp)e.push('3: '+[m.hpB,b,m.maxHp,m.hp]);
@@ -775,6 +775,57 @@ try{
   ok('v4.55 PvP lyöntietäisyys: ase + pelaajan säde (sama kaava kuin olennoilla), kaukaa ei osu',await h6.evaluate(gid=>{const o=NP.get(gid),w=curWeapon(),fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),g=o.f.g,p0=g.position.clone(),ps=window.pvSend;let n=0;window.pvSend=()=>{n++;};
     try{const at=d=>{g.position.set(P.pos.x+fx*d,P.pos.y,P.pos.z+fz*d);n=0;netPvpMelee(w,5,fx,fz);return n;};const a=at(w.range+PV_R-.05),b=at(w.range+PV_R+.1);return a===1&&b===0&&PV_R===.38||JSON.stringify([a,b,w.range]);}
     finally{window.pvSend=ps;g.position.copy(p0);}},gid7));
+  /* ---------- v4.56 (käyttäjä 17.12.): väistely ja viivojen ennakko, näkyvyys muille, rakentaminen, sankarin laatta, kylmä ---------- */
+  ok('v4.56 väistely: 2 yli 100° suunnanvaihtoa 5 s:ssa → ei ennakkoa; loiva kaarre ei laske; 5 s jälkeen taas ennakko',await h6.evaluate(gid=>{const T=NMOB.tg.get(gid),v0=T.vel.clone(),pt=playTime,R=Math.random,e=[];NB.zig.delete(gid);
+    const st=(x,z,dt)=>{playTime+=dt;T.vel.set(x,0,z);nbDirStep(T);};
+    try{st(3,0,0);st(-3,0,.2);if(nbZig(T))e.push('1 vaihto');st(3,0,.5);if(!nbZig(T))e.push('2 vaihtoa');
+      const m={def:{ai:'boss'},pos:T.pos.clone().add(new THREE.Vector3(4,0,0)),dun:false,phase2:true,hp:5,maxHp:100};Math.random=()=>.9;if(nbLead(m,T)!==0||nbLineAim(m,T)!==null)e.push('väistelijälle ennakko');
+      st(3,0,5.3);if(nbZig(T))e.push('ei vanhene');if(nbLead(m,T)!==NB_FIN_LEAD)e.push('lead');const A=nbLineAim(m,T);if(!A||Math.abs(A.x-(T.pos.x+3*NB_LINE_LEAD))>1e-6)e.push('viivan ennakko '+JSON.stringify(A));
+      Math.random=()=>.1;if(nbLead(m,T)!==0||nbLineAim(m,T)!==null)e.push('välillä ei');Math.random=()=>.9;m.hp=50;if(nbLineAim(m,T)!==null)e.push('yli 10 %');
+      NB.zig.delete(gid);for(let i=0;i<14;i++){const a=i*30*Math.PI/180;st(Math.sin(a)*3,Math.cos(a)*3,.2);}if(nbZig(T))e.push('kaarre laski');
+      if(NB_ZIG_A!==100||NB_ZIG_N!==2||NB_ZIG_T!==5||NB_LINE_HP!==.1)e.push('vakiot');}
+    finally{Math.random=R;playTime=pt;T.vel.copy(v0);NB.zig.delete(gid);}return e.length?e.join(', '):true;},gid7));
+  ok('v4.56 maapiikit alle 10 %:ssa: rivi kohti ennakoitua paikkaa, väistelijää kohti suoraan',await h6.evaluate(gid=>{const T=NMOB.tg.get(gid),v0=T.vel.clone(),m=spawnMob('vartija',T.pos.x+6,T.pos.z);m.devSpawn=true;const sl=window.spikeLineAt,R=Math.random;let a=null;window.spikeLineAt=(x,z,aa)=>{a=aa;};
+    try{m.hp=m.maxHp*.05;T.vel.set(0,0,4);NB.zig.delete(gid);Math.random=()=>.9;spikeLine(m,T);const ex=Math.atan2(T.pos.x-m.pos.x,T.pos.z+4*NB_LINE_LEAD-m.pos.z),a1=a;
+      const z=NB.zig.get(gid)||{a:0,c:[]};NB.zig.set(gid,z);z.c=[playTime,playTime];spikeLine(m,T);const ex2=Math.atan2(T.pos.x-m.pos.x,T.pos.z-m.pos.z);
+      return Math.abs(a1-ex)<1e-6&&Math.abs(a-ex2)<1e-6||JSON.stringify([a1,ex,a,ex2]);}
+    finally{window.spikeLineAt=sl;Math.random=R;T.vel.copy(v0);NB.zig.delete(gid);mobRemove(m);if(boss===m)boss=null;}},gid7));
+  const lure0=await g6.evaluate(()=>Object.keys(TK_LURE)[0]);
+  await g6.evaluate(u=>{invAdd('kuparivapa',1);const s=inv.find(q=>q&&q.id==='kuparivapa');s.rig={line:'pellavasiima',lw:1,hook:'pienikoukku',reel:'kuparikela',float:null,lure:u,bait:0};const w=equipped('weapon');if(w&&w!==s)toggleEquip(w);if(!s.eq)toggleEquip(s);updateGear();
+    invAdd('kalapakki',1);const k=inv.find(q=>q&&q.id==='kalapakki');k.lv=2;const o=equipped('offhand');if(o&&o!==k)toggleEquip(o);if(!k.eq)toggleEquip(k);updateGear();},lure0);
+  ok('v4.56 vapa muille: virvelin kela, siima ja viehe näkyvät (sama rakenne kuin omalla), virveli vasemmassa kädessä; kalapakki tasonsa näköisenä',await W(h6,([gid,u])=>{const o=NP.get(gid);if(!o||!o.held||!o.rig||o.rig.reel!=='kuparikela'||o.rig.lure!==u||o.held.parent!==o.f.handL)return false;
+      const g=makeHeld('kuparivapa');tkDressRod(g,{id:'kuparivapa',rig:{line:'pellavasiima',lw:1,hook:'pienikoukku',reel:'kuparikela',float:null,lure:u,bait:0}});const c=x=>{let n=0;x.traverse(q=>{if(q.isMesh&&q.visible)n++;});return n;};
+      const i=NCH.pi.get(gid);return c(g)===c(o.held)&&c(o.held)>c(makeHeld('kuparivapa'))&&!!i&&i.pk===2&&o.offK==='kalapakki#2'&&npBobKey(o)==='l'+u;},[gid7,lure0],15000)
+    ||JSON.stringify(await h6.evaluate(gid=>{const o=NP.get(gid);return [o&&o.heldKey,o&&o.rig,o&&o.offK,NCH.pi.get(gid)];},gid7)));
+  await g6.evaluate(()=>{tkDangle('hauki',2.5,true);});
+  ok('v4.56 saatu kala roikkuu toisen vavassa muille (laji ja koko), ja katoaa kun otetaan',await W(h6,gid=>{const o=NP.get(gid);return !!o&&!!o.fdD&&o.fdK==='hauki#2.5'&&o.fdD.piv.visible;},gid7,15000)
+    &&await g6.evaluate(()=>{for(const D of TKD){D.hold=false;D.t=99;}tkDangleTick(0);return TKD.length===0;})&&await W(h6,gid=>!NP.get(gid).fdD,gid7,15000)
+    ||JSON.stringify(await h6.evaluate(gid=>{const o=NP.get(gid);return [o.fdK,!!o.fdD];},gid7)));
+  ok('v4.56 kala kädessä painonsa kokoisena myös muille',await h6.evaluate(gid=>{const o=NP.get(gid),sz=x=>{const g=npHeldMesh(o,'hauki',x);const b=new THREE.Box3().setFromObject(g),v=new THREE.Vector3();b.getSize(v);return Math.max(v.x,v.y,v.z);};
+    const a=sz('3'),b=sz('0.3'),c=makeHeld('hauki',3);const v=new THREE.Vector3();new THREE.Box3().setFromObject(c).getSize(v);return a>b*1.5&&Math.abs(Math.max(v.x,v.y,v.z)-a)<1e-6||JSON.stringify([a,b]);},gid7));
+  await g6.evaluate(()=>{for(const id of ['kuparivapa','kalapakki']){const s=inv.find(q=>q&&q.id===id);if(s&&s.eq)toggleEquip(s);}updateGear();});
+  ok('v4.56 kalakirja moninpelissä: kannessa lukijan nimi ja selitys (oma saalis, uuden voi tehdä)',await g6.evaluate(()=>{const h=fbPages()[0];return /Lukija: <b>/.test(h)&&/oman saaliin/.test(h)&&RECIPES.some(r=>r.id==='kalakirja');}));
+  /* rakentaminen: isännän ja vieraan rakentamat osat samat kaikilla (laji, paikka, kierto, asento, malli), sankarin laatta rakentajan nimellä */
+  const bset=await h6.evaluate(()=>{const K=Object.keys(PIECES),f=pr=>K.find(k=>{try{return pr(PIECES[k],k);}catch(e){return false;}});
+    return [f((d,k)=>d.cat&&/seina/.test(k)&&!d.stone),f(d=>d.roof),f((d,k)=>bt(k)==='ovi'),f(d=>d.stone),f(d=>d.fine),'sankarinlaatta',f(d=>d.poses)].filter(Boolean);});
+  const gpos=await g6.evaluate(()=>[P.pos.x,P.pos.z]);
+  await h6.evaluate(([L,gx,gz])=>{window.__b0=new Set(pieces);window.__bh=[];L.forEach((t,i)=>{const x=gx+8+i*3.1,z=gz+30,p=addPiece(t,x,terrainH(x,z)+.37*i,z,i%8,undefined,undefined,PIECES[t].poses?1:0);window.__bh.push(p);});},[bset,...gpos]);
+  await g6.evaluate(L=>{L.forEach((t,i)=>{const x=P.pos.x-6-i*3.1,z=P.pos.z+5;netBuildG(t,x,terrainH(x,z)+.21*i,z,(i+3)%8,PIECES[t].poses?1:0);});},bset);
+  const psig=p=>p.evaluate(()=>{const c=x=>{let n=0;x.traverse(q=>{if(q.isMesh)n++;});return n;};const v=new THREE.Vector3();return pieces.filter(q=>q.nid).map(q=>{q.mesh.updateMatrixWorld(true);new THREE.Box3().setFromObject(q.mesh).getSize(v);
+    return [q.nid,q.t,+q.x.toFixed(3),+q.y.toFixed(3),+q.z.toFixed(3),q.rot,q.f||0,c(q.mesh),+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),q.t==='sankarinlaatta'?q.data.hn:''].join(',');}).sort();});
+  await W(h6,n=>pieces.filter(q=>q.nid).length>=n,0,5000);await sleep(2500);
+  ok('v4.56 rakentaminen: isännän ja vieraan rakentamat osat täsmälleen samat molemmilla (laji, paikka, kierto, asento, mallin osat ja koko)',await (async()=>{for(let k=0;k<20;k++){const a=await psig(h6),b=await psig(g6);
+      if(a.length>=bset.length*2&&JSON.stringify(a)===JSON.stringify(b))return true;await sleep(500);}const a=await psig(h6),b=await psig(g6);return JSON.stringify([bset,a.filter(x=>!b.includes(x)).slice(0,4),b.filter(x=>!a.includes(x)).slice(0,4)]);})());
+  ok('v4.56 sankarin laatta rakentajan nimellä kaikille (ennen jokainen näki oman nimensä)',await h6.evaluate(()=>{const L=pieces.filter(q=>q.t==='sankarinlaatta');return L.length>=2&&L.some(q=>q.data.hn===NET.name&&q.data.hu===ncUid())&&L.some(q=>q.data.hn==='Matti')||JSON.stringify(L.map(q=>q.data));})
+    &&await W(g6,hn=>{const L=pieces.filter(q=>q.t==='sankarinlaatta');return L.some(q=>q.data.hn===hn)&&L.some(q=>q.data.hn==='Matti'&&q.data.hu===ncUid());},await h6.evaluate(()=>NET.name),10000));
+  await h6.evaluate(()=>{for(const p of [...pieces])if(!window.__b0.has(p))removePiece(p);});
+  /* kylmä ja lämmin: sama sääntö kaikilla – isännän nuotio lämmittää vierasta, sammuessa vieras kylmenee */
+  await h6.evaluate(gid=>{const T=NMOB.tg.get(gid),x=T.pos.x+1.5,z=T.pos.z;window.__fire=addPiece('nuotio',x,terrainH(x,z),z,0);window.__fire.data.fuel=60;window.__fire.data.burn=1;dayT=.92;weather.cur='selkea';weather.until=playTime+999;NETW.envT=0;},gid7);
+  await g6.evaluate(()=>{const a=equipped('armor');if(a)toggleEquip(a);P.wetT=0;});
+  ok('v4.56 kylmä/lämmin moninpelissä: isännän nuotio lämmittää vierasta yöllä, sammuneena vieras kylmenee (sama sääntö)',await W(g6,()=>isNight()&&!P.cold&&fireCache,null,15000)
+    &&await h6.evaluate(()=>{const p=window.__fire;p.data.fuel=0;p.data.burn=0;p.data.ember=0;return true;})&&await W(g6,()=>P.cold&&!fireCache,null,15000)
+    ||JSON.stringify(await g6.evaluate(()=>[isNight(),P.cold,fireCache,shelterCache,P.wetT])));
+  await h6.evaluate(()=>{removePiece(window.__fire);dayT=.4;NETW.envT=0;});
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);
   await g6.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:20000}).catch(()=>{});

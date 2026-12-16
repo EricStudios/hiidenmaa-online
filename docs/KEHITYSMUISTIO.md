@@ -86,7 +86,15 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   (synnytys):** yhdessä olennot summa −30 %, viholliset −50 %, satunnainen tahti ja etäisyys, turvaraja 34 m muihin; erillään kuten yksinpelissä. Toisten tasoa
   ei näytetä; kylläisyyspalkki alle 50 %:ssa. Tarkistettu: kilpi kuluu PvP:ssä kuten olennoilta, lyöntietäisyys sama kaava.
   Tulevaisuuteen (käyttäjä: "palataan siihen myöhemmin"): suorituskyky 3+ pelaajalla (olentojen piirtoraja muille, synnytyksen jako).
-  **SEURAAVAKSI:** käyttäjän päätös QR-/linkki-ideasta ja seuraavasta vaiheesta (ehdotus vastauksessa 16.12.).
+  ~~SEURAAVAKSI~~ (käyttäjä 17.12.: viivojen ennakko, näkyvyys, rakentaminen, tilat – tehty v4.56)
+- **Versio 4.56 (m0.13) – ennakko ja väistely, näkyvyys muille, rakentaminen, tilat (käyttäjä 17.12.):** **PÄÄTÖS (ennakko):** väistelijä = vähintään 2 yli 100° suunnanvaihtoa
+  5 s:ssa → ei ennakkoa (isku nykyiseen paikkaan); lisäksi 30 % kerroista ei ennakkoa koskaan ("välillä"); viivat (maapiikit, tulilinjat) ennakoivat 0,45 s vasta
+  pomon terveyden ollessa alle 10 %. Valittu arvonta "joka 3. heitto 50 %" -mallin sijaan, koska kiinteää rytmiä voi oppia hyödyntämään. Vain moninpelissä.
+  **Näkyvyys:** vavan osat (kela, siima, koho/viehe, syötti), heitetty koho/viehe, roikkuva kala, kala kädessä oikean kokoisena, kalapakki tasonsa näköisenä.
+  **Rakentaminen:** tarkistettu testillä (laji, paikka, kierto, asento, mallin osat ja koko samat); korjattu sankarin laatta (näytti jokaiselle oman nimen).
+  **Tilat:** kylmä/lämmin/märkä lasketaan kullakin itse yhteisistä tiedoista (tulet, rakennukset, sää, yö) → sama sääntö kaikilla; testattu nuotiolla.
+  **PÄÄTÖS (kalakirja, käyttäjän kysymys):** ei omistajaa – kirja näyttää aina lukijan oman saaliin, tiedot ovat pelaajassa, uuden voi tehdä; kanteen lukijan nimi.
+  **SEURAAVAKSI:** ajastettu vaihe 8 (käyttäjä: tilannekatsaus, optimointi, reiluus, lopputekstien "sinulle") ja QR-/linkki-päätös.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1096,6 +1104,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.56 = m0.13 (Online: väistely, näkyvyys, rakentaminen, laatta, kalakirja, 17.12.)
+- netboss.js: `NB_ZIG_A` 100°, `NB_ZIG_N` 2, `NB_ZIG_T` 5 s, `NB_ZIG_DT` 0,2 s, `NB_ZIG_V` 1,2 m/s, `NB_NOLEAD_P` 0,3, `NB_LINE_LEAD` 0,45 s, `NB_LINE_HP` 0,1;
+  `nbDirStep`/`nbDirTick` (nbTick), `nbZig`, `nbLead(m,T)`, `nbLineAim`. ai.js `spikeLine`, dungeons.js `fireLine` → `nbLineAim`; kivisade ja heitot ennakko pelaajittain.
+- Sijaintiviesti kohdat 12 (käsiesineen lisätieto `netHeldX` = heldKeyn osa #:n jälkeen) ja 13 (roikkuva kala `netDangle`, tackle.js `tkDangle` tallentaa sp/kg).
+  netplayers.js `npRig`/`npHeldMesh` (`o.heldKey`, `o.rig`, virveli vasempaan käteen), models.js `makeHeld(id,kgX)`; netpvp.js `npBobKey`/`npBobMesh`/`npDangle`/`npDangleOff`;
+  netchar.js 'pi' + `pk` (kalapakin taso, `tkPakkiHeld`).
+- Sankarin laatta: `p.data.hn/hu/hl` (pieceSaveData), pieces.js `heroPlaqueDraw(cv,p)`, netcoop.js `netPlaqOwner`/`netPlaqTick` (`NCO_PLAQ_T` 2 s); networld.js `netPieceApply` → refresh.
+- Kalakirja: netcoop.js `ncoBookNote` (fishbook.js `fbPages`).
+- Testit: nettest.mjs 9 uutta riviä (väistely, piikkien suunta, vapa/pakki, roikkuva kala, kalan koko, kalakirja, rakentaminen, laatta, kylmä), tarkistus v4.56.
 
 ### v4.55 = m0.12 (Online: pomot, armo, nimikyltti ja synnytys, 16.12.)
 - netboss.js: `nbThrowTgts` uusiksi (`NB_THR_ALL` 0,05, `NB_THR_FAR` 1,1; tilat 'all'/'one', vanhat 'both'/'alt'/'rnd' pois), `nbLead` (`NB_FIN_LEAD` 0,4),

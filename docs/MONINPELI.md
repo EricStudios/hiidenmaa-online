@@ -393,6 +393,11 @@ Kriittinen läpikäynti (mitä yhteistyöselviytymispeleissä on aina ja mitä t
   `NM_CAP_R` 120 m sisällä; olentoja `n × raja × 0,7`, vihollisia `n × raja × 0,5` (vähintään raja), tahti `väli × n / kA × 0,6–1,4`, säteittäinen vaihtelu −6…+16 m,
   turvaraja muihin 34 m (lähisynty 16 m); yksin kuten ennen. Nimikyltti ilman tasoa + kylläisyyspalkki (`netMyState` kohta 11, `npHuTick`).
   Tulevaisuuteen (käyttäjä): suorituskyky 3+ pelaajalla – kaukaisten olentojen piirtoraja muille, synnytyksen jako pelaajittain.
+- **v4.56 (m0.13, käyttäjä 17.12.):** **PÄÄTÖS (ennakko):** väistelijä (≥ 2 yli 100° suunnanvaihtoa 5 s:ssa, isäntä seuraa `nbDirTick` 0,2 s välein) saa iskut suoraan
+  nykyiseen paikkaan; 30 % kerroista ei ennakkoa koskaan; maapiikit ja tulilinjat ennakoivat 0,45 s alle 10 %:n terveydessä. **Näkyvyys:** vavan osat, koho/viehe,
+  roikkuva kala, kalan koko, kalapakki (tilan kohdat 12–13, 'pi' `pk`). **Rakentaminen:** sama osa samaan paikkaan kaikilla (testattu); sankarin laatta rakentajan nimellä
+  (`p.data.hn/hu/hl`, isäntä päivittää tason). **Tilat:** kylmä/lämmin/märkä kullakin itse yhteisestä tiedosta (sama sääntö). **PÄÄTÖS (kalakirja):** ei omistajaa,
+  näyttää lukijan oman saaliin, uuden voi tehdä; kanteen lukija ja selitys.
 - Ideajono: yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, antoikkuna, QR-koodi ja suora liittymislinkki (käyttäjän idea 16.12.).
 
 ## 4. Tasapaino ja säännöt

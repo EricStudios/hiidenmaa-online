@@ -1494,3 +1494,15 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** rivi lisää valepelaajan, mutta oikea vieras on samaan aikaan yhteydessä → pelaajia 3. Myös tarkistus.mjs:n v4.52-koukku `[fireLine,'TP.pos']`
   vanheni, kun `fireLine` sai kohteen parametrina.
 - **Ratkaisu:** odotusarvo pelaajamäärästä (`nbPlayers(m,45).length`), koukku `'T=T||TP'`. **Testeissä pelaajamäärä luetaan, ei oleteta kahta.**
+
+## 223. Moninpeli: sankarin laatassa jokainen näki oman nimensä ja tasonsa (v3.88 → korjattu v4.56)
+- **Oire:** toisen pelaajan rakentamassa sankarin laatassa luki katsojan oma nimi ja taso.
+- **Syy:** pieces.js `heroPlaqueDraw` luki aina paikallisen `pName()`/`playerLevel()`; tieto ei kuulunut rakennukseen.
+- **Ratkaisu:** laatan omistaja rakennuksen tietona `p.data.hn/hu/hl` (pieceSaveData), isäntä merkitsee rakentajan ja päivittää tason (netcoop.js `netPlaqOwner`/`netPlaqTick`).
+  **Rakennusosan ulkoasu ei saa riippua katsojan paikallisesta tilasta – tieto kuuluu `pieceSaveData`:aan.**
+
+## 224. Moninpeli: toisen vapa näkyi ilman osia ja kala kädessä väärän kokoisena (v4.44 → korjattu v4.56)
+- **Oire:** muille näkyi pelkkä vavan runko (ei kelaa, siimaa, kohoa tai viehettä), heitetty koho oli punainen pallo, kalan koko kädessä riippui katsojan omasta kalasta.
+- **Syy:** sijaintiviestissä kulki vain käsiesineen tunniste; `makeHeld` luki kalan painon katsojan omasta varusteesta.
+- **Ratkaisu:** käsiesineen lisätieto (heldKeyn osa) kohdassa 12, `npHeldMesh` + `tkDressRod`, `makeHeld(id,kgX)`, koho/viehe vavan osista, roikkuva kala kohdassa 13.
+  **Kun oma ulkoasu riippuu esineen lisätiedosta (heldKey/offKey), sama tieto muille.**

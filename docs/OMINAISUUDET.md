@@ -470,7 +470,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Kun toinen pelaaja on taistelussa (≤ 30 m ja enintään 1,5 × lähimmän matka, esim. 1 m ja 1,5 m), se voi vaihtaa äkkiä häneen 5 s ajaksi ja katsoo sitten taas lähimmän;
   2–4 pelaajalla kuka tahansa ehdoista täyttävä voi joutua kohteeksi. **Heitot (v4.55):** jokainen heitto arvotaan yhdelle pelaajalle – kauempi hieman todennäköisemmin
   (painot etäisyysjärjestyksessä 1 : 1,1 : 1,21); 5 % heitoista lähtee kaikkiin pelaajiin yhtä aikaa (myös ulottuvuuspomot). **Viimeinen vaihe (v4.55):** raivossa
-  (Kalmanvartija alle 50 %, ulottuvuuspomon loppuraivo) heitot ja kivisateen alueet ennakoivat kävelysuuntaa 0,4 s enemmän. **Ryntäys:** 50 % kerroista kauimmaisen
+  (Kalmanvartija alle 50 %, ulottuvuuspomon loppuraivo) heitot ja kivisateen alueet ennakoivat kävelysuuntaa 0,4 s enemmän. **Alle 10 % (v4.56):** maapiikit ja
+  tulilinjat ennakoivat 0,45 s kävelysuuntaan. **Väistely (v4.56):** jos pelaaja vaihtaa suuntaa yli 100° vähintään 2 kertaa 5 sekunnissa, pomo ei ennakoi häntä
+  vaan iskee suoraan nykyiseen paikkaan; lisäksi noin joka kolmas isku osuu ilman ennakkoa (arvaamaton). **Ryntäys:** 50 % kerroista kauimmaisen
   pelaajan luo, muuten arvottu pelaaja (myös lähin – ryntäys hänen läpi); osuu kaikkiin reitillä. **Maapiikit:** yhtä monta riviä kuin pelaajia, 1 s välein, jokainen
   kohti sitä, joka on juuri silloin lähimpänä. **Kivisade:** puolet kerroista kaikki kivet yhden arvotun pelaajan ympärille (yksinpelin määrä × pelaajamäärä, laaja alue,
   ennakoi kävelysuunnan), muuten jokainen pelaaja saa yksinpelin kivimäärän omalle kohdalleen. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella.
@@ -538,6 +540,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Nimikyltti (v4.52):** toisen pelaajan nimi ja terveys (v4.55: ei tasoa) näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
   muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä. **v4.55 kylläisyys:** terveyspalkin alla ohut oranssi palkki, kun sen
   pelaajan kylläisyys on alle puolen; kun se nousee yli puolen, palkki häipyy 2 sekunnissa.
+- **Muut näkevät (v4.56):** vavan osat (kela, siima, koho tai viehe, mato), heitetyn kohon tai vieheen oikeanlaisena, koukussa roikkuvan saaliin, kädessä olevan
+  kalan oikean kokoisena, virvelin vasemmassa kädessä ja kalapakin tasonsa näköisenä (lisäksi aiemmin: selkäesineet, panssarin koristelu, kilpi, käsiesineet).
+- **Sankarin laatta moninpelissä (v4.56):** näyttää rakentajan nimen, tason ja nimikkeen kaikille (ennen jokainen näki oman nimensä); taso päivittyy.
+- **Kalastajan kirja moninpelissä (v4.56):** näyttää aina lukijan oman saaliin (tiedot ovat pelaajassa, eivät kirjassa). Kadonneen kirjan voi tehdä uudelleen
+  työpenkillä. Kansilehdellä "Lukija: nimi" ja selitys.
+- **Kylmä ja lämmin moninpelissä (v4.56):** jokainen laskee oman tilansa yhteisistä tiedoista (tulet, hiillos, rakennukset, kodin lämpö, sää, yö) – sama sääntö kuin
+  yksinpelissä; toisen pelaajan nuotio lämmittää sinuakin, soihtu kädessä ei lämmitä ketään. Hytinä kuuluu muille.
 - **PvP-tarkistukset (v4.55):** torjuttu pelaajan isku kuluttaa kilpeä ja vähentää vahinkoa täsmälleen kuten olennon isku (sama `hurtPlayer`); lyöntietäisyys on aseen
   ulottuma + pelaajan säde 0,38 m (sama kaava kuin olennoilla, joilla säde on lajin oma).
 - **Nukkuminen yhdessä (v4.53, vaihe 6):** sänkyyn mennään kuten yksinpelissä, mutta yö kuluu vasta, kun kaikki elossa ja ulkona olevat pelaajat ovat sängyssä.

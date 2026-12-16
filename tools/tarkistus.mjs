@@ -2408,6 +2408,17 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const id of REALM_IDS)if(!REALMS[id].locks.every(Lk=>NW_VAL.includes(Lk.it)))e.push('avain ei arvoesine '+id);   /* isäntä tarkistaa avaimet vieraan g.val:sta */
     if(/\bSET\./.test(String(netDunData)+String(netDunDataG)+String(ndTick)+String(ndSync)+String(ndApply)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.56 (m0.13) väistely ja viivojen ennakko, vavan osat / roikkuva kala / kalapakki muille, sankarin laatta rakentajan nimellä, kalakirja moninpelissä; yksinpeli ennallaan',()=>{const e=[];
+    for(const f of ['nbDirStep','nbDirTick','nbZig','nbLineAim','netHeldX','netDangle','npRig','npHeldMesh','npBobMesh','npBobKey','npDangle','npDangleOff','netPlaqOwner','netPlaqTick','ncoBookNote'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[spikeLine,'nbLineAim'],[fireLine,'nbLineAim'],[nbTick,'nbDirTick'],[rockRain,'nbLead(m,T)'],[bossAI,'nbLead(m,T)'],[realmBossAI,'nbLead(m,T)'],[netMyState,'netHeldX'],[netMyState,'netDangle'],[npTick,'npHeldMesh'],[npState,'hx:'],[npFx,'npDangle'],
+      [npFx,'npBobMesh'],[npFxOff,'npDangleOff'],[ncPiNew,'tkPakkiHeld'],[ncPiMine,'pk'],[makeHeld,'kgX'],[tkDangle,'sp,kg'],[heroPlaqueDraw,'hn'],[heroPlaqueRefresh,'userData.piece'],[addPiece,'netPlaqOwner'],[netPieceApply,'heroPlaqueRefresh'],[pieceSaveData,'sankarinlaatta'],
+      [netCoopTick,'netPlaqTick'],[fbPages,'ncoBookNote']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    /* yksinpeli: ei vaikutusta */
+    if(nbLineAim({hp:1,maxHp:100,pos:P.pos,dun:false,def:{ai:'boss'}},P)!==null||nbLead({phase2:true,pos:P.pos,dun:false},P)!==0)e.push('ennakko yksinpelissä');if(ncoBookNote()!=='')e.push('kalakirja yksinpelissä');
+    {const p={t:'sankarinlaatta',data:{}};netPlaqOwner(p);if(p.data.hn)e.push('laatan omistaja yksinpelissä');const cv=document.createElement('canvas');cv.width=512;cv.height=320;heroPlaqueDraw(cv,p);heroPlaqueDraw(cv);}
+    {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
+    if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
   t('v4.55 (m0.12) pomot ja yhteispeli: heitot (5 % kaikkiin, kauempi hieman todennäköisemmin), viimeisen vaiheen ennakko, terveys pelaajamäärän mukaan, armosääntö pelaajittain, nimikyltti ilman tasoa + kylläisyyspalkki, synnytys ryhmässä; yksinpeli ennallaan',()=>{const e=[];
     for(const f of ['nbHpScale','nbHpTick','nbHpK','nbLead','netBossDeath','netMercyAdd','netMercyCheck','ncoMercyTxt','netSpawnGroup','netSpawnSafe','npHuTick','npHuBar'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     for(const [f,k] of [[spawnMob,'nbHpScale'],[nbTick,'nbHpTick'],[nbRec,'ex.mh'],[nbDollEx,'ex.mh'],[rockRain,'nbLead'],[bossAI,'nbLead'],[realmBossAI,'nbThrowTgts'],[realmBossAI,'nbLead'],[playerDie,'netBossDeath'],[playerDie,'ncoMercyTxt'],

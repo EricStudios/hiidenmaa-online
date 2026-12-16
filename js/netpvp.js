@@ -121,9 +121,11 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   if(o.hf>0)o.hf-=dt;
   /* onkisiima ja koho */
   const fe=!dead&&Array.isArray(st.e)&&st.e.length===3&&nwFin(+st.e[0],+st.e[1],+st.e[2])?st.e:null;
+  const bk=fe?npBobKey(o):'';if(fe&&o.fl3&&bk!==o.fbK)npFishOff(o);   /* v4.56 vapa vaihtui kesken */
   if(fe&&!o.fl3){if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
-    o.fl3=new THREE.Line(lg,PV_LINE_MAT);o.fl3.frustumCulled=false;scene.add(o.fl3);const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xd83a2a));scene.add(b);o.fb=b;}
+    o.fl3=new THREE.Line(lg,PV_LINE_MAT);o.fl3.frustumCulled=false;scene.add(o.fl3);const b=npBobMesh(o);scene.add(b);o.fb=b;o.fbK=bk;}
   else if(!fe&&o.fl3)npFishOff(o);
+  npDangle(o,!dead&&Array.isArray(st.fd)&&FISH_DEF[st.fd[0]]?st.fd:null,dt);   /* v4.56 saatu kala roikkuu siimassa */
   if(o.fl3){const tip=_pvTip;if(o.held&&o.held.userData.tip){o.held.updateMatrixWorld(true);o.held.userData.tip.getWorldPosition(tip);}else F.hand.getWorldPosition(tip);
     const a=o.fl3.geometry.attributes.position.array;a[0]=tip.x;a[1]=tip.y;a[2]=tip.z;a[3]=+fe[0];a[4]=+fe[1];a[5]=+fe[2];o.fl3.geometry.attributes.position.needsUpdate=true;o.fb.position.set(+fe[0],+fe[1]+.03,+fe[2]);}
   /* kuolema: kaatuminen ja verilammikko netplayers.js npDeathStep (v4.52) */
@@ -131,6 +133,20 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   const hp=dead?1:clamp(+st.hp||1,0,1);if(hp!==o.hpS){o.hpS=hp;npTagHp(o,hp);}}
 const _pvTip=new THREE.Vector3();
 function npLightOff(o){if(!o.L)return;const i=lightSources.indexOf(o.L);if(i>=0)lightSources.splice(i,1);o.L=null;updateLights();}
-function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.geometry.dispose();o.fb=null;}}
-function npFxOff(o){npLightOff(o);npFishOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
+function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fb=null;}o.fbK='';}
+/* v4.56 heitetty koho tai viehe vavan osien mukaan kuten omalla (tackle.js tkBobDress): virveli + viehe → viehe, muuten koho oman värisenä */
+function npBobKey(o){const r=o.rig;return r?(r.reel&&r.lure?'l'+r.lure:'f'+(r.float||'puukoho')):'f';}
+function npBobMesh(o){const r=o.rig;try{if(r&&r.reel&&r.lure&&TK_LURE[r.lure])return tkLureMesh(TK_LURE[r.lure],.7);return tkFloatMesh(TK_FLOAT[r&&r.float]||TK_FLOAT.puukoho,1);}catch(e){return new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xd83a2a));}}
+/* v4.56 saatu kala roikkuu toisen vavan kärjessä (sama koko ja liike kuin omalla, tackle.js tkDangle) */
+const _pvTip2=new THREE.Vector3();
+function npDangle(o,fd,dt){const k=fd?fd[0]+'#'+fd[1]:'';if(k!==(o.fdK||'')){npDangleOff(o);o.fdK=k;
+    if(fd&&typeof tkFishMesh==='function'){const kg=clamp(+fd[1]||.4,.02,99),L=Math.min(.95,.16+Math.cbrt(kg)*.24),piv=new THREE.Group(),f=tkFishMesh(fd[0],L);f.position.y=-.04-L*.5;piv.add(f);
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});
+      const ln=new THREE.Line(lg,PV_LINE_MAT);ln.frustumCulled=false;scene.add(piv,ln);o.fdD={piv,fish:f,ln,t:0,sw:0,sv:2.5,ph:Math.random()*6};}}
+  const D=o.fdD;if(!D)return;const tip=o.held&&o.held.userData.tip;if(!tip||!o.f.g.visible){D.piv.visible=D.ln.visible=false;return;}D.piv.visible=D.ln.visible=true;
+  o.held.updateMatrixWorld(true);tip.getWorldPosition(_pvTip2);D.t+=dt;const kk=Math.max(.22,1-D.t/3);D.sv+=(-D.sw*9-D.sv*.6)*dt+(Math.random()-.5)*kk*14*dt;D.sw+=D.sv*dt;
+  D.piv.position.set(_pvTip2.x,_pvTip2.y-.35,_pvTip2.z);D.piv.rotation.set(D.sw*.35,o.f.g.rotation.y,D.sw);D.fish.rotation.y=Math.sin(D.t*18+D.ph)*.55*kk;const tl=D.fish.userData.tail;if(tl)tl.rotation.x=Math.sin(D.t*22+D.ph)*.7*kk;
+  const a=D.ln.geometry.attributes.position;a.setXYZ(0,_pvTip2.x,_pvTip2.y,_pvTip2.z);a.setXYZ(1,D.piv.position.x,D.piv.position.y-.06,D.piv.position.z);a.needsUpdate=true;}
+function npDangleOff(o){if(o.fdD){scene.remove(o.fdD.piv,o.fdD.ln);o.fdD.piv.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fdD.ln.geometry.dispose();o.fdD=null;}o.fdK='';}
+function npFxOff(o){npLightOff(o);npFishOff(o);npDangleOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
 function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null);o.f.g.add(o.tag);}

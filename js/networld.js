@@ -53,7 +53,8 @@ function netPieceApply(p,d,force){if(!d||typeof d!=='object'||!p||!p.data)return
   for(const k of allow)if(k in d)o[k]=d[k];
   if((p.t==='pelto'||p.t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);
   if((p.t==='kalanaulakko'||p.t==='palkintotaulu')&&typeof nauVis==='function')nauVis(p);
-  if(p.t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);}
+  if(p.t==='kalapoyta'&&typeof tkTableVis==='function')tkTableVis(p);
+  if(p.t==='sankarinlaatta'&&typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}   /* v4.56 rakentajan nimi ja taso */
 function nwMark(p){const o=pieceSaveData(p);p._nd=JSON.stringify(o);p._nk=nwKey(o);}
 function nwSig(p){return JSON.stringify(pieceSaveData(p));}
 /* isäntä: vieraan muutos muille vieraille heti (ei odota tasausta) */

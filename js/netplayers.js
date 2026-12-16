@@ -33,7 +33,7 @@ function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.d
 function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
   /* v4.47 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
   const L=o.buf[o.buf.length-1];if(L&&now-L.t>2000/NET_HZ)o.buf.push(Object.assign({},L,{t:now-1000/NET_HZ}));
-  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null});if(o.buf.length>NP_BUF)o.buf.shift();}
+  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null});if(o.buf.length>NP_BUF)o.buf.shift();}
 function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);if(o.huS){o.huS.material.map.dispose();o.huS.material.dispose();}npDeathEnd(o,true);if(typeof npFxOff==='function')npFxOff(o);scene.remove(o.f.g);npDisposeTag(o.tag);}
 function npClear(){for(const id of [...NP.keys()])npRemove(id);}
 const npAng=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k;};
@@ -45,7 +45,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     g.visible=st.d===myDim;if(!g.visible){if(typeof npFxOff==='function')npFxOff(o);o.tagA=0;o.tag.visible=false;if(o.huS)o.huS.visible=false;continue;}o.hu=st.f&16?null:st.hu;
     if(o.px!==null&&dt>0){const v=Math.hypot(x-o.px,z-o.pz)/dt;o.spd+= (Math.min(v,12)-o.spd)*kExp(10,dt);}o.px=x;o.pz=z;
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
-    if(st.h!==o.heldId){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;if(st.h&&ITEMS[st.h]){try{o.held=makeHeld(st.h);(ITEMS[st.h].cat==='bow'?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}
+    {const hk=st.h+(st.hx?'#'+st.hx:'');if(hk!==o.heldKey){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;o.heldKey=hk;o.rig=null;if(st.h&&ITEMS[st.h]){try{o.held=npHeldMesh(o,st.h,st.hx);(ITEMS[st.h].cat==='bow'||(o.rig&&o.rig.reel)?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}}   /* v4.56 vavan osat, kalan koko, virveli vasemmassa kädessä */
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=smat(armorCloth(aid));for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
     npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
@@ -102,3 +102,14 @@ function npAimed(o){const g=o.f.g,c=camera.position;camera.getWorldDirection(_np
   return !!o.losV;}
 function npTagVis(o,dt){const on=state==='play'&&npAimed(o);
   o.tagA=clamp((o.tagA||0)+(on?dt/NP_TAG_IN:-dt/NP_TAG_FADE),0,1);const T=o.tag;T.material.opacity=o.tagA;T.visible=o.tagA>.003;npHuTick(o,dt);}
+
+/* ---------- v4.56 käyttäjä 17.12.: kaikki näkyvä muillekin – käsiesineen lisätieto ----------
+   Oma updateGear (state.js) tekee käsiesineen avaimen heldKey = id + '#' + lisätieto: vavalla osat (rigSig: siima|koukku|kela|koho|viehe|syötti), kalalla paino.
+   Lisätieto kulkee sijaintiviestin kohdassa 12 (vain muuttuessa), roikkuva kala kohdassa 13. Muut rakentavat saman näköisen vavan (tkDressRod) ja kalan. */
+function netHeldX(){if(typeof heldKey!=='string'||!heldId)return '';const i=heldKey.indexOf('#');return i<0?'':heldKey.slice(i+1,i+81);}
+function netDangle(){if(typeof TKD==='undefined'||!TKD.length)return 0;const D=TKD[TKD.length-1];return D.sp&&FISH_DEF[D.sp]?[D.sp,Math.round((+D.kg||0)*100)/100]:0;}
+function npRig(x){const a=String(x||'').split('|'),ok=(T,v)=>v&&T&&T[v]?v:null;
+  return {line:ok(TK_LINE,a[0]),lw:1,hook:ok(TK_HOOK,a[1])||'pienikoukku',reel:ok(TK_REEL,a[2]),float:ok(TK_FLOAT,a[3]),lure:ok(TK_LURE,a[4]),bait:a[5]==='1'?1:0};}
+function npHeldMesh(o,id,x){const d=ITEMS[id];if(d.cat==='fish')return makeHeld(id,clamp(+x||.4,.02,99));const g=makeHeld(id);
+  if(d.cat==='rod'&&x&&typeof tkDressRod==='function'){o.rig=npRig(x);tkDressRod(g,{id,rig:o.rig});}return g;}
+
