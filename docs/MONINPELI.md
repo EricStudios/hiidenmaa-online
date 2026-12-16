@@ -56,7 +56,8 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
 - **Tavoite käyttäjälle:** pelaaminen ilman IT-taitoja. Ei asennuksia, ei palvelimen ylläpitoa:
   avaa linkki → Moninpeli → Luo peli → kerro koodi kaverille. Jos jokin palvelu joskus lakkaa toimimasta,
   sen voi vaihtaa asetuksesta (kohta 7) ilman koodimuutoksia.
-- **Repon etusivu (README)** on tarkoituksella pelkistetty ilman kuvia: tämä on kehitysversio, ei 1.0-julkaisu.
+- **Repon etusivu (README)** on julkaisusivu kuten yksinpelissä (käyttäjä 16.12.): pääkuva `docs/kuvat/banneri-online.jpg`, Pelaa nyt, lyhyt tarina, kuvat,
+  ohje yhdessä pelaamiseen ja maininta kehitysversiosta. Ei ominaisuuslistoja, lukumääriä eikä ohjausta (kehitysmuistio › Repon etusivu).
   Pelin oma sisältö (kuvat, äänet, musiikki) on mukana kuten yksinpelissä.
 
 ### Pelissä valmiina olevat avut
