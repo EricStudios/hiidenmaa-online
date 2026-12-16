@@ -4,16 +4,17 @@
    (ei nykimistä 15/s päivityksillä). Oma hahmo piirtyy vain kerran: oman tunnisteen tila ei koskaan tule tänne (net.js suodattaa).
    Tila s = [x,y,z,suunta,liput,käsiesine,panssari,ulottuvuus] (net.js netMyState). Hahmo näkyy vain samassa paikassa (ulkona / sama ulottuvuus). */
 const NP=new Map(),NP_DELAY=100,NP_BUF=24,NP_TAG_Y=2.25;
-/* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp) */
-function npTag(name,hp){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
-  const t=name||'Pelaaja',w=Math.min(248,g.measureText(t).width+28);g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
+/* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp). v4.51 lv = pelaajan taso nimen perässä (netchar.js) */
+function npTag(name,hp,lv){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
+  const t0=name||'Pelaaja',t=lv>0?t0+' · taso '+(lv|0):t0;if(lv>0)g.font="700 26px 'Alegreya Sans',sans-serif";const w=Math.min(248,g.measureText(t).width+28);g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
   if(g.roundRect)g.roundRect(x0,10,w,44,12);else g.rect(x0,10,w,44);g.fill();g.fillStyle='#f3e6d8';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,33,240);
   if(hp!=null){const bw=Math.min(200,w-16),bx0=(256-bw)/2;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx0,50,bw,7);g.fillStyle=hp>.5?'#7fbf4a':hp>.25?'#d8b23a':'#d0452f';g.fillRect(bx0+1,51,Math.max(0,(bw-2)*hp),5);}
   const tx=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tx,depthTest:false,depthWrite:false,transparent:true});const s=new THREE.Sprite(m);
-  s.scale.set(2.2,.55,1);s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t;return s;}
-function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name);o.f.g.add(o.tag);o.hpS=undefined;}return o;}
-  const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name);f.g.add(tag);
-  o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);return o;}
+  s.scale.set(2.2,.55,1);s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t0;s.userData.lv=lv|0;return s;}
+const npLvOf=id=>typeof ncLv==='function'?ncLv(id):0;
+function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name,null,npLvOf(id));o.f.g.add(o.tag);o.hpS=undefined;}return o;}
+  const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name,null,npLvOf(id));f.g.add(tag);
+  o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);if(typeof ncPiNew==='function')ncPiNew(o);   /* v4.51 kilpi, selkäesineet (netchar.js) */return o;}
 function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.dispose();}
 function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
   /* v4.47 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
@@ -30,7 +31,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     if(o.px!==null&&dt>0){const v=Math.hypot(x-o.px,z-o.pz)/dt;o.spd+= (Math.min(v,12)-o.spd)*kExp(10,dt);}o.px=x;o.pz=z;
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
     if(st.h!==o.heldId){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;if(st.h&&ITEMS[st.h]){try{o.held=makeHeld(st.h);(ITEMS[st.h].cat==='bow'?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}
-    if(st.a!==o.ar){o.ar=st.a;try{buildArmor(F,ITEMS[st.a]?st.a:null);}catch(e){}}
+    if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=smat(armorCloth(aid));for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
     npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;

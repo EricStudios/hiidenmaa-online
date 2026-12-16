@@ -13,13 +13,14 @@ const NETPV={mode:'off',protU:0,on:false,wasDead:false,q:[],qT:-1};
 
 /* ---------------- oma tila ---------------- */
 function pvOn(){return typeof NET!=='undefined'&&NET.mode!=='off'&&started;}
-function pvProt(){return playTime<NETPV.protU;}
+function pvNow(){return performance.now()/1000;}   // v4.51 suoja oikean kellon mukaan (taustavälilehdellä playTime ei kulu)
+function pvProt(){return pvNow()<NETPV.protU;}
 /* lisäliput ja kohon paikka sijaintiviestiin (net.js netMyState) */
 function pvFlags(){return (P.burnT>0?4096:0)|(pvProt()?8192:0)|(P.drawing&&P.bowDraw>.1?16384:0)|(P.sit?32768:0)|(P.carve?65536:0);}
 function pvFishEnd(){if(typeof FS==='undefined'||!FS.bob||!FS.bob.visible||!FS.bob.parent)return 0;const p=FS.bob.position;return [+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2)];}
 function netPvpTick(){if(NETPV.mode!==NET.mode){NETPV.mode=NET.mode;NETPV.on=false;}if(!pvOn()){NETPV.on=false;NETPV.q.length=0;return;}
-  if(!NETPV.on){NETPV.on=true;NETPV.protU=playTime+PV_PROT_T;}   /* peliin tullessa */
-  if(P.dead)NETPV.wasDead=true;else if(NETPV.wasDead){NETPV.wasDead=false;NETPV.protU=playTime+PV_PROT_T;}   /* herätessä */
+  if(!NETPV.on){NETPV.on=true;NETPV.protU=pvNow()+PV_PROT_T;}   /* peliin tullessa */
+  if(P.dead)NETPV.wasDead=true;else if(NETPV.wasDead){NETPV.wasDead=false;NETPV.protU=pvNow()+PV_PROT_T;}   /* herätessä */
   if(!NETPV.q.length)return;const l=NETPV.q.splice(0);
   if(NET.mode==='guest')nwUp({t:'pfx',l});else pvRelay(NET.id,P.pos,l);}
 function netFxEv(e){if(pvOn()&&NETPV.q.length<12)NETPV.q.push(e);}
@@ -63,6 +64,16 @@ function netPvpApply(e){if(!pvOn()||P.dead||pvProt()||!nwFin(+e.d,+e.x,+e.z,+e.k
   const l=Math.hypot(+e.kx,+e.kz)||1,kb=clamp(+e.kb,0,80)*PV_KB_K;P.kbx=clamp((P.kbx||0)+e.kx/l*kb,-40,40);P.kbz=clamp((P.kbz||0)+e.kz/l*kb,-40,40);
   if(e.fr&&canIgnitePlayer()){P.burnT=4;P.igniteCd=playTime+3;}
   if(P.dead)netFxEv({k:'k',by:String(e.by||''),n});}
+
+/* v4.51 käyttäjä: TAUSTAVÄLILEHTI. Kun ruutuja ei piirretä (välilehti taustalla tai peli jumissa), net.js:n ajastin kutsuu tätä
+   oikean kellon mukaan: suoja-ajat kuluvat (muuten P.invul jää päälle → hahmo kuolematon, KORJAUKSET 214) ja tönäisy siirtää hahmoa
+   heti koko matkansa (kb/4,5 m, seinät huomioiden). Vahinko ja kuolema tulevat jo hurtPlayer:sta. Muut näkevät uuden paikan netTickistä. */
+function netBgStep(dt){if(typeof NET==='undefined'||NET.mode==='off'||!started||!(dt>0))return;dt=Math.min(dt,1);
+  P.invul=Math.max(0,(P.invul||0)-dt);P.stagger=Math.max(0,(P.stagger||0)-dt);P.hurtFlash=Math.max(0,(P.hurtFlash||0)-dt);if(P.spawnProt>0)P.spawnProt=Math.max(0,P.spawnProt-dt);
+  if(P.dead||!(P.kbx||P.kbz))return;const kx=P.kbx/4.5,kz=P.kbz/4.5,n=Math.max(1,Math.ceil(Math.hypot(kx,kz)/.25)),feet=P.pos.y;P.kbx=P.kbz=0;
+  if(devOn('noclip')){P.pos.x+=kx;P.pos.z+=kz;return;}
+  for(let i=0;i<n;i++){P.pos.x+=kx/n;P.pos.z+=kz/n;COL_CROUCH=!!P.crouch;collideXZ(P.pos,.38,P.crouch?1.5:1.8,feet);COL_CROUCH=false;}
+  if(!P.swim){P.pos.y=groundAt(P.pos.x,P.pos.z,.38,feet);P.vy=0;P.onGround=true;}P.vel.set(0,0,0);}
 
 /* ---------------- tapahtumat muille ---------------- */
 /* isäntä: näytä itse ja välitä lähellä oleville (ei lähettäjälle) */
@@ -111,4 +122,4 @@ const _pvTip=new THREE.Vector3();
 function npLightOff(o){if(!o.L)return;const i=lightSources.indexOf(o.L);if(i>=0)lightSources.splice(i,1);o.L=null;updateLights();}
 function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.geometry.dispose();o.fb=null;}}
 function npFxOff(o){npLightOff(o);npFishOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
-function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null);o.f.g.add(o.tag);}
+function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null,old.userData.lv);o.f.g.add(o.tag);}

@@ -88,7 +88,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
     const now=performance.now();for(const [k,t] of NET.tickets)if(t<now)NET.tickets.delete(k);
     const tk=d.resume&&typeof d.tk==='string'&&NET.tickets.has(d.tk);if(tk)NET.tickets.delete(d.tk);
     if(NET.locked&&!tk){netSend(c,{t:'deny',why:'lock'});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}   /* v4.46 lukko: vain lipulla (liittyminen alkoi ennen lukitusta) */
-    const name=netCleanName(d.name)||'Vieras';NET.conns.set(pid,{id:pid,r:c,name,last:now,joined:false,s:null});
+    const name=netCleanName(d.name)||'Vieras';NET.conns.set(pid,{id:pid,r:c,name,uid:typeof ncUidClean==='function'?ncUidClean(d.uid):'',last:now,joined:false,s:null});   /* v4.51 uid = pelaajan pysyvä tunniste (hautakasan omistaja, netchar.js) */
     const nt=netCode()+netCode();NET.tickets.set(nt,now+NET_TICKET_T*1000);   /* v4.49 lippu myös palaavalle (DEV-lataus lukitussa pelissä) */
     netSend(c,{t:'welcome',id:pid,host:NET.name,hostId:NET.id,mapId:MAP_ID,seed:SEED,ver:netVer(),tk:nt,dev:typeof NDEV!=='undefined'&&NDEV.all?1:0});
     if(d.resume)netHostJoin(pid);return;}
@@ -98,21 +98,23 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
   if(d.t==='bye'){netHostDrop(pid,'left');return;}
   if(g&&g.joined&&typeof netPvpData==='function'&&netPvpData(pid,d))return;   /* v4.50 PvP ja tehosteet (netpvp.js) */
   if(g&&g.joined&&typeof netDevData==='function'&&netDevData(pid,d))return;   /* v4.49 vieraan DEV-pyynnöt (netdev.js) */
+  if(g&&g.joined&&typeof netCharData==='function'&&netCharData(pid,d))return;   /* v4.51 taso, varusteet, hautakasat (netchar.js) */
   if(g&&g.joined){if(typeof netMobData==='function'&&netMobData(pid,d))return;if(typeof netWorldData==='function')netWorldData(pid,d);}}   /* v4.48 olennot ja taistelu (netmobs.js) */   /* v4.47 vaihe 2: maailman pyynnöt (networld.js) */
 function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
   const nw=typeof netWorldSnap==='function'?netWorldSnap():null;   /* v4.47 ensin muutokset muille, sitten tunnisteet (networld.js) */
-  const s=serialize();s.inv=[];s.vdrops=[];s.netw=nw;   /* vieraan oma reppu tulee vaiheessa 4: nyt tyhjä (ei kopioita isännän tavaroista); maassa olevat esineet tulevat netw:ssä */
+  if(typeof ncHostPrep==='function')ncHostPrep();   /* v4.51 maailman pysyvä tunniste flags.wid ja hautakasojen tunnisteet ennen tilannekuvaa (netchar.js) */
+  const s=serialize();s.inv=[];s.vdrops=[];s.netw=nw;if(typeof ncSnap==='function')ncSnap(s);   /* vieraan oma reppu tulee vaiheessa 4: nyt tyhjä (ei kopioita isännän tavaroista); maassa olevat esineet tulevat netw:ssä */
   const str=JSON.stringify(s),n=Math.max(1,Math.ceil(str.length/NET_SNAP_CH));netSend(g.r,{t:'snap0',n,len:str.length});
   for(let i=0;i<n;i++)netSend(g.r,{t:'snapc',i,s:str.slice(i*NET_SNAP_CH,(i+1)*NET_SNAP_CH)});
   if(NET.pz)netSend(g.r,{t:'pause',on:1});
   g.joined=true;g.last=performance.now()+NET_LOAD_GRACE*1000;NET.names.set(pid,g.name);   /* vieraan maailman lataus voi kestää: ei katkosta latauksen aikana */
-  netSend(g.r,{t:'list',l:[...NET.names.entries()]});
+  netSend(g.r,{t:'list',l:[...NET.names.entries()]});if(typeof ncPis==='function')ncPis(g.r);   /* v4.51 tasot ja varusteet (netchar.js) */
   for(const o of NET.conns.values())if(o.id!==pid&&o.joined)netSend(o.r,{t:'join',id:pid,name:g.name});
   if(typeof worldGuestSeen==='function')worldGuestSeen(g.name);   /* v4.49 reilun pelin tupla-varmistus (save.js fairGate) */
   msg(`${g.name} liittyi peliin.`,'loot');chatAdd('',`${g.name} liittyi peliin.`,true);if(typeof netMenuRender==='function')netMenuRender();}
 function netHostDrop(pid,why){const g=NET.conns.get(pid);if(!g)return;NET.conns.delete(pid);const u=NET.uc.get(pid);NET.uc.delete(pid);
   try{g.r.close();}catch(e){}try{if(u)u.close();}catch(e){}
-  if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
+  if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof ncGone==='function')ncGone(pid,g);   /* v4.51 isäntä tallentaa maailman vieraan lähtiessä */if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
   if(g.joined){for(const o of NET.conns.values())if(o.joined)netSend(o.r,{t:'leave',id:pid});const t=why==='lost'?`Yhteys pelaajaan ${g.name} katkesi.`:`${g.name} poistui pelistä.`;msg(t);chatAdd('',t,true);}
   if(typeof netMenuRender==='function')netMenuRender();}
 function netHostTick(dt,now){
@@ -150,7 +152,7 @@ function netConnect(code,resume,cb){let fin=false;const done=(ok,info)=>{if(fin)
     let pr;try{pr=new window.Peer(netOpts());}catch(e){return done(false,netErrTxt(e));}NET.peer=pr;NET.joinTm=setTimeout(()=>done(false,'Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa.'),NET_JOIN_TO);
     pr.on('error',e=>{if(!fin)done(false,netErrTxt(e,code));else if(NET.mode==='guest'&&e&&(e.type==='peer-unavailable'))netGuestEnd('Isännän peli sulkeutui.');});
     pr.on('open',id=>{NET.id=id;const c=pr.connect(NET_PFX+code,{label:'r',serialization:'json',reliable:true});NET.r=c;
-      c.on('open',()=>netSend(c,{t:'hello',ver:netVer(),name:netMyName(),resume,tk:resume?netJoinInfo().tk||'':''}));
+      c.on('open',()=>netSend(c,{t:'hello',ver:netVer(),name:netMyName(),resume,tk:resume?netJoinInfo().tk||'':'',uid:typeof ncUid==='function'?ncUid():''}));
       c.on('data',d=>{if(!d||typeof d!=='object')return;NET.lastIn=performance.now();
         if(d.t==='deny'){if(d.why==='ver')return done(false,`Eri versio: isännällä ${d.hv}, sinulla ${netVer()}. Päivittäkää sivu molemmat.`);if(d.why==='full')return done(false,`Peli on täynnä (enintään ${d.max} pelaajaa).`);if(d.why==='lock')return done(false,'Peli on lukittu – isäntä ei ota nyt uusia pelaajia.');return done(false,'Isäntä ei hyväksynyt liittymistä.');}
         if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}Object.assign(NET,{mode:'guest',code,hostId:d.hostId,hostName:netCleanName(d.host)||'Isäntä',name:netMyName()});NET.devTk=String(d.tk||'');if(typeof netDevApply==='function'&&!!d.dev!==!!DEV)setTimeout(()=>netDevApply(d.dev,NET.devTk),0);   /* isäntä vaihtoi DEV-tilaa latauksen aikana */
@@ -162,6 +164,7 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(NET.mode==='guest'&&typeof netWorldDataG==='function'&&netWorldDataG(d))return;   /* v4.47 vaihe 2: yhteinen maailma */
   if(NET.mode==='guest'&&typeof netMobDataG==='function'&&netMobDataG(d))return;   /* v4.48 vaihe 3: olennot */
   if(NET.mode==='guest'&&typeof netPvpDataG==='function'&&netPvpDataG(d))return;   /* v4.50 PvP ja tehosteet */
+  if(NET.mode==='guest'&&typeof netCharDataG==='function'&&netCharDataG(d))return;   /* v4.51 pelaajakohtainen tila: tasot, varusteet, hautakasat (netchar.js) */
   if(d.t==='snap0'){NET.snap={n:d.n,got:0,p:new Array(d.n)};return;}
   if(d.t==='ps'&&Array.isArray(d.l)){if(NET.mode!=='guest')return;if(started&&performance.now()-NET.lastOut>NET_KEEP*1000)netGuestSend();   /* v4.45 vieraan välilehti taustalla */for(const e of d.l)if(Array.isArray(e)&&e[0]!==NET.id&&typeof npState==='function')npState(e[0],e.slice(1),NET.names.get(e[0])||'');return;}
   if(d.t==='list'&&Array.isArray(d.l)){for(const [id,n] of d.l)if(id!==NET.id)NET.names.set(id,netCleanName(n));return;}
@@ -179,17 +182,17 @@ function netGuestResume(){let j=null;try{j=JSON.parse(sessionStorage.getItem('hm
   if(window.__ldShow)window.__ldShow('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.1);
   netConnect(j.code,1,(ok,s)=>{if(!ok){netGuestEnd(s);return;}
     setCurSlot(-1);s.inv=[];if(typeof NETW!=='undefined'){netWorldReset();NETW.snap=s.netw||{};NETW.ready=false;}   /* v4.47 maailman tunnisteet ladataan, kun peli on käynnissä (networld.js) */
-    {const cr=typeof netCarryTake==='function'?netCarryTake():null;if(cr){s.P=Object.assign({},s.P,cr.P);if(Array.isArray(cr.inv))s.inv=cr.inv;if(Array.isArray(cr.cam))s.cam=cr.cam;}   /* v4.49 DEV-lataus: oma tila säilyy */
-    else if(s.P&&isFinite(s.P.x)){const a=Math.random()*TAU;s.P.x+=Math.cos(a)*1.4;s.P.z+=Math.sin(a)*1.4;if(!s.P.inDun)s.P.y=Math.max(s.P.y,terrainH(s.P.x,s.P.z));}}   /* ei isännän sisään */
+    {const cr=typeof netCarryTake==='function'?netCarryTake():null,ch=typeof ncJoinApply==='function'?ncJoinApply(s):null;if(cr){   /* v4.51 oma tallennettu hahmo tai uusi aloituspisteessä (netchar.js) */s.P=Object.assign({},s.P,cr.P);if(Array.isArray(cr.inv))s.inv=cr.inv;if(Array.isArray(cr.cam))s.cam=cr.cam;}   /* v4.49 DEV-lataus: oma tila säilyy */
+    else if(ch===null&&s.P&&isFinite(s.P.x)){const a=Math.random()*TAU;s.P.x+=Math.cos(a)*1.4;s.P.z+=Math.sin(a)*1.4;if(!s.P.inDun)s.P.y=Math.max(s.P.y,terrainH(s.P.x,s.P.z));}}   /* ei isännän sisään */
     saveLoad(s,`Liityit peliin: ${NET.hostName}`);chatAdd('',`Liityit pelaajan ${NET.hostName} peliin.`,true);NET.lastIn=performance.now();netStatus('');chatTipLater();});
   return true;}
 /* v4.46 käyttäjä: vieras palaa päävalikkoon ILMAN sivun uudelleenlatausta (ennen latautui koko sivu → puhelimessa "napauta pelataksesi").
    Peli jäätyy ja häipyy mustaan, valikko ilman avointa maailmaa + ilmoitus syystä (netmenu.js nmLeave). Muistissa on yhä isännän maailma →
    NET.dirty: seuraava maailman avaus lataa sivun (main.js netDirty). own = pelaaja poistui itse (ei "Yhteys katkesi" -ilmoitusta). */
-function netGuestEnd(why,own){if(NET.ending)return;NET.ending=true;try{sessionStorage.removeItem('hmo_netjoin');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_devg');sessionStorage.removeItem('hmo_netcarry');}catch(e){}
+function netGuestEnd(why,own){if(NET.ending)return;if(typeof ncSave==='function')ncSave();   /* v4.51 hahmo talteen ennen lähtöä (kirjanpidon sääntö) */NET.ending=true;try{sessionStorage.removeItem('hmo_netjoin');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_devg');sessionStorage.removeItem('hmo_netcarry');}catch(e){}
   netSend(NET.r,{t:'bye'});clearTimeout(NET.joinTm);const pr=NET.peer;setTimeout(()=>{try{if(pr)pr.destroy();}catch(e){}},300);
   Object.assign(NET,{mode:'off',peer:null,r:null,u:null,code:'',hostId:'',hostName:'',snap:null,busy:false,dirty:true});NET.names.clear();
-  if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();if(typeof netWorldReset==='function')netWorldReset();NET.hostPause=false;{const e=$('#netPause');if(e)e.hidden=true;}netRunForce(false);
+  if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();if(typeof netWorldReset==='function')netWorldReset();if(typeof ncReset==='function')ncReset();NET.hostPause=false;{const e=$('#netPause');if(e)e.hidden=true;}netRunForce(false);
   if(typeof nmLeave==='function')nmLeave(why,own);else NET.ending=false;}
 function netGuestTick(dt,now){
   NET.sendT-=dt;if(NET.sendT>0||!started)return;NET.sendT=1/NET_HZ;netGuestSend();}
@@ -211,6 +214,7 @@ function netSess(){try{if(NET.mode==='host')sessionStorage.setItem('hmo_nethost'
 function netStop(why,code){if(NET.mode==='guest'){netGuestEnd(why||'',true);return;}if(NET.mode!=='host')return;
   for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:code||'stop'});const prs=[NET.peer,...NET.old];setTimeout(()=>{for(const pr of prs)try{if(pr)pr.destroy();}catch(e){}},300);
   NET.conns.clear();NET.uc.clear();NET.names.clear();NET.tickets.clear();Object.assign(NET,{mode:'off',peer:null,code:'',id:'',old:[],locked:false});if(typeof NDEV!=='undefined')NDEV.all=false;if(typeof netWorldReset==='function')netWorldReset();netSess();if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();
+  try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}if(typeof refreshMenu==='function')refreshMenu();   /* v4.51 isännän pakotettu Käynnissä-tila pois: oma yksinpelin valinta takaisin */
   if(why)msg(why);if(typeof netMenuRender==='function')netMenuRender();}
 /* isäntä: avataan huone, kun moninpelimaailma on käynnissä (myös uudelleenlatauksen jälkeen) */
 let netWantHost=null,netWantLock=null;try{const h=JSON.parse(sessionStorage.getItem('hmo_nethost')||'null');if(h&&h.code){netWantHost=h;netWantLock=h;}}catch(e){}
@@ -222,11 +226,12 @@ function netTick(dt){if(NET.mode==='off'&&!netWantHost)return;const now=performa
   if(NET.mode!=='off'&&typeof netWorldTick==='function')netWorldTick(Math.min(dt,1));   /* v4.47 yhteinen maailma */
   if(NET.mode!=='off'&&typeof netMobsTick==='function')netMobsTick(Math.min(dt,1));   /* v4.48 olennot (netmobs.js) */
   if(typeof netPvpTick==='function')netPvpTick();   /* v4.50 PvP-suoja ja tehostejono (netpvp.js) */
+  if(NET.mode!=='off'&&typeof ncTick==='function')ncTick(Math.min(dt,1));   /* v4.51 hahmon tallennus, taso ja varusteet (netchar.js) */
   if(typeof npTick==='function')npTick(dt,now);if(typeof chatTick==='function')chatTick();}
 addEventListener('pagehide',()=>{if(NET.mode==='guest')netSend(NET.r,{t:'bye'});else if(NET.mode==='host')for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:'quit'});});
 /* v4.45 KORJAUKSET 197: taustalla olevassa välilehdessä selain pysäyttää ruutupäivityksen (requestAnimationFrame) → ilman tätä viestit loppuivat ja toinen
    pelaaja katkesi 10 s:ssa. Ajastin pitää yhteyden yllä (selain ajaa sitä taustallakin vähintään kerran sekunnissa); saapuviin vastataan lisäksi heti (yllä). */
-setInterval(()=>{if(NET.mode==='off')return;const now=performance.now();if(now-NET.tickAt<500)return;try{netTick(Math.min(1,(now-(NET.tickAt||now))/1000)||.25);}catch(e){}},250);
+setInterval(()=>{if(NET.mode==='off')return;const now=performance.now();if(now-NET.tickAt<500)return;try{if(typeof netBgStep==='function')netBgStep(Math.min(1,(now-(NET.tickAt||now))/1000));}catch(e){}   /* v4.51 taustalla osumat oikean kellon mukaan (netpvp.js) */try{netTick(Math.min(1,(now-(NET.tickAt||now))/1000)||.25);}catch(e){}},250);
 /* katkosvahti ajastimessa (ei ruutupäivityksessä): raskaalla koneella ruudut voivat ehtiä ennen jonossa odottavia viestejä → väärä katkos. Kaksi peräkkäistä havaintoa. */
 setInterval(netWatch,1000);
 function netWatch(){if(NET.mode==='off')return;const now=performance.now();

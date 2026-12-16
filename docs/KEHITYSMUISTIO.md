@@ -49,7 +49,17 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   kun matkat ovat lähes samat (≤ 1,5×, molemmat ≤ 30 m); heitot molempiin / vuorotellen / satunnaisesti; ryntäys kauempaan – myös kun toinen on lähitaistelussa
   (jousella ei voi ampua turvasta); maapiikit kahtena rivinä (lähin, sitten seuraava lähin erikseen tarkistettuna); kivisade 50 % jaettuna, 50 % arvottuna.
   Kalmanvartija näkyy vieraille (nukke, herätys, asennot, pomopalkki, musiikki, tehosteet tapahtumina). Uusi moninpelimaailma pitämällä kuten yksinpelissä.
-  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.08.
+  ~~SEURAAVAKSI: vaihe 4~~ (tehty v4.51)
+- **Versio 4.51 (m0.08) – vaihe 4 (pelaajakohtainen tila):** `js/netchar.js`. **PÄÄTÖS:** jokaisella oma reppu, varusteet, taso/XP, terveys, nälkä, saavutukset,
+  tavoitteet, tehtävät, kalakirja, löydöt ja kartan sumu (`NCH_PF`); arkut, rakennukset ja maailma yhteisiä. Vieraan hahmo vieraan selaimeen `hmo_char_<flags.wid>`,
+  ensikertalainen tyhjästä maailman aloituspisteestä. **PÄÄTÖS (kirjanpito):** kesken olevan siirron aikana hahmoon ei tallennu matkalla olevaa tavaraa (enintään
+  lähtötilan verran), arvoesineet eivät tallennu vieraalle. **PÄÄTÖS (hautakasa, yksinpelin tunnun mukaan):** yhteinen maailmassa, **vain omistaja kerää**.
+  Taso nimikyltissä; kilpi, selkäesineet ja koristeltu panssari näkyvät muille. Yhteinen tappo: XP jokaiselle osallistujalle kuten yksinpelissä.
+  **PÄÄTÖS (käyttäjä 16.12., tauko):** isännän taukovalikko aukeaa moninpelissä aina Käynnissä-tilassa, tauko vain Tila-napista; vieraalla nappi harmaana
+  "Pyydä isäntää pitämään tauko".
+  Ideajono (online): kauppa-/antoikkuna toiselle pelaajalle (nyt pudotus maahan), isännän vapautus hylätylle hautakasalle (omistaja ei palaa), isännän
+  maailman tallennus myös vieraan isoista siirroista (kaatumisen palautuksen riski).
+  **SEURAAVAKSI:** vaihe 5 (ulottuvuudet ja luolastot, pomot ja musiikki, nukkuminen, loppujakso, kierrokset, yhteyden palautus) – nosta m0.09.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1028,6 +1038,37 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.51 = m0.08 (Online vaihe 4: pelaajakohtainen tila, 16.12.)
+- Uusi `js/netchar.js` (`NCH`, ladataan netboss.js:n jälkeen). Pelaajan tunniste `hmo_uid` (`ncUid`, hello-viestissä → isännän `g.uid`), maailman tunniste `flags.wid`
+  (`ncHostPrep` ennen tilannekuvaa; save.js `worldMove` kopio poistaa sen). Pelaajan `flags`-avaimet `NCH_PF` (32 kpl), uuden hahmon oletukset `ncPf0` (`tut` 1, `gv` 4, `xpv` 1, `qv` 2).
+- Liittyminen: net.js `netGuestResume` → `ncJoinApply(s)` (oma hahmo tai uusi `LOC.spawn` ± 1,4 m; DEV-latauksen `hmo_netcarry` menee edelle), `netWorldLoad` → `ncAfterLoad`
+  (terveys täyteen uudelle, kuolleena lähteneelle 60 % + sänky, hautakasojen tunnisteet `s.gv`, `NCH.base`).
+- Tallennus `ncSave`/`ncData`: `ncTick` 0,5 s (`NCH_TICK`, muutos = reppu, XP, kuollut, `netSaveOk`) ja 15 s välein (`NCH_FULL`), `netGuestEnd`, `pagehide`, taustalle.
+  Kesken: `ncTrim` lähtötilaan `NCH.base`; arvoesineet `NW_VAL` pois. `netSaveOk` + oma kasa matkalla (`NCH.gq`). Isäntä tallentaa maailman vieraan lähtiessä (`ncGone`).
+- Taso ja varusteet `{t:'pi',i:{l,g:[toinen käsi, kilpi, jousi, vasara, työkalu, haarniska, nuolet]}}` vain muuttuessa, liittyjälle `pis` (`ncPis`). state.js: `backSpec` +
+  `backBuild(G,S)` (selkäesineet mihin tahansa hahmoon), `armorCloth(id)`. netplayers.js: `npTag(nimi,hp,taso)` ("Nimi · taso N"), `ncPiNew` (kilpi `o.off`, selkä `o.bk`),
+  panssari `id#koriste` (KORJAUKSET 211). Moninpeli-näkymän pelaajalistassa taso (`.netLv`).
+- Hautakasat: save.js tallentaa `own`/`on`; `netGraveMine` (player.js playerDie), `netGraveUse` (actions.js interact), `ncGraveLabel`; viestit `gvq`, `gvt`, `gv+`, `gv-`, `gvi`, `gvk`, `gvn`;
+  `NCH_GRAVE_R` 6 m, skannaus `NCH_GSCAN` 0,5 s vain vieraiden ollessa. Vieras ei enää voi kerätä isännän kasaa paikallisesti (KORJAUKSET 212).
+- Tauko (käyttäjä 16.12.): main.js `pauseGame` asettaa isännälle `pauseRun=true` joka valikkokäynnillä; `#bRun`-valinta moninpelissä ei tallennu `hmo_prun`iin
+  (net.js `netStop` palauttaa oman valinnan); vieraalla `#bRun` näkyy `disabled` + `.netNoPause` (harmaa), teksti "Pyydä isäntää pitämään tauko" (ennen piilossa).
+- Taustavälilehti (käyttäjä 16.12., KORJAUKSET 214): netpvp.js `netBgStep(dt)` net.js:n ajastimesta, kun ruutuja ei piirretä (> 0,5 s): `P.invul`, `stagger`, `hurtFlash`,
+  `spawnProt` kuluvat oikean kellon mukaan, tönäisy siirtää heti koko matkan kb/4,5 m (`collideXZ` 0,25 m askelin, `groundAt`, uidessa vain vaakasuunta). PvP-suoja `pvProt`
+  seinäkellosta (`pvNow` = performance.now) – `playTime` ei kulu taustalla. Vaihtoehdot 2–3 (isäntä laskee vieraan hahmon / palvelin) hylätty: raskas, ei tarvetta.
+- Valikko (käyttäjä 16.12.): `#mapName` piiloon, kartta maailmakorteissa omalla rivillä "Kartta: Nimi" (main.js `worldMapLine`, myös Moninpeli-näkymä); riimukoriste
+  80 % logon levyisenä keskellä, `margin-top` −21 px (`.mTitle.hasLogo .tRunes`); ONLINE tiiviimpi (`.olL` margin .015em, gap 10 px); päiden koristeviivat staattisena SVG:nä
+  (kapeneva viiva, kalevalakorujen kierrepunos, hannunvaakuna; esiin `olLineS` = scaleX); moninpelin versio tummempi kulta `#a8823e`.
+- Lisäasetukset (käyttäjä 16.12.): sama `<details>`-laatikko yksin- ja moninpelin maailmalistassa (netmenu.js `madvHtml`/`madvSeed`/`madvBind`, auki-tila `MADV`
+  säilyy uudelleenpiirrossa). DEV-seed siirretty sinne (`#newSeed`, `#netNewSeed`); yksinpelissä laatikko näkyy vain, kun siinä on jotain. **Harvoin tarvittavat uudet
+  maailmalistan asetukset → Lisäasetuksiin.**
+- Tila-nappi (käyttäjä 16.12.): moninpelissä (isäntä) sininen `.on` = Tauko, tavallinen = Käynnissä; yksinpelissä ennallaan (sininen = Käynnissä).
+- Sujuva ONLINE (käyttäjä 16.12.): netmenu.js oma rAF-laskuri `OLF`/`olFpsFrame`: 10 s keskiarvo > `OL_FPS_ON` 50 → `html.olHi` (alle `OL_FPS_OFF` 44 → pois), muistissa
+  `hmo_olfps` (seuraava käynnistys heti). olHi: sisääntulo `olInS` vain transform+opacity (ei blur/filter), kirjainten takana valot `.olGl` (`olGlIn`/`olGlP`, opacity+scale),
+  paikat `olGlPlace` (ResizeObserver). Tila vaihtuu vain, kun ONLINE ei näy (`olVis`) – muuten vaihto aloittaisi sisääntulon alusta. Ei lue `SET`iä.
+- Yhteinen tappo: actions.js `damageMob` → `ncHitMark` (`m.hitL`), netmobs.js `mk` 5. kenttä `ncShareIds`, `netKillCredit` + `ncShareHost`; `NCH_SHARE_T` 30 s, `NCH_BOSS_R` 60 m.
+- Testit: nettest 121 × OK (+13 riviä, mm. taustavälilehti, Tila-napin väri: oma hahmo liittyessä, taso nimikyltissä, kilpi/selkä/panssari, yhteinen tappo, syöminen omaan, yhteinen hautakasa, vain omistaja,
+  keräys, tallennus, kirjanpito, uudelleenliittyminen; isännän kuoleman rivi odottaa ehtoa, KORJAUKSET 213), tarkistus +1 rivi v4.51 (2 riviä päivitetty: v1.56 ja v3.08 lukevat `backBuild`).
 
 ### v4.50 = m0.07 (käyttäjä 17.12.: PvP, tehosteet muille, aggro 1 s, pomot moninpelissä, uusi moninpelimaailma pitämällä)
 - Uusi `js/netpvp.js` (`NETPV`): lähilyönti `netPvpMelee` (actions.js `doMeleeHit`, sama kaari/ulottuma/näköyhteys kuin olennoilla, säde `PV_R` .38), nuoli `netPvpArrow`

@@ -1,0 +1,156 @@
+'use strict';
+/* Hiidenmaa Online – netchar.js (v4.51 = m0.08, vaihe 4: pelaajakohtainen tila). Suunnitelma: docs/MONINPELI.md › Vaihe 4.
+   Kaikki tämän tiedoston toiminnot palaavat heti, kun NET.mode==='off' (yksinpeli ennallaan).
+   - Jokaisella pelaajalla oma hahmo: reppu, varusteet, taso ja XP, terveys, nälkä, saavutukset, tavoitteet, tehtävät, kalakirja, kartan
+     löydöt (NCH_PF = pelaajakohtaiset flags-avaimet + P:n tiedot + kartan sumu). Isännän hahmo on maailman P (tallentuu maailman mukana kuten ennen).
+   - Vieraan hahmo tallentuu vieraan omaan selaimeen maailmakohtaisesti: localStorage 'hmo_char_<wid>' (wid = flags.wid, maailman pysyvä tunniste,
+     isäntä luo sen ensimmäisellä isännöinnillä; kopioitu maailma saa uuden, save.js worldMove). Ensikertalainen aloittaa tyhjästä aloituspisteestä.
+   - KIRJANPITO (KORJAUKSET 201): tallennus aina, kun netSaveOk() (ei siirtoa kesken) → täysi tila. Siirron ollessa kesken tallennetaan
+     "pienempi" reppu: jokaista esinettä enintään yhtä monta kuin viimeisessä varmassa tallennuksessa (NCH.base) → matkalla oleva tavara ei
+     koskaan ole sekä maailmassa että hahmossa. Pahin tapaus katkoksessa = tavara jää maailmaan (tai katoaa juuri matkalla), ei koskaan kahdeksi.
+     Ainutlaatuiset arvoesineet (NW_VAL: avaimet, sinetti, sirpaleet, sydän) eivät tallennu hahmoon – ne palaavat maailmaan vieraan lähtiessä.
+   - Taso ja varusteet muille tapahtumina ({t:'pi'}: taso, toisen käden esine, selkäesineet) vain muuttuessa; isäntä välittää ja kertoo liittyjälle ('pis').
+   - Hautakasa on yhteinen maailmassa (isännän tallennuksessa, omistaja g.own: 'h' = maailman pelaaja, muuten pelaajan tunniste hmo_uid).
+     PÄÄTÖS: vain omistaja voi kerätä (yksinpelin tunnun mukaan: kukaan ei vie kuolleen tavaroita). Vieraan kasa isännälle 'gvq', keräys 'gvt'→'gvk'.
+   - Yhteinen tappo: XP ja tilastot jokaiselle osallistujalle (osuma NCH_SHARE_T s sisällä; pomossa myös NCH_BOSS_R m säteellä olevat) kuten yksinpelissä. */
+const NCH_V=1,NCH_TICK=.5,NCH_FULL=15,NCH_SHARE_T=30,NCH_BOSS_R=60,NCH_GRAVE_R=6,NCH_GSCAN=.5,NCH_BUF=200;
+const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead'];
+const ncPf0=()=>({xp:0,cnt:{},ach:{},first:{},goal:0,gv:4,xpv:1,qv:2,tut:1,disc:{},runes:{},bio:{meadow:1},seen:{}});   /* uusi hahmo (tut 1: ei opastusta, joka pysäyttäisi) */
+const NCH={uid:'',wid:'',base:null,sig:'',t:0,full:NCH_FULL,fresh:false,dead:false,gv:null,gq:new Map(),gc:0,gm:new Map(),gn:0,gsT:0,gt:null,pi:new Map(),my:'',buf:[]};
+const ncOn=()=>typeof NET!=='undefined'&&NET.mode!=='off';
+/* pelaajan pysyvä tunniste (tässä selaimessa) */
+function ncUidClean(u){u=String(u||'');return /^[a-z0-9]{6,24}$/.test(u)?u:'';}
+function ncUid(){if(NCH.uid)return NCH.uid;let u='';try{u=ncUidClean(localStorage.getItem('hmo_uid'));}catch(e){}
+  if(!u){u=(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).slice(0,16);try{localStorage.setItem('hmo_uid',u);}catch(e){}}return NCH.uid=u;}
+const ncKey=w=>'hmo_char_'+w;
+function ncLoad(w){if(!w)return null;try{const c=JSON.parse(localStorage.getItem(ncKey(w))||'null');return c&&typeof c==='object'&&c.v===NCH_V?c:null;}catch(e){return null;}}
+function ncCount(I){const m=new Map();for(const s of I)if(s)m.set(s.id,(m.get(s.id)||0)+(s.n|0));return m;}
+/* poistaa k kappaletta lopusta (kopio repusta, ei pelin reppu) */
+function ncTrim(I,id,k){for(let i=I.length-1;i>=0&&k>0;i--){const s=I[i];if(!s||s.id!==id)continue;const t=Math.min(k,s.n|0);k-=t;if(t>=(s.n|0)){I[i]=null;continue;}s.n-=t;if(Array.isArray(s.fl)&&s.fl.length>s.n)s.fl=s.fl.slice(0,s.n);}}
+
+/* ---------------- VIERAS: liittyminen ---------------- */
+/* tilannekuva s (isännän maailma) → oma hahmo tilalle. Palauttaa hahmon tiedot ({} = uusi). net.js netGuestResume */
+function ncJoinApply(s){const F=s.flags||(s.flags={}),w=String(F.wid||'');NCH.wid=w;NCH.base=null;NCH.sig='';NCH.gq.clear();NCH.gm.clear();NCH.gt=null;NCH.buf=[];NCH.my='';
+  const c=ncLoad(w);NCH.fresh=!c;NCH.dead=!!(c&&c.dead);NCH.gv=Array.isArray(s.gv)?s.gv:null;
+  for(const k of NCH_PF)delete F[k];const pf=c&&c.pf&&typeof c.pf==='object'?c.pf:ncPf0();for(const k of NCH_PF)if(pf[k]!==undefined)F[k]=pf[k];
+  const P0=s.P||{},q=c&&c.P||{},ok=c&&[q.x,q.y,q.z].every(v=>typeof v==='number'&&isFinite(v));
+  let x,z,y;if(ok&&!NCH.dead){x=q.x;y=q.y;z=q.z;}else{const a=Math.random()*TAU;x=LOC.spawn.x+Math.cos(a)*1.4;z=LOC.spawn.z+Math.sin(a)*1.4;y=terrainH(x,z);}   /* isännän maailman aloituspiste */
+  s.P=Object.assign({},P0,{x,y,z,hp:c&&isFinite(q.hp)&&q.hp>0?q.hp:100,stam:c&&isFinite(q.stam)?q.stam:100,hunger:c&&isFinite(q.hunger)?q.hunger:80,buffs:c&&q.buffs&&typeof q.buffs==='object'?q.buffs:{},
+    spawn:c&&q.spawn&&isFinite(q.spawn.x)?q.spawn:null,deaths:c?q.deaths|0:0,kills:c?q.kills|0:0,packLv:c?q.packLv|0:0,inDun:false,realm:null});
+  s.inv=c&&Array.isArray(c.inv)?c.inv.map(o=>o&&typeof o==='object'&&ITEMS[o.id]&&o.n>0?o:null):[];
+  if(c&&Array.isArray(c.cam)&&c.cam.every(v=>typeof v==='number'&&isFinite(v)))s.cam=c.cam;
+  s.explored=c&&typeof c.ex==='string'?c.ex:null;   /* kartan sumu omasta (uudella tyhjä) */
+  return c||{};}
+/* maailma ladattu ja peli käynnissä (networld.js netWorldLoad) */
+function ncAfterLoad(){if(NET.mode!=='guest')return;
+  if(NCH.fresh){P.hp=maxHp();P.stam=maxStam();}
+  else if(NCH.dead){const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);   /* kuoli edellisellä kerralla: herää kuten respawn */
+    if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);P.hp=maxHp()*.6;P.stam=maxStam();P.hunger=Math.max(P.hunger,40);}
+  P.hp=Math.min(P.hp,maxHp());NCH.dead=false;
+  if(NCH.gv)for(let i=0;i<graves.length&&i<NCH.gv.length;i++){const g=graves[i],k=NCH.gv[i];if(k){g.gid=k;NCH.gm.set(k,g);}}NCH.gv=null;
+  NCH.base=ncCount(inv);NCH.t=0;const B=NCH.buf;NCH.buf=[];for(const d of B)try{netCharDataG(d);}catch(e){console.error(e);}
+  ncSave();}
+function ncReset(){NCH.wid='';NCH.base=null;NCH.sig='';NCH.gq.clear();NCH.gm.clear();NCH.gt=null;NCH.buf=[];NCH.pi.clear();NCH.my='';NCH.fresh=NCH.dead=false;}
+
+/* ---------------- VIERAS: tallennus ---------------- */
+function ncData(){const safe=typeof netSaveOk!=='function'||netSaveOk();
+  let I=inv.map(s=>s&&!NW_VAL.includes(s.id)?JSON.parse(JSON.stringify(s)):null);   /* arvoesineet palaavat maailmaan (ei kopiota) */
+  const cnt=ncCount(I);if(!safe&&NCH.base)for(const [id,n] of cnt){const b=NCH.base.get(id)||0;if(n>b)ncTrim(I,id,n-b);}   /* siirto kesken: ei enempää kuin viimeksi varmasti */
+  const pf={};for(const k of NCH_PF)if(flags[k]!==undefined)pf[k]=flags[k];
+  return {safe,cnt,d:{v:NCH_V,wid:NCH.wid,at:Date.now(),name:NET.name,host:NET.hostName,dead:P.dead?1:0,
+    P:{x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,packLv:P.packLv},
+    cam:[camYaw,camPitch],inv:I,pf,ex:btoa(String.fromCharCode.apply(null,packBits(explored)))}};}
+function ncSave(){if(typeof NET==='undefined'||NET.mode!=='guest'||!started||!NCH.wid||!NCH.base||(typeof NETW!=='undefined'&&!NETW.ready))return false;
+  const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;return true;}
+addEventListener('pagehide',()=>{try{ncSave();}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{ncSave();}catch(e){}});
+
+/* ---------------- taso ja varusteet muille ---------------- */
+function ncLv(id){if(typeof NET!=='undefined'&&id===NET.id)return typeof lvlInfo==='function'?lvlInfo().L:0;const i=NCH.pi.get(id);return i?i.l|0:0;}
+function ncPiMine(){return {l:lvlInfo().L,g:[offId||'',...backSpec]};}   /* offId = näkyvä toisen käden esine (state.js updateGear) */
+function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArray(i.g)?i.g.slice(0,7):[],it=v=>typeof v==='string'&&ITEMS[v]?v:'';
+  return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0]};}
+function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=typeof NP!=='undefined'&&NP.get(id);if(o)ncPiNew(o);if(typeof netMenuRender==='function'&&$('#menu')&&!$('#menu').hidden)netMenuRender();}
+/* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
+function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;
+  if(o.tag&&o.tag.userData.lv!==i.l){const t=o.tag;F.g.remove(t);npDisposeTag(t);o.tag=npTag(t.userData.name,o.hpS!=null&&o.hpS<.999?o.hpS:null,i.l);F.g.add(o.tag);}
+  const off=i.g[0];if(off!==(o.offId||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}
+  const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{backBuild(o.bk,i.g.slice(1));}catch(e){}}}
+function ncPiTick(){if(!started||(NET.mode==='guest'&&!NETW.ready))return;const i=ncPiMine(),s=JSON.stringify(i);if(s===NCH.my)return;NCH.my=s;
+  if(NET.mode==='guest')netSend(NET.r,{t:'pi',i});else for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'pi',id:NET.id,i});}
+/* isäntä: liittyjälle kaikkien tiedot (net.js netHostJoin) */
+function ncPis(c){if(NET.mode!=='host')return;const l=[[NET.id,ncPiMine()]];for(const [id,i] of NCH.pi)if(NET.conns.has(id))l.push([id,i]);netSend(c,{t:'pis',l});}
+
+/* ---------------- yhteinen tappo (isäntä) ---------------- */
+function ncHitMark(m){if(typeof NET==='undefined'||NET.mode!=='host')return;(m.hitL||(m.hitL={}))[m.hitBy||NET.id]=playTime;}
+const ncBoss=m=>m.def&&(m.def.ai==='boss'||m.def.ai==='rboss');
+function ncPart(m,id,T){const t=m.hitL&&m.hitL[id];if(t!=null&&playTime-t<=NCH_SHARE_T)return true;return ncBoss(m)&&!!T&&!T.dead&&dist2(T.pos.x,T.pos.z,m.pos.x,m.pos.z)<=NCH_BOSS_R*NCH_BOSS_R;}
+function ncShareHost(m){return NET.mode==='host'&&!P.dead&&ncPart(m,NET.id,P);}
+function ncShareIds(m){if(NET.mode!=='host')return 0;const by=m.hitBy||NET.id,l=[];for(const g of NET.conns.values()){if(!g.joined||g.id===by)continue;const T=typeof NMOB!=='undefined'&&NMOB.tg.get(g.id);if(ncPart(m,g.id,T))l.push(g.id);}return l.length?l:0;}
+
+/* ---------------- hautakasat ---------------- */
+const ncGrav=k=>NCH.gm.get(k)||null;
+function ncMine(g){if(!g.own)return NET.mode!=='guest';return NET.mode==='host'?g.own==='h':g.own===ncUid();}
+function ncGraveLabel(g){if(!ncOn()||ncMine(g))return '';return `Hautakasa: ${g.on||'toinen pelaaja'} (vain hän voi kerätä)`;}
+/* oma kuolema (player.js playerDie): isäntä merkitsee omakseen, vieras lähettää isännälle */
+function netGraveMine(g){if(!ncOn()||!g)return;g.on=NET.name;
+  if(NET.mode==='host'){g.own='h';return;}
+  g.own=ncUid();g.cid=++NCH.gc;NCH.gq.set(g.cid,g);ncSave();   /* reppu tyhjänä talteen ennen lähetystä */
+  netSend(NET.r,{t:'gvq',c:g.cid,x:nwR(g.x),y:nwR(g.y),z:nwR(g.z),dim:g.dim||'world',items:g.items});}
+/* E hautakasaan (actions.js interact): true = käsitelty täällä */
+function netGraveUse(g){if(!ncOn())return false;
+  if(!ncMine(g)){msg(`Vain ${g.on||'kasan omistaja'} voi kerätä tämän hautakasan.`,'warn');return true;}
+  if(NET.mode==='host')return false;   /* oma kasa: kuten yksinpelissä (vain omistaja → ei kilpailua) */
+  if(!g.gid){msg('Hautakasa on vielä matkalla isännälle – odota hetki.','warn');return true;}
+  if(!fitsAll(g.items.filter(Boolean))){msg('Reppuun ei mahdu kaikkea – tee tilaa.','warn');return true;}
+  if(NCH.gt&&performance.now()-NCH.gt.at<4000)return true;NCH.gt={k:g.gid,at:performance.now()};netSend(NET.r,{t:'gvt',k:g.gid});return true;}
+function ncGraveRec(g){return [g.gid,nwR(g.x),nwR(g.y),nwR(g.z),g.dim||'world',g.own||'',g.on||'',g.items,g.cp?g.c||0:0,g.cp||''];}
+/* isäntä: tunnisteet ja muutokset (uusi, tyhjeni, poistui) tapahtumina */
+function ncHostGraves(){const add=[],chg=[],seen=new Set();
+  for(const g of graves){if(!g.own){g.own='h';g.on=g.on||NET.name;}   /* yksinpelissä syntynyt kasa = maailman pelaajan (isäntä) */
+    if(!g.gid){g.gid=++NCH.gn;NCH.gm.set(g.gid,g);g._gs=JSON.stringify(g.items);add.push(ncGraveRec(g));g.cp=null;}
+    else{const s=JSON.stringify(g.items);if(s!==g._gs){g._gs=s;chg.push([g.gid,g.items]);}}seen.add(g.gid);}
+  const del=[];for(const [k] of NCH.gm)if(!seen.has(k)){NCH.gm.delete(k);del.push(k);}
+  if(add.length)nwAll({t:'gv+',l:add});if(chg.length)nwAll({t:'gvi',l:chg});if(del.length)nwAll({t:'gv-',l:del});}
+/* isäntä ennen tilannekuvaa (net.js netHostJoin) */
+function ncHostPrep(){if(NET.mode!=='host')return;if(!flags.wid)flags.wid=netCode()+netCode();ncHostGraves();}
+function ncSnap(s){s.gv=graves.map(g=>g.gid||0);}
+/* vieras lähti: maailma talteen (sen tavarat ja kasat ovat nyt maailmassa) */
+function ncGone(pid,g){NCH.pi.delete(pid);if(NET.mode==='host'&&g&&g.joined&&started&&curList==='mp'&&curSlot>=0&&typeof saveGame==='function')saveGame(true);}
+
+/* ---------------- viestit ---------------- */
+function netCharData(pid,d){const g=NET.conns.get(pid);switch(d.t){
+  case 'pi':{const i=ncPiClean(d.i);if(!i)return true;ncPiApply(pid,i);nwAll({t:'pi',id:pid,i},pid);return true;}
+  case 'gvq':{if(!g||typeof d.c!=='number'||!nwFin(d.x,d.y,d.z))return true;const items=nwItems(d.items).filter(Boolean);if(!items.length)return true;
+    makeGrave({x:d.x,y:d.y,z:d.z,items,dim:typeof d.dim==='string'?d.dim:'world',own:g.uid||'x'+pid,on:g.name});const gr=graves[graves.length-1];gr.c=d.c;gr.cp=pid;ncHostGraves();return true;}
+  case 'gvt':{const gr=ncGrav(d.k),gp=typeof nwGuestPos==='function'?nwGuestPos(pid):null;let why='';
+    if(!gr||!graves.includes(gr))why='Hautakasaa ei enää ole.';else if(!g||gr.own!==(g.uid||'x'+pid))why=`Vain ${gr.on||'kasan omistaja'} voi kerätä tämän hautakasan.`;
+    else if(!gp||dist2(gp.x,gp.z,gr.x,gr.z)>NCH_GRAVE_R*NCH_GRAVE_R)why='Liian kaukana.';
+    if(why){nwTo(pid,{t:'gvn',k:d.k,why});return true;}
+    const items=gr.items.filter(Boolean);gr.items.length=0;graveVanish(gr);ncHostGraves();nwTo(pid,{t:'gvk',k:d.k,items});return true;}
+  }return false;}
+const NCH_GT=new Set(['pi','pis','gv+','gv-','gvi','gvk','gvn']);
+function netCharDataG(d){if(!NCH_GT.has(d.t))return false;
+  if(d.t!=='pi'&&d.t!=='pis'&&!(started&&NETW.ready&&NCH.base)){if(NCH.buf.length<NCH_BUF)NCH.buf.push(d);return true;}   /* maailma latautuu vielä */
+  const L=Array.isArray(d.l)?d.l:[];
+  switch(d.t){
+  case 'pi':if(typeof d.id==='string'&&d.id!==NET.id)ncPiApply(d.id,d.i);break;
+  case 'pis':for(const e of L)if(Array.isArray(e)&&typeof e[0]==='string'&&e[0]!==NET.id)ncPiApply(e[0],e[1]);break;
+  case 'gv+':for(const r of L){if(!Array.isArray(r))continue;const [k,x,y,z,dim,own,on,items,c,cp]=r;if(!k||NCH.gm.has(k)||!nwFin(x,y,z))continue;
+      let g=null;if(cp===NET.id&&c)g=NCH.gq.get(c)||null;
+      if(g){NCH.gq.delete(c);if(!graves.includes(g))continue;}   /* oma kasa perillä */
+      else{makeGrave({x,y,z,items:nwItems(items),dim:typeof dim==='string'?dim:'world',own:String(own||''),on:netCleanName(on)});g=graves[graves.length-1];}
+      g.gid=k;g.own=String(own||'');g.on=netCleanName(on)||g.on;NCH.gm.set(k,g);}break;
+  case 'gvi':for(const [k,items] of L){const g=ncGrav(k);if(g)g.items=nwItems(items);}break;
+  case 'gv-':for(const k of L){const g=ncGrav(k);NCH.gm.delete(k);if(!g||!graves.includes(g))continue;
+      if(g.mesh&&g.mesh.visible&&dist2(g.x,g.z,P.pos.x,P.pos.z)<60*60)graveVanish(g);else removeGrave(g);}break;
+  case 'gvk':{NCH.gt=null;const items=nwItems(d.items).filter(Boolean);for(const s of items)nwGive(s.id,s.n,s.q||1);if(items.length){msg('Sait tavarasi takaisin.','loot');sfx('pickup');}ncSave();break;}
+  case 'gvn':NCH.gt=null;if(d.why)msg(String(d.why).slice(0,90),'warn');break;
+  }return true;}
+
+/* ---------------- tick (net.js netTick) ---------------- */
+function ncTick(dt){if(!ncOn())return;NCH.t-=dt;if(NCH.t>0)return;NCH.t=NCH_TICK;ncPiTick();
+  if(NET.mode==='host'){NCH.gsT-=NCH_TICK;if(NCH.gsT<=0&&typeof nwAny==='function'&&nwAny()){NCH.gsT=NCH_GSCAN;ncHostGraves();}return;}
+  if(!NCH.base)return;NCH.full-=NCH_TICK;
+  const s=JSON.stringify(inv)+'|'+(flags.xp|0)+'|'+(P.dead?1:0)+'|'+(typeof netSaveOk==='function'&&netSaveOk()?1:0);
+  if(s!==NCH.sig||NCH.full<=0){NCH.sig=s;ncSave();}}

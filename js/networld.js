@@ -225,7 +225,8 @@ function netWorldLoad(w){nwFlPrime();NETW.pm.clear();NETW.dm.clear();NETW.touch.
     const bySrc=new Map();for(const [k,src,a] of w.lg||[]){if(!bySrc.has(src))bySrc.set(src,{a,keys:new Set()});bySrc.get(src).keys.add(k);}
     for(const [src,o] of bySrc){const n=nwNode(src);if(!n)continue;const before=new Set(logs);spawnLogs(n,o.a);for(const lg of [...logs])if(!before.has(lg)&&!o.keys.has(lg.key))removeLog(lg);}
     nwEnvApply(w.env);}
-  weather.until=playTime+1e6;NETW.ready=true;const B=NETW.buf;NETW.buf=[];for(const d of B)try{netWorldDataG(d);}catch(e){console.error(e);}}
+  weather.until=playTime+1e6;NETW.ready=true;const B=NETW.buf;NETW.buf=[];for(const d of B)try{netWorldDataG(d);}catch(e){console.error(e);}
+  if(typeof ncAfterLoad==='function')ncAfterLoad();}   /* v4.51 oma hahmo valmiiksi: terveys, hautakasojen tunnisteet, tallennuksen lähtötila (netchar.js) */
 /* vieras: isännän viestit. Palauttaa true, jos viesti oli maailman viesti. */
 const NW_GT=new Set(['clOk','clNo','fvr','ack','tf','fv','env','nk','nr','lg-','pc+','pc-','ph','pd','dr+','dr-','drn','drp','pickOk','pickNo','bldNo','rmOk','rmNo','drNo','took','tkNo','lkOk','lkNo','fc']);
 function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.ready){if(NETW.buf.length<NW_BUF)NETW.buf.push(d);return true;}const L=Array.isArray(d.l)?d.l:[];
@@ -353,7 +354,7 @@ function netClaim(m,k,run,data){if(typeof NET==='undefined'||NET.mode==='off'||!
   if(netHost()){const v=NW_CL[m](k,NET.id,data);if(v==null)msg('Joku ehti ensin.','warn');else run(v);return true;}
   const c=++NETW.cid2;NETW.cl.set(c,run);nwUp({t:'cl',m,k,c,d:data});return true;}
 /* vaihe 4: vieraan hahmon tallennus vain, kun mikään siirto ei ole kesken */
-function netSaveOk(){if(typeof NET==='undefined'||NET.mode!=='guest')return true;return NETW.sq<=NETW.ack&&!NETW.mine&&!NETW.want&&!NETW.cl.size&&!drops.some(d=>d.cid&&!d.nid);}
+function netSaveOk(){if(typeof NET==='undefined'||NET.mode!=='guest')return true;return NETW.sq<=NETW.ack&&!NETW.mine&&!NETW.want&&!NETW.cl.size&&!drops.some(d=>d.cid&&!d.nid)&&!(typeof NCH!=='undefined'&&NCH.gq.size);}   /* v4.51 + oma hautakasa matkalla isännälle (netchar.js) */
 
 /* ---------- joka ruutu (net.js netTick) ---------- */
 function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now();

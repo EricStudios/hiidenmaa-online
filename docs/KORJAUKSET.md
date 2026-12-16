@@ -1402,3 +1402,34 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** isäntä antaa liittyvälle 50 s armonajan (`g.last = nyt + NET_LOAD_GRACE`), mutta vieraan **ensimmäinen viesti juuri ennen raskasta maailman latausta**
   asetti `g.last = nyt` → armonaika katosi. Lataus kesti ~13 s ilman viestejä → katkosvahti (`netWatch`, 10 s) pudotti vieraan.
 - **Ratkaisu:** `netHostData`: `g.last = Math.max(g.last, nyt)`. **Aikaleimaa, jossa on armonaika tulevaisuudessa, ei saa nollata saapuvalla viestillä.**
+
+## 211. Moninpeli: koristeltu panssari ei näkynyt muille (v4.50 → korjattu v4.51)
+- **Oire (huomattu koodatessa):** pelaajalla, jonka panssari oli koristeltu (v3.88), muut näkivät hahmon ilman panssaria.
+- **Syy:** sijaintiviestin panssari on `armorId` = `'id#koriste'` (state.js `updateGear`), mutta netplayers.js `npTick` haki `ITEMS[st.a]` koko merkkijonolla → ei löytynyt → `buildArmor(F,null)`.
+  Lisäksi vaatteen väri ei vaihtunut muilla.
+- **Ratkaisu:** `npTick` jakaa `'id#koriste'` → `buildArmor(F,id,koriste)` ja värjää `F.cloth` funktiolla `armorCloth(id)` (state.js, sama kuin omalla hahmolla).
+  **Kun oma ulkoasun avain saa lisäosan (`#…`), pura se myös muiden hahmoissa.** Testi: nettest "kilpi, selkäesineet ja koristeltu panssari".
+
+## 212. Moninpeli: vieras pystyi keräämään isännän hautakasan paikallisesti – kopio (v4.47 → korjattu v4.51)
+- **Oire (huomattu läpikäynnissä):** tilannekuvassa vieras sai isännän hautakasat sisältöineen; E kasaan antoi tavarat vieraan reppuun, mutta isännän maailmassa
+  kasa säilyi → tavarat kahdessa paikassa (KORJAUKSET 201:n kirjanpidon aukko).
+- **Ratkaisu:** hautakasat ovat isännän (tunniste `gid`, omistaja `own`), keräys vain omistajalle ja vieraalla isännän kautta (`gvt` → isäntä poistaa → `gvk`).
+  netchar.js `netGraveUse` ennen paikallista keräystä (actions.js `interact`). **Jokainen tavaraa sisältävä maailman kohde (arkku, kasa, pakki …) → varaus, tapahtuma,
+  lunastus tai isännän anto – ei koskaan paikallista ottoa vieraalla.**
+
+## 213. nettest: isännän kuoleman rivi kaatui ja veti mukanaan seuraavat (v4.51, testi)
+- **Oire:** "isännän kuolema ei pysäytä maailmaa" epäonnistui, sen jälkeen "v4.50 aggro" ja pomorivi (TypeError `length` of null) – koko testi keskeytyi.
+- **Syy:** rivi odotti kiinteät 1,5 s ja vaati peliajan edenneen 0,3 s; raskaassa testiselaimessa peliaika etenee ~0,3 s/s → raja ylittyi juuri ja juuri tai ei.
+  Kun ehto petti, `&&` ohitti `respawn()`-kutsun → isäntä jäi kuolleeksi → seuraavat rivit (kohteena isäntä) kaatuivat. Pelin vika ei ollut.
+- **Ratkaisu:** odotus ehtona (`W(h,t=>playTime>t+.3,…,20000)`). **Testissä ei kiinteitä odotuksia peliajan etenemiselle; tilaa palauttava kutsu
+  (respawn ym.) ei saa jäädä `&&`-ketjun taakse, jos seuraavat rivit tarvitsevat sitä.**
+- **Sama ajo:** "paikallaan"-rivi vaati 0 rakennusviestiä 4 s:ssa, mutta isännän suunniteltu tasaus (`NW_SLOW` 10 s, palava nuotio) osuu ikkunaan ~40 %:ssa → sallitaan 1.
+
+## 214. Moninpeli: taustavälilehdellä (tai jumissa) oleva vieras oli kuolematon (v4.44 → korjattu v4.51)
+- **Oire:** isäntä löi vierasta, jonka välilehti oli taustalla (testattu kahdella välilehdellä samassa selaimessa): ei vahinkoa toisesta osumasta alkaen, ei tönäisyä.
+- **Syy:** taustalla `requestAnimationFrame` ei kutsu → `updatePlayer` ei aja. `hurtPlayer` asettaa `P.invul=.25`, joka vähenee vain player.js:ssä → jää päälle
+  → kaikki seuraavat osumat ohitetaan. Tönäisy (`P.kbx/kbz`) lisätään vasta ruudussa. PvP-suoja `pvProt` vertasi `playTime`a, joka ei kulu taustalla.
+- **Ratkaisu:** net.js:n ajastin (250 ms, kun ruutuja ei ole tullut 0,5 s) kutsuu `netBgStep(dt)` (netpvp.js): suoja-ajat kuluvat seinäkellon mukaan ja tönäisy siirtää
+  heti koko matkan seinät huomioiden; PvP-suoja `pvNow()` = performance.now. **Uusi pelaajan aikalaskuri, jonka pitää kulua myös taustalla → `netBgStep`iin.**
+  Testi: nettest "taustavälilehti" (rAF pysäytetty, kaksi osumaa).
+

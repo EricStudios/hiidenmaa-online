@@ -14,7 +14,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
 | 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
 | 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06; PvP, tehosteet muille, aggro 1 s ja Kalmanvartija v4.50 m0.07) |
-| 4 | Pelaajakohtainen tila | tulossa |
+| 4 | Pelaajakohtainen tila | valmis (v4.51 m0.08) |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
@@ -197,7 +197,7 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
   kunnes maailma on ladattu.
 - **Vielä ei yhteisiä** (vieraalle ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): Hautakumpu ja ulottuvuudet, alttari ja nukkuminen –
   ne kuuluvat vaiheeseen 5. (v4.48: olennot ovat isännän – vaihe 3.)
-- **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
+- **Luottamus:** vieraan reppu on vieraan oma (vaihe 4: hänen selaimessaan), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
   Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
 - **Kirjanpito – ei kopioita (käyttäjä 16.12.):** jokaisella tavaralla on aina yksi omistaja (maailma = isäntä, reppu = pelaaja), ja siirto niiden välillä
   on yksi isännän vahvistama tapahtuma. (1) **Varaus:** arkut, pata, uuni, pöytä, löytöarkut, maassa olevat pakit – yksi kerrallaan. (2) **Tapahtuma**
@@ -243,7 +243,7 @@ Toteutus (v4.48, m0.05): `js/netmobs.js` + koukut (`typeof …==='function'`-ehd
   (`spawnDrop`) syntyy isännän maailmaan → networld.js jakaa sen kaikille tunnisteella → ei kopioita (kirjanpito).
 - **Kuolema ja herääminen pelaajakohtaisia:** kuollut pelaaja ei ole kohde, maailma jatkuu muille isännän kuollessa (`netDeadStep` – ennen
   isännän kuolema pysäytti olennot vierailta, KORJAUKSET 203). Vieraan herätessä isäntä raivaa heräämispaikan (`respawnClear`, `rsp`).
-  Vieraan hautakasa on vielä vieraan oma (reppu vaihe 4).
+  Vieraan hautakasa on yhteisessä maailmassa (v4.51, vaihe 4).
 - **Vieras ei kuormita isäntää:** viestit vain muutoksista, vieraan pyynnöt tarkistetaan ja rajoitetaan; yhden vieraan katkos ei pysäytä muita
   (proksi poistuu `nmPlayerGone`, olennot valitsevat uuden kohteen).
 
@@ -279,6 +279,34 @@ Toteutus (v4.48, m0.05): `js/netmobs.js` + koukut (`typeof …==='function'`-ehd
 - **Tallennussääntö (valmiina v4.47):** vieraan hahmo tallennetaan vain, kun `netSaveOk()` (ei kuittaamattomia muutoksia, varausta, lunastusta eikä
   odottavaa pudotusta). Pahin tapaus katkoksessa = tavara jää maailmaan, ei koskaan kahdeksi. Isäntä tallentaa maailman kuten ennen.
 - Arkut ja rakennukset ovat yhteisiä.
+
+Toteutus (v4.51, m0.08): `js/netchar.js` (`NCH`) + koukut (`typeof …==='function'`; yksinpelissä palaavat heti).
+- **Mikä on pelaajan omaa:** `P` (paikka, terveys, kestävyys, nälkä, vahvistukset, sänky, kuolemat, tapot, repun taso), reppu (varusteet ovat repun paikoissa),
+  kamera, kartan sumu ja pelaajakohtaiset `flags`-avaimet `NCH_PF` (xp, laskurit, saavutukset, ensikerrat, tavoitteet, tehtävät `qi`, koetukset, vinkit,
+  kalakirja, ammusvalinta, löydöt `disc`/`runes`/`bio`, seikkailijan nimi …). Kaikki muu `flags` on maailman (isännän). **Uusi pelaajan edistymistä kuvaava
+  `flags`-avain → lisää `NCH_PF`:ään**, muuten vieras saisi isännän arvon ja se katoaisi vieraalta.
+- **Maailman tunniste** `flags.wid` (isäntä luo ensimmäisellä isännöinnillä, kulkee tilannekuvassa; kopio saa uuden, save.js `worldMove`). Koodi voi vaihtua (Uusi koodi),
+  tunniste ei. Pelaajan tunniste `hmo_uid` (selainkohtainen, hello-viestissä) = hautakasan omistaja.
+- **Liittyminen:** `ncJoinApply` korvaa tilannekuvan pelaajaosat omalla tallennetulla hahmolla tai uudella (taso 1, tyhjä reppu, maailman aloituspiste `LOC.spawn`,
+  `tut` 1 = ei pysäyttävää opastusta; tehtävät kurotaan hiljaa kiinni maailman tilaan). `ncAfterLoad` (networld.js `netWorldLoad`): terveys, kuolleena lähteneen herätys,
+  hautakasojen tunnisteet, tallennuksen lähtötila `NCH.base`.
+- **Kirjanpito (PÄÄTÖS):** tallennus 0,5 s välein muutoksesta ja 15 s välein muuten, lähtiessä (`netGuestEnd`), `pagehide` ja taustalle siirtyessä. Kun `netSaveOk()`,
+  tallennetaan täysi tila ja se on uusi lähtötila. Kun siirto on kesken, tallennetaan reppu, jossa jokaista esinettä on enintään lähtötilan verran (`ncTrim`) →
+  saatu mutta vahvistamaton tavara ei tallennu, annettu näkyy heti poissa. Kahden vaiheen (varaus/tapahtuma/lunastus) kaikissa katkoskohdissa tavara on
+  korkeintaan yhdessä paikassa. Arvoesineet `NW_VAL` eivät tallennu (palaavat maailmaan, kun vieras lähtee). Isäntä tallentaa maailman vieraan lähtiessä (`ncGone`).
+  Jäljelle jäävä riski: jos isännän selain kaatuu ennen maailman tallennusta, maailma palaa edelliseen tallennukseen, mutta vieraan hahmo ei.
+- **Taso ja varusteet** tapahtumina `{t:'pi',i:{l,g}}` vain muuttuessa (taso, toisen käden esine `offId`, selkäesineet `backSpec` → state.js `backBuild`); isäntä välittää
+  ja kertoo liittyjälle (`pis`). Nimikyltti `npTag(nimi,hp,taso)`. Koristeltu panssari `id#koriste` näkyy nyt muille (KORJAUKSET 211).
+- **Hautakasat (PÄÄTÖS: vain omistaja kerää):** kasa on yhteisessä maailmassa (isännän tallennus, `own`/`on`). Isännän oma = `'h'` (myös yksinpelistä tulleet),
+  vieraan = hänen `hmo_uid`. Vieras kuolee → reppu tyhjänä talteen → `gvq` → isäntä luo kasan → `gv+` kaikille (vieraan oma saa tunnisteen). Keräys `gvt` → isäntä
+  tarkistaa omistajan ja etäisyyden (6 m), poistaa kasan → `gvk` tavarat vieraalle (ylimenevät maahan). Isännän skannaus 0,5 s (`gv+`/`gvi`/`gv-`) vain kun vieraita on.
+- **Yhteinen tappo:** isäntä kirjaa osujat `m.hitL` (`damageMob` → `ncHitMark`); kuolinviestin `mk` 5. kenttä = muut osallistujat (osuma `NCH_SHARE_T` 30 s, pomossa myös
+  elossa alle `NCH_BOSS_R` 60 m), jokainen ajaa `mobKillStats`:n itse. Isäntä saa omansa, jos osallistui (`netKillCredit` → `ncShareHost`).
+- **Taustavälilehti (käyttäjä 16.12., v4.51):** ilman palvelinta jokainen laskee oman hahmonsa. Taustalla ruudut pysähtyvät, joten net.js:n ajastin ajaa
+  `netBgStep`in: vahinko, kuolema ja tönäisy tulevat heti oikean kellon mukaan (KORJAUKSET 214). Isäntä ei laske vieraan hahmoa (raskas, ei tarvetta).
+- **Tauko (käyttäjä 16.12., v4.51):** isännän taukovalikko aukeaa moninpelissä aina Käynnissä-tilassa (main.js `pauseGame`), tauko vasta Tila-napista; valinta ei
+  tallennu yksinpelin asetukseen `hmo_prun` (palautuu `netStop`issa). Vieraalla Tila-nappi harmaana (`disabled`, `.netNoPause`): "Pyydä isäntää pitämään tauko".
+- **Suora anto** toiselle pelaajalle: ei erillistä toimintoa – pudotus maahan (Q / raahaus) on kirjanpidon mukainen ja toimii (ideajonossa kauppaikkuna).
 
 ### Vaihe 5 – loput
 
