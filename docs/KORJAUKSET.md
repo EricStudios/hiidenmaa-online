@@ -1335,6 +1335,38 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** kirjanpito (MONINPELI.md › Vaihe 2 › Kirjanpito): tapahtuma `netPieceTx`, lunastus `netClaim`/`NW_CL`, listat rivi kerrallaan (`kl`), arvoesineiden
   määrät isännälle (`val`/`netValHeld`), tasaus `rs`. **Uusi tavaraa antava toiminto moninpelissä → varaus, tapahtuma tai lunastus**, ei suoraa muutosta.
 - **Huom. tarkistuksessa:** `oddEv('resin')` on nyt `resinGive`-funktiossa (tarkistusrivi v3.89 osoittaa sinne). Rivi v4.14 (esineet seinän läpi, satunnainen
-  paikka +60 m) kaatuu joskus satunnaisesti – aja tarkistus uudelleen ennen kuin etsit vikaa.
+  paikka +60 m) kaatuu joskus satunnaisesti – syy (meren pohja) ja korjaus: kohta 205.
 - **nettest-huomiot:** löytöarkkuun `wlLoot` voi lisätä useita rivejä → tyhjennä kaikki paikat (`items.fill(null)`); hahmojen näkymistä odotetaan ehdolla
   (`NP.size`), ei kiinteällä ajalla; paikallaan-mittauksessa yksi `env` sallittu (tuulen voimakkuus vaihtuu 20–45 s välein, kello tasataan 30 s välein).
+
+## 202. Moninpeli: uusi tiedosto ei latautunut – "Identifier 'NETM' has already been declared" (v4.48, kehitysvaiheessa)
+- **Oire:** netmobs.js:n lisäämisen jälkeen peli ei käynnistynyt; konsolissa `Identifier 'NETM' has already been declared`.
+- **Syy:** skriptit jakavat saman globaalin näkyvyysalueen, ja `const NETM` oli jo netmenu.js:ssä (Moninpeli-näkymä).
+- **Ratkaisu:** olio nimettiin `NMOB`:ksi. **Ennen uutta ylimmän tason nimeä:** `grep -n "const NIMI\b\|let NIMI\b\|function NIMI\b" js/*.js`.
+
+## 203. Moninpeli: isännän kuollessa olennot ja maailma pysähtyivät vierailta (v4.48, kehitysvaiheessa)
+- **Oire (testi):** isäntä kuoli → vieraan näkemät olennot jäätyivät paikalleen ja kello pysähtyi, kunnes isäntä heräsi.
+- **Syy:** `frame()` ajaa `worldStep`/`update`-silmukan vain tilassa `play`; kuolleena (`state==='dead'`) ajettiin pelkkä `deathTick`.
+  Yksinpelissä oikein (maailma odottaa), mutta moninpelissä isäntä on koko maailman laskija.
+- **Ratkaisu:** `netDeadStep` (netmobs.js) – moninpelissä (vieras, tai isäntä kun muita on mukana) kuollessa maailma jatkuu: olennot, kello, sää, ammukset,
+  maassa olevat esineet, työpisteet ja ovet ilman pelaajan omaa liikettä (verkko `netTick` käy aina). Yksinpelissä funktio palaa heti. **Uusi koko maailmaa ajava päivitys `update`-silmukkaan → lisää se myös `netDeadStep`iin.**
+- **Testissä:** `playerDie` asettaa tilan `dead` vasta kaatumisanimaation jälkeen → odota ehtoa `state==='dead'`.
+
+## 204. Moninpeli: vieraan omat järjestelmät eivät saa luoda tai tappaa olentoja (v4.48, kehitysvaiheessa)
+- **Periaate (vaihe 3):** vieraan olennot ovat isännän nukkeja. Jos vieraan oma koodi synnyttää (`spawner`, vartijat `updateSites`), lyö kuoliaaksi
+  (`killMob`) tai sytyttää olennon, tulee kopio-olentoja tai olento kuolee vain toisella koneella.
+- **Ratkaisu:** vieraalla `spawner` palaa heti, `updateSites` ei herätä vartijoita, `damageMob` antaa vain palautteen (`netMobPred`, HP ≥ 0,5) ja lähettää
+  osuman isännälle (`mh`), `igniteMob` → `mi`, kuolema tulee isännältä (`mk`). Tappajan XP/tilastot omaksi funktioksi `mobKillStats` (killMob), heräämisen
+  raivaus `respawnClear` (player.js) – isäntä ajaa sen vieraan puolesta (`rsp`). **Uusi olentoja luova tai poistava koodi → `netGuest()`-ehto tai isännän viesti.**
+- **Tarkistusrivit lukevat lähdekoodia:** funktion siirto toiseen funktioon rikkoo rivin (v1.78, v1.97, v2.14, v3.89 päivitetty osoittamaan `respawnClear`,
+  `spawnFor`, `mobKillStats`). Kun siirrät koodia, hae `tools/tarkistus.mjs`:stä vanhan funktion nimi.
+- **nettest:** luonnollisesti syntynyt olento voi ilmestyä testin olennon viereen – seuraa testiolentoa tunnisteella (`nid`), älä tyypillä.
+- **nettest (kerran, heti raskaan tarkistusajon perään):** vieras putosi valikkoon heti liittymisen jälkeen; kaksi uutta ajoa OK. Rivi "näkevät toisensa"
+  tulostaa nyt putoamisen syyn (`#netFade .nfS`) – jos toistuu, katso syy ennen kuin epäilet olentoviestejä.
+
+## 205. Tarkistus v4.14 (esineet seinän läpi) kaatui satunnaisesti (v4.48)
+- **Oire:** rivi v4.14 antoi joskus "poimittiin seinän läpi" (KORJAUKSET 201: "kaatuu joskus").
+- **Syy:** testipaikka oli kiinteästi +60 m pelaajasta; aiempien rivien siirrettyä pelaajaa paikka osui joskus meren pohjaan (y −21,7), jossa pelaaja ui
+  ja esineet käyttäytyvät vedessä toisin. Pelin vika ei ollut (sama tulos ilman muutoksia).
+- **Toinen syy:** rinteessä seinän takana oleva esine vieri arkun (rivin aiempi vaihe) taakse, ja arkku esti viimeisen poiminnan ("ilman seinää ei poimittu").
+- **Ratkaisu:** rivi hakee kuivan paikan (`terrainH > water.position.y + 1`) ja poistaa arkun ennen viimeistä vaihetta; 30 paikkaa kartalla läpäisee. **Uusi tarkistusrivi, joka rakentaa maahan → valitse kuiva paikka.**

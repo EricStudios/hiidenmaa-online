@@ -452,7 +452,14 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Tavarat eivät voi kopioitua: rakennuksesta ottaminen on isännän vahvistama tapahtuma, kertasaaliit (kuivausteline, uponnut arkku, halkopino,
   pihkakulho, maassa oleva pakki) saa vain yksi ("Joku ehti ensin."), avaimet ym. ainutlaatuiset ovat maailmassa aina vain kerran.
   Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): luolastot ja ulottuvuudet, alttari, nukkuminen (vaihe 5).
-  Olennot ovat vielä kummallakin omat (vaihe 3).
+- **Olennot ja taistelu (v4.48, vaihe 3, `netmobs.js`):** isäntä laskee kaikki olennot; kaikki näkevät samat olennot samoissa paikoissa ja samoissa
+  liikkeissä (vieraalla pehmeästi interpoloituna). Olento hyökkää lähimmän elossa olevan pelaajan kimppuun (pysyy kohteessaan, lyöjä on etusijalla 10 s);
+  kyykky, juoksu, teltta, soihtu, liha repussa ja ase kädessä vaikuttavat kuten yksinpelissä kenellä tahansa. Olentoja syntyy jokaisen pelaajan ympärille
+  yksinpelin säännöillä (sama tiheys; määrää ja vaikeutta ei kerrota pelaajamäärällä), ja vartijat heräävät kenen tahansa lähellä. Osuma vieraaseen
+  menee vieraan omaan torjuntaan ja panssariin (sama vahinko, ääni, tärinä ja tönäisy). Vieraan lyönnit ja nuolet tarkistaa isäntä (sama vahinko ja
+  tönäisy kuin yksinpelissä); nuolet näkyvät kaikille. Tappaja saa XP:n ja tilastot; saalis putoaa yhteiseen maailmaan (ei kopioita). Kuolema ja herääminen
+  ovat pelaajakohtaisia: kuollutta ei jahdata, maailma jatkuu muille (myös isännän kuollessa), ja heräämispaikka raivataan olennoista kuten yksinpelissä.
+  Pomot, luolastot ja ulottuvuudet: vaihe 5.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
 - **Tauko (v4.46):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Vieraan valikko ei pysäytä peliä (aina Käynnissä-tila).

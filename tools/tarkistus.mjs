@@ -160,7 +160,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.75 Kaikki toiminnot -ikkuna (tilanteittain, oletus + nyt: X)',()=>{const o=BIND.jump;BIND.jump='KeyU';showAllKeys();const d=$('#allKeys'),n=d.querySelectorAll('.akRow').length,now=!!d.querySelector('.now');d.hidden=true;BIND.jump=o;return n>40&&now&&ALL_KEYS.length>=6||'puuttuu '+n;});
   t('v1.76 tulinuolen valo High+/Ultra, autot pois High+, erittäin tarkat varjot (ei esiasetuksissa), valikon animaatioasetus, osoitin',()=>{const o=Object.assign({},SET);applyPreset(6);const a=SET.arrowLight&&!SET.autoAll;applyPreset(5);const b=!SET.arrowLight;SET.shUltra='soft';applyGfx();const c=sun.shadow.mapSize.x>=4096&&renderer.shadowMap.type===THREE.PCFShadowMap;Object.assign(SET,o);applyGfx();return a&&b&&c&&typeof ultraShRow==='function'&&'menuAnimKeep' in SET_DEF&&typeof VC_RAW==='boolean'||[a,b,c].join();});
   t('v1.77 nuoliteksti, pääosuma (+10 %, punainen merkki), pikapaikan nimi harvinaisuusvärillä, Shift-tiedot osoittimella',()=>typeof showAmmo==='function'&&typeof headShot==='function'&&typeof showHotName==='function'&&itemRarity({id:'hiidenjousi'})==='leg'&&!!$('#hotName')&&!!$('#ammoT')&&/ShiftLeft/.test(vcInit.toString())||'puuttuu');
-  t('v1.78 herätessä läheiset viholliset katoavat',()=>/respawnCleared/.test(respawn.toString())&&/35\*35/.test(respawn.toString())||'puuttuu');
+  t('v1.78 herätessä läheiset viholliset katoavat',()=>/respawnClear\(/.test(respawn.toString())&&/respawnCleared/.test(respawnClear.toString())&&/35\*35/.test(respawnClear.toString())||'puuttuu');   /* v4.48 siivous omassa funktiossaan (moninpelissä isäntä siivoaa vieraan puolesta) */
   t('v1.79 High–Ultra kytkevät automaattisäädön alavalinnat pois (myös varjojen laatu), muut päälle',()=>{const o=Object.assign({},SET);applyPreset(7);const a=!SET.autoQ&&!SET.autoRes&&!SET.autoFx&&!SET.autoDist&&presetIdx()===7;applyPreset(3);const b=SET.autoQ&&presetIdx()===3;Object.assign(SET,o);applyGfx();return a&&b||'virhe';});
   t('v1.80 erittäin tarkat varjot ohittavat varjoasetukset (8192, oma etäisyys, joka ruutu, aina päällä) ja harmaannuttavat ne',()=>{const o=Object.assign({},SET);SET.shadow='off';SET.shRate='slow';SET.shUltra='soft';applyGfx();const a=renderer.shadowMap.enabled&&sun.shadow.autoUpdate&&sun.shadow.camera.right===110&&!autoOn('q');Object.assign(SET,o);applyGfx();return a&&SHU_OVR.length===6||'virhe';});
   t('v1.81 kolme kuolemaa samalle pomolle → pomo ei enää palauta terveyttään (tallentuu)',()=>{const o=flags.bossDeaths;flags.bossDeaths={kalmaherra:2};const a=!bossTired('kalmaherra');flags.bossDeaths.kalmaherra=3;const b=bossTired('kalmaherra')&&/bossTired/.test(updateMobs.toString());   /* v2.55: Kalmanvartijalla 5 (rivi v2.55) */flags.bossDeaths=o;return a&&b||'virhe';});
@@ -192,7 +192,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v2.14 Kalmanummi: kalmo ja ylimys eivät pala nummella; vartijataistelun aikana ei luonnollisia kalmoja kehän ympärille (60 m)',()=>{const L=LOC.circle,ob=boss;
     const a=/MOOR_UNDEAD\.has\(m\.type\)&&biomeHere/.test(sunBurnAI.toString())&&MOOR_UNDEAD.has('kalmo')&&MOOR_UNDEAD.has('ylimys')&&!MOOR_UNDEAD.has('kalmasusi');
     const b=!moorFightBlock('kalmo',L.x+30,L.z);boss={type:'vartija',dead:false};const c=moorFightBlock('kalmo',L.x+30,L.z)&&moorFightBlock('ylimys',L.x+70,L.z)&&!moorFightBlock('kalmo',L.x+80,L.z)&&!moorFightBlock('karju',L.x+5,L.z);boss=ob;
-    return a&&b&&c&&/moorFightBlock\(type,x,z\)/.test(spawner.toString())||`virhe palaminen ${a} ei taistelua ${b} taistelu ${c}`;});
+    return a&&b&&c&&/moorFightBlock\(type,x,z\)/.test(spawnFor.toString())||`virhe palaminen ${a} ei taistelua ${b} taistelu ${c}`;});
   t('v2.14 äänet: kutsuäänet 150 m, muut 64 m, ääntely 36 m; vahvempi kaukaisuusefekti (hiljaisuus, tummuus, kaiku, huojunta); sudet ulvovat päivällä 3× ja yöllä 1,25× harvemmin',()=>{
     const a=CRE_FAR_R===150*SND_DIST_K&&CRE_NEAR_R===64*SND_DIST_K&&CRE_IDLE_R===36*SND_DIST_K&&CRE_WOLF.has('susi')&&CRE_WOLF.has('routasusi')&&CRE_WOLF.has('kalmasusi');
     const b=creLpf(0)>15000&&creLpf(.5)<1500&&creLpf(1)===500&&/dg\.gain/.test(creDistFx.toString())&&/lg\.gain/.test(creDistFx.toString())&&/1\.8\*k/.test(creDistFx.toString())&&/src\.detune/.test(creSnd.toString());
@@ -695,7 +695,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!/orn:src\.orn/.test(playerDrop.toString()))return 'pudotus';if(!/a\.orn/.test(updateGear.toString()))return 'updateGear';return true;})()===true);
     // v3.89 käyttäjä: Hiiden koetukset (20 kpl tasolta 35), istuminen, nukkumisen musta ruutu 2 s, pahuuden herätys (uusi kierros)
     ck('v3.89 Hiiden koetukset',(()=>{if(ODDQ.length!==20||ODD_LVL!==35)return 'määrä/taso';if(new Set(ODDQ.map(q=>q.id)).size!==20)return 'id';if(ODDQ.some(q=>!(q.xp>=1500)||!(q.m>0)))return 'xp';
-      for(const [f,k] of [[eat,'eat'],[killMob,'kill'],[resinGive,'resin'],[plantTry,'rzplant'],[playerDie,'die']])if(!f.toString().includes("oddEv('"+k))return 'koukku '+k;
+      for(const [f,k] of [[eat,'eat'],[mobKillStats,'kill'],[resinGive,'resin'],[plantTry,'rzplant'],[playerDie,'die']])if(!f.toString().includes("oddEv('"+k))return 'koukku '+k;
       if(!/oddEv\('jump'\)/.test(updatePlayer.toString()))return 'hyppy';if(!/oddRows\(\)/.test(renderProg.toString())||!/oddPick\(\)/.test(updateStory.toString()))return 'näkymä';
       const sv=flags.odq,sx=flags.xp;try{delete flags.odq;if(oddOn())return 'auki liian aikaisin';flags.xp=0;for(let i=1;i<35;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const st=state;state='play';oddTick(1/30);state=st;if(!oddOn())return 'ei avaudu 35';
         const x0=flags.xp;for(let i=0;i<10;i++)oddEv('rzplant');if(!flags.odq.d.pihkametsa||flags.xp-x0<5000)return 'suoritus';}finally{if(sv)flags.odq=sv;else delete flags.odq;flags.xp=sx;LVL_M.xp=-1;}return true;})()===true);
@@ -863,7 +863,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
         if(fl)return 'vihreä välähdys '+fl+' ruutua';if(off)return 'ruoho ei harmaannu aallon aikana';for(let i=0;i<300&&GRASS_CYC.uGW.value;i++){updateGrass();endTick(1/30);}if(GRASS_CYC.uGW.value||HEAL_U.uGreyR.value>-1e3)return 'aallon jälkeen ei palaa';
         const sh={uniforms:{},vertexShader:THREE.ShaderLib.lambert.vertexShader,fragmentShader:THREE.ShaderLib.lambert.fragmentShader};grassCompile(sh);if(!/uGW/.test(sh.fragmentShader)||!/vGP=instanceMatrix/.test(sh.vertexShader)||sh.uniforms.uGW!==GRASS_CYC.uGW)return 'ruohon varjostin';}
       finally{flags.moorHeal=sv[0];CYC_W.on=sv[1];CYC_W.t=sv[2];endTick(1/30);}return true;})()===true);
-    ck('v4.14 esineet eivät mene seinän läpi (pudotus, poiminta, E-käyttö)',(()=>{const x0=P.pos.x+60,z0=P.pos.z+60,y0=terrainH(x0,z0),sp={x:P.pos.x,y:P.pos.y,z:P.pos.z},sy=camYaw,made=[],nd=drops.length;
+    ck('v4.14 esineet eivät mene seinän läpi (pudotus, poiminta, E-käyttö)',(()=>{let x0=P.pos.x+60,z0=P.pos.z+60;for(let k=0;k<40&&terrainH(x0,z0)<water.position.y+1;k++){x0=P.pos.x+60*Math.cos(k*.9)*(1+k*.1);z0=P.pos.z+60*Math.sin(k*.9)*(1+k*.1);}   /* v4.48: kuiva paikka – meren pohjassa pelaaja ui (KORJAUKSET 205) */
+      const y0=terrainH(x0,z0),sp={x:P.pos.x,y:P.pos.y,z:P.pos.z},sy=camYaw,made=[],nd=drops.length;
       const run=t=>{for(let i=0;i<t*30;i++)updateDrops(1/30);};try{
       const W=addPiece('seina',x0,y0,z0,0);made.push(W);const zf=Math.max(...W.cols.map(c=>c.maxZ));P.pos.set(x0,terrainH(x0,z0+1),z0+1);camYaw=0;   /* kasvot −z: seinää päin */
       playerDrop('puu',1,1);const d=drops[drops.length-1];run(3);if(d.mesh.position.z<zf)return 'pudotus meni seinän läpi z='+d.mesh.position.z.toFixed(2);
@@ -872,7 +873,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const zb=Math.min(...W.cols.map(c=>c.minZ)),dd=spawnDrop('hiili',1,x0,y0+.3,zb-.45);run(1.5);P.pos.set(x0,terrainH(x0,zf+.55),zf+.55);const h0=invCount('hiili');run(.5);if(invCount('hiili')!==h0||!drops.includes(dd))return 'poimittiin seinän läpi';
       const C=addPiece('arkku',x0,y0,zb-.6,0);made.push(C);if(reachClear(x0,P.pos.y+1.4,zf+.55,C.x,C.y+.7,C.z,C))return 'arkku seinän läpi';
       if(!reachClear(x0,y0+1.4,zb-1.6,C.x,C.y+.7,C.z,C))return 'arkku samalta puolelta estetty';
-      removePiece(W);made.splice(made.indexOf(W),1);P.pos.set(x0,terrainH(x0,zb-.45),zb-.1);run(1);if(drops.includes(dd))return 'ilman seinää ei poimittu';
+      removePiece(C);made.splice(made.indexOf(C),1);removePiece(W);made.splice(made.indexOf(W),1);P.pos.set(x0,terrainH(x0,zb-.45),zb-.1);   /* v4.48: arkku pois – rinteessä esine vierii arkun taakse (KORJAUKSET 205) */run(1);if(drops.includes(dd))return 'ilman seinää ei poimittu';
       if(!/reachClear\(/.test(findInteract.toString()))return 'findInteract ilman reachClear';return true;}
       finally{for(const q of made)if(pieces.includes(q))removePiece(q);while(drops.length>nd)removeDrop(drops[drops.length-1]);P.pos.set(sp.x,sp.y,sp.z);camYaw=sy;}})()===true);
     ck('v4.13 äänilähteen puskuri vain kerran (iOS Buffer-virhe) + DEV-ilmaiset parannukset',(()=>{const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(OC){const a=new OC(1,4410,44100),B=a.createBuffer(1,44100,44100);try{const s1=a.createBufferSource();s1.buffer=B;loopSrc(s1,B,LOOP_X_TG);const s2=a.createBufferSource();loopSrc(s2,B,LOOP_X_TG);if(!s2.buffer||!s2.loop)return 'loopSrc ei aseta puskuria';}catch(e){return 'loopSrc heittää: '+e.message;}}
@@ -963,7 +964,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!/sitStart/.test(interact.toString())&&!/sitStand/.test(interact.toString()))return 'E';if(!/sitHold/.test(updatePlayer.toString())||!/sitStand\(\)/.test(updatePlayer.toString()))return 'liike';
       if(!/,2000\)/.test(sleepAt.toString())||!/hold/.test(fadeTo.toString()))return 'uni 2 s';return true;})()===true);
     ck('v3.89 pahuuden herätys',(()=>{if(CYC_LVL.join()!=='40,80,150,250,400,600,800,999')return 'tasot';if(Math.abs(cycKOf(1)-1.5)>1e-9||Math.abs(cycKOf(2)-1.7)>1e-9||Math.abs(cycKOf(3)-1.8)>1e-9||Math.abs(cycKOf(4)-1.9)>1e-9)return 'kertoimet';
-      const r=RECIPES.find(r=>r.id==='kalmanuhri');if(!r||r.lvl!==40||!ITEMS.kalmanuhri)return 'uhri';if(!/cycAltarUse/.test(useAltar.toString()))return 'alttari';if(!/cycScale/.test(spawnMob.toString())||!/cycDmgK/.test(hurtPlayer.toString())||!/cycKillXp/.test(killMob.toString()))return 'pomot';
+      const r=RECIPES.find(r=>r.id==='kalmanuhri');if(!r||r.lvl!==40||!ITEMS.kalmanuhri)return 'uhri';if(!/cycAltarUse/.test(useAltar.toString()))return 'alttari';if(!/cycScale/.test(spawnMob.toString())||!/cycDmgK/.test(hurtPlayer.toString())||!/cycKillXp/.test(mobKillStats.toString())||!/mobKillStats/.test(killMob.toString()))return 'pomot';   /* v4.48 tapon tilastot mobKillStats-funktiossa */
       if(!/cycN\(\)>0/.test(killMob.toString())||typeof endSkipNow!=='function')return 'lopputekstit';if(!/uGreyR/.test(JSON.stringify(Object.keys(HEAL_U))))return 'aalto';if(!/curseK/.test(moorSatSet.toString()))return 'harmaa saari';
       if(typeof POI_LIDS!=='object'||!/planLoot\(false\)/.test(cycStart.toString())||!/resetRealms/.test(cycStart.toString()))return 'nollaus';return true;})()===true);
     // v3.84 käyttäjä: karhu ei jää loikka-asentoon ilmaan, olento ei leiju alamäessä (KORJAUKSET 143)
@@ -2164,7 +2165,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     finally{msg=om;[wRain,shelterCache,P.burnT,P.igniteCd,P.hp,P.maxHp,,P.inWater]=sv;P.pos.copy(sv[6]);}
     return res;});
   t('v1.97 Suonäkki syntyy suolla öisin (SPAWN.suo.night, väijyjä enintään yksi, nousee maasta)',()=>{const tb=SPAWN.suo.night.find(e=>e[0]==='suonakki');if(!tb||tb[1]<.1)return 'ei taulukossa';
-    const src=spawner.toString();return /MOBDEF\[type\]\.stalk/.test(src)&&/riseT=0/.test(src)||'spawner ei käsittele väijyjää';});
+    const src=spawnFor.toString();return /MOBDEF\[type\]\.stalk/.test(src)&&/riseT=0/.test(src)||'spawner ei käsittele väijyjää';});
   t('v1.95 Kalmanvartijan äänet: varaääni Aarnihirviö (ei mykkä), kaikuääni maan alta Kalmankehän lähellä ennen herättämistä',()=>{
     let kv=true,c='kivivartija';for(let d=0;d<6&&c;d++){if(MOBDEF[c]&&(MOBDEF[c].ai==='boss'||MOBDEF[c].ai==='rboss'))kv=false;c=VARAANI[c]&&VARAANI[c].to;}   /* kivivartija (hostile) ei saa lainata pomoääniä */
     const ok1=kv&&VARAANI.vartija&&VARAANI.vartija.to==='aarnihirvio'&&CRE_ECHO.includes('boss')&&typeof vartijaEcho==='function';
@@ -2348,6 +2349,20 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       listDelete('mp',0);const k2=worldMove('sp',5,false);const b=k2===0&&!slotMeta()[5]&&!Lc.getItem(slotKey(5))&&listMeta('mp')[0].name==='Siirto'&&shotKeyOf('mp',0,1,7)==='mp0:1:7'&&shotKeyOf('sp',2,1,7)==='slot2:1:7';
       if(!a)e.push('kopio');if(!b)e.push('siirto');void was5;}
     finally{for(const k of ks){if(keep[k]===null)Lc.removeItem(k);else Lc.setItem(k,keep[k]);}curList=cl;curSlot=cs;}
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.48 ONLINE vaihe 3: olennot ja taistelu (netmobs.js) – kohdepelaaja TP, koukut paikallaan, yksinpelissä ei vaikutusta',()=>{const L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k),e=[];
+    if(!(i('js/netmobs.js')>i('js/networld.js')&&i('js/netmobs.js')<i('js/netmenu.js')))e.push('järjestys');
+    const hooks=[[updateMobs,'netMobDolls'],[updateMobs,'netMobTgt'],[updateMobs,'nmAfterMobs'],[mobHurtP,'netHurtG'],[damageMob,'netMobHitG'],[damageMob,'nmHitSrc'],[igniteMob,'netMobIgniteG'],[killMob,'netKillCredit'],[killMob,'mobKillStats'],[shootArrow,'netArrowEv'],[updateProjs,'netProjHitG'],[spawner,'netSpawnTargets'],[spawner,'netGuest()'],[refreshFire,'netTorches'],[respawn,'netRespawnG'],[respawn,'respawnClear'],[updateSites,'netGuardNear'],[frame,'netDeadStep'],[netTick,'netMobsTick'],[netHostData,'netMobData'],[netGuestData,'netMobDataG'],[netWorldReset,'nmReset'],[sunBurnAI,'netHurtG']];
+    for(const [f,k] of hooks)if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    /* tekoäly lukee kohdepelaajaa TP, ei suoraan P:n sijaintia */
+    for(const f of [updateMobs,temperAI,archerAI,bearLunge,famStep,eatStep,drinkStep,mobReach])if(/\bP\.pos\.[xz]\b/.test(String(f).replace(/P\.inDun|dl=TP===P\?dist:Math\.hypot\(P\.pos\.x-m\.pos\.x,P\.pos\.z-m\.pos\.z\)/g,'')))e.push('P.pos '+f.name);
+    /* yksinpeli: kohde aina P, ei proksia, ei viestejä */
+    if(TP!==P||NET.mode!=='off')e.push('TP');const m=mobs.find(q=>!q.dead);if(m&&netMobTgt(m)!==P)e.push('netMobTgt');
+    if(netSpawnTargets()!==null||netMobDolls(1/30)||netMobHitG(m||{},5,0,0,0,0)||netMobIgniteG(m||{})||netRespawnG(0,0)||netProjHitG({},{x:0,y:0,z:0})||nmHitSrc()!==P||NMOB.tg.size||NMOB.dolls.size)e.push('yksinpelissä vaikutus');
+    if(netGuardNear(0,0,75,100)!==true||netGuardNear(0,0,75,1e8)!==false)e.push('netGuardNear');
+    if(tpMaxHp()!==maxHp()||tpArmedW()!==curWeapon()&&tpArmedW().cat!==curWeapon().cat)e.push('tp-apurit');
+    if(!(NM_NEAR<NM_FAR&&NM_HZ>=5&&NM_FAR_T>=1/NM_HZ&&NM_CAP_R>=NM_NEAR&&NM_DMG_MAX>0&&NM_MELEE_R<=12))e.push('vakiot');
+    if(/\bSET\./.test(L.length&&String([nmHostTick,netMobData,netMobDataG,netMobDolls,nmInterp,netMobTgt,netHurtG])))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.46 (m0.03) käyttäjä: vieras putoaa → häivytys päävalikkoon ilman uudelleenlatausta; uusi koodi ja lukko; viimeisin koodi; nimen vaihto; tauko vain isännältä; chat-ääni ja mobiilipaikka',()=>{const e=[];
     if(/location\.reload/.test(String(netGuestEnd))||!/nmLeave/.test(String(netGuestEnd))||!/dirty:true/.test(String(netGuestEnd)))e.push('netGuestEnd');

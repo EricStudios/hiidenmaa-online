@@ -112,19 +112,22 @@ function rockBreak(n,own){killNode(n);if(own)bump('rocks');burst(n.x,n.y+.6,n.z,
 const KB_V=3.75;   // mitattu: arvo 10 → 5 m (harmaasusi)
 function damageMob(m,dmg,dt,kx,kz,kb=4){
   if(m.dead||m.sinking)return;   // v0.95: vajoava/nouseva vartija on haavoittumaton
+  /* v4.48 moninpeli: vieraalla vahinko lasketaan isännällä (pyyntö netMobHitG), tässä vain paikallinen palaute; isännällä lyöjä S = vieraan proksi */
+  const G=typeof netMobHitG==='function'&&netMobHitG(m,dmg,dt,kx,kz,kb),S=typeof nmHitSrc==='function'?nmHitSrc():P;m.hitBy=S===P?'':S.id;
   m.pHit=playTime;   // v2.15: pelaajan osuma (DEV Näkymätön: lyöty olento huomaa sinut 10 s)
   const mult=(m.def.weak&&m.def.weak[dt])||1;dmg*=mult;
-  m.hp-=dmg;m.flash=.15;m.lastHit=playTime;m.angry=true;m.hurtT=playTime;m.seenT=playTime;m.lastPX=P.pos.x;m.lastPZ=P.pos.z;   // v2.08: osuma = muisti
+  m.hp-=dmg;m.flash=.15;m.lastHit=playTime;m.angry=true;m.hurtT=playTime;m.seenT=playTime;m.lastPX=S.pos.x;m.lastPZ=S.pos.z;   // v2.08: osuma = muisti
+  if(G){m.hp=Math.max(.5,m.hp);if(typeof netMobPred==='function')netMobPred(m,dmg);}
   if(m.def.ai!=='boss'&&m.def.ai!=='rboss'){const l=Math.hypot(kx,kz)||1,k=kb*(m.def.r>.8?.4:m.def.r>.6?.7:1);m.vel.x+=kx/l*k;m.vel.z+=kz/l*k;m.wind=0;}
   floatText(Math.round(dmg)+'',m.pos.x,m.pos.y+(m.type==='vartija'?6:(m.def.fh||1.8)),mult>1.2?'#ffd36a':mult<.9?'#a99d89':'#eee5d3');
   sfx('hit');bleed(m.pos.x,m.pos.y+Math.min(3,(m.barH||m.def.r*2.4)*.55),m.pos.z,bleedKind(m.type),m.def.r,dmg,m.dun,kx,kz,kb);if(dt==='slash'&&SET.bloodFx)addSlash(m);else if(Math.random()<.6)addWound(m);   // v1.37 (kohta 24): veri ja haavat
-  if(m.hp<=0)killMob(m);else if(playTime-(m.sndHurt??-9)>.4&&!mobBurning(m)){m.sndHurt=playTime;creSnd(m,'hurt');}   /* v2.17: palaessa kipuääni tulee creTick:stä 1,7–2,1 s välein */   // v1.84 osumaääni, tauko 0,4 s
+  if(m.hp<=0&&!G)killMob(m);else if(playTime-(m.sndHurt??-9)>.4&&!mobBurning(m)){m.sndHurt=playTime;creSnd(m,'hurt');}   /* v2.17: palaessa kipuääni tulee creTick:stä 1,7–2,1 s välein */   // v1.84 osumaääni, tauko 0,4 s
 }
 // Tuli (v0.75): soihdulla lyöty tai tulinuolella osuttu mobi/eläin palaa 5–10 s, 5 hp/s. Sade tai vesi sammuttaa heti.
 /* v1.97: mobi on märkä, kun sataa eikä se ole katon alla (suoja tarkistetaan korkeintaan 1 s välein, vain kun sataa) tai se on vedessä.
    Märkä mobi ei syty; sateen sammuttama mobi ei syty uudelleen 3 s:iin; "Syttyi!"-ääni ja -teksti enintään 4 s välein per mobi. */
 function mobWet(m){if(m.dun)return false;if(m.pos.y<water.position.y-.3)return true;   /* v2.17: vedessä (yli 0,3 m) sammuu heti eikä syty */if(!(wRain>.5))return false;if(playTime>=(m.shU||0)){m.shU=playTime+1;m.shd=sheltered(m.pos.x,m.pos.y,m.pos.z);}return !m.shd;}
-function igniteMob(m){if(m.dead)return;if(mobWet(m)||playTime<(m.igniteCd||0))return;const fresh=!(m.burnT>0);m.burnT=5+Math.random()*5;
+function igniteMob(m){if(m.dead)return;if(typeof netMobIgniteG==='function'&&netMobIgniteG(m))return;   /* v4.48 vieras: sytytys isännälle */if(mobWet(m)||playTime<(m.igniteCd||0))return;const fresh=!(m.burnT>0);m.burnT=5+Math.random()*5;
   if(!m.fireFx){const g=new THREE.Group(),h=(m.barH||m.def.r*2.8)*.55,r=Math.max(.25,m.def.r*.7);
     for(const [x,z,s] of [[0,0,1],[r*.6,.1,.7],[-r*.6,-.1,.75],[.05,r*.5,.6]]){const a=new THREE.Mesh(new THREE.ConeGeometry(.16*s*r*2,.6*s*r*2,6),MAT.flame),b=new THREE.Mesh(new THREE.ConeGeometry(.09*s*r*2,.4*s*r*2,6),MAT.flame2);a.position.set(x,h,z);b.position.set(x,h-.03,z);g.add(a,b);}
     for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.1*r*2,.45*r*2,5),MAT.flame);const a2=i/4*TAU;c.position.set(Math.cos(a2)*r*.8,h*.55,Math.sin(a2)*r*.8);g.add(c);}   // v1.23 tulisempi: lisää liekkejä vartalolla
@@ -134,13 +137,16 @@ function igniteMob(m){if(m.dead)return;if(mobWet(m)||playTime<(m.igniteCd||0))re
   if(!m.fireLight){m.fireLight={x:m.pos.x,y:m.pos.y+.4,z:m.pos.z,c:0xff7a2a,i:2.2,on:()=>true,move:true};lightSources.push(m.fireLight);updateLights();}   // v1.23 valo maahan mobin alle
   if(fresh&&playTime-(m.igFx||-99)>4){m.igFx=playTime;sfx('build',1.4,.6);floatText('Syttyi!',m.pos.x,m.pos.y+(m.barH||2)+.6,m.pos.z,'#ff9a3a');}m.hurtT=playTime;}
 function stopBurn(m){m.burnT=0;if(m.fireFx){m.f.g.remove(m.fireFx);m.fireFx=null;}if(m.fireLight){const i=lightSources.indexOf(m.fireLight);if(i>=0)lightSources.splice(i,1);m.fireLight=null;updateLights();}}
+/* v4.48 palamisen ulkoasu omana funktionaan (moninpelin vieraan nukke näyttää isännän palavan olennon) */
+function burnVisTick(m,dt){
+  if(m.fireFx){const t=playTime*9;m.fireFx.children.forEach((c,i)=>{if(c.userData.glow){c.material.opacity=.14+.08*Math.abs(Math.sin(t*.7+i));return;}c.scale.y=.8+.35*Math.abs(Math.sin(t+i*1.7));});if(Math.random()<dt*24)emitEmber(m.pos.x+(Math.random()-.5)*.7,m.pos.y+(m.barH||1.5)*(.3+Math.random()*.6),m.pos.z+(Math.random()-.5)*.7,'spark');if(Math.random()<dt*3)emitEmber(m.pos.x,m.pos.y+(m.barH||1.5),m.pos.z,'smoke');if(Math.random()<dt*5)smokePuff(m.pos.x+(Math.random()-.5)*m.def.r,m.pos.y+(m.barH||1.5)*.9,m.pos.z+(Math.random()-.5)*m.def.r,1.1+m.def.r,.2);}   // v1.37 (kohta 36): isoja savupilviä
+  if(m.fireLight){m.fireLight.x=m.pos.x;m.fireLight.y=m.pos.y+.4;m.fireLight.z=m.pos.z;}}
 // Palavan mobin päivitys: palauttaa true, jos mobi kuoli tulessa.
 function updateBurn(m,dt){if(mobWet(m)){stopBurn(m);m.igniteCd=playTime+3;if(playTime-(m.exFx||-99)>2.5){m.exFx=playTime;burst(m.pos.x,m.pos.y+1,m.pos.z,0x9a9a9a,6,2);}return false;}   /* v2.17: sammumisefekti enintään 2,5 s välein */
   m.burnT-=dt;if(!m.sunBurn)m.hp-=FIRE_DPS_M*dt;m.hurtT=playTime;m.lastHit=playTime;
   // v1.87: palava pomo (boss/rboss) ähkii silmukkana: oma kipuääni (hurt) matalampana (×0,78) ja hiljaisempana (×0,55), 1,4–2,2 s välein, alle 60 m päässä
   /* v2.17: palamisen kipuääni (myös pomot, matalampi ja hiljaisempi) soi creTick:ssä 1,7–2,1 s välein */
-  if(m.fireFx){const t=playTime*9;m.fireFx.children.forEach((c,i)=>{if(c.userData.glow){c.material.opacity=.14+.08*Math.abs(Math.sin(t*.7+i));return;}c.scale.y=.8+.35*Math.abs(Math.sin(t+i*1.7));});if(Math.random()<dt*24)emitEmber(m.pos.x+(Math.random()-.5)*.7,m.pos.y+(m.barH||1.5)*(.3+Math.random()*.6),m.pos.z+(Math.random()-.5)*.7,'spark');if(Math.random()<dt*3)emitEmber(m.pos.x,m.pos.y+(m.barH||1.5),m.pos.z,'smoke');if(Math.random()<dt*5)smokePuff(m.pos.x+(Math.random()-.5)*m.def.r,m.pos.y+(m.barH||1.5)*.9,m.pos.z+(Math.random()-.5)*m.def.r,1.1+m.def.r,.2);}   // v1.37 (kohta 36): isoja savupilviä
-  if(m.fireLight){m.fireLight.x=m.pos.x;m.fireLight.y=m.pos.y+.4;m.fireLight.z=m.pos.z;}
+  burnVisTick(m,dt);
   if(m.hp<=0){stopBurn(m);killMob(m);return true;}
   if(m.burnT<=0)stopBurn(m);return false;}
 // Ammukset heikoimmasta parhaaseen (v0.76). Jos ammusta ei ole valittu (flags.ammo), käytetään heikointa jota on; valittu ammus käytetään
@@ -150,7 +156,7 @@ function ammoId(){if(flags.ammo&&invCount(flags.ammo)>0)return flags.ammo;return
 function killMob(m){m.dead=true;m.deadT=0;m.ashDeath=m.burnT>0||!!m.fireHit;if(m.type==='emakko')orphanPiglets(m);if(m.fam)famEnd(m.fam);   /* v2.14 */
   if(m.def.ai==='boss'||m.def.ai==='rboss')sfx('slam',.6,.8);else if(!creSnd(m,'death')&&!CRE_SILENT.has(m.type))sfx('die');   /* v2.16: kivivartija hiljainen kunnes omat */   // v1.84 oma kuolinääni; v1.89 pomon kuolinääni soi vasta kuolema-animaatiossa
   if(m.sunKill){onMobKilled(m);return;}   // v1.50: auringossa tuhkaksi palanut – ei saalista, XP:tä eikä tappotilastoa
-  P.kills++;bump('kills');bump('k_'+m.type);oddEv('kill',m);cycKillXp(m);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);
+  if(!(m.hitBy&&typeof netKillCredit==='function'&&netKillCredit(m)))mobKillStats(m);   /* v4.48 moninpeli: vieraan tappo → tilastot ja XP vieraalle (netmobs.js) */
   for(const [id,lo,hi] of [...m.def.drops,...(m.rv&&REALM_LOOT[m.realm]||[])]){const c=rint(rng,lo,hi);if(c>0){if(m.def.ai==='boss'||m.def.ai==='rboss')(m.bossLoot||(m.bossLoot=[])).push([id,c]);else spawnDrop(id,c,m.pos.x,m.pos.y+1,m.pos.z);}}   // v0.91: ulottuvuusversioilla lisäsaalis; v1.90 pomon saalis ilmestyy kuolema-animaatiossa
   if(m.archer&&Math.random()<.5)spawnDrop('nuolet',2+(Math.random()*4|0),m.pos.x,m.pos.y+1,m.pos.z);   // v1.42 jousikalmo pudottaa joskus nuolia
   if(m.type==='vartija'&&!m.devSpawn){const fin=!flags.won;flags.boss=1;if((fin||cycN()>0)&&typeof endBegin==='function')endBegin(m);bossDefeated();}   /* v3.61 ensimmäinen voitto → loppujakso (ending.js) */   /* v1.94: palkin piilotus/KUKISTETTU hoitaa bossBarTick */   // v1.91: DEV-luotu vartija ei kirjaa voittoa
@@ -158,6 +164,8 @@ function killMob(m){m.dead=true;m.deadT=0;m.ashDeath=m.burnT>0||!!m.fireHit;if(m
   if(m.sinetti&&!flags.sinetti){flags.sinetti=1;spawnDrop('sinetti',1,m.pos.x,m.pos.y+1,m.pos.z);msg('Ylimyksen vyöltä putoaa Kalmon sinetti!','loot');}   // v2.62
   onMobKilled(m);
 }
+/* v4.48 tapon tilastot ja XP omana funktionaan (moninpelin vieras saa omansa isännän kuolinviestistä 'mk') */
+function mobKillStats(m){P.kills++;bump('kills');bump('k_'+m.type);oddEv('kill',m);cycKillXp(m);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);}
 // Jousi: täysi vetoaika 1,6 s (laatu 2: 1,3 s, laatu 3: 1,07 s). Vajaa veto = vähemmän vahinkoa, hitaampi nuoli ja jyrkempi kaari; laatu suoristaa ja pidentää lentoa.
 /* v1.23 (lista 2, kohdat 15–17) jouset ja nuolet:
    BOW_STATS: veto (s), nuolen nopeus- ja tarkkuuskerroin. Hiidenjousi vetää 1,15 s, nuoli +25 % nopeampi, hajonta ×0,7.

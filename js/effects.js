@@ -324,7 +324,7 @@ function bornEnd(m){const f=m.f;m.mats.forEach((mt,i)=>{const o=m.bornOp&&m.born
   if(f.animal)for(const l of f.legs){l.rotation.x=0;l.userData.knee.rotation.x=0;}
   if(f.legL){f.legL.rotation.x=f.legR.rotation.x=f.armL.rotation.x=f.armR.rotation.x=0;if(f.kneeL)f.kneeL.rotation.x=f.kneeR.rotation.x=0;if(f.elbowL)f.elbowL.rotation.x=f.elbowR.rotation.x=0;}
   if(f.bird&&f.legs)for(const l of f.legs)l.rotation.x=0;delete m.born;m.bornHid=m.bornOp=null;}
-function bornScared(m,dist){const d=m.def;if(P.dead||P.crouch||devOn('unseen'))return false;   /* v2.16: DEV Näkymätön – pelaajan läheisyys ei keskeytä nousua */if(d.ai==='flee')return dist<7*(P.running?2.3:1)*((d.per&&d.per.scare)||1);
+function bornScared(m,dist){const d=m.def;if(TP.dead||TP.crouch||devOn('unseen'))return false;   /* v2.16: DEV Näkymätön – pelaajan läheisyys ei keskeytä nousua */if(d.ai==='flee')return dist<7*(TP.running?2.3:1)*((d.per&&d.per.scare)||1);
   return dist<(d.ai==='hostile'?(d.aggro||12)*.6:4);}
 // joka ruutu syntymän ajan; palauttaa true, kun tekoäly ohitetaan (olento nousee vielä)
 function bornTick(m,dt,dist){if(m.born===undefined)return false;   /* v2.23: valmis nousu → ei NaN:ää, jos kutsutaan vielä */if(m.bornK===1&&(playTime-m.lastHit<.5||bornScared(m,dist)))m.bornK=10;
