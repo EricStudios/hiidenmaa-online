@@ -21,6 +21,8 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 
 ### AVOIMET – tehtävä seuraavaksi (kirjattu 17.12. PR 15:n mergen jälkeen, ei pelkkiä ideoita)
 
+**PÄÄTÖS (käyttäjä 17.12.): kaikki tämän listan kohdat (A, B ja C) käsitellään klo 5.16 ajastetussa ajossa** – järjestys: ensin PR 15:n tarkempi
+lopputesti (= kohta A), sitten B, sitten C (ideat päätetään itse perustellen ja toteutetaan järkevät). Uusi PR. Lopuksi raportti siitä, mitä jäi ja miksi.
 Seuraava työ aloitetaan tästä listasta. Merkitse kohta tehdyksi (~~yliviivaus~~ + versio), älä poista. Lähde: v4.56-testiajo (`nettest` 191 OK / 4 virhettä,
 `tarkistus` 1 virhe) ja käyttäjän pyynnöt, joita ei vielä toteutettu.
 
@@ -44,6 +46,13 @@ Seuraava työ aloitetaan tästä listasta. Merkitse kohta tehdyksi (~~yliviivaus
 8. **Vaihe 8 – tilannekatsaus (ajastettu tehtävä 17.12. klo 5.16):** onko peli valmis; optimointi (3+ pelaajaa: kaukaisten olentojen piirtoraja muille,
    synnytyksen jako pelaajittain, viestimäärät); reiluus 1 vs 2 vs 3 pelaajaa (läpäistävyys, ohjeet); arkkujen täyttyminen ja hukatut esineet moninpelissä;
    pahuuden herätys (kierros); visuaaliset tehosteet ja voitot; ensimmäinen läpäisy ja lopputekstit moninpelissä. Lopuksi lista asioista, joihin ei otettu kantaa.
+
+9. **Mobiili moninpelissä:** varmista, että moninpeli toimii hienosti mobiiliversiossa (valikot, liittyminen, chat, pelaajalista, napit).
+10. **Arvotavarat pelaajamäärän mukaan:** yksinpelissä yhden kappaleen saaliit (esim. pomon pudotus) moninpelissä kerrottuna pelaajamäärällä – jokaiselle omansa,
+    ei kopioita (kirjanpito, KORJAUKSET 201), avainketju ja varareitit (`alt`) ennallaan.
+11. **Näkyykö muille:** ylipainon hitaus (toimii ja näkyy), esineiden päivitykset (lisävahingot ym.) vaikuttavat oikein myös moninpelissä.
+12. **Pomon terveys liittyjän mukaan:** kun toinen liittyy kesken, terveys nousee sovittuun lukemaan (1,5× / 2,3×) heti; sama uusien kierrosten
+    herätetyille pomoille (pelaajamäärän kerroin × kierroksen lisävoima `cycScale`).
 
 **C. Ideajono (päätetään ennen toteutusta, kysy tai perustele):** yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, anto-/kauppaikkuna
 toiselle pelaajalle, isännän vapautus hylätylle hautakasalle, isännän tallennus vieraan isoista siirroista, pomomusiikki vieraalla ulottuvuudessa,
