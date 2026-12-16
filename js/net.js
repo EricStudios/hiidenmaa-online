@@ -214,6 +214,7 @@ function netSess(){try{if(NET.mode==='host')sessionStorage.setItem('hmo_nethost'
 function netStop(why,code){if(NET.mode==='guest'){netGuestEnd(why||'',true);return;}if(NET.mode!=='host')return;
   for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:code||'stop'});const prs=[NET.peer,...NET.old];setTimeout(()=>{for(const pr of prs)try{if(pr)pr.destroy();}catch(e){}},300);
   NET.conns.clear();NET.uc.clear();NET.names.clear();NET.tickets.clear();Object.assign(NET,{mode:'off',peer:null,code:'',id:'',old:[],locked:false});if(typeof NDEV!=='undefined')NDEV.all=false;if(typeof netWorldReset==='function')netWorldReset();netSess();if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();
+  try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}if(typeof refreshMenu==='function')refreshMenu();   /* v4.51 isännän pakotettu Käynnissä-tila pois: oma yksinpelin valinta takaisin */
   if(why)msg(why);if(typeof netMenuRender==='function')netMenuRender();}
 /* isäntä: avataan huone, kun moninpelimaailma on käynnissä (myös uudelleenlatauksen jälkeen) */
 let netWantHost=null,netWantLock=null;try{const h=JSON.parse(sessionStorage.getItem('hmo_nethost')||'null');if(h&&h.code){netWantHost=h;netWantLock=h;}}catch(e){}

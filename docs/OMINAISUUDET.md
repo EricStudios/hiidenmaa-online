@@ -473,7 +473,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Uusi moninpelimaailma (v4.50):** kuten yksinpelissä – napsautus kysyy, pohjassa pitäminen aloittaa heti; opastus valittavissa.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
-- **Tauko (v4.46):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Vieraan valikko ei pysäytä peliä (aina Käynnissä-tila).
+- **Tauko (v4.46, v4.51):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Isännän taukovalikko aukeaa moninpelissä
+  aina Käynnissä-tilassa (maailma jatkuu); tauko tulee vasta Tila-napista, ja seuraavalla valikkokäynnillä tila on taas Käynnissä. Yksinpelin oma valinta ei muutu.
+  Vieraan valikko ei pysäytä peliä: Tila-nappi on harmaa ja siinä lukee "Pyydä isäntää pitämään tauko".
 - **Pelistä putoaminen (v4.46):** vieras ei lataa sivua uudelleen – peli jäätyy, häipyy mustaan ja palaa päävalikkoon (ei maailmaa auki), ilmoitus
   "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 10 s). Chat-viestistä ilmoitusääni.
 - **Pysyvä koodi (v4.49):** jokaisella moninpelimaailmalla on oma liittymiskoodi, joka säilyy tallennuksessa – sama koodi joka kerta, kun maailmaa

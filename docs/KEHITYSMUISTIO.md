@@ -55,6 +55,8 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   ensikertalainen tyhjästä maailman aloituspisteestä. **PÄÄTÖS (kirjanpito):** kesken olevan siirron aikana hahmoon ei tallennu matkalla olevaa tavaraa (enintään
   lähtötilan verran), arvoesineet eivät tallennu vieraalle. **PÄÄTÖS (hautakasa, yksinpelin tunnun mukaan):** yhteinen maailmassa, **vain omistaja kerää**.
   Taso nimikyltissä; kilpi, selkäesineet ja koristeltu panssari näkyvät muille. Yhteinen tappo: XP jokaiselle osallistujalle kuten yksinpelissä.
+  **PÄÄTÖS (käyttäjä 16.12., tauko):** isännän taukovalikko aukeaa moninpelissä aina Käynnissä-tilassa, tauko vain Tila-napista; vieraalla nappi harmaana
+  "Pyydä isäntää pitämään tauko".
   Ideajono (online): kauppa-/antoikkuna toiselle pelaajalle (nyt pudotus maahan), isännän vapautus hylätylle hautakasalle (omistaja ei palaa), isännän
   maailman tallennus myös vieraan isoista siirroista (kaatumisen palautuksen riski).
   **SEURAAVAKSI:** vaihe 5 (ulottuvuudet ja luolastot, pomot ja musiikki, nukkuminen, loppujakso, kierrokset, yhteyden palautus) – nosta m0.09.
@@ -1049,6 +1051,8 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   panssari `id#koriste` (KORJAUKSET 211). Moninpeli-näkymän pelaajalistassa taso (`.netLv`).
 - Hautakasat: save.js tallentaa `own`/`on`; `netGraveMine` (player.js playerDie), `netGraveUse` (actions.js interact), `ncGraveLabel`; viestit `gvq`, `gvt`, `gv+`, `gv-`, `gvi`, `gvk`, `gvn`;
   `NCH_GRAVE_R` 6 m, skannaus `NCH_GSCAN` 0,5 s vain vieraiden ollessa. Vieras ei enää voi kerätä isännän kasaa paikallisesti (KORJAUKSET 212).
+- Tauko (käyttäjä 16.12.): main.js `pauseGame` asettaa isännälle `pauseRun=true` joka valikkokäynnillä; `#bRun`-valinta moninpelissä ei tallennu `hmo_prun`iin
+  (net.js `netStop` palauttaa oman valinnan); vieraalla `#bRun` näkyy `disabled` + `.netNoPause` (harmaa), teksti "Pyydä isäntää pitämään tauko" (ennen piilossa).
 - Yhteinen tappo: actions.js `damageMob` → `ncHitMark` (`m.hitL`), netmobs.js `mk` 5. kenttä `ncShareIds`, `netKillCredit` + `ncShareHost`; `NCH_SHARE_T` 30 s, `NCH_BOSS_R` 60 m.
 - Testit: nettest 117 × OK (+11 riviä: oma hahmo liittyessä, taso nimikyltissä, kilpi/selkä/panssari, yhteinen tappo, syöminen omaan, yhteinen hautakasa, vain omistaja,
   keräys, tallennus, kirjanpito, uudelleenliittyminen; isännän kuoleman rivi odottaa ehtoa, KORJAUKSET 213), tarkistus +1 rivi v4.51 (2 riviä päivitetty: v1.56 ja v3.08 lukevat `backBuild`).

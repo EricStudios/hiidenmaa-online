@@ -1423,3 +1423,4 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   Kun ehto petti, `&&` ohitti `respawn()`-kutsun → isäntä jäi kuolleeksi → seuraavat rivit (kohteena isäntä) kaatuivat. Pelin vika ei ollut.
 - **Ratkaisu:** odotus ehtona (`W(h,t=>playTime>t+.3,…,20000)`). **Testissä ei kiinteitä odotuksia peliajan etenemiselle; tilaa palauttava kutsu
   (respawn ym.) ei saa jäädä `&&`-ketjun taakse, jos seuraavat rivit tarvitsevat sitä.**
+- **Sama ajo:** "paikallaan"-rivi vaati 0 rakennusviestiä 4 s:ssa, mutta isännän suunniteltu tasaus (`NW_SLOW` 10 s, palava nuotio) osuu ikkunaan ~40 %:ssa → sallitaan 1.

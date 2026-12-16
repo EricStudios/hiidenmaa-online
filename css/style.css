@@ -1536,6 +1536,7 @@ html.mob #binfo .biPin{cursor:pointer;font-size:13px;padding:8px 6px;color:#e8c2
 #menu .netCode{font:900 26px 'Cinzel',serif;letter-spacing:.18em;color:#f0c36a;text-shadow:0 0 12px rgba(240,180,80,.35);user-select:text;-webkit-user-select:text}
 #menu .netPl{flex-basis:100%;font-size:14px}
 #menu .netPl .netLv{color:#d8b25a;font-size:12px}
+#menu .mbtn.netNoPause{opacity:.45;filter:grayscale(1);cursor:not-allowed}   /* v4.51 vieraan Tila-nappi: vain isäntä pysäyttää */
 #menu .netImp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid rgba(255,255,255,.08);border-radius:5px;background:rgba(0,0,0,.18)}
 #menu .netImp .wInfo{display:flex;flex-direction:column;gap:2px;min-width:0}#menu .netImp .wInfo span{font-size:12px;opacity:.75}#menu .netImp .wBtns{display:flex;gap:6px;flex-shrink:0}
 #menu .netAdv{grid-column:1/-1;font-size:13px;opacity:.85}#menu .netAdv summary{cursor:pointer;margin-bottom:6px}#menu .netAdv label{display:flex;gap:8px;align-items:center;margin-bottom:4px}#menu .netAdv input{flex:1;max-width:360px;height:34px}

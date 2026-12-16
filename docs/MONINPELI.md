@@ -302,6 +302,8 @@ Toteutus (v4.51, m0.08): `js/netchar.js` (`NCH`) + koukut (`typeof …==='functi
   tarkistaa omistajan ja etäisyyden (6 m), poistaa kasan → `gvk` tavarat vieraalle (ylimenevät maahan). Isännän skannaus 0,5 s (`gv+`/`gvi`/`gv-`) vain kun vieraita on.
 - **Yhteinen tappo:** isäntä kirjaa osujat `m.hitL` (`damageMob` → `ncHitMark`); kuolinviestin `mk` 5. kenttä = muut osallistujat (osuma `NCH_SHARE_T` 30 s, pomossa myös
   elossa alle `NCH_BOSS_R` 60 m), jokainen ajaa `mobKillStats`:n itse. Isäntä saa omansa, jos osallistui (`netKillCredit` → `ncShareHost`).
+- **Tauko (käyttäjä 16.12., v4.51):** isännän taukovalikko aukeaa moninpelissä aina Käynnissä-tilassa (main.js `pauseGame`), tauko vasta Tila-napista; valinta ei
+  tallennu yksinpelin asetukseen `hmo_prun` (palautuu `netStop`issa). Vieraalla Tila-nappi harmaana (`disabled`, `.netNoPause`): "Pyydä isäntää pitämään tauko".
 - **Suora anto** toiselle pelaajalle: ei erillistä toimintoa – pudotus maahan (Q / raahaus) on kirjanpidon mukainen ja toimii (ideajonossa kauppaikkuna).
 
 ### Vaihe 5 – loput

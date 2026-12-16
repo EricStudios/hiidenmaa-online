@@ -169,7 +169,7 @@ try{
   await g.evaluate(cnt);const still=()=>{P.vel.set(0,0,0);for(const k in keys)keys[k]=false;};await g.evaluate(still);await h.evaluate(still);await sleep(500);await g.evaluate(()=>{__nc={};});
   const t0=Date.now();await sleep(4000);const sec=(Date.now()-t0)/1000;
   const nc=await g.evaluate(()=>__nc);
-  ok('paikallaan: ei säätä, kelloa eikä palamisen tilaa jatkuvasti; sijainnit enintään 5/s',(nc.env||0)<=1&&!nc.pd&&(nc.ps||0)<=5*sec+2&&(nc.ps||0)>=2||JSON.stringify(nc)+' '+sec);
+  ok('paikallaan: ei säätä, kelloa eikä palamisen tilaa jatkuvasti; sijainnit enintään 5/s',(nc.env||0)<=1&&(nc.pd||0)<=1&&(nc.ps||0)<=5*sec+2&&(nc.ps||0)>=2||JSON.stringify(nc)+' '+sec);
   await h.evaluate(()=>{weather.cur=weather.cur==='myrsky'?'selkea':'myrsky';weather.until=playTime+999;});   /* kuin arvonta olisi vaihtanut sään */
   ok('säänvaihto isännällä → yksi viesti, vieraalla sama sää',await W(g,()=>(__nc.env||0)>=1)&&await (async()=>{const hw=await h.evaluate(()=>weather.cur);return await W(g,w=>weather.cur===w,hw);})()||JSON.stringify(await g.evaluate(()=>__nc)));
   // v4.46 salamointi: sama siemen + tasattu kello → sama salama kummallakin ilman viestejä
@@ -365,11 +365,16 @@ try{
   await h.evaluate(()=>{netRename('Päällikkö');});await sleep(900);
   ok('isännän nimen vaihto näkyy vieraalle',await g.evaluate(hid=>NET.hostName==='Päällikkö'&&NP.get(hid).tag.userData.name==='Päällikkö'&&NETC.lines.some(x=>x.sys&&x.m==='Isäntä on nyt Päällikkö.'),hid)||'isännän nimi');
   // v4.46 tauko: vain isäntä pysäyttää, kaikilla pysähtyy; vieraan valikko ei pysäytä
-  ok('vieraan valikko ei pysäytä peliä (Käynnissä-tila pakotettu, Tauko-nappi piilossa)',await g.evaluate(()=>{pauseGame();const r=state==='paused'&&pauseRun===true&&$('#bRun').hidden;$('#bResume').click();return r||JSON.stringify([state,pauseRun]);}));
+  ok('vieraan valikko ei pysäytä peliä (Käynnissä-tila pakotettu, v4.51 Tila-nappi harmaana: "Pyydä isäntää pitämään tauko", painallus ei tee mitään)',await g.evaluate(()=>{pauseGame();const b=$('#bRun');b.click();
+    const r=state==='paused'&&pauseRun===true&&!b.hidden&&b.disabled&&b.classList.contains('netNoPause')&&/Pyydä isäntää pitämään tauko/.test($('#bRunT').textContent);$('#bResume').click();return r||JSON.stringify([state,pauseRun,b.hidden,b.disabled,$('#bRunT').textContent]);}));
   await h.evaluate(()=>{pauseRun=false;pauseGame();});await sleep(700);
+  ok('v4.51 isännän taukovalikko aukeaa aina Käynnissä-tilassa (vieraan peli jatkuu), oma yksinpelin valinta ennallaan',await h.evaluate(()=>pauseRun===true&&!$('#bRun').disabled&&$('#bRunT').textContent==='Tila: Käynnissä'&&localStorage.getItem('hmo_prun')!=='1')
+    &&await g.evaluate(()=>!netFrozen())||JSON.stringify(await h.evaluate(()=>[pauseRun,$('#bRunT').textContent])));
+  await h.evaluate(()=>{$('#bRun').click();});await sleep(700);   /* tauko Tila-napista */
   ok('isännän tauko pysäyttää vieraan pelin',await g.evaluate(()=>{const y=P.pos.y;P.pos.y+=5;P.vel&&(P.vel.y=0);const t0=performance.now();return new Promise(r=>setTimeout(()=>{const fz=netFrozen()&&!$('#netPause').hidden&&Math.abs(P.pos.y-(y+5))<.01;P.pos.y=y;r(fz||'ei pysähtynyt '+netFrozen());},500));}));
   await h.evaluate(()=>{$('#bResume').click();});await sleep(700);
   ok('isännän jatko jatkaa vieraan peliä',await g.evaluate(()=>!netFrozen()&&$('#netPause').hidden&&msgLog.some(m=>m.t==='Peli jatkuu.'))||'jatko');
+  ok('v4.51 isännän seuraava valikkokäynti taas Käynnissä-tilassa',await h.evaluate(()=>{pauseGame();const r=pauseRun===true&&state==='paused';$('#bResume').click();return r;})&&await g.evaluate(()=>!netFrozen())||'käynnissä');
   // v4.46 uusi koodi: vanha lakkaa toimimasta, vieras pysyy pelissä
   const code2=await h.evaluate(()=>new Promise(res=>netNewCode(o=>res(o?NET.code:'ERR'))));await sleep(800);
   const v2=await page('uusi');await v2.goto(BASE+Q);await ready(v2);
