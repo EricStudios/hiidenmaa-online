@@ -5,9 +5,11 @@ from PIL import Image, ImageDraw, ImageFilter
 import math, os
 
 OUT = os.path.join(os.path.dirname(__file__), '..', 'icons')
-RING = (122, 195, 184)      # sama petrooli kuin sovelluskuvakkeessa
-RUNE = (168, 214, 207)
-BG_IN, BG_OUT = (24, 40, 37), (7, 11, 10)
+# v4.52 käyttäjä: välilehden kuvake oranssi kuten yksinpelin kuvake (sovelluskuvake icon-*.png pysyy petroolina), maapallo valkoisena
+RING = (238, 168, 76)
+RUNE = (255, 214, 150)
+BG_IN, BG_OUT = (34, 22, 12), (10, 8, 6)
+BADGE = (30, 20, 11)
 
 def draw(size, globe=True):
     S = size * 8
@@ -28,23 +30,21 @@ def draw(size, globe=True):
     # rengas reunalla (paksumpi pienissä koissa, jotta näkyy)
     rw = S * (0.085 if size <= 32 else 0.07)
     d.ellipse((rw / 2, rw / 2, S - rw / 2, S - rw / 2), outline=RING, width=int(rw))
-    # riimu H (Haglaz): kaksi pystyviivaa ja vino poikkiviiva
-    sw = S * (0.15 if size <= 16 else 0.125 if size <= 32 else 0.11)
-    xl, xr = S * (0.335 if globe else 0.34), S * (0.645 if globe else 0.66)
-    y0, y1 = S * 0.235, S * 0.765
-    def bar(a, b):
-        d.line([a, b], fill=RUNE, width=int(sw))
-        for p in (a, b):
-            d.ellipse((p[0] - sw / 2, p[1] - sw / 2, p[0] + sw / 2, p[1] + sw / 2), fill=RUNE)
+    # H: kaksi pystyviivaa ja suora vaakaviiva
+    sw = S * (0.14 if size <= 16 else 0.115 if size <= 32 else 0.095)
+    # käyttäjä 16.12.: tavallinen H – pystyviivat lähekkäin, lyhyt vaakaviiva keskellä; maapallon kanssa vasemmalle ylös (merkki ei peitä jalkaa)
+    xl, xr = (S * 0.325, S * 0.555) if globe else (S * 0.385, S * 0.615)
+    y0, y1 = (S * 0.215, S * 0.665) if globe else (S * 0.26, S * 0.74)
     for x in (xl, xr):
         d.rectangle((x - sw / 2, y0, x + sw / 2, y1), fill=RUNE)
-    bar((xl, S * 0.40), (xr, S * 0.60))
+    ym = (y0 + y1) / 2
+    d.rectangle((xl, ym - sw / 2, xr, ym + sw / 2), fill=RUNE)   # vaakaviiva keskellä
     if globe:
-        gc, gr = S * 0.78, S * 0.205
-        d.ellipse((gc - gr - S * .03, gc - gr - S * .03, gc + gr + S * .03, gc + gr + S * .03), fill=(7, 11, 10, 255))
-        d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=(16, 28, 26, 255), outline=RING, width=int(S * 0.04))
-        W = (225, 238, 235)
-        lw = int(S * (0.022 if size >= 96 else 0.028 if size >= 48 else 0.04))
+        gc, gr = S * 0.80, S * 0.175
+        d.ellipse((gc - gr - S * .03, gc - gr - S * .03, gc + gr + S * .03, gc + gr + S * .03), fill=BG_OUT + (255,))
+        d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=BADGE + (255,), outline=RING, width=int(S * 0.035))
+        W = (255, 255, 255)
+        lw = int(S * (0.015 if size >= 96 else 0.019 if size >= 48 else 0.03))   # ohuemmat viivat: maapallo erottuu
         ir = gr * 0.66
         d.ellipse((gc - ir, gc - ir, gc + ir, gc + ir), outline=W, width=lw)
         d.ellipse((gc - ir * .42, gc - ir, gc + ir * .42, gc + ir), outline=W, width=lw)

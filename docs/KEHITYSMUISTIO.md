@@ -1060,6 +1060,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Kuvakkeet `icons/` (512, 192, apple 180): yksinpelin kultainen riimu sammaleenvihreäksi (sävy +54°, kylläisyys 60 %) + oikeaan alanurkkaan valkoinen maapallo
   tummalla merkkipohjalla; viittaukset `?v=2` (manifestit, apple-touch-icon) välimuistin takia.
 
+### Välilehden kuvake oranssiksi (16.12., ei versionnostoa)
+- Käyttäjä: välilehden/pikakuvakkeen kuvake (`tools/favicon.py`) yksinpelin oranssilla (rengas (238,168,76), riimu (255,214,150)), maapallo valkoisena ohuemmin
+  viivoin; tavallinen suora H (pystyviivat lähekkäin, lyhyt vaakaviiva keskellä – vino riimu näytti N-kirjaimelta), maapallon kanssa H vasemmalle ylös ettei merkki peitä jalkaa. Sovelluskuvake
+  (`icon-*.png`, puhelimen kotinäyttö) pysyy petroolina. Linkit `?v=5`.
+
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,
   `ND_REQ_TO` 6 s, `ND_HIT_GAP` 0,22 s, `ND_SPW_DMG` 60. Viestit vieraalta `pu`/`alt`/`spw`, isännältä `pur`/`alr`/`ndf`/`ndx`/`bv`.
