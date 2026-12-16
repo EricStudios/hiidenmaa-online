@@ -8,7 +8,7 @@ const NETM={moveBusy:false};
 function nmStop(e){e.stopPropagation();}
 function nmInp(el,enter){if(!el)return;el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&enter)enter();});el.addEventListener('keyup',nmStop);}
 function netMenuStatus(){const e=$('#netView .netSt');if(e){e.textContent=NET.st||'';e.hidden=!NET.st;}}
-function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(typeof ncLv==='function'&&ncLv(id)?` <span class="netLv">taso ${ncLv(id)}</span>`:'')+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':'')
+function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':'')
     +(NET.mode==='host'&&id!==NET.id&&NET.conns.has(id)?` <button class="lnk netKick" data-kick="${esc(id)}" title="Poista pelaaja pelistä (ei pääse takaisin ennen kuin suljet moninpelin)">Poista</button>`:''));   /* v4.54 vaihe 7 (netcoop.js netKick) */
   const pv=typeof flags!=='undefined'&&flags&&flags.pvpOff;
   return `<div class="netPl"><span class="note">Pelaajat ${l.length} / ${NET_MAX}:</span> ${l.join(' · ')}</div>`

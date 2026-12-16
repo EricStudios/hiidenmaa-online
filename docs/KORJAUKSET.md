@@ -1480,3 +1480,17 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** kaatuneen Kalmanvartijan nukke on vieraalla `boss`-muuttujassa koko maatumisen ajan (`mobDeathAnim` → `mobRemove` vasta lopussa). `netCycG` ja isännän
   `cyq` tarkistivat `if(boss)` → pyyntö pysähtyi hiljaa.
 - **Ratkaisu:** netend.js tarkistaa elävän pomon `boss&&!boss.dead`. **Moninpelin pomotarkistuksissa aina `!boss.dead`: nukke ja ruumis jäävät hetkeksi.**
+
+## 221. Moninpeli: pomon armosääntö laski vain isännän kaatumiset (v4.50 → korjattu v4.55)
+- **Oire:** moninpelissä pomo lakkasi parantumasta vasta, kun isäntä oli kaatunut sille 3 (vartija 5) kertaa; vieraan kaatumisilla ei ollut vaikutusta.
+- **Syy:** player.js `playerDie` kasvatti `flags.bossDeaths`:ia omassa selaimessa. Pomoa laskee isäntä (`bossTired` isännän lipuista), joten vieraan laskuri jäi
+  hänen omaan kopioonsa eikä vaikuttanut mihinkään.
+- **Ratkaisu:** netcoop.js `netBossDeath`: moninpelissä omat kaatumiset `flags.bdMine` (NCH_PF), vieras ilmoittaa isännälle `{t:'bd'}`, isäntä kirjaa
+  `flags.bossDP[tyyppi][uid]` ja nostaa `flags.bossDeaths`:n yksinpelin rajaan vasta, kun jokainen paikalla oleva on kaatunut 2 kertaa (käyttäjän sääntö 16.12.).
+  **Pomon tai maailman sääntöön vaikuttava pelaajan tapahtuma moninpelissä → isännälle viestinä, ei omaan `flags`-kopioon.**
+
+## 222. Testi: vanha pomorivi oletti kaksi pelaajaa (v4.54, kehityksessä)
+- **Oire:** nettestin v4.50-pomorivin kivisadetarkistus epäonnistui (`n` 24, odotettiin 16).
+- **Syy:** rivi lisää valepelaajan, mutta oikea vieras on samaan aikaan yhteydessä → pelaajia 3. Myös tarkistus.mjs:n v4.52-koukku `[fireLine,'TP.pos']`
+  vanheni, kun `fireLine` sai kohteen parametrina.
+- **Ratkaisu:** odotusarvo pelaajamäärästä (`nbPlayers(m,45).length`), koukku `'T=T||TP'`. **Testeissä pelaajamäärä luetaan, ei oleteta kahta.**

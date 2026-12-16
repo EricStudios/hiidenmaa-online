@@ -507,9 +507,9 @@ function warnRing(x,y,z,r,T){const g=new THREE.Mesh(new THREE.RingGeometry(r*.82
 function bossTgts(m,R){const L=typeof nbPlayers==='function'?nbPlayers(m,R):null;return L||(P.dead?[]:[P]);}
 function bossHurt(T,m,dmg,x,z){if(T===P){P.lastMob={n:m.def.n,type:m.type,boss:true,t:playTime};const h=P.hp;hurtPlayer(dmg,x,z);return P.hp<h||P.dead;}if(typeof netHurtG==='function')netHurtG(T,m,dmg*HURT_K,x,z);return false;}
 function stompDmgT(T,d){return T===P?stompDmg(d):T.onGround?d:d*AIR_STOMP_K;}
-function rockRain(m){const n0=VT_RAIN[0]+(Math.random()*(VT_RAIN[1]-VT_RAIN[0]+1)|0),PL=typeof nbRainPlan==='function'?nbRainPlan(m,n0):null,TL=PL&&PL.list,F=PL&&PL.focus,n=PL?PL.n:n0,seen=new Map(),fx=[];   /* v4.54 moninpeli: keskitetty sade tai jokaiselle oma sade (netboss.js) */
-  for(let i=0;i<n;i++){const T=F||(TL?TL[i]:TP),c=seen.get(T)|0,lead=TL?c<2:i<2;seen.set(T,c+1);const a=Math.random()*TAU,r=lead?Math.random()*1.2:2+Math.random()*5.5,FS=F?nbRainSpot(F,i,n):null,
-    tx=FS?FS[0]:T.pos.x+(lead?T.vel.x*.9:0)+Math.cos(a)*r,tz=FS?FS[1]:T.pos.z+(lead?T.vel.z*.9:0)+Math.sin(a)*r,ty=terrainH(tx,tz),sx=tx+(Math.random()-.5)*3,sz=tz+(Math.random()-.5)*3;
+function rockRain(m){const n0=VT_RAIN[0]+(Math.random()*(VT_RAIN[1]-VT_RAIN[0]+1)|0),PL=typeof nbRainPlan==='function'?nbRainPlan(m,n0):null,TL=PL&&PL.list,F=PL&&PL.focus,n=PL?PL.n:n0,seen=new Map(),fx=[],lx=PL?nbLead(m):0;   /* v4.54 moninpeli: keskitetty sade tai jokaiselle oma sade (netboss.js); v4.55 viimeisessä vaiheessa ennakko lx */
+  for(let i=0;i<n;i++){const T=F||(TL?TL[i]:TP),c=seen.get(T)|0,lead=TL?c<2:i<2;seen.set(T,c+1);const a=Math.random()*TAU,r=lead?Math.random()*1.2:2+Math.random()*5.5,FS=F?nbRainSpot(F,i,n,lx):null,
+    tx=FS?FS[0]:T.pos.x+(lead?T.vel.x*.9:0)+T.vel.x*lx+Math.cos(a)*r,tz=FS?FS[1]:T.pos.z+(lead?T.vel.z*.9:0)+T.vel.z*lx+Math.sin(a)*r,ty=terrainH(tx,tz),sx=tx+(Math.random()-.5)*3,sz=tz+(Math.random()-.5)*3;
     warnRing(tx,ty,tz,1.6,1.57);throwRock(new V3(sx,ty+19,sz),new V3(tx,ty,tz),VT.rain);fx.push([tx,ty,tz,sx,ty+19,sz].map(nwRf));}
   if(typeof nbFx==='function')nbFx(m,{k:'rain',l:fx});}
 const nwRf=v=>Math.round(v*100)/100;
@@ -548,8 +548,8 @@ function bossAI(m,dt,dx,dz,dist){
         for(const T of bossTgts(m,8)){if(a.hs.has(T)||Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)>=2.8)continue;a.hs.add(T);a.hit=1;
           if(T===P){const tp=TP;TP=P;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);TP=tp;P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{netHurtG(T,m,VT.charge*HURT_K,m.pos.x,m.pos.z);T.kbx+=Math.sin(m.yaw)*10;T.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
     else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);
-        const TL=typeof nbThrowTgts==='function'?nbThrowTgts(m,a,TP):[TP],thr=(from,to)=>{throwRock(from,to,VT.rock);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[from.x,from.y,from.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});};   /* v4.50 molempiin / vuorotellen / satunnaisesti */
-        for(const T of TL){const tg=new V3(T.pos.x+T.vel.x*.6,T.pos.y,T.pos.z+T.vel.z*.6);if(a.three){const bx=tg.x-hp.x,bz=tg.z-hp.z;for(const da of [-.24,0,.24]){const c=Math.cos(da),sn=Math.sin(da);thr(hp,new V3(hp.x+bx*c-bz*sn,tg.y,hp.z+bx*sn+bz*c));}}else thr(hp,tg);}}if(a.t>1.3)m.act=null;}
+        const TL=typeof nbThrowTgts==='function'?nbThrowTgts(m,a,TP):[TP],thr=(from,to)=>{throwRock(from,to,VT.rock);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[from.x,from.y,from.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});};   /* v4.55 yksi arvottu (kauempi hieman todennäköisemmin) tai 5 % kaikkiin; viimeisessä vaiheessa lisäennakko nbLead */
+        const lk=.6+(typeof nbLead==='function'?nbLead(m):0);for(const T of TL){const tg=new V3(T.pos.x+T.vel.x*lk,T.pos.y,T.pos.z+T.vel.z*lk);if(a.three){const bx=tg.x-hp.x,bz=tg.z-hp.z;for(const da of [-.24,0,.24]){const c=Math.cos(da),sn=Math.sin(da);thr(hp,new V3(hp.x+bx*c-bz*sn,tg.y,hp.z+bx*sn+bz*c));}}else thr(hp,tg);}}if(a.t>1.3)m.act=null;}
     m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;return;}
   // v0.95 (kohta 10): yli 90 m:n päässä vartija pysähtyy ja vajoaa 3 s:ssa maahan (multaa, jyrinä), vajoamisen ajan haavoittumaton.
   if(m.state!=='sink'&&!m.devSpawn&&[P,...(typeof NMOB!=='undefined'&&NET.mode==='host'?NMOB.tg.values():[])].every(T=>dist2(T.pos.x,T.pos.z,L.x,L.z)>90*90||T.inDun)){   /* v4.50 moninpeli: vasta kun kaikki ovat poissa */   /* v1.91: DEV-luotu vartija ei vajoa */m.state='sink';m.t=0;m.act=null;m.sinking=1;m.y0=m.pos.y;sfx('slam',.5,.6);sfx('roar',.6,.5);
@@ -644,13 +644,14 @@ function spawner(dt){if(typeof netGuest==='function'&&netGuest())return;
   for(const T of L){TP=T;try{spawnFor(dt,L);}finally{TP=P;}}}
 function spawnFor(dt,L){const own=TP===P;let st=(own?spawnT:TP.spT||0)-dt;if(own)spawnT=st;else TP.spT=st;if(st>0||TP.inDun||TP.dead)return;
   const night=isNight(),inA=TP.zone==='aarni';st=night?(inA?1.2:1.9):2.5;if(own)spawnT=st;else TP.spT=st;   // v1.33: yöllä enemmän (tahti 2,5 → 1,9 s, raja 14 → 18)
+  const G=L&&typeof netSpawnGroup==='function'?netSpawnGroup(L,st):null;if(G){if(own)spawnT=G.st;else TP.spT=G.st;}   /* v4.55 moninpeli: ryhmän rajat ja satunnainen tahti (netmobs.js) */
   const alive=mobs.filter(m=>!m.dun&&!m.dead&&m!==boss&&!m.guard&&(!L||dist2(m.pos.x,m.pos.z,TP.pos.x,TP.pos.z)<NM_CAP_R*NM_CAP_R));const cap=night?(inA?22:18):10;
-  if(alive.length>=cap)return;
-  const dayFoes=alive.filter(m=>m.def.ai==='hostile').length;
-  for(let tries=0;tries<6;tries++){const sp=spawnSpot(night),x=sp.x,z=sp.z;const h=terrainH(x,z);if(h<.5)continue;
+  if(alive.length>=(G?cap*G.kA:cap))return;
+  const dayFoes=alive.filter(m=>m.def.ai==='hostile').length,foeFull=G&&G.n>1&&dayFoes>=cap*G.kH;
+  for(let tries=0;tries<6;tries++){const sp=spawnSpot(night);if(G&&!netSpawnSafe(sp,L))continue;const x=sp.x,z=sp.z;const h=terrainH(x,z);if(h<.5)continue;
     const b=biomeAt(x,z,h);const tbl=SPAWN[b];if(!tbl)continue;
     if(night&&b!=='aarni'&&!sp.near&&Math.random()>.55)continue;
-    let list=night?tbl.night:tbl.day;
+    let list=night?tbl.night:tbl.day;if(foeFull)list=list.filter(([t])=>MOBDEF[t].ai!=='hostile');
     if(!night){const foeOk=DAY_FOE_BIOMES[b]&&dayFoes<(b==='aarni'?3:2);if(!foeOk)list=list.filter(([t])=>MOBDEF[t].ai!=='hostile');
       else if(b==='aarni'||b==='forest'||b==='suo')list=list.map(([t,p])=>[t,MOBDEF[t].ai==='hostile'?p*1.4:p]);}
     if(!list.length)continue;const tot=list.reduce((a,[,p])=>a+p,0);

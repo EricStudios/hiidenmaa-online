@@ -19,7 +19,7 @@
      vanha laite ei saa enää vanhaa hahmoaan – ei kopioita). Arvoesineet palaavat pelaajalle (NCH.kv), pidon aikana ne lasketaan pidetyiksi (netValHeld). */
 const NCH_KEEP_T=600,NCH_BK_T=5;   /* v4.53 katkenneen vieraan pito 10 min, varmuuskopio isännälle */
 const NCH_V=1,NCH_TICK=.5,NCH_FULL=15,NCH_SHARE_T=30,NCH_BOSS_R=60,NCH_GRAVE_R=6,NCH_GSCAN=.5,NCH_BUF=200;
-const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead'];
+const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead','bdMine'];   /* v4.55 bdMine = omat pomokuolemat (armosääntö moninpelissä, netcoop.js) */
 const ncPf0=()=>({xp:0,cnt:{},ach:{},first:{},goal:0,gv:4,xpv:1,qv:2,tut:1,disc:{},runes:{},bio:{meadow:1},seen:{}});   /* uusi hahmo (tut 1: ei opastusta, joka pysäyttäisi) */
 const NCH={uid:'',wid:'',base:null,sig:'',t:0,full:NCH_FULL,fresh:false,dead:false,gv:null,gq:new Map(),gc:0,gm:new Map(),gn:0,gsT:0,gt:null,pi:new Map(),my:'',buf:[],keep:new Map(),bkT:0,bkS:'',kv:null};
 const ncOn=()=>typeof NET!=='undefined'&&NET.mode!=='off';
@@ -85,7 +85,6 @@ function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArr
 function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=typeof NP!=='undefined'&&NP.get(id);if(o)ncPiNew(o);if(typeof netMenuRender==='function'&&$('#menu')&&!$('#menu').hidden)netMenuRender();}
 /* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
 function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;
-  if(o.tag&&o.tag.userData.lv!==i.l){const t=o.tag;F.g.remove(t);npDisposeTag(t);o.tag=npTag(t.userData.name,o.hpS!=null&&o.hpS<.999?o.hpS:null,i.l);F.g.add(o.tag);}
   const off=i.g[0];if(off!==(o.offId||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}
   const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{backBuild(o.bk,i.g.slice(1));}catch(e){}}}
 function ncPiTick(){if(!started||(NET.mode==='guest'&&!NETW.ready))return;const i=ncPiMine(),s=JSON.stringify(i);if(s===NCH.my)return;NCH.my=s;

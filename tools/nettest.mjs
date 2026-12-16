@@ -76,7 +76,7 @@ try{
   let gid=await g.evaluate(()=>NET.id);const hid=await h.evaluate(()=>NET.id);   /* v4.49: gid vaihtuu DEV-latauksessa */
   ok('molemmat näkevät toisensa nimikyltin kanssa, oma hahmo vain kerran',await h.evaluate(([gid,hid])=>NP.has(gid)&&!NP.has(hid)&&NP.get(gid).tag.userData.name==='Vieras'&&NP.get(gid).f.g.visible&&NET.conns.size===1,[gid,hid])
     &&await g.evaluate(([gid,hid])=>NP.has(hid)&&!NP.has(gid)&&NP.size===1&&NP.get(hid).tag.userData.name==='Isäntä'&&NP.get(hid).f.g.visible&&scene.children.includes(NP.get(hid).f.g),[gid,hid])||'näkyvyys '+JSON.stringify([gid,hid,await h.evaluate(()=>[NET.mode,[...NP.keys()],[...NET.conns.values()].map(c=>[c.id,c.joined,!!c.s])]),await g.evaluate(()=>[NET.mode,started,state,[...NP.keys()],NETW.ready,(document.querySelector('#netFade .nfS')||{}).textContent||''])]));   /* v4.48: syy näkyviin, jos vieras putosi */
-  ok('v4.51 taso nimikyltissä molempiin suuntiin',await W0(h,gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv===1,gid)&&await W0(g,hid=>NP.get(hid)&&NP.get(hid).tag.userData.lv>1&&NP.get(hid).tag.userData.lv===ncLv(hid),hid)||JSON.stringify([await h.evaluate(gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv,gid),await g.evaluate(hid=>NP.get(hid)&&NP.get(hid).tag.userData.lv,hid)]));
+  ok('v4.51/v4.55 taso välittyy molempiin suuntiin, mutta ei näy nimikyltissä (vain nimi ja terveys)',await W0(h,gid=>NP.get(gid)&&ncLv(gid)===1&&NP.get(gid).tag.userData.lv===undefined,gid)&&await W0(g,hid=>NP.get(hid)&&ncLv(hid)>1&&NP.get(hid).tag.userData.lv===undefined&&NP.get(hid).tag.userData.name===NET.hostName,hid)||JSON.stringify([await h.evaluate(gid=>ncLv(gid),gid),await g.evaluate(hid=>ncLv(hid),hid)]));
   ok('isännälle ilmoitus liittymisestä (enintään 90 merkkiä)',await h.evaluate(()=>msgLog.some(m=>/Vieras liittyi peliin\./.test(m.t)&&m.t.length<=90))||'ilmoitus');
   // liike: isäntä siirtyy 6 m, vieras näkee interpoloituna; vieras siirtyy, isäntä näkee
   const hp=await h.evaluate(()=>{P.pos.x+=6;P.yaw=1.2;return [P.pos.x,P.pos.z];});
@@ -289,7 +289,7 @@ try{
     const m={def:{ai:'boss',aggro:60},pos:new THREE.Vector3(P.pos.x+10,0,P.pos.z),state:'chase'};F.pos.set(m.pos.x+14,0,m.pos.z);const r=[];try{
     Math.random=()=>.9;r.push(netBossTgt(m)===P);Math.random=()=>0;playTime+=2.1;r.push(netBossTgt(m)===F&&m.nbF&&m.nbF.u-playTime>4.9);playTime+=3;r.push(netBossTgt(m)===F);playTime+=2.5;r.push(netBossTgt(m)===P);
     F.pos.set(m.pos.x+16,0,m.pos.z);playTime+=20;m.nbSwCd=0;r.push(netBossTgt(m)===P);   /* 16 > 1,5 × 10: ei vaihtoa */
-    Math.random=R;r.push(nbThrowTgts(m,{mode:'both'},P).length===2);const al=[nbThrowTgts(m,{mode:'alt'},P)[0],nbThrowTgts(m,{mode:'alt'},P)[0]];r.push(al[0]!==al[1]);
+    Math.random=R;r.push(nbThrowTgts(m,{mode:'all'},P).length===nbPlayers(m,NB_R).length);r.push(nbThrowTgts(m,{mode:'one'},P).length===1);   /* v4.55 5 % kaikkiin, muuten yksi */
     P.pos.set(m.pos.x-3,P.pos.y,m.pos.z);r.push(nbFar(m)===F);Math.random=()=>.7;const nP=nbPlayers(m,45).length,rt=nbRainPlan(m,8);r.push(rt.n===8*nP&&rt.list.filter(T=>T===P).length===8&&rt.list.filter(T=>T===F).length===8);Math.random=()=>.2;const rf=nbRainPlan(m,8);r.push(!!rf.focus&&rf.n===8*nP);Math.random=R;r.push(nbNearest(m,30)===P&&nbLineN(m,30)===2);   /* v4.54 kivisade ja viivat */
     }finally{Math.random=R;NMOB.tg.delete('tF');playTime=pt;}return r.every(Boolean)||JSON.stringify(r);}));
   await sleep(2300);   /* isännän PvP-suoja (2 s herätyksestä) ohi */
@@ -529,7 +529,7 @@ try{
   await g.waitForFunction('NETW.ready&&NCH.base',null,{timeout:30000}).catch(()=>{});gid=await g.evaluate(()=>NET.id);
   ok('v4.51 uudelleenliittyminen palauttaa oman hahmon (reppu, XP, paikka), taso näkyy isännälle',await g.evaluate(p=>{const e=[];if(flags.xp!==p.xp)e.push('xp '+flags.xp+'/'+p.xp);
     const iv=inv.filter(Boolean).map(s=>s.id+':'+s.n).sort().join();if(iv!==p.inv)e.push('reppu '+iv+' / '+p.inv);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>3)e.push('paikka');return e.length?e.join(', '):true;},pre4)
-    &&await W(h,([gid,lv])=>NP.get(gid)&&NP.get(gid).tag.userData.lv===lv,[gid,pre4.lv],15000)||'lv '+await h.evaluate(gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv,gid));
+    &&await W(h,([gid,lv])=>NP.get(gid)&&ncLv(gid)===lv,[gid,pre4.lv],15000)||'lv '+await h.evaluate(gid=>ncLv(gid),gid));
   await g.evaluate(()=>{window.__mark=2;});await h.evaluate(()=>netStop('Moninpeli suljettu.','stop'));
   await g.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:15000}).catch(()=>{});
   ok('isännän lopetus: vieras häipyy päävalikkoon ilman latausta, ilmoitus ja syy',await g.evaluate(()=>window.__mark===2&&NET.mode==='off'&&!started&&$('#keyDlgT').textContent==='Yhteys katkesi.'&&$('#keyDlgN').textContent==='Syy: Isäntä sulki moninpelin.')&&await h.evaluate(()=>NET.mode==='off'&&NP.size===0)
@@ -633,8 +633,8 @@ try{
   const sp3=async(p,dx,dz)=>p.evaluate(([dx,dz])=>{const L=LOC.spawn,x=L.x+dx,z=L.z+dz;P.pos.set(x,terrainH(x,z)+.1,z);P.vel.set(0,0,0);P.hp=maxHp();},[dx,dz]);
   await sp3(h6,0,0);await sp3(g6,2.5,0);await sp3(g3,-2.5,0);
   ok('v4.54 kolme pelaajaa: kaikki näkevät toisensa nimikyltein (myös vieras toisen vieraan), taso välittyy vieraalta vieraalle',await W(h6,([a,b])=>NP.has(a)&&NP.has(b)&&NP.size===2,[gid7,gid3],20000)
-    &&await W(g6,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Liisa'&&NP.get(id).f.g.visible,gid3,20000)&&await W(g3,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Matti'&&NP.get(id).tag.userData.lv>1,gid7,20000)
-    ||JSON.stringify([await h6.evaluate(()=>[...NP.keys()]),await g6.evaluate(()=>[...NP.values()].map(o=>o.tag.userData.name)),await g3.evaluate(()=>[...NP.values()].map(o=>[o.tag.userData.name,o.tag.userData.lv]))]));
+    &&await W(g6,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Liisa'&&NP.get(id).f.g.visible,gid3,20000)&&await W(g3,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Matti'&&ncLv(id)>1,gid7,20000)
+    ||JSON.stringify([await h6.evaluate(()=>[...NP.keys()]),await g6.evaluate(()=>[...NP.values()].map(o=>o.tag.userData.name)),await g3.evaluate(()=>[...NP.values()].map(o=>[o.tag.userData.name,ncLv(o.id)]))]));
   await g6.evaluate(()=>{chatOpen();NETC.inp.value='Hei Liisa';chatSubmit();});
   ok('v4.54 kolme pelaajaa: chat vieraalta toiselle vieraalle',await W(g3,()=>NETC.lines.some(x=>x.n==='Matti'&&x.m==='Hei Liisa'),null,10000)||'chat');
   /* uni kolmella: kaksi sängyssä (2/3) ei riitä, kolmas → yö kuluu kaikilla */
@@ -697,6 +697,40 @@ try{
     try{for(let i=0;i<400;i++){m.nbF=null;m.nbSwN=0;m.nbSwCd=0;m.tgId=undefined;m.tgC=null;netBossTgt(m);if(m.nbF)got.add(m.nbF.id);}
       m.nbF={id:a,u:playTime-.01};m.tgId=a;const T=netBossTgt(m);back=T===P&&NB_SW_T===5;}finally{mobRemove(m);if(boss===m)boss=null;}
     return got.has(a)&&!got.has(b)&&back||JSON.stringify([[...got],back]);},[gid7,gid3]));
+  /* ---------- v4.55 (käyttäjä 16.12.): heitot, viimeisen vaiheen ennakko, terveys pelaajamäärän mukaan, armosääntö, synnytys ryhmässä ---------- */
+  ok('v4.55 heitot kolmella: 5 % kaikkiin, muuten yksi arvottu – kauempi hieman todennäköisemmin (1 : 1,1 : 1,21)',await h6.evaluate(()=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;const c=new Map();let all=0;const N=6000;
+    try{for(let i=0;i<N;i++){const L=nbThrowTgts(m,{},P);if(L.length>1){if(L.length===3)all++;else return 'määrä '+L.length;}else c.set(L[0],(c.get(L[0])|0)+1);}
+      const S=[...c.keys()].sort((a,b)=>nbD(m,a)-nbD(m,b)),r=c.get(S[2])/c.get(S[0]);return S.length===3&&all/N>.03&&all/N<.075&&r>1.08&&r<1.38&&NB_THR_ALL===.05&&NB_THR_FAR===1.1||JSON.stringify([S.length,all,r]);}
+    finally{mobRemove(m);if(boss===m)boss=null;}}));
+  ok('v4.55 viimeinen vaihe: heitot ja kivisateen alueet ennakoivat kävelysuuntaa lisää (vain moninpelissä)',await h6.evaluate(()=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;
+    try{const a=nbLead(m);m.phase2=true;const b=nbLead(m);const T={pos:{x:0,z:0},vel:{x:4,z:0}},R=Math.random;Math.random=()=>.5;let q0,q1;try{q0=nbRainSpot(T,0,21,0);q1=nbRainSpot(T,0,21,b);}finally{Math.random=R;}
+      return a===0&&b===NB_FIN_LEAD&&b>0&&Math.abs(q1[0]-q0[0]-4*b)<.01&&/nbLead/.test(String(rockRain))||JSON.stringify([a,b,q0,q1]);}finally{mobRemove(m);if(boss===m)boss=null;}}));
+  ok('v4.55 pomon terveys pelaajamäärän mukaan: 3 pelaajaa 2,3×, vieraan lähtiessä 1,5× (osuus säilyy), nukelle maxHp',await h6.evaluate(gid=>{const m=spawnMob('vartija',P.pos.x+40,P.pos.z);m.devSpawn=true;const e=[];
+    try{const b=Math.round(MOBDEF.vartija.hp*(m.cycK||1));if(m.hpB!==b||m.maxHp!==Math.round(b*2.3)||m.hp!==m.maxHp)e.push('3: '+[m.hpB,b,m.maxHp,m.hp]);
+      m.hp=Math.round(m.maxHp/2);const g=NET.conns.get(gid);g.joined=false;try{nbHpScale(m);if(m.maxHp!==Math.round(b*1.5)||Math.abs(m.hp/m.maxHp-.5)>.01)e.push('2: '+[m.maxHp,m.hp]);}finally{g.joined=true;}
+      nbHpScale(m);if(m.maxHp!==Math.round(b*2.3)||Math.abs(m.hp/m.maxHp-.5)>.01)e.push('takaisin');m._nmT=-1;const r=nmRec(m);if(!r[6]||r[6].mh!==m.maxHp)e.push('mh');
+      if(nbHpK(1)!==1||nbHpK(2)!==1.5||nbHpK(3)!==2.3||!(nbHpK(4)>2.3))e.push('kertoimet');}finally{mobRemove(m);if(boss===m)boss=null;}return e.length?e.join(', '):true;},gid3)
+    &&await g6.evaluate(()=>{const d={nBoss:1,maxHp:100,def:{ai:'boss'}};nbDollEx(d,{mh:230});return d.maxHp===230;}));
+  const uidH=await h6.evaluate(()=>ncUid());
+  ok('v4.55 armosääntö moninpelissä: jokainen pelaaja 2 kaatumista samalle pomolle → ei enää parane, ilmoitus kaikille; oma kaatuminen ei kasvata yksinpelin laskuria',await h6.evaluate(([uh,u7,u3])=>{const e=[],B=flags.bossDeaths||(flags.bossDeaths={}),b0=B.vartija;delete B.vartija;flags.bossDP={};
+    try{netMercyAdd(uh,'vartija',2);netMercyAdd(u7,'vartija',2);netMercyAdd(u3,'vartija',1);if(bossTired('vartija'))e.push('liian aikaisin');
+      const k=netBossDeath({type:'vartija',def:MOBDEF.vartija});if(!k||!k.mp||k.mn!==2||(flags.bossDeaths.vartija|0)!==0)e.push('isännän kaatuminen '+JSON.stringify(k));
+      if(!/2 kertaa/.test(ncoMercyTxt({n:'X',c:1,mn:2})))e.push('teksti');netMercyAdd(u3,'vartija',2);if(!bossTired('vartija'))e.push('ei uupunut');if(!/uupunut/.test(ncoMercyTxt({n:'X',c:2,mn:2,tired:true})))e.push('teksti 2');}
+    finally{if(b0==null)delete B.vartija;else B.vartija=b0;delete flags.bossDP;delete flags.bdMine;}return e.length?e.join(', '):true;},[uidH,uid7,uid3])
+    &&await W(g3,()=>__mc.some(t=>/^Kalmanvartija on uupunut/.test(t))&&NCO.tired.has('vartija'),null,10000)&&await W(g6,()=>__mc.some(t=>/^Kalmanvartija on uupunut/.test(t)),null,10000));
+  await h6.evaluate(()=>{flags.bossDP={};});
+  ok('v4.55 vieraan pomokaatuminen menee isännälle (bd) ja kirjautuu hänen tunnisteelleen',await g6.evaluate(()=>{const k=netBossDeath({type:'vartija',def:MOBDEF.vartija});return !!k&&k.c===1&&k.mp===1;})
+    &&await W(h6,u=>flags.bossDP&&flags.bossDP.vartija&&flags.bossDP.vartija[u]===1,uid7,10000)||JSON.stringify(await h6.evaluate(()=>flags.bossDP)));
+  await h6.evaluate(()=>{delete flags.bossDP;});await g6.evaluate(()=>{delete flags.bdMine;});
+  ok('v4.55 synnytys ryhmässä: rajat summa −30 % (eläimet) / −50 % (viholliset), satunnainen tahti, ei kenenkään viereen',await h6.evaluate(()=>{const L=netSpawnTargets(),pre=new Set(mobs),e=[];TP=P;let G;try{G=netSpawnGroup(L,2.5);}finally{TP=P;}
+    if(G.n!==3||Math.abs(G.kA-2.1)>1e-9||G.kH!==1.5||!(G.st>2.5*3/2.1*.59&&G.st<2.5*3/2.1*1.41))e.push('ryhmä '+JSON.stringify(G));
+    {const T=L.find(t=>t!==P);TP=P;try{if(netSpawnSafe({x:T.pos.x+10,z:T.pos.z,near:1},L))e.push('turva lähellä');if(!netSpawnSafe({x:P.pos.x+300,z:P.pos.z+300},L))e.push('turva kaukana');}finally{TP=P;}}
+    for(const m of [...mobs])if(!m.dun&&m!==boss&&!m.guard&&!m.dead)mobRemove(m);const pre2=new Set(mobs);
+    for(let i=0;i<500;i++)for(const T of L){if(T===P)spawnT=0;else T.spT=0;TP=T;try{spawnFor(.01,L);}finally{TP=P;}}
+    const nw=mobs.filter(m=>!pre2.has(m)&&!m.dun);let minD=1e9;for(const m of nw)for(const T of L)minD=Math.min(minD,Math.hypot(m.pos.x-T.pos.x,m.pos.z-T.pos.z));
+    const cap=isNight()?(P.zone==='aarni'?22:18):10,foe=nw.filter(m=>m.def.ai==='hostile').length;
+    if(!(nw.length>cap))e.push('ei enemmän kuin yksin '+nw.length+'/'+cap);if(nw.length>cap*2.1+6)e.push('liikaa '+nw.length);if(foe>cap*1.5+2)e.push('vihollisia '+foe);if(minD<15.9)e.push('liian lähellä '+minD.toFixed(1));
+    for(const m of nw)mobRemove(m);return e.length?e.join(', '):true;}));
   /* PvP vieraalta toiselle vieraalle isännän kautta */
   await sp3(g6,-1.2,0);await sp3(g3,-2.5,0);await sleep(1200);
   const hp3=await g3.evaluate(()=>{P.hp=maxHp();P.invul=0;return P.hp;});
@@ -727,6 +761,20 @@ try{
   await h6.evaluate(()=>netPvpSet(false));
   ok('v4.54 PvP takaisin päälle: vieraalla taas kohteet, asetus maailman tallennuksessa',await W(g6,()=>!flags.pvpOff&&pvTargets().length>0,null,10000)&&await h6.evaluate(()=>{netPvpSet(true);saveGame(true);const a=listData('mp',1).flags.pvpOff===1;netPvpSet(false);return a;})
     ||JSON.stringify(await g6.evaluate(()=>[flags.pvpOff,pvTargets().length,NP.size])));
+  /* v4.55 nimikyltti: ei tasoa, kylläisyyspalkki alle puolen (häipyy 2 s); PvP: kilpi kuluu kuten olennon iskussa, lyöntietäisyys aseen mukaan */
+  await g6.evaluate(()=>{P.hunger=30;});
+  ok('v4.55 kylläisyys välittyy muille ja ohut oranssi palkki näkyy alle 50 %:ssa, häipyy 2 s kun yli',await W(h6,gid=>{const o=NP.get(gid);return !!o&&o.buf.length&&o.buf[o.buf.length-1].hu===.3;},gid7,10000)
+    &&await h6.evaluate(gid=>{const o=NP.get(gid);o.hu=.3;o.huA=0;o.tagA=1;npHuTick(o,.5);const s=o.huS,a=!!s&&s.visible&&s.material.opacity>.9&&s.userData.v===.3&&NP_HU_SHOW===.5&&NP_HU_FADE===2;
+      o.hu=.8;o.tagA=1;npHuTick(o,1);const b=s.visible&&Math.abs(s.material.opacity-.5)<.02;npHuTick(o,1.05);const c=!s.visible;o.hu=.3;o.tagA=0;o.huA=1;npHuTick(o,.1);const d=!s.visible;   /* vain kun kyltti näkyy */
+      return a&&b&&c&&d&&o.tag.userData.lv===undefined||JSON.stringify([a,b,c,d]);},gid7));
+  await g6.evaluate(()=>{P.hunger=80;});
+  ok('v4.55 PvP: torjuttu isku kuluttaa kilpeä ja vähentää vahinkoa kuten olennon isku',await g6.evaluate(hid=>{const o=NP.get(hid),hx=o.f.g.position.x,hz=o.f.g.position.z;invAdd('kilpi',1);const s=inv.find(q=>q&&q.id==='kilpi');if(!s.eq)toggleEquip(s);updateGear();
+      s.shHit=0;s.shBrk=null;P.hp=maxHp();P.invul=0;P.spawnProt=0;P.stam=100;P.yaw=Math.atan2(hx-P.pos.x,hz-P.pos.z);P.blocking=true;const h0=P.hp;
+      netPvpApply({by:hid,n:'Isäntä',d:20,dt:'slash',x:hx,z:hz,kx:P.pos.x-hx,kz:P.pos.z-hz,kb:1,fr:0});const lost=h0-P.hp,hit=s.shHit;P.blocking=false;if(s.eq)toggleEquip(s);
+      return hit===1&&lost>0&&lost<20*.5||JSON.stringify([hit,lost,pvProt()]);},hid6));
+  ok('v4.55 PvP lyöntietäisyys: ase + pelaajan säde (sama kaava kuin olennoilla), kaukaa ei osu',await h6.evaluate(gid=>{const o=NP.get(gid),w=curWeapon(),fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),g=o.f.g,p0=g.position.clone(),ps=window.pvSend;let n=0;window.pvSend=()=>{n++;};
+    try{const at=d=>{g.position.set(P.pos.x+fx*d,P.pos.y,P.pos.z+fz*d);n=0;netPvpMelee(w,5,fx,fz);return n;};const a=at(w.range+PV_R-.05),b=at(w.range+PV_R+.1);return a===1&&b===0&&PV_R===.38||JSON.stringify([a,b,w.range]);}
+    finally{window.pvSend=ps;g.position.copy(p0);}},gid7));
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);
   await g6.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:20000}).catch(()=>{});

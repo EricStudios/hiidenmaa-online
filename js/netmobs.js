@@ -202,3 +202,15 @@ function netDeadStep(dt){if(typeof NET==='undefined'||!(netGuest()||NET.mode==='
   if(drips.length)updateDrips(dt);updateBleeders(dt);updatePuffs(dt);corpseTick(dt);updateWeather();updateEnvironment(dt);if(typeof ndDeadStep==='function')ndDeadStep(dt);}
 function netMobsTick(dt){if(typeof ndTick==='function')ndTick(dt);   /* v4.52 luolasto ja ulottuvuudet (netdun.js) */if(NET.mode==='host'){nmHostTick(dt);if(typeof nbTick==='function')nbTick();}}
 function nmReset(){if(typeof nbReset==='function')nbReset();if(typeof ndReset==='function')ndReset();NMOB.tg.clear();NMOB.ids.clear();NMOB.dolls.clear();NMOB.buf=[];NMOB.by=null;NMOB.vis=0;}
+
+/* ---------------- v4.55 SYNNYTYS MONINPELISSÄ (käyttäjä 16.12.) ----------------
+   Jokaisella maailmassa olevalla pelaajalla on oma ajastin (ai.js spawnFor) kuten yksinpelissä. Ryhmä = elossa olevat ulkona olevat pelaajat NM_CAP_R
+   säteellä (sama alue, josta raja lasketaan). Yksin (muut kaukana) kaikki kuten yksinpelissä. Ryhmässä (n ≥ 2): olentoja yhteensä n × raja × NM_SP_KA
+   (summa −30 %), vihollisia enintään n × raja × NM_SP_KH (summa −50 %, vähintään yksinpelin raja). Tahti: väli × n / kA (ryhmän yhteistahti = kA ×
+   yksinpelin) × satunnainen NM_SP_JIT – ei kaikkia kerralla. Paikka: säteittäinen vaihtelu NM_SP_VAR (ei rengasta) ja turvaraja kaikkiin muihin
+   pelaajiin (NM_SAFE_FAR / lähisynty NM_SAFE_NEAR). Lasketaan vain ajastimen lauetessa (ei joka ruutu, ei verkkoliikennettä). */
+const NM_SP_KA=.7,NM_SP_KH=.5,NM_SP_JIT=[.6,1.4],NM_SP_VAR=[-6,16],NM_SAFE_FAR=34,NM_SAFE_NEAR=16;
+function netSpawnGroup(L,st){let n=0;for(const T of L){if(T.dead||T.inDun)continue;if(T===TP||dist2(T.pos.x,T.pos.z,TP.pos.x,TP.pos.z)<NM_CAP_R*NM_CAP_R)n++;}n=Math.max(1,n);
+  const kA=n>1?n*NM_SP_KA:1,kH=n>1?Math.max(1,n*NM_SP_KH):1,j=NM_SP_JIT[0]+Math.random()*(NM_SP_JIT[1]-NM_SP_JIT[0]);return {n,kA,kH,st:st*(n/kA)*j};}
+function netSpawnSafe(sp,L){if(!sp.near){const dx=sp.x-TP.pos.x,dz=sp.z-TP.pos.z,d=Math.hypot(dx,dz)||1,v=NM_SP_VAR[0]+Math.random()*(NM_SP_VAR[1]-NM_SP_VAR[0]);sp.x+=dx/d*v;sp.z+=dz/d*v;}
+  const r=sp.near?NM_SAFE_NEAR:NM_SAFE_FAR;for(const T of L){if(T===TP||T.dead||T.inDun)continue;if(dist2(sp.x,sp.z,T.pos.x,T.pos.z)<r*r)return false;}return true;}

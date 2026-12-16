@@ -79,7 +79,14 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   yhteyden viive (isäntä mittaa), **PÄÄTÖS (PvP):** maailmakohtainen asetus, oletus päällä, isäntä päättää. **PÄÄTÖS (potkaisu):** isäntä voi poistaa pelaajan;
   paluu estetty saman moninpelin ajan (tunniste + nimi), hahmo säilyy pelaajalla.
   Ideajono (online): yhteinen karttamerkki, chat-mykistys, antoikkuna, QR-koodi + suora liittymislinkki (käyttäjän idea, arvioitu vastauksessa 16.12.).
-  **SEURAAVAKSI:** käyttäjän päätös QR-/linkki-ideasta; muuten tasapaino ja yksinpelin korjausten tuonti (MONINPELI kohta 8).
+  ~~SEURAAVAKSI~~ (käyttäjä 16.12.: pomojen heitot, terveys ja armo, nimikyltti, synnytys – tehty v4.55)
+- **Versio 4.55 (m0.12) – pomot, armo, nimikyltti ja synnytys moninpelissä (käyttäjä 16.12.):** **PÄÄTÖS (heitot):** yksi arvottu pelaaja, kauempi painolla 1,1 ^ sija,
+  5 % kaikkiin. **PÄÄTÖS (viimeinen vaihe):** +0,4 s ennakko heittoihin ja kivisateeseen, vain moninpelissä (yksinpeli ennallaan). **PÄÄTÖS (terveys):** 1,5× / 2,3×
+  (4+: +0,8), pelaajat = isäntä + liittyneet. **PÄÄTÖS (armo):** jokainen paikalla oleva pelaaja 2 kaatumista; täyttyessä pysyvä kuten yksinpelissä. **PÄÄTÖS
+  (synnytys):** yhdessä olennot summa −30 %, viholliset −50 %, satunnainen tahti ja etäisyys, turvaraja 34 m muihin; erillään kuten yksinpelissä. Toisten tasoa
+  ei näytetä; kylläisyyspalkki alle 50 %:ssa. Tarkistettu: kilpi kuluu PvP:ssä kuten olennoilta, lyöntietäisyys sama kaava.
+  Tulevaisuuteen (käyttäjä: "palataan siihen myöhemmin"): suorituskyky 3+ pelaajalla (olentojen piirtoraja muille, synnytyksen jako).
+  **SEURAAVAKSI:** käyttäjän päätös QR-/linkki-ideasta ja seuraavasta vaiheesta (ehdotus vastauksessa 16.12.).
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1089,6 +1096,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.55 = m0.12 (Online: pomot, armo, nimikyltti ja synnytys, 16.12.)
+- netboss.js: `nbThrowTgts` uusiksi (`NB_THR_ALL` 0,05, `NB_THR_FAR` 1,1; tilat 'all'/'one', vanhat 'both'/'alt'/'rnd' pois), `nbLead` (`NB_FIN_LEAD` 0,4),
+  `nbRainSpot(T,i,N,lx)`, terveys `NB_HP_K`/`NB_HP_ADD`/`nbHpK`/`nbHpN`/`nbHpScale`/`nbHpTick` (`m.hpB`, `m.nbHpN`, nukelle `ex.mh`). Koukut: mobs.js `spawnMob` →
+  `nbHpScale`, ai.js `rockRain`/`bossAI` heitto → `nbLead`, dungeons.js `realmBossAI` heitto → `nbThrowTgts` + `nbLead`.
+- netcoop.js: armo `NB_MERCY_N` 2, `netBossDeath`/`netMercyAdd`/`netMercyCheck`/`ncoMercyTxt`, viestit `bd` (vieras) ja `btr` (isäntä), `NCO.tired`; player.js
+  `playerDie` → `netBossDeath` (moninpelissä ei `flags.bossDeaths`-lisäystä), kuolinruudun teksti `ncoMercyTxt`, herätyksen uupumisilmoitus vain yksinpelissä (`!bk.mp`).
+  NCH_PF + `bdMine`. tutorial.js yövinkki: moninpelin unisääntö.
+- netmobs.js: `netSpawnGroup`/`netSpawnSafe` (`NM_SP_KA` 0,7, `NM_SP_KH` 0,5, `NM_SP_JIT` 0,6–1,4, `NM_SP_VAR` −6…+16 m, `NM_SAFE_FAR` 34 m, `NM_SAFE_NEAR` 16 m);
+  ai.js `spawnFor`: `G`, `foeFull` (yksinpelissä `L` null → ennallaan).
+- Nimikyltti: `npTag(nimi,hp)` ilman tasoa (`userData.bw` = palkin leveys), pelaajalista ja Moninpeli-näkymä ilman tasoa (`ncLv` säilyy tietona);
+  kylläisyys `netMyState` kohta 11 (5 %:n portain), `npHuBar`/`npHuDraw`/`npHuTick` (`NP_HU_SHOW` 0,5, `NP_HU_FADE` 2 s, `NP_HU_IN` 0,3 s).
+- Testit: nettest.mjs 9 uutta riviä (heitot, ennakko, terveys, armo ×2, synnytys, kylläisyyspalkki, PvP-kilpi, lyöntietäisyys) + vanhat rivit päivitetty, tarkistus v4.55.
 
 ### v4.54 = m0.11 (Online vaihe 7: yhteispelin työkalut, 16.12.)
 - Uusi `js/netcoop.js` (`NCO`, ladataan netend.js:n jälkeen). Vakiot `NCO_PING_T` 2 s, `NCO_LAT_Q` 10 ms, `NCO_LIST_T` 0,25 s, `NCO_LAT_BAD` 250 / `NCO_LAT_AWFUL` 600 ms,

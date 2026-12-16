@@ -166,6 +166,7 @@ function spawnMob(type,x,z,opts={}){
   {f.g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(f.g);const h=B.max.y-f.g.position.y;if(isFinite(h))m.barH=Math.max(.6,h);}
   mobs.push(m);if(!opts.noBorn&&!def.rise&&def.ai!=='boss'&&def.ai!=='rboss'&&typeof bornStart==='function')bornStart(m);   // v2.14 syntyanimaatio
   if((def.ai==='boss'||def.ai==='rboss')&&typeof cycScale==='function')cycScale(m);   // v3.89 herätetyt pomot (cycle.js)
+  if(typeof nbHpScale==='function')nbHpScale(m);   /* v4.55 moninpeli: terveys pelaajamäärän mukaan (netboss.js) */
   return m;
 }
 const BOSS_MERCY={vartija:5};   // v2.55: Kalmanvartija lakkaa paranemasta vasta 5. kuolemasta (muut 3)

@@ -2408,6 +2408,17 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const id of REALM_IDS)if(!REALMS[id].locks.every(Lk=>NW_VAL.includes(Lk.it)))e.push('avain ei arvoesine '+id);   /* isäntä tarkistaa avaimet vieraan g.val:sta */
     if(/\bSET\./.test(String(netDunData)+String(netDunDataG)+String(ndTick)+String(ndSync)+String(ndApply)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.55 (m0.12) pomot ja yhteispeli: heitot (5 % kaikkiin, kauempi hieman todennäköisemmin), viimeisen vaiheen ennakko, terveys pelaajamäärän mukaan, armosääntö pelaajittain, nimikyltti ilman tasoa + kylläisyyspalkki, synnytys ryhmässä; yksinpeli ennallaan',()=>{const e=[];
+    for(const f of ['nbHpScale','nbHpTick','nbHpK','nbLead','netBossDeath','netMercyAdd','netMercyCheck','ncoMercyTxt','netSpawnGroup','netSpawnSafe','npHuTick','npHuBar'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[spawnMob,'nbHpScale'],[nbTick,'nbHpTick'],[nbRec,'ex.mh'],[nbDollEx,'ex.mh'],[rockRain,'nbLead'],[bossAI,'nbLead'],[realmBossAI,'nbThrowTgts'],[realmBossAI,'nbLead'],[playerDie,'netBossDeath'],[playerDie,'ncoMercyTxt'],
+      [spawnFor,'netSpawnGroup'],[spawnFor,'netSpawnSafe'],[spawnFor,'foeFull'],[netMyState,'P.hunger'],[npTagVis,'npHuTick'],[npState,'hu:'],[netCoopData,"'bd'"],[netCoopDataG,"'btr'"]])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(!NCH_PF.includes('bdMine'))e.push('NCH_PF bdMine');
+    /* yksinpeli: ei vaikutusta */
+    {const m={def:{ai:'boss'},hp:100,maxHp:100};nbHpScale(m);if(m.maxHp!==100||m.hpB!=null)e.push('terveys yksinpelissä');}
+    if(netBossDeath({type:'vartija',def:MOBDEF.vartija})!==null||flags.bdMine)e.push('armo yksinpelissä');if(nbLead({phase2:true,pos:P.pos,dun:false})!==0)e.push('ennakko yksinpelissä');
+    if(nbThrowTgts({pos:P.pos,dun:false},{},P).length!==1)e.push('heitto yksinpelissä');if(netSpawnTargets()!==null)e.push('synnytys yksinpelissä');
+    if(/\bSET\./.test(String(nbHpScale)+String(netMercyCheck)+String(netSpawnGroup)+String(netSpawnSafe)+String(npHuTick)))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
   t('v4.54 (m0.11) vaihe 7: yhteispelin työkalut – pelaajat kartalla, pelaajalista (O), yhteyden viive, PvP-asetus, potkaisu; yksinpeli ennallaan',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netcoop.js')>i('js/netend.js')&&i('js/netcoop.js')<i('js/netmenu.js')))e.push('järjestys');
     if(ncoOn()||ncoPvpOff()||netKick('x')!==false||netPvpSet(true)!==false||flags.pvpOff||ncoBanned('abcdef','x'))e.push('yksinpelissä vaikutus');
@@ -2443,9 +2454,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     /* kirjanpito: siirto kesken → ei enempää kuin viimeksi varmasti */
     {const I=[{id:'kivi',n:5,q:1},{id:'kivi',n:3,q:1},null];ncTrim(I,'kivi',4);if(!(I[0].n===4&&I[1]===null))e.push('ncTrim');}
     for(const [f,k] of [[netSaveOk,'NCH.gq'],[netGuestResume,'ncJoinApply'],[netGuestEnd,'ncSave'],[netGuestEnd,'ncReset'],[netTick,'ncTick'],[netHostJoin,'ncHostPrep'],[netHostJoin,'ncSnap'],[netHostJoin,'ncPis'],[netHostDrop,'ncGone'],[netHostData,'netCharData'],[netGuestData,'netCharDataG'],[netWorldLoad,'ncAfterLoad'],
-      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'userData.lv'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netNoPause'],[refreshMenu,'Pyydä isäntää pitämään tauko'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'npTag(n,'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netNoPause'],[refreshMenu,'Pyydä isäntää pitämään tauko'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(!/own:g\.own/.test(String(serialize)))e.push('kasan omistaja tallennukseen');
-    {const t=npTag('Testi',null,7);if(t.userData.lv!==7||t.userData.name!=='Testi')e.push('nimikyltin taso');npDisposeTag(t);}
+    {const t=npTag('Testi',null,7);if(t.userData.lv!==undefined||t.userData.name!=='Testi'||/taso/.test(String(npTag)))e.push('nimikyltin taso (v4.55 ei näy)');npDisposeTag(t);}
     {const G=new THREE.Group(),h=backBuild(G,['kilpi','jousi','vasara','kirves','',1]);if(G.children.length<4||!h)e.push('backBuild');}
     if(/\bSET\./.test(String(netCharData)+String(netCharDataG)+String(ncTick)+String(ncData)))e.push('verkkokoodi lukee SET');
     {refreshMenu();const b=$('#bRun');if(b.disabled||b.classList.contains('netNoPause'))e.push('yksinpelin Tila-nappi harmaana');}

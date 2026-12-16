@@ -10,7 +10,7 @@
      lyönnit ja nuolet eivät osu pelaajiin (netpvp.js pvTargets + isännän tarkistus netPvpData). */
 const NCO_PING_T=2,NCO_LAT_Q=10,NCO_LIST_T=.25,NCO_LAT_BAD=250,NCO_LAT_AWFUL=600,NCO_KICK_T=400;
 const NCO_COL=['#6fc3e8','#f0c35a','#b994ee','#86dc9a','#ef8f7a','#e8e2d0'];
-const NCO={mode:'off',lat:new Map(),pend:new Map(),k:0,pT:0,sent:'',ban:new Set(),open:false,mob:false,el:null,lT:0,html:''};
+const NCO={mode:'off',lat:new Map(),pend:new Map(),k:0,pT:0,sent:'',ban:new Set(),tired:new Set(),open:false,mob:false,el:null,lT:0,html:''};
 function ncoOn(){return typeof NET!=='undefined'&&NET.mode!=='off';}
 function ncoPvpOff(){return ncoOn()&&!!(typeof flags!=='undefined'&&flags&&flags.pvpOff);}
 function ncoName(id){return id===NET.id?NET.name:NET.names.get(id)||(id===NET.hostId?NET.hostName:'')||'Pelaaja';}
@@ -34,9 +34,9 @@ function ncoWhere(d,fl,me){if(fl&16)return ['Kaatunut','dead'];if(fl&(typeof NS_
 function ncoRow(id){const me=id===NET.id;let hp=1,d='',fl=0;
   if(me){hp=P.dead?0:clamp(P.hp/maxHp(),0,1);d=P.inDun?String(P.realm||'dun'):'';fl=(P.dead?16:0)|(typeof nsFlags==='function'?nsFlags():0);}
   else{const s=ncoLast(typeof NP!=='undefined'&&NP.get(id));if(s){hp=s.f&16?0:(s.hp==null?1:+s.hp);d=s.d;fl=s.f;}}
-  const lv=typeof ncLv==='function'?ncLv(id)|0:0,w=ncoWhere(d,fl,me),host=NET.mode==='host'?me:id===NET.hostId,L=host?null:NCO.lat.get(id);
+  const w=ncoWhere(d,fl,me),host=NET.mode==='host'?me:id===NET.hostId,L=host?null:NCO.lat.get(id);
   const lt=L==null?(host?'isäntä':'–'):L+' ms',lc=L==null?'':L>=NCO_LAT_AWFUL?' bad':L>=NCO_LAT_BAD?' warn':'';
-  return `<div class="nclR${me?' me':''}"><i style="background:${ncoCol(id)}"></i><b>${esc(ncoName(id))}</b><span class="nclLv">${lv?'taso '+lv:''}</span>`
+  return `<div class="nclR${me?' me':''}"><i style="background:${ncoCol(id)}"></i><b>${esc(ncoName(id))}</b>`
     +`<span class="nclHp"><u style="width:${Math.round(hp*100)}%"></u></span><span class="nclW ${w[1]}">${w[0]}</span><span class="nclLat${lc}">${lt}</span></div>`;}
 function ncoListHtml(){const ids=ncoIds(),pv=flags&&flags.pvpOff?'PvP pois päältä':'PvP päällä';
   return `<div class="nclH">Pelaajat ${ids.length} / ${NET_MAX}<span>${pv}</span></div>`+ids.map(ncoRow).join('');}
@@ -65,8 +65,10 @@ function ncoPvpMsg(off){msg(off?'PvP pois päältä: pelaajat eivät voi satutta
 function netCoopData(pid,d){switch(d.t){
   case 'pog':{const p=NCO.pend.get(pid);if(p&&p.k===(d.k|0)){NCO.pend.delete(pid);const ms=performance.now()-p.t,o=NCO.lat.get(pid);
     NCO.lat.set(pid,Math.round((o==null?ms:o*.6+ms*.4)/NCO_LAT_Q)*NCO_LAT_Q);}return true;}
+  case 'bd':{const g=NET.conns.get(pid);if(g&&g.joined&&typeof d.ty==='string')netMercyAdd(ncoMercyKey(g),d.ty,d.c|0);return true;}   /* v4.55 armosääntö */
   }return false;}
 function netCoopDataG(d){switch(d.t){
+  case 'btr':{if(typeof d.ty==='string'&&MOBDEF[d.ty]){NCO.tired.add(d.ty);if(typeof d.m==='string')msg(d.m.slice(0,90),'warn');}return true;}
   case 'png':nwUp({t:'pog',k:d.k|0});return true;
   case 'lat':{NCO.lat.clear();if(d.l&&typeof d.l==='object')for(const k of Object.keys(d.l).slice(0,16)){const v=+d.l[k];if(isFinite(v)&&v>=0)NCO.lat.set(k,Math.min(99990,Math.round(v)));}return true;}
   case 'pvp':{const off=!!d.off;if(!!flags.pvpOff===off)return true;if(off)flags.pvpOff=1;else delete flags.pvpOff;if(started)ncoPvpMsg(off);return true;}
@@ -74,6 +76,29 @@ function netCoopDataG(d){switch(d.t){
   }return false;}
 
 /* ---------------- tick (net.js netTick) ---------------- */
-function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';if(NET.mode==='off')NCO.ban.clear();}
+function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';NCO.tired.clear();if(NET.mode==='off')NCO.ban.clear();}
   if(NET.mode==='off'){if(NCO.el&&!NCO.el.hidden)NCO.el.hidden=true;return;}
   if(NET.mode==='host')ncoPingTick(dt);ncoListTick(dt);}
+
+/* ---------------- v4.55 ARMOSÄÄNTÖ MONINPELISSÄ (käyttäjä 16.12.) ----------------
+   Yksinpelissä pomo lakkaa palauttamasta terveyttään, kun pelaaja on kaatunut sille BOSS_MERCY kertaa (vartija 5, muut 3). Moninpelissä jokaisen
+   paikalla olevan pelaajan pitää kaatua samalle pomolle NB_MERCY_N (2) kertaa. Omat kaatumiset flags.bdMine[tyyppi] (pelaajan oma, NCH_PF);
+   vieras ilmoittaa isännälle {t:'bd'}; isäntä kirjaa flags.bossDP[tyyppi][uid] ja tarkistaa (netMercyCheck: kuolema, liittyminen/lähtö 1 s välein).
+   Kun ehto täyttyy, flags.bossDeaths[tyyppi] nostetaan yksinpelin rajaan → bossTired (mobs.js) pysyy totena kuten yksinpelissä, ja kaikille ilmoitus {t:'btr'}.
+   Moninpelissä pelaajan omat kaatumiset eivät kasvata flags.bossDeaths:ia (muuten isäntä yksin täyttäisi yksinpelin säännön). */
+const NB_MERCY_N=2;
+function ncoMercyKey(g){return g.uid||g.id;}
+function netBossDeath(kb){if(typeof NET==='undefined'||NET.mode==='off'||!kb)return null;
+  const B=flags.bdMine||(flags.bdMine={}),c=B[kb.type]=(B[kb.type]|0)+1,tired=bossTired(kb.type)||NCO.tired.has(kb.type);
+  if(NET.mode==='host'){netMercyAdd(typeof ncUid==='function'?ncUid():'host',kb.type,c);}else if(NET.r)netSend(NET.r,{t:'bd',ty:kb.type,c});
+  return {n:kb.def.n,c,t:kb.type,mn:NB_MERCY_N,mp:1,tired:tired||bossTired(kb.type)};}
+function netMercyAdd(uid,type,c){if(!MOBDEF[type]||!(MOBDEF[type].ai==='boss'||MOBDEF[type].ai==='rboss'))return;const D=flags.bossDP||(flags.bossDP={}),T=D[type]||(D[type]={});
+  T[uid]=Math.max(T[uid]|0,clamp(c|0,0,99));netMercyCheck(type);}
+function netMercyCheck(only){if(NET.mode!=='host'||!flags.bossDP)return;const ids=[typeof ncUid==='function'?ncUid():'host'];for(const g of NET.conns.values())if(g.joined)ids.push(ncoMercyKey(g));
+  if(ids.length<2)return;   /* yksin isännöidessä yksinpelin sääntö (pelaajan omat kaatumiset eivät kuitenkaan kerry flags.bossDeaths:iin) */
+  for(const type of only?[only]:Object.keys(flags.bossDP)){const T=flags.bossDP[type];if(!T||bossTired(type))continue;if(!ids.every(u=>(T[u]|0)>=NB_MERCY_N))continue;
+    const B=flags.bossDeaths||(flags.bossDeaths={});B[type]=Math.max(B[type]|0,bossMercyN(type));const n=MOBDEF[type].n,m=`${n} on uupunut – se ei enää palauta terveyttään.`;
+    msg(m,'warn');nwAll({t:'btr',ty:type,m});}}
+function ncoMercyTxt(bk){if(bk.tired)return `<b>${bk.n} on uupunut.</b> Se ei enää palauta terveyttään – jatkakaa siitä, mihin jäitte!`;
+  return bk.c>=bk.mn?`<b>${bk.n} on kaatanut sinut ${bk.c} kertaa.</b> Kun jokainen pelaaja on kaatunut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`
+    :`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Kun jokainen pelaaja on kaatunut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`;}

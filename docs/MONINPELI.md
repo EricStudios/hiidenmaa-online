@@ -368,7 +368,7 @@ Kriittinen läpikäynti (mitä yhteistyöselviytymispeleissä on aina ja mitä t
 (pelaajalista), miksi peli nykii (viive), isännän keino häiriköitä vastaan (potkaisu) ja yhteistyö ilman vahinkoja (PvP-asetus). Toteutus `js/netcoop.js` (`NCO`).
 - **Pelaajat kartalla:** muut ulkona olevat pelaajat isolla kartalla (nuoli katsesuuntaan, nimi) ja minikartalla, kuollut = risti; väri pysyy pelaajalla
   (liittymisjärjestys, `NCO_COL`). Hautakummussa/ulottuvuudessa olevia ei näytetä ulkona olevan kartalla (eri paikka). Tieto tulee sijaintiviesteistä, ei uutta liikennettä.
-- **Pelaajalista:** pito-näppäin O (`BIND.plist`, Asetukset › Näppäimet), mobiilissa Lisää › Pelaajat (päälle/pois): nimi, taso, terveys, missä
+- **Pelaajalista:** pito-näppäin O (`BIND.plist`, Asetukset › Näppäimet), mobiilissa Lisää › Pelaajat (päälle/pois): nimi, terveys (v4.55: ei tasoa), missä
   (Saarella / Hautakummussa / ulottuvuuden nimi / Sängyssä / Kaatunut) ja viive ms (keltainen ≥ 250, punainen ≥ 600), otsikossa PvP-tila.
 - **Yhteyden viive (PÄÄTÖS: isäntä mittaa):** isäntä `{t:'png'}` 2 s välein, vieras vastaa `{t:'pog'}`; tasoitettu arvo 10 ms tarkkuudella, lista kaikille `{t:'lat'}`
   vain muuttuessa. Vastaamatta jäänyt viesti näkyy kasvavana viiveenä (katkos nähdään ennen pudotusta).
@@ -385,12 +385,21 @@ Kriittinen läpikäynti (mitä yhteistyöselviytymispeleissä on aina ja mitä t
 - **Yön mörkö pelaajittain (PÄÄTÖS, käyttäjä 16.12.):** netend.js `netNightRoll` korvaa isännällä yksinpelin `nightRoll`in, kun vieraita on: valvotut yöt pelaajittain
   (isäntä `flags.missN`, vieraat `flags.nmiss[uid]`), sängyssä ≥ `NS_REST_T` 30 s yön aikana = nukkunut (`nsRestTick`), mörkö vain sängyttömille nukkumattomille,
   eniten valvoneelle (tasatilanteessa arvonta), syntyy hänen lähelleen (ai.js `spawnScary` käyttää `TP`:tä) ja jahtaa häntä (`m.tgId`, 60 s).
+- **v4.55 (m0.12, käyttäjä 16.12.) pomot, armo ja synnytys:** heitot `nbThrowTgts` (5 % `NB_THR_ALL` kaikkiin, muuten yksi painotettu `NB_THR_FAR` 1,1 ^ sija);
+  viimeisen vaiheen ennakko `nbLead` (`NB_FIN_LEAD` 0,4 s heittoihin ja kivisateeseen, vain moninpelissä); **PÄÄTÖS (terveys):** `nbHpScale` `NB_HP_K` [1, 1, 1,5, 2,3],
+  4+ pelaajaa +0,8 / pelaaja, pelaajat = isäntä + liittyneet, skaalaus luonnissa ja 1 s välein osuus säilyttäen, nukelle `ex.mh`; **PÄÄTÖS (armo):** jokainen paikalla
+  oleva pelaaja 2 kaatumista samalle pomolle (`NB_MERCY_N`, omat `flags.bdMine` NCH_PF:ssä, vieras `{t:'bd'}`, isäntä `flags.bossDP[tyyppi][uid]`, täyttyessä
+  `flags.bossDeaths` yksinpelin rajaan + `{t:'btr'}` kaikille); moninpelissä oma kaatuminen ei kasvata `flags.bossDeaths`:ia. **PÄÄTÖS (synnytys):** ryhmä = pelaajat
+  `NM_CAP_R` 120 m sisällä; olentoja `n × raja × 0,7`, vihollisia `n × raja × 0,5` (vähintään raja), tahti `väli × n / kA × 0,6–1,4`, säteittäinen vaihtelu −6…+16 m,
+  turvaraja muihin 34 m (lähisynty 16 m); yksin kuten ennen. Nimikyltti ilman tasoa + kylläisyyspalkki (`netMyState` kohta 11, `npHuTick`).
+  Tulevaisuuteen (käyttäjä): suorituskyky 3+ pelaajalla – kaukaisten olentojen piirtoraja muille, synnytyksen jako pelaajittain.
 - Ideajono: yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, antoikkuna, QR-koodi ja suora liittymislinkki (käyttäjän idea 16.12.).
 
 ## 4. Tasapaino ja säännöt
 
 - Fysiikka ja säännöt samat kuin yksinpelissä (CLAUDE.md: alusta ei muuta pelilogiikkaa).
-- Olentojen määrä ja vaikeus eivät kasva pelaajamäärän mukaan (v4.48): jokaisen pelaajan ympärillä sama tiheys kuin yksinpelissä.
+- Olentojen määrä (v4.48 → v4.55): kaukana toisistaan jokaisen ympärillä sama tiheys kuin yksinpelissä; yhdessä olentoja summa −30 % ja vihollisia summa −50 %.
+- Pomot (v4.55): terveys 2 pelaajalla 1,5×, 3 pelaajalla 2,3×; armosääntö: jokainen pelaaja kaatuu samalle pomolle 2 kertaa.
 
 ## 5. Testaus
 

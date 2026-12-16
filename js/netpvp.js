@@ -133,4 +133,4 @@ const _pvTip=new THREE.Vector3();
 function npLightOff(o){if(!o.L)return;const i=lightSources.indexOf(o.L);if(i>=0)lightSources.splice(i,1);o.L=null;updateLights();}
 function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.geometry.dispose();o.fb=null;}}
 function npFxOff(o){npLightOff(o);npFishOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
-function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null,old.userData.lv);o.f.g.add(o.tag);}
+function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null);o.f.g.add(o.tag);}
