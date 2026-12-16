@@ -1,6 +1,6 @@
 # Hiidenmaa Online – ohjeet Claudelle
 
-**Tämä on moninpeliversio** (`EricStudios/hiidenmaa-online`, kopio yksinpelistä v4.42 = 1.0). Suunnitelma ja vaiheet: `docs/MONINPELI.md` – lue se aina ensin. Verkkokoodi omiin tiedostoihin (`js/net*.js`); kun `NET.mode==='off'`, peli toimii täsmälleen kuin yksinpeli. Käyttäjän ohje: `docs/ALOITUSOHJE.md`. README on oma (ei kuvia, kehitysversio).
+**Tämä on moninpeliversio** (`EricStudios/hiidenmaa-online`, kopio yksinpelistä v4.42 = 1.0). Suunnitelma ja vaiheet: `docs/MONINPELI.md` – lue se aina ensin. Verkkokoodi omiin tiedostoihin (`js/net*.js`); kun `NET.mode==='off'`, peli toimii täsmälleen kuin yksinpeli. Käyttäjän ohje: `docs/ALOITUSOHJE.md`. README on oma julkaisusivu (pääkuva `docs/kuvat/banneri-online.jpg`, ei ominaisuuslistoja). Kuvakkeet `icons/` vihreä riimu + maapallo.
 
 Hiidenmaa on selaimessa toimiva 3D-selviytymispeli: viikinkihenkinen saari, keräily, valmistus,
 rakentaminen, taistelu, luolasto ja yksi pomo. Valheim on inspiraatio, mutta peli on oma teos:
