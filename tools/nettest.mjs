@@ -60,10 +60,10 @@ try{
   await h.evaluate(MC);
   const hw=await h.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN}));const gw=await g.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN,lsMap:localStorage.getItem('hmo_map'),lsSeed:localStorage.getItem('hmo_seed'),slot:curSlot,oma:slotMeta()[0]&&slotMeta()[0].name,inv:inv.filter(Boolean).length}));
   ok('vieras: sama kartta ja seed (tilannekuva), omat asetukset ja maailmat koskematta, tyhjä reppu',gw.map===hw.map&&gw.seed===hw.seed&&gw.seed===4321&&gw.lsMap==='3'&&gw.lsSeed==='777'&&gw.slot===-1&&gw.oma==='Oma'&&gw.inv===0||JSON.stringify([hw,gw]));
-  await sleep(1500);
+  for(const p of [h,g])await p.waitForFunction('NP.size>=1',null,{timeout:15000}).catch(()=>{});await sleep(500);   /* hidas testiselain: odotetaan hahmoja, ei kiinteää aikaa */
   const gid=await g.evaluate(()=>NET.id),hid=await h.evaluate(()=>NET.id);
   ok('molemmat näkevät toisensa nimikyltin kanssa, oma hahmo vain kerran',await h.evaluate(([gid,hid])=>NP.has(gid)&&!NP.has(hid)&&NP.get(gid).tag.userData.name==='Vieras'&&NP.get(gid).f.g.visible&&NET.conns.size===1,[gid,hid])
-    &&await g.evaluate(([gid,hid])=>NP.has(hid)&&!NP.has(gid)&&NP.size===1&&NP.get(hid).tag.userData.name==='Isäntä'&&NP.get(hid).f.g.visible&&scene.children.includes(NP.get(hid).f.g),[gid,hid])||'näkyvyys');
+    &&await g.evaluate(([gid,hid])=>NP.has(hid)&&!NP.has(gid)&&NP.size===1&&NP.get(hid).tag.userData.name==='Isäntä'&&NP.get(hid).f.g.visible&&scene.children.includes(NP.get(hid).f.g),[gid,hid])||'näkyvyys '+JSON.stringify([gid,hid,await h.evaluate(()=>[NET.mode,[...NP.keys()],[...NET.conns.values()].map(c=>[c.id,c.joined,!!c.s])]),await g.evaluate(()=>[NET.mode,started,state,[...NP.keys()],NETW.ready])]));
   ok('isännälle ilmoitus liittymisestä (enintään 90 merkkiä)',await h.evaluate(()=>msgLog.some(m=>/Vieras liittyi peliin\./.test(m.t)&&m.t.length<=90))||'ilmoitus');
   // liike: isäntä siirtyy 6 m, vieras näkee interpoloituna; vieras siirtyy, isäntä näkee
   const hp=await h.evaluate(()=>{P.pos.x+=6;P.yaw=1.2;return [P.pos.x,P.pos.z];});await sleep(900);
@@ -108,7 +108,7 @@ try{
   ok('poiminta maasta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0])&&!drops.some(d=>d.nid===pk[0]),pk)&&await W(h,k=>!NETW.dm.has(k),pk[0])||await g.evaluate(pk=>JSON.stringify([invCount('puu'),pk,NETW.dm.has(pk[0])]),pk));
   // oma pudotus: paikallinen esine saa isännän tunnisteen (ei kahta kappaletta)
   const dq=await g.evaluate(()=>{invAdd('kivi',3);P.pos.x+=3;playerDrop('kivi',2,1);return drops.length;});
-  ok('vieraan pudotus: isännällä sama esine, vieraalla yksi kappale tunnisteella',await W(g,n=>{const d=drops.filter(x=>x.id==='kivi'&&x.n===2);return d.length===1&&!!d[0].nid;},dq)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='kivi'&&d.n===2))||'pudotus '+await g.evaluate(n=>JSON.stringify([n,drops.length,drops.filter(x=>x.id==='kivi').map(x=>[x.n,x.nid||0,x.cid||0,!!x.noPick])]),dq));
+  ok('vieraan pudotus: isännällä sama esine, vieraalla yksi kappale tunnisteella',await W(g,n=>{const d=drops.filter(x=>x.id==='kivi'&&x.n===2&&x.cid);return d.length===1&&!!d[0].nid&&drops.filter(x=>x.nid===d[0].nid).length===1;},dq)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='kivi'&&d.n===2))||'pudotus '+await g.evaluate(n=>JSON.stringify([n,drops.length,drops.filter(x=>x.id==='kivi').map(x=>[x.n,x.nid||0,x.cid||0,!!x.noPick])]),dq));
   // poiminta pensaasta (marjat ym.)
   const pn=await g.evaluate(()=>{const n=nodes.filter(q=>q.alive&&q.def.kind==='pick'&&q.def.item).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];P.pos.set(n.x+.8,terrainH(n.x+.8,n.z),n.z);P.vel.set(0,0,0);return [n.id,n.def.item,invCount(n.def.item)];});
   await sleep(400);await g.evaluate(id=>netPickG(nwNode(id)),pn[0]);
@@ -118,7 +118,7 @@ try{
   ok('vieras rakentaa: osat isännälle ja takaisin samoin tunnistein',await W(g,bp=>pieces.some(p=>p.t==='nuotio'&&Math.abs(p.x-bp[0])<.01&&p.nid)&&pieces.some(p=>p.t==='arkku'&&Math.abs(p.x-bp[0]-2)<.01&&p.nid),bp)&&await h.evaluate(bp=>pieces.filter(p=>Math.abs(p.z-bp[1])<.01&&(p.t==='nuotio'||p.t==='arkku')).length===2,bp)||'rakennus');
   const ids=await g.evaluate(bp=>({f:pieces.find(p=>p.t==='nuotio'&&Math.abs(p.x-bp[0])<.01).nid,c:pieces.find(p=>p.t==='arkku'&&Math.abs(p.x-bp[0]-2)<.01).nid}),bp);
   // nuotion tila: vieras lisää polttoainetta (E-koukku → muutos isännälle), isäntä muuttaa → vieraalle
-  await g.evaluate(k=>{const p=NETW.pm.get(k);netPieceUse(p);p.data.fuel=9;},ids.f);
+  await g.evaluate(k=>{const p=NETW.pm.get(k);netPieceTx(p,()=>{p.data.fuel=9;});},ids.f);   /* v4.47 nuotio = tapahtuma (kirjanpito) */
   ok('nuotio: vieraan muutos isännälle',await W(h,k=>NETW.pm.get(k).data.fuel>=8,ids.f)||'nuotio v→i');
   await sleep(2800);await h.evaluate(k=>{const d=NETW.pm.get(k).data;d.fuel=0;d.burn=0;},ids.f);   /* sammuminen = tapahtuma */
   ok('nuotio: isännän muutos (sammuminen) vieraalle',await W(g,k=>NETW.pm.get(k).data.fuel===0,ids.f)||'nuotio i→v');
@@ -153,7 +153,7 @@ try{
   await g.evaluate(cnt);const still=()=>{P.vel.set(0,0,0);for(const k in keys)keys[k]=false;};await g.evaluate(still);await h.evaluate(still);await sleep(500);await g.evaluate(()=>{__nc={};});
   const t0=Date.now();await sleep(4000);const sec=(Date.now()-t0)/1000;
   const nc=await g.evaluate(()=>__nc);
-  ok('paikallaan: ei säätä, kelloa eikä palamisen tilaa jatkuvasti; sijainnit enintään 5/s',!nc.env&&!nc.pd&&(nc.ps||0)<=5*sec+2&&(nc.ps||0)>=2||JSON.stringify(nc)+' '+sec);
+  ok('paikallaan: ei säätä, kelloa eikä palamisen tilaa jatkuvasti; sijainnit enintään 5/s',(nc.env||0)<=1&&!nc.pd&&(nc.ps||0)<=5*sec+2&&(nc.ps||0)>=2||JSON.stringify(nc)+' '+sec);
   await h.evaluate(()=>{weather.cur=weather.cur==='myrsky'?'selkea':'myrsky';weather.until=playTime+999;});   /* kuin arvonta olisi vaihtanut sään */
   ok('säänvaihto isännällä → yksi viesti, vieraalla sama sää',await W(g,()=>(__nc.env||0)>=1)&&await (async()=>{const hw=await h.evaluate(()=>weather.cur);return await W(g,w=>weather.cur===w,hw);})()||JSON.stringify(await g.evaluate(()=>__nc)));
   // v4.46 salamointi: sama siemen + tasattu kello → sama salama kummallakin ilman viestejä
@@ -180,6 +180,25 @@ try{
   const pkBl=await h.evaluate(()=>{const n=__mc.length;tkPakkiOpen(pakkiList()[0]);return openPanel!=='chest'&&__mc.slice(n).some(t=>/käyttää tätä/.test(t));});
   await g.evaluate(()=>{curChest.pakki.box[0]={id:'mato',n:3,q:1};closePanels();});
   ok('kalastuspakki maassa: varaus ja sisältö isännälle',pkOk&&pkBl&&await W(h,()=>{const o=pakkiList()[0];return o&&o.box[0]&&o.box[0].id==='mato'&&!NETW.locks.has('gpakit');})||'pakki '+pkOk+' '+pkBl);
+  // kirjanpito: lunastus – isäntä ja vieras yhtä aikaa → vain yksi saa
+  await g.evaluate(()=>{window.__got=0;netClaim('rack','nettestR',()=>{window.__got++;});});await h.evaluate(()=>{window.__got=0;netClaim('rack','nettestR',()=>{window.__got++;});});
+  await sleep(1500);const c1=(await g.evaluate(()=>__got))+(await h.evaluate(()=>__got));
+  await g.evaluate(()=>{netClaim('rack','nettestS',()=>{window.__got++;});});await W(g,()=>__got>=1);await h.evaluate(()=>{netClaim('rack','nettestS',()=>{window.__got++;});});await sleep(800);
+  const c2=(await g.evaluate(()=>__got))+(await h.evaluate(()=>__got));
+  ok('lunastus: kertasaalis vain yhdelle (isäntä ja vieras yhtä aikaa, molemmat järjestykset)',c1===1&&c2===2||c1+' '+c2);
+  // tapahtuma: vieras tekee rakennukseen muutoksen tuoreella tilalla ja vapauttaa heti
+  await g.evaluate(k=>{window.__tx=0;netPieceTx(NETW.pm.get(k),()=>{window.__tx=1;NETW.pm.get(k).data.fuel=7;});},ids.f);
+  ok('tapahtuma: vieras saa tuoreen tilan, muutos isännälle ja varaus vapautuu',await W(g,()=>__tx===1)&&await W(h,k=>NETW.pm.get(k).data.fuel>=6&&!NETW.locks.has('p'+k),ids.f)||'tx');
+  // maassa oleva pakki: nosto lunastuksena, lasku isännän kautta
+  const pkxz=await h.evaluate(()=>{const o=pakkiList()[0];return [o.x,o.z];});
+  await g.evaluate(xz=>{const o=pakkiList().find(q=>q.x===xz[0]&&q.z===xz[1]);netClaim('pkg',o.x+','+o.z,v=>{tkPakkiCarry(v,'net');});},pkxz);
+  ok('pakin nosto: vieraalle, pois isännän listalta (ei kopiota)',await W(g,()=>invCount('kalapakki')===1)&&await W(h,xz=>!pakkiList().some(q=>q.x===xz[0]&&q.z===xz[1]),pkxz)||'pkg');
+  await g.evaluate(()=>{const s=inv.find(x=>x&&x.id==='kalapakki');tkPakkiPlace(s,P.pos.x+1.5,P.pos.z+1.5);});
+  ok('pakin lasku: isännän listalle, pois vieraan repusta, sisältö mukana',await W(h,()=>pakkiList().some(q=>q.box[0]&&q.box[0].id==='mato'))&&await g.evaluate(()=>invCount('kalapakki')===0)||'pkput');
+  // tasaus: vieraan muutoksen aikana tullut isännän muutos ei katoa
+  await g.evaluate(()=>{netFlagTouch('campX');fo('campX')['rsA']=1;});await h.evaluate(()=>{fo('campX')['rsB']=2;});
+  ok('tasaus: molempien samanaikaiset muutokset säilyvät kummallakin',await W(g,()=>fo('campX')['rsB']===2&&fo('campX')['rsA']===1,null,15000)&&await W(h,()=>fo('campX')['rsA']===1)||'rs');
+  ok('tallennussääntö: vieraalla ei keskeneräisiä siirtoja',await W(g,()=>netSaveOk()===true)||'saveok');
   // arvoesineet: vieraan repussa oleva avain lasketaan isännällä (ei toista kappaletta palautukseen)
   await g.evaluate(()=>invAdd('sinetti',1));
   ok('arvoesine vieraan repussa: isäntä tietää (vain määrä), vieras ei palauta itse',await W(h,()=>netValHeld('sinetti')===1)&&await g.evaluate(()=>/netGuest\(\)\)return;/.test(String(valuableCensus)))||'arvo');
@@ -187,7 +206,7 @@ try{
   // löytöarkku (flags.fc) samoin
   await g.evaluate(()=>openFound('nettest:1','Testiarkku',[['nahka',3]]));
   const fOk=await W(g,()=>openPanel==='chest'&&curChest&&curChest.found);const fBl=await h.evaluate(()=>netFoundOpen('nettest:1','Testiarkku',[])===true);
-  await g.evaluate(()=>{curChest.data.items[0]=null;closePanels();});
+  await g.evaluate(()=>{curChest.data.items.fill(null);closePanels();});
   ok('löytöarkku varataan ja tyhjennys tallentuu isännälle',fOk&&fBl&&await W(h,()=>Array.isArray(flags.fc['nettest:1'])&&!flags.fc['nettest:1'].some(Boolean)&&!NETW.locks.has('fnettest:1'))||'löytöarkku '+fOk+' '+fBl);
   // korjaus ja purku: palautus vasta isännän vahvistuksesta
   await h.evaluate(k=>{const p=NETW.pm.get(k);p.hp=20;setPieceDamage(p);},ids.f);

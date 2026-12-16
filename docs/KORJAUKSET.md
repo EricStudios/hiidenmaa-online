@@ -1326,3 +1326,15 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   käsittelyä; vieras ohittaa isännän tiedon vain, kunnes kuittaus on tullut (`p._nq`/`NETW.fq` > `NETW.ack`) tai 0,5 s oman toiminnon jälkeen. Yhteys on
   järjestyksessä, joten kuittauksen jälkeen tuleva tieto sisältää vieraan muutoksen.
 - **Testissä:** älä aja kahta nettest-ajoa yhtä aikaa (sama portti ja loki) – kaikki menevät sekaisin.
+
+## 201. Moninpeli: kopioitumisen (dupe) mahdollisuudet suljettu (v4.47, kehitysvaiheessa)
+- **Löydetty läpikäynnissä (käyttäjä: "ei vahingossakaan kopioita"):** vieras otti rakennuksesta (nuotion ruoka, sato, katiska, savustin, naulakko, pöydän
+  pakki) ja kertasaaliista (kuivausteline, uponnut arkku, halkopinon puut, pihkakulho, maassa oleva pakki) omalla tiedollaan → jos isäntä tai toinen vieras
+  teki saman samaan aikaan, molemmat saivat tavarat. Taimien ja pakkien koko lista kumosi isännän samanaikaisen muutoksen. Avaimista olisi syntynyt
+  toinen kappale (isäntä ei nähnyt vieraan reppua). Vieraan ohittama isännän päivitys saattoi kadota (kosketusikkuna).
+- **Ratkaisu:** kirjanpito (MONINPELI.md › Vaihe 2 › Kirjanpito): tapahtuma `netPieceTx`, lunastus `netClaim`/`NW_CL`, listat rivi kerrallaan (`kl`), arvoesineiden
+  määrät isännälle (`val`/`netValHeld`), tasaus `rs`. **Uusi tavaraa antava toiminto moninpelissä → varaus, tapahtuma tai lunastus**, ei suoraa muutosta.
+- **Huom. tarkistuksessa:** `oddEv('resin')` on nyt `resinGive`-funktiossa (tarkistusrivi v3.89 osoittaa sinne). Rivi v4.14 (esineet seinän läpi, satunnainen
+  paikka +60 m) kaatuu joskus satunnaisesti – aja tarkistus uudelleen ennen kuin etsit vikaa.
+- **nettest-huomiot:** löytöarkkuun `wlLoot` voi lisätä useita rivejä → tyhjennä kaikki paikat (`items.fill(null)`); hahmojen näkymistä odotetaan ehdolla
+  (`NP.size`), ei kiinteällä ajalla; paikallaan-mittauksessa yksi `env` sallittu (tuulen voimakkuus vaihtuu 20–45 s välein, kello tasataan 30 s välein).

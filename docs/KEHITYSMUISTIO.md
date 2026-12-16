@@ -1021,10 +1021,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   tilattomat osatyypit ohitetaan `NW_NOST`, skannaus leimalla (ei Settejä), yksin isännöidessä ei skannausta (`nwAny`). Vieras lähettää koko tilan
   `NW_FWD_T` 0,5 s toiminnosta, sitten vain tapahtumat (varatusta ikkunasta 1/s); isäntä välittää vieraan muutoksen muille heti (`nwRelay`).
 - Sijainnit: `NET_HZ` 20, paikallaan `NET_IDLE_T` 0,2 s (`netSame`), `npState` toistaa edellisen asennon liikkeelle lähtiessä.
+- **PÄÄTÖS (käyttäjä 16.12.): kirjanpito, ei kopioita.** Varaus / tapahtuma `netPieceTx` (`nwTxT`: tilallinen, ei ovi, ei varattava) / lunastus `netClaim`
+  (`NW_CL`: rack, sunk, pdone, rd, pkg, pkput; isäntä samalla funktiolla) / tasaus `rs`→`fvr`/`pd` (`NETW.rsF`/`rsP`, `nwFlBusy`) / tallennus `netSaveOk` (vaihe 4).
+  Listat rivi kerrallaan (`NW_FLM` `kl`, tunniste paikka); vieras ei saa lähettää `pakit`/`sunk`-lippuja (vain varaus/lunastus); pakin sulkeminen lähettää vain sen sisällön.
 - Arvoesineet (`NW_VAL`): vieras ei aja `valuableCensus`ia; vieras ilmoittaa määrät `{t:'val'}` muuttuessa ja ennen `lkEnd`iä, isäntä kirjaa heti `take`-annossa
   (`g.val`), laskenta `netValHeld`. **PÄÄTÖS:** ei tietokantaa – maailma isännän selaimessa, reppu pelaajan omassa (vaihe 4).
 - Yhdistetty mainiin PR #3 (v4.46 m0.03 hallinta) → tämä on v4.47 m0.04; KORJAUKSET 199–200.
-- Testit: nettest 69 × OK (yhdistettynä PR #3:n kanssa; +32 vaihe 2: mm. työpisteet, viestimäärä paikallaan, sää, salama, kaivu, liput, taimi → puu, pakki, arvoesineet), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty).
+- Testit: nettest 75 × OK (yhdistettynä PR #3:n kanssa; +38 vaihe 2: mm. työpisteet, viestimäärä paikallaan, sää, salama, kaivu, liput, taimi → puu, pakki, arvoesineet, lunastuskilpailu, tapahtuma, pakin nosto/lasku, tasaus, tallennussääntö), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty).
 
 ### v4.46 = m0.03 (moninpelin hallinta, 15.12.)
 - **Vieras putoaa pelistä** (isäntä lopetti, yhteys katkesi, poistui itse): ei uudelleenlatausta. Peli jäätyy (`state` 'netend'), häipyy mustaan 1,4 s ("Yhteys katkesi"

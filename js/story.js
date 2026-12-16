@@ -207,10 +207,13 @@ function campPileHit(w,fx,fz){const F=fo('campX');for(const c of CAMPS){const pl
     if(typeof netFlagTouch==='function')netFlagTouch('campX');   /* v4.47 moninpeli: halkopino isännälle (puut tulevat yhteisinä pudotuksina) */
     const key='pile:'+c.k;let hp=F[key]??CAMP_PILE_HP;hp=Math.max(0,hp-(5+w.chop*4)*(1+.25*((w.q||1)-1)));F[key]=hp;campPileVis(c,hp);shake(.06);
     burst(pl.x,pl.y+.5,pl.z,0x8a5a32,6,3);sfx(hp<=0?'logBreak':'chopLog');plSnd('osumat',hp<=0?'tukki_hajoaa':'osuma_puu',{pos:{x:pl.x,y:pl.y+.4,z:pl.z}});
-    if(hp<=0){for(let j=0;j<CAMP_PILE_WOOD;j++)spawnDrop('puu',1,pl.x+(Math.random()-.5)*.8,pl.y+.6,pl.z+(Math.random()-.5)*.8);burst(pl.x,pl.y+.4,pl.z,0x6b4527,14,4);msg(`Halkopino hajosi: ${CAMP_PILE_WOOD} puuta.`,'loot');}
+    if(hp<=0){const go=()=>{for(let j=0;j<CAMP_PILE_WOOD;j++)spawnDrop('puu',1,pl.x+(Math.random()-.5)*.8,pl.y+.6,pl.z+(Math.random()-.5)*.8);burst(pl.x,pl.y+.4,pl.z,0x6b4527,14,4);msg(`Halkopino hajosi: ${CAMP_PILE_WOOD} puuta.`,'loot');};
+      if(!(typeof netClaim==='function'&&netClaim('pdone',c.k,go)))go();}   /* v4.47 moninpeli: puut vain kerran */
     return true;}return false;}
-function campRackSteal(c){if(typeof netFlagTouch==='function')netFlagTouch('campX');const F=fo('campX'),k=c.rack.key;if(F[k])return;F[k]=1;for(const h of c.rack.hides)h.visible=false;const [id,n]=CAMP_RACK_LOOT[Math.random()*CAMP_RACK_LOOT.length|0];
-  giveOrDrop(id,n,c.rack.x,c.rack.y+1,c.rack.z);msg(`Otit taljat kuivaustelineestä: ${ITEMS[id].n}${n>1?' ×'+n:''}.`,'loot');sfx('pickup');}
+function campRackSteal(c){const F=fo('campX'),k=c.rack.key;if(F[k])return;
+  const give=()=>{F[k]=1;for(const h of c.rack.hides)h.visible=false;const [id,n]=CAMP_RACK_LOOT[Math.random()*CAMP_RACK_LOOT.length|0];
+    giveOrDrop(id,n,c.rack.x,c.rack.y+1,c.rack.z);msg(`Otit taljat kuivaustelineestä: ${ITEMS[id].n}${n>1?' ×'+n:''}.`,'loot');sfx('pickup');};
+  if(typeof netClaim==='function'&&netClaim('rack',k,give))return;give();}   /* v4.47 moninpeli: lunastus – vain yksi saa taljat */
 function ensureCamps(){campSync();if(flags.camps)return;flags.camps=1;
   for(const c of CAMPS){const a=c.rot*Math.PI/4,fw=(d,s)=>[c.x+Math.sin(a)*d+Math.cos(a)*s,c.z+Math.cos(a)*d-Math.sin(a)*s];
     const [tx,tz]=fw(-3.2,0);addPiece('teltta',tx,terrainH(tx,tz),tz,c.rot);{const [bx3,bz3]=campBedPos(tx,tz,c.rot);addPiece('sanky',bx3,terrainH(bx3,bz3),bz3,c.rot);}

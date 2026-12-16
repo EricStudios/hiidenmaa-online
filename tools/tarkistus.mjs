@@ -695,7 +695,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!/orn:src\.orn/.test(playerDrop.toString()))return 'pudotus';if(!/a\.orn/.test(updateGear.toString()))return 'updateGear';return true;})()===true);
     // v3.89 käyttäjä: Hiiden koetukset (20 kpl tasolta 35), istuminen, nukkumisen musta ruutu 2 s, pahuuden herätys (uusi kierros)
     ck('v3.89 Hiiden koetukset',(()=>{if(ODDQ.length!==20||ODD_LVL!==35)return 'määrä/taso';if(new Set(ODDQ.map(q=>q.id)).size!==20)return 'id';if(ODDQ.some(q=>!(q.xp>=1500)||!(q.m>0)))return 'xp';
-      for(const [f,k] of [[eat,'eat'],[killMob,'kill'],[resinDetach,'resin'],[plantTry,'rzplant'],[playerDie,'die']])if(!f.toString().includes("oddEv('"+k))return 'koukku '+k;
+      for(const [f,k] of [[eat,'eat'],[killMob,'kill'],[resinGive,'resin'],[plantTry,'rzplant'],[playerDie,'die']])if(!f.toString().includes("oddEv('"+k))return 'koukku '+k;
       if(!/oddEv\('jump'\)/.test(updatePlayer.toString()))return 'hyppy';if(!/oddRows\(\)/.test(renderProg.toString())||!/oddPick\(\)/.test(updateStory.toString()))return 'näkymä';
       const sv=flags.odq,sx=flags.xp;try{delete flags.odq;if(oddOn())return 'auki liian aikaisin';flags.xp=0;for(let i=1;i<35;i++)flags.xp+=needXp(i);LVL_M.xp=-1;const st=state;state='play';oddTick(1/30);state=st;if(!oddOn())return 'ei avaudu 35';
         const x0=flags.xp;for(let i=0;i<10;i++)oddEv('rzplant');if(!flags.odq.d.pihkametsa||flags.xp-x0<5000)return 'suoritus';}finally{if(sv)flags.odq=sv;else delete flags.odq;flags.xp=sx;LVL_M.xp=-1;}return true;})()===true);
@@ -2328,8 +2328,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     /* v4.46 kaikki yhteisen maailman toiminnot: yksinpelissä ei vaikutusta; salama, maanmuokkaus ja liput kytketty */
     if(netBolt({storm:1})!==false||netTerraG('dig',0,0,2.6,0)!==false||netPakkiOpen({x:0,z:0})!==false||(netFlagTouch('resin'),NETW.ft.size))e.push('yksinpeli: uudet koukut');
     if(!/netBolt/.test(String(updateEnvironment))||!/netTerraG/.test(String(terraTool))||!/netTerraEv/.test(String(terraTool))||!/netNodeEv/.test(String(plantNode)))e.push('koukut');
-    for(const [f,m] of [[resinInteract,'resin'],[careInteract,'care'],[campRackSteal,'campX'],[campPileHit,'campX'],[sunkOpen,'sunk']])if(!new RegExp("netFlagTouch\\('"+m).test(String(f)))e.push('liput '+f.name);
+    for(const [f,m] of [[resinInteract,'resin'],[careInteract,'care'],[campPileHit,'campX']])if(!new RegExp("netFlagTouch\\('"+m).test(String(f)))e.push('liput '+f.name);
     if(Object.keys(NW_FLM).join()!=='resin,care,campX,sap,pakit,sunk'||Math.abs(NW_BOLT_P/NW_BOLT_S-1/9)>.002)e.push('liput/salama');
+    /* kirjanpito: kertasaaliit lunastuksena, rakennusten otot tapahtumana, tallennus vain kun mikään ei ole kesken; yksinpelissä ei vaikutusta */
+    if(netClaim('rack','x',()=>{})!==false||netPieceTx({nid:1},()=>{})!==false||netSaveOk()!==true)e.push('kirjanpito yksinpelissä');
+    for(const [f,m] of [[campRackSteal,'rack'],[campPileHit,'pdone'],[sunkOpen,'sunk'],[resinDetach,'rd'],[tkPrimary,'pkg'],[tkPakkiPlace,'pkput']])if(!new RegExp("netClaim\\('"+m).test(String(f)))e.push('lunastus '+f.name);
+    if(!/netPieceTx/.test(String(tkPrimary))||!/nwTxT/.test(String(netPieceUse))||!NW_FLM.sap.kl||!NW_FLM.pakit.kl)e.push('tapahtuma/listat');
     /* arvoesineet: vain isäntä palauttaa, vieraiden repuissa olevat lasketaan mukaan */
     if(!/netGuest\(\)\)return;/.test(String(valuableCensus))||!/netValHeld/.test(String(valuableCensus))||netValHeld('sinetti')!==0)e.push('arvoesineiden laskenta');
     /* grafiikka- ja muut asetukset eivät vaikuta verkkoon: verkkokoodi ei lue SET-arvoja */

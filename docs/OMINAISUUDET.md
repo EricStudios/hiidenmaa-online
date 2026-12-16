@@ -449,6 +449,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Myös maanmuokkaus (lapio, kuokka), istutus ja taimet (kasvaneet puut samoina), pihkankeräys, kastelu ja madot, leirien halkopino ja kuivausteline,
   uponnut arkku ja maahan lasketut kalastuspakit (yksi kerrallaan) ovat yhteisiä. Salamat näkyvät ja kuuluvat kaikilla samaan aikaan (yhteinen siemen
   ja kello, keskimäärin 9 s välein myrskyssä kuten yksinpelissä). Asetukset (grafiikka, piirtoetäisyys) vaikuttavat vain omaan näkymään.
+  Tavarat eivät voi kopioitua: rakennuksesta ottaminen on isännän vahvistama tapahtuma, kertasaaliit (kuivausteline, uponnut arkku, halkopino,
+  pihkakulho, maassa oleva pakki) saa vain yksi ("Joku ehti ensin."), avaimet ym. ainutlaatuiset ovat maailmassa aina vain kerran.
   Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): luolastot ja ulottuvuudet, alttari, nukkuminen (vaihe 5).
   Olennot ovat vielä kummallakin omat (vaihe 3).
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").

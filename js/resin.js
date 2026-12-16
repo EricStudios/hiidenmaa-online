@@ -108,9 +108,11 @@ function resinInteract(n){if(typeof netFlagTouch==='function')netFlagTouch('resi
   e.b=1;e.acc=e.acc||0;plSnd('pihka','kulho_kiinni');sfx('build');
   msg(`Kulho sidottu – noin ${eCap(e)} pihkaa tunnissa.`,'loot');}
 function resinTake(s){if(!s)return;s.n--;if(s.n<=0){const i=inv.indexOf(s);if(i>=0)inv[i]=null;}}
-function resinDetach(n,e){const k=Math.floor(e.acc||0);giveOrDrop('kulho',1,n.x,resinBase(n)+.6,n.z);giveOrDrop('naru',1,n.x,resinBase(n)+.6,n.z);
-  if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);e.acc-=k;bump('resin',k);oddEv('resin',k);addXp(k*4,'Pihkankeräys');}
-  e.b=0;plSnd('pihka','kulho_kiinni');msg(k>0?`Irrotit kulhon: ${k} pihkaa.`:'Irrotit kulhon – pihkaa ei ollut vielä kertynyt.','loot');}
+function resinDetach(n,e){if(typeof netClaim==='function'&&netClaim('rd',n.id,v=>{const k=v.n|0;if(netGuest()){e.acc=Math.max(0,(e.acc||0)-k);e.b=0;}resinGive(n,k);}))return;   /* v4.47 moninpeli: lunastus – kulho ja pihka vain kerran */
+  const k=Math.floor(e.acc||0);e.acc-=k;e.b=0;resinGive(n,k);}
+function resinGive(n,k){giveOrDrop('kulho',1,n.x,resinBase(n)+.6,n.z);giveOrDrop('naru',1,n.x,resinBase(n)+.6,n.z);
+  if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);bump('resin',k);oddEv('resin',k);addXp(k*4,'Pihkankeräys');}
+  plSnd('pihka','kulho_kiinni');msg(k>0?`Irrotit kulhon: ${k} pihkaa.`:'Irrotit kulhon – pihkaa ei ollut vielä kertynyt.','loot');}
 // E ilman kohdetta: puukko kädessä aivan muun puun vieressä → selvä ilmoitus
 function resinNoTarget(){const h=resinHeldIds();if(h.w!=='puukko'&&h.w!=='kulho'&&h.o!=='naru')return;
   for(const n of nodesNear(P.pos.x,P.pos.z,1.6,_resNl)){if(n.def.kind!=='tree'||n.isLog)continue;const hw=resinKind(n)?resinHW(n):(n.def.r||.3)*n.s;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)>hw+.95)continue;

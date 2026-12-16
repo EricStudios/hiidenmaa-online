@@ -190,6 +190,13 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
   olennot vahingoittavat rakennuksia.
 - **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
   Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
+- **Kirjanpito – ei kopioita (käyttäjä 16.12.):** jokaisella tavaralla on aina yksi omistaja (maailma = isäntä, reppu = pelaaja), ja siirto niiden välillä
+  on yksi isännän vahvistama tapahtuma. (1) **Varaus:** arkut, pata, uuni, pöytä, löytöarkut, maassa olevat pakit – yksi kerrallaan. (2) **Tapahtuma**
+  `netPieceTx`: muut tilalliset rakennukset (nuotio, soihtu, pelto, katiska, savustin, naulakko, vedenkerääjä, pöydän pakki): vieras varaa, saa tuoreen
+  tilan, tekee toiminnon, vapauttaa heti tilan kanssa. (3) **Lunastus** `netClaim`: kertasaaliit (kuivausteline, uponnut arkku, halkopinon puut, pihkakulho,
+  pakin nosto/lasku) – isäntä tarkistaa ja merkitsee ensin (`NW_CL`), vain voittaja saa ("Joku ehti ensin."). (4) **Tasaus** `rs`/`fvr`: vieraan ohittama
+  isännän tieto pyydetään uudelleen kuittauksen jälkeen. (5) **Maasta poiminta** isäntä antaa ensin (`take`→`took`), **pudotus** isäntä luo (`drq`).
+  Listat (taimet, pakit) kulkevat rivi kerrallaan, ei koko listaa. Uusi tavaraa antava toiminto → jokin näistä viidestä, ei suoraa `netFlagTouch`/`netTouch`-reittiä.
 - **Ainutlaatuiset arvoesineet (avaimet, sinetti, sirpale, sydän):** vain isäntä palauttaa kadonneet (`valuableCensus`). Vieras kertoo isännälle
   pelkät määrät muuttuessa (`{t:'val'}`, `nwValSend`), isäntä lisää ne laskentaan (`netValHeld`) → ei toista kappaletta. Vieraan lähtiessä esine palaa maailmaan.
 - **Tavarat ja tallennus:** reppu on pelaajan oma tieto (vaihe 4: oma selain); maailma (arkut, rakennukset, ajastimet) on isännän selaimessa.
@@ -212,6 +219,8 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
 
 - Jokaisella oma reppu, varusteet, taso, XP, nälkä ja HP. Vieraan hahmo tallentuu vieraan omaan
   selaimeen maailmakohtaisesti (`hmo_char_<maailman tunniste>`), isännän maailma isännän paikkaan.
+- **Tallennussääntö (valmiina v4.47):** vieraan hahmo tallennetaan vain, kun `netSaveOk()` (ei kuittaamattomia muutoksia, varausta, lunastusta eikä
+  odottavaa pudotusta). Pahin tapaus katkoksessa = tavara jää maailmaan, ei koskaan kahdeksi. Isäntä tallentaa maailman kuten ennen.
 - Arkut ja rakennukset ovat yhteisiä.
 
 ### Vaihe 5 – loput

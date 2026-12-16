@@ -23,7 +23,7 @@
    luolastot ja ulottuvuudet, alttari, uponnut arkku, maahan laskettu kalastuspakki, nukkuminen. Olennot ovat vielä kummallakin omat (vaihe 3). */
 const NW_TSYNC=.0007,NW_SCAN=.1,NW_PSCAN=.5,NW_SLOW=10,NW_ENV_SYNC=30,NW_FWD_T=.5,NW_LOCK_FWD=1,NW_TOUCH=2.5,NW_LOCK_TO=5,NW_REACH=4.5,NW_HIT_GAP=.18,NW_BUF=5000,NW_BUILD_R=16,NW_DROP_R=8,NW_TAKE_R=3.6,NW_USE_R=10;
 const NETW={pn:0,pm:new Map(),dn:0,dm:new Map(),dAdd:[],cid:0,nq:new Map(),lq:[],ss:0,scanT:0,pscanT:0,slowT:NW_SLOW,envT:0,envK:'',envP:null,envJ:0,touchT:0,ready:true,buf:[],snap:null,
-  touch:new Map(),sq:0,ack:0,fq:new Map(),fl:{},flP:0,ft:new Map(),ff:new Map(),bS:-1,bT:-1,bR:null,locks:new Map(),mine:null,want:null,by:null,nodeMap:null,hitT:new Map(),pickT:0};
+  touch:new Map(),cl:new Map(),cid2:0,rsF:new Set(),rsP:new Set(),sq:0,ack:0,fq:new Map(),fl:{},flP:0,ft:new Map(),ff:new Map(),bS:-1,bT:-1,bR:null,locks:new Map(),mine:null,want:null,by:null,nodeMap:null,hitT:new Map(),pickT:0};
 function netGuest(){return typeof NET!=='undefined'&&NET.mode==='guest';}
 function netHost(){return typeof NET!=='undefined'&&NET.mode==='host';}
 const nwR=v=>Math.round(v*1000)/1000;
@@ -134,12 +134,14 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;
     if(why){nwTo(pid,{t:'rmNo',k:d.k,why});return true;}
     nwTo(pid,{t:'rmOk',k:d.k,pc:[p.t,p.x,p.y,p.z,p.rot],d:pieceSaveData(p)});removePiece(p);plSnd('rakentaminen','purku',{pos:{x:p.x,y:p.y,z:p.z}});burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);return true;}
   case 'fix':{const p=NETW.pm.get(d.k);if(p&&pieces.includes(p)&&near(p.x,p.z,NW_BUILD_R)){p.hp=PIECES[p.t].hp;setPieceDamage(p);plSnd('rakentaminen','korjaus',{pos:{x:p.x,y:p.y+1,z:p.z}});}return true;}
+  case 'cl':{if(!NW_CL[d.m])return true;let v=null;try{v=NW_CL[d.m](String(d.k),pid,d.d);}catch(e){v=null;}nwTo(pid,v==null?{t:'clNo',c:d.c}:{t:'clOk',c:d.c,v});return true;}
+  case 'rs':{if(NW_FLM[d.f])nwTo(pid,{t:'fvr',m:d.f,v:nwFlE(d.f)});if(d.p!=null){const p=NETW.pm.get(d.p);if(p&&pieces.includes(p))nwTo(pid,{t:'pd',l:[[d.p,pieceSaveData(p)]]});}return true;}
   case 'val':{if(!g)return true;const o={};for(const id of NW_VAL)o[id]=clamp((d.c&&d.c[id])|0,0,9);g.val=o;return true;}
   case 'tf':{const R=+d.R;if(!NW_TF.has(d.m)||!nwFin(d.x,d.z,d.h0)||!(R>=2&&R<=3.5)||!near(d.x,d.z,10))return true;
     for(const p of pieces)if(dist2(p.x,p.z,d.x,d.z)<(R+G*.6)**2)return true;
     if(!nwTerraDo(d.m,d.x,d.z,R,d.h0))return true;nwAll({t:'tf',m:d.m,x:d.x,z:d.z,R,h0:d.h0});
     if(Math.random()<WORM_P)spawnDrop('mato',1,d.x,terrainH(d.x,d.z)+.3,d.z);return true;}
-  case 'fq':{const L=Array.isArray(d.l)?d.l.slice(0,64):[],ok=[];for(const e of L){if(!Array.isArray(e)||!NW_FLM[e[0]]||typeof e[1]!=='string')continue;if(e[0]==='pakit'){const Lk=NETW.locks.get('gpakit');if(Lk&&Lk.o!==pid)continue;}ok.push(e);}
+  case 'fq':{const L=Array.isArray(d.l)?d.l.slice(0,64):[],ok=[];for(const e of L){if(!Array.isArray(e)||!NW_FLM[e[0]]||typeof e[1]!=='string'||e[0]==='pakit'||e[0]==='sunk')continue;ok.push(e);}   /* tavaroita sisältävät vain varauksella tai lunastuksella */
     if(ok.length){nwFlApply(ok);nwAll({t:'fv',l:ok},pid);}return true;}
   case 'pcd':{const p=NETW.pm.get(d.k);if(!p||!pieces.includes(p))return true;const L=NETW.locks.get('p'+d.k);
     if(nwLockT(p)){if(!L||L.o!==pid)return true;}else if(!near(p.x,p.z,NW_USE_R))return true;netPieceApply(p,d.d,false);nwRelay(p,pid);return true;}
@@ -158,7 +160,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;
     nwTo(pid,{t:'lkNo',k});return true;}
   case 'lkEnd':{const k=String(d.k||''),L=NETW.locks.get(k);if(!L||L.o!==pid)return true;NETW.locks.delete(k);
     if(k[0]==='p'){const p=NETW.pm.get(+k.slice(1));if(p&&pieces.includes(p)&&d.d){netPieceApply(p,d.d,false);nwRelay(p,pid);}}
-    else if(k==='gpakit'&&Array.isArray(d.v)){const e=[['pakit','*',d.v]];nwFlApply(e);nwAll({t:'fv',l:e},pid);}
+    else if(k==='gpakit'&&d.v&&Array.isArray(d.v.box)){const o=pakkiList().find(q=>Math.abs(q.x-d.v.x)<.05&&Math.abs(q.z-d.v.z)<.05);if(o){o.box=nwItems(d.v.box);PKW.f=null;tkPakkiSync();}}   /* vain avatun pakin sisältö */
     else if(k[0]==='f'&&Array.isArray(d.fc)){const key=k.slice(1),it=nwItems(d.fc);fo('fc')[key]=it;nwAll({t:'fc',k:key,i:it},pid);}
     return true;}
   }
@@ -181,7 +183,7 @@ function netFixG(p){if(netGuest()&&p.nid)nwUp({t:'fix',k:p.nid});}
 function netTouch(p){if(netGuest()&&p&&p.nid){const n=performance.now();NETW.touch.set(p,n+NW_TOUCH*1000);p._nf=n+NW_FWD_T*1000;}}
 /* E rakennusosaan: lukittavat varataan (isännällä tarkistus, vieraalla pyyntö), muut merkitään muuttuneiksi */
 function netPieceUse(p){if(typeof NET==='undefined'||NET.mode==='off'||!p.nid)return false;
-  if(!nwLockT(p)){netTouch(p);return false;}
+  if(!nwLockT(p)){if(nwTxT(p))return netPieceTx(p,()=>{const o=lookTarget;lookTarget={kind:'piece',p};try{interact();}finally{lookTarget=o;}});netTouch(p);return false;}
   const k='p'+p.nid;
   if(netHost()){const L=NETW.locks.get(k);if(L&&L.o!==NET.id){msg(`${nwName(L.o)} käyttää tätä.`,'warn');return true;}NETW.locks.set(k,{o:NET.id});NETW.mine={k,p};return false;}
   if(NETW.mine&&NETW.mine.k===k&&NETW.mine.go)return false;
@@ -194,7 +196,7 @@ function nwLockReq(k,o){if(NETW.want&&performance.now()-NETW.want.at<NW_LOCK_TO*
 function nwOpenPiece(p){if(PIECES[p.t].store)openChest(p);else if(p.t==='patanuotio')potOpen(p);else if(p.t==='sulatin')smOpen(p);else if(p.t==='kalapoyta')tkTableOpen(p);}
 function nwRelease(){const M=NETW.mine;if(!M)return;NETW.mine=null;
   if(netHost()){NETW.locks.delete(M.k);if(M.fk)nwAll({t:'fc',k:M.fk,i:fo('fc')[M.fk]||null});return;}
-  if(netGuest()){nwValSend(true);const o={t:'lkEnd',k:M.k,q:++NETW.sq};if(M.gk)NETW.fq.set(M.gk,o.q);if(M.p){M.p._nq=o.q;o.d=pieceSaveData(M.p);M.p._nd=JSON.stringify(o.d);M.p._nk=nwKey(o.d);NETW.touch.set(M.p,performance.now()+NW_TOUCH*1000);}if(M.fk)o.fc=fo('fc')[M.fk]||null;if(M.gk==='pakit'){o.v=pakkiList();nwFlDiff('pakit',true,[]);}netSend(NET.r,o);}}
+  if(netGuest()){nwValSend(true);const o={t:'lkEnd',k:M.k,q:++NETW.sq};if(M.gk)NETW.fq.set(M.gk,o.q);if(M.p){M.p._nq=o.q;o.d=pieceSaveData(M.p);M.p._nd=JSON.stringify(o.d);M.p._nk=nwKey(o.d);NETW.touch.set(M.p,performance.now()+NW_TOUCH*1000);}if(M.fk)o.fc=fo('fc')[M.fk]||null;if(M.gk==='pakit'&&M.po){o.v={x:M.po.x,z:M.po.z,box:M.po.box};nwFlDiff('pakit',true,[]);}netSend(NET.r,o);}}
 /* oma pudotus ilman tunnistetta → isännälle (paikallinen esine odottaa vastausta, sitten saa tunnisteen) */
 function nwForward(d){d.cid=++NETW.cid;const m=d.mesh.position;
   nwUp({t:'drq',c:d.cid,i:d.id,n:d.n,q:d.q||1,x:nwR(m.x),y:nwR(m.y),z:nwR(m.z),vx:nwR(d.vx||0),vy:nwR(d.vy||0),vz:nwR(d.vz||0),dm:d.dim||'world',ex:d.ex||0,h:d.hold>0?[nwR(d.hold),nwR(d.hy??m.y),nwR(d.ph||0)]:0});}
@@ -225,13 +227,18 @@ function netWorldLoad(w){nwFlPrime();NETW.pm.clear();NETW.dm.clear();NETW.touch.
     nwEnvApply(w.env);}
   weather.until=playTime+1e6;NETW.ready=true;const B=NETW.buf;NETW.buf=[];for(const d of B)try{netWorldDataG(d);}catch(e){console.error(e);}}
 /* vieras: isännän viestit. Palauttaa true, jos viesti oli maailman viesti. */
-const NW_GT=new Set(['ack','tf','fv','env','nk','nr','lg-','pc+','pc-','ph','pd','dr+','dr-','drn','drp','pickOk','pickNo','bldNo','rmOk','rmNo','drNo','took','tkNo','lkOk','lkNo','fc']);
+const NW_GT=new Set(['clOk','clNo','fvr','ack','tf','fv','env','nk','nr','lg-','pc+','pc-','ph','pd','dr+','dr-','drn','drp','pickOk','pickNo','bldNo','rmOk','rmNo','drNo','took','tkNo','lkOk','lkNo','fc']);
 function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.ready){if(NETW.buf.length<NW_BUF)NETW.buf.push(d);return true;}const L=Array.isArray(d.l)?d.l:[];
   switch(T){
+  case 'clOk':{const r=NETW.cl.get(d.c);NETW.cl.delete(d.c);if(r)r(d.v);break;}
+  case 'clNo':NETW.cl.delete(d.c);msg('Joku ehti ensin.','warn');break;
+  case 'fvr':{const m=d.m,D=NW_FLM[m];if(!D||!d.v||typeof d.v!=='object')break;if(nwFlBusy(m)){NETW.rsF.add(m);break;}
+    if(D.kl){const A=D.g();A.length=0;for(const k in d.v)A.push(d.v[k]);}else if(D.l)D.s(d.v['*']);else{const o=D.g();for(const k of Object.keys(o))if(!(k in d.v))delete o[k];Object.assign(o,d.v);}
+    const C=nwFlC(m);C.clear();const E=nwFlE(m);for(const k in E)C.set(k,{s:JSON.stringify(E[k]),k:nwKey(E[k])});if(D.on)try{D.on();}catch(e){}break;}
   case 'ack':if(typeof d.q==='number'&&d.q>NETW.ack)NETW.ack=d.q;break;
   case 'env':nwEnvApply(d);break;
   case 'tf':{const R=+d.R;if(NW_TF.has(d.m)&&nwFin(d.x,d.z,d.h0)&&R>=2&&R<=3.5)nwTerraDo(d.m,d.x,d.z,R,d.h0);break;}
-  case 'fv':{const now=performance.now(),ok=L.filter(e=>Array.isArray(e)&&!((NETW.ff.get(e[0])||0)>now)&&!((NETW.fq.get(e[0])||0)>NETW.ack)&&!(e[0]==='pakit'&&NETW.mine&&NETW.mine.gk==='pakit'));if(ok.length)nwFlApply(ok);break;}
+  case 'fv':{const ok=[];for(const e of L){if(!Array.isArray(e))continue;if(nwFlBusy(e[0])){NETW.rsF.add(e[0]);continue;}ok.push(e);}if(ok.length)nwFlApply(ok);break;}   /* ohitettu → tasaus myöhemmin (rs) */
   case 'nk':for(const [id,a,by] of L){const n=nwNode(id);if(!n||!n.alive)continue;const k=n.def.kind;killNode(n);
       if(k==='tree'){if(a!=null){fallTree(n,a,true);plSnd('osumat','puu_kaatuu',{pos:{x:n.x,y:n.y+1,z:n.z},until:fallDur(n),fit:1,p:creakP(n),rk:TREE_RK});}if(by===NET.id){bump('trees');oddEv('tree');}}
       else if(k==='rock'){burst(n.x,n.y+.6,n.z,0x8f8d86,16,6);plSnd('osumat','kivi_hajoaa',{pos:{x:n.x,y:n.y+.8,z:n.z}});if(by===NET.id)bump('rocks');}}
@@ -241,7 +248,7 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
   case 'pc+':for(const r of L)nwPieceAdd(r);break;
   case 'pc-':for(const k of L)nwPieceDel(k);break;
   case 'ph':for(const [k,hp] of L){const p=NETW.pm.get(k);if(p&&typeof hp==='number'){p.hp=hp;setPieceDamage(p);}}break;
-  case 'pd':{const now=performance.now();for(const [k,dd] of L){const p=NETW.pm.get(k);if(!p||(NETW.mine&&NETW.mine.p===p))continue;if((p._nf||0)>now||(p._nq||0)>NETW.ack)continue;   /* oma muutos vielä matkalla → isännän vanha tieto ohitetaan, kunnes kuittaus tulee */
+  case 'pd':{const now=performance.now();for(const [k,dd] of L){const p=NETW.pm.get(k);if(!p||(NETW.mine&&NETW.mine.p===p))continue;if((p._nf||0)>now||(p._nq||0)>NETW.ack){NETW.rsP.add(k);continue;}   /* oma muutos vielä matkalla → isännän vanha tieto ohitetaan, kunnes kuittaus tulee */
       netPieceApply(p,dd,true);nwMark(p);}break;}
   case 'dr+':for(const r of L)nwDropAdd(r);break;
   case 'dr-':for(const k of L){const dr=NETW.dm.get(k);NETW.dm.delete(k);if(dr)removeDrop(dr);}break;
@@ -259,10 +266,10 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
   case 'took':{if(!ITEMS[d.i])break;const dr=NETW.dm.get(d.k);if(dr){if(dr.n<=d.n){NETW.dm.delete(d.k);removeDrop(dr);}else{dr.n-=d.n;dr.tkT=0;}}nwGive(d.i,d.n|0,d.q||1,d.ex||null);break;}
   case 'tkNo':{const dr=NETW.dm.get(d.k);if(dr)dr.tkT=performance.now()+1000;break;}
   case 'lkOk':{const W=NETW.want;NETW.want=null;if(!W||W.k!==d.k){netSend(NET.r,{t:'lkEnd',k:d.k});break;}
-    if(W.p){if(!pieces.includes(W.p)){netSend(NET.r,{t:'lkEnd',k:d.k});break;}netPieceApply(W.p,d.d,true);NETW.mine={k:W.k,p:W.p,go:1};try{nwOpenPiece(W.p);}finally{if(NETW.mine)NETW.mine.go=0;}}
+    if(W.p){if(!pieces.includes(W.p)){netSend(NET.r,{t:'lkEnd',k:d.k});break;}netPieceApply(W.p,d.d,true);NETW.mine={k:W.k,p:W.p,go:1};try{if(W.run)W.run();else nwOpenPiece(W.p);}finally{if(NETW.mine)NETW.mine.go=0;}}
     else if(W.fk){const fc=fo('fc');if(Array.isArray(d.fc))fc[W.fk]=nwItems(d.fc);else delete fc[W.fk];NETW.mine={k:W.k,fk:W.fk,go:1};try{openFound(W.fk,W.title,W.loot);}finally{if(NETW.mine)NETW.mine.go=0;}}
-    else if(W.gk==='pakit'){if(Array.isArray(d.v))nwFlApply([['pakit','*',d.v]]);const o=pakkiList().find(q=>Math.abs(q.x-W.x)<.05&&Math.abs(q.z-W.z)<.05);
-      if(!o){netSend(NET.r,{t:'lkEnd',k:d.k});break;}NETW.mine={k:W.k,gk:'pakit',go:1};try{tkPakkiOpen(o);}finally{if(NETW.mine)NETW.mine.go=0;}}
+    else if(W.gk==='pakit'){if(Array.isArray(d.v)){const A=pakkiList();A.length=0;for(const q of d.v)A.push(q);PKW.f=null;tkPakkiSync();nwFlPrime();}const o=pakkiList().find(q=>Math.abs(q.x-W.x)<.05&&Math.abs(q.z-W.z)<.05);
+      if(!o){netSend(NET.r,{t:'lkEnd',k:d.k});break;}NETW.mine={k:W.k,gk:'pakit',po:o,go:1};try{tkPakkiOpen(o);}finally{if(NETW.mine)NETW.mine.go=0;}}
     if(NETW.mine)NETW.mine.panel=openPanel;if(NETW.mine&&!openPanel)nwRelease();break;}
   case 'lkNo':{const W=NETW.want;NETW.want=null;if(W&&W.k===d.k)msg(d.by?`${netCleanName(d.by)} käyttää tätä.`:'Et ylety tähän nyt.','warn');break;}
   case 'fc':{if(NETW.mine&&NETW.mine.fk===d.k)break;const fc=fo('fc');if(Array.isArray(d.i))fc[d.k]=nwItems(d.i);break;}
@@ -291,11 +298,12 @@ const NW_FLM={
   resin:{g:()=>resinStore()},
   care:{g:()=>flags.care||(flags.care={})},
   campX:{g:()=>fo('campX'),on:()=>campSync()},
-  sap:{l:1,g:()=>sapList(),s:v=>{flags.sap=Array.isArray(v)?v:[];},on:()=>farmSync(true)},
-  pakit:{l:1,g:()=>pakkiList(),s:v=>{flags.pakit=Array.isArray(v)?v:[];},on:()=>{PKW.f=null;tkPakkiSync();}},
+  sap:{kl:1,g:()=>sapList(),id:e=>e.x+','+e.z,on:()=>farmSync(true)},   /* listat rivi kerrallaan (tunniste = paikka) – ei koko listan ylikirjoitusta */
+  pakit:{kl:1,g:()=>pakkiList(),id:e=>e.x+','+e.z,on:()=>{PKW.f=null;tkPakkiSync();}},
   sunk:{l:1,g:()=>({o:fishF().sunkO|0}),s:v=>{if(v&&v.o)fishF().sunkO=1;}}};
-function nwFlE(m){const D=NW_FLM[m];return D.l?{'*':D.g()}:D.g();}
-function nwFlSet(m,k,v){const D=NW_FLM[m];if(D.l)D.s(v);else{const o=D.g();if(v==null)delete o[k];else o[k]=v;}}
+function nwFlE(m){const D=NW_FLM[m];if(D.kl){const o={};for(const e of D.g())if(e)o[D.id(e)]=e;return o;}return D.l?{'*':D.g()}:D.g();}
+function nwFlSet(m,k,v){const D=NW_FLM[m];if(D.kl){const A=D.g(),i=A.findIndex(e=>e&&D.id(e)===k);if(v==null){if(i>=0)A.splice(i,1);}else if(i>=0)A[i]=v;else A.push(v);return;}if(D.l)D.s(v);else{const o=D.g();if(v==null)delete o[k];else o[k]=v;}}
+function nwFlBusy(m){const now=performance.now();return (NETW.ff.get(m)||0)>now||(NETW.fq.get(m)||0)>NETW.ack||(m==='pakit'&&!!NETW.mine&&NETW.mine.gk==='pakit');}
 function nwFlC(m){return NETW.fl[m]||(NETW.fl[m]=new Map());}
 /* muutokset yhdestä kartasta: all = koko tila (tasaus / heti toiminnon jälkeen), muuten vain tapahtumat */
 function nwFlDiff(m,all,out){const E=nwFlE(m),C=nwFlC(m);
@@ -318,6 +326,35 @@ function netPakkiOpen(o){if(typeof NET==='undefined'||NET.mode==='off')return fa
   if(NETW.mine&&NETW.mine.k===k&&NETW.mine.go)return false;
   nwLockReq(k,{gk:'pakit',x:o.x,z:o.z});return true;}
 
+/* ---------- v4.47 KIRJANPITO – ei kopioita (dupe) eikä kadonneita päivityksiä ----------
+   Sääntö: jokaisella tavaralla on aina yksi omistaja (maailma = isäntä, reppu = pelaaja), ja siirto maailman ja repun välillä on yksi isännän vahvistama tapahtuma.
+   1) Varaus (arkut, pata, uuni, pöytä, pakit): ikkuna auki yhdellä kerrallaan (netPieceUse/netFoundOpen/netPakkiOpen).
+   2) Tapahtuma (netPieceTx): muut tilalliset rakennukset (nuotio, soihtu, pelto, katiska, savustin, naulakko, vedenkerääjä …): vieras varaa,
+      saa tuoreen tilan, tekee toiminnon ja vapauttaa heti tilan kanssa (lkEnd) – kaksi ei voi ottaa samaa ruokaa/satoa/kalaa.
+   3) Lunastus (netClaim): kertasaalis (kuivausteline, uponnut arkku, halkopinon puut, pihkakulho, maassa oleva pakki) vain yhdelle: isäntä
+      tarkistaa ja merkitsee ensin, ja vasta sitten voittaja saa tavarat (isäntä itse samalla funktiolla).
+   4) Tasaus (rs): vieraan ohittama isännän tieto pyydetään uudelleen, kun vieraan oma muutos on kuitattu.
+   5) Tallennus (vaihe 4): vieraan hahmo tallennetaan vain, kun netSaveOk() – yksikään siirto ei ole kesken. Pahin tapaus = tavara jää maailmaan. */
+function nwTxT(p){return !nwLockT(p)&&bt(p.t)!=='ovi'&&nwSig(p)!=='{}';}
+function netPieceTx(p,run){if(typeof NET==='undefined'||NET.mode==='off'||!p||!p.nid)return false;const k='p'+p.nid;
+  if(netHost()){const L=NETW.locks.get(k);if(L&&L.o!==NET.id){msg(`${nwName(L.o)} käyttää tätä.`,'warn');return true;}return false;}
+  if(NETW.mine&&NETW.mine.k===k&&NETW.mine.go)return false;
+  nwLockReq(k,{p,run});return true;}
+const NW_CL={
+  rack:k=>{const F=fo('campX');if(F[k])return null;F[k]=1;campSync();return 1;},
+  sunk:()=>{const F=fishF();if(F.sunkO)return null;F.sunkO=1;return 1;},
+  pdone:k=>{const F=fo('campX'),q='pdone:'+k;if(F[q])return null;F[q]=1;return 1;},
+  rd:k=>{const e=resinStore()[k];if(!e||!e.b)return null;const n=Math.floor(e.acc||0);e.acc-=n;e.b=0;return {n};},
+  pkg:(k,pid)=>{const L=NETW.locks.get('gpakit');if(L&&L.o!==pid)return null;const [x,z]=k.split(',').map(Number),A=pakkiList(),i=A.findIndex(o=>Math.abs(o.x-x)<.05&&Math.abs(o.z-z)<.05);if(i<0)return null;
+    const o=A.splice(i,1)[0];PKW.f=null;tkPakkiSync();return o;},
+  pkput:(k,pid,o)=>{if(!o||!nwFin(+o.x,+o.y,+o.z))return null;const q=pakkiNorm({x:+o.x,y:+o.y,z:+o.z,ry:+o.ry||0,box:nwItems(o.box),lv:clamp(o.lv|0,0,9)});pakkiList().push(q);PKW.f=null;tkPakkiSync();return 1;}};
+/* palauttaa true, jos kutsujan EI pidä tehdä omaa (yksinpelin) toimintoaan: moninpelissä run(v) ajetaan vasta, kun lunastus onnistui */
+function netClaim(m,k,run,data){if(typeof NET==='undefined'||NET.mode==='off'||!NW_CL[m])return false;k=String(k);
+  if(netHost()){const v=NW_CL[m](k,NET.id,data);if(v==null)msg('Joku ehti ensin.','warn');else run(v);return true;}
+  const c=++NETW.cid2;NETW.cl.set(c,run);nwUp({t:'cl',m,k,c,d:data});return true;}
+/* vaihe 4: vieraan hahmon tallennus vain, kun mikään siirto ei ole kesken */
+function netSaveOk(){if(typeof NET==='undefined'||NET.mode!=='guest')return true;return NETW.sq<=NETW.ack&&!NETW.mine&&!NETW.want&&!NETW.cl.size&&!drops.some(d=>d.cid&&!d.nid);}
+
 /* ---------- joka ruutu (net.js netTick) ---------- */
 function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now();
   /* oma varaus: vapautuu, kun ikkuna sulkeutuu tai vaihtuu */
@@ -336,6 +373,8 @@ function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now()
     if(now>until)NETW.touch.delete(p);}
   if(P.carve)netFlagTouch('resin');
   nwValSend(false);
+  for(const m of NETW.rsF)if(!nwFlBusy(m)){NETW.rsF.delete(m);nwUp({t:'rs',f:m});}
+  for(const k of NETW.rsP){const p=NETW.pm.get(k);if(!p){NETW.rsP.delete(k);continue;}if((p._nf||0)<=now&&(p._nq||0)<=NETW.ack&&!(NETW.mine&&NETW.mine.p===p)){NETW.rsP.delete(k);nwUp({t:'rs',p:k});}}
   if(NETW.ft.size){const out=[];for(const [m,until] of NETW.ft){nwFlDiff(m,(NETW.ff.get(m)||0)>now,out);if(now>until){NETW.ft.delete(m);NETW.ff.delete(m);}}if(out.length){const q=++NETW.sq;for(const e of out)NETW.fq.set(e[0],q);nwUp({t:'fq',l:out,q});}}}
 /* moninpeli loppui: tila tyhjäksi (tunnisteet jäävät osiin ja esineisiin, eivät haittaa) */
-function netWorldReset(){NETW.valS='';NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();}
+function netWorldReset(){NETW.valS='';NETW.cl.clear();NETW.rsF.clear();NETW.rsP.clear();NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();}
