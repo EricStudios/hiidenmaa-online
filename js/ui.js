@@ -751,6 +751,7 @@ function mapMarkers(g,sx,ox,oz){
   for(const k in flags.disc){const L=LOC[k];if(!L||!isExplored(L.x,L.z))continue;const [x,y]=pt(L.x,L.z);g.fillStyle='#8fd8cf';g.save();g.translate(x,y);g.rotate(Math.PI/4);g.fillRect(-4,-4,8,8);g.restore();if(sx>1&&L.name){g.save();g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;   /* v1.20 (kohta 11): pehmeä varjo, erottuu lumisilla vuorilla */
     g.fillStyle='#eee5d3';g.font=`600 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.fillText(L.name,x+8,y+4);g.restore();}}
   fishMapLabels(g,pt,sx);   // v3.06 vesien nimet
+  if(typeof netMapPlayers==='function')netMapPlayers(g,pt,sx);   /* v4.54 moninpeli: muut pelaajat kartalla ja minikartalla (netcoop.js) */
   for(const p of pieces)if(p.t==='tyopenkki'||p.t==='sanky'){const [x,y]=pt(p.x,p.z);g.fillStyle='#e8893b';g.fillRect(x-3,y-3,6,6);}
   // Pääkallo näkyy kunnes hautakasan tavarat on kerätty.
   for(const gr of graves){if((gr.dim||'world')!=='world')continue;const [x,y]=pt(gr.x,gr.z),r=sx>1?8:6;g.save();g.translate(x,y);g.fillStyle='#f2ecdc';g.strokeStyle='#7a1a12';g.lineWidth=1.6;g.beginPath();g.arc(0,-r*.15,r*.8,0,TAU);g.fill();g.stroke();g.fillRect(-r*.45,r*.4,r*.9,r*.6);g.strokeRect(-r*.45,r*.4,r*.9,r*.6);g.fillStyle='#1a1410';g.beginPath();g.arc(-r*.33,-r*.2,r*.22,0,TAU);g.arc(r*.33,-r*.2,r*.22,0,TAU);g.fill();g.restore();}

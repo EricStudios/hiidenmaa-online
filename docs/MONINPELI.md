@@ -17,6 +17,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 4 | Pelaajakohtainen tila | valmis (v4.51 m0.08) |
 | 5 | Hautakumpu, ulottuvuudet, portit, ulottuvuuspomot, alttari | valmis (v4.52 m0.09) |
 | 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
+| 7 | Yhteispelin työkalut: pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu | valmis (v4.54 m0.11) |
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 
@@ -99,6 +100,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
 - `js/netmobs.js` (v4.48, vaihe 3) – olennot ja taistelu: kohdepelaaja, olentojen tila vieraille, vieraan nuket, osumat, tappo, herääminen.
 - `js/netpvp.js` (v4.50) – PvP, suoja ja muiden pelaajien tehosteet; `js/netboss.js` (v4.50) – pomot moninpelissä.
 - `js/netend.js` (v4.53, vaihe 6) – nukkuminen, loppujakso ja lopputekstit, kierrokset, alttarin pomomusiikki vieraille.
+- `js/netcoop.js` (v4.54, vaihe 7) – pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu.
 - `js/netdev.js` (v4.49) – DEV-tila moninpelissä: isännän lupa kaikille, vieraan uudelleenlataus samaan peliin, DEV-toimintojen rajaus vieraalla.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
@@ -358,6 +360,32 @@ Toteutus `js/netend.js` (`NEND`) + yhteyden palautus `js/netchar.js` (`NCH.keep`
   siirtyvät. Palaava ohittaa lukon. Sama tunniste kahdesti → `dup`: "Hahmosi on jo pelissä toisella laitteella." Arvoesineet palautetaan vasta pelissä (`ncAfterLoad`).
   Vieraalla katkoksen jälkeen ilmoituksessa ja Moninpeli-valikossa nappi **Yhdistä uudelleen (KOODI)** (`NET.reCode`, myös mobiilissa).
 - ~~Tekstichat~~ – tehty jo v4.45 (m0.02, käyttäjän pyyntö).
+
+### Vaihe 7 – yhteispelin työkalut (valmis v4.54, m0.11)
+
+Vaihe 6 oli suunnitelman viimeinen. Käyttäjä 16.12.: "keksi uusi vaihe, joka kattaa loput – mitä muissakin moninpeleissä on ja on pakollista".
+Kriittinen läpikäynti (mitä yhteistyöselviytymispeleissä on aina ja mitä täältä puuttui): toisten löytäminen (kartta), kuka on pelissä ja missä kunnossa
+(pelaajalista), miksi peli nykii (viive), isännän keino häiriköitä vastaan (potkaisu) ja yhteistyö ilman vahinkoja (PvP-asetus). Toteutus `js/netcoop.js` (`NCO`).
+- **Pelaajat kartalla:** muut ulkona olevat pelaajat isolla kartalla (nuoli katsesuuntaan, nimi) ja minikartalla, kuollut = risti; väri pysyy pelaajalla
+  (liittymisjärjestys, `NCO_COL`). Hautakummussa/ulottuvuudessa olevia ei näytetä ulkona olevan kartalla (eri paikka). Tieto tulee sijaintiviesteistä, ei uutta liikennettä.
+- **Pelaajalista:** pito-näppäin O (`BIND.plist`, Asetukset › Näppäimet), mobiilissa Lisää › Pelaajat (päälle/pois): nimi, taso, terveys, missä
+  (Saarella / Hautakummussa / ulottuvuuden nimi / Sängyssä / Kaatunut) ja viive ms (keltainen ≥ 250, punainen ≥ 600), otsikossa PvP-tila.
+- **Yhteyden viive (PÄÄTÖS: isäntä mittaa):** isäntä `{t:'png'}` 2 s välein, vieras vastaa `{t:'pog'}`; tasoitettu arvo 10 ms tarkkuudella, lista kaikille `{t:'lat'}`
+  vain muuttuessa. Vastaamatta jäänyt viesti näkyy kasvavana viiveenä (katkos nähdään ennen pudotusta).
+- **PvP-asetus (PÄÄTÖS):** maailmakohtainen `flags.pvpOff` (oletus PvP päällä kuten v4.50, tallentuu maailmaan). Isäntä vaihtaa Moninpeli-valikosta (PvP: päällä/pois),
+  kaikille ilmoitus `{t:'pvp'}`. Pois päältä lyönnit ja nuolet eivät osu pelaajiin (`pvTargets`), ja isäntä hylkää pelaajaosumat (`netPvpData`) – väärennetty viesti ei satuta.
+- **Potkaisu (PÄÄTÖS):** isäntä: pelaajalistan Poista + varmistus. Vieraalle `{t:'kick'}` → häivytys valikkoon, "Poistettu pelistä." (ei Yhdistä uudelleen -nappia),
+  hahmo tallentuu kuten poistuessa (kirjanpito ennallaan). Paluu estetty saman moninpelin ajan tunnisteella ja nimellä (`NCO.ban`, kielto `kick`); moninpelin sulkeminen
+  nollaa. Pysyvä esto tarvittaessa: Uusi koodi.
+- **Kolme tai neljä pelaajaa (käyttäjä 16.12.):** koodi käytiin läpi kahden pelaajan oletusten varalta. Korjattu pomon yllätysvaihto (ennen vain kaksi lähintä,
+  nyt kuka tahansa 1,5× säännön täyttävä). Testattu kolmella: näkyvyys vieraalta vieraalle, chat, uni (2/3 ei riitä), PvP vieraalta vieraalle, pelaajalista, pomon kohteet.
+- **Pomot moninpelissä (käyttäjä 16.12.):** ryntäys `nbChargeTgt` (50 % kauimmainen, muuten arvottu – myös ulottuvuuspomot, osuu kaikkiin reitillä); kivisade
+  `nbRainPlan`/`nbRainSpot` (50 % kaikki yhteen pelaajaan × pelaajamäärä, laaja alue, ennakointi `NB_RAIN_LEAD`; muuten jokaiselle yksinpelin määrä); viivahyökkäykset
+  `nbLineN`/`nbNearest` (maapiikkirivejä pelaajamäärän verran `NB_LINE_GAP` 1 s välein, tulilinjoja +1 / lisäpelaaja, kukin lähintä kohti). Yllätysvaihto 1,5× säännöllä 5 s.
+- **Yön mörkö pelaajittain (PÄÄTÖS, käyttäjä 16.12.):** netend.js `netNightRoll` korvaa isännällä yksinpelin `nightRoll`in, kun vieraita on: valvotut yöt pelaajittain
+  (isäntä `flags.missN`, vieraat `flags.nmiss[uid]`), sängyssä ≥ `NS_REST_T` 30 s yön aikana = nukkunut (`nsRestTick`), mörkö vain sängyttömille nukkumattomille,
+  eniten valvoneelle (tasatilanteessa arvonta), syntyy hänen lähelleen (ai.js `spawnScary` käyttää `TP`:tä) ja jahtaa häntä (`m.tgId`, 60 s).
+- Ideajono: yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, antoikkuna, QR-koodi ja suora liittymislinkki (käyttäjän idea 16.12.).
 
 ## 4. Tasapaino ja säännöt
 

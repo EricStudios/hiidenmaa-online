@@ -379,7 +379,7 @@ function summonMinions(m,n,cap=4){const R=REALMS[m.realm],cnt=mobs.filter(o=>o.b
   shockwave(m.pos.x,m.pos.y,m.pos.z,6,REALMS[m.realm].glow);if(typeof nbFx==='function')nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:6,c:REALMS[m.realm].glow});}
 // v1.42 (lista 4, kohta 14): tulilinja – 8 m liekkivana pomosta pelaajaa kohti (pysähtyy seinään), 20 vahinkoa kerran + palaminen 4 s, kestää 5 s.
 const FIRELINES=[];
-function fireLine(m){const R=BUILT[m.realm];if(!R)return;const a=Math.atan2(TP.pos.x-m.pos.x,TP.pos.z-m.pos.z),sx=Math.sin(a),sz=Math.cos(a),y=m.pos.y;   /* v4.52 kohdepelaajaa (TP) kohti */
+function fireLine(m,T){T=T||TP;const R=BUILT[m.realm];if(!R)return;const a=Math.atan2(T.pos.x-m.pos.x,T.pos.z-m.pos.z),sx=Math.sin(a),sz=Math.cos(a),y=m.pos.y;   /* v4.52 kohdepelaajaa (TP) kohti */
   let len=0;for(let s=1;s<=8;s+=.25){if(pointBlocked(m.pos.x+sx*s,y+.6,m.pos.z+sz*s,false,true))break;len=s;}
   if(rbHere(m)){shake(.35);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}
   if(typeof nbFx==='function')nbFx(m,{k:'fl',x:nwRf(m.pos.x),y:nwRf(y),z:nwRf(m.pos.z),a:nwRf(a),l:len});
@@ -427,12 +427,13 @@ function realmBossAI(m,dt,dx,dz,dist){
     if(a.k==='swipe'){f.armR.rotation.x=a.t<.8?-2.6*a.t/.8:lerp(-2.6,-.2,Math.min(1,(a.t-.8)/.2));if(a.t>=.8&&!a.hit){a.hit=1;sfx('swing');if(dist<d.range+.8&&(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1)>.1)mobHurtP(m,d.dmg,m.pos.x,m.pos.z);}if(a.t>1.4)m.act=null;}
     else if(a.k==='slam'){slamArms(f,a.t,1.1);if(a.t>=1.1&&!a.hit){a.hit=1;sfx('slam');rbHere(m)&&shake(.6);if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,m.pos.y,fz,SLAM_R,REALMS[m.realm].glow);burst(fx,m.pos.y+.3,fz,REALMS[m.realm].wall,16,7);if(typeof nbFx==='function')nbFx(m,{k:'slam',x:nwRf(fx),y:nwRf(m.pos.y),z:nwRf(fz),c:REALMS[m.realm].glow,w:REALMS[m.realm].wall});
       for(const T of bossTgts(m,40))if(dist2(fx,fz,T.pos.x,T.pos.z)<SLAM_R*SLAM_R&&T.pos.y-m.pos.y<1.5){if(T===P)hurtPlayer(stompDmg(d.dmg*1.2),fx,fz);else bossHurt(T,m,stompDmgT(T,d.dmg*1.2),fx,fz);}}   /* v4.52 kaikki alueella (bossTgts) */if(a.t>1.9)m.act=null;}
-    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),14*sp,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,d.dmg*1.1,m.pos.x,m.pos.z);if(TP===P){P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{TP.kbx+=Math.sin(m.yaw)*10;TP.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}
+    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */const CT=a.tg&&!a.tg.dead?a.tg:null;   /* v4.54 moninpeli: ryntäyksen kohde (netboss.js nbChargeTgt) */
+      if(a.t<.6){m.yaw=lerpAngle(m.yaw,CT?Math.atan2(CT.pos.x-m.pos.x,CT.pos.z-m.pos.z):Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),14*sp,dt);if(CT&&typeof bossTgts==='function'){a.hs=a.hs||new Set();for(const T of bossTgts(m,40)){if(a.hs.has(T)||Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)>=2.8)continue;a.hs.add(T);bossHurt(T,m,d.dmg*1.1,m.pos.x,m.pos.z);if(T===P){P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{T.kbx+=Math.sin(m.yaw)*10;T.kbz+=Math.cos(m.yaw)*10;}}}else if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,d.dmg*1.1,m.pos.x,m.pos.z);if(TP===P){P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{TP.kbx+=Math.sin(m.yaw)*10;TP.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}
     else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);const to=new V3(TP.pos.x+TP.vel.x*.6,TP.pos.y,TP.pos.z+TP.vel.z*.6);throwRock(hp,to,22);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[hp.x,hp.y,hp.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});   /* v4.50 kohdepelaaja */}if(a.t>1.3)m.act=null;}
     else if(a.k==='nova'){f.armR.rotation.x=f.armL.rotation.x=-2.9*Math.min(1,a.t/1.2);if(a.t>=1.2&&!a.hit){a.hit=1;sfx('slam');rbHere(m)&&shake(.7);if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));slamZone(m.pos.x,m.pos.y,m.pos.z,NOVA_R,REALMS[m.realm].glow);burst(m.pos.x,m.pos.y+.4,m.pos.z,REALMS[m.realm].glow,22,8);if(typeof nbFx==='function')nbFx(m,{k:'slam',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:NOVA_R,c:REALMS[m.realm].glow,w:REALMS[m.realm].glow});
       for(const T of bossTgts(m,40))if(Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)<NOVA_R&&T.pos.y-m.pos.y<.9){if(T===P)hurtPlayer(stompDmg(d.dmg*1.1),m.pos.x,m.pos.z);else bossHurt(T,m,stompDmgT(T,d.dmg*1.1),m.pos.x,m.pos.z);}}if(a.t>1.8)m.act=null;}
     else if(a.k==='fireline'){const st=a.t%1.05;f.armR.rotation.x=f.armL.rotation.x=st<.7?-2.8*st/.7:lerp(-2.8,-.3,Math.min(1,(st-.7)/.15));if(st<.7)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*5);
-      const k=Math.floor(a.t/1.05);if(st>=.7&&a.done<=k&&k<a.n){a.done=k+1;fireLine(m);}if(a.t>a.n*1.05)m.act=null;}   // 1–3 iskua, 0,7 s ennakko kukin
+      const k=Math.floor(a.t/1.05);if(st>=.7&&a.done<=k&&k<a.n){a.done=k+1;fireLine(m,a.mp&&typeof nbNearest==='function'?nbNearest(m,40):null);}   /* v4.54 moninpeli: lähin juuri silloin */if(a.t>a.n*1.05)m.act=null;}   // 1–3 iskua, 0,7 s ennakko kukin
     else if(a.k==='summon'){f.armR.rotation.x=f.armL.rotation.x=-2.6*Math.min(1,a.t/1);if(a.t>=1&&!a.hit){a.hit=1;sfx('roar');bossRoar(m,{p:1.08,v:.85});if(typeof nbFx==='function')nbFx(m,{k:'roar',p:1.08,v:.85});summonMinions(m,2);m.sumT=22;}if(a.t>1.6)m.act=null;}
     f.g.position.copy(m.pos);f.g.rotation.y=m.yaw;return;}
   m.sumT=(m.sumT||0)-dt;
@@ -440,9 +441,9 @@ function realmBossAI(m,dt,dx,dz,dist){
     if(typeof nbFx==='function'){nbFx(m,{k:'roar',p:.88});nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:12,c:0xff3020});nbFx(m,{k:'msg',m:`${d.n} hehkuu punaisena – viimeinen raivo!`});}}
   if(m.fin){const p=.6+.4*Math.sin(playTime*6);for(const mt of m.finMats)mt.emissive.setRGB(.9*p,.08*p,.03*p);
     m.finSum-=dt;if(m.finSum<=0&&!pr){m.finSum=20;summonMinions(m,5,12);}
-    if(m.atkCd<=0&&!pr){m.act={k:'charge',t:0};m.chargeT=playTime;m.atkCd=1.5+1.6;}   // ryntäys kestää 1,6 s + 1,5 s väli
+    if(m.atkCd<=0&&!pr){m.act={k:'charge',t:0,tg:typeof nbChargeTgt==='function'?nbChargeTgt(m,null):null};m.chargeT=playTime;m.atkCd=1.5+1.6;}   // ryntäys kestää 1,6 s + 1,5 s väli
   }
-  else if(d.fireLine&&m.hp<=m.maxHp*.5&&!pr&&m.flT<=0){m.flT=20;m.act={k:'fireline',t:0,n:1+(Math.random()*3|0),done:0};m.atkCd=.8;}
+  else if(d.fireLine&&m.hp<=m.maxHp*.5&&!pr&&m.flT<=0){m.flT=20;{const pn=typeof nbLineN==='function'?nbLineN(m,40):1;m.act={k:'fireline',t:0,n:1+(Math.random()*3|0)+pn-1,done:0,mp:pn>1};}   /* v4.54 moninpeli: +1 isku jokaista lisäpelaajaa kohden */m.atkCd=.8;}
   else if(m.atkCd<=0&&!pr){
     const nm=mobs.filter(o=>o.boss===m&&!o.dead).length;
     const kit=d.kit.filter(k=>k!=='nova'||ph>=3).filter(k=>k!=='summon'||(ph>=2&&nm<3&&m.sumT<=0));
@@ -450,7 +451,7 @@ function realmBossAI(m,dt,dx,dz,dist){
     if(playTime-(m.chargeT||-99)<(d.chargeGap||BOSS_CHARGE_GAP))pool=pool.filter(k=>k!=='charge');   // v1.17 ryntäys max 1 / 10 s
     if(!pool.length)pool=kit.filter(k=>k!=='charge'||playTime-(m.chargeT||-99)>=(d.chargeGap||BOSS_CHARGE_GAP));
     if(d.noAir)pool=pool.filter(k=>k!=='swipe'||dist<d.range+.6);   // v1.42: ei huitaise ilmaa
-    if(!pool.length&&d.noAir)m.atkCd=.25;else{if(!pool.length)pool=['swipe'];m.act={k:pool[(Math.random()*pool.length)|0],t:0};if(m.act.k==='charge')m.chargeT=playTime;m.atkCd=(ph===1?1.9:ph===2?1.4:1)*slow;}
+    if(!pool.length&&d.noAir)m.atkCd=.25;else{if(!pool.length)pool=['swipe'];m.act={k:pool[(Math.random()*pool.length)|0],t:0};if(m.act.k==='charge'){m.chargeT=playTime;if(typeof nbChargeTgt==='function')m.act.tg=nbChargeTgt(m,null);}m.atkCd=(ph===1?1.9:ph===2?1.4:1)*slow;}
   }
   if(!m.act){moveMob(m,dx,dz,dist>d.range*.9?d.run*sp:0,dt);if(dist<=d.range+1)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*4);animMob(m,dt);}
   else{f.g.position.copy(m.pos);f.g.rotation.y=m.yaw;}

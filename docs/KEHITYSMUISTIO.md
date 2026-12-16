@@ -74,6 +74,11 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   kierros vain kun kaikki ovat ulkona; sama nollaus kaikilla. **PÄÄTÖS (katkos):** isäntä pitää pudonneen hahmon 10 min; paluu tunnisteella tai samalla nimellä
   (toinen laite → hahmo siirtyy, vanhalle hautakivi), arvoesineet takaisin, ei kopioita; "Yhdistä uudelleen" -nappi.
   Ideajono (online): QR-koodi ja suora liittymislinkki (käyttäjä 16.12., arvioitava ennen työstöä), kauppa-/antoikkuna, isännän vapautus hylätylle hautakasalle.
+  ~~SEURAAVAKSI~~ (käyttäjä 16.12.: uusi vaihe 7 kriittisellä läpikäynnillä, tehty v4.54)
+- **Versio 4.54 (m0.11) – vaihe 7 (yhteispelin työkalut):** `js/netcoop.js`. Pelaajat kartalla ja minikartalla, pelaajalista (O / mobiili Lisää › Pelaajat),
+  yhteyden viive (isäntä mittaa), **PÄÄTÖS (PvP):** maailmakohtainen asetus, oletus päällä, isäntä päättää. **PÄÄTÖS (potkaisu):** isäntä voi poistaa pelaajan;
+  paluu estetty saman moninpelin ajan (tunniste + nimi), hahmo säilyy pelaajalla.
+  Ideajono (online): yhteinen karttamerkki, chat-mykistys, antoikkuna, QR-koodi + suora liittymislinkki (käyttäjän idea, arvioitu vastauksessa 16.12.).
   **SEURAAVAKSI:** käyttäjän päätös QR-/linkki-ideasta; muuten tasapaino ja yksinpelin korjausten tuonti (MONINPELI kohta 8).
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
@@ -1084,6 +1089,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.54 = m0.11 (Online vaihe 7: yhteispelin työkalut, 16.12.)
+- Uusi `js/netcoop.js` (`NCO`, ladataan netend.js:n jälkeen). Vakiot `NCO_PING_T` 2 s, `NCO_LAT_Q` 10 ms, `NCO_LIST_T` 0,25 s, `NCO_LAT_BAD` 250 / `NCO_LAT_AWFUL` 600 ms,
+  `NCO_KICK_T` 0,4 s, värit `NCO_COL`. Viestit: isännältä `png`/`lat`/`pvp`/`kick`, vieraalta `pog`; kielto `deny` `kick`.
+- Koukut: ui.js `mapMarkers` → `netMapPlayers`; netpvp.js `pvTargets`/`netPvpData` → `ncoPvpOff`; net.js hello `ncoBanned`, viestit `netCoopData`/`netCoopDataG`,
+  `netTick` → `netCoopTick`; netmenu.js pelaajalistan Poista (`data-kick`), `#bNetPvp`, `nmLeave` `NET.kicked`. Uusi näppäin `plist` (O, `ALL_KEYS`), mobiilinappi
+  `plist` + kuvake `users`. Tyylit `#netList`.
+- Käyttäjä 16.12. (samassa erässä): **yön mörkö pelaajittain** (netend.js `netNightRoll`, `NS_REST_T` 30 s, `flags.nmiss`), **pomot 2–4 pelaajalla**: yllätysvaihto
+  kaikkiin 1,5× säännön täyttäviin (`NB_SW_MIN` 1 m), ryntäys `nbChargeTgt` (`NB_CH_FAR` 0,5; ulottuvuuspomot osuvat kaikkiin reitillä), kivisade `nbRainPlan`/`nbRainSpot`
+  (`NB_RAIN_FOCUS` 0,5, `NB_RAIN_LEAD` 1,3 s, `NB_RAIN_R` 11 m; korvaa `nbRainTgts`), viivat `nbLineN`/`nbNearest` (`NB_LINE_GAP` 1 s; korvaa `nbSpike2`/`NB_SPK2`),
+  dungeons.js `fireLine(m,T)`.
+- Testit: nettest.mjs vaihe 7 (8 riviä) + kolme pelaajaa, mörkö, luonnonvarat ja pomot (15 riviä), tarkistus v4.54.
 
 ### v4.53 = m0.10 (Online vaihe 6: nukkuminen, loppujakso, kierrokset, yhteyden palautus, 16.12.)
 - Uusi `js/netend.js` (`NEND`, ladataan netdun.js:n jälkeen). Vakiot `NS_FLAG` 131072 (sängyssä, sijaintiviestin liput), `NS_TICK` 0,5 s, `NS_FEET` 0,9 m

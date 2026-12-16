@@ -466,10 +466,17 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   ja chattiin "X kaatui pelaajan Y iskuun.".
 - **Muut pelaajat näkyvät kaikkineen (v4.50):** veri ja vahinkonumero osumasta, palaminen (liekit ja valo), soihdun valo, onkisiima ja koho, syöminen ja juominen,
   jousen veto, istuminen, pihkan kaiverrus, verilammikko kaatuessa ja terveyspalkki nimen alla (kun ei täynnä).
-- **Kalmanvartija moninpelissä (v4.50):** näkyy kaikille (herätys, liikkeet, pomopalkki, musiikki, piikit, kivet, maahaniskut); jahtaa lähintä. Kun kaksi pelaajaa
-  on taistelussa (molemmat ≤ 30 m, kauempi ≤ 1,5 × lähemmän matka), se vaihtaa joskus äkkiä kauempaan 5 s ajaksi. Heittää molempiin yhtä aikaa, vuorotellen tai
-  satunnaisesti; ryntää kauempaan (myös kun toinen on vieressä – turvasta ampuminen ei onnistu); maapiikit tulevat kahtena rivinä (lähin, sitten seuraava lähin);
-  kivisade jakautuu pelaajien kesken tai arvotaan kivi kerrallaan. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella. Vajoaa vasta, kun kaikki ovat yli 90 m päässä.
+- **Kalmanvartija moninpelissä (v4.50, v4.54 käyttäjä 16.12.):** näkyy kaikille (herätys, liikkeet, pomopalkki, musiikki, piikit, kivet, maahaniskut); jahtaa lähintä.
+  Kun toinen pelaaja on taistelussa (≤ 30 m ja enintään 1,5 × lähimmän matka, esim. 1 m ja 1,5 m), se voi vaihtaa äkkiä häneen 5 s ajaksi ja katsoo sitten taas lähimmän;
+  2–4 pelaajalla kuka tahansa ehdoista täyttävä voi joutua kohteeksi. Heittää kaikkiin yhtä aikaa, vuorotellen tai satunnaisesti. **Ryntäys:** 50 % kerroista kauimmaisen
+  pelaajan luo, muuten arvottu pelaaja (myös lähin – ryntäys hänen läpi); osuu kaikkiin reitillä. **Maapiikit:** yhtä monta riviä kuin pelaajia, 1 s välein, jokainen
+  kohti sitä, joka on juuri silloin lähimpänä. **Kivisade:** puolet kerroista kaikki kivet yhden arvotun pelaajan ympärille (yksinpelin määrä × pelaajamäärä, laaja alue,
+  ennakoi kävelysuunnan), muuten jokainen pelaaja saa yksinpelin kivimäärän omalle kohdalleen. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella.
+  Vajoaa vasta, kun kaikki ovat yli 90 m päässä. Ulottuvuuspomot: sama ryntäyssääntö; Kalmaherran tulilinjoja +1 jokaista lisäpelaajaa kohden, 1,05 s välein, kukin lähintä kohti.
+- **Yön mörkö moninpelissä (v4.54, käyttäjä 16.12.):** valvotut yöt lasketaan pelaajittain. Sängyssä yön aikana vähintään 30 s maannut lasketaan nukkuneeksi,
+  vaikka yö ei kuluisi (muut eivät tulleet sänkyyn). Mörkö arvotaan kerran yössä kuten yksinpelissä, mutta vain niiden kesken, jotka eivät ole sängyssä eivätkä ole
+  nukkuneet: kohteeksi se, jolla on eniten valvottuja öitä (2 yötä → 90 %), tasatilanteessa arvonta. Mörkö syntyy hänen lähelleen ja jahtaa häntä; ilmoitus vain hänelle.
+  Puiden kasvu ja malmien uusiutuminen tapahtuvat vain, kun yö kuluu (kaikki sängyssä).
 - **Uusi moninpelimaailma (v4.50):** kuten yksinpelissä – napsautus kysyy, pohjassa pitäminen aloittaa heti; opastus valittavissa.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
@@ -531,6 +538,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Yhteyden palautus (v4.53):** jos yhteys katkeaa, ilmoituksessa ja Moninpeli-valikossa on nappi **Yhdistä uudelleen (KOODI)**. Isäntä pitää pudonneen pelaajan
   hahmon 10 minuuttia: palatessa (samalta laitteelta tai toiselta samalla nimellä) saa saman hahmon – paikka, reppu, terveys, taso, varusteet ja arvoesineet –
   ilman kopioita. Toiselle laitteelle siirtynyttä hahmoa ei saa enää vanhalla laitteella. Sama hahmo ei voi olla pelissä kahdesti.
+- **Pelaajat kartalla (v4.54, vaihe 7):** muut ulkona olevat pelaajat näkyvät isolla kartalla (nuoli ja nimi) ja minikartalla omalla värillään; kaatunut = risti.
+- **Pelaajalista (v4.54):** pidä O pohjassa (puhelimella Lisää › Pelaajat): jokaisen nimi, taso, terveys, missä hän on (Saarella, Hautakummussa, ulottuvuudessa,
+  Sängyssä, Kaatunut) ja yhteyden viive millisekunteina (keltainen hidas, punainen erittäin hidas). Otsikossa näkyy, onko PvP päällä.
+- **PvP-asetus (v4.54):** isäntä voi kytkeä PvP:n pois Moninpeli-valikosta (PvP: päällä / pois). Pois päältä pelaajat eivät voi satuttaa toisiaan; asetus tallentuu maailmaan.
+  Oletuksena PvP on päällä.
+- **Pelaajan poistaminen (v4.54):** isäntä voi poistaa pelaajan Moninpeli-valikon pelaajalistasta (Poista). Poistettu palaa päävalikkoon ("Poistettu pelistä.") ja hänen
+  hahmonsa säilyy, mutta hän ei pääse takaisin ennen kuin isäntä sulkee moninpelin.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

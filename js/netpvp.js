@@ -29,7 +29,7 @@ function netFxHurt(d,hx,hz){if(!pvOn())return;NETPV.qT=playTime;netFxEv({k:'h',d
 function netFxCat(cat,x,z){if(!pvOn()||NETPV.qT!==playTime||Math.abs(x-P.pos.x)>.01||Math.abs(z-P.pos.z)>.01)return;const e=NETPV.q[NETPV.q.length-1];if(e&&e.k==='h')e.c=String(cat).slice(0,16);}
 
 /* ---------------- PvP: lyöjä ---------------- */
-function pvTargets(){const L=[];if(!pvOn()||typeof NP==='undefined')return L;for(const o of NP.values()){const g=o.f.g,fl=o.fl|0;if(!g.visible||fl&16||fl&8192)continue;L.push(o);}return L;}
+function pvTargets(){const L=[];if(!pvOn()||typeof NP==='undefined'||(typeof ncoPvpOff==='function'&&ncoPvpOff()))return L;   /* v4.54 PvP-asetus (netcoop.js) */for(const o of NP.values()){const g=o.f.g,fl=o.fl|0;if(!g.visible||fl&16||fl&8192)continue;L.push(o);}return L;}
 /* actions.js doMeleeHit: sama kaari, ulottuma ja näköyhteys kuin olennoilla */
 function netPvpMelee(w,dmg,fx,fz){const L=pvTargets();let hit=false;
   for(const o of L){const p=o.f.g.position,dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz);if(d>w.range+PV_R||Math.abs(p.y-P.pos.y)>3)continue;
@@ -50,7 +50,7 @@ function pvSend(o,dmg,dt,kx,kz,kb,fr,ar){const p=o.f.g.position,l=Math.hypot(kx,
   if(NET.mode==='guest')nwUp(Object.assign({t:'pv'},e));else pvDeliver(NET.id,NET.name,P.pos.x,P.pos.z,e);}
 /* isäntä: vieraan lyönti toiseen pelaajaan (palauttaa true, jos viesti kuului tänne) */
 function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.isArray(d.l))pvRelay(pid,T.pos,d.l.slice(0,12));return true;}
-  if(d.t!=='pv')return false;const T=NMOB.tg.get(pid),g=NET.conns.get(pid);if(!T||T.dead||!g||!nwFin(+d.d,+d.kx,+d.kz,+d.kb))return true;
+  if(d.t!=='pv')return false;const T=NMOB.tg.get(pid),g=NET.conns.get(pid);if((typeof ncoPvpOff==='function'&&ncoPvpOff())||!T||T.dead||!g||!nwFin(+d.d,+d.kx,+d.kz,+d.kb))return true;
   const now=performance.now()/1000;T.ptok=Math.min(PV_RATE,(T.ptok??PV_RATE)+(now-(T.ptokT||now))*PV_RATE);T.ptokT=now;if(T.ptok<1)return true;T.ptok-=1;
   const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
   if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;

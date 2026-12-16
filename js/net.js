@@ -91,6 +91,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
     const tk=d.resume&&typeof d.tk==='string'&&NET.tickets.has(d.tk);if(tk)NET.tickets.delete(d.tk);
     const uid0=typeof ncUidClean==='function'?ncUidClean(d.uid):'',nm0=netCleanName(d.name)||'Vieras';
     if(typeof ncDupUid==='function'&&ncDupUid(uid0)){netSend(c,{t:'deny',why:'dup'});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}   /* v4.53 hahmo siirtyi toiselle laitteelle, joka on pelissä */
+    if(typeof ncoBanned==='function'&&ncoBanned(uid0,nm0)){netSend(c,{t:'deny',why:'kick'});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}   /* v4.54 isäntä poisti pelaajan (netcoop.js) */
     if(uid0)for(const o of [...NET.conns.values()])if(o.uid===uid0&&o.id!==pid&&o.joined)netHostDrop(o.id,'lost');   /* v4.53 sama pelaaja palaa ennen kuin katkos huomattiin */
     if(NET.locked&&!tk&&!(typeof ncKeepHas==='function'&&ncKeepHas(uid0,nm0))){netSend(c,{t:'deny',why:'lock'});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}   /* v4.46 lukko: vain lipulla (liittyminen alkoi ennen lukitusta) */
     const name=netCleanName(d.name)||'Vieras';NET.conns.set(pid,{id:pid,r:c,name,uid:typeof ncUidClean==='function'?ncUidClean(d.uid):'',last:now,joined:false,s:null});   /* v4.51 uid = pelaajan pysyvä tunniste (hautakasan omistaja, netchar.js) */
@@ -105,6 +106,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
   if(g&&g.joined&&typeof netDevData==='function'&&netDevData(pid,d))return;   /* v4.49 vieraan DEV-pyynnöt (netdev.js) */
   if(g&&g.joined&&typeof netCharData==='function'&&netCharData(pid,d))return;
   if(g&&g.joined&&typeof netDunData==='function'&&netDunData(pid,d))return;
+  if(g&&g.joined&&typeof netCoopData==='function'&&netCoopData(pid,d))return;   /* v4.54 vaihe 7: viive (netcoop.js) */
   if(g&&g.joined&&typeof netEndData==='function'&&netEndData(pid,d))return;   /* v4.53 vaihe 6: uni, kierros (netend.js) */   /* v4.52 portti, alttari, Kalmanpesä (netdun.js) */   /* v4.51 taso, varusteet, hautakasat (netchar.js) */
   if(g&&g.joined){if(typeof netMobData==='function'&&netMobData(pid,d))return;if(typeof netWorldData==='function')netWorldData(pid,d);}}   /* v4.48 olennot ja taistelu (netmobs.js) */   /* v4.47 vaihe 2: maailman pyynnöt (networld.js) */
 function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
@@ -162,7 +164,7 @@ function netConnect(code,resume,cb){let fin=false;const done=(ok,info)=>{if(fin)
     pr.on('open',id=>{NET.id=id;const c=pr.connect(NET_PFX+code,{label:'r',serialization:'json',reliable:true});NET.r=c;
       c.on('open',()=>netSend(c,{t:'hello',ver:netVer(),name:netMyName(),resume,tk:resume?netJoinInfo().tk||'':'',uid:typeof ncUid==='function'?ncUid():''}));
       c.on('data',d=>{if(!d||typeof d!=='object')return;NET.lastIn=performance.now();
-        if(d.t==='deny'){if(d.why==='ver')return done(false,`Eri versio: isännällä ${d.hv}, sinulla ${netVer()}. Päivittäkää sivu molemmat.`);if(d.why==='full')return done(false,`Peli on täynnä (enintään ${d.max} pelaajaa).`);if(d.why==='lock')return done(false,'Peli on lukittu – isäntä ei ota nyt uusia pelaajia.');if(d.why==='dup')return done(false,'Hahmosi on jo pelissä toisella laitteella.');return done(false,'Isäntä ei hyväksynyt liittymistä.');}
+        if(d.t==='deny'){if(d.why==='ver')return done(false,`Eri versio: isännällä ${d.hv}, sinulla ${netVer()}. Päivittäkää sivu molemmat.`);if(d.why==='full')return done(false,`Peli on täynnä (enintään ${d.max} pelaajaa).`);if(d.why==='kick')return done(false,'Isäntä on poistanut sinut tästä pelistä.');if(d.why==='lock')return done(false,'Peli on lukittu – isäntä ei ota nyt uusia pelaajia.');if(d.why==='dup')return done(false,'Hahmosi on jo pelissä toisella laitteella.');return done(false,'Isäntä ei hyväksynyt liittymistä.');}
         if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}Object.assign(NET,{mode:'guest',code,hostId:d.hostId,hostName:netCleanName(d.host)||'Isäntä',name:netMyName()});NET.devTk=String(d.tk||'');if(typeof netDevApply==='function'&&!!d.dev!==!!DEV)setTimeout(()=>netDevApply(d.dev,NET.devTk),0);   /* isäntä vaihtoi DEV-tilaa latauksen aikana */
           NET.names.set(d.hostId,NET.hostName);NET.names.set(NET.id,NET.name);netRunForce(true);const u=pr.connect(NET_PFX+code,{label:'u',serialization:'json',reliable:false});u.on('open',()=>{NET.u=u;});u.on('data',x=>netGuestData(x));return;}
         if(resume&&!fin&&d.t==='snapc'&&NET.snap){NET.snap.p[d.i]=d.s;if(++NET.snap.got>=NET.snap.n){let s=null;try{s=JSON.parse(NET.snap.p.join(''));}catch(e){}NET.snap=null;if(!s)return done(false,'Maailman lataus epäonnistui.');done(true,s);}return;}
@@ -174,6 +176,7 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(NET.mode==='guest'&&typeof netPvpDataG==='function'&&netPvpDataG(d))return;   /* v4.50 PvP ja tehosteet */
   if(NET.mode==='guest'&&typeof netCharDataG==='function'&&netCharDataG(d))return;
   if(NET.mode==='guest'&&typeof netDunDataG==='function'&&netDunDataG(d))return;
+  if(NET.mode==='guest'&&typeof netCoopDataG==='function'&&netCoopDataG(d))return;   /* v4.54 vaihe 7: viive, PvP-asetus, potkaisu (netcoop.js) */
   if(NET.mode==='guest'&&typeof netEndDataG==='function'&&netEndDataG(d))return;   /* v4.53 vaihe 6: uni, loppujakso, kierros (netend.js) */   /* v4.52 luolasto ja ulottuvuudet (netdun.js) */   /* v4.51 pelaajakohtainen tila: tasot, varusteet, hautakasat (netchar.js) */
   if(d.t==='snap0'){NET.snap={n:d.n,got:0,p:new Array(d.n)};return;}
   if(d.t==='ps'&&Array.isArray(d.l)){if(NET.mode!=='guest')return;if(started&&performance.now()-NET.lastOut>NET_KEEP*1000)netGuestSend();   /* v4.45 vieraan välilehti taustalla */for(const e of d.l)if(Array.isArray(e)&&e[0]!==NET.id&&typeof npState==='function')npState(e[0],e.slice(1),NET.names.get(e[0])||'');return;}
@@ -238,6 +241,7 @@ function netTick(dt){if(NET.mode==='off'&&!netWantHost)return;const now=performa
   if(NET.mode!=='off'&&typeof netMobsTick==='function')netMobsTick(Math.min(dt,1));   /* v4.48 olennot (netmobs.js) */
   if(typeof netPvpTick==='function')netPvpTick();   /* v4.50 PvP-suoja ja tehostejono (netpvp.js) */
   if(NET.mode!=='off'&&typeof ncTick==='function')ncTick(Math.min(dt,1));
+  if(typeof netCoopTick==='function')netCoopTick(Math.min(dt,1));   /* v4.54 vaihe 7 (netcoop.js) */
   if(typeof netEndTick==='function')netEndTick(Math.min(dt,1));   /* v4.53 vaihe 6 (netend.js) */   /* v4.51 hahmon tallennus, taso ja varusteet (netchar.js) */
   if(typeof npTick==='function')npTick(dt,now);if(typeof chatTick==='function')chatTick();}
 addEventListener('pagehide',()=>{if(NET.mode==='guest')netSend(NET.r,{t:'bye'});else if(NET.mode==='host')for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:'quit'});});

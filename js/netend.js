@@ -14,8 +14,8 @@
      ovat ulkona (netCycBlock). cycStart isännällä → {t:'cyc',n} → vieras ajaa saman cycStartin (nollaukset, harmaa aalto, oma tehtävälista).
    - POMOMUSIIKKI: alttarin herätys {t:'alw'} → lähellä olevat vieraat altarShow (musiikki alkaa sirpaleista kuten yksinpelissä). Muu pomomusiikki
      toimii nukeilla (main.js musicCtx: BB.m, boss, MUS_FB). */
-const NS_FLAG=131072,NS_TICK=.5,NS_BED_Y=.5,NS_LIFT=.14,NS_FEET=.9,NS_WAKE_T=.6,NS_REQ_TO=6000,NS_ALT_R=80,NE_BUF=64;
-const NEND={mode:'off',bed:null,in:false,t0:0,hp0:0,t:0,beds:new Set(),bt:new Map(),go:false,req:0,buf:[],ann:''};
+const NS_REST_T=30,NS_FLAG=131072,NS_TICK=.5,NS_BED_Y=.5,NS_LIFT=.14,NS_FEET=.9,NS_WAKE_T=.6,NS_REQ_TO=6000,NS_ALT_R=80,NE_BUF=64;
+const NEND={mode:'off',bed:null,in:false,t0:0,hp0:0,t:0,beds:new Set(),bt:new Map(),go:false,req:0,buf:[],ann:'',slept:new Set(),bsec:new Map()};
 function nsOn(){return typeof NET!=='undefined'&&NET.mode!=='off'&&started;}
 function nsFlags(){return NEND.in?NS_FLAG:0;}   /* net.js netMyState */
 /* sängyn makuupaikka: jalat sängyn jalkopäässä, pää tyynyllä (sängyn paikallinen −z) */
@@ -57,9 +57,9 @@ function nsHostSet(id,on){if(!!on===NEND.beds.has(id))return;if(on){NEND.beds.ad
 function nsAnnounce(e){const me=typeof NET!=='undefined'&&e.id===NET.id,nm=me?'':nwName(e.id),c=`(${e.n|0}/${e.m|0})`;
   const t=me?(e.on?`Menit nukkumaan ${c}. Yö kuluu, kun kaikki ovat sängyssä.`:`Nousit sängystä ${c}.`):(e.on?`${nm} meni nukkumaan ${c}`:`${nm} nousi sängystä ${c}`);
   msg(t.slice(0,90),e.on?'loot':undefined);}
-function nsHostTick(){for(const id of [...NEND.beds]){if(id===NET.id){if(!NEND.in||P.dead||P.inDun)NEND.beds.delete(id);continue;}const g=NET.conns.get(id);if(!g||!g.joined||!nsElig(g.s)||!((g.s[4]|0)&NS_FLAG)&&performance.now()-(NEND.bt.get(id)||0)>2000)NEND.beds.delete(id);}   /* sijaintiviesti voi tulla hetken jäljessä */
+function nsHostTick(){nsRestTick();for(const id of [...NEND.beds]){if(id===NET.id){if(!NEND.in||P.dead||P.inDun)NEND.beds.delete(id);continue;}const g=NET.conns.get(id);if(!g||!g.joined||!nsElig(g.s)||!((g.s[4]|0)&NS_FLAG)&&performance.now()-(NEND.bt.get(id)||0)>2000)NEND.beds.delete(id);}   /* sijaintiviesti voi tulla hetken jäljessä */
   if(NEND.go||!NEND.beds.size||!isNight()||(typeof END!=='undefined'&&END.ph))return;const c=nsCount();if(c.n>0&&c.n>=c.m)nsGo();}
-function nsGo(){NEND.go=true;const dn=dayN+1;nwAll({t:'slg',dn});nsSleepRun(dn);}
+function nsGo(){NEND.go=true;for(const id of NEND.beds)NEND.slept.add(nsUid(id));const dn=dayN+1;nwAll({t:'slg',dn});nsSleepRun(dn);}
 /* unen suoritus kaikilla: sängyssä olleille häivytys ja oma lepo (sleepAt-säännöt), isännälle maailman yö */
 function nsSleepRun(dn){const me=NEND.in,host=NET.mode==='host';
   const world=()=>{if(host){flags.sleptN=nightId();dayT=.23;dayN=dn;for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);
@@ -71,6 +71,29 @@ function nsSleepRun(dn){const me=NEND.in,host=NET.mode==='host';
   fadeTo(()=>{world();nsWake('',true);NEND.go=false;bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);
     const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);
     msg(`Päivä ${dayN} alkaa.`+(host&&NEND.gw?' Metsä on kasvanut yön aikana.':''));},2000);}
+
+/* ---------------- yön mörkö pelaajittain (v4.54, käyttäjä 16.12.) ----------------
+   PÄÄTÖS: sängyssä yön aikana vähintään NS_REST_T s ollut (tai sängyssä yön kuluessa) lasketaan nukkuneeksi, vaikka yö ei kuluisi muiden takia.
+   Mörkö arvotaan kerran yössä kuten yksinpelissä, mutta vain niiden kesken, jotka eivät nyt ole sängyssä eivätkä ole nukkuneet tänä yönä (elossa, ulkona).
+   Kohteeksi pelaaja, jolla on eniten valvottuja öitä (SCARY_MISS → 90 %), tasatilanteessa arvonta; syntyy hänen lähelleen ja jahtaa häntä.
+   Valvotut yöt pelaajittain: isäntä flags.missN, vieraat flags.nmiss[uid] (isännän maailmassa). Kasvu ja malmit vain, kun yö kuluu (kaikki sängyssä). */
+function nsUid(id){return id===NET.id?'h':(NET.conns.get(id)||{}).uid||id;}
+function nsInBed(id){return id===NET.id?NEND.in:NEND.beds.has(id);}
+function nsRestTick(){if(!isNight())return;for(const id of NEND.beds){const u=nsUid(id),t=(NEND.bsec.get(u)||0)+NS_TICK;NEND.bsec.set(u,t);if(t>=NS_REST_T)NEND.slept.add(u);}}
+function nsMiss(u){const M=flags.nmiss;return u==='h'?flags.missN|0:M&&M[u]|0;}
+function nsMissSet(u,v){if(u==='h'){flags.missN=v;return;}const M=flags.nmiss||(flags.nmiss={});if(v)M[u]=v;else delete M[u];}
+/* ai.js nightRoll: true = moninpeli hoitaa (isäntä ja vähintään yksi vieras) */
+function netNightRoll(){if(typeof NET==='undefined'||NET.mode!=='host'||typeof NMOB==='undefined'||!NMOB.tg.size)return false;
+  const ids=[NET.id,...[...NET.conns.values()].filter(g=>g.joined).map(g=>g.id)];
+  if(!isNight()){if(flags.nCur!=null){for(const id of ids){const u=nsUid(id);nsMissSet(u,NEND.slept.has(u)?0:Math.min(9,nsMiss(u)+1));}flags.nCur=null;NEND.slept.clear();NEND.bsec.clear();}return true;}
+  const n=nightId();if(flags.nCur!==n){flags.nCur=n;flags.nRollAt=.15+Math.random()*.6;flags.nRolled=0;NEND.slept.clear();NEND.bsec.clear();}
+  if(flags.nRolled)return true;const into=dayT>.5?(dayT-.79)/.42:(dayT+.21)/.42;if(into<flags.nRollAt)return true;flags.nRolled=1;
+  const C=[];for(const id of ids){const T=id===NET.id?P:NMOB.tg.get(id);if(!T||T.dead||T.inDun||nsInBed(id)||NEND.slept.has(nsUid(id)))continue;C.push({id,T,u:nsUid(id)});}
+  if(!C.length)return true;const mx=Math.max(...C.map(c=>nsMiss(c.u))),ch=mx>=SCARY_MISS?SCARY_MISS_CH:SCARY_CH;if(Math.random()>=ch)return true;
+  const top=C.filter(c=>nsMiss(c.u)===mx),t=top[(Math.random()*top.length)|0];
+  TP=t.T;let m=null;try{m=spawnScary(true);}finally{TP=P;}
+  if(m){nsMissSet(t.u,0);m.tgId=t.id===NET.id?'':t.id;m.tgC=null;m.tgN=playTime+60;NEND.scary={id:t.id,m};}   /* jahtaa juuri häntä (netmobs.js netMobTgt) */
+  return true;}
 
 /* ---------------- loppujakso ---------------- */
 /* ending.js endBegin: isäntä kertoo kaikille; moninpelissä jokainen voi ohittaa omat lopputekstinsä */
@@ -125,7 +148,7 @@ function netEndDataG(d){if(!NE_GT.has(d.t))return false;
   }return true;}
 
 /* ---------------- tick (net.js netTick) ---------------- */
-function netEndTick(dt){if(NEND.mode!==NET.mode){NEND.mode=NET.mode;NEND.beds.clear();NEND.go=false;NEND.buf=[];NEND.req=0;}if(NET.mode==='off')return;
+function netEndTick(dt){if(NEND.mode!==NET.mode){NEND.mode=NET.mode;NEND.beds.clear();NEND.slept.clear();NEND.bsec.clear();NEND.go=false;NEND.buf=[];NEND.req=0;}if(NET.mode==='off')return;
   if(NET.mode==='guest'&&NEND.buf.length&&started&&NETW.ready){const B=NEND.buf;NEND.buf=[];for(const d of B)try{netEndDataG(d);}catch(e){console.error(e);}}
   if(typeof END!=='undefined'&&END.ph===1&&P.dead&&state==='dead'&&typeof respawn==='function')respawn();   /* loppujakso alkoi kuolleena: herätään ennen lopputekstejä */
   NEND.t-=dt;if(NEND.t>0)return;NEND.t=NS_TICK;if(NET.mode==='host')nsHostTick();}

@@ -113,6 +113,7 @@ const MOB_ICO={
   map:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14"/><path d="M15 6v14"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   book:'<path d="M12 6.5C10 5 7 4.5 3.5 5v14c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v14"/>',
+  users:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.2c2.6-.3 4.6 1.3 5.2 4.3"/>',
   chat:'<path d="M4 5.5h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16.5H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M7.5 10h9"/><path d="M7.5 13h6"/>',
   scroll:'<path d="M7 4h11a2 2 0 0 1 2 2v1.5h-4"/><path d="M16 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1.5h10"/><path d="M7 4a2 2 0 0 0-2 2v10.5"/><path d="M8.5 9h4.5"/><path d="M8.5 13h4.5"/>',
   flag:'<path d="M5 21V4"/><path d="M5 4.5h12l-2.5 4 2.5 4H5"/>',
@@ -150,7 +151,8 @@ const MOB_BTNS=[
   ['prog','star','Taso','x',{tap:()=>mobKey(BIND.prog)}],
   ['book','book','Kirja','x',{tap:()=>mobKey(BIND.book)}],
   ['log','scroll','Viestit','x',{tap:()=>mobKey(BIND.log)}],
-  ['chat','chat','Chat','x',{tap:()=>{if(typeof chatOpen==='function')chatOpen();}}],   // v4.45 moninpelin chat (näkyy vain moninpelissä)
+  ['chat','chat','Chat','x',{tap:()=>{if(typeof chatOpen==='function')chatOpen();}}],
+  ['plist','users','Pelaajat','x',{tap:()=>{if(typeof ncoMobToggle==='function')ncoMobToggle();}}],   // v4.54 moninpelin pelaajalista (päälle/pois)   // v4.45 moninpelin chat (näkyy vain moninpelissä)
   ['hudt','flag','Tehtävä','x',{tap:()=>mobKey(BIND.hud)}],
   ['insp','lens','Tutki','x',{tap:()=>mobKey(BIND.repair)}],
   ['drop','drop','Pudota','x',{tap:()=>mobKey(BIND.up),long:()=>mobKey(BIND.up,true)}],
@@ -174,7 +176,7 @@ const MOB_BTNS=[
 ];
 const MOB_BY={};for(const b of MOB_BTNS)MOB_BY[b[0]]=b;
 /* näppäinopasteet → nappien kuvakkeet (toiminnon mukaan, sidonnat huomioiden) */
-const MOB_ACT={interact:['hand','Käytä'],inv:['pack','Reppu'],build:['hammer','Rakenna'],map:['map','Kartta'],prog:['star','Taso'],book:['book','Kirja'],log:['scroll','Viestit'],chat:['chat','Chat'],hud:['flag','Tehtävä'],
+const MOB_ACT={interact:['hand','Käytä'],inv:['pack','Reppu'],build:['hammer','Rakenna'],map:['map','Kartta'],prog:['star','Taso'],book:['book','Kirja'],log:['scroll','Viestit'],chat:['chat','Chat'],plist:['users','Pelaajat'],hud:['flag','Tehtävä'],
   up:['drop','Pudota'],down:['down','Laske'],rot:['rot','Käännä'],snap:['grid','Kohdistus'],vsnap:['vert','Pysty'],remove:['x','Pura'],repair:['lens','Tutki'],crouch:['crouch','Kyykky'],jump:['jump','Hyppy'],run:['run','Juoksu'],minizoom:['ring','Minikartta']};
 function mobKeyAct(lbl){lbl=String(lbl||'').trim();if(!lbl)return null;   // näppäinopaste → [symboli, napin nimi] (sidonnat huomioiden)
   for(const a in MOB_ACT)if(BIND[a]&&keyLabel(BIND[a])===lbl)return MOB_ACT[a];
@@ -343,7 +345,7 @@ function mobTick(){if(!MOB.on){if(MOB.photo)mobPhotoSet(false);if(MOB.ui&&!MOB.u
   /* v3.97 käyttäjä: vasara kädessä Korjaa näkyy, kun tähtäin osoittaa vaurioitunutta osaa, ja Pura, kun se osoittaa rakennusosaa – myös ilman valittua
      rakennusta (kuten tietokoneen F/X). Muut rakennusnapit vain rakentaessa. */
   const rp=hammer&&typeof REP!=='undefined'&&!!REP.p,rl=hammer&&typeof REP!=='undefined'&&!!REP.look;
-  const V={mobB:bld||rp||rl,mb_brot:bld,mb_bsnap:bld,mb_bvs:bld,mb_bup:bld,mb_bdn:bld,mb_brem:bld||rl,mb_brep:bld||rp,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_chat:typeof NET!=='undefined'&&NET.mode!=='off',mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
+  const V={mobB:bld||rp||rl,mb_brot:bld,mb_bsnap:bld,mb_bvs:bld,mb_bup:bld,mb_bdn:bld,mb_brem:bld||rl,mb_brep:bld||rp,mobX:MOB.more,mobD:!!DEV&&MOB.more,mb_build:hammer,mb_book:invCount('kalakirja')>0,mb_chat:typeof NET!=='undefined'&&NET.mode!=='off',mb_plist:typeof NET!=='undefined'&&NET.mode!=='off',mb_dDn:!!P.flying,mb_dFish:!!DEV&&!!DEVF.fishFastOK,mb_drop:!bld,mb_insp:!hammer};
   for(const id in V)if(MOB.vis[id]!==V[id]){MOB.vis[id]=V[id];const el=document.getElementById(id);if(el)el.hidden=!V[id];
     if(id==='mobX'){$('#mb_more').classList.toggle('lit',MOB.more);try{localStorage.setItem('hmo_mobmore',MOB.more?'1':'0');}catch(e){}}}
   {const f=!!(DEV&&DEVF.fishFast);if(MOB.ffLit!==f){MOB.ffLit=f;const b=$('#mb_dFish');if(b)b.classList.toggle('lit',f);}}

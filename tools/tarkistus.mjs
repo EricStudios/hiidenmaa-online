@@ -2399,7 +2399,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!rbHere({dun:false})||ND_SYNC_T!==.5||ND_SPW_NEAR!==26||ND.live.size)e.push('arvot');
     /* koukut */
     for(const [f,k] of [[enterDungeon,'netDunMobs'],[exitDungeon,'netDunMobs'],[enterRealm,'netDunMobs'],[exitRealm,'netDunMobs'],[portalUse,'netPortalG'],[useAltar,'netAltarG'],[hitSpawner,'netSpwHitG'],[updateDungeons,'netDunSpw'],[onMobKilled,'ndKeyDrop'],[onMobKilled,'ndBossDown'],
-      [realmBossAI,'nbWakeBy'],[realmBossAI,'TP.dead'],[realmBossAI,'bossTgts(m,40)'],[realmBossAI,'nbFx'],[fireLine,'TP.pos'],[updateFireLines,'nbFireHit'],[updateFireLines,'!f.vis'],[netMobTgt,'NM_VOID'],[nmHostTick,'nmMDim(m)!==T.dim'],[nmDollAdd,'realmize(m,dim,1)'],[nbRec,"a==='rboss'"],[nbDoll,'nbDollR'],
+      [realmBossAI,'nbWakeBy'],[realmBossAI,'TP.dead'],[realmBossAI,'bossTgts(m,40)'],[realmBossAI,'nbFx'],[fireLine,'T=T||TP'],[updateFireLines,'nbFireHit'],[updateFireLines,'!f.vis'],[netMobTgt,'NM_VOID'],[nmHostTick,'nmMDim(m)!==T.dim'],[nmDollAdd,'realmize(m,dim,1)'],[nbRec,"a==='rboss'"],[nbDoll,'nbDollR'],
       [netHostData,'netDunData'],[netGuestData,'netDunDataG'],[netMobsTick,'ndTick'],[nmReset,'ndReset'],[netDeadStep,'ndDeadStep'],[netWorldDataG,'foundVis'],[netWorldData,'foundVis'],[spwStep,'ndFx'],[npTick,'st.d===myDim']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(!/U===P\?netDim\(\)/.test(String(netPvpData)))e.push('PvP sama tila');
     /* portalCore: tulos ja tilan muutos ilman ilmoituksia (isäntä ajaa vieraan puolesta) */
@@ -2407,6 +2407,17 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!o||!['enter','open','part','locked'].includes(o.r))e.push('portalCore');}
     for(const id of REALM_IDS)if(!REALMS[id].locks.every(Lk=>NW_VAL.includes(Lk.it)))e.push('avain ei arvoesine '+id);   /* isäntä tarkistaa avaimet vieraan g.val:sta */
     if(/\bSET\./.test(String(netDunData)+String(netDunDataG)+String(ndTick)+String(ndSync)+String(ndApply)))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.54 (m0.11) vaihe 7: yhteispelin työkalut – pelaajat kartalla, pelaajalista (O), yhteyden viive, PvP-asetus, potkaisu; yksinpeli ennallaan',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
+    if(!(i('js/netcoop.js')>i('js/netend.js')&&i('js/netcoop.js')<i('js/netmenu.js')))e.push('järjestys');
+    if(ncoOn()||ncoPvpOff()||netKick('x')!==false||netPvpSet(true)!==false||flags.pvpOff||ncoBanned('abcdef','x'))e.push('yksinpelissä vaikutus');
+    {const r={n:0};const g={save(){},restore(){},translate(){},rotate(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){r.n++;},fillText(){r.n++;}};netMapPlayers(g,(x,z)=>[x,z],2);if(r.n)e.push('kartta yksinpelissä');}
+    netCoopTick(.5);if(NCO.el&&!NCO.el.hidden)e.push('lista yksinpelissä');
+    if(BIND_DEF.plist!=='KeyO'||!ACTIONS.some(a=>a[0]==='plist'))e.push('näppäin');if(!ALL_KEYS.some(([h,R])=>R.some(r=>r[0]==='plist')))e.push('kaikki toiminnot');
+    if(typeof MOB_BTNS!=='undefined'&&!MOB_BTNS.some(b=>b[0]==='plist'))e.push('mobiilinappi');if(typeof MOB_ICO!=='undefined'&&!MOB_ICO.users)e.push('kuvake');
+    for(const [f,k] of [[mapMarkers,'netMapPlayers'],[pvTargets,'ncoPvpOff'],[netPvpData,'ncoPvpOff'],[netHostData,'ncoBanned'],[netHostData,'netCoopData'],[netGuestData,'netCoopDataG'],[netTick,'netCoopTick'],[netConnect,"'kick'"],
+      [nmPlayers,'data-kick'],[nmPlayers,'bNetPvp'],[nmBind,'netKick'],[nmBind,'netPvpSet'],[nmLeave,'NET.kicked']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(/\bSET\./.test(String(netCoopData)+String(netCoopDataG)+String(netCoopTick)+String(netKick)+String(netPvpSet)+String(ncoListTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.53 (m0.10) vaihe 6: nukkuminen (kaikki sängyssä), loppujakso kaikilla (ohitus omille, maailma jatkuu), kierrokset isännän kautta, alttarin pomomusiikki vieraille, yhteyden palautus (pito 10 min, sama hahmo ilman kopioita); yksinpeli ennallaan',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netend.js')>i('js/netdun.js')&&i('js/netend.js')<i('js/netmenu.js')))e.push('järjestys');
@@ -2448,7 +2459,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const q=NETPV.q.length;netFxEv({k:'e'});netFxHurt(5,0,1);if(NETPV.q.length!==q)e.push('tehostejono yksinpelissä');}
     if(PV_PROT_T!==2||NM_SWITCH_T!==1||NB_RATIO!==1.5||NB_SW_T!==5||Math.abs(PV_KB_K-4.5/7.5)>1e-9)e.push('arvot');
     for(const [f,k] of [[doMeleeHit,'netPvpMelee'],[updateProjs,'netPvpArrow'],[updateProjs,'netPvpVisHit'],[updateProjs,'netRockSplash'],[hurtPlayer,'netFxHurt'],[eat,'netFxEv'],[drink,'netFxEv'],[tgHit,'netFxCat'],[netMyState,'pvFlags'],[netMyState,'pvFishEnd'],[netHostData,'netPvpData'],[netGuestData,'netPvpDataG'],[netTick,'netPvpTick'],[npTick,'npFx'],[npRemove,'npFxOff'],
-      [nmRec,'nbRec'],[nmDollAdd,'nbDollAdd'],[nmEx,'nbDollEx'],[netMobDolls,'nbDoll'],[netMobDataG,'nbFxShow'],[netMobsTick,'nbTick'],[bossAI,'nbFar'],[bossAI,'nbThrowTgts'],[bossAI,'nbSpike2'],[bossAI,'bossTgts'],[rockRain,'nbRainTgts'],[spikeLine,'nbFx'],[deathCauseOf,'pvp'],[netMobTgt,'NM_SWITCH_T']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+      [nmRec,'nbRec'],[nmDollAdd,'nbDollAdd'],[nmEx,'nbDollEx'],[netMobDolls,'nbDoll'],[netMobDataG,'nbFxShow'],[netMobsTick,'nbTick'],[bossAI,'nbFar'],[bossAI,'nbThrowTgts'],[bossAI,'nbNearest'],[bossAI,'nbLineN'],[bossAI,'nbChargeTgt'],[bossAI,'bossTgts'],[rockRain,'nbRainPlan'],[rockRain,'nbRainSpot'],[spikeLine,'nbFx'],[deathCauseOf,'pvp'],[netMobTgt,'NM_SWITCH_T']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(/hurtPlayer\(/.test(String(spikeLineAt))||!/bossHurt\(/.test(String(spikeLineAt))||/P\.pos\.x\+P\.vel/.test(String(rockRain)))e.push('piikit/kivisade vain P:lle');
     if(!DEATH_INFO.pvp||!/kaksintaistelu/.test(DEATH_INFO.pvp.t))e.push('kuolinsyy pvp');
     if(!/holdBtn\(nb,NEW_HOLD/.test(String(nmBind))||!/netNewTut/.test(String(netMenuRender)))e.push('uusi moninpelimaailma pitämällä');
