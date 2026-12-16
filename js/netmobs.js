@@ -67,7 +67,7 @@ function nmAfterMobs(){if(NET.mode!=='host')return;for(const T of NMOB.tg.values
   const o={t:'hurt',l:T.hq};if(T.kbx||T.kbz||T.vy)o.kb=[nwR(T.kbx),nwR(T.kbz),nwR(T.vy)];T.hq=[];T.kbx=T.kbz=T.vy=0;nwTo(T.id,o);}}
 function netMsgG(T,t,c){if(T&&T.id)nwTo(T.id,{t:'mmsg',m:String(t).slice(0,90),c:c||''});}
 /* tappo: vieraan tappama → tilastot vieraalle 'mk'-viestissä (isäntä ei kirjaa niitä itselleen) */
-function netKillCredit(m){return NET.mode==='host'&&!!m.hitBy&&m.hitBy!==NET.id&&NET.conns.has(m.hitBy);}
+function netKillCredit(m){return NET.mode==='host'&&!!m.hitBy&&m.hitBy!==NET.id&&NET.conns.has(m.hitBy)&&!(typeof ncShareHost==='function'&&ncShareHost(m));}   /* v4.51 yhteinen tappo: isäntä mukana → XP myös isännälle (netchar.js) */
 
 /* ---------------- ISÄNTÄ: tila vieraille ---------------- */
 function nmRec(m){if(m._nmT===NMOB.sTick)return m._nmR;const ex={};
@@ -79,7 +79,7 @@ function nmHostTick(dt){const now=performance.now();for(const T of NMOB.tg.value
   if(!nwAny())return;NMOB.sendT-=dt;if(NMOB.sendT>0)return;NMOB.sendT=1/NM_HZ;NMOB.sTick++;
   const live=new Set();for(const m of mobs){if(m.dun||m.menu)continue;const a=m.def.ai;if(a==='rboss')continue;   /* v4.50 Kalmanvartija (boss) vieraille; ulottuvuuspomot vaihe 5 */if(!m.nid)m.nid=++NMOB.nid;NMOB.ids.set(m.nid,m);live.add(m.nid);}
   const died=[],gone=[];
-  for(const [k,m] of NMOB.ids){if(m.dead&&!m._nmK){m._nmK=1;died.push([k,m.sunKill?'':(m.hitBy||NET.id),m.ashDeath?1:0,m.sunKill?1:0]);}
+  for(const [k,m] of NMOB.ids){if(m.dead&&!m._nmK){m._nmK=1;died.push([k,m.sunKill?'':(m.hitBy||NET.id),m.ashDeath?1:0,m.sunKill?1:0,typeof ncShareIds==='function'&&!m.sunKill?ncShareIds(m):0]);}
     if(!live.has(k)){NMOB.ids.delete(k);if(!m._nmK)gone.push(k);}}
   for(const g of NET.conns.values()){if(!g.joined)continue;const T=NMOB.tg.get(g.id),K=g.nm||(g.nm=new Map()),mc=[],ms=[],mf=[],st=[],mk=[],mr=[];
     for(const e of died)if(K.delete(e[0]))mk.push(e);for(const k of gone)if(K.delete(k))mr.push(k);
@@ -132,7 +132,7 @@ function netMobDataG(d){if(!NM_GT.has(d.t))return false;
   case 'mr':for(const k of L){const m=NMOB.dolls.get(k);NMOB.dolls.delete(k);if(m&&!m.dead&&mobs.includes(m)){if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<45*45&&m.f.g.visible)for(let i=0;i<3;i++)smokePuff(m.pos.x,m.pos.y+.6+i*.4,m.pos.z,1.2,.35);mobRemove(m);}if(m&&m===boss)boss=null;}break;
   case 'mk':for(const r of L){if(!Array.isArray(r))continue;const [k,by,ash,sun]=r,m=NMOB.dolls.get(k);NMOB.dolls.delete(k);if(!m||m.dead)continue;
       m.dead=true;m.deadT=0;m.hp=0;m.ashDeath=!!ash;m.sunKill=!!sun;m.lunge=null;if(!creSnd(m,'death')&&!CRE_SILENT.has(m.type))sfx('die');
-      if(by===NET.id&&!sun)mobKillStats(m);}break;   /* oma tappo: XP ja tilastot */
+      if((by===NET.id||Array.isArray(r[4])&&r[4].includes(NET.id))&&!sun)mobKillStats(m);}break;   /* v4.51 osallistujat saavat saman XP:n kuin yksinpelissä */   /* oma tappo: XP ja tilastot */
   case 'hurt':{for(const h of L){if(!h||typeof h!=='object')continue;
       if(h.ig){if(canIgnitePlayer()){P.burnT=4;P.igniteCd=playTime+3;if(playTime-(P.igMsgT||-99)>12){P.igMsgT=playTime;msg('Palava olento sytytti sinut!','warn');}}continue;}
       const dmg=clamp(+h.d||0,0,500);if(!(dmg>0))continue;if(h.n)P.lastMob={n:String(h.n).slice(0,40),type:String(h.ty||''),boss:!!h.b,t:playTime};

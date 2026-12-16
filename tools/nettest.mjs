@@ -10,6 +10,9 @@
 // v4.47 vaihe 2 (yhteinen maailma): tilannekuvan osat/esineet/tukit tunnisteineen, kellonaika ja sää isännältä, vieraan puunkaato
 // (doMeleeHit → isäntä), tukin pilkonta, saalis molemmille samoin tunnistein, poiminta maasta ja pensaasta, oma pudotus (ei kopiota),
 // rakentaminen, korjaus, purku (palautus vasta vahvistuksesta), nuotion tila molempiin suuntiin, arkun ja löytöarkun varaus, isännän kaato vieraalle.
+// v4.51 vaihe 4 (pelaajakohtainen tila): vieras aloittaa omana hahmonaan (ei isännän tasoa), taso nimikyltissä, kilpi/selkäesineet/koristeltu panssari muille,
+// hahmon tallennus omaan selaimeen (hmo_char_<wid>, kirjanpito: kesken olevaa siirtoa ei tallenneta, arvoesineet eivät tallennu), syöminen vain omaan hahmoon,
+// yhteinen tappo (XP kaikille osallistujille), yhteinen hautakasa (vain omistaja kerää), uudelleenliittyminen palauttaa oman hahmon.
 const { chromium } = await import(process.env.PW||'/opt/node22/lib/node_modules/playwright/index.mjs');
 const THREE_JS=process.env.THREE,PP=process.env.PEER_PORT||'9000',BASE='http://localhost:8977/index.html',Q=`?peerHost=127.0.0.1&peerPort=${PP}`;
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -19,6 +22,7 @@ async function page(name,opts,init){const ctx=await b.newContext(Object.assign({
   await p.addInitScript(init||(()=>{}));await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};});
   await p.route('**/three.min.js',r=>THREE_JS?r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}):r.continue());
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());return p;}
+const W0=(p,f,arg,to=15000)=>p.waitForFunction(f,arg,{timeout:to}).then(()=>true).catch(()=>false);
 const ready=p=>p.waitForFunction('window.__game&&typeof NET!=="undefined"',null,{timeout:120000});
 try{
   // ---------- yksinpeli ennallaan ----------
@@ -31,7 +35,7 @@ try{
   const h=await page('isäntä',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');localStorage.setItem('hmo_pname','Isäntä');}});
   await h.goto(BASE+Q);await ready(h);
   const code=await h.evaluate(()=>new Promise(res=>{setCurList('mp');setCurSlot(0);const m=listMeta('mp');m[0]={name:'Yhteinen',at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setListMeta('mp',m);
-    window.__game.newGame();startPlay();saveGame(true);netHostStart((o,e)=>res(o?NET.code:'ERR '+e));}));
+    window.__game.newGame();startPlay();flags.xp=5000;saveGame(true);netHostStart((o,e)=>res(o?NET.code:'ERR '+e));}));   /* v4.51 isännällä korkea taso: vieras ei saa sitä */
   /* v4.46: sisältöä ennen liittymistä – rakennus, maassa oleva esine ja kaadetun puun tukit tulevat vieraalle tilannekuvassa samoin tunnistein */
   const pre=await h.evaluate(()=>new Promise(res=>{const x=P.pos.x+6,z=P.pos.z+3;const p=addPiece('tyopenkki',x,terrainH(x,z),z,0);spawnDrop('kivi',2,P.pos.x+2,terrainH(P.pos.x+2,P.pos.z)+1,P.pos.z);
     const n=nodes.filter(q=>q.alive&&q.def.kind==='tree'&&(q.def.tier||1)<=1&&q.s>=SMALL_TREE+.1).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];
@@ -63,10 +67,14 @@ try{
   await h.evaluate(MC);
   const hw=await h.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN}));const gw=await g.evaluate(()=>({map:MAP_ID,seed:SEED,day:dayN,lsMap:localStorage.getItem('hmo_map'),lsSeed:localStorage.getItem('hmo_seed'),slot:curSlot,oma:slotMeta()[0]&&slotMeta()[0].name,inv:inv.filter(Boolean).length}));
   ok('vieras: sama kartta ja seed (tilannekuva), omat asetukset ja maailmat koskematta, tyhjä reppu',gw.map===hw.map&&gw.seed===hw.seed&&gw.seed===4321&&gw.lsMap==='3'&&gw.lsSeed==='777'&&gw.slot===-1&&gw.oma==='Oma'&&gw.inv===0||JSON.stringify([hw,gw]));
+  ok('v4.51 vieras aloittaa omana hahmonaan: oma taso ja XP (ei isännän), aloituspisteessä, täysi terveys, maailman tunniste',await g.evaluate(hl=>{const e=[];if((flags.xp|0)!==0||lvlInfo().L!==1)e.push('xp '+flags.xp);if(hl<=1)e.push('isännän taso '+hl);
+    if(Math.hypot(P.pos.x-LOC.spawn.x,P.pos.z-LOC.spawn.z)>4)e.push('paikka');if(Math.abs(P.hp-maxHp())>.5)e.push('hp '+P.hp+'/'+maxHp());if(!flags.wid||NCH.wid!==flags.wid)e.push('wid');if(!NCH.base)e.push('base');return e.length?e.join(', '):true;},await h.evaluate(()=>lvlInfo().L))
+    &&await h.evaluate(()=>flags.xp===5000&&!!flags.wid)||'isäntä '+await h.evaluate(()=>JSON.stringify([flags.xp,flags.wid])));
   for(const p of [h,g])await p.waitForFunction('NP.size>=1',null,{timeout:15000}).catch(()=>{});await sleep(500);   /* hidas testiselain: odotetaan hahmoja, ei kiinteää aikaa */
   let gid=await g.evaluate(()=>NET.id);const hid=await h.evaluate(()=>NET.id);   /* v4.49: gid vaihtuu DEV-latauksessa */
   ok('molemmat näkevät toisensa nimikyltin kanssa, oma hahmo vain kerran',await h.evaluate(([gid,hid])=>NP.has(gid)&&!NP.has(hid)&&NP.get(gid).tag.userData.name==='Vieras'&&NP.get(gid).f.g.visible&&NET.conns.size===1,[gid,hid])
     &&await g.evaluate(([gid,hid])=>NP.has(hid)&&!NP.has(gid)&&NP.size===1&&NP.get(hid).tag.userData.name==='Isäntä'&&NP.get(hid).f.g.visible&&scene.children.includes(NP.get(hid).f.g),[gid,hid])||'näkyvyys '+JSON.stringify([gid,hid,await h.evaluate(()=>[NET.mode,[...NP.keys()],[...NET.conns.values()].map(c=>[c.id,c.joined,!!c.s])]),await g.evaluate(()=>[NET.mode,started,state,[...NP.keys()],NETW.ready,(document.querySelector('#netFade .nfS')||{}).textContent||''])]));   /* v4.48: syy näkyviin, jos vieras putosi */
+  ok('v4.51 taso nimikyltissä molempiin suuntiin',await W0(h,gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv===1,gid)&&await W0(g,hid=>NP.get(hid)&&NP.get(hid).tag.userData.lv>1&&NP.get(hid).tag.userData.lv===ncLv(hid),hid)||JSON.stringify([await h.evaluate(gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv,gid),await g.evaluate(hid=>NP.get(hid)&&NP.get(hid).tag.userData.lv,hid)]));
   ok('isännälle ilmoitus liittymisestä (enintään 90 merkkiä)',await h.evaluate(()=>msgLog.some(m=>/Vieras liittyi peliin\./.test(m.t)&&m.t.length<=90))||'ilmoitus');
   // liike: isäntä siirtyy 6 m, vieras näkee interpoloituna; vieras siirtyy, isäntä näkee
   const hp=await h.evaluate(()=>{P.pos.x+=6;P.yaw=1.2;return [P.pos.x,P.pos.z];});
@@ -82,6 +90,9 @@ try{
   // käsiesine näkyy toiselle
   await h.evaluate(()=>{window.__game.invAdd('kirves',1);const s=inv.find(x=>x&&x.id==='kirves');if(!s.eq)toggleEquip(s);updateGear();});
   ok('käsiesine näkyy toiselle pelaajalle',await g.waitForFunction(hid=>NP.get(hid).heldId==='kirves'&&!!NP.get(hid).held,hid,{timeout:10000}).then(()=>true).catch(()=>false)||'käsiesine');   /* v4.46 odotetaan ehtoa (hidas testiselain) */
+  await h.evaluate(()=>{const g=window.__game;g.invAdd('kilpi',1);g.invAdd('jousi',1);g.invAdd('nahkavaatteet',1);const k=inv.find(x=>x&&x.id==='kilpi');if(!k.eq)toggleEquip(k);const a=inv.find(x=>x&&x.id==='nahkavaatteet');a.orn=1;if(!a.eq)toggleEquip(a);updateGear();});
+  ok('v4.51 muille näkyvät kilpi (toinen käsi), selkäesineet (jousi) ja koristeltu panssari',await W0(g,hid=>{const o=NP.get(hid);return !!o&&o.offId==='kilpi'&&!!o.off&&/jousi/.test(o.bkK||'')&&o.bk&&o.bk.children.length>0&&o.ar==='nahkavaatteet#1'&&o.f.armorParts.length>0;},hid)
+    ||await g.evaluate(hid=>{const o=NP.get(hid);return JSON.stringify([o.offId,o.bkK,o.ar,o.f.armorParts.length]);},hid));
   // ---------- v4.46 vaihe 2: yhteinen maailma ----------
   const W=(p,f,arg,to=8000)=>p.waitForFunction(f,arg,{timeout:to}).then(()=>true).catch(()=>false);
   ok('tilannekuva: rakennus, maassa oleva esine ja tukit samoin tunnistein',await g.evaluate(([pre,hs])=>{const e=[];
@@ -250,13 +261,22 @@ try{
   await g.evaluate(k=>{const m=NMOB.dolls.get(k);damageMob(m,999,'slash',1,0,2);},mk);
   ok('vieraan tappo: isäntä kaataa olennon, kuolema-animaatio vieraalla, XP ja tilasto vieraalle (ei isännälle)',await W(h,()=>!mobs.some(q=>q.nettest&&!q.dead),null,15000)&&await W(g,([k,k0])=>{const m=mobs.find(q=>q.nid===k);return (!m||m.dead)&&P.kills===k0+1;},[mk,k0],15000)&&await h.evaluate(k=>P.kills===k,hk0)||JSON.stringify([await g.evaluate(()=>P.kills),k0]));
   ok('saalis syntyy isännän maailmaan ja näkyy vieraalle samalla tunnisteella',await W(g,()=>[...NETW.dm.values()].some(d=>d.id==='nahka'),null,15000)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='nahka'))||'saalis');
+  await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=spawnMob('susi',T.pos.x+5,T.pos.z-2,{noBorn:1});m.nettest3=1;},gid);
+  const sk=await W(h,()=>mobs.some(q=>q.nettest3&&q.nid),null,15000)&&await h.evaluate(()=>mobs.find(q=>q.nettest3).nid);await W(g,k=>NMOB.dolls.has(k),sk,15000);
+  const ks0=await g.evaluate(()=>[flags.cnt.k_susi|0,flags.xp|0]),kh0=await h.evaluate(()=>P.kills);
+  await g.evaluate(k=>{const m=NMOB.dolls.get(k);damageMob(m,3,'slash',m.pos.x-P.pos.x,m.pos.z-P.pos.z,1);},sk);
+  await W(h,gid=>{const m=mobs.find(q=>q.nettest3);return m&&m.hitL&&m.hitL[gid]!=null;},gid,15000);
+  await h.evaluate(()=>{const m=mobs.find(q=>q.nettest3);damageMob(m,999,'slash',1,0,2);});
+  ok('v4.51 yhteinen tappo: isännän tappamasta olennosta XP ja tilasto myös osallistuneelle vieraalle',await W(g,ks0=>(flags.cnt.k_susi|0)===ks0[0]+1&&(flags.xp|0)>ks0[1],ks0,15000)&&await h.evaluate(k=>P.kills===k+1,kh0)
+    ||JSON.stringify([ks0,await g.evaluate(()=>[flags.cnt.k_susi,flags.xp])]));
   await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=spawnMob('hiisi',T.pos.x+6,T.pos.z-3,{noBorn:1,noKnife:1});m.nettest2=1;},gid);
   await W(h,()=>mobs.some(m=>m.nettest2&&m.nid),null,15000);const hk=await h.evaluate(()=>mobs.find(m=>m.nettest2).nid);
   await W(g,k=>NMOB.dolls.has(k),hk,15000);await g.evaluate(()=>netRespawnG(P.pos.x,P.pos.z));
   ok('vieraan herätys: isäntä siivoaa heräämispaikan viholliset (kaikilta)',await W(h,()=>!mobs.some(m=>m.nettest2),null,15000)&&await W(g,k=>!NMOB.dolls.has(k)&&!mobs.some(m=>m.nid===k&&!m.dead),hk,15000)||'rsp '+JSON.stringify([await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=mobs.find(q=>q.nettest2);return [__rx,T&&[T.pos.x,T.pos.z,T.dead],m&&[m.pos.x,m.pos.z,m.def.ai,m.guard]];},gid),await g.evaluate(()=>[P.pos.x,P.pos.z,P.dead,state])]));
   ok('isäntä synnyttää olentoja jokaisen pelaajan ympärille (oma ajastin), vieras ei synnytä',await h.evaluate(()=>{const L=netSpawnTargets();return !!L&&L.length===2&&L[0]===P;})&&await g.evaluate(()=>{const n=mobs.length;spawnT=0;spawner(5);return mobs.length===n;})||'spawner');
-  await h.evaluate(()=>{playerDie();});await W(h,()=>state==='dead',null,15000);const dd=await h.evaluate(()=>[state,playTime]);await sleep(1500);
-  ok('isännän kuolema ei pysäytä maailmaa vieraalle (kuolema pelaajakohtainen)',dd[0]==='dead'&&await h.evaluate(t=>state==='dead'&&playTime>t+.3,dd[1])&&await h.evaluate(()=>{respawn();return state==='play'&&!P.dead;})||JSON.stringify(dd));
+  await h.evaluate(()=>{playerDie();});await W(h,()=>state==='dead',null,15000);const dd=await h.evaluate(()=>[state,playTime]);await W(h,t=>playTime>t+.3,dd[1],20000);   /* v4.51 ehto, ei kiinteää aikaa (hidas testiselain) */
+  {const run=await h.evaluate(t=>state==='dead'&&playTime>t+.3,dd[1]),rs=await h.evaluate(()=>{respawn();return state==='play'&&!P.dead;});   /* herätys aina (KORJAUKSET 213) */
+  ok('isännän kuolema ei pysäytä maailmaa vieraalle (kuolema pelaajakohtainen)',dd[0]==='dead'&&run&&rs||JSON.stringify([dd,run,rs]));}
   // ---------- v4.50: aggro 1 s viive, pomot moninpelissä, PvP, suoja ja tehosteet muille ----------
   ok('v4.50 aggro: uusi lähin vasta 1 s jälkeen, lyöjä heti, tarkistus harvoin',await h.evaluate(()=>{const pt=playTime,F={id:'tF',pos:new THREE.Vector3(P.pos.x+40,0,P.pos.z),vel:new THREE.Vector3(),dead:false,inDun:false};NMOB.tg.set('tF',F);
     const m={def:{ai:'hostile'},pos:new THREE.Vector3(P.pos.x+3,0,P.pos.z),lastHit:-99,hitBy:null};const r=[];try{
@@ -302,12 +322,32 @@ try{
   await g.evaluate(()=>{NETPV.protU=0;});
   await g.evaluate(()=>{P.burnT=3;P.igniteCd=0;if(typeof fishMeshes==='function'){fishMeshes(true);FS.bob.position.set(P.pos.x+5,P.pos.y,P.pos.z);}P.hp=maxHp()*.6;});
   ok('v4.50 tehosteet muille: palaminen (liekit, valo), onkisiima ja koho, terveys nimen alla',await W(h,gid=>{const o=NP.get(gid);return !!o&&!!o.fire&&!!o.L&&!!o.fl3&&o.hpS<.99;},gid,10000)||JSON.stringify(await h.evaluate(gid=>{const o=NP.get(gid);return o&&[!!o.fire,!!o.L,!!o.fl3,o.hpS,o.buf.length&&o.buf[o.buf.length-1].e];},gid)));
+  const hu0=await h.evaluate(()=>{P.hunger=50;return P.hunger;});await g.evaluate(()=>{P.hunger=30;});
   await g.evaluate(()=>{P.burnT=0;fishMeshes(false);invAdd('liha',1);const s=inv.find(q=>q&&q.id==='liha');eat(s);});
+  ok('v4.51 syöminen vaikuttaa vain omaan hahmoon',await g.evaluate(()=>P.hunger>30)&&await h.evaluate(h0=>Math.abs(P.hunger-h0)<2,hu0)||JSON.stringify([await g.evaluate(()=>P.hunger),await h.evaluate(()=>P.hunger)]));
   ok('v4.50 syöminen näkyy muille, tehosteet sammuvat',await W(h,gid=>{const o=NP.get(gid);return __pfx.includes('e')&&!o.fire&&!o.fl3;},gid,10000)||JSON.stringify(await h.evaluate(()=>__pfx)));
-  await g.evaluate(()=>{P.hp=40;P.burnT=0;NETPV.protU=0;P.invul=0;});   /* testiselaimen peliaika kulkee seinäkelloa hitaammin: aiempi 2 s suoja voi olla vielä päällä */
+  await g.evaluate(()=>{invAdd('nahka',4);window.__inv0=invCount('nahka');P.hp=40;P.burnT=0;NETPV.protU=0;P.invul=0;});   /* testiselaimen peliaika kulkee seinäkelloa hitaammin: aiempi 2 s suoja voi olla vielä päällä */
   await h.evaluate(gid=>{const o=NP.get(gid);pvSend(o,900,'slash',0,1,2,0,0);},gid);
   ok('v4.50 kaatuminen pelaajan iskuun: kuolinsyy ja chat-rivi',await W(g,()=>P.dead,null,10000)&&await W(h,()=>NETC.lines.some(x=>x.sys&&/kaatui iskuusi/.test(x.m)),null,10000)||'pvp-kuolema '+JSON.stringify(await g.evaluate(()=>[P.hp,maxHp(),P.dead,NETPV.protU,playTime])));
   await W(g,()=>state==='dead',null,15000);await g.evaluate(()=>{respawn();P.spawnProt=0;});
+  const gu=await g.evaluate(()=>ncUid());
+  ok('v4.51 vieraan hautakasa on yhteinen: isännän maailmassa omistajan kanssa, vieraalla sama tunniste, hahmo tallentui tyhjänä',await W(h,u=>graves.some(q=>q.own===u&&q.gid&&q.items.some(s=>s&&s.id==='nahka')),gu,15000)
+    &&await W(g,u=>graves.some(q=>q.own===u&&q.gid)&&!NCH.gq.size,gu,15000)&&await g.evaluate(()=>{const c=JSON.parse(localStorage.getItem('hmo_char_'+NCH.wid));return !!c&&!c.inv.some(x=>x&&x.id==='nahka');})
+    ||JSON.stringify([await h.evaluate(()=>graves.map(q=>[q.own,q.gid,q.items.length])),await g.evaluate(()=>[graves.map(q=>[q.own,q.gid]),NCH.gq.size])]));
+  ok('v4.51 vain omistaja voi kerätä hautakasan (isäntä ei saa vieraan tavaroita)',await h.evaluate(u=>{const q=graves.find(x=>x.own===u);const n=JSON.stringify(q.items),k=invCount('nahka');const r=netGraveUse(q);
+    return r===true&&JSON.stringify(q.items)===n&&graves.includes(q)&&invCount('nahka')===k&&/Hautakasa: /.test(ncGraveLabel(q));},gu)||'isäntä keräsi');
+  await g.evaluate(u=>{const q=graves.find(x=>x.own===u);P.pos.set(q.x+1,q.y,q.z);P.vel.set(0,0,0);},gu);await sleep(600);
+  await g.evaluate(u=>{const q=graves.find(x=>x.own===u);netGraveUse(q);},gu);
+  ok('v4.51 omistaja kerää kasansa isännän kautta: tavarat takaisin, kasa pois kaikilta',await W(g,([u,n])=>invCount('nahka')>=n&&!graves.some(x=>x.own===u),[gu,await g.evaluate(()=>__inv0)],15000)&&await W(h,u=>!graves.some(x=>x.own===u),gu,15000)
+    ||JSON.stringify([await g.evaluate(()=>[invCount('nahka'),__inv0,graves.length]),await h.evaluate(()=>graves.length)]));
+  // v4.51 hahmon tallennus: varma tila heti, kesken olevaa siirtoa ei tallenneta (kirjanpito), arvoesineet eivät tallennu
+  ok('v4.51 vieraan hahmo tallentuu omaan selaimeen (hmo_char_<wid>): reppu, XP, paikka',await W(g,()=>{const c=JSON.parse(localStorage.getItem('hmo_char_'+NCH.wid)||'null');return !!c&&c.pf.xp===flags.xp&&c.inv.filter(Boolean).length===inv.filter(Boolean).length&&Math.abs(c.P.x-P.pos.x)<5;},null,15000)
+    &&await h.evaluate(()=>!Object.keys(localStorage).some(k=>/^hmo_char_/.test(k)))||'tallennus');
+  ok('v4.51 kirjanpito: kesken olevan siirron aikana tallennus ei kirjaa saatua tavaraa, menetetty näkyy; arvoesine ei tallennu',await g.evaluate(()=>{const e=[];ncSave();const sq=NETW.sq,n0=invCount('nahka'),k0=invCount('kivi');
+    invAdd('nahka',3);invAdd('sinetti',1);const kv=inv.findIndex(x=>x&&x.id==='kivi');const kn=kv>=0?inv[kv].n:0;if(kv>=0)inv[kv]=null;NETW.sq=NETW.ack+1;
+    try{const d=ncData(),c=id=>d.d.inv.reduce((a,x)=>a+(x&&x.id===id?x.n:0),0);if(d.safe)e.push('safe');if(c('nahka')!==n0)e.push('nahka '+c('nahka')+'/'+n0);if(c('kivi')!==k0-kn)e.push('kivi');if(c('sinetti'))e.push('sinetti');}
+    finally{NETW.sq=sq;invRemove('nahka',3);invRemove('sinetti',1);if(kv>=0)inv[kv]={id:'kivi',n:kn,q:1};invDirty=true;}
+    const d2=ncData();if(!d2.safe||d2.d.inv.some(x=>x&&x.id==='sinetti'))e.push('safe2');return e.length?e.join(', '):true;}));
   // chat (v4.45): avautuu näppäimellä, viesti kulkee molempiin suuntiin, ilmoitus 10 s liittymisen jälkeen
   ok('chat: ilmoitus 10 s liittymisen jälkeen (näppäin mainittu)',await g.evaluate(()=>new Promise(res=>{const t0=Date.now(),chk=()=>{const m=(window.__mc||[]).find(t=>/^Chat auki: paina Enter/.test(t));if(m)return res(m.length<=90&&CHAT_TIP_T===10||m);if(Date.now()-t0>15000)return res('ei ilmoitusta');setTimeout(chk,250);};chk();})));
   await g.waitForFunction('!ldBusy()',null,{timeout:60000});   /* latausruudun aikana peli ohittaa näppäimet (tarkoituksella) */
@@ -355,6 +395,8 @@ try{
   ok('v4.49 DEV pois: vieras latautuu samaan peliin ilman DEV-tilaa',await g.evaluate(()=>DEV===false&&NET.mode==='guest'&&!sessionStorage.getItem('hmo_devg')&&!!inv[6]&&inv[6].id==='kivi')||await g.evaluate(()=>JSON.stringify({d:DEV,m:NET.mode})));
   gid=await g.evaluate(()=>NET.id);await h.evaluate(()=>netLock(false));await sleep(500);
   // vieras poistuu → isännältä hahmo pois + ilmoitus
+  await g.evaluate(()=>{addXp(77,'testi');invAdd('nahka',2);});await W(g,()=>netSaveOk(),null,10000);await sleep(800);
+  const pre4=await g.evaluate(()=>({xp:flags.xp,inv:inv.filter(Boolean).filter(s=>!NW_VAL.includes(s.id)).map(s=>s.id+':'+s.n).sort().join(),x:P.pos.x,z:P.pos.z,lv:lvlInfo().L}));
   await g.evaluate(()=>{window.__mark=1;netGuestEnd('Poistuit pelistä.',true);});
   ok('poistuessa peli jäätyy ja häipyy mustaan',await g.evaluate(()=>state==='netend'&&!$('#netFade').hidden&&$('#netFade .nfT').textContent==='Poistuit pelistä')||'häivytys');
   await g.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden',null,{timeout:10000}).catch(()=>{});await sleep(400);
@@ -365,6 +407,10 @@ try{
   // liittyy uudelleen, isäntä lopettaa → vieras valikkoon
   await g.evaluate(c=>netJoin(c,()=>{}),code2);await g.waitForNavigation({timeout:60000}).catch(()=>{});await ready(g);
   await g.waitForFunction('NET.mode==="guest"&&started',null,{timeout:90000});await sleep(600);
+  await g.waitForFunction('NETW.ready&&NCH.base',null,{timeout:30000}).catch(()=>{});gid=await g.evaluate(()=>NET.id);
+  ok('v4.51 uudelleenliittyminen palauttaa oman hahmon (reppu, XP, paikka), taso näkyy isännälle',await g.evaluate(p=>{const e=[];if(flags.xp!==p.xp)e.push('xp '+flags.xp+'/'+p.xp);
+    const iv=inv.filter(Boolean).map(s=>s.id+':'+s.n).sort().join();if(iv!==p.inv)e.push('reppu '+iv+' / '+p.inv);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>3)e.push('paikka');return e.length?e.join(', '):true;},pre4)
+    &&await W(h,([gid,lv])=>NP.get(gid)&&NP.get(gid).tag.userData.lv===lv,[gid,pre4.lv],15000)||'lv '+await h.evaluate(gid=>NP.get(gid)&&NP.get(gid).tag.userData.lv,gid));
   await g.evaluate(()=>{window.__mark=2;});await h.evaluate(()=>netStop('Moninpeli suljettu.','stop'));
   await g.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:15000}).catch(()=>{});
   ok('isännän lopetus: vieras häipyy päävalikkoon ilman latausta, ilmoitus ja syy',await g.evaluate(()=>window.__mark===2&&NET.mode==='off'&&!started&&$('#keyDlgT').textContent==='Yhteys katkesi.'&&$('#keyDlgN').textContent==='Syy: Isäntä sulki moninpelin.')&&await h.evaluate(()=>NET.mode==='off'&&NP.size===0)

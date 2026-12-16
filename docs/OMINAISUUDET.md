@@ -433,8 +433,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Moninpelimaailmat (Isännöi, Nimeä, Yksinpeliin, Poista, Uusi moninpelimaailma), Tuo yksinpelistä (Siirrä / Kopioi), Lisäasetukset (yhteyspalvelin).
   Pelissä yksinpelimaailman voi avata moninpeliin (Siirrä tai Kopioi). Koodi näkyy Moninpeli-näkymässä ja päävalikossa ("Moninpeli: nimi · koodi X").
 - **Isäntä** pyörittää maailmaa ja tallentaa sen moninpelilistaan. **Vieras** (enintään 3) näkee isännän maailman (sama kartta, seed ja tilanne liittyessä),
-  liikkuu vapaasti ja muuttaa maailmaa isännän kautta (v4.46, ks. Yhteinen maailma). Vieras ei tallenna mitään;
-  hänen omat maailmansa ja asetuksensa eivät muutu. Vieraan reppu on tyhjä (oma reppu tulee vaiheessa 4).
+  liikkuu vapaasti ja muuttaa maailmaa isännän kautta (v4.46, ks. Yhteinen maailma). Vieras ei tallenna isännän maailmaa eikä muuta
+  omia maailmojaan tai asetuksiaan; hänen hahmonsa tallentuu hänen omaan selaimeensa (v4.51, ks. Oma hahmo).
 - **Muut pelaajat** näkyvät hahmoina nimikyltin kanssa (kädessä oleva esine ja panssari, kävely/juoksu/kyykky/hyppy/uinti), liike pehmeästi (100 ms puskuri).
   Vain samassa paikassa (ulkona / sama ulottuvuus). Liittyminen ja poistuminen ilmoitetaan chatissa. Isännän lopettaessa vieras palaa valikkoon.
 - **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
@@ -488,6 +488,22 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   isännän kautta (enintään 14 m päähän). Näkymätön toimii kaikilla olennoilla.
 - **Reilu peli (v4.49):** maailmakortissa merkki "DEV", jos maailmaa on pelattu DEV-tilassa. Ilman DEViä luotu maailma DEV-tilassa avattaessa → vahvistus
   ("on luotu reilussa tilassa"); moninpelimaailma, jossa on käynyt muita pelaajia → toinen vahvistus. DEV-salasana 060648.
+- **Oma hahmo (v4.51, vaihe 4, `netchar.js`):** jokaisella pelaajalla on oma reppu, varusteet, taso ja XP, terveys, kestävyys, nälkä, saavutukset,
+  tavoitteet, tehtävät, Hiiden koetukset, kalakirja, kertavinkit, kartan löydöt (riimukivet, paikat, biomit) ja kartan sumu. Arkut, rakennukset ja koko
+  maailma ovat yhteisiä. Isännän hahmo tallentuu maailman mukana kuten ennen; **vieraan hahmo tallentuu vieraan omaan selaimeen maailmakohtaisesti**
+  (`hmo_char_<maailman tunniste>`), joten samaan maailmaan palatessa reppu, varusteet, taso ja paikka ovat ennallaan. Ensimmäisellä kerralla vieras aloittaa
+  tyhjästä maailman aloituspisteestä (taso 1, ei isännän tasoa). Kuollessa poistunut vieras herää seuraavalla kerralla sängyltään tai aloituspisteestä.
+  Tallennus on jatkuva ja kirjanpidon mukainen: kun siirto maailman ja repun välillä on kesken, tallennukseen ei kirjata matkalla olevaa tavaraa (tavara ei
+  koskaan ole kahdessa paikassa). Avaimet, sinetti, sirpaleet ja sydän eivät tallennu vieraan hahmoon – ne palaavat maailmaan, kun vieras lähtee.
+  Isäntä tallentaa maailman aina, kun vieras lähtee. Kopioitu moninpelimaailma on uusi maailma (vieraiden hahmot eivät siirry kopioon).
+- **Taso ja varusteet muille (v4.51):** nimikyltissä nimi ja taso ("Nimi · taso 7"), Moninpeli-näkymän pelaajalistassa taso. Muut näkevät kädessä olevan
+  esineen, toisen käden esineen (kilpi), panssarin koristeluineen ja vaatteen värin sekä selkäesineet (kilpi, jousi ja nuolet, vasara, työkalu/ase).
+- **Syöminen, juominen ja parantuminen** vaikuttavat vain omaan hahmoon (muut näkevät syömisen, v4.50).
+- **Yhteinen tappo (v4.51):** jokainen, joka on osunut olentoon viimeisen 30 s aikana, saa tapon XP:n ja tilaston kuten yksinpelissä (ei jaettuna).
+  Pomossa myös kaikki elossa olevat alle 60 m päässä taistelusta.
+- **Hautakasa moninpelissä (v4.51):** kuolleen pelaajan hautakasa on yhteisessä maailmassa (näkyy kaikille ja kartalla, säilyy isännän tallennuksessa).
+  **Vain omistaja voi kerätä sen** ("Hautakasa: Nimi (vain hän voi kerätä)") – kuten yksinpelissä, kukaan muu ei vie kuolleen tavaroita. Vieraan kasa kerätään
+  kokonaan kerralla (reppuun on mahduttava); isäntä voi ottaa osan kuten yksinpelissä. Yksinpelissä syntyneet kasat kuuluvat maailman pelaajalle (isäntä).
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

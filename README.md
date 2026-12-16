@@ -16,8 +16,8 @@ seikkailla yhdessä. Työ on vielä kesken, eikä tämä versio ole valmis pelat
 | 0 | Erotus yksinpelistä (omat tallennukset, nimi, osoitteet) | valmis |
 | 1 | Prototyyppi: pelaajat näkevät toisensa samassa maailmassa, chat, koodi/lukko/tauko | valmis (m0.03) |
 | 2 | Yhteinen maailma: kaato, keräily, rakentaminen, maanmuokkaus, viljely, pihka, leirit, kellonaika, sää ja salamat | valmis (m0.04) |
-| 3 | Olennot ja taistelu yhdessä | tulossa |
-| 4 | Jokaisella oma reppu, taso ja varusteet | tulossa |
+| 3 | Olennot ja taistelu yhdessä, PvP, Kalmanvartija | valmis (m0.07) |
+| 4 | Jokaisella oma reppu, taso ja varusteet (tallentuu omalle laitteelle) | valmis (m0.08) |
 | 5 | Ulottuvuudet, pomot, nukkuminen ja loppujakso | tulossa |
 
 Suunnitelma: [docs/MONINPELI.md](docs/MONINPELI.md) · Aloitusohje: [docs/ALOITUSOHJE.md](docs/ALOITUSOHJE.md)

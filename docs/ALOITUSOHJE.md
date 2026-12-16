@@ -14,7 +14,7 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
 > Tee tämä vasta, kun vaihe 0 on yhdistetty. Siihen asti online-versio jakaisi tallennukset yksinpelin
 > kanssa (sama osoite `ericstudios.github.io`), ja vaihe 0 erottaa ne.
 
-## Pelaaminen kaverin kanssa (m0.03: yhteinen maailma – kaatakaa, keräilkää ja rakentakaa yhdessä)
+## Pelaaminen kaverin kanssa (m0.08: yhteinen maailma, jokaisella oma hahmo)
 
 1. Molemmat avaavat osoitteen https://ericstudios.github.io/hiidenmaa-online/ (tietokone tai puhelin).
 2. **Isäntä:** Moninpeli → **Uusi moninpelimaailma** tai valitse maailma ja **Isännöi**. Ruudulle tulee 6-merkkinen koodi
@@ -26,6 +26,9 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    samoin kellonaika, sää ja salamat. Arkkua voi käyttää yksi kerrallaan. Vieraana ei vielä voi mennä luolastoon eikä nukkua (tulossa).
    Kummallakin on omat grafiikka-asetukset – ne eivät vaikuta toiseen. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Nimen voi vaihtaa kesken pelin (Esc → Moninpeli → Nimesi).
    Isäntä voi Moninpeli-valikossa **lukita** pelin (uudet eivät pääse mukaan) tai arpoa **uuden koodin**. Vain isäntä voi pysäyttää pelin – silloin se pysähtyy kaikilla. Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
+   **Oma hahmo:** jokaisella on oma reppu, varusteet, taso ja saavutukset. Kaverin hahmo tallentuu kaverin omalle laitteelle, ja kun hän liittyy samaan
+   maailmaan uudelleen, hän jatkaa siitä mihin jäi (ensimmäisellä kerralla tyhjästä aloituspaikasta). Kuollessa tavarat jäävät hautakasaan, jonka vain
+   omistaja voi kerätä. Tavaran voi antaa kaverille pudottamalla sen maahan.
 
 Yksinpelin maailmat (Hiidenmaa 1.0) saa kerran tuotua: Yksinpeli → **Tuo yksinpelin maailmat**. Alkuperäiset jäävät yksinpeliin.
 

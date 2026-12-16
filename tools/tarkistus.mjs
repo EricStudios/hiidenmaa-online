@@ -139,7 +139,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.53 kävelyssä ei sivukeinuntaa, juoksussa vähemmän + eteenpäin, piikivikirves (resepti, malli)',()=>!!ITEMS.piikivikirves&&ITEMS.piikivikirves.chop===1.5&&!!RECIPES.find(r=>r.id==='piikivikirves')&&!!makeHeld('piikivikirves').children.length&&/\.045\*runK/.test(updatePlayer.toString())||'puuttuu');
   t('v1.54 kääntymisen ja osoittimen herkkyys (Ohjaus), virtuaaliosoitin päivittyy kerran ruudunpäivityksessä',()=>SET_DEF.sens===1&&SET_DEF.curSens===1&&SET_PAGES.ctl.includes('sens')&&SET_PAGES.ctl.includes('curSens')&&typeof vcFlush==='function'||'puuttuu');
   t('v1.55 ensikäynnin aloitusjakso (studio, HIIDENMAA, varoitus, siirtymä), latausnäyttö odottaa jakson, pcHint ei valikossa',()=>!!document.getElementById('spLogo')||(!document.getElementById('splash')&&localStorage!=null)?(typeof window.__ldDone==='function'&&typeof window.__boot==='object'&&!document.querySelector('script[src*="js/core.js"][async]')&&$('#pcHint').hidden||'puuttuu'):'puuttuu');
-  t('v1.56 Ultra-veri 2×, läikät rinteen mukaan, lammikko valuu (>45°, Medium+), jousi selässä litteänä + 3 nuolta, jousikuvake oikein päin',()=>typeof bloodUltra==='function'&&typeof slopeN==='function'&&typeof poolFlow==='function'&&typeof hasArrows==='function'&&/hasArrows\(\)/.test(updateBack.toString())&&/Math\.PI\/2;o\.add\(m\)/.test(updateBack.toString())||'puuttuu');
+  t('v1.56 Ultra-veri 2×, läikät rinteen mukaan, lammikko valuu (>45°, Medium+), jousi selässä litteänä + 3 nuolta, jousikuvake oikein päin',()=>typeof bloodUltra==='function'&&typeof slopeN==='function'&&typeof poolFlow==='function'&&typeof hasArrows==='function'&&/hasArrows\(\)/.test(updateBack.toString())&&/Math\.PI\/2;o\.add\(m\)/.test(backBuild.toString())   /* v4.51 rakennus backBuild-funktiossa (myös muiden pelaajien hahmoille) */||'puuttuu');
   t('v1.57 jousen naru kärjistä taakse (kulman etumerkki), ote kahvasta, osumamerkki, ristikko 40/80/120 m, Q pudottaa pikapaikasta',()=>/rotation\.x=Math\.atan2\(dz,dy\)/.test(updateBowMesh.toString())&&typeof hitMarker==='function'&&typeof dropHot==='function'&&typeof AIM_ST==='object'&&/AIM_ST/.test(updDropRet.toString())||'puuttuu');   /* v2.03: ristikko 40/80/120 → kyykkytähtäin AIM_ST */
   t('v1.58 versiotarkistus: core.js, main.js ja style.css samaa versiota kuin index.html',()=>window.__JSV===window.HV&&window.__JSV2===window.HV&&getComputedStyle(document.documentElement).getPropertyValue('--css-v').replace(/['"\s]/g,'')===window.HV||'versiot eroavat');
   t('v1.59 näkyvä 5 s suorituskykytesti + tulospaneeli, Esc-varoitus ja studiotunnus allekkain',()=>window.__boot.PERF_T===7&&!!document.querySelector('#splash .spEsc')&&!!document.querySelector('#splash .spAmp')||'puuttuu');
@@ -1277,7 +1277,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       ck('kategoriat',BUILD_CATS.some(c=>c[0]==='viljely')&&BUILD_CATS.some(c=>c[0]==='sailytys')&&PIECES.katiska.cat==='viljely'&&CRAFT_CATS.some(c=>c[0]==='kalastus')&&recipeCat(RECIPE_BY.onki)==='kalastus'&&recipeCat(RECIPE_BY.lohikeitto)==='pata');
       ck('haku',srchTag('i','kirves','tyokalu')&&srchTag('i','lohi','pata')===false&&srchTag('i','kilpi','kilpi')&&srchTag('p','arkku','sailytys')&&srchTag('i','lohikeitto','keitto')&&srchTag('p','nuotio','valo'));
       ck('dev-ilmaiseksi',typeof devFree==='function'&&/payReq/.test(placeBuild.toString())&&/payReq/.test(craft.toString()));
-      ck('olkahihna',typeof backStrap==='function'&&/backStrap/.test(updateBack.toString()));
+      ck('olkahihna',typeof backStrap==='function'&&/backStrap/.test(backBuild.toString())&&/backBuild\(backG/.test(updateBack.toString()))   /* v4.51 backBuild */;
       ck('kalat',Object.keys(FISH_B).length===18&&['kuha','made','muikku','siika','sarki','kiiski','toutain','kampela','meritaimen','suutari'].every(f=>FISH_B[f]&&ITEMS[f]&&FISH_SHAPE[f]&&icon(f))&&!/kahdeksan/.test(FISH_GOALS.find(g=>g.id==='kaikki').t));
       ck('vihjeportaat',SET_DEF.helpTxt===true&&SET_DEF.actHints===true&&(()=>{const a=SET.actHints;SET.actHints=false;hintApply();const c=document.body.classList.contains('noHelp')&&document.body.classList.contains('noActH');SET.actHints=a;hintApply();return c&&!document.body.classList.contains('noActH');})()&&HINT_CONF.actHints[2]===2);
       ck('kartan Sulje',[...document.styleSheets].some(ss=>{try{return [...ss.cssRules].some(r=>/#mapP\s*>\s*\.pHint/.test(r.selectorText||''));}catch(er){return false;}}));
@@ -2363,6 +2363,21 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(tpMaxHp()!==maxHp()||tpArmedW()!==curWeapon()&&tpArmedW().cat!==curWeapon().cat)e.push('tp-apurit');
     if(!(NM_NEAR<NM_FAR&&NM_HZ>=5&&NM_FAR_T>=1/NM_HZ&&NM_CAP_R>=NM_NEAR&&NM_DMG_MAX>0&&NM_MELEE_R<=12))e.push('vakiot');
     if(/\bSET\./.test(L.length&&String([nmHostTick,netMobData,netMobDataG,netMobDolls,nmInterp,netMobTgt,netHurtG])))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.51 (m0.08) vaihe 4: pelaajakohtainen tila (vieraan hahmo omaan selaimeen hmo_char_<wid>, kirjanpito, taso ja varusteet muille, yhteinen hautakasa vain omistajalle, yhteinen tappo)',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
+    if(!(i('js/netchar.js')>i('js/netboss.js')&&i('js/netchar.js')<i('js/netmenu.js')))e.push('järjestys');
+    /* yksinpeli: ei vaikutusta */
+    {const g={items:[],own:''};if(netGraveUse(g)!==false||ncGraveLabel(g)!==''||ncSave()!==false||ncShareIds({})!==0||ncShareHost({}))e.push('yksinpelissä vaikutus');const n=graves.length;netGraveMine(null);if(graves.length!==n)e.push('kasa');}
+    if(NCH_SHARE_T!==30||NCH_BOSS_R!==60||!NCH_PF.includes('xp')||!NCH_PF.includes('ach')||NCH_PF.includes('boss')||NCH_PF.includes('wid')||NCH_PF.includes('fc'))e.push('arvot/avaimet');
+    if(!/^[a-z0-9]{6,24}$/.test(ncUid())||ncUidClean('<x>')!=='')e.push('uid');
+    /* kirjanpito: siirto kesken → ei enempää kuin viimeksi varmasti */
+    {const I=[{id:'kivi',n:5,q:1},{id:'kivi',n:3,q:1},null];ncTrim(I,'kivi',4);if(!(I[0].n===4&&I[1]===null))e.push('ncTrim');}
+    for(const [f,k] of [[netSaveOk,'NCH.gq'],[netGuestResume,'ncJoinApply'],[netGuestEnd,'ncSave'],[netGuestEnd,'ncReset'],[netTick,'ncTick'],[netHostJoin,'ncHostPrep'],[netHostJoin,'ncSnap'],[netHostJoin,'ncPis'],[netHostDrop,'ncGone'],[netHostData,'netCharData'],[netGuestData,'netCharDataG'],[netWorldLoad,'ncAfterLoad'],
+      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'userData.lv'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(!/own:g\.own/.test(String(serialize)))e.push('kasan omistaja tallennukseen');
+    {const t=npTag('Testi',null,7);if(t.userData.lv!==7||t.userData.name!=='Testi')e.push('nimikyltin taso');npDisposeTag(t);}
+    {const G=new THREE.Group(),h=backBuild(G,['kilpi','jousi','vasara','kirves','',1]);if(G.children.length<4||!h)e.push('backBuild');}
+    if(/\bSET\./.test(String(netCharData)+String(netCharDataG)+String(ncTick)+String(ncData)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.50 (m0.07) käyttäjä: PvP kuten olentoihin, 2 s suoja, tehosteet muille, aggro 1 s viive, Kalmanvartija moninpelissä (heitot, ryntäys, piikit, kivisade), uusi moninpelimaailma pitämällä',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netpvp.js')>i('js/netdev.js')&&i('js/netboss.js')>i('js/netpvp.js')&&i('js/netboss.js')<i('js/netmenu.js')))e.push('järjestys');

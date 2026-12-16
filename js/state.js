@@ -27,16 +27,22 @@ const HAM_BELT={x:.17,z:-.153,ry:-.35,s:.8};
 const backG=new THREE.Group();fig.rig.add(backG);let backKey='',backHang=null;
 const ARMOR_BACK={nahkavaatteet:{ch:.045,bt:.02},karhuhaarniska:{ch:.15,bt:.1},kuparipanssari:{ch:.055,bt:.025},rautapanssari:{ch:.05,bt:.025},hiidenpanssari:{ch:.065,bt:.025}};
 function hasArrows(){return typeof AMMO!=='undefined'&&AMMO.some(id=>invCount(id)>0);}
+/* v4.51 selkäesineet kuvauksena backSpec = [kilpi, jousi, vasara, työkalu/ase, haarniska, nuolet] → backBuild rakentaa ne mihin tahansa hahmoon
+   (moninpelissä myös muiden pelaajien hahmoihin, netchar.js). */
+let backSpec=['','','','','',0];
 function updateBack(){const items=inv.filter(s=>s&&(!s.eq||(ITEMS[s.id].cat==='shield'&&s.shBrk!=null))&&['weapon','bow','shield','shovel','hammer'].includes(ITEMS[s.id].cat));   // v1.39: rikki oleva kilpi selässä
   const sh=items.find(s=>ITEMS[s.id].cat==='shield'),hm=items.find(s=>s.id==='vasara'),bo=items.find(s=>ITEMS[s.id].cat==='bow'),one=items.find(s=>ITEMS[s.id].cat!=='shield'&&s.id!=='vasara'&&ITEMS[s.id].cat!=='bow'),tl=one?[one]:[];
+  const ar=equipped('armor');
+  const key=[sh,bo,hm,...tl].map(s=>s?s.id:'-').join()+'|'+(ar?ar.id:'')+'|'+(bo&&hasArrows()?'a':'');if(key===backKey)return;backKey=key;
+  backSpec=[sh?sh.id:'',bo?bo.id:'',hm?hm.id:'',one?one.id:'',ar?ar.id:'',bo&&hasArrows()?1:0];backHang=backBuild(backG,backSpec);}
+function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [sh,bo,hm,one,ar,arr]=S;let hang=null;
   // v0.90: haarniska paksuntaa selkää → selkätavarat ja kilpi siirretään haarniskan pinnalle (mitattu selän ulkonema + 2 cm),
   // ilman haarniskaa ne palaavat entiselle paikalleen. ch = rinnan korkeus (kilpi, jousi, työkalut), bt = vyö (vasara).
-  const ar=equipped('armor'),AB=ARMOR_BACK[ar?ar.id:'']||{ch:0,bt:0};
-  const key=[sh,bo,hm,...tl].map(s=>s?s.id:'-').join()+'|'+(ar?ar.id:'')+'|'+(bo&&hasArrows()?'a':'');if(key===backKey)return;backKey=key;while(backG.children.length)backG.remove(backG.children[0]);backHang=null;
+  const AB=ARMOR_BACK[ar||'']||{ch:0,bt:0};
   // Vasara roikkuu vyöllä takana (v0.72): pää vyön päällä selän suuntaisesti (pää 90° pystyakselin ympäri aiemmasta), varsi alas.
   // Ripustuspiste = vyön yläreuna selän puolella (y 0,94, z −0,24); heiluu kävellessä (player.js, backHang).
-  if(hm){const m=makeHeld(hm.id),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.47,0);o.add(m);o.position.set(HAM_BELT.x,.94,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);backG.add(o);backHang=o;}
-  if(sh){const m=makeShield(sh.id);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(0,1.2,-.1-AB.ch);o.scale.setScalar(.85);backG.add(o);}
+  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.47,0);o.add(m);o.position.set(HAM_BELT.x,.94,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);G.add(o);hang=o;}
+  if(sh){const m=makeShield(sh);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(0,1.2,-.1-AB.ch);o.scale.setScalar(.85);G.add(o);}
   const z0=(sh?-.29:-.19)-AB.ch;
   // v1.37 (lista 3, kohta 37): selkäesineet viistoon, pitkä osa sivulle (hakun piikit, kirveen terä) eikä selkää vasten:
   //  kirves/nuija/hakku: varsi vasemmalta lantiolta oikean olan taakse, pää/terä ylhäällä; miekka ja lapio/kuokka: kahva oikean olan
@@ -44,14 +50,15 @@ function updateBack(){const items=inv.filter(s=>s&&(!s.eq||(ITEMS[s.id].cat==='s
   //  BACK_POSE: p = kahvan pään paikka, d = varren suunta (kahvasta päähän), y = esineen paikallinen +y (terä/piikit selän tasossa).
   // v1.56: jousi litteänä selkää vasten (kaari sivulle, ei kehoon eikä ulos); jos repussa on nuolia, 3 nuolta jousen keskellä sen
   //  suuntaisesti, kärjet alaviistoon (ryhmän kallistus −0,55 rad)
-  if(bo){const m=makeHeld(bo.id),o=new THREE.Group();m.rotation.y=Math.PI/2;o.add(m);
-    if(hasArrows()){for(let i=0;i<3;i++){const a=new THREE.Group(),sh=mat(0xc9b48a);a.add(bx(.02,.72,.02,sh,0,0,0,false));a.add(bx(.045,.09,.045,mat(0x4d535c),0,-.4,0,false));
+  if(bo){const m=makeHeld(bo),o=new THREE.Group();m.rotation.y=Math.PI/2;o.add(m);
+    if(arr){for(let i=0;i<3;i++){const a=new THREE.Group(),sh=mat(0xc9b48a);a.add(bx(.02,.72,.02,sh,0,0,0,false));a.add(bx(.045,.09,.045,mat(0x4d535c),0,-.4,0,false));
       for(const sx of[-1,1])a.add(bx(.004,.12,.05,mat(0xe8e2d2),sx*.012,.3,0,false));a.position.set((i-1)*.035,-.02+i*.02,.03);a.rotation.z=(i-1)*.04;o.add(a);}}
-    o.position.set(.02,1.15,z0+.01);o.rotation.set(0,0,-.55);o.scale.setScalar(.95);backG.add(o);}
-  if(sh||bo||tl.length)backG.add(backStrap(sh,AB));   // v3.08 olkahihna
-  tl.forEach(s=>{const m=makeHeld(s.id),o=new THREE.Group(),P0=backPose(s.id);o.add(m);
+    o.position.set(.02,1.15,z0+.01);o.rotation.set(0,0,-.55);o.scale.setScalar(.95);G.add(o);}
+  if(sh||bo||one)G.add(backStrap(sh?{id:sh}:null,AB));   // v3.08 olkahihna
+  if(one){const m=makeHeld(one),o=new THREE.Group(),P0=backPose(one);o.add(m);
     _bkD.fromArray(P0.d).normalize();_bkY.fromArray(P0.y);_bkY.addScaledVector(_bkD,-_bkY.dot(_bkD)).normalize();_bkX.crossVectors(_bkY,_bkD).normalize();_bkM.makeBasis(_bkX,_bkY,_bkD);
-    o.quaternion.setFromRotationMatrix(_bkM);o.position.set(P0.p[0],P0.p[1],z0+(P0.dz||0));o.scale.setScalar(.85);backG.add(o);});}
+    o.quaternion.setFromRotationMatrix(_bkM);o.position.set(P0.p[0],P0.p[1],z0+(P0.dz||0));o.scale.setScalar(.85);G.add(o);}
+  return hang;}
 /* v3.08 käyttäjä: OLKAHIHNA, kun selässä on kilpi, jousi tai työkalu/ase: vasemmalta olalta oikealle lantiolle edessä ja takana + olan yli.
    Puukilpi: vaalea hihna; muut tummempi nahka; rautakilpi: nahka + metallisolki edessä. (Vasara roikkuu vyöllä – ei hihnaa yksin.) */
 const STRAP={top:[.15,1.52],bot:[-.21,.86],w:.045,t:.012};
@@ -81,6 +88,8 @@ function deathThrowGear(){const fly=(m)=>{if(!m||!m.parent)return;m.updateMatrix
 function thrownTick(dt){for(const o of THROWN){if(o.rest)continue;o.t+=dt;o.v.y-=14*dt;o.m.position.addScaledVector(o.v,dt);o.m.rotation.x+=o.w.x*dt;o.m.rotation.y+=o.w.y*dt;o.m.rotation.z+=o.w.z*dt;
     const g=P.inDun?groundAt(o.m.position.x,o.m.position.z,.1,o.m.position.y+.5):terrainH(o.m.position.x,o.m.position.z);if(o.m.position.y<=g+.04){o.m.position.y=g+.04;if(Math.abs(o.v.y)<1.5||o.t>3){o.rest=true;o.m.rotation.x=Math.PI/2*(Math.random()<.5?1:-1)+(Math.random()-.5)*.3;o.m.rotation.z=(Math.random()-.5)*.6;}else{o.v.y*=-.3;o.v.x*=.5;o.v.z*=.5;o.w.multiplyScalar(.5);}}}}
 function gearUnlock(){for(const o of THROWN)scene.remove(o.m);THROWN.length=0;P.gearLock=false;updateGear();}
+/* v4.51 vaatteen väri haarniskan mukaan (myös muiden pelaajien hahmoissa, netplayers.js) */
+function armorCloth(id){return id==='rautapanssari'?0x6c747c:id==='kuparipanssari'?0x8a5228:id==='nahkavaatteet'||id==='karhuhaarniska'?0x6a4a30:id==='hiidenpanssari'?0x2a3036:0x8a6a46;}
 function updateGear(){if(P.gearLock)return;updateBack();
   {const w0=equipped('weapon');if(!w0||w0.id!=='vasara')setBuildSel(null);}
   const w=equipped('weapon'),o0=equipped('offhand'),bookR=!w&&!!o0&&o0.id==='kalakirja',wid=w?w.id:bookR?'kalakirja':null,wkey=wid&&ITEMS[wid].cat==='rod'&&typeof rigSig==='function'?wid+'#'+rigSig(w):wid&&ITEMS[wid].cat==='fish'?wid+'#'+((flTop(w)||{}).kg||0):wid;   // v3.27 kala kädessä painon kokoisena   // v3.14 vavan osat näkyvät (tackle.js)
@@ -90,7 +99,7 @@ function updateGear(){if(P.gearLock)return;updateBack();
   const okey=oid==='kalapakki'?oid+'#'+(o.lv||0)+'#'+(typeof pakkiSig==='function'?pakkiSig(o.box):''):oid;   // v3.14 pakin ulkoasu tason mukaan
   if(okey!==offKey){if(offMesh)fig.handL.remove(offMesh);offMesh=null;offId=oid;offKey=okey;if(oid){offMesh=ITEMS[oid].cat==='shield'?makeShield(oid):oid==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld(o):makeHeld(oid);fig.handL.add(offMesh);}}
   const a=equipped('armor'),aid=a?a.id+(a.orn?'#'+a.orn:''):null;   // v3.88 koristelu osaksi avainta
-  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const c=a&&a.id==='rautapanssari'?0x6c747c:a&&a.id==='kuparipanssari'?0x8a5228:a&&(a.id==='nahkavaatteet'||a.id==='karhuhaarniska')?0x6a4a30:a&&a.id==='hiidenpanssari'?0x2a3036:0x8a6a46;const cm=smat(c);for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
+  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const cm=smat(armorCloth(a&&a.id));for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
 }
 
 /* ---------------- INVENTORY ---------------- */

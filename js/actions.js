@@ -114,7 +114,7 @@ const KB_V=3.75;   // mitattu: arvo 10 → 5 m (harmaasusi)
 function damageMob(m,dmg,dt,kx,kz,kb=4){
   if(m.dead||m.sinking)return;   // v0.95: vajoava/nouseva vartija on haavoittumaton
   /* v4.48 moninpeli: vieraalla vahinko lasketaan isännällä (pyyntö netMobHitG), tässä vain paikallinen palaute; isännällä lyöjä S = vieraan proksi */
-  const G=typeof netMobHitG==='function'&&netMobHitG(m,dmg,dt,kx,kz,kb),S=typeof nmHitSrc==='function'?nmHitSrc():P;m.hitBy=S===P?'':S.id;
+  const G=typeof netMobHitG==='function'&&netMobHitG(m,dmg,dt,kx,kz,kb),S=typeof nmHitSrc==='function'?nmHitSrc():P;m.hitBy=S===P?'':S.id;if(typeof ncHitMark==='function')ncHitMark(m);   /* v4.51 osallistujat (yhteinen XP, netchar.js) */
   m.pHit=playTime;   // v2.15: pelaajan osuma (DEV Näkymätön: lyöty olento huomaa sinut 10 s)
   const mult=(m.def.weak&&m.def.weak[dt])||1;dmg*=mult;
   m.hp-=dmg;m.flash=.15;m.lastHit=playTime;m.angry=true;m.hurtT=playTime;m.seenT=playTime;m.lastPX=S.pos.x;m.lastPZ=S.pos.z;   // v2.08: osuma = muisti
@@ -285,7 +285,7 @@ function findInteract(){
   for(const p of pieces){if(SEATS[p.t]){seat(p);continue;}const l=pieceLabel(p);if(l&&dist2(p.x,p.z,P.pos.x,P.pos.z)<12)consider(p.x,p.y+.7,p.z,{kind:'piece',p,label:l},3,!!PIECES[p.t].store);}
   resinConsider(consider);   // v2.91 pihkapuut (vain aivan rungon vieressä)
   careConsider(consider);   // v3.08 kastelu ja madot (farm.js)
-  for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa'},3.2,true);
+  for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:(typeof ncGraveLabel==='function'&&ncGraveLabel(g))||(fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa')},3.2,true);   /* v4.51 toisen pelaajan kasa */
   return best;
 }
 function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
@@ -315,7 +315,7 @@ function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspe
   if(t.kind==='seat'){sitStart(t.p,t.sp);return;}   // v3.94 istuinpaikka (myös leirin hirsi)
   // v0.93: hautakasa ei katoa koskaan itsestään. Jos kaikki mahtuu reppuun, tavarat otetaan kerralla; muuten kasa avautuu arkkuikkunaan
   // (ota mitä mahtuu, loput jäävät). Kun kasa on tyhjä, se vajoaa maahan (graveVanish) ja pääkallo poistuu kartalta.
-  if(t.kind==='grave'){const g=t.g;if(fitsAll(g.items.filter(Boolean))){for(const s of g.items)if(s)invAdd(s.id,s.n,s.q||1);g.items.length=0;graveVanish(g);msg('Sait tavarasi takaisin.','loot');sfx('pickup');return;}
+  if(t.kind==='grave'){const g=t.g;if(typeof netGraveUse==='function'&&netGraveUse(g))return;   /* v4.51 moninpeli: vain omistaja, vieraalla isännän kautta (netchar.js) */if(fitsAll(g.items.filter(Boolean))){for(const s of g.items)if(s)invAdd(s.id,s.n,s.q||1);g.items.length=0;graveVanish(g);msg('Sait tavarasi takaisin.','loot');sfx('pickup');return;}
     while(g.items.length<Math.max(16,g.items.length))g.items.push(null);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,grave:g,title:'Hautakasa',data:{items:g.items}};sfx('pickup');plSnd('kaytto','arkku_auki');renderChest();
     msg('Kaikki ei mahdu reppuun – ota mitä tarvitset, loput jäävät kasaan.','warn');return;}
   if(t.kind==='piece'&&typeof netPieceUse==='function'&&netPieceUse(t.p))return;   /* v4.47 moninpeli: arkku/pata/uuni/pöytä varataan, muut muutokset isännälle */

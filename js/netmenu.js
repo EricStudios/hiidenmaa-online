@@ -8,7 +8,7 @@ const NETM={moveBusy:false};
 function nmStop(e){e.stopPropagation();}
 function nmInp(el,enter){if(!el)return;el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&enter)enter();});el.addEventListener('keyup',nmStop);}
 function netMenuStatus(){const e=$('#netView .netSt');if(e){e.textContent=NET.st||'';e.hidden=!NET.st;}}
-function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':''));
+function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(typeof ncLv==='function'&&ncLv(id)?` <span class="netLv">taso ${ncLv(id)}</span>`:'')+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':''));
   return `<div class="netPl"><span class="note">Pelaajat ${l.length} / ${NET_MAX}:</span> ${l.join(' · ')}</div>`;}
 function nmWorldInfo(w){return `${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1} · ${(MAPS[w.mapId||0]||MAPS[0]).name}${w.min?` · ${w.min} min`:''}`;}
 /* v4.49 käyttäjä: Moninpeli-näkymä samaan teemaan kuin Yksinpeli (maailmakortit, merkit, tuplaklikkaus, Uusi-laatikko); yläosa kahtena lohkona

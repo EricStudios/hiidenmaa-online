@@ -440,7 +440,7 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
   if(items.length){let gx=P.pos.x,gz=P.pos.z,y=P.inDun?DUN.y:terrainH(gx,gz),dim=curDim();
     if(cause.k==='void'){const S=P.safe&&P.safe.dim===dim?P.safe:null;if(S){gx=S.x;gz=S.z;y=S.y;}else if(P.inDun&&P.realm&&typeof ensureRealm==='function'){const R=ensureRealm(P.realm);gx=R.entry.x+.6;gz=R.entry.z;y=DUN.y;}else{gx=LOC.spawn.x;gz=LOC.spawn.z;y=terrainH(gx,gz);dim='world';}}
     else if(!P.inDun&&y<.2){const sp=shorePoint(gx,gz);if(sp){gx=sp.x;gz=sp.z;y=sp.y;}}
-    makeGrave({x:gx,y,z:gz,items,dim,hid:true});P.graveAt={x:gx,z:gz,dim};}else P.graveAt=null;
+    makeGrave({x:gx,y,z:gz,items,dim,hid:true});P.graveAt={x:gx,z:gz,dim};if(typeof netGraveMine==='function')netGraveMine(graves[graves.length-1]);}else P.graveAt=null;   /* v4.51 moninpeli: kasa yhteiseen maailmaan (netchar.js) */
   startPlayerDeath(cause.k);   // v1.37 / v2.73: kaatuminen (effects.js)
   const bk=P.bossKill,bTip=bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
   P.bossKill=null;P.deathCause=null;P.voidDeath=false;
