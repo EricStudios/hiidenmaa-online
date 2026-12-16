@@ -2516,6 +2516,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v4.32 metsän valopylväät noin 70 % päivistä, niistä noin 20 % tosi haaleita',()=>{if(!(FR_DAY_P===.7&&FR_FAINT_P===.2&&FR_FAINT<.4))return 'arvot';
     if(!/FR\.dayK/.test(String(frCond)))return 'frCond';const n0=dayN;let on=0,fa=0;for(let d=1;d<=600;d++){dayN=d;FR.dayN=-9;if(frDay()){on++;if(FR.dayK<1)fa++;}}dayN=n0;FR.dayN=-9;frDay();
     if(!(on>360&&on<480))return 'päiviä '+on;if(!(fa>on*.12&&fa<on*.3))return 'haaleita '+fa+'/'+on;return true;});
+  t('Online-kuvakkeet: välilehden pyöreä kuvake (favicon) ja sovelluskuvake löytyvät',()=>{const l=document.querySelector('link[rel="icon"][href^="icons/favicon"]');if(!l)return 'favicon-linkki';
+    for(const f of ['icons/favicon-32.png','icons/favicon-16.png','icons/icon-512.png']){const x=new XMLHttpRequest();x.open('HEAD',f,false);x.send();if(x.status!==200)return f+' '+x.status;}return true;});
   t('v4.31 linkin esikatselu: og/twitter-kuva 1200×630, otsikko ja kuvaus',()=>{const m=n=>{const e=document.querySelector(`meta[property="${n}"],meta[name="${n}"]`);return e?e.content:'';};
     for(const n of ['og:title','og:description','og:image','og:url','twitter:card','twitter:image','description'])if(!m(n))return 'puuttuu '+n;
     if(!/^https:\/\/.+\/img\/esikatselu\.jpg$/.test(m('og:image'))||m('og:image:width')!=='1200'||m('og:image:height')!=='630'||m('twitter:card')!=='summary_large_image')return 'kuva';

@@ -1040,6 +1040,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ## Versioloki
 
 ### Repon etusivu ja kuvakkeet (16.12., ei versionnostoa)
+- Kuvake (käyttäjä 16.12., toinen kierros): sävy hillitty petrooli/sinivihreä (yksinpelin kulta → sävy +138°, kylläisyys 55 %, kirkkaus 80 %, merkin reunus (92,140,150)).
+  Selaimen välilehden kuvake `icons/favicon.ico` (16–64) + `favicon-16/32/48.png`: sama kuvake pyöreäksi rajattuna, maapallo ympyrän sisällä (keskipiste 374 px / 512).
+  Viittaukset `?v=3`. Tuotettu skriptillä yksinpelin kuvakkeesta (sävynsiirto + maapallo PIL:llä).
 - README julkaisusivuksi yksinpelin malliin (käyttäjä): pääkuva = käyttäjän tekemä jakokuva `docs/kuvat/banneri-online.jpg` (myös repon social preview), Pelaa nyt
   (`docs/kuvat/pelaa.png`), lyhyt tarina yhdessä pelaamisesta, kuvat, ohje (Moninpeli → koodi), maininta kehitysversiosta + linkki 1.0:aan, ©. Ei ominaisuuslistoja.
 - README (käyttäjä 16.12.): pääkuvana `online-yhdessa.jpg` (iskulause "Kokoa joukkosi. Ota saari takaisin."), `banneri-online.jpg` tarinan alla.
