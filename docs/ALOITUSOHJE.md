@@ -14,7 +14,7 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
 > Tee tämä vasta, kun vaihe 0 on yhdistetty. Siihen asti online-versio jakaisi tallennukset yksinpelin
 > kanssa (sama osoite `ericstudios.github.io`), ja vaihe 0 erottaa ne.
 
-## Pelaaminen kaverin kanssa (prototyyppi m0.01: näette toisenne, maailmaa voi muuttaa vain isäntä)
+## Pelaaminen kaverin kanssa (m0.03: yhteinen maailma – kaatakaa, keräilkää ja rakentakaa yhdessä)
 
 1. Molemmat avaavat osoitteen https://ericstudios.github.io/hiidenmaa-online/ (tietokone tai puhelin).
 2. **Isäntä:** Moninpeli → **Uusi moninpelimaailma** tai valitse maailma ja **Isännöi**. Ruudulle tulee 6-merkkinen koodi
@@ -22,7 +22,8 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: Esc → Moninpeli →
      **Avaa tämä maailma moninpeliin**.
 3. **Kaveri:** Moninpeli → kirjoita nimi ja koodi → **Liity peliin**.
-4. Pelatkaa. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
+4. Pelatkaa. Puut, kivet, marjat, maassa olevat tavarat, rakennukset, arkut ja nuotiot ovat yhteisiä, samoin kellonaika ja sää. Arkkua voi käyttää
+   yksi kerrallaan. Vieraana ei vielä voi muokata maata, istuttaa, mennä luolastoon eikä nukkua (tulossa). **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
 
 Yksinpelin maailmat (Hiidenmaa 1.0) saa kerran tuotua: Yksinpeli → **Tuo yksinpelin maailmat**. Alkuperäiset jäävät yksinpeliin.
 

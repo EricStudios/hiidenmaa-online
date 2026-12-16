@@ -274,7 +274,7 @@ function portalAutoOpen(){for(const id in REALMS){const D=REALMS[id];if(!D.locks
     if(opened&&!portalNeed(id).length){fo('rl')[id]=1;setPortalLook(id);msg(`${D.n}: portti tunnistaa tekosi – se on nyt auki.`,'loot');}else if(opened)setPortalLook(id);}}
 function setPortalLook(id){const p=PORTALS.find(q=>q.id===id);if(!p)return;const lk=portalLocked(id);p.lock.visible=lk;p.plane.material.color.setHex(lk?0x7a1a14:REALMS[id].glow);
   if(p.pads)for(const it in p.pads)p.pads[it].visible=!lockOpen(id,it);}
-function portalUse(id){
+function portalUse(id){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.46 ulottuvuudet vaiheessa 5 */
   const D=REALMS[id];
   if(!portalLocked(id)){enterRealm(id);return;}
   const put=[];let alt=false;

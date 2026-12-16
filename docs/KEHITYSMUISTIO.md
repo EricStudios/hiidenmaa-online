@@ -20,7 +20,10 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
 - **Versio 4.45 (m0.02) – chat** (käyttäjä 15.12.): Enter avaa (T on tehtävän piilotus), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä.
   Katkosvahti ajastimeen + taustavälilehti + latauksen armonaika (KORJAUKSET 197). Isännän lagi: docs/MONINPELI.md › Isännän hitaus.
-  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.03.
+- **Versio 4.46 (m0.03) – vaihe 2 (yhteinen maailma):** `js/networld.js`. **PÄÄTÖS:** isäntä havaitsee omat muutoksensa vertailemalla (ei koukkuja
+  `addPiece`/`spawnDrop`-funktioihin), vieras pyytää; vahinko samoilla funktioilla (`chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak`, actions.js);
+  säiliöt ja ikkunalliset työpisteet varataan yhdelle kerrallaan. Vielä yhteisiksi tekemättömät estetään vieraalta `netGuestBlock`-kutsulla (lista MONINPELI.md).
+  **SEURAAVAKSI:** vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.04.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -993,6 +996,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.46 = m0.03 (Online vaihe 2: yhteinen maailma, 16.12.)
+- Uusi `js/networld.js` (`NETW`): isännän skannaus `nwHostScan` (0,1 s rakenne/esineet, 0,5 s osien tila `pieceSaveData`-JSON), solmujen koukut
+  `netNodeEv` (killNode/reviveNode), tukit `netLogEv` (`lg.key`), sää `{t:'env'}` 2 s. Vieraan pyynnöt `hit`/`pick`/`bld`/`rm`/`fix`/`pcd`/`drq`/`take`/`lk`/`lkEnd`;
+  isännän vastaukset ja muutokset `nk`/`nr`/`lg-`/`pc+`/`pc-`/`ph`/`pd`/`dr+`/`dr-`/`drn`/`drp`/`pickOk`/`bldNo`/`rmOk`/`rmNo`/`took`/`lkOk`/`lkNo`/`fc`.
+- Arvot: `NW_REACH` 4,5 m (lyönti/poiminta), `NW_TAKE_R` 3,6 m (maasta), `NW_BUILD_R` 16 m, `NW_DROP_R` 8 m, `NW_USE_R` 10 m, lyöntiväli ≥ 0,18 s,
+  kosketusikkuna `NW_TOUCH` 2,5 s (vieraan muutos ei kumoudu isännän vanhalla tiedolla), varauksen odotus 5 s.
+- Pelin tiedostot: `pieceSaveData` (save.js, sama tallennusmuoto), `chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak` (actions.js), `pieceRefund`/`pieceRemoveFx`
+  (building.js), `lg.key` (resources.js), `n._fa` (state.js fallTree); vieraalla ei: kaatuvan puun saalis, `damagePiece`, katiskan oma saalis, marjojen uusiutuminen,
+  pihkakulhon pudotus (isäntä hoitaa). Estot: lapio/kuokka, pihka, kastelu, leirit, luolasto/portaali/alttari, uponnut arkku, maassa oleva pakki, nukkuminen.
+- Testit: nettest 44 × OK (+19 vaihe 2), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty siirtyneen koodin mukaan).
 
 ### v4.45 = m0.02 (chat, 15.12.)
 - Chat `js/netchat.js`: avaus `BIND.chat` (oletus Enter, Asetukset › Näppäimet), Enter lähettää, Esc sulkee; viestit isännän kautta (`{t:'chat'}`), 100 merkkiä,

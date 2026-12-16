@@ -268,7 +268,7 @@ const DROP_LIFE=300; // maassa olevat esineet katoavat 5 min jälkeen
 function updateDrops(dt){
   const dim=curDim();dropFullT-=dt;
   for(let i=drops.length-1;i>=0;i--){const d=drops[i],m=d.mesh,val=isValuable(d.id);
-    if(val){const away=(d.dim||'world')!==dim||P.dead||Math.hypot(m.position.x-P.pos.x,m.position.z-P.pos.z)>VAL_FAR;d.lost=away?(d.lost||0)+dt:0;if(d.endL&&typeof END!=='undefined'&&(END.ph||END.post))d.lost=0;   // v3.64 pomon saalis pysyy Kalmankehällä loppujakson ja muistutuksen ajan (KORJAUKSET 133)
+    if(val&&!(d.nid&&typeof netGuest==='function'&&netGuest())){const away=   /* v4.46 vieras: isäntä huolehtii arvoesineistä */(d.dim||'world')!==dim||P.dead||Math.hypot(m.position.x-P.pos.x,m.position.z-P.pos.z)>VAL_FAR;d.lost=away?(d.lost||0)+dt:0;if(d.endL&&typeof END!=='undefined'&&(END.ph||END.post))d.lost=0;   // v3.64 pomon saalis pysyy Kalmankehällä loppujakson ja muistutuksen ajan (KORJAUKSET 133)
       if(d.lost>VAL_LOST||m.position.y<-20){removeDrop(d);relocateValuable(d.id,d.n,d.q);continue;}}
     if(d.beacon){const v=(d.dim||'world')===dim;if(v&&!d.beacon.g.visible)d.beacon.k=0;d.beacon.g.visible=v;}   // v1.93 majakkasäde vain samassa ulottuvuudessa
     if((d.dim||'world')!==dim)continue;d.t+=dt;
@@ -281,7 +281,7 @@ function updateDrops(dt){
     if(d.light){d.light.x=m.position.x;d.light.y=m.position.y+.4;d.light.z=m.position.z;d.light.i=.75+Math.sin(d.t*3.2)*.25;}
     if(d.halo){d.halo.material.opacity=.2+Math.sin(d.t*3.2)*.1;if(Math.random()<dt*5&&typeof emitEmber==='function')emitEmber(m.position.x+(Math.random()-.5)*.5,m.position.y+.1,m.position.z+(Math.random()-.5)*.5,'spark');}
     if(d.noPick&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))>2.5*2.5)d.noPick=false;   // v1.31: itse pudotettu poimitaan vasta, kun on käyty kauempana
-    if(d.t>.5&&!(d.hold>0)&&!d.noPick&&!P.dead&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))<2.2&&reachClear(P.pos.x,P.pos.y+.9,P.pos.z,m.position.x,m.position.y,m.position.z)){   /* v4.14 ei poimintaa seinän läpi */const left=d.ex?invAddEx(d):invAdd(d.id,d.n,d.q);if(left<d.n){msg(`+${d.n-left} ${ITEMS[d.id].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());}else if(dropFullT<=0){dropFullT=4;msg('Reppu on täynnä – et voi poimia.','warn');}d.n=left;if(left<=0){removeDrop(d);continue;}}
+    if(d.t>.5&&!(d.hold>0)&&!d.noPick&&!P.dead&&m.position.distanceToSquared(_tmpV.set(P.pos.x,P.pos.y+.6,P.pos.z))<2.2&&reachClear(P.pos.x,P.pos.y+.9,P.pos.z,m.position.x,m.position.y,m.position.z)){   /* v4.14 ei poimintaa seinän läpi */if(typeof netTakeG==='function'&&netTakeG(d))continue;   /* v4.46 vieras: poiminta isännän kautta */const left=d.ex?invAddEx(d):invAdd(d.id,d.n,d.q);if(left<d.n){msg(`+${d.n-left} ${ITEMS[d.id].n}`,'loot');sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());}else if(dropFullT<=0){dropFullT=4;msg('Reppu on täynnä – et voi poimia.','warn');}d.n=left;if(left<=0){removeDrop(d);continue;}}
     if(m.position.y<-20)removeDrop(d);
   }
 }
@@ -313,7 +313,8 @@ function updateFx(dt){updateEmbers(dt);if(typeof smokeColTick==='function')smoke
 const SMALL_TREE=.8,BRANCH_C={koivu:0x4f4237};
 function fallDur(n){return (1+.3*n.s)*(n.type==='aarnipuu'?2:1);}   // v2.29: kaatumisen kesto (s) – narina loppuu tähän
 function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(NGEO_FALL[n.type]||NGEO[n.type],vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
-  const a=dir??Math.atan2(n.x-P.pos.x,n.z-P.pos.z),H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
+  const a=dir??Math.atan2(n.x-P.pos.x,n.z-P.pos.z);n._fa=a;   /* v4.46 kaatumissuunta moninpelin vieraille (networld.js) */
+  const H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
   const bm=mat(BRANCH_C[n.type]||TRUNK_C[n.type]||0x5a3a22),lc=LEAF_C[n.type],lm=lc?mat(lc):null,nb=big?7:n.type==='koivu'?6:5;
   const lay=TREE_BR[n.type];
   for(let i=0;i<(lay?lay.length:nb);i++){let phi=i/nb*TAU+rng()*.8,h=H*(.28+.55*i/nb),L=(.6+rng()*.5)*n.s*(big?2.5:1),th=.07*n.s*(big?2:1),tilt=.35+rng()*.3;
@@ -330,7 +331,7 @@ function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.M
     if(f.t>dur&&!f.dropped){f.dropped=1;{const dd=Math.hypot(P.pos.x-n.x,P.pos.z-n.z);sfx('thud',1/clamp(n.s,.7,1.6),clamp(1.15-dd/90,.12,1));}if(crush)crushPlayer(n,a,src);
       const mx=n.x+Math.sin(a)*H*.5,mz=n.z+Math.cos(a)*H*.5,dd=Math.hypot(P.pos.x-mx,P.pos.z-mz);plSnd('osumat','puu_tomahdys',{pos:{x:mx,y:n.y+.4,z:mz},rk:TREE_RK,v:1.5,big:1,p:clamp(1.12-.15*n.s,.8,1.05),v_ix:tomahdysIx(H)});if(!P.inDun&&typeof rumble==='function')rumble('tree',clamp(1-(dd-H*.5)/28,0,1));   /* v4.05 tärähdys kaatuvasta puusta; v2.28 puu iskeytyy maahan (myös karhun kaatama) */if(!P.inDun&&dd<H+8)shake(Math.min(.5,.12+.35*(1-dd/(H+8))*Math.min(1.5,n.s)));
       burst(n.x+Math.sin(a)*3,n.y+.5,n.z+Math.cos(a)*3,0x6b4527,10,4);
-      for(const [id,lo,hi] of n.def.drops){if(id==='puu'&&!small)continue;const c=id==='pihka'?fellResin(n):Math.max(id==='puu'?1:0,dropScale(id,Math.round(rint(rng,lo,hi)*n.s)));for(let j=0;j<c;j++){const t=.8+j*H/(c+1);spawnDrop(id,1,n.x+Math.sin(a)*t,n.y+1,n.z+Math.cos(a)*t);}}
+      if(!(typeof netGuest==='function'&&netGuest()))for(const [id,lo,hi] of n.def.drops){if(id==='puu'&&!small)continue;   /* v4.46 vieraalla saaliin pudottaa isäntä */const c=id==='pihka'?fellResin(n):Math.max(id==='puu'?1:0,dropScale(id,Math.round(rint(rng,lo,hi)*n.s)));for(let j=0;j<c;j++){const t=.8+j*H/(c+1);spawnDrop(id,1,n.x+Math.sin(a)*t,n.y+1,n.z+Math.cos(a)*t);}}
       g.updateMatrixWorld(true);for(const b of brs)if(!b.userData.off)dropBranch(b);
       if(n._seed&&typeof seedDrop==='function'){const sd=n._seed;n._seed=null;seedDrop(n,sd.rz,n.x+Math.sin(a)*H*.6,n.z+Math.cos(a)*H*.6);}   // v3.08 käyttäjä: siemen putoaa vasta, kun puu kaatuu tukeiksi (latvan kohdalle)
       if(small){m.visible=false;for(let j=0;j<5;j++)burst(n.x+Math.sin(a)*H*j/5,n.y+.4,n.z+Math.cos(a)*H*j/5,WOOD_IN,5,3);}

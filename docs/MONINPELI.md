@@ -12,7 +12,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02) |
-| 2 | Yhteinen maailma | tulossa |
+| 2 | Yhteinen maailma | valmis (v4.46 m0.03) |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
@@ -86,7 +86,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   versiotarkistus, yhteyden katkeamisen käsittely. Kun `NET.mode==='off'`, mikään ei muutu yksinpelistä.
 - `js/netplayers.js` – muiden pelaajien hahmot (`makePlayer()` + nimikyltti), sijaintien puskurointi ja
   interpolointi (100 ms viive, ei nykimistä), animaation tila.
-- `js/networld.js` (vaihe 2→) – maailman tapahtumat isännän kautta.
+- `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
 - Kaikki uudet tiedostot `window.__GJS`-listaan oikeaan kohtaan (ks. CLAUDE.md, latausjärjestys).
@@ -152,6 +152,25 @@ pelaajia enintään 4. Myöhemmin (vaihe 3) mahdollista: olentojen tila vain lä
 - Pyynnöt isännälle: osuma solmuun (puu, kivi), poiminta, rakentaminen, purku, korjaus, arkun avaus ja
   siirrot, maahan pudotus. Isäntä tarkistaa (etäisyys, aineet) ja lähettää tuloksen kaikille.
 - Työpisteet (nuotio, uuni, pata, sulatus): tila isännällä, vieraalle päivitykset.
+
+Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`typeof …==='function'`-ehdolla, yksinpelissä ei vaikutusta).
+- **Isäntä huomaa omat muutoksensa itse:** 0,1 s välein uudet/poistuneet rakennusosat (`p.nid`) ja maassa olevat esineet (`d.nid`), kunto, määrä ja
+  lepoasento; 0,5 s välein rakennusosien tila (`pieceSaveData`, sama muoto kuin tallennuksessa) JSON-vertailuna. Solmut (puut, kivet, pensaat): koukut
+  `killNode`/`reviveNode` (puun kaatumissuunta `n._fa` mukaan → vieras näkee saman kaatumisen ja samat tukit). Tukit: `lg.key` = puun id·4 + osa.
+  Kellonaika, päivä, sää ja tuuli 2 s välein; vieraan oma säänvaihto on pois.
+- **Vieraan pyynnöt:** osuma puuhun/kiveen/tukkiin (vahinko isännällä samoilla funktioilla `chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak`, vieras kuulee
+  ja näkee oman iskunsa heti), poiminta pensaasta, poiminta maasta (isäntä antaa, esine katoaa kaikilta), oma pudotus (paikallinen esine saa isännän
+  tunnisteen, ei kahta kappaletta), rakentaminen, korjaus, purku (palautukset vasta isännän vahvistettua), rakennusosan tilan muutos (ovi, nuotio, soihtu,
+  katiska, pelto, naulakko …). Isäntä tarkistaa etäisyyden vieraan viimeisimmästä sijainnista, työkalun tason ja lyöntitahdin.
+- **Varaus:** arkku/tynnyri ja muut säiliöt, keittopata, sulatusuuni, Kalastajan pöytä ja löydetyt arkut (`flags.fc`) – yksi pelaaja kerrallaan
+  ("Vieras käyttää tätä."), ettei tavara monistu. Varaus vapautuu ikkunan sulkeutuessa tai pelaajan lähtiessä.
+- **Liittyjä** saa tilannekuvan lisäksi osien ja esineiden tunnisteet ja kaadettujen puiden tukit (`s.netw`); sen jälkeiset viestit odottavat puskurissa,
+  kunnes maailma on ladattu.
+- **Vielä ei yhteisiä** (vieraalle ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): maanmuokkaus ja istutus (lapio, kuokka), pihkankeräys, kastelu,
+  leirien halkopino ja kuivausteline, Hautakumpu ja ulottuvuudet, alttari, uponnut arkku, maahan laskettu kalastuspakki, nukkuminen. Olennot ovat vielä
+  kummallakin omat (vaihe 3): vieraan omien olentojen saalis tulee yhteiseen maailmaan, ja vain isännän olennot vahingoittavat rakennuksia.
+- **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
+  Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
 
 ### Vaihe 3 – olennot ja taistelu
 

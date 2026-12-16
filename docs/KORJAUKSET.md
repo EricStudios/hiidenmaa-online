@@ -1297,3 +1297,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Testissä huomattavaa:** latausruudun aikana (`ldBusy()`) peli ohittaa näppäimet tarkoituksella – odota `!ldBusy()` ennen näppäilyä. Playwrightin
   `keyboard.type` syöttää ä/ö-merkit `insertText`:llä, joka raskaassa kuormassa voi korvata kentän sisällön (työkalun ilmiö, ei pelin vika).
 
+## 198. Moninpelin vieras: paikallinen järjestelmä pudotti saman tavaran kuin isäntä (v4.46, kehitysvaiheessa)
+- **Oire (huomattu koodatessa):** kun isäntä kertoo vieraalle puun kaatuneen, vieraan oma `killNode` → `resinKilled` pudotti pihkapuun kulhon ja narun,
+  ja ne lähtivät vieraan pudotuksina isännälle – isäntä oli jo pudottanut samat → tavarat kahteen kertaan. Sama vaara kaatuvan puun saaliissa (`fallTree`).
+- **Ratkaisu:** vieraalla isännän tapahtuman toisto ei pudota mitään: `fallTree` (saalis), `resinKilled` (kulho), `damagePiece`, `katTick`, `pickFarTick`
+  ohittavat työn ehdolla `typeof netGuest==='function'&&netGuest()`. **Uusi koodi, joka pudottaa tavaraa solmun/rakennuksen muuttuessa → sama ehto.**
+- **Testissä huomattavaa:** `msgLog` pitää vain 10 viimeistä ilmoitusta (`msgLog.slice(n)` ei toimi pitkässä testissä) – nettest kerää ilmoitukset omaan
+  listaansa (`window.__mc`). Kahden sivun testissä peliaika etenee hitaasti (~0,3 s/s): odota ehtoa (`waitForFunction`), ei kiinteää aikaa.

@@ -433,7 +433,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Moninpelimaailmat (Isännöi, Nimeä, Yksinpeliin, Poista, Uusi moninpelimaailma), Tuo yksinpelistä (Siirrä / Kopioi), Lisäasetukset (yhteyspalvelin).
   Pelissä yksinpelimaailman voi avata moninpeliin (Siirrä tai Kopioi). Koodi näkyy Moninpeli-näkymässä ja päävalikossa ("Moninpeli: nimi · koodi X").
 - **Isäntä** pyörittää maailmaa ja tallentaa sen moninpelilistaan. **Vieras** (enintään 3) näkee isännän maailman (sama kartta, seed ja tilanne liittyessä),
-  liikkuu vapaasti, mutta ei vielä voi lyödä, käyttää (E), rakentaa tai pudottaa ("Vieraana et voi vielä muuttaa maailmaa."). Vieras ei tallenna mitään;
+  liikkuu vapaasti ja muuttaa maailmaa isännän kautta (v4.46, ks. Yhteinen maailma). Vieras ei tallenna mitään;
   hänen omat maailmansa ja asetuksensa eivät muutu. Vieraan reppu on tyhjä (oma reppu tulee vaiheessa 4).
 - **Muut pelaajat** näkyvät hahmoina nimikyltin kanssa (kädessä oleva esine ja panssari, kävely/juoksu/kyykky/hyppy/uinti), liike pehmeästi (100 ms puskuri).
   Vain samassa paikassa (ulkona / sama ulottuvuus). Liittyminen ja poistuminen ilmoitetaan chatissa. Isännän lopettaessa vieras palaa valikkoon.
@@ -441,6 +441,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
 - **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
   10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
+- **Yhteinen maailma (v4.46, vaihe 2, `networld.js`):** isännän maailma on totuus. Kaadetut puut (sama kaatumissuunta ja tukit), louhitut kivet, poimitut
+  pensaat, tukit, maassa olevat esineet, rakennukset (myös kunto ja tila: ovet, tulet, soihdut, padat, uunit, katiskat, pellot, naulakot, arkkujen sisältö),
+  löydetyt arkut, kellonaika, päivä, sää ja tuuli näkyvät kaikille samoin. Vieraan lyönti, poiminta, rakentaminen, korjaus, purku ja pudotus kulkevat isännän
+  kautta (sama vahinko ja säännöt kuin yksinpelissä; etäisyys vieraan sijainnista enintään 4,5 m lyönnissä, 3,6 m maasta poimiessa, 16 m rakentaessa).
+  Purun palautukset tulevat vasta isännän vahvistettua. Arkun, padan, uunin ja Kalastajan pöydän ikkuna on auki yhdellä kerrallaan ("<nimi> käyttää tätä.").
+  Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): maanmuokkaus ja istutus, pihka, kastelu, leirien halkopino ja teline,
+  luolastot ja ulottuvuudet, alttari, uponnut arkku, maahan laskettu kalastuspakki, nukkuminen. Olennot ovat vielä kummallakin omat (vaihe 3).
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

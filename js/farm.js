@@ -112,7 +112,7 @@ function careConsider(consider){if(P.inDun||!careMode())return;
   for(const s of sapList())if(dist2(s.x,s.z,P.pos.x,P.pos.z)<9){const l=careLabel(s,sapName(s),true);if(l)consider(s.x,terrainH(s.x,s.z)+.3,s.z,{kind:'care',s,label:l},2.8,true);}
   for(const n of nodesNear(P.pos.x,P.pos.z,3.2,_cmN))if(n.planted&&n.alive&&n.gmx!=null&&(n.gst|0)<n.gmx){const l=careLabel(careOf(n),treeCareName(n),true);if(l)consider(n.x,n.y+.6,n.z,{kind:'care',n,label:l},3,true);}}
 function treeCareName(n){return ({kuusi:'kuusi',manty:'mänty',koivu:'koivu',aarnipuu:'aarnipuu'}[n.type]||'puu')+` (vaihe ${(n.gst|0)+1}/${n.gmx+1})`;}
-function careInteract(t){if(t.s){if(careApply(t.s,sapName(t.s),true)){sapMeshDrop(t.s);sapMesh(t.s);}return;}if(t.n)careApply(careOf(t.n),treeCareName(t.n),true);}
+function careInteract(t){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.46 */if(t.s){if(careApply(t.s,sapName(t.s),true)){sapMeshDrop(t.s);sapMesh(t.s);}return;}if(t.n)careApply(careOf(t.n),treeCareName(t.n),true);}
 // viljelylohko katseen kohdalta (kohopenkki: 4 lohkoa)
 function fieldSlotAt(p){const S=farmSlots(p);if(S.length===1)return 0;const c=camRayPoint(6),a=-(p.rot||0)*Math.PI/4,dx=c.x-p.x,dz=c.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
   let si=(lx>0?1:0)+(lz>0?2:0);if(!S[si].c){const k=S.findIndex(q=>q.c&&!q.g);if(k>=0)si=k;}return si;}
