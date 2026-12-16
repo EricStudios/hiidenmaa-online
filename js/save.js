@@ -31,10 +31,20 @@ const shotKeyOf=(L,i,mid,sd)=>(L==='mp'?'mp':'slot')+i+':'+mid+':'+sd;
 function worldMove(L,i,copy){const T=L==='mp'?'sp':'mp',cur=isCurWorld(L,i);if(cur&&!saveGame(true))return -1;
   const raw=(()=>{try{return localStorage.getItem(listKey(L,i));}catch(e){return null;}})(),mm=listMeta(L),tm=listMeta(T),j=tm.findIndex(x=>!x);if(!raw||!mm[i]||j<0)return -1;
   try{localStorage.setItem(listKey(T,j),raw);}catch(e){return -1;}
-  const o=Object.assign({},mm[i]);if(copy)o.name=o.name+' (kopio)';tm[j]=o;setListMeta(T,tm);
+  const o=Object.assign({},mm[i]);if(copy){o.name=o.name+' (kopio)';delete o.code;}   /* v4.49 kopio saa oman koodin */tm[j]=o;setListMeta(T,tm);
   let d=null;try{d=JSON.parse(raw);}catch(e){}if(d&&typeof shotCopy==='function')shotCopy(shotKeyOf(L,i,d.mapId||0,d.seed|0),shotKeyOf(T,j,d.mapId||0,d.seed|0),!copy);
   if(!copy){if(cur){setCurList(T);setCurSlot(j);}try{localStorage.removeItem(listKey(L,i));}catch(e){}const m2=listMeta(L);m2[i]=null;setListMeta(L,m2);}
   return j;}
+/* v4.49 käyttäjä 16.12.: reilu peli. Maailma, jota ei ole pelattu DEV-tilassa (meta .dev puuttuu), avataan DEV-tila päällä vasta varmistuksen jälkeen;
+   moninpelimaailmassa, jossa on käynyt muitakin pelaajia (meta .gn = nimet), kysytään kahdesti. Ensimmäisen kerran jälkeen merkintä "DEV käytetty" on pysyvä
+   (kortissa), eikä kysytä enää. Uusi maailma DEV-tilassa saa merkinnän heti. */
+function worldMarkDev(L,i){if(!DEV)return;if(L===undefined){L=curList;i=curSlot;}if(i<0)return;const m=listMeta(L);if(m[i]&&!m[i].dev){m[i].dev=1;setListMeta(L,m);}}
+function worldGuestSeen(name){if(curList!=='mp'||curSlot<0||!name)return;const m=listMeta('mp'),w=m[curSlot];if(!w)return;const g=Array.isArray(w.gn)?w.gn:[];if(g.includes(name)||g.length>=12)return;g.push(name);w.gn=g;setListMeta('mp',m);}
+function fairGate(L,i,go){const w=listMeta(L)[i];if(!DEV||!w||w.dev){go();return;}
+  const ok=()=>{worldMarkDev(L,i);go();},g=L==='mp'&&Array.isArray(w.gn)?w.gn:[];
+  const two=()=>{if(!g.length){ok();return;}keyDialog(`Tässä maailmassa on pelannut myös ${g.length===1?'toinen pelaaja':g.length+' muuta pelaajaa'}: ${g.slice(0,4).join(', ')}${g.length>4?' …':''}.`,[['Kyllä, DEV-tila päälle',ok],['Peruuta',null]],
+    'Oletko aivan varma? Yhteisen maailman reilu tila menee pysyvästi. Merkintä "DEV käytetty" näkyy maailmassa, eikä sitä voi poistaa.');const y=document.querySelector('#keyDlgB .btn');if(y)y.classList.add('warnB');};
+  keyDialog(`«${w.name}» on luotu reilussa tilassa.`,[['Pelaa DEV-tila päällä',()=>setTimeout(two,60)],['Peruuta',null]],'Haluatko varmasti mennä peliin DEV-tila päällä? Maailmaan jää pysyvä merkintä "DEV käytetty". Ilman DEV-tilaa: Asetukset › Ohjaus › Kehittäjätyökalut pois.');}
 function freeSlot(){const m=slotMeta();return m.findIndex(x=>!x);}
 function slotData(i){try{return JSON.parse(localStorage.getItem(slotKey(i))||'null');}catch(e){return null;}}
 function deleteSlot(i){try{localStorage.removeItem(slotKey(i));}catch(e){}const m=slotMeta();m[i]=null;setSlotMeta(m);if(curSlot===i&&!started)setCurSlot(-1);}
@@ -76,7 +86,7 @@ function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.i
   nodes:nodes.filter(n=>!n.alive&&!n.thin).map(n=>n.respD!=null?[n.id,0,+(n.respD-dayN-dayT).toFixed(3)]:[n.id,isFinite(n.respawnAt)?Math.round(n.respawnAt-playTime):-1]),   /* v2.99 kivet: jäljellä olevat päivät; -1 = kaukouusiutuva poiminta */graves:graves.map(g=>({x:g.x,y:g.y,z:g.z,items:g.items,dim:g.dim})),dk:dunKilled,
   explored:btoa(String.fromCharCode.apply(null,packBits(explored)))};}
 function packBits(a){const o=new Uint8Array(Math.ceil(a.length/8));for(let i=0;i<a.length;i++)if(a[i])o[i>>3]|=1<<(i&7);return Array.from(o);}
-function saveGame(silent){if(ENDG.noSave)return false;   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
+function saveGame(silent){if(ENDG.noSave)return false;   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
 function loadData(s){
   resetWorld();
   playTime=s.playTime||0;dayT=s.dayT??.3;dayN=s.dayN||1;weather=s.weather||weather;weather.until=Math.min(weather.until,playTime+300);

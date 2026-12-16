@@ -111,7 +111,7 @@ function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?M
 function hudScaleApply(){const k=hudK();document.documentElement.style.setProperty('--hudK',String(+k.toFixed(3)));document.documentElement.style.setProperty('--chatK',String(clamp(+SET.chatScale||1,.6,1.6)));}   // v2.99 --chatK: viestit (chat) ja ilmoitukset
 let zoomLast=1;addEventListener('resize',()=>{hudScaleApply();const z=browserZoom();if(z!==zoomLast){zoomLast=z;if(typeof renderer!=='undefined'&&started)applyGfx();}});   // v3.29 zoomin muutos → resoluutio
 let SUN_SH_AUTO=true;   // v4.18 auringon varjon automaattipäivitys asetuksista (ai.js sunShadowGate)
-function applyGfx(){if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
+function applyGfx(){if(typeof pause3dDirty!=='undefined')pause3dDirty=true;   /* v4.49 pysäytetyn pelin valikko piirtää muutoksen heti */if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
   hudScaleApply();
   if(typeof blendApply==='function')blendApply(+SET.biomeBlend||0);   // v2.65 biomien sekoitus
   if(+SET.terrFineX>8)SET.terrFineX='8';   // v2.65 16× poistettu (vanha tallennettu arvo → 8×)
@@ -425,7 +425,8 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       if(ad)ad.onclick=()=>{if(started)pNameClear();else pNameDef('');if(an)an.textContent='Aseta nimi';ad.hidden=true;};}   // v3.30 käyttäjä: nimen voi pyyhkiä pois
     $('#s_oldLoad').onclick=()=>{const go=()=>{try{if(started&&!P.dead)saveGame(true);}catch(e){}SET.oldLoad=!SET.oldLoad;saveSet();location.reload();};   // v3.10
       keyDialog(SET.oldLoad?'Palataanko uuteen maailman lataukseen?':'Otetaanko vanha maailman lataus (v3.09) käyttöön?',[['Vahvista',go],['Peruuta',null]],'Peli tallennetaan ja ladataan uudelleen.');};
-    $('#s_devOn').onclick=()=>{const go=()=>{try{if(started&&!P.dead)saveGame(true);localStorage.setItem('hmo_devon',DEV?'0':'1');}catch(e){}location.reload();};
+    $('#s_devOn').onclick=()=>{if(typeof NET!=='undefined'&&NET.mode==='guest'){keyDialog('DEV-tilan antaa isäntä.',[['OK',null]],'Vieraana DEV-tila on käytössä vain, kun isäntä antaa sen kaikille (isännän DEV-valikko). Oma asetuksesi palaa, kun poistut pelistä.');return;}   /* v4.49 */
+      const go=()=>{try{if(started&&!P.dead)saveGame(true);localStorage.setItem('hmo_devon',DEV?'0':'1');}catch(e){}location.reload();};
       if(DEV){keyDialog('Poistetaanko kehittäjätyökalut käytöstä?',[['Poista käytöstä',go],['Peruuta',null]],'Sivu ladataan uudelleen.');return;}
       devPwDialog(go);};
     bindSld('sChat',v=>{SET.chatScale=+v;$('#sChatV').textContent=Math.round(SET.chatScale*100)+' %';hudScaleApply();},()=>saveSet());   // v2.99
@@ -473,7 +474,7 @@ function xRow(label,key,opts,note){const v=String(SET[key]),on=v!==String(SET_DE
 function ultraShRow(){const v=SET.shUltra||'off',on=v!=='off',O=[['off','Pois'],['sharp','Terävä 8192'],['soft','Terävä + pehmeät reunat'],['wide','Terävä + laaja alue']];
   return `<div class="setRow ultraRow${on?' on':''}"><label>Erittäin tarkat varjot${pfDot('shUltra')}${on?' <span class="ultraBang" title="Erittäin raskas asetus päällä">!</span>':' <span class="defTag">oletus</span>'}</label><div class="ultraOpts">${O.map(([k,t])=>`<button class="uo${k===v?' sel':''}${k==='wide'?' red':''}" data-ush="${k}">${t}</button>`).join('')}</div><span class="note">${on?SHU[v].n+' – ohittaa alla harmaana näkyvät varjoasetukset':'ei kuulu esiasetuksiin – vain hyvin tehokkaille koneille; punainen on raskain'}</span></div>`;}
 /* v2.99 käyttäjä: kehittäjätyökalujen käyttöönotto vaatii salasanan DEV_PW (ei salainen – vain vahinkokäytön esto) */
-const DEV_PW='0606';
+const DEV_PW='060648';   /* v4.49 käyttäjä 16.12.: 060648 (ennen 0606) */
 function devPwDialog(ok){const chk=()=>{const v=($('#devPw')||{}).value||'';if(v===DEV_PW){ok();return true;}const n=$('#devPwN');if(n)n.textContent='Väärä salasana.';return false;};
   keyDialog('Otetaanko kehittäjätyökalut käyttöön?',[['Ota käyttöön',null],['Peruuta',null]],'');
   const N=$('#keyDlgN');N.innerHTML='Anna salasana (sivu ladataan uudelleen):<br><input id="devPw" type="password" inputmode="numeric" maxlength="12" autocomplete="off" style="margin-top:6px;width:9em;font:inherit;padding:4px 8px"> <span id="devPwN" class="warnTxt"></span>';

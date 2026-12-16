@@ -465,6 +465,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Tauko (v4.46):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Vieraan valikko ei pysäytä peliä (aina Käynnissä-tila).
 - **Pelistä putoaminen (v4.46):** vieras ei lataa sivua uudelleen – peli jäätyy, häipyy mustaan ja palaa päävalikkoon (ei maailmaa auki), ilmoitus
   "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 10 s). Chat-viestistä ilmoitusääni.
+- **Pysyvä koodi (v4.49):** jokaisella moninpelimaailmalla on oma liittymiskoodi, joka säilyy tallennuksessa – sama koodi joka kerta, kun maailmaa
+  isännöidään. "Uusi koodi" (maailman kortissa tai pelissä) vaihtaa sen pysyvästi; vanha lakkaa toimimasta. Kopioitu maailma saa oman koodin.
+  Jos koodi on hetkellisesti varattu (esim. sivun uudelleenlataus), sitä yritetään uudelleen ennen tilapäistä koodia.
+- **Moninpeli-näkymä (v4.49):** sama teema kuin Maailmat-näkymässä: yläosassa kaksi lohkoa (Nimesi + Liity koodilla), maailmakortit (nimi, merkit, koodi,
+  napit 2×2: Isännöi, Nimeä, Yksinpeliin, Poista; tuplaklikkaus isännöi), yksinpelin maailmat omina kortteinaan (Siirrä / Kopioi). Pelissä olevaa maailmaa
+  ei voi poistaa; muut voi.
+- **DEV moninpelissä (v4.49, `netdev.js`):** isännän DEV-valikossa "Anna muille DEV" / "Ota muilta DEV": vieraiden peli latautuu uudelleen DEV-tilassa
+  (tai ilman) ja liittyy automaattisesti samaan peliin samalle paikalle samalla repulla (ei arvoesineitä). Vieras ei voi laittaa DEViä itse ("DEV-tilan antaa
+  isäntä."). Vieraan DEV: ei ajan pysäytystä, ajan nopeutta, pomoja eikä kellon muutoksia (kello ja maailman nopeus tulevat isännältä); olentojen luonti
+  isännän kautta (enintään 14 m päähän). Näkymätön toimii kaikilla olennoilla.
+- **Reilu peli (v4.49):** maailmakortissa merkki "DEV", jos maailmaa on pelattu DEV-tilassa. Ilman DEViä luotu maailma DEV-tilassa avattaessa → vahvistus
+  ("on luotu reilussa tilassa"); moninpelimaailma, jossa on käynyt muita pelaajia → toinen vahvistus. DEV-salasana 060648.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)
@@ -620,6 +632,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## Päävalikko (v1.46)
 - Päänäkymä ilman vieritystä: otsikko (kivi/metalli/riimut), sankaripainike Jatka seikkailua / Aloita seikkailu (pelissä Palaa peliin),
   Maailmat, Näppäimet, Asetukset (pelissä myös Tila ja Tallenna).
+- (v4.49) Näppäimet-nappi poistettu päävalikosta: näppäimet ovat Asetuksissa (ensimmäinen sivu). Tilalla Moninpeli. Logo, riimurivi ja ONLINE vasemmassa
+  reunassa; riimurivi on läpikuultava, venytetty logon levyiseksi aivan logon alle eikä reagoi hiireen (ei raskasta siirtymää). Pelin aikana valikon 3D-näkymä
+  piirretään harvemmin (200 ms välein, heti asetusmuutoksen jälkeen) ja logon animaatiot pysähtyvät (asetus "Älä pysäytä valikon animaatioita" pitää ne).
 - Maailmat, Näppäimet ja Asetukset avautuvat leveäksi näkymäksi; takaisin Takaisin-painikkeella tai P:llä (Esc valikossa).
 - Partikkelit vaihtuvat taustakuvan mukaan; painikkeet kipinöivät hiiren alla ja painettaessa.
 - (v1.47) Esiasetussäätimen ulkoasu vaihtuu tason mukaan: Low kivi, Low+ vaskipatina, Medium- metsä, Medium ennallaan, Medium+ kulta,

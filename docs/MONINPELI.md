@@ -13,7 +13,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
 | 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
-| 3 | Olennot ja taistelu | valmis (v4.48 m0.05) |
+| 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06) |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
 
@@ -29,8 +29,15 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   Uusi moninpelimaailma) · **Tuo yksinpelistä** (jokaisen yksinpelimaailman Siirrä tai Kopioi) · Lisäasetukset (yhteyspalvelin).
 - **Vanhan maailman avaaminen milloin tahansa:** pelissä yksinpelimaailmassa Moninpeli-näkymässä "Avaa tämä maailma moninpeliin" → Siirrä
   (sama maailma siirtyy moninpelilistalle) tai Kopioi (yksinpelin maailma jää ennalleen, peli jatkuu kopiossa). Kumpikin avaa pelin heti.
-- **Isännöi** = maailma latautuu ja peli aukeaa itsestään (myös jos sivu latautuu uudelleen toisen kartan vuoksi: `hmo_nethost`). Koodi on uusi
-  joka isännöintikerralla. Jos isäntä vaihtaa maailmaa tai siirtää sen yksinpeliin, moninpeli sulkeutuu ja vieraat palaavat valikkoon.
+- **Isännöi** = maailma latautuu ja peli aukeaa itsestään (myös jos sivu latautuu uudelleen toisen kartan vuoksi: `hmo_nethost`).
+  Jos isäntä vaihtaa maailmaa tai siirtää sen yksinpeliin, moninpeli sulkeutuu ja vieraat palaavat valikkoon.
+- **PÄÄTÖS (käyttäjä 16.12., v4.49): jokaisella moninpelimaailmalla oma pysyvä koodi** (meta `.code`, net.js `netWorldCode`). Kaveri liittyy aina
+  samalla koodilla (viimeisin koodi säilyy hänen kentässään). Koodi näkyy maailmakortissa; **Uusi koodi** (kortissa tai pelin aikana) vaihtaa sen
+  pysyvästi, vanha lakkaa toimimasta (pelissä olevat jatkavat). **Lukitse** estää uudet liittyjät. Kopio saa oman koodin. Jos yhteyspalvelin pitää
+  koodia vielä varattuna (kaatumisen jälkeen), samaa koodia yritetään `NET_ID_TRIES` kertaa `NET_ID_WAIT` välein, sitten tilapäinen koodi (ei tallenneta).
+- **Poisto:** maailman, jossa pelaat juuri nyt, voi poistaa vasta toisesta maailmasta tai valikosta ilman avointa peliä (käyttäjä 16.12.: ok).
+- **v4.49 näkymä samaan teemaan kuin Yksinpeli:** yläosa kahtena lohkona (Nimesi | Liity kaverin peliin / oma huone), maailmakortit merkkeineen
+  (Pelaat nyt / Auki / Viimeksi pelattu / DEV käytetty), koodi kortissa, napit 2 × 2, tuplaklikkaus = Isännöi, Tuo yksinpelistä -kortit.
 - Moninpelin oma versionumero **m0.xx** näkyy versionumeron perässä (käyttäjä 15.12.; v4.44 = m0.01) ja nousee joka erässä.
 
 ## 1. Lähtökohdat (miksi näin)
@@ -88,6 +95,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   interpolointi (100 ms viive, ei nykimistä), animaation tila.
 - `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
 - `js/netmobs.js` (v4.48, vaihe 3) – olennot ja taistelu: kohdepelaaja, olentojen tila vieraille, vieraan nuket, osumat, tappo, herääminen.
+- `js/netdev.js` (v4.49) – DEV-tila moninpelissä: isännän lupa kaikille, vieraan uudelleenlataus samaan peliin, DEV-toimintojen rajaus vieraalla.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
 - Kaikki uudet tiedostot `window.__GJS`-listaan oikeaan kohtaan (ks. CLAUDE.md, latausjärjestys).
@@ -237,6 +245,18 @@ Toteutus (v4.48, m0.05): `js/netmobs.js` + koukut (`typeof …==='function'`-ehd
   Vieraan hautakasa on vielä vieraan oma (reppu vaihe 4).
 - **Vieras ei kuormita isäntää:** viestit vain muutoksista, vieraan pyynnöt tarkistetaan ja rajoitetaan; yhden vieraan katkos ei pysäytä muita
   (proksi poistuu `nmPlayerGone`, olennot valitsevat uuden kohteen).
+
+### DEV-tila moninpelissä ja reilu peli (v4.49, käyttäjä 16.12.)
+
+- **PÄÄTÖS: vieraan oma DEV-tila ei ole käytössä toisen pelissä** – DEV vieraalla vain isännän luvalla. Isäntä, jolla on DEV, valitsee DEV-valikosta
+  (Ä › Yleiset) **DEV-tila kaikille** → jokainen vieras latautuu samaan peliin DEV päällä; pois → ilman. Lukittukin peli päästää takaisin (lippu).
+  Vieraan reppu, sijainti, terveys, kamera ja nimi säilyvät latauksen yli (`hmo_netcarry`); arvoesineet palaavat maailmaan (ei kopioita).
+  core.js `DEV` lukee vieraana `hmo_devg`:n (ei omaa `hmo_devon`ia); lupa poistuu, kun vieras lähtee (oma asetus palaa seuraavassa latauksessa).
+- Vieraan DEV: olennon luonti pyydetään isännältä (`dsp`, vain kun lupa on annettu), Näkymätön kulkee sijaintiviestin lipussa 2048 (isännän olennot
+  eivät huomaa, kohteena viimeisenä), kello/sää/nopeudet isännältä (DEV-valikossa piilossa, isännän ajan nopeus `ts` env-viestissä), pomot ja ulottuvuudet vain isännällä.
+- **Reilu peli:** maailma, jota ei ole pelattu DEV-tilassa, avataan DEV päällä vasta varmistuksen jälkeen ("luotu reilussa tilassa"); moninpelimaailmassa,
+  jossa on käynyt muitakin (meta `.gn` nimet), varmistus kahdesti. Sen jälkeen pysyvä merkintä **DEV käytetty** kortissa (meta `.dev`), ei enää kysytä.
+  Uusi maailma DEV-tilassa saa merkinnän heti; tallennus merkitsee aina, jos DEV on päällä.
 
 ### Vaihe 4 – pelaajakohtainen tila
 

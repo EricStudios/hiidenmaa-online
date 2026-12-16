@@ -1370,3 +1370,28 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   ja esineet käyttäytyvät vedessä toisin. Pelin vika ei ollut (sama tulos ilman muutoksia).
 - **Toinen syy:** rinteessä seinän takana oleva esine vieri arkun (rivin aiempi vaihe) taakse, ja arkku esti viimeisen poiminnan ("ilman seinää ei poimittu").
 - **Ratkaisu:** rivi hakee kuivan paikan (`terrainH > water.position.y + 1`) ja poistaa arkun ennen viimeistä vaihetta; 30 paikkaa kartalla läpäisee. **Uusi tarkistusrivi, joka rakentaa maahan → valitse kuiva paikka.**
+
+## 206. Moninpeli: isäntä ei isännöinyt uudelleen sivun latauksen jälkeen (v4.49, kehitysvaiheessa)
+- **Oire (nettest):** "Isännöi" → maailman lataus → huone ei auennut automaattisesti; testi "isäntä isännöi ladatun maailman" kaatui.
+- **Syy:** `netHostWhenReady` luki `hmo_nethost`-tiedosta `h&&h.code` – uudessa maailmassa koodi oli vielä tyhjä merkkijono (falsy), joten haara jäi ajamatta.
+- **Ratkaisu:** koodi `code||netWorldCode(true)||netCode()` – maailman pysyvä koodi luodaan tarvittaessa. **Tyhjä merkkijono on falsy: tarkista olemassaolo erikseen.**
+
+## 207. Moninpeli: DEV-tilan vaihto pudotti vieraan päävalikkoon (v4.49, kehitysvaiheessa)
+- **Oire:** isäntä antoi DEV:n → vieraan sivu latautui, mutta vieras päätyi päävalikkoon eikä liittynyt takaisin.
+- **Syy:** ennen uudelleenlatausta yhteys suljettiin → `close`-tapahtuma ajoi `netGuestEnd`:n, joka poisti `hmo_netjoin`-tiedon (liittymistieto latauksen yli).
+- **Ratkaisu:** `netDevApply` asettaa `NET.ending=true` ennen `bye`-viestiä ja uudelleenlatausta, jolloin `netGuestEnd` ei siivoa. **Tarkoituksellinen
+  uudelleenlataus moninpelissä → `NET.ending=true` ensin.**
+
+## 208. Valikko: riimurivi lagasi hiiren lähellä, pelin aikana valikko raskas (v4.49)
+- **Oire:** päävalikon riimurivin (logon alla) päälle vietäessä ruudunpäivitys nyki; pelin aikana avattu valikko söi yhtä paljon kuin peli.
+- **Syy:** `:hover` muutti `letter-spacing`-arvoa siirtymällä → koko otsikon asettelu laskettiin joka ruudussa uudelleen. Taukovalikossa 3D-maailma
+  piirrettiin joka ruudussa ja logon SVG-animaatiot pyörivät.
+- **Ratkaisu:** riimurivi venytetään `text-align:justify` + `text-align-last:justify` (ei letter-spacingiä), ei `transition`/`animation`/hover-muutosta.
+  Taukotilassa 3D vain `PAUSE3D_GAP` 200 ms välein (heti `pause3dDirty`: tauon alku, `applyGfx`, silmäpainike), `#menu.inGame:not(.animKeep)` pysäyttää
+  logon animaatiot. **Ei koskaan asettelua muuttavia siirtymiä (letter-spacing, width, padding) valikon hover-tiloihin.**
+
+## 209. Moninpeli: "Uusi koodi" jätti vieraalle vanhan koodin (v4.49, kehitysvaiheessa)
+- **Oire (nettest):** isäntä vaihtoi koodin, sitten antoi DEV:n → vieras latautui, mutta jäi päävalikkoon (ei liittynyt takaisin).
+- **Syy:** vieraan liittymistieto (`hmo_netjoin`) piti vanhaa koodia; vanha osoite suljettiin koodia vaihdettaessa. Uudelleenlataus etsi peliä vanhalla koodilla.
+- **Ratkaisu:** `netNewCode` lähettää pelissä oleville `{t:'code'}` → vieras `netGuestCode` päivittää `NET.code`:n ja `hmo_netjoin`-tiedon; `netDevApply`
+  käyttää aina `NET.code`:a. **Uusi tieto, jota vieras tarvitsee uudelleenlatauksen jälkeen → päivitä `hmo_netjoin` samalla.**

@@ -157,14 +157,15 @@ let panelOpenedAt=0;
 // DEV-valikko (Ä): sää, kellonaika, terveys ja kylläisyys – muutokset heti. Sää pysyy valittuna 10 min.
 function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=dayT*24;return `${Math.floor(h)}:${String(Math.floor(h%1*60)).padStart(2,'0')}`;};
   const big=[['god','Kuolemattomuus','Ei kuole eikä ota vahinkoa'],['fly','Lento','V pohjassa 6× nopeampi'],['noclip','Seinien läpi','Seinät ja esineet eivät estä'],
-    ['lockTW','Lukitse aika ja sää','Kello ja sää pysyvät'],['unseen','Näkymätön','Olennot eivät huomaa sinua (lyönti suututtaa)'],['freeze','Pysäytä maailma','Olennot, ammukset, aika ja nälkä seis'],['free','Ilmaiset materiaalit','Rakentaminen ja valmistus ilman aineita'],['perf','Suorituskykymittari','Piirtokutsut, kolmiot, ruudun aika ja optimoinnit (vasen yläkulma)']];
+    ['lockTW','Lukitse aika ja sää','Kello ja sää pysyvät'],['unseen','Näkymätön','Olennot eivät huomaa sinua (lyönti suututtaa)'],['freeze','Pysäytä maailma','Olennot, ammukset, aika ja nälkä seis'],['free','Ilmaiset materiaalit','Rakentaminen ja valmistus ilman aineita'],['perf','Suorituskykymittari','Piirtokutsut, kolmiot, ruudun aika ja optimoinnit (vasen yläkulma)']].filter(([k])=>!(netGuest()&&(k==='lockTW'||k==='freeze')));   /* v4.49 vieras: maailma ja kello isännältä */
+  const gst=netGuest();
   B.innerHTML=`${devTabsHTML()}<div class="devSec" data-sec="yleiset"><div class="devBig">${big.map(([k,n,d])=>`<button class="btn devBigB${DEVF[k]?' on':''}" data-big="${k}"><b>${n}</b><span>${DEVF[k]?'PÄÄLLÄ':'pois'} · ${d}</span></button>`).join('')}
-    <button class="btn devBigB act" data-heal="1"><b>Terveys täyteen</b><span>Terveys, kestävyys ja kylläisyys täyteen, palaminen pois</span></button></div>
-  </div><div class="devSec" data-sec="aika"><div class="devRow"><b>Sää</b><div class="devBtns">${Object.entries(WEATHERS).map(([k,w])=>`<button class="btn${weather.cur===k?' on':''}" data-w="${k}">${w.n}</button>`).join('')}</div></div>
+    <button class="btn devBigB act" data-heal="1"><b>Terveys täyteen</b><span>Terveys, kestävyys ja kylläisyys täyteen, palaminen pois</span></button>${typeof netDevRowHTML==='function'?netDevRowHTML():''}</div>
+  </div><div class="devSec" data-sec="aika">${gst?'<div class="devRow"><small class="devNote">Vieraana kello, sää ja nopeudet tulevat isännältä (moninpeli).</small></div>':`<div class="devRow"><b>Sää</b><div class="devBtns">${Object.entries(WEATHERS).map(([k,w])=>`<button class="btn${weather.cur===k?' on':''}" data-w="${k}">${w.n}</button>`).join('')}</div></div>
   <div class="devRow"><b>Aika <span id="devClk">${clk()}</span></b>${sldHTML('devT',0,1,.005,dayT)}<div class="devBtns">${[['Aamu',.28],['Päivä',.5],['Ilta',.74],['Yö',.95]].map(([n,v])=>`<button class="btn" data-t="${v}">${n}</button>`).join('')}</div></div>
   <div class="devRow"><b>Maailman nopeus <span>${worldSpd()}×</span></b><div class="devBtns">${WSPD.map(v=>`<button class="btn${worldSpd()===v?' on':''}" data-spd="${v}">${String(v).replace('.',',')}×</button>`).join('')}</div></div>
   <div class="devRow"><b>Pelin ajan nopeus <span>${timeSpd()}×</span></b><div class="devBtns">${WSPD.map(v=>`<button class="btn${timeSpd()===v?' on':''}" data-tspd="${v}">${String(v).replace('.',',')}×</button>`).join('')}</div><small class="devNote">Vain kello ja siihen sidottu: vuorokausi, sää, nälkä ja tehosteet, tulet ja soihdut, ruoka, sulatus, pihka. Liike ja olennot normaalisti.</small></div>
-  </div><div class="devSec" data-sec="pelaaja"><div class="devRow"><b>Terveys <span id="devHpV">${Math.round(P.hp)} / ${maxHp()}</span></b>${sldHTML('devHp',1,maxHp(),1,Math.round(P.hp))}</div>
+  `}</div><div class="devSec" data-sec="pelaaja"><div class="devRow"><b>Terveys <span id="devHpV">${Math.round(P.hp)} / ${maxHp()}</span></b>${sldHTML('devHp',1,maxHp(),1,Math.round(P.hp))}</div>
   <div class="devRow"><b>Kylläisyys <span id="devHuV">${Math.round(P.hunger)}</span></b>${sldHTML('devHu',0,100,1,Math.round(P.hunger))}</div>
   <div class="devRow"><b>Jumalvoimat</b><div class="devChk">${[['food','Ei nälkää'],['stam','Rajaton kestävyys'],['lvl','Korkein taso'],['weight','Ei painorajaa']].map(([k,n])=>`<label class="tglRow">${tglHTML('dv_'+k,!!DEVF[k],`data-dv="${k}"`)} ${n}</label>`).join('')}</div>
     <div class="devBtns"><button class="btn" data-dvall="1">Kaikki päälle</button><button class="btn" data-dvall="0">Kaikki pois</button></div></div>
@@ -186,6 +187,7 @@ function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=d
   B.querySelectorAll('[data-dv]').forEach(c=>c.onclick=()=>{DEVF[c.dataset.dv]=DEVF[c.dataset.dv]?0:1;saveDevF();invDirty=true;renderDev();});
   B.querySelectorAll('[data-dvall]').forEach(b=>b.onclick=()=>{for(const k of ['food','stam','lvl','weight'])DEVF[k]=+b.dataset.dvall;saveDevF();invDirty=true;renderDev();});
   // v1.92: isot napit – lento alkaa heti päälle kytkettäessä (ei tarvitse tuplahypätä)
+  B.querySelectorAll('[data-ndev]').forEach(b=>b.onclick=()=>{const on=!NDEV.all;keyDialog(on?'Annetaanko DEV-tila kaikille pelaajille?':'Otetaanko DEV-tila pois muilta pelaajilta?',[[on?'Anna kaikille':'Ota pois',()=>{netDevAll(on);renderDev();}],['Peruuta',null]],'Vieraat latautuvat hetkeksi ja palaavat samaan peliin (reppu ja paikka säilyvät).');});   /* v4.49 netdev.js */
   B.querySelectorAll('[data-big]').forEach(b=>b.onclick=()=>{const k=b.dataset.big;DEVF[k]=DEVF[k]?0:1;saveDevF();if(k==='fly'){P.flying=!!DEVF.fly;P.vy=0;}
     if(k==='noclip'&&!DEVF.noclip&&!P.flying)P.vy=0;msg(`DEV: ${b.querySelector('b').textContent} ${DEVF[k]?'päällä':'pois'}.`,'loot');invDirty=true;renderDev();});
   B.querySelectorAll('[data-heal]').forEach(b=>b.onclick=()=>{P.hp=maxHp();P.stam=100;P.hunger=100;P.burnT=0;P.dead=false;msg('DEV: terveys, kestävyys ja kylläisyys täynnä.','loot');renderDev();});
@@ -283,6 +285,8 @@ function renderDevM(){const B=$('#devMBody');if(!B)return;
     <div class="note">Herätys alkaa, kun astut ääriviivan sisään tai olet keltaisen ympyrän sisällä (keskimääräinen matka keskeltä seinään).</div>
     <div class="devChk"><label class="tglRow">${tglHTML('dv_route',!!DEVF.route,'data-dvm="route"')}<span>Näytä reitti pomohuoneeseen (valkoinen viiva lattialla, lyhin reitti)</span></label></div>
     <div class="note">Reittiviiva toimii ulottuvuudessa. Maailmassa siirry ensin portin eteen ja astu portista sisään.</div></div>`;
+  if(netGuest()){B.querySelectorAll('[data-mob]').forEach(b=>{if(MOBDEF[b.dataset.mob].ai==='rboss')b.remove();});const R=B.querySelectorAll(':scope>.devRow');for(let i=1;i<R.length;i++)R[i].remove();
+    B.insertAdjacentHTML('beforeend','<div class="devRow"><small class="devNote">Vieraana olento syntyy isännän maailmaan. Pomot ja ulottuvuudet: vain isäntä.</small></div>');}   /* v4.49 */
   B.querySelectorAll('[data-mob]').forEach(b=>b.onclick=()=>devSpawnMob(b.dataset.mob));
   B.querySelectorAll('[data-endp]').forEach(b=>b.onclick=()=>{closePanels();setTimeout(endPreview,300);});   // v3.61 DEV
   B.querySelectorAll('[data-heal]').forEach(b=>b.onclick=()=>{flags.moorHeal=flags.moorHeal?0:1;renderDevM();});
@@ -292,7 +296,7 @@ function renderDevM(){const B=$('#devMBody');if(!B)return;
   B.querySelectorAll('[data-circle]').forEach(b=>b.onclick=()=>{devLeaveDun();const L=LOC.circle;P.pos.set(L.x+10,terrainH(L.x+10,L.z),L.z);P.vy=0;P.vel.set(0,0,0);camYaw=Math.atan2(10,0);P.yaw=camYaw+Math.PI;msg('DEV: Kalmankehä.','loot');closePanels();});
   B.querySelectorAll('[data-dvm]').forEach(c=>c.onclick=()=>{DEVF[c.dataset.dvm]=DEVF[c.dataset.dvm]?0:1;saveDevF();renderDevM();});}
 // luo olennon 3 m pelaajan eteen (kameran katsesuunta). Ulottuvuudessa ulottuvuusversio; pomot nousevat maasta herätysanimaatiolla.
-function devSpawnMob(type){const d=MOBDEF[type];if(!d)return;const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),x=P.pos.x+fx*3,z=P.pos.z+fz*3;
+function devSpawnMob(type){const d=MOBDEF[type];if(!d)return;if(typeof netDevSpawnG==='function'&&netDevSpawnG(type))return;   /* v4.49 vieras: isännän kautta */const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),x=P.pos.x+fx*3,z=P.pos.z+fz*3;
   const m=P.inDun?spawnMob(type,x,z,{y:DUN.y,dun:true}):spawnMob(type,x,z);m.devSpawn=1;m.yaw=Math.atan2(-fx,-fz);m.home={x,z};
   if(d.ai==='rboss'){m.realm=P.realm||REALM_IDS.find(id=>REALMS[id].boss===type)||REALM_IDS[0];m.riseY=m.pos.y;bossHide(m,(d.fh||4)+1.5);m.state='rise';m.t=0;m.woke=0;}
   else if(d.ai==='boss'){m.riseY=m.pos.y;bossHide(m,7.5);m.state='rise';m.t=0;m.woke=0;if(!boss||boss.dead)boss=m;}

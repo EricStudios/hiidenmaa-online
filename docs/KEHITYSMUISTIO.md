@@ -34,7 +34,13 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   pyyntöinä (`mh`/`mi`, isäntä tarkistaa), nuolet näkyvät kaikille (`arw`). Tappo → XP tappajalle (`mobKillStats`), saalis isännän maailmaan.
   **PÄÄTÖS (käyttäjä 16.12. "tuntuu samalta"):** olentojen määrää ja vaikeutta ei kerrota pelaajamäärällä – sama tiheys jokaisen pelaajan ympärillä.
   Isännän kuolema ei enää pysäytä maailmaa vierailta (`netDeadStep`).
-  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.06.
+  (vaihe 4 siirtyi: ensin v4.49 käyttäjän valikko- ja DEV-toiveet)
+- **Versio 4.49 (m0.06) – valikot, pysyvä koodi, DEV moninpelissä** (käyttäjä 16.12., samaan PR:ään kuin vaihe 3): päävalikon logo vasemmalla, riimukoriste
+  venytettynä logon alareunaan (läpinäkyvämpi, ei hover-nykintää), **Näppäimet-nappi pois päävalikosta** (Asetusten 1. välilehti), Moninpeli-näkymä korteilla
+  samaan teemaan kuin Yksinpeli. **PÄÄTÖS:** moninpelimaailmalla oma pysyvä koodi (Uusi koodi vaihtaa pysyvästi). **PÄÄTÖS:** vieraan DEV vain isännän
+  luvalla (DEV-valikko › DEV-tila kaikille → vieraat latautuvat samaan peliin). **PÄÄTÖS: reilu peli** – DEV-tilassa avaaminen kysytään (moninpelissä muiden
+  pelattua kahdesti), merkintä "DEV käytetty". DEV-salasana **060648**. Pysäytetyn pelin valikko piirtää 3D:n enintään 5/s, koristeanimaatiot pysähtyvät pelin aikana.
+  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.07.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1014,7 +1020,23 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
-### v4.48 = m0.05 (Online vaihe 3: olennot ja taistelu, 16.12.)
+### v4.49 = m0.06 (käyttäjä 16.12.: valikot, pysyvä koodi, DEV moninpelissä, reilu peli)
+- Päävalikko: `.tRunes` välilyönnein + `text-align-last:justify`, leveys = logon leveys, `margin-top:-14px`, `opacity:.28`, ei animaatiota eikä hover-siirtymää
+  (letter-spacing-siirtymä uudelleenasetteli → nykintä, KORJAUKSET 208). `#bKeys` poistettu (main.js `BH_IDS` → `bNet`), Asetukset-nappi avaa viimeisimmän välilehden.
+- Valikon keveys: `#menu.inGame:not(.animKeep)` pysäyttää logon SVG-animaatiot ja ONLINE-kipinät (`animKeep` = `SET.menuAnimKeep`); pysäytetty peli
+  (`state==='paused'&&!pauseRun`) piirtää 3D:n enintään `PAUSE3D_GAP` 200 ms välein, heti `pause3dDirty` (applyGfx, pauseGame) tai läpinäkyvän valikon aikana; säteitä ei tyhjennetä.
+- Moninpeli-näkymä (netmenu.js): `nmTags`, `.netTop`/`.netSec`/`.netLbl`/`.netCodeRow`, kortit `.world.mpw` (`.wCode`, `data-mcode`), `.world.spw`; tuplaklikkaus = Isännöi.
+- Pysyvä koodi (net.js): `netWorldCode(make)`/`netWorldCodeSet`, `netHostPeer(…,keep)` `NET_ID_TRIES` 8 × `NET_ID_WAIT` 2,5 s, `NET.tmpCode`; `netNewCode` tallentaa;
+  `netHostWhenReady` käyttää maailman koodia (tyhjä ei palautunut, KORJAUKSET 206); save.js `worldMove` kopio poistaa `.code`.
+  Uusi koodi välitetään pelissä oleville `{t:'code'}` → `netGuestCode` päivittää `hmo_netjoin`:n (muuten DEV-lataus palasi vanhalla koodilla, KORJAUKSET 209).
+- DEV (uusi `js/netdev.js`, `NDEV`): `netDevAll` (lippu jokaiselle, `{t:'dev',on,tk}`), `netDevApply` (`hmo_devg`, `hmo_netcarry`, `NET.ending` ennen latausta – KORJAUKSET 207),
+  `netCarryTake`, `netDevSpawnG`/`netDevData` (`dsp`, `NDEV_SPAWN_R` 14 m), `netDevRowHTML`; welcome sisältää `dev` ja aina lipun; `netSess` `dev`.
+  ai.js `tpUnseen()` (korvaa `devOn('unseen')`), sijaintilippu 2048, `netMobTgt` näkymätön viimeisenä; vieraalla `timeSpd()` = isännän `ts` (env), `worldSpd()` 1.
+- Reilu peli (save.js): `fairGate(L,i,go)`, `worldMarkDev`, `worldGuestSeen` (meta `.gn`, enintään 12), `saveGame` merkitsee `.dev`; kortin merkki `.wTag.dev`.
+- DEV-salasana `DEV_PW` 060648 (settings.js; vieraana kytkin kertoo, että DEV:n antaa isäntä).
+- Testit: nettest + 8 (pysyvä koodi, Uusi koodi pysyvä, kopio oma koodi, DEV-esto ilman omaa DEV:iä, DEV kaikille lukittuun peliin, vieraan DEV-rajat, DEV pois),
+  tarkistus +1 rivi v4.49 (2 riviä päivitetty: v2.15 tpUnseen, DEV-salasana).
+
 - Uusi `js/netmobs.js` (`NMOB`; nimi ei `NETM`, se on netmenu.js:n – KORJAUKSET 202). Viestit: isäntä → vieras `mc` (luonti: nid, tyyppi, koko, liput
   puukko/jousi, maxHp, tila), `ms` (`l` lähellä, `f` kaukana; tila = [x,y,z,suunta,HP,tila,lisät]), `mk` (kuolema: nid, tappaja, tuhka, aurinko), `mr` (poisto),
   `hurt` (`l` = osumat {d vahinko, x/z lähde, n nimi, ty tyyppi, b pomo, c osumaääni, sz koko} tai {ig:1} sytytys; `kb` tönäisy [kbx,kbz,vy]), `mmsg` (olennon viesti vieraalle), `arw` (nuoli kaikille); vieras → isäntä `mh` (osuma:

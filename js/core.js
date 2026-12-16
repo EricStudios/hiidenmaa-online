@@ -1,10 +1,12 @@
 /* Hiidenmaa – core.js
    Apuvälineet: matematiikka, kohina, satunnaisluvut */
 'use strict';
-window.__JSV='4.48';   // v1.58: versiotarkistus (index.html vertaa window.HV:hen; eroaa → välimuisti antoi vanhoja tiedostoja)
+window.__JSV='4.49';   // v1.58: versiotarkistus (index.html vertaa window.HV:hen; eroaa → välimuisti antoi vanhoja tiedostoja)
 // KEHITYSTILA (v0.74; v1.82: oletus POIS, päälle Asetukset › Ohjaus ja ääni › alin rivi, localStorage hmo_devon, ?dev=1 vain omalla koneella: localhost/file – v3.79, julkaistussa pelissä vain salasanalla): DEV → kestävyys ei kulu, korkein taso (kaikki ohjeet auki), ei painorajaa,
 // V pohjassa liikkuu 10× nopeammin (v0.77; ennen Alt/Ö), Ä avaa DEV-valikon (sää, aika, terveys, kylläisyys), vasemmassa alakulmassa merkki "DEV-tila". Poista käytöstä: DEV=false.
-const DEV=(()=>{try{if(/[?&]dev=1/.test(location.search)&&/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname))localStorage.setItem('hmo_devon','1');return localStorage.getItem('hmo_devon')==='1';}catch(e){return false;}})();
+const DEV=(()=>{try{if(/[?&]dev=1/.test(location.search)&&/^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname))localStorage.setItem('hmo_devon','1');
+  if(sessionStorage.getItem('hmo_netjoin'))return sessionStorage.getItem('hmo_devg')==='1';   /* v4.49 vieraana DEV vain isännän luvalla (netdev.js) */
+  return localStorage.getItem('hmo_devon')==='1';}catch(e){return false;}})();
 // v0.93 DEV-täpät (DEV-valikko Ä, muistetaan selaimessa): god = ei voi kuolla eikä ota vahinkoa, food = ei nälkää, stam = rajaton kestävyys,
 // lvl = korkein taso, weight = ei painorajaa. Oletus: aiemmat DEV-edut päällä, uudet pois.
 // v1.91: bossLine = pomohuoneen ääriviiva ulottuvuudessa (Ö-valikko). v1.92: route = reittiviiva pomohuoneeseen (Ö), noclip = seinien ja

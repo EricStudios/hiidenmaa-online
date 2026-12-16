@@ -213,7 +213,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return a||'virhe: seinän takaa ylettyy tai edestä ei';}finally{for(const q of made)if(pieces.includes(q))removePiece(q);}});
   t('v2.15 DEV Näkymätön (Ä): olennot eivät huomaa pelaajaa, lyönti suututtaa, päälle kytkeminen lopettaa jahdin',()=>{const o=DEVF.unseen,ms=[];try{
     DEVF.unseen=1;const w=spawnMob('susi',P.pos.x+50,P.pos.z+50,{noBorn:1});ms.push(w);w.state='chase';w.angry=true;w.losT=0;const dx=P.pos.x-w.pos.x,dz=P.pos.z-w.pos.z;
-    const a=devOn('unseen')===DEV&&/devOn\('unseen'\)&&playTime-\(m\.pHit/.test(updateMobs.toString())&&/devOn\('unseen'\)/.test(temperAI.toString())&&/devOn\('unseen'\)/.test(archerAI.toString());
+    const a=devOn('unseen')===DEV&&tpUnseen()===DEV&&/tpUnseen\(\)&&playTime-\(m\.pHit/.test(updateMobs.toString())&&/tpUnseen\(\)/.test(temperAI.toString())&&/tpUnseen\(\)/.test(archerAI.toString());   /* v4.49 tpUnseen = kohdepelaajan Näkymätön (moninpeli) */
     const b='unseen' in DEVF&&/data-big="\$\{k\}"/.test(renderDev.toString())&&/'unseen','Näkymätön'/.test(renderDev.toString());
     return a&&b||`virhe havaitseminen ${a} valikko ${b}`;}finally{DEVF.unseen=o;for(const m of ms)if(mobs.includes(m))mobRemove(m);}});
   t('v2.16 ääniprojektit kansioissa: olennot_aanet/ ja olennot_toiminnot/ (raw, valmiit, lista), manifestin f-polku, kivivartija ei lainaa (v2.23 omat äänet)',()=>{
@@ -1145,8 +1145,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('sivun vaihto',CHOP_ARC>0&&CHOP_RET>.3&&typeof chopRetOn==='function');
     return e.length?'virhe: '+e.join(', '):true;});
   t('v3.21: valikon nappien ohjerivit vain kunnes nappia on käytetty, asetus Näytä valikon nappien ohjeet aina (oletus pois)',()=>{
-    const o0=localStorage.getItem(BH_KEY),s0=SET.alwaysBtnHints;try{localStorage.removeItem(BH_KEY);bhApply();const b=$('#bKeys'),sm=b.querySelector('small.bh');const v1=getComputedStyle(sm).display!=='none';
-      bhMark('bKeys');bhApply();const v2=getComputedStyle(sm).display==='none';SET.alwaysBtnHints=true;hintApply();const v3=getComputedStyle(sm).display!=='none';
+    const o0=localStorage.getItem(BH_KEY),s0=SET.alwaysBtnHints;try{localStorage.removeItem(BH_KEY);bhApply();const b=$('#bMenuToggle'),sm=b.querySelector('small.bh');const v1=getComputedStyle(sm).display!=='none';
+      bhMark('bMenuToggle');bhApply();const v2=getComputedStyle(sm).display==='none';SET.alwaysBtnHints=true;hintApply();const v3=getComputedStyle(sm).display!=='none';
       return SET_DEF.alwaysBtnHints===false&&SET_PAGES.ctl.includes('alwaysBtnHints')&&v1&&v2&&v3&&!!document.querySelector('#bWorldsS .bh')||`${v1} ${v2} ${v3}`;}
     finally{if(o0===null)localStorage.removeItem(BH_KEY);else localStorage.setItem(BH_KEY,o0);SET.alwaysBtnHints=s0;hintApply();bhApply();}});
   t('v3.20: Enter vahvistaa varmistuksen, Aloita seikkailu käynnistää ensimmäisen maailman, intron usva alusta asti ja pilvet pois vasta alhaalla, intron ohitus vain hiirellä (ensimmäistä ei voi), ei liikettä latauksessa, äänet −20/−40 %, työkaluvinkki heti, tasonimike vain repussa',()=>{
@@ -1425,7 +1425,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
     ck('kilpi',/equipped\('shield'\)/.test(updatePlayer.toString().slice(0,4000)));
     for(const c of CAMPS){const A=c.rot*Math.PI/4,bx0=c.x+Math.sin(A)*1.6+Math.cos(A)*1.4,bz0=c.z+Math.cos(A)*1.6-Math.sin(A)*1.4;ck('pino '+c.k,!c.pile||Math.hypot(c.pile.x-bx0,c.pile.z-bz0)>1.1);}
-    ck('dev',DEV_PW==='0606'&&typeof devPwDialog==='function');ck('lataus',SET_DEF.ldSndM==='all');
+    ck('dev',DEV_PW==='060648'&&typeof devPwDialog==='function');ck('lataus',SET_DEF.ldSndM==='all');
     ck('tuli',FIRE_DPS_P===8&&FIRE_DPS_M===10);ck('jahti',CHASE_MEM===MOB_MEM*.6);ck('pelottava',SCARY_MISS_CH===.9);
     ck('malmi',ORE_DAYS===5&&/respD/.test(killNode.toString())&&/rockReady/.test(regrowForest.toString())&&/siteBlocked/.test(regrowForest.toString()));   // v3.06 kivet arvotaan nukkuessa
     ck('oksat',PICK_FAR.has('oksa')&&PICK_FAR.has('marjat')&&PICK_FAR.has('sieni')&&PICK_FAR_D===60&&PICK_T===600&&PICK_K===.2&&/pickFarTick/.test(update.toString()));   // v3.06 kaikki poimittavat
@@ -2363,6 +2363,28 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(tpMaxHp()!==maxHp()||tpArmedW()!==curWeapon()&&tpArmedW().cat!==curWeapon().cat)e.push('tp-apurit');
     if(!(NM_NEAR<NM_FAR&&NM_HZ>=5&&NM_FAR_T>=1/NM_HZ&&NM_CAP_R>=NM_NEAR&&NM_DMG_MAX>0&&NM_MELEE_R<=12))e.push('vakiot');
     if(/\bSET\./.test(L.length&&String([nmHostTick,netMobData,netMobDataG,netMobDolls,nmInterp,netMobTgt,netHurtG])))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.49 (m0.06) käyttäjä: päävalikko (logo vasemmalla, riimut venytettyinä logon alla, ei Näppäimet-nappia, kevyt pelin aikana), moninpelinäkymä korteilla, maailman pysyvä koodi, DEV moninpelissä isännän luvalla, reilun pelin varmistus',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
+    if($('#bKeys')||!/Näppäimet/.test($('#bMenuToggle').textContent))e.push('Näppäimet-nappi');if(SET_TABS[0][0]!=='keys')e.push('näppäimet ensimmäisenä');
+    {const r=$('.mTitle .tRunes'),rs=getComputedStyle(r),lg=$('.mTitle .tLogo');if(rs.textAlignLast!=='justify'&&lg||+rs.opacity>.5||rs.transitionProperty!=='none'&&rs.transitionDuration!=='0s'||rs.animationName!=='none')e.push('riimukoriste (venytys, läpinäkyvyys, ei hover-siirtymää)');
+      if(lg&&Math.abs(r.getBoundingClientRect().width-lg.getBoundingClientRect().width)>8)e.push('riimut eri levyiset kuin logo');if(getComputedStyle($('.mTitle')).display==='flex')e.push('otsikko keskitetty (käyttäjä: vasemmalle)');}
+    if(typeof PAUSE3D_GAP!=='number'||!/pause3dDirty/.test(String(applyGfx))||!/animKeep/.test(String(refreshMenu)))e.push('valikon keveys pelin aikana');
+    if(DEV_PW!=='060648')e.push('DEV-salasana');
+    if(!(i('js/netdev.js')>i('js/netmobs.js')&&i('js/netdev.js')<i('js/netmenu.js')))e.push('järjestys');
+    /* yksinpeli: ei vaikutusta */
+    if(netWorldCode(true)!==''&&curList!=='mp')e.push('netWorldCode yksinpelissä');if(netDevAll(true)!==false||NDEV.all||netDevSpawnG('susi')!==false||netDevRowHTML()!=='')e.push('netdev yksinpelissä');
+    if(tpUnseen()!==devOn('unseen')||timeSpd()!==(DEV&&DEVF.tspd>0?DEVF.tspd:1)||nwEnv().ts!==timeSpd())e.push('tpUnseen/timeSpd/ts');
+    for(const [f,k] of [[devSpawnMob,'netDevSpawnG'],[netHostData,'netDevData'],[netGuestData,'netDevApply'],[netGuestResume,'netCarryTake'],[netMyState,'2048'],[nmProxy,'unseen'],[netMobTgt,'unseen'],[saveGame,'o.dev=1'],[netHostJoin,'worldGuestSeen'],[nmHost,'fairGate'],[renderDev,'netDevRowHTML'],[netHostStart,'netWorldCode'],[netNewCode,'netWorldCodeSet']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(/devOn\('unseen'\)/.test(String(updateMobs)+String(archerAI)+String(eatStep)+String(drinkStep)+String(bornScared)))e.push('ai lukee devOn(unseen)');
+    /* reilu peli: ilman DEV:iä suoraan peliin, ei merkintää */
+    {let n=0;fairGate('sp',0,()=>n++);if(!DEV&&n!==1)e.push('fairGate');}
+    /* kortit: DEV-merkki ja moninpelin koodi */
+    {const k1='hmo_slots',k2='hmo_mp_slots',o1=localStorage.getItem(k1),o2=localStorage.getItem(k2),vw=$('#menu').dataset.view;try{
+      localStorage.setItem(k1,JSON.stringify([{name:'R1',at:1,day:1,lvl:1,mapId:0,min:0,dev:1}]));localStorage.setItem(k2,JSON.stringify([{name:'M1',at:1,day:1,lvl:1,mapId:0,min:0,code:'ABCDEF',gn:['X']}]));
+      renderWorlds();if(!$('#worlds .wTag.dev'))e.push('DEV-merkki yksinpelin kortissa');$('#menu').dataset.view='net';netMenuRender();
+      const v=$('#netView');if(!v.querySelector('.netTop .netSec.netJoin')||!v.querySelector('.world.mpw .wCode b')||v.querySelector('.world.mpw .wCode b').textContent!=='ABCDEF'||!v.querySelector('[data-mcode="0"]'))e.push('moninpelinäkymä');
+      if(!/delete o\.code/.test(String(worldMove)))e.push('kopio saa saman koodin');}
+      finally{if(o1===null)localStorage.removeItem(k1);else localStorage.setItem(k1,o1);if(o2===null)localStorage.removeItem(k2);else localStorage.setItem(k2,o2);$('#menu').dataset.view=vw;renderWorlds();}}
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.46 (m0.03) käyttäjä: vieras putoaa → häivytys päävalikkoon ilman uudelleenlatausta; uusi koodi ja lukko; viimeisin koodi; nimen vaihto; tauko vain isännältä; chat-ääni ja mobiilipaikka',()=>{const e=[];
     if(/location\.reload/.test(String(netGuestEnd))||!/nmLeave/.test(String(netGuestEnd))||!/dirty:true/.test(String(netGuestEnd)))e.push('netGuestEnd');
