@@ -19,6 +19,36 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
 | 7 | Yhteispelin työkalut: pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu | valmis (v4.54 m0.11) |
 
+### AVOIMET – tehtävä seuraavaksi (kirjattu 17.12. PR 15:n mergen jälkeen, ei pelkkiä ideoita)
+
+Seuraava työ aloitetaan tästä listasta. Merkitse kohta tehdyksi (~~yliviivaus~~ + versio), älä poista. Lähde: v4.56-testiajo (`nettest` 191 OK / 4 virhettä,
+`tarkistus` 1 virhe) ja käyttäjän pyynnöt, joita ei vielä toteutettu.
+
+**A. Testivirheet v4.56-ajosta (korjaa ensin, aja testit kahdesti – satunnaiset erotetaan oikeista):**
+1. `nettest` "v4.52 vieras kaataa ulottuvuuspomon" – tulos `[[{},0,0],[{},2,[2,38],38,[slam,fl,roar,msg,sw]]]`: avain/kaatuminen/XP ei toteudu isännällä.
+   Rivi meni läpi v4.55:ssä → epäily v4.56:n tulilinjan tähtäys (`nbLineAim` dungeons.js `fireLine`) tai satunnaisuus. Selvitä, korjaa peli tai testi.
+2. `nettest` "v4.56 vapa muille" – isännällä vieraan `heldKey` "" ja `rig` null, pakki `kalapakki#2` OK. Todennäköinen syy testissä: virveli vie molemmat kädet,
+   ja pakin asettaminen toiseen käteen riisuu vavan. Korjaa testi (vapa ja pakki erikseen) ja varmista, että peli näyttää vavan, kun se oikeasti on kädessä.
+3. `nettest` "v4.56 saatu kala roikkuu" – `[null,false]`; seurausta kohdasta 2 (`tkDangle` vaatii vavan kädessä). Uusinta kohdan 2 jälkeen.
+4. `nettest` "v4.56 sankarin laatta rakentajan nimellä" – palautti epätoden (ei poikkeusta). Selvitä: saako vieraan rakentama laatta `p.data.hn/hu/hl`
+   (`netPlaqOwner`, `NETW.by`), välittyykö data `pieceSaveData`:n kautta, vai odottaako testi liian vähän.
+5. `tarkistus` "v3.06 iso päivitys … onkiminen" – `onki true true false idle 0`, satunnainen (meni läpi uusinnassa jo v4.55:ssä). Tee rivistä vakaa
+   (odotus/ajastus), ettei oikea vika huku satunnaisvirheisiin.
+
+**B. Käyttäjän pyynnöt, joita ei vielä toteutettu:**
+6. **QR-koodi ja suora liittymislinkki** – **PÄÄTÖS (käyttäjä 17.12.): QR-koodi halutaan, kun se on mahdollinen ja toimii hienosti** (luettava puhelimella
+   heti, siisti ja teemaan sopiva; jos jokin osa ei toimi luotettavasti, se jätetään pois ja kerrotaan syy). Arvio 16.–17.12.: `?liity=KOODI` liittää suoraan (isäntä paikalla, koodi voimassa,
+   ei lukittu; muuten selkeä syy). Isäntäkortin oikealle QR + "Kopioi liittymislinkki"; oma QR-kooderi (ei ulkoisia/maksullisia palveluja), tummanruskea
+   pergamentilla, napautus vaihtaa mustavalkoiseksi, valikkoon palatessa takaisin teemaan. Rajoitus kerrotaan: toimii vain kun isäntä on pelissä.
+7. **Lopputeksteissä aina "sinulle"** (ending.js `endEsc(nm||'Sinulle')`): suurin kiitos aina "sinulle", ei pelaajan nimeä vaikka nimi on asetettu.
+8. **Vaihe 8 – tilannekatsaus (ajastettu tehtävä 17.12. klo 5.16):** onko peli valmis; optimointi (3+ pelaajaa: kaukaisten olentojen piirtoraja muille,
+   synnytyksen jako pelaajittain, viestimäärät); reiluus 1 vs 2 vs 3 pelaajaa (läpäistävyys, ohjeet); arkkujen täyttyminen ja hukatut esineet moninpelissä;
+   pahuuden herätys (kierros); visuaaliset tehosteet ja voitot; ensimmäinen läpäisy ja lopputekstit moninpelissä. Lopuksi lista asioista, joihin ei otettu kantaa.
+
+**C. Ideajono (päätetään ennen toteutusta, kysy tai perustele):** yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, anto-/kauppaikkuna
+toiselle pelaajalle, isännän vapautus hylätylle hautakasalle, isännän tallennus vieraan isoista siirroista, pomomusiikki vieraalla ulottuvuudessa,
+ulottuvuuden olentojen uusiutumisjono (`flags.mq`) isännän ulkopuolisissa tiloissa.
+
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 
 Käyttäjä: "saa valita, haluaako yksinpeliin vai moninpeliin, vanhojakin maailmoja voi avata moninpeliksi milloin haluaa, moninpelit tallentuvat
