@@ -1,0 +1,114 @@
+'use strict';
+/* Hiidenmaa Online – netpvp.js (v4.50 = m0.07, käyttäjä 17.12.): pelaajat voivat lyödä toisiaan ja kaikki toiseen pelaajaan liittyvä näkyy muille.
+   PVP: lyönti tai nuoli toiseen pelaajaan toimii kuten olentoon (sama vahinko, tönäisyn matka, veri, osumaääni, numero, sytytys soihdulla/tulinuolella).
+     Lyöjän kone tunnistaa osuman muiden hahmoihin (NP, sama kaari, ulottuma ja näköyhteys kuin olennoilla) → vieras {t:'pv'} isännälle → isäntä
+     tarkistaa (etäisyys, nuolen lähtö, tahti, enimmäisvahinko) ja välittää kohteelle {t:'pvh'} → kohteen oma hurtPlayer (torjunta, panssari, kuolema).
+     Tönäisy: olennon nopeus vaimenee 6/s, pelaajan P.kb 4,5/s → kerroin PV_KB_K = 4,5/7,5 (sama matka).
+   SUOJA: PV_PROT_T 2 s pelaajia vastaan peliin tullessa ja herätessä (olennot voivat satuttaa kuten ennenkin), lippu 8192 → muut eivät näe osumaa.
+   TEHOSTEET MUILLE: jatkuvat tilat sijaintiviestin lipuissa (net.js netMyState: 4096 palaa, 8192 suoja, 16384 jousi viritetty, 32768 istuu, 65536 kaivertaa,
+     paikka 9 = kohon/vieheen paikka) → hahmolla liekit, soihdun valo, asennot ja onkisiima; kertatapahtumat {t:'pfx'} (osuma: veri, numero, ääni; syöminen;
+     kaatuminen pelaajan iskuun) jonossa ja kerran ruudussa, isäntä välittää vain PV_FX_R säteellä oleville. Kuollut hahmo: verilammikko kuten omalla. */
+const PV_PROT_T=2,PV_KB_K=.6,PV_DMG_MAX=150,PV_RATE=8,PV_FX_R=90,PV_R=.38,PV_POOL_T=1.2;
+const NETPV={mode:'off',protU:0,on:false,wasDead:false,q:[],qT:-1};
+
+/* ---------------- oma tila ---------------- */
+function pvOn(){return typeof NET!=='undefined'&&NET.mode!=='off'&&started;}
+function pvProt(){return playTime<NETPV.protU;}
+/* lisäliput ja kohon paikka sijaintiviestiin (net.js netMyState) */
+function pvFlags(){return (P.burnT>0?4096:0)|(pvProt()?8192:0)|(P.drawing&&P.bowDraw>.1?16384:0)|(P.sit?32768:0)|(P.carve?65536:0);}
+function pvFishEnd(){if(typeof FS==='undefined'||!FS.bob||!FS.bob.visible||!FS.bob.parent)return 0;const p=FS.bob.position;return [+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2)];}
+function netPvpTick(){if(NETPV.mode!==NET.mode){NETPV.mode=NET.mode;NETPV.on=false;}if(!pvOn()){NETPV.on=false;NETPV.q.length=0;return;}
+  if(!NETPV.on){NETPV.on=true;NETPV.protU=playTime+PV_PROT_T;}   /* peliin tullessa */
+  if(P.dead)NETPV.wasDead=true;else if(NETPV.wasDead){NETPV.wasDead=false;NETPV.protU=playTime+PV_PROT_T;}   /* herätessä */
+  if(!NETPV.q.length)return;const l=NETPV.q.splice(0);
+  if(NET.mode==='guest')nwUp({t:'pfx',l});else pvRelay(NET.id,P.pos,l);}
+function netFxEv(e){if(pvOn()&&NETPV.q.length<12)NETPV.q.push(e);}
+/* oma osuma (hurtPlayer): veri ja numero muille; osumaäänen laji tarkentuu samassa ruudussa (audio.js tgHit → netFxCat) */
+function netFxHurt(d,hx,hz){if(!pvOn())return;NETPV.qT=playTime;netFxEv({k:'h',d:Math.round(d),hx:nwR(hx),hz:nwR(hz),by:NETPV.by||''});}
+function netFxCat(cat,x,z){if(!pvOn()||NETPV.qT!==playTime||Math.abs(x-P.pos.x)>.01||Math.abs(z-P.pos.z)>.01)return;const e=NETPV.q[NETPV.q.length-1];if(e&&e.k==='h')e.c=String(cat).slice(0,16);}
+
+/* ---------------- PvP: lyöjä ---------------- */
+function pvTargets(){const L=[];if(!pvOn()||typeof NP==='undefined')return L;for(const o of NP.values()){const g=o.f.g,fl=o.fl|0;if(!g.visible||fl&16||fl&8192)continue;L.push(o);}return L;}
+/* actions.js doMeleeHit: sama kaari, ulottuma ja näköyhteys kuin olennoilla */
+function netPvpMelee(w,dmg,fx,fz){const L=pvTargets();let hit=false;
+  for(const o of L){const p=o.f.g.position,dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz);if(d>w.range+PV_R||Math.abs(p.y-P.pos.y)>3)continue;
+    if(d>PV_R+.4&&(dx*fx+dz*fz)/d<.45)continue;if(!losClear(P.pos.x,P.pos.y+1.3,P.pos.z,p.x,p.y+1.5,p.z))continue;
+    pvSend(o,dmg,w.dt,dx,dz,(w.kb||1.5)*KB_V*PCOMBAT,torchLit(),0);
+    if(!hit)plSnd('osumat',w.dt==='blunt'?'osuma_murskaus':'osuma_isku',{pos:{x:p.x,y:p.y+1.3,z:p.z}});hit=true;}
+  return hit;}
+/* state.js updateProjs: oma nuoli osuu toisen hahmoon */
+function netPvpArrow(p,pos){for(const o of pvTargets()){const g=o.f.g.position;if(dist2(pos.x,pos.z,g.x,g.z)<(PV_R+.3)**2&&pos.y>g.y-.2&&pos.y<g.y+2){
+    const head=pos.y>g.y+1.5;pvSend(o,p.dmg*(head?1.1:1),'pierce',p.v.x,p.v.z,4,!!p.fire,1);hitMarker(pos.x,pos.y,pos.z,head);if(head)floatText('Pääosuma!',pos.x,pos.y+.4,pos.z,'#ff5a4a');return true;}}
+  return false;}
+/* 'vis'-nuoli (toisen ampuma) pysähtyy omaan hahmoon tai toisen hahmoon – vain kuva, osuman päättää ampuja */
+function netPvpVisHit(pos){if(!pvOn())return false;if(!P.dead&&dist2(pos.x,pos.z,P.pos.x,P.pos.z)<(PV_R+.3)**2&&pos.y>P.pos.y-.2&&pos.y<P.pos.y+2)return true;
+  for(const o of pvTargets()){const g=o.f.g.position;if(dist2(pos.x,pos.z,g.x,g.z)<(PV_R+.3)**2&&pos.y>g.y-.2&&pos.y<g.y+2)return true;}return false;}
+function pvSend(o,dmg,dt,kx,kz,kb,fr,ar){const p=o.f.g.position,l=Math.hypot(kx,kz)||1;
+  bleed(p.x,p.y+1.2,p.z,'blood',.45,dmg,P.inDun,kx/l,kz/l,kb);if(typeof rumble==='function')rumble('hit',.8);   /* heti oma palaute (numero tulee kohteelta) */
+  const e={to:o.id,d:nwR(clamp(dmg,0,PV_DMG_MAX)),dt:String(dt||'blunt').slice(0,8),kx:nwR(kx),kz:nwR(kz),kb:nwR(clamp(kb,0,80)),fr:fr?1:0,ar:ar?1:0};
+  if(NET.mode==='guest')nwUp(Object.assign({t:'pv'},e));else pvDeliver(NET.id,NET.name,P.pos.x,P.pos.z,e);}
+/* isäntä: vieraan lyönti toiseen pelaajaan (palauttaa true, jos viesti kuului tänne) */
+function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.isArray(d.l))pvRelay(pid,T.pos,d.l.slice(0,12));return true;}
+  if(d.t!=='pv')return false;const T=NMOB.tg.get(pid),g=NET.conns.get(pid);if(!T||T.dead||!g||!nwFin(+d.d,+d.kx,+d.kz,+d.kb))return true;
+  const now=performance.now()/1000;T.ptok=Math.min(PV_RATE,(T.ptok??PV_RATE)+(now-(T.ptokT||now))*PV_RATE);T.ptokT=now;if(T.ptok<1)return true;T.ptok-=1;
+  const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||U.inDun!==T.inDun)return true;const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
+  if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;
+  pvDeliver(pid,g.name,T.pos.x,T.pos.z,{to:d.to,d:clamp(+d.d,0,PV_DMG_MAX),dt:String(d.dt||'blunt').slice(0,8),kx:+d.kx,kz:+d.kz,kb:clamp(+d.kb,0,80),fr:d.fr?1:0});return true;}
+function pvDeliver(by,name,x,z,e){const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
+/* kohde: oma hurtPlayer kuten olennon iskussa (vieras: {t:'pvh'} isännältä) */
+function netPvpApply(e){if(!pvOn()||P.dead||pvProt()||!nwFin(+e.d,+e.x,+e.z,+e.kx,+e.kz,+e.kb))return;
+  const hk=HURT_K,hp=P.hp,n=String(e.n||'Pelaaja').slice(0,20);P.lastMob={n,type:'pvp',boss:false,t:playTime};NETPV.by=String(e.by||'');
+  HURT_K=1/Math.max(.01,cycDmgK());try{hurtPlayer(clamp(+e.d,0,PV_DMG_MAX),+e.x,+e.z);}finally{HURT_K=hk;NETPV.by='';}   /* kierroksen pomokerroin ei koske pelaajia */
+  if(!(P.hp<hp||P.dead))return;tgHit(e.dt==='blunt'?'murskaus':e.dt==='pierce'?'nuoli':'isku',P.pos.x,P.pos.y+1.1,P.pos.z);
+  const l=Math.hypot(+e.kx,+e.kz)||1,kb=clamp(+e.kb,0,80)*PV_KB_K;P.kbx=clamp((P.kbx||0)+e.kx/l*kb,-40,40);P.kbz=clamp((P.kbz||0)+e.kz/l*kb,-40,40);
+  if(e.fr&&canIgnitePlayer()){P.burnT=4;P.igniteCd=playTime+3;}
+  if(P.dead)netFxEv({k:'k',by:String(e.by||''),n});}
+
+/* ---------------- tapahtumat muille ---------------- */
+/* isäntä: näytä itse ja välitä lähellä oleville (ei lähettäjälle) */
+function pvRelay(id,pos,l){if(id!==NET.id)netPfxShow(id,l);
+  const all=l.some(e=>e&&e.k==='k');   /* kaatuminen chattiin kaikille */
+  for(const g of NET.conns.values()){if(!g.joined||g.id===id)continue;const U=NMOB.tg.get(g.id);if(all||U&&dist2(U.pos.x,U.pos.z,pos.x,pos.z)<PV_FX_R*PV_FX_R)netSend(g.r,{t:'pfx',id,l});}}
+function netPvpDataG(d){if(d.t==='pvh'){netPvpApply(d);return true;}if(d.t==='pfx'){if(Array.isArray(d.l))netPfxShow(String(d.id||''),d.l.slice(0,12));return true;}return false;}
+function pvName(id){return id===NET.id?NET.name:NET.names.get(id)||(id===NET.hostId?NET.hostName:'')||'Pelaaja';}
+function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
+  for(const e of l){if(!e||typeof e!=='object')continue;
+    if(e.k==='k'){const t=e.by===NET.id?`${pvName(id)} kaatui iskuusi.`:`${pvName(id)} kaatui pelaajan ${pvName(String(e.by||''))} iskuun.`;msg(t.slice(0,90));if(typeof chatAdd==='function')chatAdd('',t,true);continue;}
+    if(!o||!o.f.g.visible)continue;const p=o.f.g.position;
+    if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
+      floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;}
+    else if(e.k==='e'){o.eatT=1.4;plSnd('kaytto',e.l?'juominen':'syominen',{pos:{x:p.x,y:p.y+1.5,z:p.z}});}}}
+
+/* ---------------- muiden hahmojen tehosteet (netplayers.js npTick) ---------------- */
+let PV_LINE_MAT=null;
+function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
+  /* palaminen */
+  const burn=!!(fl&4096)&&!dead;if(burn&&!o.fire){const G=new THREE.Group();for(let i=0;i<7;i++){const a=i/7*TAU,c=new THREE.Mesh(new THREE.ConeGeometry(.12,.45+Math.random()*.25,6),i%2?MAT.flame2:MAT.flame);c.position.set(Math.cos(a)*.22,.5+Math.random()*.9,Math.sin(a)*.18);G.add(c);}g.add(G);o.fire=G;}
+  else if(!burn&&o.fire){g.remove(o.fire);o.fire=null;}
+  if(o.fire){o.fire.children.forEach((c,i)=>{c.scale.y=.7+.5*Math.abs(Math.sin(playTime*11+i*1.3));});if(Math.random()<dt*12)emitEmber(g.position.x+(Math.random()-.5)*.5,g.position.y+.4+Math.random()*1.4,g.position.z+(Math.random()-.5)*.5,'spark');}
+  /* soihdun ja palamisen valo */
+  const lit=(fl&32||burn)&&!dead;if(lit&&!o.L){o.L={x:0,y:0,z:0,c:burn?0xff7a2a:0xffa24a,i:burn?2.2:1.7,on:()=>true,move:true};lightSources.push(o.L);updateLights();}
+  else if(!lit&&o.L)npLightOff(o);if(o.L){o.L.x=g.position.x;o.L.y=g.position.y+1.6;o.L.z=g.position.z;}
+  /* asennot muiden päälle (npAnim asetti perusliikkeen) */
+  if(!dead){if(o.eatT>0){o.eatT-=dt;F.armR.rotation.x=-2.1+Math.sin(o.eatT*14)*.12;}
+    if(fl&16384){F.armL.rotation.x=-1.55;F.armR.rotation.x=-1.45;}
+    if(fl&65536)F.armR.rotation.x=-1.2+Math.sin(playTime*9)*.35;
+    if(fl&32768){F.legL.rotation.x=F.legR.rotation.x=-1.5;F.kneeL.rotation.x=F.kneeR.rotation.x=1.5;F.rig.position.y=-.45;F.rig.rotation.x=0;F.armL.rotation.x=F.armR.rotation.x=-.35;}}
+  if(o.hf>0)o.hf-=dt;
+  /* onkisiima ja koho */
+  const fe=!dead&&Array.isArray(st.e)&&st.e.length===3&&nwFin(+st.e[0],+st.e[1],+st.e[2])?st.e:null;
+  if(fe&&!o.fl3){if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
+    o.fl3=new THREE.Line(lg,PV_LINE_MAT);o.fl3.frustumCulled=false;scene.add(o.fl3);const b=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xd83a2a));scene.add(b);o.fb=b;}
+  else if(!fe&&o.fl3)npFishOff(o);
+  if(o.fl3){const tip=_pvTip;if(o.held&&o.held.userData.tip){o.held.updateMatrixWorld(true);o.held.userData.tip.getWorldPosition(tip);}else F.hand.getWorldPosition(tip);
+    const a=o.fl3.geometry.attributes.position.array;a[0]=tip.x;a[1]=tip.y;a[2]=tip.z;a[3]=+fe[0];a[4]=+fe[1];a[5]=+fe[2];o.fl3.geometry.attributes.position.needsUpdate=true;o.fb.position.set(+fe[0],+fe[1]+.03,+fe[2]);}
+  /* kuolema: verilammikko kuten omalla hahmolla */
+  if(dead&&!o.dd){o.dd=1;o.poolT=PV_POOL_T;}else if(!dead)o.dd=0;
+  if(o.poolT>0&&(o.poolT-=dt)<=0){const bk=+(SET.blood??1);if(bk)bloodPool(g.position.x,g.position.y,g.position.z,1.3*Math.sqrt(bk),BLEED_C.blood[0],P.inDun);}
+  /* terveys nimen alla kuten olennoilla (5 %:n portain) */
+  const hp=dead?1:clamp(+st.hp||1,0,1);if(hp!==o.hpS){o.hpS=hp;npTagHp(o,hp);}}
+const _pvTip=new THREE.Vector3();
+function npLightOff(o){if(!o.L)return;const i=lightSources.indexOf(o.L);if(i>=0)lightSources.splice(i,1);o.L=null;updateLights();}
+function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.geometry.dispose();o.fb=null;}}
+function npFxOff(o){npLightOff(o);npFishOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
+function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null);o.f.g.add(o.tag);}

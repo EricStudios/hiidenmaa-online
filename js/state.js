@@ -379,8 +379,8 @@ function shootArrow(from,dir,speed,dmg,owner,grav,fire,wood){if(owner!=='player'
   let glow=null;if(fire){glow=new THREE.Sprite(new THREE.SpriteMaterial({map:arrowGlowTex(),color:0xffa040,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glow.position.z=.38;glow.renderOrder=6;m.add(glow);}m.position.copy(from);scene.add(m);const pr={m,v:dir.clone().multiplyScalar(speed),dmg,owner,t:0,g:grav||7,kind:'arrow',fire:!!fire};if(fire){pr.flame=m.children[m.children.length-3];pr.glow=glow;}projs.push(pr);
   if(fire&&SET.arrowLight){pr.light={x:from.x,y:from.y,z:from.z,c:0xff8a3a,i:1.5,on:()=>true,move:true};lightSources.push(pr.light);updateLights();}   // v1.23 asetus: tulinuolen valo
   if(owner!=='vis'&&typeof netArrowEv==='function')netArrowEv(from,dir,speed,owner,grav,fire,wood);}   /* v4.48 moninpeli: muut näkevät nuolen (owner 'vis' = vain kuva) */
-function throwRock(from,target,dmg){dmg*=HURT_K;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.6,0),mat(0x5d5a54));m.castShadow=true;m.position.copy(from);scene.add(m);const d=_tmpV.subVectors(target,from);const T=1.1/.7;   // v0.89: kivi lentää 30 % hitaammin (ennen 1,1 s)
-  const v=new V3(d.x/T,(d.y+.5*14*T*T)/T,d.z/T);projs.push({m,v,dmg,owner:'boss',t:0,g:14,kind:'rock'});}
+function throwRock(from,target,dmg,owner){dmg*=HURT_K;const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.6,0),mat(0x5d5a54));m.castShadow=true;m.position.copy(from);scene.add(m);const d=_tmpV.subVectors(target,from);const T=1.1/.7;   // v0.89: kivi lentää 30 % hitaammin (ennen 1,1 s)
+  const v=new V3(d.x/T,(d.y+.5*14*T*T)/T,d.z/T);projs.push({m,v,dmg,owner:owner||'boss',t:0,g:14,kind:'rock'});}   /* v4.50 owner 'vis' = vieraan kuva pomon kivestä */
 /* v2.03: tulinuolen hehku (additiivinen sprite, ei sumua) näkyy kaukaa – valojen näkyvyysetäisyyden (SET.lightDist) sisällä, Ultralla koko kartan yli.
    Koko kasvaa etäisyyden mukaan (näkyy aina pienenä valopisteenä), himmenee valon mukana ja sammuu liekin kanssa. */
 let _agTex=null;function arrowGlowTex(){if(_agTex)return _agTex;const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
@@ -416,9 +416,10 @@ function updateProjs(dt){updateHitMarks(dt);
     const pos=p.m.position;let hit=false;
     if(p.owner==='player'){const hm=headShot(p,pos,dt);if(hm){const m=hm;m.fireHit=!!p.fire;damageMob(m,p.dmg*1.1,'pierce',p.v.x,p.v.z);hitMarker(pos.x,pos.y,pos.z,true);m.fireHit=false;if(p.fire)igniteMob(m);floatText('Pääosuma!',pos.x,pos.y+.4,pos.z,'#ff5a4a');hit=2;}
      if(!hit)for(const m of mobs){if(m.dead)continue;const r=m.def.r+.35,cy=m.pos.y+m.def.r*1.6*(m.type==='vartija'?2.4:1);if(dist2(pos.x,pos.z,m.pos.x,m.pos.z)<r*r&&pos.y>m.pos.y-.2&&pos.y<cy+1.2){m.fireHit=!!p.fire;damageMob(m,p.dmg,'pierce',p.v.x,p.v.z);hitMarker(pos.x,pos.y,pos.z);m.fireHit=false;if(p.fire)igniteMob(m);hit=true;break;}}
+     if(!hit&&typeof netPvpArrow==='function'&&netPvpArrow(p,pos))hit=true;   /* v4.50 PvP: nuoli toiseen pelaajaan (netpvp.js) */
      if(hit&&typeof rumble==='function')rumble(hit===2?'head':'hit',hit===2?1:.8);   // v4.05; v4.12 pääosuma = oma kaksoisnykäys (hit 2)
      if(hit&&!plSnd('osumat','osuma_nuoli',{pos}))tgHit('nuoli',pos.x,pos.y,pos.z);}   // v2.22: nuoli osuu olentoon; v2.24 pelaajan osumakansiosta
-    else if(p.owner==='vis'){for(const m of mobs){if(m.dead)continue;const r=m.def.r+.35;if(dist2(pos.x,pos.z,m.pos.x,m.pos.z)<r*r&&pos.y>m.pos.y-.2&&pos.y<m.pos.y+(m.barH||2)+.3){hit=true;break;}}}   /* v4.48 toisen pelaajan nuoli: vain kuva, osuman päättää isäntä */
+    else if(p.owner==='vis'){if(p.kind!=='rock')for(const m of mobs){if(m.dead)continue;const r=m.def.r+.35;if(dist2(pos.x,pos.z,m.pos.x,m.pos.z)<r*r&&pos.y>m.pos.y-.2&&pos.y<m.pos.y+(m.barH||2)+.3){hit=true;break;}}if(!hit&&typeof netPvpVisHit==='function'&&netPvpVisHit(pos))hit=true;}   /* v4.48 toisen pelaajan nuoli: vain kuva, osuman päättää isäntä */
     else{if(typeof netProjHitG==='function'&&netProjHitG(p,pos))hit=true;   /* v4.48 isäntä: olennon nuoli osuu vieraaseen → hurt-viesti */
      else if(!P.dead&&dist2(pos.x,pos.z,P.pos.x,P.pos.z)<(p.kind==='rock'?2.2*2.2:.6)&&pos.y<P.pos.y+2.2&&pos.y>P.pos.y-.5){const h0=P.hp;hurtPlayer(p.dmg,pos.x-p.v.x,pos.z-p.v.z);hit=true;if(P.hp<h0||P.dead)tgHit(p.kind==='rock'?'murskaus':'nuoli',P.pos.x,P.pos.y+1.1,P.pos.z);}}   // v2.22
     const g=P.inDun?DUN.y:terrainH(pos.x,pos.z);
@@ -427,7 +428,7 @@ function updateProjs(dt){updateHitMarks(dt);
           if(rain){p.light.i=2.2;arrowFade.push({L:p.light,t:0,dur:1.6,hold:0,I:2.2,p});p.fT=1.6;}else{p.light.i=2.8;arrowFade.push({L:p.light,t:0,dur:5,hold:3.2,I:2.8,p});}p.light.move=false;p.light=null;}}
       else if(p.fire&&p.flame&&cont===2){p.flame.visible=false;smokePuff(tx,ty,tz,.45,.2);}else if(p.fire&&p.flame&&arrowRainHit(tx,ty,tz))p.fT=1.6;
       if(cont===2)burst(tx,0,tz,0x9ad0e0,5,2);continue;}
-    if(!hit&&p.kind!=='arrow'&&(pos.y<g||pointBlocked(pos.x,pos.y,pos.z,false,true))){if(p.kind==='rock'){shockwave(pos.x,g,pos.z,3);burst(pos.x,g+.3,pos.z,0x5d5a54,10,5);sfx('slam');if(!P.dead&&dist2(pos.x,pos.z,P.pos.x,P.pos.z)<9)hurtPlayer(p.dmg,pos.x,pos.z);scene.remove(p.m);projs.splice(i,1);continue;}p.stuck=true;p.t=0;continue;}
+    if(!hit&&p.kind!=='arrow'&&(pos.y<g||pointBlocked(pos.x,pos.y,pos.z,false,true))){if(p.kind==='rock'){shockwave(pos.x,g,pos.z,3);burst(pos.x,g+.3,pos.z,0x5d5a54,10,5);sfx('slam');if(p.owner!=='vis'&&!P.dead&&dist2(pos.x,pos.z,P.pos.x,P.pos.z)<9)hurtPlayer(p.dmg,pos.x,pos.z);if(typeof netRockSplash==='function')netRockSplash(p,pos);scene.remove(p.m);projs.splice(i,1);continue;}p.stuck=true;p.t=0;continue;}
     if(hit||p.t>8){if(p.kind==='rock'){shockwave(pos.x,pos.y-.5,pos.z,3);sfx('slam');}if(hit&&p.light){if(arrowRainHit(pos.x,pos.y,pos.z)){arrowFade.push({L:p.light,t:0,dur:1.2,I:p.light.i});p.light.move=false;p.light=null;}else{arrowFade.push({L:p.light,t:0});p.light.move=false;p.light=null;}}dropLight(p);scene.remove(p.m);projs.splice(i,1);}
   }
 }

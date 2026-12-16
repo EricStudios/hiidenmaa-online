@@ -459,7 +459,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   menee vieraan omaan torjuntaan ja panssariin (sama vahinko, ääni, tärinä ja tönäisy). Vieraan lyönnit ja nuolet tarkistaa isäntä (sama vahinko ja
   tönäisy kuin yksinpelissä); nuolet näkyvät kaikille. Tappaja saa XP:n ja tilastot; saalis putoaa yhteiseen maailmaan (ei kopioita). Kuolema ja herääminen
   ovat pelaajakohtaisia: kuollutta ei jahdata, maailma jatkuu muille (myös isännän kuollessa), ja heräämispaikka raivataan olennoista kuten yksinpelissä.
-  Pomot, luolastot ja ulottuvuudet: vaihe 5.
+  Pomot, luolastot ja ulottuvuudet: vaihe 5 (Kalmanvartija v4.50).
+- **Kohde (v4.50):** jos lähin pelaaja vaihtuu, olento vaihtaa kohdetta vasta, kun uusi on ollut lähimpänä 1 s (lyöjä heti); eri olennot jahtaavat eri pelaajia.
+- **PvP (v4.50):** toista pelaajaa voi lyödä ja ampua kuten olentoa: sama vahinko, tönäisy, veri, osumaääni ja numero; kohteen kilpi ja panssari toimivat,
+  soihtu ja tulinuoli sytyttävät. Peliin tullessa ja herätessä 2 s suoja muilta pelaajilta (olennot voivat satuttaa). Kaatuminen: "Kaaduit kaksintaistelussa"
+  ja chattiin "X kaatui pelaajan Y iskuun.".
+- **Muut pelaajat näkyvät kaikkineen (v4.50):** veri ja vahinkonumero osumasta, palaminen (liekit ja valo), soihdun valo, onkisiima ja koho, syöminen ja juominen,
+  jousen veto, istuminen, pihkan kaiverrus, verilammikko kaatuessa ja terveyspalkki nimen alla (kun ei täynnä).
+- **Kalmanvartija moninpelissä (v4.50):** näkyy kaikille (herätys, liikkeet, pomopalkki, musiikki, piikit, kivet, maahaniskut); jahtaa lähintä. Kun kaksi pelaajaa
+  on taistelussa (molemmat ≤ 30 m, kauempi ≤ 1,5 × lähemmän matka), se vaihtaa joskus äkkiä kauempaan 5 s ajaksi. Heittää molempiin yhtä aikaa, vuorotellen tai
+  satunnaisesti; ryntää kauempaan (myös kun toinen on vieressä – turvasta ampuminen ei onnistu); maapiikit tulevat kahtena rivinä (lähin, sitten seuraava lähin);
+  kivisade jakautuu pelaajien kesken tai arvotaan kivi kerrallaan. Maahanisku, piikit, kivet ja ryntäys osuvat kaikkiin alueella. Vajoaa vasta, kun kaikki ovat yli 90 m päässä.
+- **Uusi moninpelimaailma (v4.50):** kuten yksinpelissä – napsautus kysyy, pohjassa pitäminen aloittaa heti; opastus valittavissa.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
 - **Tauko (v4.46):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Vieraan valikko ei pysäytä peliä (aina Käynnissä-tila).

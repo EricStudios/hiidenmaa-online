@@ -1395,3 +1395,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** vieraan liittymistieto (`hmo_netjoin`) piti vanhaa koodia; vanha osoite suljettiin koodia vaihdettaessa. Uudelleenlataus etsi peliä vanhalla koodilla.
 - **Ratkaisu:** `netNewCode` lähettää pelissä oleville `{t:'code'}` → vieras `netGuestCode` päivittää `NET.code`:n ja `hmo_netjoin`-tiedon; `netDevApply`
   käyttää aina `NET.code`:a. **Uusi tieto, jota vieras tarvitsee uudelleenlatauksen jälkeen → päivitä `hmo_netjoin` samalla.**
+
+## 210. Moninpeli: hitaasti latautuva vieras pudotettiin pelistä heti liittymisen jälkeen (v4.50)
+- **Oire (nettest, toistuva):** "molemmat näkevät toisensa" kaatui; vieras putosi päävalikkoon "Yhteys katkesi. Syy: Isäntä lopetti pelin." Sama `main`-versiossa
+  (ei uusien muutosten vika); oikeallakin hitaalla laitteella mahdollinen. Aiemmat satunnaiset putoamiset (KORJAUKSET 204) olivat todennäköisesti samaa.
+- **Syy:** isäntä antaa liittyvälle 50 s armonajan (`g.last = nyt + NET_LOAD_GRACE`), mutta vieraan **ensimmäinen viesti juuri ennen raskasta maailman latausta**
+  asetti `g.last = nyt` → armonaika katosi. Lataus kesti ~13 s ilman viestejä → katkosvahti (`netWatch`, 10 s) pudotti vieraan.
+- **Ratkaisu:** `netHostData`: `g.last = Math.max(g.last, nyt)`. **Aikaleimaa, jossa on armonaika tulevaisuudessa, ei saa nollata saapuvalla viestillä.**

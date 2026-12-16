@@ -453,7 +453,7 @@ function deathCauseOf(wd){
   if(P.ashDeath||playTime-(P.lastFire||-99)<1.2)return {k:'fire'};
   if(P.deathCause==='tree')return {k:'tree'};
   if(playTime-(P.fallT??-99)<.3)return {k:'fall'};
-  const lm=P.lastMob&&playTime-P.lastMob.t<4?P.lastMob:null;if(lm)return {k:lm.boss?'boss':'mob',n:lm.n,type:lm.type};
+  const lm=P.lastMob&&playTime-P.lastMob.t<4?P.lastMob:null;if(lm)return {k:lm.type==='pvp'?'pvp':lm.boss?'boss':'mob',n:lm.n,type:lm.type};   /* v4.50 toinen pelaaja */
   if(wd)return {k:'drown'};
   {let best=null,bd=12*12;for(const m of mobs){if(m.dead||!!m.dun!==!!P.inDun||!(m.def.ai==='hostile'||m.def.ai==='boss'||m.def.ai==='rboss'||m.angry))continue;const d=dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z);if(d<bd){bd=d;best=m;}}
    if(best)return {k:best.def.ai==='boss'||best.def.ai==='rboss'?'boss':'mob',n:best.def.n,type:best.type};}
@@ -465,6 +465,7 @@ function mobTip(type){const d=MOBDEF[type];if(!d)return '';const w=d.weak||{},hi
 const DEATH_INFO={
   mob:{t:'Kaaduit taistelussa',c:o=>`${o.n} kaatoi sinut.`,tip:o=>`${mobTip(o.type)}Torju iskut kilvellä (hiiren oikea), peräänny ajoissa, kun terveys vähenee, ja syö ennen taistelua – parempi panssari vähentää vahinkoa paljon.`},
   boss:{t:'Kaaduit taistelussa',c:o=>`${o.n} oli tällä kertaa vahvempi.`,tip:o=>`${mobTip(o.type)}Opettele iskujen ajoitus: väistä isoja lyöntejä sivuun ja torju pienet. Ota mukaan ruokaa ja parannusjuomia, ja käytä parasta varustusta.`},
+  pvp:{t:'Kaaduit kaksintaistelussa',c:o=>`${o.n} kaatoi sinut.`,tip:()=>'Torju kilvellä (hiiren oikea) ja peräänny ajoissa. Peliin tullessa ja herätessä olet 2 s suojassa muilta pelaajilta.'},
   drown:{t:'Hukuit',c:'Happi loppui veden alla.',tip:()=>'Syvässä vedessä paina välilyöntiä – jokainen veto nostaa pintaan, mutta kuluttaa kestävyyttä. Veden alla terveys alkaa laskea sekunnin kuluttua. Ui rantaan ennen kuin kestävyys loppuu.'},
   fire:{t:'Paloit',c:'Liekit nielaisivat sinut.',tip:()=>'Kun sytyt, juokse veteen tai sateeseen – ne sammuttavat liekit heti. Älä seiso nuotion päällä, ja pidä etäisyyttä palaviin olentoihin.'},
   fall:{t:'Putosit',c:'Putosit liian korkealta.',tip:()=>'Yli noin 11 metrin pudotus satuttaa, ja mitä korkeammalta putoat, sitä enemmän. Laskeudu rinteitä tai tikkaita pitkin – veteen putoaminen ei satuta.'},

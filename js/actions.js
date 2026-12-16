@@ -73,6 +73,7 @@ function doMeleeHit(w){
     const sneak=P.crouch&&m.def.ai!=='boss'&&m.state!=='chase'&&m.state!=='flee';
     if(sneak)floatText('Hiiviskelyisku!',m.pos.x,m.pos.y+2.6,m.pos.z,'#ffd36a');
     m.fireHit=torchLit();damageMob(m,sneak?dmg*2:dmg,w.dt,dx,dz,(w.kb||1.5)*KB_V*PCOMBAT);m.fireHit=false;if(!hitMob)plSnd('osumat',w.dt==='blunt'?'osuma_murskaus':'osuma_isku',{pos:{x:m.pos.x,y:m.pos.y+Math.min(1.6,m.def.r*1.6),z:m.pos.z},p:sneak?.9:1});hitMob=true;if(torchLit())igniteMob(m);}   // v2.24 pelaajan osumaääni (kerran per isku)
+  if(typeof netPvpMelee==='function'&&netPvpMelee(w,dmg,fx,fz))hitMob=true;   /* v4.50 moninpeli: toiseen pelaajaan kuten olentoon (netpvp.js) */
   // Tulta ja seisovaa soihtua lyömällä ne sammuvat.
   if(!hitMob)for(const p of pieces){const lit=isFirePiece(p.t)?fireLit(p):isTorch(p.t)&&p.data.burn>0;if(!lit)continue;const dx=p.x-P.pos.x,dz=p.z-P.pos.z,d=Math.hypot(dx,dz);
     if(d>w.range+.5||(d>.6&&(dx*fx+dz*fz)/d<.5))continue;if(isFirePiece(p.t)){p.data.fuel=0;p.data.burn=0;p.data.ember=0;}else p.data.burn=0;   // v3.02 tallattu tuli: ei hiillosta
@@ -233,7 +234,7 @@ function hurtPlayer(dmg,fx,fz){if((state==='paused'&&!pauseRun)||state==='intro'
   if(P.blocking){const facing=(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l;let sh=equipped('shield');if(sh&&!shieldOk(sh))sh=null;const blk=sh?ITEMS[sh.id].block*(1+.1*((sh.q||1)-1)):.3;
     if(facing>.2){const cost=d*(sh?SHIELD_COST[sh.id]||.9:.9);if(P.stam>=cost){P.stam-=cost;P.stamDelay=1;d*=1-Math.min(.95,blk);sfx('block');plSnd('lyonnit','torjunta');if(sh)shieldWear(sh);burst(P.pos.x+dx/l*.7,P.pos.y+1.2,P.pos.z+dz/l*.7,0xffe08a,6,3);}else{P.stam=0;P.stagger=1.2;msg('Torjunta murtui!','warn');}}}
   const a=equipped('armor');if(a)d*=20/(20+ITEMS[a.id].arm*armorK(a));   // v3.88 armorK: laatu + koristelu
-  if(d>=1){bleed(P.pos.x,P.pos.y+1.2,P.pos.z,'blood',.45,d,P.inDun,-dx,-dz,8);P.hp-=d;P.hurtFlash=.6;sfx('hurt');shake(.25);floatText('-'+Math.round(d),P.pos.x,P.pos.y+2.2,'#e0614f');P.vel.x-=dx/l*5;P.vel.z-=dz/l*5;P.push={x:-dx/l,z:-dz/l,t:playTime,s:Math.min(1,d/25)};}   // v2.73 kaatumissuunta
+  if(d>=1){bleed(P.pos.x,P.pos.y+1.2,P.pos.z,'blood',.45,d,P.inDun,-dx,-dz,8);P.hp-=d;P.hurtFlash=.6;sfx('hurt');shake(.25);floatText('-'+Math.round(d),P.pos.x,P.pos.y+2.2,'#e0614f');P.vel.x-=dx/l*5;P.vel.z-=dz/l*5;P.push={x:-dx/l,z:-dz/l,t:playTime,s:Math.min(1,d/25)};if(typeof netFxHurt==='function')netFxHurt(d,-dx/l,-dz/l);}   /* v4.50 veri ja numero muille */   // v2.73 kaatumissuunta
   P.invul=.25;
   if(P.hp<=0)playerDie();
 }
@@ -253,10 +254,10 @@ function eat(s){const f=ITEMS[s.id].food;oddEv('eat',s.id);   /* v3.89 Hiiden ko
   if(f.raw&&(f.spoiled||Math.random()<(f.fish?RAW_FISH_SICK:.45))){P.buffs.pahoinvointi=f.spoiled?70:40;msg(f.spoiled?'Pilaantunut kala – vatsa menee sekaisin.':f.fish?'Raaka kala kääntää vatsaa.':'Raaka liha kääntää vatsaa.','warn');}   // kaikki raa'at lihat (v2.80)
   if(f.fish&&f.raw&&Math.random()<RAW_FISH_LOINEN){const t=LOINEN_T[0]+Math.random()*(LOINEN_T[1]-LOINEN_T[0]);P.buffs.loinen=Math.max(P.buffs.loinen||0,t);msg(`Raa'assa kalassa oli loinen – ruoka kuluu nopeammin (${Math.round(t/60)} min).`,'warn');}   // v3.27
   if(f.buff)P.buffs[f.buff]=300;if(!f.raw)flags.ate=1;
-  const liq=LIQUID_FOOD.test(s.id);if(Array.isArray(s.fl)&&typeof flTake==='function')flTake(s,1);s.n--;if(s.n<=0){if(s.eq)s.eq=false;inv[inv.indexOf(s)]=null;if(typeof updateGear==='function')updateGear();}invDirty=true;   /* v3.36: syödyn kalan yksilötieto pois pinosta, käteen varattu vapautetaan */sfx('eat');if(liq){const k=2+Math.floor(Math.random()*3);for(let i=0;i<k;i++)setTimeout(()=>plSnd('kaytto','juominen',{p:1+(Math.random()-.5)*.08}),i*520);}else plSnd('kaytto','syominen');msg(`${liq?'Söit lusikalla':'Söit'}: ${ITEMS[s.id].n}`);   /* v3.08 käyttäjä: nestemäinen ruoka → juomisääni 2–4 kertaa */
+  const liq=LIQUID_FOOD.test(s.id);if(Array.isArray(s.fl)&&typeof flTake==='function')flTake(s,1);s.n--;if(s.n<=0){if(s.eq)s.eq=false;inv[inv.indexOf(s)]=null;if(typeof updateGear==='function')updateGear();}invDirty=true;   /* v3.36: syödyn kalan yksilötieto pois pinosta, käteen varattu vapautetaan */sfx('eat');if(liq){const k=2+Math.floor(Math.random()*3);for(let i=0;i<k;i++)setTimeout(()=>plSnd('kaytto','juominen',{p:1+(Math.random()-.5)*.08}),i*520);}else plSnd('kaytto','syominen');msg(`${liq?'Söit lusikalla':'Söit'}: ${ITEMS[s.id].n}`);if(typeof netFxEv==='function')netFxEv({k:'e',l:liq?1:0});   /* v4.50 muut näkevät syömisen */   /* v3.08 käyttäjä: nestemäinen ruoka → juomisääni 2–4 kertaa */
 }
 // v2.00 juomat: parannus = terveys heti täyteen; elpyminen = +1 terveys/s 60 s; sisu = kylläisyys täynnä 5 min (+ 60 s ennen pudotusta) ja kestävyys täynnä 30 s.
-function drink(s){const d=ITEMS[s.id],p=d.potion;
+function drink(s){const d=ITEMS[s.id],p=d.potion;if(typeof netFxEv==='function')netFxEv({k:'e',l:1});   /* v4.50 */
   if(p.full){P.hp=maxHp();floatText('Terveys täynnä!',P.pos.x,P.pos.y+2.2,P.pos.z,'#ff6a6a');}
   if(p.regen)P.buffs.elpyminen=p.regen;
   if(p.sisu){P.buffs.kylla=300;P.buffs.sisu=30;P.hunger=100;P.stam=maxStam();}

@@ -501,36 +501,56 @@ const VT={swipe:29,slam:36,charge:34,rock:26,rain:22,spike:30},VT_RAIN=[6,8],VT_
 function vartijaRage(m){if(m.rage)return;m.rage=1;bossEyes(m,0);if(m.eyeB)for(const b of m.eyeB)b.c.setHex(0xff2a14);if(m.eyeH)for(const h of m.eyeH)h.material.color.setHex(0xff5030);}
 function warnRing(x,y,z,r,T){const g=new THREE.Mesh(new THREE.RingGeometry(r*.82,r,28),new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
   g.rotation.x=-Math.PI/2;g.position.set(x,y+.12,z);scene.add(g);fx.push({obj:g,t:0,update:f=>{const k=f.t/T;g.material.opacity=.25+.55*Math.abs(Math.sin(f.t*9))*Math.min(1,k*3);g.scale.setScalar(1.15-.15*k);return k>=1;}});}
-function rockRain(m){const n=VT_RAIN[0]+(Math.random()*(VT_RAIN[1]-VT_RAIN[0]+1)|0);for(let i=0;i<n;i++){const lead=i<2,a=Math.random()*TAU,r=lead?Math.random()*1.2:2+Math.random()*5.5,
-    tx=P.pos.x+(lead?P.vel.x*.9:0)+Math.cos(a)*r,tz=P.pos.z+(lead?P.vel.z*.9:0)+Math.sin(a)*r,ty=terrainH(tx,tz);
-    warnRing(tx,ty,tz,1.6,1.57);throwRock(new V3(tx+(Math.random()-.5)*3,ty+19,tz+(Math.random()-.5)*3),new V3(tx,ty,tz),VT.rain);}}
+/* v4.50 MONINPELI (netboss.js): pomon kohteet ja osumat kaikkiin pelaajiin. Yksinpelissä bossTgts = [P] ja kaikki kuten ennen. */
+function bossTgts(m,R){const L=typeof nbPlayers==='function'?nbPlayers(m,R):null;return L||(P.dead?[]:[P]);}
+function bossHurt(T,m,dmg,x,z){if(T===P){P.lastMob={n:m.def.n,type:m.type,boss:true,t:playTime};const h=P.hp;hurtPlayer(dmg,x,z);return P.hp<h||P.dead;}if(typeof netHurtG==='function')netHurtG(T,m,dmg*HURT_K,x,z);return false;}
+function stompDmgT(T,d){return T===P?stompDmg(d):T.onGround?d:d*AIR_STOMP_K;}
+function rockRain(m){const n=VT_RAIN[0]+(Math.random()*(VT_RAIN[1]-VT_RAIN[0]+1)|0),TL=typeof nbRainTgts==='function'?nbRainTgts(m,n,TP):null,seen=new Set(),fx=[];
+  for(let i=0;i<n;i++){const T=TL?TL[i]:TP,lead=TL?!seen.has(T):i<2;seen.add(T);const a=Math.random()*TAU,r=lead?Math.random()*1.2:2+Math.random()*5.5,
+    tx=T.pos.x+(lead?T.vel.x*.9:0)+Math.cos(a)*r,tz=T.pos.z+(lead?T.vel.z*.9:0)+Math.sin(a)*r,ty=terrainH(tx,tz),sx=tx+(Math.random()-.5)*3,sz=tz+(Math.random()-.5)*3;
+    warnRing(tx,ty,tz,1.6,1.57);throwRock(new V3(sx,ty+19,sz),new V3(tx,ty,tz),VT.rain);fx.push([tx,ty,tz,sx,ty+19,sz].map(nwRf));}
+  if(typeof nbFx==='function')nbFx(m,{k:'rain',l:fx});}
+const nwRf=v=>Math.round(v*100)/100;
 let VT_SPK_GEO=null,VT_SPK_MAT=null;   // (ei _spGeo: varattu effects.js:ssä)
-function spikeLine(m){if(!VT_SPK_GEO){VT_SPK_GEO=new THREE.ConeGeometry(.5,2.1,6);VT_SPK_MAT=mat(0x5d5a54);}const a=Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),sx=Math.sin(a),sz=Math.cos(a),st={hit:false};
-  for(let i=0;i<VT_SPIKE_N;i++){const d=2.2+i*VT_SPIKE_D,x=m.pos.x+sx*d+(Math.random()-.5)*.5,z=m.pos.z+sz*d+(Math.random()-.5)*.5,y=terrainH(x,z),t0=i*.07;
+/* v4.50: rivi kohti pelaajaa T (moninpelissä osuu kaikkiin rivillä oleviin; vieraalle sama rivi kuvana spikeLineAt(…, null)) */
+function spikeLine(m,T){T=T||TP;const a=Math.atan2(T.pos.x-m.pos.x,T.pos.z-m.pos.z);if(typeof nbFx==='function')nbFx(m,{k:'spk',x:nwRf(m.pos.x),z:nwRf(m.pos.z),a:nwRf(a)});spikeLineAt(m.pos.x,m.pos.z,a,m);}
+function spikeLineAt(ox,oz,a,m){if(!VT_SPK_GEO){VT_SPK_GEO=new THREE.ConeGeometry(.5,2.1,6);VT_SPK_MAT=mat(0x5d5a54);}const sx=Math.sin(a),sz=Math.cos(a),hitS=new Set(),L=m?bossTgts(m,60):[];
+  for(let i=0;i<VT_SPIKE_N;i++){const d=2.2+i*VT_SPIKE_D,x=ox+sx*d+(Math.random()-.5)*.5,z=oz+sz*d+(Math.random()-.5)*.5,y=terrainH(x,z),t0=i*.07;
     const s=new THREE.Mesh(VT_SPK_GEO,VT_SPK_MAT);s.position.set(x,y-2.2,z);s.rotation.set((Math.random()-.5)*.35,Math.random()*3,(Math.random()-.5)*.35);s.castShadow=true;s.visible=false;scene.add(s);
     fx.push({obj:s,t:0,update:f=>{const t=f.t-t0;if(t<0)return false;if(!s.visible){s.visible=true;burst(x,y+.2,z,0x5d5a54,4,4);
-        if(!st.hit&&!P.dead&&dist2(x,z,P.pos.x,P.pos.z)<1.15*1.15&&P.pos.y-y<1.6){st.hit=true;const h0=P.hp,hk=HURT_K;HURT_K=1.2;hurtPlayer(VT.spike,x-sx,z-sz);HURT_K=hk;P.vy=Math.max(P.vy,6);if(P.hp<h0||P.dead)tgHit('murskaus',P.pos.x,P.pos.y+1.1,P.pos.z);}}
+        if(m)for(const T of L){if(hitS.has(T)||T.dead||dist2(x,z,T.pos.x,T.pos.z)>=1.15*1.15||T.pos.y-y>=1.6)continue;hitS.add(T);const hk=HURT_K;HURT_K=1.2;
+          try{if(bossHurt(T,m,VT.spike,x-sx,z-sz))tgHit('murskaus',P.pos.x,P.pos.y+1.1,P.pos.z);}finally{HURT_K=hk;}if(T===P)P.vy=Math.max(P.vy,6);else T.vy=Math.max(T.vy||0,6);}}
       const up=Math.min(1,t/.12),down=t>1.3?Math.min(1,(t-1.3)/.4):0;s.position.y=y-2.2+3.1*up*(1-down);return t>=1.75;}});}
-  sfx('slam');shake(.4);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}   // v4.05 pomon maahanisku tärähtää (puhelin)
+  sfx('slam');const dd=Math.hypot(P.pos.x-ox,P.pos.z-oz);if(m||dd<40)shake(m?.4:.4*(1-dd/40));if(typeof rumble==='function')rumble('slam',rumbleK(ox,oz,6,30));}   // v4.05 pomon maahanisku tärähtää (puhelin)
 function bossAI(m,dt,dx,dz,dist){
   const L=LOC.circle;if(m.chPose&&!(m.act&&m.act.k==='charge'))bossChargeReset(m);
-  if(m.state==='intro'){m.t+=dt;m.yaw=Math.atan2(dx,dz);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.8*Math.min(1,m.t);if(m.t>2.2){m.state='chase';sfx('roar');bossRoar(m);shake(.5);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}return;}
+  if(m.state==='intro'){m.t+=dt;m.yaw=Math.atan2(dx,dz);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.8*Math.min(1,m.t);if(m.t>2.2){m.state='chase';sfx('roar');bossRoar(m);if(typeof nbFx==='function')nbFx(m,{k:'roar'});shake(.5);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}return;}
   if(m.phase2&&m.state==='chase'&&!(m.act&&m.act.k==='charge'))bossEyes(m,.5);   // v2.55 raivon hehkuvat silmät
-  if(!m.phase2&&m.hp<m.maxHp*.5){m.phase2=true;vartijaRage(m);sfx('roar');bossRoar(m,{p:.92});msg('Kalmanvartija raivostuu ja kutsuu kalmoja!','warn');for(let i=0;i<3;i++){const a=i/3*TAU;spawnMob('kalmo',m.pos.x+Math.cos(a)*5,m.pos.z+Math.sin(a)*5);}shockwave(m.pos.x,m.pos.y,m.pos.z,8);}
+  if(!m.phase2&&m.hp<m.maxHp*.5){m.phase2=true;vartijaRage(m);sfx('roar');bossRoar(m,{p:.92});msg('Kalmanvartija raivostuu ja kutsuu kalmoja!','warn');for(let i=0;i<3;i++){const a=i/3*TAU;spawnMob('kalmo',m.pos.x+Math.cos(a)*5,m.pos.z+Math.sin(a)*5);}shockwave(m.pos.x,m.pos.y,m.pos.z,8);
+    if(typeof nbFx==='function'){nbFx(m,{k:'roar',p:.92});nbFx(m,{k:'msg',m:'Kalmanvartija raivostuu ja kutsuu kalmoja!'});nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:8});}}
   if(m.phase2&&!m.dead&&!P.inDun&&typeof weather!=='undefined'){weather.cur='myrsky';weather.until=Math.max(weather.until,playTime+30);}   // v3.70 käyttäjä: viimeinen vaihe → myrsky (taistelun loputtua normaali sää 30 s:n päästä)
   const spd=(m.phase2?1.2:1);
   // v0.89 (kohta 6): kaikkien hyökkäysten ajoitus +10 % (kiviä heittävä pomo: a.t etenee dt/1,1), huitaisun ja maahaniskun ennakko +40 %
   // (0,8 → 1,12 s ja 1,1 → 1,54 s), iskujen väli +20 %, ryntäys puolet harvemmin (25 %, vähintään 8 s välein).
   if(m.act){m.act.t+=dt/BOSS_SLOW;const a=m.act;const f=m.f;
     if(a.k==='swipe'){f.armR.rotation.x=a.t<1.12?-2.6*a.t/1.12:lerp(-2.6,-.2,Math.min(1,(a.t-1.12)/.2));if(a.t>=1.12&&!a.hit){a.hit=1;if(!tgSnd(m,'huitaisu'))sfx('swing');if(dist<4.8+.4){const fc=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(fc>.1)mobHurtP(m,VT.swipe,m.pos.x,m.pos.z);}}if(a.t>1.75)m.act=null;}
-    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,terrainH(fx,fz),fz,SLAM_R,0xc8c2b0);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<SLAM_R*SLAM_R&&P.pos.y-m.pos.y<1.5)hurtPlayer(stompDmg(VT.slam),fx,fz);}if(a.t>2.35)m.act=null;}
-    else if(a.k==='spikes'){slamArms(f,a.t,.9);if(a.t>=.9&&!a.hit){a.hit=1;spikeLine(m);}if(a.t>1.6)m.act=null;}
-    else if(a.k==='rain'){f.armL.rotation.x=f.armR.rotation.x=-3*Math.min(1,a.t/.9);if(a.t>=.9&&!a.hit){a.hit=1;sfx('roar',.8,.7);bossRoar(m,{p:.85,v:.8});shake(.3);rockRain(m);}if(a.t>1.7)m.act=null;}
-    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
-    else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);const tg=new V3(P.pos.x+P.vel.x*.6,P.pos.y,P.pos.z+P.vel.z*.6);if(a.three){const bx=tg.x-hp.x,bz=tg.z-hp.z;for(const da of [-.24,0,.24]){const c=Math.cos(da),sn=Math.sin(da);throwRock(hp,new V3(hp.x+bx*c-bz*sn,tg.y,hp.z+bx*sn+bz*c),VT.rock);}}else throwRock(hp,tg,VT.rock);}if(a.t>1.3)m.act=null;}
+    else if(a.k==='slam'){slamArms(f,a.t,1.54);if(a.t>=1.54&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;const fy=terrainH(fx,fz);slamZone(fx,fy,fz,SLAM_R,0xc8c2b0);burst(fx,m.pos.y+.3,fz,0x5d5a54,16,7);if(typeof nbFx==='function')nbFx(m,{k:'slam',x:nwRf(fx),y:nwRf(fy),z:nwRf(fz)});
+      for(const T of bossTgts(m,40))if(dist2(fx,fz,T.pos.x,T.pos.z)<SLAM_R*SLAM_R&&T.pos.y-m.pos.y<1.5)bossHurt(T,m,stompDmgT(T,VT.slam),fx,fz);}   /* v4.50 kaikki alueella */if(a.t>2.35)m.act=null;}
+    else if(a.k==='spikes'){slamArms(f,a.t,.9);   /* v4.50 moninpelissä kaksi riviä: lähin juuri nyt, sitten seuraava lähin erikseen tarkistettuna (netboss.js) */
+      if(a.t>=.9&&!a.hit){a.hit=1;const L=bossTgts(m,30).sort((x,y)=>dist2(x.pos.x,x.pos.z,m.pos.x,m.pos.z)-dist2(y.pos.x,y.pos.z,m.pos.x,m.pos.z));a.t1=L.length>1?L[0]:TP;a.two=L.length>1;spikeLine(m,a.t1);}
+      if(a.two&&a.hit===1&&a.t>=.9+NB_SPK2){a.hit=2;const T2=nbSpike2(m,a.t1);if(T2)spikeLine(m,T2);}
+      if(a.t>(a.two?1.6+NB_SPK2:1.6))m.act=null;}
+    else if(a.k==='rain'){f.armL.rotation.x=f.armR.rotation.x=-3*Math.min(1,a.t/.9);if(a.t>=.9&&!a.hit){a.hit=1;sfx('roar',.8,.7);bossRoar(m,{p:.85,v:.8});if(typeof nbFx==='function')nbFx(m,{k:'roar',p:.85,v:.8});shake(.3);rockRain(m);}if(a.t>1.7)m.act=null;}
+    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */const CT=a.tg&&!a.tg.dead?a.tg:TP;   /* v4.50 ryntäys kauempaan pelaajaan (netboss.js nbFar) */
+      if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(CT.pos.x-m.pos.x,CT.pos.z-m.pos.z),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);a.hs=a.hs||new Set();
+        for(const T of bossTgts(m,8)){if(a.hs.has(T)||Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)>=2.8)continue;a.hs.add(T);a.hit=1;
+          if(T===P){const tp=TP;TP=P;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);TP=tp;P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{netHurtG(T,m,VT.charge*HURT_K,m.pos.x,m.pos.z);T.kbx+=Math.sin(m.yaw)*10;T.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
+    else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);
+        const TL=typeof nbThrowTgts==='function'?nbThrowTgts(m,a,TP):[TP],thr=(from,to)=>{throwRock(from,to,VT.rock);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[from.x,from.y,from.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});};   /* v4.50 molempiin / vuorotellen / satunnaisesti */
+        for(const T of TL){const tg=new V3(T.pos.x+T.vel.x*.6,T.pos.y,T.pos.z+T.vel.z*.6);if(a.three){const bx=tg.x-hp.x,bz=tg.z-hp.z;for(const da of [-.24,0,.24]){const c=Math.cos(da),sn=Math.sin(da);thr(hp,new V3(hp.x+bx*c-bz*sn,tg.y,hp.z+bx*sn+bz*c));}}else thr(hp,tg);}}if(a.t>1.3)m.act=null;}
     m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;return;}
   // v0.95 (kohta 10): yli 90 m:n päässä vartija pysähtyy ja vajoaa 3 s:ssa maahan (multaa, jyrinä), vajoamisen ajan haavoittumaton.
-  if(m.state!=='sink'&&!m.devSpawn&&(dist2(P.pos.x,P.pos.z,L.x,L.z)>90*90||P.inDun)){   /* v1.91: DEV-luotu vartija ei vajoa */m.state='sink';m.t=0;m.act=null;m.sinking=1;m.y0=m.pos.y;sfx('slam',.5,.6);sfx('roar',.6,.5);
+  if(m.state!=='sink'&&!m.devSpawn&&[P,...(typeof NMOB!=='undefined'&&NET.mode==='host'?NMOB.tg.values():[])].every(T=>dist2(T.pos.x,T.pos.z,L.x,L.z)>90*90||T.inDun)){   /* v4.50 moninpeli: vasta kun kaikki ovat poissa */   /* v1.91: DEV-luotu vartija ei vajoa */m.state='sink';m.t=0;m.act=null;m.sinking=1;m.y0=m.pos.y;sfx('slam',.5,.6);sfx('roar',.6,.5);
     msg(bossTired('vartija')?'Vartija vajoaa takaisin maahan. Kruununsirpaleet jäävät alttarille – herätä se uudelleen alttarilta (uupuneena terveys säilyy).':'Vartija vajoaa takaisin maahan. Kruununsirpaleet jäävät alttarille – herätä se uudelleen alttarilta (se palaa täysin voimin).','warn');}
   if(m.state==='sink'){m.t+=dt;const k=Math.min(1,m.t/3);m.pos.y=m.y0-k*k*7.5;m.f.armL.rotation.x=m.f.armR.rotation.x=-2.6*Math.min(1,m.t*1.5);
     if(Math.random()<dt*30)burst(m.pos.x+(Math.random()-.5)*4,m.y0+.2,m.pos.z+(Math.random()-.5)*4,Math.random()<.5?0x5d5a54:0x6a5a44,4,5);
@@ -541,12 +561,13 @@ function bossAI(m,dt,dx,dz,dist){
   if(m.state==='rise'){m.t+=dt;const g=terrainH(m.pos.x,m.pos.z);if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(3,dt));   // v1.90: 8 s, kääntyy vasta huomatessaan
     if(bossRisePose(m,dt,g,7.5))return;
     m.pos.y=g;m.sinking=0;m.state='chase';m.t=0;bossWakeRoar(m);return;}
-  if(P.dead){moveMob(m,L.x-m.pos.x,L.z-m.pos.z,m.def.walk,dt);animMob(m,dt);return;}// v0.75: iso pomo ei parane
-  if(m.atkCd<=0){
-    if(dist<5){const r=Math.random();m.act={k:m.rage&&r<.25?'spikes':r<.6?'swipe':'slam',t:0};m.atkCd=(m.phase2?1.1:1.6)*1.2*BOSS_SLOW;}
+  if(TP.dead){moveMob(m,L.x-m.pos.x,L.z-m.pos.z,m.def.walk,dt);animMob(m,dt);return;}// v0.75: iso pomo ei parane   /* v4.50 TP: kaikki kuolleet */
+  if(m.atkCd<=0){const far=typeof nbFar==='function'?nbFar(m):null;   /* v4.50 moninpeli: toinen pelaaja ryntäysmatkalla → ryntäys hänen luokseen (ei turvallista jousiammuntaa) */
+    if(far&&dist<5&&Math.random()<NB_CH_P&&playTime-(m.chargeT||-99)>BOSS_CHARGE_GAP){m.chargeT=playTime;m.act={k:'charge',t:0,tg:far};m.atkCd=(m.phase2?1.6:2.4)*1.2*BOSS_SLOW;}
+    else if(dist<5){const r=Math.random();m.act={k:m.rage&&r<.25?'spikes':r<.6?'swipe':'slam',t:0};m.atkCd=(m.phase2?1.1:1.6)*1.2*BOSS_SLOW;}
     else if(m.rage&&dist<30){const r=Math.random(),ch=r<.2&&dist>9&&playTime-(m.chargeT||-99)>BOSS_CHARGE_GAP;if(ch)m.chargeT=playTime;   // v2.55 raivon hyökkäykset
-      m.act=ch?{k:'charge',t:0}:r<.5?{k:'rain',t:0}:r<.75?{k:'spikes',t:0}:{k:'throw',t:0,three:1};m.atkCd=1.6*1.2*BOSS_SLOW;}
-    else if(dist>9&&dist<30){const ch=Math.random()<.25&&playTime-(m.chargeT||-99)>BOSS_CHARGE_GAP;if(ch)m.chargeT=playTime;m.act={k:ch?'charge':'throw',t:0};m.atkCd=(m.phase2?1.6:2.4)*1.2*BOSS_SLOW;}
+      m.act=ch?{k:'charge',t:0,tg:far}:r<.5?{k:'rain',t:0}:r<.75?{k:'spikes',t:0}:{k:'throw',t:0,three:1};m.atkCd=1.6*1.2*BOSS_SLOW;}
+    else if(dist>9&&dist<30){const ch=Math.random()<.25&&playTime-(m.chargeT||-99)>BOSS_CHARGE_GAP;if(ch)m.chargeT=playTime;m.act={k:ch?'charge':'throw',t:0,tg:ch?far:null};m.atkCd=(m.phase2?1.6:2.4)*1.2*BOSS_SLOW;}
   }
   if(!m.act){moveMob(m,dx,dz,dist>4?m.def.run*spd:0,dt);if(dist<=4)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*4);animMob(m,dt);}
   else{m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;}

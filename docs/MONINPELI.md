@@ -13,7 +13,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
 | 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
-| 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06) |
+| 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06; PvP, tehosteet muille, aggro 1 s ja Kalmanvartija v4.50 m0.07) |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
 
@@ -95,6 +95,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   interpolointi (100 ms viive, ei nykimistä), animaation tila.
 - `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
 - `js/netmobs.js` (v4.48, vaihe 3) – olennot ja taistelu: kohdepelaaja, olentojen tila vieraille, vieraan nuket, osumat, tappo, herääminen.
+- `js/netpvp.js` (v4.50) – PvP, suoja ja muiden pelaajien tehosteet; `js/netboss.js` (v4.50) – pomot moninpelissä.
 - `js/netdev.js` (v4.49) – DEV-tila moninpelissä: isännän lupa kaikille, vieraan uudelleenlataus samaan peliin, DEV-toimintojen rajaus vieraalla.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
@@ -257,6 +258,19 @@ Toteutus (v4.48, m0.05): `js/netmobs.js` + koukut (`typeof …==='function'`-ehd
 - **Reilu peli:** maailma, jota ei ole pelattu DEV-tilassa, avataan DEV päällä vasta varmistuksen jälkeen ("luotu reilussa tilassa"); moninpelimaailmassa,
   jossa on käynyt muitakin (meta `.gn` nimet), varmistus kahdesti. Sen jälkeen pysyvä merkintä **DEV käytetty** kortissa (meta `.dev`), ei enää kysytä.
   Uusi maailma DEV-tilassa saa merkinnän heti; tallennus merkitsee aina, jos DEV on päällä.
+
+### PvP, tehosteet muille, aggro ja pomot (v4.50, käyttäjä 17.12.)
+
+- **PvP (`js/netpvp.js`):** lyöjän kone tunnistaa osuman muiden hahmoihin (sama kaari, ulottuma ja näköyhteys kuin olennoilla; nuoli hahmon sylinteriin, pääosuma
+  yli 1,5 m) → vieras `{t:'pv'}` → isäntä tarkistaa (tahti 8/s, lähi 9 m, nuoli vain ammutun jälkeen, enintään 150) → kohteelle `{t:'pvh'}` → kohteen oma
+  `hurtPlayer` (torjunta, panssari, kuolema) + tönäisy samalla matkalla kuin olennolla. Lyöjä näkee veren heti; numero ja ääni tulevat kohteen vahvistamana.
+  **Suoja 2 s** muilta pelaajilta peliin tullessa ja herätessä (lippu 8192: muut eivät edes kohdista).
+- **Tehosteet muille:** jatkuvat tilat sijaintiviestin lipuissa (palaa, suoja, jousi, istuu, kaivertaa) ja kohon paikka (paikka 9) → ei lisäviestejä;
+  kertatapahtumat `{t:'pfx'}` (osuma, syöminen, kaatuminen) jonossa kerran ruudussa, isäntä välittää vain 90 m säteelle (kaatuminen chattiin kaikille).
+- **Aggro:** uuden lähimmän pitää olla lähimpänä 1 s ennen vaihtoa (lyöjä heti); tarkistus 5/s porrastettuna olennoittain – välissä edellinen kohde suoraan.
+- **Pomot (`js/netboss.js`):** Kalmanvartija vieraille nukkena (herätys, asennot isännän iskulaskurista, raivo, pomopalkki ja musiikki), tehosteet tapahtumina
+  `{t:'bfx'}` 150 m säteelle (piikkirivi kulmana, kivet alku- ja loppupisteinä – vieras piirtää itse, vahinko isännältä). Kohde- ja hyökkäyssäännöt:
+  OMINAISUUDET.md › Moninpeli. Ulottuvuuspomot käyttävät samoja kohteita, kun vaihe 5 avaa ulottuvuudet vieraille.
 
 ### Vaihe 4 – pelaajakohtainen tila
 
