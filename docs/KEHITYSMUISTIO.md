@@ -59,7 +59,14 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   "Pyydä isäntää pitämään tauko".
   Ideajono (online): kauppa-/antoikkuna toiselle pelaajalle (nyt pudotus maahan), isännän vapautus hylätylle hautakasalle (omistaja ei palaa), isännän
   maailman tallennus myös vieraan isoista siirroista (kaatumisen palautuksen riski).
-  **SEURAAVAKSI:** vaihe 5 (ulottuvuudet ja luolastot, pomot ja musiikki, nukkuminen, loppujakso, kierrokset, yhteyden palautus) – nosta m0.09.
+  ~~SEURAAVAKSI: vaihe 5~~ (tehty v4.52)
+- **Versio 4.52 (m0.09) – vaihe 5 (Hautakumpu ja ulottuvuudet):** `js/netdun.js`. **PÄÄTÖS:** pelaajat voivat olla eri tiloissa (ulkona, Hautakumpu, eri ulottuvuudet);
+  isäntä lataa tilan, kun siellä on joku, ja purkaa sen tyhjänä; olennot ja pomot lasketaan isännällä, vieras näkee vain oman tilansa olennot ja hahmot.
+  **PÄÄTÖS (avaimet):** portti, alttari ja Kalmanpesä isännän kautta; isäntä tarkistaa avaimet omasta kirjanpidostaan (`g.val`), vieras luopuu avaimesta vasta
+  vahvistuksesta. **PÄÄTÖS (pomon avain):** moninpelissä ulottuvuuspomon avain putoaa maahan pomon kohdalle (kuka tahansa voi poimia; arvoesine, ei kopioita).
+  Herätys kenen tahansa astuessa pomohuoneeseen, iskut kaikkiin tilan pelaajiin, viestit/tärinä vain samassa tilassa.
+  Ideajono (online): pomomusiikin tarkistus vieraalla ulottuvuudessa, ulottuvuuden olentojen uusiutumisjono (`flags.mq`) isännän ulkopuolisille tiloille.
+  **SEURAAVAKSI:** vaihe 6 (nukkuminen kaikki sängyssä, loppujakso ja lopputekstit, kierrokset, yhteyden palautus) – nosta m0.10.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1052,6 +1059,28 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Linkin esikatselu `img/esikatselu.jpg` = sama kuva 1200×630, kuvaus ja alt moninpelin mukaan (`index.html` og/twitter).
 - Kuvakkeet `icons/` (512, 192, apple 180): yksinpelin kultainen riimu sammaleenvihreäksi (sävy +54°, kylläisyys 60 %) + oikeaan alanurkkaan valkoinen maapallo
   tummalla merkkipohjalla; viittaukset `?v=2` (manifestit, apple-touch-icon) välimuistin takia.
+
+### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
+- Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,
+  `ND_REQ_TO` 6 s, `ND_HIT_GAP` 0,22 s, `ND_SPW_DMG` 60. Viestit vieraalta `pu`/`alt`/`spw`, isännältä `pur`/`alr`/`ndf`/`ndx`/`bv`.
+- Yksinpelin koodiin jaot (käytös sama): actions.js `dunSpawnAll`, `altarWake`/`altarShow`; dungeons.js `portalCore`/`portalShow`, `spwStep`/`spwDamage`/`spwBreak`,
+  `fireLineAdd`, `rbHere`, `FOUND_VIS` (arkun/tynnyrin kannen avaaja, kansi avautuu kerran). ai.js piilottaa toisen ulottuvuuden olennot.
+- netmobs.js: tila `nmMDim`/`nmTDim`, `nmTgtOk`, `NM_VOID`; `mc` 12. kenttä tila, lippu 4 sinetti; nuket `realmize(m,dim,1)` (ei jousikalmon uutta jousta).
+  netboss.js: `nbWakeBy`, `nbFireHit`, ulottuvuuspomon nukke `nbDollR` (nousu ja karjunta `nRose`/`nWr`), tehosteet `fl`/`spw`/`sph`, iskujen värit.
+- Vieraan Hautakumpu-esto (`netGuestBlock` enterDungeon/portalUse/useAltar) poistettu. Tarkistusrivit siirretyn koodin mukaan (KORJAUKSET 215).
+- Käyttäjä 16.12. (samassa erässä): **toisen pelaajan kuolema** = sama pehmeä kaatuminen kuin omalla: net.js `netDeathSpec` (tilan 10. kenttä: suunta, sivu,
+  alkuvauhti `pDeath.w0`, laji 0 maa / 1 vesi / 2 tuhka / 3 tyhjyys) → netplayers.js `npDeathStep` (samat vakiot `DEATH_G`/`DEATH_L`/`DEATH_BACK`, pomppu, rinne,
+  raajat, lammikko effects.js `deathPoolAt`), herätessä ruumis `corpses`iin `npDeathEnd` (ennen kyljelleen käännetty hahmo heti).
+  **Toisen pelaajan äänet:** audio.js `plSnd` → netpvp.js `netSndOut` (tehostejono `k:'s'`, enintään `NP_SND_RATE` 10/s, ei `valikot`) → `npSnd` hahmon paikkaan
+  (`o.pos` → etäisyysvaimennus), voimakkuus × `NP_SND_K` 0,7, suun äänet (`plMouth`) lisäksi × `NP_VOICE_K` 0,7 = 49 %; muiden äänillä oma 6 äänen raja `PLV.nv`.
+  Syömisen erillinen ääni poistettu (tulee nyt toimintaäänenä).
+  **Nimikyltti:** näkyy vain katsottaessa (`npAimed`: ruudun keskeltä katse, viisi pistettä jaloista päähän `NP_AIM_H`, säde `NP_AIM_R` 0,55 × (1 + 0,02 × matka),
+  enintään 70 m, näköyhteys 0,25 s välein), esiin 0,15 s, häipyy `NP_TAG_FADE` 1 s; 8 % kapeampi (`NP_TAG_W`), 10 % pienempi (`NP_TAG_S`), `NP_TAG_Y` 2,25 → 2,42.
+  **Harmaan palkin ohje** (boot.js `fitBad`) nyt kaikille puhelimille (ennen vain iPhone).
+- Testit: nettest.mjs vaihe 5 (15 riviä) + lisätoiveet (5 riviä), tarkistus v4.52 (2 riviä). Testien vakautus: palamisrivi ohittaa sateen (`playerWet`),
+  vieras herätetään ennen PvP-rivejä (pomon isku voi kaataa), vaiheen 5 rivit eivät tyhjennä viestilistaa (chat-rivi).
+- Välilehden kuvake (käyttäjä 16.12.): uusi `tools/favicon.py` – ympyrä täyttää koko kuvan, paksu rengas ja iso riimu, maapallo merkkinä; koot 16–256
+  (`favicon.ico` 7 kokoa, `favicon-16/32/48/96/192/256.png`), linkit isoimmasta pienimpään `?v=4` → Chromen pikakuvake terävä ja kokoinen kuin muilla.
 
 ### v4.51 = m0.08 (Online vaihe 4: pelaajakohtainen tila, 16.12.)
 - Uusi `js/netchar.js` (`NCH`, ladataan netboss.js:n jälkeen). Pelaajan tunniste `hmo_uid` (`ncUid`, hello-viestissä → isännän `g.uid`), maailman tunniste `flags.wid`

@@ -414,7 +414,7 @@ function startPlayerDeath(cause){const ash=!!P.ashDeath||(playTime-(P.lastFire||
   if(pu){const fw=pu.x*fx+pu.z*fz,lat=pu.x*fz-pu.z*fx;s=fw>=0?1:-1;side=clamp(lat,-1,1)*.35;w0=.8+1.6*(pu.s||.4);}else{s=Math.random()<.6?1:-1;side=(Math.random()-.5)*.4;w0=.45;}
   f.g.rotation.order='YXZ';
   pDeath={t:0,ash:ash&&!P.waterDeath,water:!!P.waterDeath,void:cause==='void',dir:s,s,side,th:.03,w:w0,y:f.g.position.y,vy:Math.min(0,P.vy||0),yaw,fx:fx*s,fz:fz*s,
-    bounced:false,rest:false,pool:false,poolS:null,saved:null,c:{x:P.pos.x,y:P.pos.y+.4,z:P.pos.z},y0:f.g.position.y};P.waterDeath=false;}
+    bounced:false,rest:false,pool:false,poolS:null,saved:null,c:{x:P.pos.x,y:P.pos.y+.4,z:P.pos.z},y0:f.g.position.y,w0};P.waterDeath=false;}   /* v4.52 w0: alkuvauhti muille (net.js netMyState) */
 function updatePlayerDeath(dt){const D=pDeath;if(!D)return;D.t+=dt;const t=D.t,f=fig;
   if(D.water){const k=sstep(0,1.4,t),lk=kExp(2.5,dt);f.g.rotation.x=-Math.PI/2*.5*k;f.g.rotation.z=D.dir*.3*k;
     const bot=groundAt(P.pos.x,P.pos.z,.38,P.pos.y);if(P.pos.y>bot)P.pos.y=Math.max(bot,P.pos.y-.63*dt);f.g.position.set(P.pos.x,P.pos.y+.4*k,P.pos.z);
@@ -441,6 +441,8 @@ function updatePlayerDeath(dt){const D=pDeath;if(!D)return;D.t+=dt;const t=D.t,f
     if(D.pile){const s=Math.min(1,(t-1.5)/8);D.pile.position.y=D.gy+.15-s*.55;}}
   else if(!D.pool&&D.rest){D.pool=true;const bk=+(SET.blood??1);if(bk){const sp=bloodPool(D.c.x,D.y,D.c.z,1.3*Math.sqrt(bk)*(SET.bloodFx?1.15:1),BLEED_C.blood[0],dun);   /* v2.78 maaston mukainen lammikko */
     if(sp)D.poolS=sp;poolFlow(sp,D.c.x,D.c.z,BLEED_C.blood[0]);}}}   // lammikko leviää 6 s kehon alta maastoa pitkin; hiipuu ruumiin mukana
+/* v4.52 toisen pelaajan kuolinlammikko (netplayers.js npDeathStep) – sama kuin omalla */
+function deathPoolAt(x,y,z,dun){const bk=+(SET.blood??1);if(!bk)return null;const sp=bloodPool(x,y,z,1.3*Math.sqrt(bk)*(SET.bloodFx?1.15:1),BLEED_C.blood[0],dun);if(sp)poolFlow(sp,x,z,BLEED_C.blood[0]);return sp||null;}
 // kuolinkameran tummuus reunoilta (0–1)
 function deathVig(o){let el=document.getElementById('deathVig');if(!el){el=document.createElement('div');el.id='deathVig';document.body.appendChild(el);}if(el._o!==o){el._o=o;el.style.opacity=o.toFixed(3);}}
 const _pAshMat=new THREE.MeshStandardMaterial({color:0x111010,roughness:1,emissive:0x000000});

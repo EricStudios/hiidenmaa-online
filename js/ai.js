@@ -57,6 +57,7 @@ function updateMobs(dt){
     /* v4.18 SUORITUSKYKY: ulottuvuuden olennot (64–160 osaa kukin) piirrettiin 100+ m päästä, vaikka sumu peittää kaiken fog.far-rajalla (28–40 m) –
        yli puolet ulottuvuuden piirtokutsuista. Sama raja kuin maailmassa (+DUN_FOG_PAD). Pomot (rboss) pois: niiden näkyvyys on herätyksen hallinnassa. */
     else if(m.dun&&P.inDun&&d.ai!=='rboss'&&m.born===undefined){const far=dl>scene.fog.far+DUN_FOG_PAD;if(far===m.f.g.visible){m.f.g.visible=!far;if(far)m.dunFogHid=1;else m.dunFogHid=0;}}
+    else if(m.dun&&d.ai!=='rboss'&&m.born===undefined&&(m.realm||null)!==(P.realm||null)){if(m.f.g.visible){m.f.g.visible=false;m.dunFogHid=1;}}   /* v4.52 moninpelin isäntä: toisen ulottuvuuden olennot eivät piirry (yksinpelissä ei koskaan) */
     if(m.dun!==TP.inDun){continue;}
     m.flash=Math.max(0,m.flash-dt);for(const mt of m.mats)mt.emissive.setHex(m.flash>0?0x661111:0x000000);
     if(m.born!==undefined&&bornTick(m,dt,dist))continue;   // v2.14 syntyanimaatio (nousee makuulta)

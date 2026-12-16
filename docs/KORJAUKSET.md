@@ -1433,3 +1433,28 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   heti koko matkan seinät huomioiden; PvP-suoja `pvNow()` = performance.now. **Uusi pelaajan aikalaskuri, jonka pitää kulua myös taustalla → `netBgStep`iin.**
   Testi: nettest "taustavälilehti" (rAF pysäytetty, kaksi osumaa).
 
+
+## 215. Koodin jako funktioihin rikkoi tarkistusrivejä ja vanha nettest-rivi vei vieraan luolastoon (v4.52, testi)
+- **Oire:** tarkistus.mjs: 5 riviä virheellisiä (alttari, Routaportti, Kalmanvartijan herätys, vaiheen 1 esto, alttarin musiikki) vaikka peli toimi.
+  nettest: vaiheen 3 olentorivit epäonnistuivat ("nukke false").
+- **Syy:** tarkistusrivit lukevat lähdekoodia `toString()`:llä – kun `useAltar`/`enterDungeon`/`portalUse` jaettiin (`altarWake`/`altarShow`, `dunSpawnAll`,
+  `portalCore`), haettu teksti oli eri funktiossa. Vaiheen 2 nettest-rivi kutsui vieraalla `enterDungeon()` odottaen estoa → v4.52:ssa vieras meni oikeasti
+  Hautakumpuun, ja ulos syntynyt testisusi oli eri tilassa (ei lähetetä vieraalle).
+- **Ratkaisu:** rivit lukevat molemmat funktiot (`String(useAltar)+String(altarWake)`), esto-rivi vain jäljellä oleville estoille, nettest-rivistä `enterDungeon` pois.
+  **Kun yksinpelin funktio jaetaan, hae tarkistus.mjs:stä sen nimi ja liitä uusi funktio riviin. Kun esto poistetaan, poista se myös nettestin esto-riveistä.**
+
+## 216. Moninpeli: vieraan puskuroitu tapahtuma hävisi ja vieraan lopetus purki väärin (v4.52, kehityksessä)
+- **Oire (löydetty ennen julkaisua):** liittymisen aikana tullut `ndf` (ulottuvuuksien liput) olisi kadonnut; `netStop`in jälkeen isännän ulottuvuudet jäivät ladatuiksi.
+- **Syy:** `ndf` laitettiin `NETW.buf`iin, mutta `netWorldDataG` purkaa sen vain omille viesteilleen. `nmReset` ajetaan vasta, kun `NET.mode` on jo `'off'`, joten
+  ehto "vain isännällä" ei koskaan täyttynyt.
+- **Ratkaisu:** oma puskuri `ND.buf` (purku `ndTick`issä, kun `NETW.ready`); `ndReset` purkaa kaikki `ND.live`-tilat paitsi pelaajan omaa ehdotta.
+  **Uusi verkkotiedosto: oma puskuri, ja nollauksessa ei saa luottaa `NET.mode`en.**
+
+## 217. nettest: satunnaiset viat säästä ja pomon iskusta (v4.52, testi)
+- **Oire:** välillä "v4.50 tehosteet muille: palaminen" (liekit puuttuivat) tai koko PvP-ketju (vieras kuollut, kuolinsyy Kalmanvartija) epäonnistui.
+- **Syy:** maailman sää on satunnainen – sateessa `playerWet()` sammuttaa vieraan tulen heti. Kalmanvartijan maapiikit + maahanisku voivat kaataa vieraan (60 hp),
+  eikä rivi herättänyt kuollutta vierasta ennen PvP:tä.
+- **Ratkaisu:** palamisrivi korvaa `playerWet`in hetkeksi (palautus heti rivin jälkeen); vieras parannetaan pomon testi-iskujen välissä; ennen PvP-rivejä
+  odotetaan kuolintila ja `respawn()` (toimii vain tilassa `'dead'` – kaatumisen aikana kutsu ei tee mitään) + suojan odotus; hautakasarivit hakevat kasan
+  tunnisteella (`gid`), koska ylimääräinen kuolema tekee toisen kasan. Kuolema-animaatiorivi hyväksyy tuhkakuoleman (palava vieras → tuhkakasa, ei lammikkoa).
+  **Testirivi, joka riippuu säästä tai satunnaisesta osumasta, pakottaa ehdon itse.**

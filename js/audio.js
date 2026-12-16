@@ -503,9 +503,9 @@ const PL_ALIAS={'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/vir
   'onkiminen/nykaisy':['onkiminen','loiskahdus',.35,1.4],'onkiminen/tarppays':['onkiminen','loiskahdus',.6,1.15],
   'kalastus/kala_rimpuilee':['kalastus','kala_pomppii',.7,1.1],'kalastus/kala_satkii':['kalastus','kala_pomppii',.35,1.25]};
 function plAlias(g,ev,o){const A=PL_ALIAS[g+'/'+ev];if(!A||o._al)return false;return plSnd(A[0],A[1],Object.assign({},o,A[4]||{},{v:(o.v??1)*A[2],p:(o.p||1)*A[3],_al:1}));}
-function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /* v4.16 kuollessa ei uusia ääniä (kuolinhuuto o.over) */if(PL_HUMAN_K[g])o=Object.assign({},o,{v:(o.v??1)*PL_HUMAN_K[g]});creInit();if(!CRE.ok)return false;plLoad();const L0=plRes(g,ev);if(!L0)return plAlias(g,ev,o);const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return plAlias(g,ev,o);
+function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /* v4.16 kuollessa ei uusia ääniä (kuolinhuuto o.over) */if(!o.net&&!o.loop&&!o._al&&typeof netSndOut==='function')netSndOut(g,ev,o);   /* v4.52 moninpeli: muut kuulevat (netpvp.js) */if(PL_HUMAN_K[g])o=Object.assign({},o,{v:(o.v??1)*PL_HUMAN_K[g]});creInit();if(!CRE.ok)return false;plLoad();const L0=plRes(g,ev);if(!L0)return plAlias(g,ev,o);const L=L0.filter(n=>CRE.buf[n]);if(!L.length)return plAlias(g,ev,o);
   const a=actx;if(!a||a.state!=='running'||!soundOn)return false;const mo=plMouth(g,ev),vol=volK(mo?'voice':'pl');if(!(vol>0))return false;
-  PLV.v=PLV.v.filter(v=>!v.done);if(!o.loop&&PLV.v.length>=6)return false;
+  PLV.v=PLV.v.filter(v=>!v.done);if(o.net){PLV.nv=(PLV.nv||[]).filter(v=>!v.done);if(PLV.nv.length>=6)return false;}else if(!o.loop&&PLV.v.length>=6)return false;   /* v4.52 muiden äänet omalla rajallaan */
   const key=g+'/'+ev;let pick=L;if(o.v_ix){const w=L.filter(n=>o.v_ix.includes(+n.slice(n.lastIndexOf('_')+1)));if(w.length)pick=w;}   /* v2.50 o.v_ix: sallitut versionumerot (puuttuessa kaikki) */
   if(pick.length>1&&PLV.last[key])pick=pick.filter(x=>x!==PLV.last[key]);const name=pick[Math.random()*pick.length|0];PLV.last[key]=name;
   const GK=o.over?(mo?'gainVD':'gainD'):mo?'gainV':'gain';if(!PLV[GK]){PLV[GK]=a.createGain();if(o.over)PLV[GK].connect((window.__acSfx||window.__acOut)(a));else PLV[GK].connect(sndBus(a));}   /* v4.16 o.over: kuolinhuuto ohi kuoleman häivytyksen */PLV[GK].gain.value=vol;
@@ -517,8 +517,8 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   if(o.lp||fk>0){const lf=a.createBiquadFilter();lf.type='lowpass';lf.frequency.value=Math.min(o.lp||22000,fk>0?farLpf(fk):22000);lf.Q.value=.6;src.connect(gn);gn.connect(lf);lf.connect(pn);}else{src.connect(gn);gn.connect(pn);}pn.connect(PLV[GK]);   /* v2.31 o.lp: tumma alipäästö (Hz) */if(o.pos)crePos(pn,q.x,(q.y??P.pos.y)+.2,q.z);
   let sd=null;{const rw=Math.max(plRevAmt(),o.pos&&!P.inDun&&fd>FAR_SND.R0?.06+FAR_SND.REV*fk:0);if(rw>0){const R=creRevOn(a);sd=a.createGain();sd.gain.value=rw;pn.connect(sd);sd.connect(R.inp);}}   // v2.99 kaiku paikan mukaan (plRevAmt); v4.09 + kaukana ulkona
   if(o.big&&o.pos&&!o.loop)farEcho(a,pn,fd,o.big,PLV[GK],B.duration/src.playbackRate.value);   // v4.09 ison iskun kaiku kaukaa
-  if(!o.loop&&g!=='askeleet'&&g!=='vesi'&&g!=='keho')plActT=performance.now()/1000;   // v2.67 pelaajan toimintaääni (ilmoitusääni ei päälle)
-  const v={src,sd,g:gn,loop:!!o.loop};if(!o.loop)PLV.v.push(v);src.onended=()=>{v.done=1;try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
+  if(!o.loop&&!o.net&&g!=='askeleet'&&g!=='vesi'&&g!=='keho')plActT=performance.now()/1000;   // v2.67 pelaajan toimintaääni (ilmoitusääni ei päälle)
+  const v={src,sd,g:gn,loop:!!o.loop};if(o.net)PLV.nv.push(v);else if(!o.loop)PLV.v.push(v);src.onended=()=>{v.done=1;try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
   /* v2.29 o.until: soi enintään näin monta sekuntia ja häivyttää 0,1 s (puun narina loppuu maahan osuessa); o.fit: harvoin (25 %) aloitus keskeltä
      0–4 s, jos ääntä riittää koko ajaksi (+0,3 s) – vaihtelua pitkään ääneen */
   let off=0;if(o.until&&o.fit&&Math.random()<.25){const room=B.duration/src.playbackRate.value-o.until-.3;if(room>.5)off=Math.random()*Math.min(4,room);}
