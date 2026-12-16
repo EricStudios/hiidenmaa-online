@@ -30,6 +30,7 @@ function cycAltarUse(){const L=cycNextLvl();if(boss||(typeof END!=='undefined'&&
   if(L==null){msg('Pahuus on kukistettu lopullisesti. Kehä lepää.');return;}
   if(playerLevel()<L){msg(`Kehä on hiljainen. Pahuuden voi herättää tasolla ${L}.`,'warn');return;}
   const need={kalmanuhri:cycOffer()};if(!hasReq(need)){msg(`Tarvitset ${cycOffer()} Kalmanuhria (työpenkki, taso 40).`,'warn');return;}
+  if(typeof netCycBlock==='function'&&netCycBlock())return;   /* v4.53 moninpeli: kaikki ulkona */
   payReq(need);invDirty=true;cycStart();}
 /* ---------------- uusi kierros ---------------- */
 function cycStart(){const n=cycN()+1;flags.cyc=n;
@@ -50,6 +51,7 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
   delete flags.qi;questKey='';goalShown=-1;
   {const sm=new THREE.MeshBasicMaterial({color:0x2a3a39});circleStones.forEach(r=>r.material=sm);}   /* v4.15 yksi materiaali kaikille */syncAltar();
   CYC_W.on=true;CYC_W.t=0;flags.moorHeal=0;
+  if(typeof netCycEv==='function')netCycEv(n);   /* v4.53 moninpeli: sama kierros kaikille (netend.js) */
   msg(`Pahuus herää! ${n}. kierros – pomot ${cycPct(cycK())} % vahvempia.`,'warn');
   setTimeout(()=>msg('Portit sulkeutuivat ja Jääavain on taas kätketty.','warn'),2400);
   sfx('roar');shake(.9);if(typeof rumble==='function')rumble('slam',rumbleK(LOC.circle.x,LOC.circle.z,10,60));   // v4.08 maa järisee

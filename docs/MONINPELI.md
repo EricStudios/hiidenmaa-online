@@ -16,7 +16,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06; PvP, tehosteet muille, aggro 1 s ja Kalmanvartija v4.50 m0.07) |
 | 4 | Pelaajakohtainen tila | valmis (v4.51 m0.08) |
 | 5 | Hautakumpu, ulottuvuudet, portit, ulottuvuuspomot, alttari | valmis (v4.52 m0.09) |
-| 6 | Nukkuminen, loppujakso, kierrokset, yhteyden palautus | tulossa |
+| 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 
@@ -98,6 +98,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
 - `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
 - `js/netmobs.js` (v4.48, vaihe 3) – olennot ja taistelu: kohdepelaaja, olentojen tila vieraille, vieraan nuket, osumat, tappo, herääminen.
 - `js/netpvp.js` (v4.50) – PvP, suoja ja muiden pelaajien tehosteet; `js/netboss.js` (v4.50) – pomot moninpelissä.
+- `js/netend.js` (v4.53, vaihe 6) – nukkuminen, loppujakso ja lopputekstit, kierrokset, alttarin pomomusiikki vieraille.
 - `js/netdev.js` (v4.49) – DEV-tila moninpelissä: isännän lupa kaikille, vieraan uudelleenlataus samaan peliin, DEV-toimintojen rajaus vieraalla.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
@@ -331,10 +332,31 @@ Toteutus `js/netdun.js` (`ND`) + koukut (`typeof …==='function'`; yksinpeliss�
 - **Alttari:** vieraan kolme sirpaletta isännän kautta (`alt` → `alr`), Kalmanvartija nousee isännän maailmaan.
 - **Kuolema luolastossa:** hautakasa omistajalle kuten v4.51.
 
-### Vaihe 6 – loput
+### Vaihe 6 – nukkuminen, loppujakso, kierrokset, yhteyden palautus (valmis v4.53, m0.10)
 
-- Nukkuminen (kaikkien pitää olla sängyssä), loppujakso ja lopputekstit, kierrokset (cycle.js), pomomusiikki vieraalla tarkistettava.
-- Yhteyden palautus katkoksen jälkeen (sama nimi → sama hahmo).
+Toteutus `js/netend.js` (`NEND`) + yhteyden palautus `js/netchar.js` (`NCH.keep`) ja `js/netmenu.js` (`nmRejoin`). Koukut `typeof …==='function'`; yksinpelissä palaavat heti (tarkistusrivi v4.53).
+- **Nukkuminen (PÄÄTÖS):** sänkyyn mennään yksinpelin ehdoin (yö, katto, ei vihollisia – `sleepAt`), mutta yö kuluu vasta, kun **kaikki unen piiriin kuuluvat** ovat sängyssä.
+  **Unen piiri = elossa ja ulkona** (`nsElig`): kuollut tai Hautakummussa/ulottuvuudessa oleva ei estä unta eikä saa lepoa – hänen kellonsa hyppää muiden mukana.
+  Sängyssä odottava makaa (lippu `NS_FLAG` 131072 sijaintiviestissä → muilla `nsNpPose`), nousee liikkumalla, E:llä, aamulla tai osumasta ("Heräsit – jokin hyökkäsi kimppuusi!").
+  Viestit: vieras `{t:'slp',on}` → isäntä (`NEND.beds`) → kaikille `{t:'sln'}` "Matti meni nukkumaan (1/3)". Kun n = m, isäntä `{t:'slg',dn}` → sängyssä olevat saman 2 s
+  häivytyksen ja oman levon (nukkumiskerrat, levännyt, nälkä, kodin lämpö). **Maailman yö vain isännällä:** kello, vihollisten poisto, `regrowForest` (sis. `farmGrow`,
+  `resinRefillSleep`), tallennus → `{t:'sld'}` (metsä kasvoi, istutettujen puiden koot). Kello vieraille myös ympäristön tasauksena. Paikkaviestin lippu voi tulla hetken
+  jäljessä: isäntä odottaa 2 s (`NEND.bt`) ennen kuin poistaa sängystä.
+- **Loppujakso (PÄÄTÖS):** Kalmanvartijan kaatuminen isännällä (`endBegin`) → `{t:'end'}` → jokainen ajaa ending.js:n omalla kellollaan samasta hetkestä, ENDG-lukot kaikilla.
+  **Moninpelissä jokainen voi ohittaa omat lopputekstinsä** (`END.skip`), eikä se vaikuta muihin. Maailma jatkuu isännällä lopputekstien ja voittoruudun aikana
+  (main.js `frame` → `netEndStep` → `netDeadStep`), vieras saa kellon ja olennot. Voittoruutu ja kuvakaappaukset ovat kunkin omia (vieraan kuvat avaimella `g:<wid>`).
+  Kuollut pelaaja herää loppujakson alkaessa. Vieraan poistuessa kesken peittävät ruudut ja lukot pois (`netEndAbort`). Parantuminen ja kukat: sama `healTick` kaikilla.
+- **Kierrokset:** Kalmanuhri isännän kautta: vieras `{t:'cyq',n}` → isäntä tarkistaa (pahuus voitettu, ei pomoa, 12 m alttarista, taso `NCH.pi`:stä, uhrien määrä,
+  kaikki ulkona) → `{t:'cyr'}`, uhrit lähtevät vieraalta vasta vahvistuksesta. **Uusi kierros vain, kun kaikki ovat ulkona** (`netCycBlock`; ulottuvuudet luodaan uudelleen).
+  `cycStart` isännällä → `{t:'cyc',n}` → vieras ajaa saman `cycStart`in (nollaukset, harmaa aalto, kerroin `cycK` yhteisestä `flags.cyc`). Herätetyn pomon XP (`CYC_BOSS`)
+  jaetaan kuten yhteinen tappo (v4.51); vieraan nukke saa saman kertoimen (`cycScale`).
+- **Pomomusiikki vieraalla:** alttarin herätys `{t:'alw'}` → 80 m säteellä olevilla vierailla `altarShow` (musiikki sirpaleista kuten yksinpelissä); muu pomomusiikki
+  (herätys, taistelu, puoliväli, voitto `vend`, lopputekstit) toimii nukeilla (`BB.m`, `boss`, `MUS_FB`). Ulottuvuuspomot jo v4.52.
+- **Yhteyden palautus (PÄÄTÖS):** isäntä pitää pudonneen vieraan hahmon 10 min (`NCH_KEEP_T`): vieraan varmuuskopio `{t:'chs'}` (5 s välein muuttuessa ja lähtiessä,
+  ilman arvoesineitä) + lähtöhetken arvoesineet (`g.val`, lasketaan pidettyinä `netValHeld` → ei siirretä arkkuun). Palaava pelaaja tunnistetaan `hmo_uid`:sta tai
+  **samasta nimestä** (toinen laite): hahmo siirtyy uudelle tunnisteelle, vanhalle jää hautakivi `flags.nchm` (vanha laite ei saa hahmoa uudelleen), hautakasat
+  siirtyvät. Palaava ohittaa lukon. Sama tunniste kahdesti → `dup`: "Hahmosi on jo pelissä toisella laitteella." Arvoesineet palautetaan vasta pelissä (`ncAfterLoad`).
+  Vieraalla katkoksen jälkeen ilmoituksessa ja Moninpeli-valikossa nappi **Yhdistä uudelleen (KOODI)** (`NET.reCode`, myös mobiilissa).
 - ~~Tekstichat~~ – tehty jo v4.45 (m0.02, käyttäjän pyyntö).
 
 ## 4. Tasapaino ja säännöt

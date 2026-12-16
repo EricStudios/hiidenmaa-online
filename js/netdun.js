@@ -38,7 +38,7 @@ function ndSync(){if(!netHost())return;const o=ndOcc();
   for(const d of [...ND.live])if(!o.has(d)){ND.live.delete(d);ndUnload(d);}
   for(const d of o)if(!ND.live.has(d)){ND.live.add(d);ndLoad(d);}}
 /* yhteiset liput: vain muuttuessa */
-function ndFlags(){return {rs:fo('rs'),rl:fo('rl'),lk:fo('lk'),rb:fo('rb'),sd:fo('sd'),rnc:fo('rnc'),sirpC:flags.sirpC||null,hkC:flags.hkC||null,altarSt:flags.altarSt?1:0,sinetti:flags.sinetti?1:0};}
+function ndFlags(){return {rs:fo('rs'),rl:fo('rl'),lk:fo('lk'),rb:fo('rb'),sd:fo('sd'),rnc:fo('rnc'),sirpC:flags.sirpC||null,hkC:flags.hkC||null,altarSt:flags.altarSt?1:0,sinetti:flags.sinetti?1:0,boss:flags.boss?1:0};}
 function ndFlagScan(){if(!nwAny())return;const s=JSON.stringify(ndFlags());if(s===ND.fs)return;ND.fs=s;nwAll({t:'ndf',f:JSON.parse(s)});}
 function ndSpwAll(dt){if(!NMOB.tg.size)return;
   for(const id of ND.live){const R=BUILT[id],S=R&&R.spw;if(!S)continue;let near=false;
@@ -76,7 +76,7 @@ function netDunData(pid,d){const T=NMOB.tg.get(pid),g=NET.conns.get(pid);
 function ndBusy(){return !!ND.req&&performance.now()-ND.req.at<ND_REQ_TO;}
 function netPortalG(id){if(!netGuest())return false;if(ndBusy())return true;nwValSend(true);ND.req={k:'pu',id,at:performance.now()};
   nwUp({t:'pu',id,h:REALMS[id].locks.map(L=>L.it).filter(it=>invCount(it)>0)});return true;}
-function netAltarG(){if(!netGuest())return false;if(ndBusy())return true;nwValSend(true);ND.req={k:'alt',at:performance.now()};nwUp({t:'alt'});return true;}
+function netAltarG(){if(!netGuest())return false;if(flags.boss&&typeof netCycG==='function')return netCycG();   /* v4.53 Kalmanuhri isännän kautta (netend.js) */if(ndBusy())return true;nwValSend(true);ND.req={k:'alt',at:performance.now()};nwUp({t:'alt'});return true;}
 function netSpwHitG(id,dmg){if(!netGuest())return false;nwUp({t:'spw',id,d:nwR(dmg)});return true;}
 const ND_OBJ=(v,f)=>{const o={};if(v&&typeof v==='object')for(const k in v)if(k==='dun'||REALMS[k]){const x=f(v[k]);if(x!==undefined)o[k]=x;}return o;};
 const ND_NUM=x=>typeof x==='number'&&isFinite(x)?x:undefined;
@@ -86,7 +86,7 @@ function ndApply(f){if(!f||typeof f!=='object')return;
   flags.lk=ND_OBJ(f.lk,v=>{if(!v||typeof v!=='object')return undefined;const o={};for(const it in v)if(ITEMS[it])o[it]=1;return o;});
   flags.sirpC=Array.isArray(f.sirpC)?f.sirpC.filter(n=>Number.isInteger(n)).slice(0,6):undefined;if(!flags.sirpC)delete flags.sirpC;
   if(f.hkC&&typeof f.hkC==='object')flags.hkC=ND_OBJ(f.hkC,ND_NUM);else delete flags.hkC;
-  const al=f.altarSt?1:0;if(al!==(flags.altarSt?1:0)){flags.altarSt=al;if(typeof syncAltar==='function')syncAltar();}flags.sinetti=f.sinetti?1:0;
+  const al=f.altarSt?1:0;if(al!==(flags.altarSt?1:0)){flags.altarSt=al;if(typeof syncAltar==='function')syncAltar();}flags.sinetti=f.sinetti?1:0;if('boss' in f)flags.boss=f.boss?1:0;
   for(const id of REALM_IDS){setPortalLook(id);if(flags.sd[id]&&BUILT[id]&&BUILT[id].spw)spwBreak(id);}}
 const ND_GT=new Set(['pur','alr','ndf','ndx','bv']);
 function netDunDataG(d){if(!ND_GT.has(d.t))return false;
@@ -96,7 +96,7 @@ function netDunDataG(d){if(!ND_GT.has(d.t))return false;
   case 'pur':{ND.req=null;if(d.no||!d.o||!REALMS[d.id]){msg('Et ylety porttiin nyt.','warn');break;}ndApply(d.f);const o=d.o;
     o.put=Array.isArray(o.put)?o.put.filter(it=>ITEMS[it]):[];for(const it of o.put)invRemove(it,1);if(o.put.length)nwValSend(true);   /* avain lukkoon vasta isännän vahvistettua */
     o.need=Array.isArray(o.need)?o.need.filter(it=>ITEMS[it]):[];o.hint=String(o.hint||'').slice(0,240);if(!['enter','open','part','locked'].includes(o.r))break;portalShow(d.id,o);break;}
-  case 'alr':{ND.req=null;if(d.r==='need'){msg('Tarvitset kolme Kalmankruunun sirpaletta (Aarnihauta).','warn');break;}if(d.r==='cyc'){msg('Uuden kierroksen voi aloittaa vain isäntä.','warn');break;}
+  case 'alr':{ND.req=null;if(d.r==='need'){msg('Tarvitset kolme Kalmankruunun sirpaletta (Aarnihauta).','warn');break;}if(d.r==='cyc'){flags.boss=1;msg('Pahuuden voi herättää Kalmanuhreilla – yritä uudelleen.','warn');break;}
     if(d.r!=='ok')break;const n=clamp(d.take|0,0,3);if(n){invRemove('kruunusirpale',n);nwValSend(true);}altarShow();break;}
   case 'ndx':{const n=clamp(d.n|0,0,500);if(n)addXp(n,String(d.w||'').slice(0,40));if(d.m)msg(String(d.m).slice(0,90),'loot');break;}
   case 'bv':if(typeof d.k==='string'&&MOBDEF[d.k]&&MOBDEF[d.k].ai==='rboss')bossVictory(d.k);break;

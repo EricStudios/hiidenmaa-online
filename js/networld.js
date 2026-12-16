@@ -319,7 +319,7 @@ function netFlagTouch(m){if(!netGuest()||!NW_FLM[m])return;const n=performance.n
    vieraiden repuissa olevat. Vieras kertoo vain näiden määrät, vain muuttuessa; muu reppu on vieraan oma tieto. Vieras ei laske itse. ---------- */
 const NW_VAL=['jaaavain','sinetti','luuavain','aarniavain','kruunusirpale','sydan'];
 function nwValSend(force){if(!netGuest())return;const c={};for(const id of NW_VAL){const n=invCount(id);if(n)c[id]=n;}const s=JSON.stringify(c);if(!force&&s===NETW.valS)return;NETW.valS=s;nwUp({t:'val',c});}
-function netValHeld(id){let n=0;if(netHost())for(const g of NET.conns.values())if(g.joined&&g.val)n+=g.val[id]|0;return n;}
+function netValHeld(id){let n=0;if(netHost()){for(const g of NET.conns.values())if(g.joined&&g.val)n+=g.val[id]|0;if(typeof ncKeptVal==='function')n+=ncKeptVal(id);}return n;}   /* v4.53 katkenneen vieraan arvoesineet pidossa 10 min (netchar.js) */
 
 /* ---------- v4.47 maahan laskettu kalastuspakki: varaus kuten arkulla (koko lista yhdellä avaimella) ---------- */
 function netPakkiOpen(o){if(typeof NET==='undefined'||NET.mode==='off')return false;const k='gpakit';

@@ -596,7 +596,7 @@ function peaceTick(){if(ENDG.lock)return;if(flags.peacePend&&!peaceTimer&&state=
 // maailman tyhjennetyt arkut (avattu ja kaikki otettu) täyttyvät: 8 eri tavaraa satunnaisin määrin, harvinaisia pienellä todennäköisyydellä
 const PEACE_LOOT=[['kupari',3,8],['rauta',2,5],['nuolet',10,25],['sulkanuolet',6,14],['tulinuolet',4,10],['liha',2,5],['nahka',2,5],['luu',3,8],['pihka',2,6],
   ['hiili',3,8],['rautamalmi',2,6],['kivi',5,12],['piikivi',2,6],['sulka',2,6],['karhuntalja',1,1,.3]];   // v2.62 hiidenkivi pois (tasan 9 kätkettyä)
-function peaceRefill(){peaceTimer=0;if(!flags.peacePend)return;flags.peacePend=0;const fc=fo('fc');let n=0;
+function peaceRefill(){peaceTimer=0;if(!flags.peacePend)return;flags.peacePend=0;if(typeof netGuest==='function'&&netGuest()){sfx('pickup',.7,.9);msg('Hiidenmaa on rauhoittunut. Tyhjennetyt arkut ovat täyttyneet uusilla tarvikkeilla.','loot');return;}   /* v4.53 vieras: isäntä täyttää arkut (KORJAUKSET 219) */const fc=fo('fc');let n=0;
   for(const c of worldChests()){const it=fc[c.key];if(!it||it.some(Boolean))continue;
     const pool=PEACE_LOOT.filter(e=>ITEMS[e[0]]&&(e[3]==null||Math.random()<e[3])).sort(()=>Math.random()-.5).slice(0,8);
     fc[c.key]=pool.map(([id,lo,hi])=>({id,n:lo+Math.floor(Math.random()*(hi-lo+1)),q:1}));while(fc[c.key].length<8)fc[c.key].push(null);n++;}

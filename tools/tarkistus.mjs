@@ -2303,8 +2303,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!(i('js/net.js')>i('js/save.js')&&i('js/net.js')<i('js/netplayers.js')&&i('js/netplayers.js')<i('js/netmenu.js')&&i('js/netmenu.js')<i('js/mobile.js')&&i('js/mobile.js')<i('js/main.js')))e.push('järjestys');
     if(NET.mode!=='off'||typeof window.Peer!=='undefined'||document.querySelector('script[src*="peerjs"]'))e.push('pois-tila');if(netWantHost)e.push('netWantHost');
     const x=new XMLHttpRequest();x.open('HEAD','js/lib/peerjs.min.js',false);x.send();if(x.status!==200)e.push('kirjasto '+x.status);
-    for(const f of [sleepAt])if(!/netGuestBlock\(\)/.test(String(f)))e.push('esto '+f.name);   /* vaihe 6 (v4.52: luolasto, ulottuvuudet ja alttari isännän kautta, rivi v4.52) */
-    for(const f of [useTool,resinInteract,careInteract,campRackSteal,sunkOpen,tkPakkiOpen])if(/netGuestBlock\(\)/.test(String(f)))e.push('turha esto '+f.name);   /* v4.46 vaihe 2: lyönti, E, rakentaminen ja pudotus kulkevat isännän kautta; vielä yhteisiksi tekemättömät estetään */
+    for(const f of [sleepAt])if(!/netSleepTry\(p\)/.test(String(f)))e.push('uni '+f.name);   /* v4.53 vaihe 6: nukkuminen isännän kautta (rivi v4.53) */
+    for(const f of [sleepAt,useTool,resinInteract,careInteract,campRackSteal,sunkOpen,tkPakkiOpen])if(/netGuestBlock\(\)/.test(String(f)))e.push('turha esto '+f.name);   /* v4.46 vaihe 2: lyönti, E, rakentaminen ja pudotus kulkevat isännän kautta; vielä yhteisiksi tekemättömät estetään */
     if(!/NET\.mode==='guest'\)return false/.test(String(saveGame)))e.push('saveGame');if(!/netTick\(raw\)/.test(String(frame)))e.push('frame');
     if(!/if\(NET\.mode==='off'&&!netWantHost\)return;/.test(String(netTick)))e.push('netTick');
     if(NET_PFX!=='hiidenmaa-online-'||NET_MAX!==4||NET_HZ!==20||NET_IDLE_T>.2||NP_DELAY!==100||NET_CODE_N!==6||/[01IO]/.test(NET_CODE_CH))e.push('vakiot');
@@ -2407,6 +2407,21 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       if(!o||!['enter','open','part','locked'].includes(o.r))e.push('portalCore');}
     for(const id of REALM_IDS)if(!REALMS[id].locks.every(Lk=>NW_VAL.includes(Lk.it)))e.push('avain ei arvoesine '+id);   /* isäntä tarkistaa avaimet vieraan g.val:sta */
     if(/\bSET\./.test(String(netDunData)+String(netDunDataG)+String(ndTick)+String(ndSync)+String(ndApply)))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.53 (m0.10) vaihe 6: nukkuminen (kaikki sängyssä), loppujakso kaikilla (ohitus omille, maailma jatkuu), kierrokset isännän kautta, alttarin pomomusiikki vieraille, yhteyden palautus (pito 10 min, sama hahmo ilman kopioita); yksinpeli ennallaan',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
+    if(!(i('js/netend.js')>i('js/netdun.js')&&i('js/netend.js')<i('js/netmenu.js')))e.push('järjestys');
+    /* yksinpeli: ei vaikutusta */
+    if(netSleepTry({x:0,y:0,z:0,rot:0})!==false||NEND.in||nsFlags()!==0||netEndStep(.02)!==false||netCycBlock()!==false||netCycG()!==false||netShotKey()!==''||ncKeepTake({uid:'abcdef'})!==null||ncDupUid('abcdef'))e.push('yksinpelissä vaikutus');
+    {const sc=SHOT.slot;if(shotKey()!==shotKeyOf(curList,typeof curSlot==='number'?curSlot:0,MAP_ID,SEED))e.push('shotKey');SHOT.slot=sc;}
+    if(NS_FLAG!==131072||NCH_KEEP_T!==600||NS_ALT_R!==80)e.push('arvot');
+    /* koukut */
+    for(const [f,k] of [[sleepAt,'netSleepTry'],[updatePlayer,'nsBedMove'],[updatePlayer,'nsBedHold'],[npTick,'nsNpPose'],[netMyState,'nsFlags'],[endBegin,'netEndEv'],[frame,'netEndStep'],[shotKey,'netShotKey'],[shotTick,'netShotKey'],
+      [cycAltarUse,'netCycBlock'],[cycStart,'netCycEv'],[altarWake,'netAltarEv'],[netAltarG,'netCycG'],[ndFlags,'boss'],[ndApply,'flags.boss'],[peaceRefill,'netGuest()'],[nmDollAdd,'cycScale'],[netValHeld,'ncKeptVal'],
+      [netHostData,'netEndData'],[netGuestData,'netEndDataG'],[netTick,'netEndTick'],[netGuestEnd,'netEndAbort'],[netGuestEnd,'reCode'],[netGuestEnd,'ncSave(true)'],[netHostData,'ncDupUid'],[netHostData,'ncKeepHas'],[netHostJoin,'ncKeepTake'],[netHostJoin,'s.nch'],
+      [ncJoinApply,'s.nch'],[ncAfterLoad,'NCH.kv'],[ncGone,'NCH.keep'],[ncSave,'ncBackup'],[netCharData,"'chs'"],[netStop,'ncReset'],[nmLeave,'Yhdistä uudelleen'],[netMenuRender,'bNetRe']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    /* sängyn makuupaikka jalkopäässä (pää tyynyllä), ei näppäimiä/estoja jäljellä nukkumisessa */
+    {const b=nsBedPos({x:10,y:2,z:5,rot:2});if(Math.abs(b.x-10.9)>.01||Math.abs(b.z-5)>.01||Math.abs(b.y-2.64)>.01)e.push('makuupaikka '+JSON.stringify(b));}
+    if(/\bSET\./.test(String(netEndData)+String(netEndDataG)+String(netEndTick)+String(nsHostTick)+String(nsSleepRun)+String(ncKeepTake)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.51 (m0.08) vaihe 4: pelaajakohtainen tila (vieraan hahmo omaan selaimeen hmo_char_<wid>, kirjanpito, taso ja varusteet muille, yhteinen hautakasa vain omistajalle, yhteinen tappo; moninpelin taukovalikko: isännällä aina Käynnissä, vieraalla Tila-nappi harmaana)',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netchar.js')>i('js/netboss.js')&&i('js/netchar.js')<i('js/netmenu.js')))e.push('järjestys');

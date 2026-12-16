@@ -36,7 +36,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
     if(st.h!==o.heldId){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;if(st.h&&ITEMS[st.h]){try{o.held=makeHeld(st.h);(ITEMS[st.h].cat==='bow'?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=smat(armorCloth(aid));for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
-    npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
+    npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */

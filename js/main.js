@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.52';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.53';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -529,8 +529,8 @@ function frame(now){
       /* v4.49 käyttäjä: pysäytetyn pelin valikko kevyeksi – maailma ei liiku, joten 3D piirretään enintään PAUSE3D_GAP välein (kangas pitää edellisen kuvan);
          läpinäkyvä valikko (silmä) ja asetusmuutokset piirtyvät heti (pause3dDirty, applyGfx) */
       if(!pause3dDirty&&!(MENU_EL&&MENU_EL.classList.contains('seeThru'))&&now-pause3dT<PAUSE3D_GAP)skip3d=true;else{pause3dT=now;pause3dDirty=false;}}
-    else if(state==='dead'||state==='win'){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}
-    else if(state==='end'&&endSkip3d())skip3d=true;   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
+    else if(state==='dead'||state==='win'){if(!(state==='win'&&typeof netEndStep==='function'&&netEndStep(Math.min(WSTEP_MAX,raw)))){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}}   // v4.53 moninpeli: voittoruudun aikana maailma jatkuu muille
+    else if(state==='end'){if(typeof netEndStep==='function')netEndStep(Math.min(WSTEP_MAX,raw));if(endSkip3d())skip3d=true;}   // v4.53 lopputekstien aikana maailma jatkuu muille (netend.js)   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
   }catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe pelisilmukassa: '+(err&&err.message||err));}}   // v1.26 näkyviin
   // v1.38: piirtovirhe näkyy tarkkana (ennen try-lohkon ulkopuolella → selain näytti vain "Script error.", KORJAUKSET 28)
   /* v1.76: valikon partikkelit/animaatiot vain kun valikko näkyy (pelissä ei kuormaa). Valikon avautuessa partikkelikerros häivytetään

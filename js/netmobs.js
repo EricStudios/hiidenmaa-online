@@ -155,7 +155,7 @@ function netMobDataG(d){if(!NM_GT.has(d.t))return false;
 function nmDollAdd(r,q,now){const [k,type,sc,fl,mhp,x,y,z,yaw,hp,st,ex,dm]=r;if(!MOBDEF[type]||NMOB.dolls.has(k)||!nwFin(x,y,z,+yaw||0,+hp))return;
   const dim=typeof dm==='string'&&(dm==='dun'||REALMS[dm])?dm:'';
   const m=spawnMob(type,x,z,{y,noBorn:1,noVar:1,knife:!!(fl&1),noKnife:!(fl&1),dun:!!dim});
-  if(dim&&dim!=='dun')realmize(m,dim,1);   /* v4.52 ulottuvuuden ulkoasu (silmät, teema); jousi tulee isännältä */if((fl&4)&&typeof sinettiCarry==='function')sinettiCarry(m);
+  if(dim&&dim!=='dun')realmize(m,dim,1);   /* v4.52 ulottuvuuden ulkoasu (silmät, teema); jousi tulee isännältä */if((fl&4)&&typeof sinettiCarry==='function'){sinettiCarry(m);if(typeof cycScale==='function')cycScale(m);}   /* v4.53 herätetyn kierroksen ylimys: kerroin (XP) myös nukella */
   const s=clamp(+sc||1,.3,3);m.f.g.scale.setScalar(s);if(m.barH)m.barH*=s;
   Object.assign(m,{nid:k,doll:1,nq:q,yaw:+yaw||0,hp:+hp,nHp:+hp,maxHp:Math.max(1,+mhp||m.maxHp),state:String(st||'idle'),nb:[{t:now,x,y,z,r:+yaw||0}],ndl:NM_DL_NEAR,nFar:0});
   if((fl&2)&&typeof makeArcher==='function')makeArcher(m);

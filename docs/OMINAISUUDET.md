@@ -519,6 +519,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   hengästys) vielä 30 % hiljempaa (49 %); ääni tulee hahmon kohdalta ja vaimenee etäisyyden mukaan (yli 70 m ei kuulu). Valikkoäänet eivät kuulu muille.
 - **Nimikyltti (v4.52):** toisen pelaajan nimi, taso ja terveys näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
   muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä.
+- **Nukkuminen yhdessä (v4.53, vaihe 6):** sänkyyn mennään kuten yksinpelissä, mutta yö kuluu vasta, kun kaikki elossa ja ulkona olevat pelaajat ovat sängyssä.
+  Muille ilmoitus "Nimi meni nukkumaan (1/3)" ja hahmo makaa sängyssä. Odottaessa voi nousta liikkumalla tai E:llä; aamu tai osuma herättää. Kuollut tai
+  Hautakummussa/ulottuvuudessa oleva ei estä unta (hänen kellonsa siirtyy muiden mukana, lepoa ei tule). Kun kaikki ovat sängyssä, kaikilla sama häivytys,
+  aamu ja oma lepo (Levännyt, nälkä, kodin lämpö); metsä ja pellot kasvavat isännän maailmassa.
+- **Loppujakso yhdessä (v4.53):** Kalmanvartijan kaatuminen käynnistää loppujakson ja lopputekstit kaikilla samaan aikaan. Moninpelissä jokainen voi ohittaa omat
+  lopputekstinsä (Esc / napautus), eikä se vaikuta muihin; maailma jatkuu taustalla. Voittoruutu ja kuvakaappaukset ovat kunkin omia.
+- **Kierrokset yhdessä (v4.53):** Kalmanuhrit voi uhrata kuka tahansa (taso ja uhrit omasta hahmosta), mutta uusi kierros alkaa vain, kun kaikki ovat ulkona
+  ("Kaikkien on oltava ulkona – Nimi on vielä syvyyksissä."). Nollaus, harmaa aalto ja pomojen vahvuus ovat samat kaikilla.
+- **Pomomusiikki (v4.53):** kun joku asettaa sirpaleet alttarille, lähellä (80 m) olevilla alkaa pomomusiikki heti; taistelu-, voitto- ja lopputekstimusiikki soivat kaikilla.
+- **Yhteyden palautus (v4.53):** jos yhteys katkeaa, ilmoituksessa ja Moninpeli-valikossa on nappi **Yhdistä uudelleen (KOODI)**. Isäntä pitää pudonneen pelaajan
+  hahmon 10 minuuttia: palatessa (samalta laitteelta tai toiselta samalla nimellä) saa saman hahmon – paikka, reppu, terveys, taso, varusteet ja arvoesineet –
+  ilman kopioita. Toiselle laitteelle siirtynyttä hahmoa ei saa enää vanhalla laitteella. Sama hahmo ei voi olla pelissä kahdesti.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

@@ -1467,3 +1467,16 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** jokaisessa avainkohdassa sama lista `blur(..) drop-shadow(..) drop-shadow(..)` (alussa läpinäkyvät varjot). Netmenu.js `olReplay`
   (`window.__olReplay`) aloittaa animaatiot alusta (`getAnimations({subtree:true})` → `cancel()` + `play()`), kun käynnistyksen latausruutu häipyy päävalikon päältä (index.html `__ldDone`).
   **CSS-animaation `filter`/`transform`-avainkohdissa aina samat funktiot samassa järjestyksessä.**
+
+## 219. Moninpeli: vieraan rauharuutu täytti maailman arkut omassa kopiossaan (v4.50 → korjattu v4.53)
+- **Oire (löytyi vaiheen 6 läpikäynnissä):** kun viimeinen pomo kaatui, vieraan rauharuudun sulkeminen ajoi `peaceRefill`in: tyhjennetyt arkut täyttyivät vieraan
+  maailmankopiossa uusilla tavaroilla, joita isännällä ei ollut → arkun sisältö eri pelaajilla, otetut tavarat kopioita (KORJAUKSET 201 kirjanpito).
+- **Syy:** `bossVictory`/`winShow`/`peaceRefill` ovat pelaajakohtaisia (ruutu), mutta arkkujen täyttö on maailman muutos.
+- **Ratkaisu:** ai.js `peaceRefill`: vieraalla (`netGuest()`) vain ilmoitus ja ääni; täyttö tapahtuu isännällä ja leviää arkkujen tavallisella synkronoinnilla.
+  **Kun pelaajan ruutu tai ilmoitus tekee samalla maailmaan muutoksen, erota muutos isännälle (`netGuest()`-ehto).**
+
+## 220. Moninpeli: vieras ei voinut uhrata Kalmanuhreja heti voiton jälkeen (v4.53, kehityksessä)
+- **Oire:** vaiheen 6 testissä vieraan Kalmanuhri alttarilla ei tehnyt mitään (ei viestiä, ei kierrosta) loppujakson jälkeen.
+- **Syy:** kaatuneen Kalmanvartijan nukke on vieraalla `boss`-muuttujassa koko maatumisen ajan (`mobDeathAnim` → `mobRemove` vasta lopussa). `netCycG` ja isännän
+  `cyq` tarkistivat `if(boss)` → pyyntö pysähtyi hiljaa.
+- **Ratkaisu:** netend.js tarkistaa elävän pomon `boss&&!boss.dead`. **Moninpelin pomotarkistuksissa aina `!boss.dead`: nukke ja ruumis jäävät hetkeksi.**

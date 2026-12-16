@@ -536,6 +536,93 @@ try{
     ||await g.evaluate(()=>JSON.stringify({m:window.__mark,st:state,t:$('#keyDlgT').textContent,n:$('#keyDlgN').textContent})));
   await g.context().close();await h.context().close();
 
+  // ---------- v4.53 vaihe 6: nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus ----------
+  /* oma isäntä–vieras-pari: jokainen rivi asettaa omat ehtonsa (KORJAUKSET 217) */
+  const h6=await page('isäntä6',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');localStorage.setItem('hmo_pname','Isäntä');}});
+  await h6.goto(BASE+Q);await ready(h6);
+  const code6=await h6.evaluate(()=>new Promise(res=>{setCurList('mp');setCurSlot(1);const m=listMeta('mp');m[1]={name:'Vaihe6',at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setListMeta('mp',m);
+    window.__game.newGame();startPlay();saveGame(true);netHostStart((o,e)=>res(o?NET.code:'ERR '+e));}));
+  const g6=await page('vieras6',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','3');localStorage.setItem('hmo_seed','777');localStorage.setItem('hmo_pname','Matti');}});
+  await g6.goto(BASE+Q);await ready(g6);
+  const joinG6=async()=>{await g6.waitForNavigation({timeout:60000}).catch(()=>{});await ready(g6);await g6.waitForFunction('NET.mode==="guest"&&started&&state==="play"&&NETW.ready&&NCH.base',null,{timeout:90000}).catch(()=>{});
+    for(let i=0;i<4;i++){try{await g6.evaluate(MC);break;}catch(e){await sleep(1500);await ready(g6);}}};
+  await g6.evaluate(c=>netJoin(c,()=>{}),code6);await joinG6();await h6.evaluate(MC);
+  for(const p of [h6,g6])await p.waitForFunction('NP.size>=1',null,{timeout:20000}).catch(()=>{});
+  const gid6=await g6.evaluate(()=>NET.id),hid6=await h6.evaluate(()=>NET.id);
+  ok('v4.53 vaihe 6: isäntä ja vieras samassa maailmassa',/^[A-HJ-NP-Z2-9]{6}$/.test(code6)&&await h6.evaluate(gid=>NET.conns.has(gid)&&NP.has(gid),gid6)||'liittyminen '+code6);
+  /* NUKKUMINEN: kaksi sänkyä, yö; vieras sänkyyn → ilmoitus (1/2), yö ei kulu; isäntä sänkyyn → yö kuluu kaikilla */
+  const bedN=await h6.evaluate(()=>{const e=[];for(const dx of [5,8]){const x=P.pos.x+dx,z=P.pos.z+4;e.push(addPiece('sanky',x,terrainH(x,z),z,0));}for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);dayT=.9;NETW.envT=0;return e.length;});
+  const gBed=await W(g6,()=>pieces.filter(p=>p.t==='sanky').length>=2&&isNight(),null,15000);
+  await g6.evaluate(()=>{for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);window.__mc0=__mc.length;const b=pieces.filter(p=>p.t==='sanky').sort((a,b)=>a.x-b.x)[1];P.pos.set(b.x+1.3,b.y+.1,b.z);nsBedEnter(b);});
+  const d6=await h6.evaluate(()=>dayN);
+  ok('v4.53 uni vaatii kaikki: vieras sängyssä → isännälle "Matti meni nukkumaan (1/2)", yö ei kulu, vieras makaa isännän näkymässä',bedN===2&&gBed&&await W(h6,()=>__mc.some(t=>/^Matti meni nukkumaan \(1\/2\)$/.test(t)),null,10000)
+    &&await W(h6,gid=>{const o=NP.get(gid);return !!o&&o.nsB===1&&Math.abs(o.f.g.rotation.x+Math.PI/2)<.01;},gid6,10000)&&await g6.evaluate(()=>NEND.in&&__mc.slice(__mc0).some(t=>/^Menit nukkumaan \(1\/2\)/.test(t)&&t.length<=90))
+    &&await (async()=>{await sleep(2500);return await h6.evaluate(d=>dayN===d&&isNight()&&!NEND.go,d6);})()||JSON.stringify([bedN,gBed,await h6.evaluate(()=>[__mc.slice(-3),[...NEND.beds],dayT]),await g6.evaluate(()=>[NEND.in,__mc.slice(-3)])]));
+  /* sääntö: kuollut ja syvyyksissä oleva eivät estä unta */
+  ok('v4.53 unen piiri: elossa ja ulkona (kuollut/Hautakumpu/ulottuvuus ei estä)',await h6.evaluate(()=>nsElig([0,0,0,0,0])&&!nsElig([0,0,0,0,16])&&!nsElig([0,0,0,0,0,'',0,'dun'])&&!nsElig([0,0,0,0,0,'',0,'portal1'])&&nsElig([0,0,0,0,NS_FLAG]))||'nsElig');
+  await h6.evaluate(()=>{const b=pieces.filter(p=>p.t==='sanky').sort((a,b)=>a.x-b.x)[0];P.pos.set(b.x+1.3,b.y+.1,b.z);nsBedEnter(b);});
+  ok('v4.53 uni kelaa ajan kaikilla: kaikki sängyssä → sama päivä ja aamu molemmilla, molemmat ylös, lepo',await W(h6,d=>dayN===d+1&&!isNight()&&!NEND.in&&!NEND.go&&!NEND.beds.size,d6,20000)
+    &&await W(g6,d=>dayN===d+1&&!isNight()&&!NEND.in&&P.buffs.levannyt>0&&__mc.some(t=>t===`Päivä ${d+1} alkaa.`),d6,20000)&&await g6.evaluate(()=>Math.abs(dayT-.23)<.08)
+    ||JSON.stringify([d6,await h6.evaluate(()=>[dayN,dayT,NEND.in,NEND.go,[...NEND.beds]]),await g6.evaluate(()=>[dayN,dayT,NEND.in,P.buffs.levannyt,__mc.slice(-3)])]));
+  ok('v4.53 sängystä nousu ilmoittaa muille ja vapauttaa',await h6.evaluate(()=>{dayT=.9;NETW.envT=0;return true;})&&await W(g6,()=>isNight(),null,10000)
+    &&await g6.evaluate(()=>{const b=pieces.filter(p=>p.t==='sanky').sort((a,b)=>a.x-b.x)[1];nsBedEnter(b);return NEND.in;})&&await W(h6,gid=>NEND.beds.has(gid),gid6,10000)
+    &&await g6.evaluate(()=>{nsWake('');return !NEND.in;})&&await W(h6,gid=>!NEND.beds.has(gid)&&__mc.some(t=>/^Matti nousi sängystä \(0\/2\)$/.test(t)),gid6,10000)||'nousu');
+  /* POMOMUSIIKKI VIERAALLA: isäntä asettaa sirpaleet → vieraalla pomomusiikki heti ('alw'), Kalmanvartijan herätys → nukke nousee, musiikki jatkuu */
+  await h6.evaluate(()=>{dayT=.4;NETW.envT=0;const L=LOC.circle;P.pos.set(L.x+2,terrainH(L.x+2,L.z+3)+.1,L.z+3);P.vel.set(0,0,0);invAdd('kruunusirpale',3);});
+  await g6.evaluate(()=>{const L=LOC.circle;P.pos.set(L.x-3,terrainH(L.x-3,L.z+3)+.1,L.z+3);P.vel.set(0,0,0);P.hp=maxHp();window.__mc0=__mc.length;});await sleep(1200);
+  await h6.evaluate(()=>useAltar());
+  ok('v4.53 pomomusiikki vieraalla: sirpaleiden asetus isännällä → vieraalla heti pomomusiikki ja ilmoitus, nukke nousee, musiikki jatkuu herätyksen ajan',
+    await W(g6,()=>__mc.slice(__mc0).some(t=>/Sirpaleet hehkuvat/.test(t))&&musicCtx(0)==='boss',null,10000)&&await W(g6,()=>!!boss&&boss.type==='vartija'&&boss.nBoss&&musicCtx(0)==='boss',null,20000)
+    ||JSON.stringify(await g6.evaluate(()=>[__mc.slice(-3),musicCtx(0),!!boss&&boss.state,MUS_FB.alt,playTime])));
+  /* LOPPUJAKSO: isäntä kaataa Kalmanvartijan → kaikilla loppujakso samasta hetkestä, ohitettava, lukot; voittomusiikki vieraalla */
+  await W(h6,()=>!!boss&&boss.type==='vartija',null,15000);
+  await h6.evaluate(()=>{boss.state='chase';boss.t=99;boss.act=null;boss.atkCd=99;boss.hp=0;killMob(boss);});   /* suora kaato: raivovaihe/armo eivät kuulu tähän riviin */
+  ok('v4.53 loppujakso alkaa kaikilla: Kalmanvartijan kaatuminen isännällä → vieraalla END, lukot, ohitettava, pomo kaatui kaikilla',await W(h6,()=>END.ph>=1&&flags.boss===1&&ENDG.lock===1&&END.skip,null,15000)
+    &&await W(g6,()=>END.ph>=1&&flags.boss===1&&ENDG.lock===1&&ENDG.noSave===1&&END.skip===true,null,15000)
+    &&await g6.evaluate(()=>{const M=window.__mus;return !(M&&M.has&&M.has('mu/pomot/vartijan_voitto_'))||musicCtx(0)==='vend'||'musiikki '+musicCtx(0);})===true
+    ||JSON.stringify([await h6.evaluate(()=>[END.ph,flags.boss,ENDG.lock,END.skip]),await g6.evaluate(()=>[END.ph,flags.boss,ENDG.lock,END.skip,!!boss&&boss.dead])]));
+  await h6.evaluate(()=>endPh(2));await g6.evaluate(()=>endPh(2));
+  const gm=await g6.evaluate(()=>{const t=dayT;return t;});
+  ok('v4.53 lopputekstien aikana maailma jatkuu (isäntä laskee, vieras saa kellon), kumpikin ohittaa omansa erikseen, vieraan kuvat omaan avaimeen',
+    await h6.evaluate(()=>state==='end')&&await W(g6,t=>state==='end'&&Math.abs(dayT-t)>.0005,gm,20000)&&await g6.evaluate(()=>{endSkipNow();return END.ph>=6&&netShotKey()==='g:'+NCH.wid&&shotKey()===netShotKey();})
+    &&await h6.evaluate(()=>state==='end'&&END.ph>=2&&END.ph<6)||JSON.stringify([await h6.evaluate(()=>[state,END.ph]),await g6.evaluate(()=>[state,END.ph,dayT])]));
+  await h6.evaluate(()=>endSkipNow());
+  ok('v4.53 loppujakson jälkeen voittoruutu kummallakin omanaan, lukot pois',await W(h6,()=>!END.ph&&state==='win'&&!ENDG.lock,null,30000)&&await W(g6,()=>!END.ph&&state==='win'&&!ENDG.lock,null,30000)
+    ||JSON.stringify([await h6.evaluate(()=>[state,END.ph,ENDG.lock]),await g6.evaluate(()=>[state,END.ph,ENDG.lock])]));
+  for(const p of [h6,g6])await p.evaluate(()=>{$('#winS').hidden=true;state='play';$('#hud').hidden=false;});
+  /* KIERROS: vieras uhraa Kalmanuhrit isännän kautta (taso isännän tiedosta) → uusi kierros molemmilla samalla nollauksella */
+  await g6.evaluate(()=>{let x=1e5;while(lvlInfo().L<40&&x<1e9){flags.xp=x;x*=1.5;}invAdd('kalmanuhri',1);const L=LOC.circle;P.pos.set(L.x+3,terrainH(L.x+3,L.z+2)+.1,L.z+2);P.vel.set(0,0,0);NEND.req=0;ND.req=null;});
+  await W(h6,gid=>{const T=NMOB.tg.get(gid),L=LOC.circle,pi=NCH.pi.get(gid);return !!T&&dist2(T.pos.x,T.pos.z,L.x,L.z)<12*12&&!!pi&&pi.l>=40;},gid6,15000);
+  await h6.evaluate(()=>{fo('rb').portal1=1;flags.altarSt=0;});
+  await g6.evaluate(()=>useAltar());
+  ok('v4.53 kierros nollaa kaikilla: vieraan Kalmanuhri isännän kautta → kierros 1 molemmilla, pomot palautuvat, harmaa aalto, kerroin sama, uhri pois vasta vahvistuksesta',
+    await W(h6,()=>cycN()===1&&!flags.boss&&!fo('rb').portal1&&CYC_W.on,null,15000)&&await W(g6,()=>cycN()===1&&!flags.boss&&CYC_W.on&&!invCount('kalmanuhri')&&__mc.some(t=>/^Pahuus herää! 1\. kierros/.test(t)),null,15000)
+    &&(await h6.evaluate(()=>cycK()))===(await g6.evaluate(()=>cycK()))&&await g6.evaluate(()=>cycK()===1.5)
+    ||JSON.stringify([await h6.evaluate(()=>[cycN(),flags.boss,fo('rb'),CYC_W.on]),await g6.evaluate(()=>[cycN(),flags.boss,invCount('kalmanuhri'),lvlInfo().L,__mc.slice(-3)])]));
+  ok('v4.53 kierros: syvyyksissä oleva estää uuden kierroksen (isäntä), vieraan pyyntö ilman uhreja ei lähde',await h6.evaluate(gid=>{const T=NMOB.tg.get(gid),c=NET.conns.get(gid),s0=c.s[7];c.s[7]='dun';const r=netCycBlock();c.s[7]=s0;return r&&__mc.some(t=>/^Kaikkien on oltava ulkona – Matti on vielä syvyyksissä\.$/.test(t));},gid6)
+    &&await g6.evaluate(()=>{NEND.req=0;flags.boss=1;const r=netCycG();const q=NEND.req;flags.boss=0;return r===true&&q===0;})||'kierroksen esto');
+  /* YHTEYDEN PALAUTUS: vieras putoaa (ei oma lähtö) → Yhdistä uudelleen; toisella laitteella (uusi uid, ei omaa tallennusta) sama nimi → sama hahmo isännän pidosta */
+  await g6.evaluate(()=>{invAdd('nahka',4);invAdd('sinetti',1);nwValSend(true);addXp(33,'testi');P.hp=Math.max(5,maxHp()-7);});
+  await W(h6,gid=>{const c=NET.conns.get(gid);return !!c&&c.val&&c.val.sinetti>=1;},gid6,10000);await W(g6,()=>netSaveOk(),null,10000);await sleep(1500);
+  const pre6=await g6.evaluate(()=>({xp:flags.xp,inv:inv.filter(Boolean).filter(s=>!NW_VAL.includes(s.id)).map(s=>s.id+':'+s.n).sort().join(),x:P.pos.x,z:P.pos.z,hp:Math.round(P.hp),uid:ncUid(),wid:NCH.wid}));
+  await g6.evaluate(()=>{ncSave(true);});await W(h6,u=>NCH.keep.has(u),pre6.uid,10000);
+  await g6.evaluate(()=>netGuestEnd('Yhteys isäntään katkesi.',false));
+  await g6.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden',null,{timeout:15000}).catch(()=>{});
+  ok('v4.53 katkos: isäntä pitää hahmon (10 min) ja arvoesineen kirjanpidossa, vieraalla "Yhdistä uudelleen" ilmoituksessa ja valikossa',await W(h6,u=>{const r=NCH.keep.get(u);return !!r&&!!r.gone&&r.name==='Matti'&&r.val&&r.val.sinetti===1&&ncKeptVal('sinetti')===1&&netValHeld('sinetti')>=1;},pre6.uid,10000)
+    &&await g6.evaluate(c=>NET.reCode===c&&[...document.querySelectorAll('#keyDlg button')].some(b=>b.textContent==='Yhdistä uudelleen')&&(()=>{setMenuView('net');netMenuRender();const b=$('#bNetRe');return !!b&&b.textContent.includes(c);})(),code6)
+    ||JSON.stringify([await h6.evaluate(u=>NCH.keep.get(u)&&Object.assign({},NCH.keep.get(u),{d:0}),pre6.uid),await g6.evaluate(()=>[NET.reCode,[...document.querySelectorAll('#keyDlg button')].map(b=>b.textContent)])]));
+  /* toinen laite: hahmon tallennus pois ja uusi tunniste – sama nimi */
+  await g6.evaluate(w=>{localStorage.removeItem('hmo_char_'+w);localStorage.removeItem('hmo_uid');$('#keyDlg').hidden=true;},pre6.wid);
+  await g6.evaluate(()=>{$('#bNetRe').click();});await joinG6();
+  ok('v4.53 uudelleenliittyminen (Yhdistä uudelleen, toinen laite samalla nimellä): sama hahmo – reppu, XP, paikka, terveys – arvoesine takaisin, ei kopioita',await g6.evaluate(p=>{const e=[];if(NET.mode!=='guest')e.push('mode');if(ncUid()===p.uid)e.push('sama uid');if(flags.xp!==p.xp)e.push('xp '+flags.xp+'/'+p.xp);
+    const iv=inv.filter(Boolean).filter(s=>!NW_VAL.includes(s.id)).map(s=>s.id+':'+s.n).sort().join();if(iv!==p.inv)e.push('reppu '+iv+' / '+p.inv);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>3)e.push('paikka');if(Math.abs(Math.round(P.hp)-p.hp)>2)e.push('hp '+P.hp+'/'+p.hp);
+    if(invCount('sinetti')!==1)e.push('sinetti '+invCount('sinetti'));return e.length?e.join(', '):true;},pre6)
+    &&await W(h6,u=>!NCH.keep.has(u)&&flags.nchm&&!!flags.nchm[u]&&ncKeptVal('sinetti')===0,pre6.uid,15000)
+    &&await W(h6,()=>{const c=[...NET.conns.values()][0];return !!c&&c.val&&c.val.sinetti===1&&netValHeld('sinetti')===1;},null,15000)
+    ||JSON.stringify([pre6,await g6.evaluate(()=>[NET.mode,ncUid(),flags.xp,inv.filter(Boolean).map(s=>s.id+':'+s.n).join(),P.pos.x,P.pos.z,P.hp,invCount('sinetti')]),await h6.evaluate(u=>[[...NCH.keep.keys()],flags.nchm,ncKeptVal('sinetti')],pre6.uid)]));
+  ok('v4.53 vanha laite (vanha tunniste) ei saa hahmoa uudelleen: hautakivi siirrosta',await h6.evaluate(u=>{const r=ncKeepTake({uid:u,name:'Joku'});return !!r&&r.gone===1;},pre6.uid)||'hautakivi');
+  await g6.evaluate(()=>netGuestEnd('',true));await h6.evaluate(()=>netStop());await g6.context().close();await h6.context().close();
+
   // ---------- maailmalistat: Isännöi-nappi (uudelleenlataus → huone aukeaa itsestään) ja pelissä oleva yksinpelimaailma moninpeliin ----------
   const w=await page('listat',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');
     localStorage.setItem('hmo_mp_slots',JSON.stringify([{name:'Kaverisaari',at:9,day:4,lvl:2,mapId:0,seed:999,min:3}]));}});

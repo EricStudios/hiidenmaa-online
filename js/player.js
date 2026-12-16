@@ -29,7 +29,7 @@ function updatePlayer(dt){
   let mx=0,mz=0;if(state==='play'&&P.stagger<=0){if(kd('fwd'))mx+=1;if(kd('back'))mx-=1;if(kd('right'))mz+=1;if(kd('left'))mz-=1;
     if(typeof MOB!=='undefined'&&MOB.on&&Math.hypot(MOB.jx,MOB.jy)>.2){mx=-MOB.jy;mz=MOB.jx;}}
   if(playTime<(P.lockT||0)){mx=mz=0;}
-  if(P.sit&&state==='play'&&(mx||mz||kd('jump'))&&P.sit.t>SIT_T)sitStand();   // v3.89 istumasta nousu liikkeellä tai hypyllä   // v3.49 mobiilin joystick analogisena (suunta)
+  if(P.sit&&state==='play'&&(mx||mz||kd('jump'))&&P.sit.t>SIT_T)sitStand();if(typeof nsBedMove==='function')nsBedMove(mx||mz||kd('jump'));   /* v4.53 moninpelin sängystä nousu */   // v3.89 istumasta nousu liikkeellä tai hypyllä   // v3.49 mobiilin joystick analogisena (suunta)
   let dx=fwd.x*mx+right.x*mz,dz=fwd.z*mx+right.z*mz;const dl=Math.hypot(dx,dz);if(dl>0){dx/=dl;dz/=dl;}
   P.blocking=state==='play'&&mouseR&&!!equipped('shield')&&w.cat!=='hammer'&&w.cat!=='bow'&&w.cat!=='shovel'&&P.stam>0&&!P.atk;   // v2.99 torjunta vain kilpi kädessä (ennen myös naru/tyhjä käsi)
   if(P.shTired){if(P.stam>=SHIELD_REST)P.shTired=false;else P.blocking=false;}   // v2.85 uupunut: kilpeä ei voi nostaa ennen kuin kestävyyttä on SHIELD_REST
@@ -107,6 +107,7 @@ function updatePlayer(dt){
   if(P.atk||P.blocking||P.drawing||(typeof FS!=='undefined'&&FS.st==='pull'&&FS.fx)){P.yaw=lerpAngle(P.yaw,camYaw+Math.PI,kExp(((P.turnWait||0)>0||(FS.st==='pull'&&!P.atk)?9:18),dt));}   // v3.54 väsytyksessä vapa (vartalo) katseen suuntaan – vapa vastaan kala
   else if(dl>0)P.yaw=lerpAngle(P.yaw,Math.atan2(P.vel.x,P.vel.z),kExp(10,dt));
   if(P.sit)sitHold(dt);   // v3.89 istuin lukitsee paikan ja suunnan
+  if(typeof nsBedHold==='function')nsBedHold(dt);   /* v4.53 moninpeli: sängyssä odottava makaa (netend.js) */
   // attack
   if(P.atk&&(P.turnWait||0)>0){P.turnWait-=dt;if(P.turnWait<=0)P.yaw=camYaw+Math.PI;}
   else if(P.atk&&!(P.atk.dur>0&&isFinite(P.atk.hitAt)))P.atk=null;   // v3.42 rikkinäinen lyönti pois (hahmo ei katoa)
@@ -571,10 +572,10 @@ function sitHold(dt){const S=P.sit;if(!S)return;if(!(S.p.camp||pieces.includes(S
 function sleepAt(p){
   P.spawn={x:p.x,z:p.z};msg('Herätyspaikka asetettu.','loot');
   if(!isNight())return;
-  if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 nukkuminen moninpelissä vasta vaiheessa 5 */
   bump('slept');
   if(!sheltered(p.x,p.y,p.z)){msg('Sänky tarvitsee katon yläpuolelleen.','warn');return;}
   if(mobs.some(m=>!m.dead&&m.def.ai==='hostile'&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<20*20)){msg('Et voi nukkua, vihollisia on lähellä.','warn');return;}
+  if(typeof netSleepTry==='function'&&netSleepTry(p))return;   /* v4.53 moninpeli: sänkyyn odottamaan, yö kuluu kun kaikki nukkuvat (netend.js) */
   const sh=HOME.inside&&!HOME.grey?(HOME.lvl===2?.2:HOME.lvl===1?.1:0):0;   // v2.09: nukkuminen parantaa vain kodin lämmössä (+10 % / +20 %), ei enää täyteen
   fadeTo(()=>{flags.sleptN=nightId();bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}dayT=.23;dayN++;P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);const gr=regrowForest();saveGame(true);msg(`Päivä ${dayN} alkaa.`+(gr.planted+gr.revived?' Metsä on kasvanut yön aikana.':''));},2000);P.lockT=playTime+2.9;   /* v3.89 käyttäjä: musta ruutu pysyy 2 s, liike lukossa */
 }

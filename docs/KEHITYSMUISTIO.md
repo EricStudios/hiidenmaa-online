@@ -66,7 +66,15 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   vahvistuksesta. **PÄÄTÖS (pomon avain):** moninpelissä ulottuvuuspomon avain putoaa maahan pomon kohdalle (kuka tahansa voi poimia; arvoesine, ei kopioita).
   Herätys kenen tahansa astuessa pomohuoneeseen, iskut kaikkiin tilan pelaajiin, viestit/tärinä vain samassa tilassa.
   Ideajono (online): pomomusiikin tarkistus vieraalla ulottuvuudessa, ulottuvuuden olentojen uusiutumisjono (`flags.mq`) isännän ulkopuolisille tiloille.
-  **SEURAAVAKSI:** vaihe 6 (nukkuminen kaikki sängyssä, loppujakso ja lopputekstit, kierrokset, yhteyden palautus) – nosta m0.10.
+  ~~SEURAAVAKSI: vaihe 6~~ (tehty v4.53)
+- **Versio 4.53 (m0.10) – vaihe 6 (nukkuminen, loppujakso, kierrokset, yhteyden palautus):** `js/netend.js`. **PÄÄTÖS (uni):** yö kuluu, kun kaikki unen piiriin
+  kuuluvat ovat sängyssä; unen piiri = elossa ja ulkona (kuollut tai syvyyksissä oleva ei estä, kello hyppää hänelläkin, ei lepoa). Odottaja makaa sängyssä,
+  muille ilmoitus "Nimi meni nukkumaan (n/m)". Maailman yö (kasvu, viholliset, tallennus) vain isännällä. **PÄÄTÖS (loppujakso):** alkaa kaikilla samasta hetkestä,
+  jokainen voi ohittaa omat lopputekstinsä, maailma jatkuu isännällä, voittoruutu ja kuvat kunkin omia. **PÄÄTÖS (kierros):** Kalmanuhri isännän kautta, uusi
+  kierros vain kun kaikki ovat ulkona; sama nollaus kaikilla. **PÄÄTÖS (katkos):** isäntä pitää pudonneen hahmon 10 min; paluu tunnisteella tai samalla nimellä
+  (toinen laite → hahmo siirtyy, vanhalle hautakivi), arvoesineet takaisin, ei kopioita; "Yhdistä uudelleen" -nappi.
+  Ideajono (online): QR-koodi ja suora liittymislinkki (käyttäjä 16.12., arvioitava ennen työstöä), kauppa-/antoikkuna, isännän vapautus hylätylle hautakasalle.
+  **SEURAAVAKSI:** käyttäjän päätös QR-/linkki-ideasta; muuten tasapaino ja yksinpelin korjausten tuonti (MONINPELI kohta 8).
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1076,6 +1084,18 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.53 = m0.10 (Online vaihe 6: nukkuminen, loppujakso, kierrokset, yhteyden palautus, 16.12.)
+- Uusi `js/netend.js` (`NEND`, ladataan netdun.js:n jälkeen). Vakiot `NS_FLAG` 131072 (sängyssä, sijaintiviestin liput), `NS_TICK` 0,5 s, `NS_FEET` 0,9 m
+  (makuupaikka sängyn jalkopäästä), `NS_WAKE_T` 0,6 s, `NS_REQ_TO` 6 s, `NS_ALT_R` 80 m (alttarin musiikki), `NE_BUF` 64. Viestit vieraalta `slp`/`cyq`,
+  isännältä `sln`/`slg`/`sld`/`end`/`cyc`/`cyr`/`alw`.
+- Koukut yksinpelin koodiin (`typeof`): player.js `sleepAt` → `netSleepTry` (vieraan uniesto pois), `updatePlayer` → `nsBedMove`/`nsBedHold`; netplayers.js `nsNpPose`;
+  ending.js `endBegin` → `netEndEv`, `shotKey`/`shotTick` → `netShotKey`; main.js `frame` ('end'/'win') → `netEndStep`; cycle.js `cycAltarUse` → `netCycBlock`,
+  `cycStart` → `netCycEv`; actions.js `altarWake` → `netAltarEv`; netdun.js `netAltarG` → `netCycG` (pahuus voitettu), `ndFlags`/`ndApply` + `boss`.
+- netchar.js yhteyden palautus: `NCH_KEEP_T` 600 s, `NCH_BK_T` 5 s, varmuuskopio `{t:'chs'}` (`ncBackup`), `ncKeepFind`/`ncKeepTake`/`ncKeepHas`/`ncKeptVal`/`ncDupUid`,
+  hautakivi `flags.nchm`. net.js: hello `uid`, kielto `dup`, lukon ohitus palaavalle, `NET.reCode`. netmenu.js `nmRejoin`, napit `#bNetRe` ja ilmoituksen "Yhdistä uudelleen".
+- Korjattu (KORJAUKSET 219): vieraan `peaceRefill` täytti maailman arkut omassa kopiossaan. KORJAUKSET 220: kaatuneen pomon nukke esti vieraan Kalmanuhrin. Vieraan nukke-ylimys saa kierroksen kertoimen (`cycScale`).
+- Testit: nettest.mjs vaihe 6 (14 riviä omalla isäntä–vieras-parilla), tarkistus v4.53 + uni-koukkurivi päivitetty (`netSleepTry`).
 
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,
