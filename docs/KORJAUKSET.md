@@ -1297,7 +1297,6 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Testissä huomattavaa:** latausruudun aikana (`ldBusy()`) peli ohittaa näppäimet tarkoituksella – odota `!ldBusy()` ennen näppäilyä. Playwrightin
   `keyboard.type` syöttää ä/ö-merkit `insertText`:llä, joka raskaassa kuormassa voi korvata kentän sisällön (työkalun ilmiö, ei pelin vika).
 
-
 ## 198. Vieraan putoaminen pelistä latasi koko sivun – puhelimessa "napauta pelataksesi" (v4.45 → korjattu v4.46)
 - **Oire:** kun isäntä lopetti tai yhteys katkesi, vieraan sivu latautui uudelleen; puhelimessa näkyi aloitusnappi kuin pelin avauksessa.
 - **Syy:** `netGuestEnd` palasi omaan valikkoon `location.reload()`:lla (muistissa oli isännän kartta ja seed). Uudelleenlatauksessa ilman `hmo_pending`-merkkiä
@@ -1306,3 +1305,36 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   häivyttää mustaan ja avaa päävalikon (`started=false`) + ilmoituksen syystä. Isännän maailma jää muistiin, joten main.js `netDirty()` pakottaa seuraavan
   maailman avauksen uudelleenlatauksella (`switchMap` + `hmo_pending` → ei aloitusnappia).
 - **Muista:** moninpelistä poistuminen ei saa koskaan ladata sivua ilman `hmo_pending`-merkkiä. Uusi tila (`netend`) → lisää se äänien hiljennysehtoihin (audio.js).
+
+## 199. Moninpelin vieras: paikallinen järjestelmä pudotti saman tavaran kuin isäntä (v4.47, kehitysvaiheessa)
+- **Oire (huomattu koodatessa):** kun isäntä kertoo vieraalle puun kaatuneen, vieraan oma `killNode` → `resinKilled` pudotti pihkapuun kulhon ja narun,
+  ja ne lähtivät vieraan pudotuksina isännälle – isäntä oli jo pudottanut samat → tavarat kahteen kertaan. Sama vaara kaatuvan puun saaliissa (`fallTree`).
+- **Ratkaisu:** vieraalla isännän tapahtuman toisto ei pudota mitään: `fallTree` (saalis), `resinKilled` (kulho), `damagePiece`, `katTick`, `pickFarTick`
+  ohittavat työn ehdolla `typeof netGuest==='function'&&netGuest()`. **Uusi koodi, joka pudottaa tavaraa solmun/rakennuksen muuttuessa → sama ehto.**
+- **Testissä huomattavaa:** `msgLog` pitää vain 10 viimeistä ilmoitusta (`msgLog.slice(n)` ei toimi pitkässä testissä) – nettest kerää ilmoitukset omaan
+  listaansa (`window.__mc`). Kahden sivun testissä peliaika etenee hitaasti (~0,3 s/s): odota ehtoa (`waitForFunction`), ei kiinteää aikaa.
+
+## 200. Moninpeli: vieraan paikallinen palaminen kumosi isännän muutoksen (v4.47, kehitysvaiheessa)
+- **Oire (testi, satunnainen):** isäntä sammutti nuotion, mutta vieraalla se jäi palamaan. Vieraan kosketusikkunassa (`NW_TOUCH`) vieras lähetti
+  koko osan tilan joka kerta, kun se muuttui – palava nuotio muuttuu joka ruutu → vieraan vanha polttoainearvo ehti isännälle isännän muutoksen jälkeen.
+- **Ratkaisu:** tapahtumamalli. Jatkuvat luvut (`NW_CONT`: palaminen, lämpö, edistyminen, pihkan kertymä …) lasketaan kummallakin koneella itse; viesti
+  vain tapahtumasta (`nwKey`: luku 0 ↔ yli 0, tavarat, määrät, ovi). Vieras lähettää koko tilan vain `NW_FWD_T` 0,5 s oman toimintonsa jälkeen; isäntä tasaa
+  luvut `NW_SLOW` 10 s välein. **Uusi jatkuvasti muuttuva tallennusluku osaan tai yhteiseen lippuun → lisää sen nimi `NW_CONT`:iin**, muuten se lähettää
+  viestin joka tarkistuskierroksella.
+- **Toinen osa (testi: taimi ei kadonnut vieraalta):** vieras ohitti isännän päivitykset koko kosketusikkunan ajan (2,5 s), ja isännän uusi muutos tuona
+  aikana katosi pysyvästi (isäntä ei lähetä samaa uudestaan). **Ratkaisu:** vieraan muutokset numeroidaan (`q`, `NETW.sq`), isäntä kuittaa heti (`ack`) ennen
+  käsittelyä; vieras ohittaa isännän tiedon vain, kunnes kuittaus on tullut (`p._nq`/`NETW.fq` > `NETW.ack`) tai 0,5 s oman toiminnon jälkeen. Yhteys on
+  järjestyksessä, joten kuittauksen jälkeen tuleva tieto sisältää vieraan muutoksen.
+- **Testissä:** älä aja kahta nettest-ajoa yhtä aikaa (sama portti ja loki) – kaikki menevät sekaisin.
+
+## 201. Moninpeli: kopioitumisen (dupe) mahdollisuudet suljettu (v4.47, kehitysvaiheessa)
+- **Löydetty läpikäynnissä (käyttäjä: "ei vahingossakaan kopioita"):** vieras otti rakennuksesta (nuotion ruoka, sato, katiska, savustin, naulakko, pöydän
+  pakki) ja kertasaaliista (kuivausteline, uponnut arkku, halkopinon puut, pihkakulho, maassa oleva pakki) omalla tiedollaan → jos isäntä tai toinen vieras
+  teki saman samaan aikaan, molemmat saivat tavarat. Taimien ja pakkien koko lista kumosi isännän samanaikaisen muutoksen. Avaimista olisi syntynyt
+  toinen kappale (isäntä ei nähnyt vieraan reppua). Vieraan ohittama isännän päivitys saattoi kadota (kosketusikkuna).
+- **Ratkaisu:** kirjanpito (MONINPELI.md › Vaihe 2 › Kirjanpito): tapahtuma `netPieceTx`, lunastus `netClaim`/`NW_CL`, listat rivi kerrallaan (`kl`), arvoesineiden
+  määrät isännälle (`val`/`netValHeld`), tasaus `rs`. **Uusi tavaraa antava toiminto moninpelissä → varaus, tapahtuma tai lunastus**, ei suoraa muutosta.
+- **Huom. tarkistuksessa:** `oddEv('resin')` on nyt `resinGive`-funktiossa (tarkistusrivi v3.89 osoittaa sinne). Rivi v4.14 (esineet seinän läpi, satunnainen
+  paikka +60 m) kaatuu joskus satunnaisesti – aja tarkistus uudelleen ennen kuin etsit vikaa.
+- **nettest-huomiot:** löytöarkkuun `wlLoot` voi lisätä useita rivejä → tyhjennä kaikki paikat (`items.fill(null)`); hahmojen näkymistä odotetaan ehdolla
+  (`NP.size`), ei kiinteällä ajalla; paikallaan-mittauksessa yksi `env` sallittu (tuulen voimakkuus vaihtuu 20–45 s välein, kello tasataan 30 s välein).

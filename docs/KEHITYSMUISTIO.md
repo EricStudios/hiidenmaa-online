@@ -20,6 +20,13 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
 - **Versio 4.45 (m0.02) – chat** (käyttäjä 15.12.): Enter avaa (T on tehtävän piilotus), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä.
   Katkosvahti ajastimeen + taustavälilehti + latauksen armonaika (KORJAUKSET 197). Isännän lagi: docs/MONINPELI.md › Isännän hitaus.
+- **Versio 4.47 (m0.04) – vaihe 2 (yhteinen maailma):** `js/networld.js`. **PÄÄTÖS:** isäntä havaitsee omat muutoksensa vertailemalla (ei koukkuja
+  `addPiece`/`spawnDrop`-funktioihin), vieras pyytää; vahinko samoilla funktioilla (`chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak`, actions.js);
+  säiliöt ja ikkunalliset työpisteet varataan yhdelle kerrallaan. Vain vaiheen 5 asiat (luolasto, ulottuvuudet, alttari, nukkuminen) estetään vieraalta `netGuestBlock`-kutsulla.
+  **PÄÄTÖS (käyttäjä 16.12.): tapahtumat, ei jatkuvaa kyselyä.** Jatkuvat ilmiöt lasketaan jokaisen koneella samoilla säännöillä, viesti vain muutoksesta
+  (`nwKey`/`NW_CONT`, tasaus 10 s); sää isännältä vain vaihtuessa; salamat yhteisestä siemenestä + kellosta (`netBolt`) – kukaan ei huomaa jaksotusta,
+  määrä sama kuin yksinpelissä; sijainnit 20/s liikkeessä, 5/s paikallaan; asetukset vain omaan näkymään. Periaatteet: MONINPELI.md › Vaihe 3.
+  **SEURAAVAKSI:** vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.05.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -998,6 +1005,29 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.47 = m0.04 (Online vaihe 2: yhteinen maailma, 16.12.)
+- Uusi `js/networld.js` (`NETW`): isännän skannaus `nwHostScan` (0,1 s rakenne/esineet, 0,5 s osien tila `pieceSaveData`-JSON), solmujen koukut
+  `netNodeEv` (killNode/reviveNode, istutettu puu `plantNode` → `nr` + laji), tukit `netLogEv` (`lg.key`), sää `{t:'env'}` vain muuttuessa (`nwEnvTick`, tasaus 30 s,
+  ero ≤ `NW_TSYNC` 0,0007 vrk ≈ 0,5 s), maanmuokkaus `tf` (`netTerraG`/`netTerraEv`/`nwTerraDo`), liput `fq`/`fv` (`NW_FLM`: resin, care, campX, sap, pakit, sunk;
+  `netFlagTouch`), maassa olevan pakin varaus `gpakit` (`netPakkiOpen`), salamat `netBolt` (jakso `NW_BOLT_S` 6 s, todennäköisyys `NW_BOLT_P` 0,667, kohta 0–2 s). Vieraan pyynnöt `hit`/`pick`/`bld`/`rm`/`fix`/`pcd`/`drq`/`take`/`lk`/`lkEnd`;
+  isännän vastaukset ja muutokset `nk`/`nr`/`lg-`/`pc+`/`pc-`/`ph`/`pd`/`dr+`/`dr-`/`drn`/`drp`/`pickOk`/`bldNo`/`rmOk`/`rmNo`/`took`/`lkOk`/`lkNo`/`fc`.
+- Arvot: `NW_REACH` 4,5 m (lyönti/poiminta), `NW_TAKE_R` 3,6 m (maasta), `NW_BUILD_R` 16 m, `NW_DROP_R` 8 m, `NW_USE_R` 10 m, lyöntiväli ≥ 0,18 s,
+  kosketusikkuna `NW_TOUCH` 2,5 s (vieraan muutos ei kumoudu isännän vanhalla tiedolla), varauksen odotus 5 s.
+- Pelin tiedostot: `pieceSaveData` (save.js, sama tallennusmuoto), `chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak` (actions.js), `pieceRefund`/`pieceRemoveFx`
+  (building.js), `lg.key` (resources.js), `n._fa` (state.js fallTree); vieraalla ei: kaatuvan puun saalis, `damagePiece`, katiskan oma saalis, marjojen uusiutuminen,
+  pihkakulhon pudotus, oma säänvaihto ja tuuliarvonta, matojen arvonta kaivaessa (isäntä hoitaa). Estot (vaihe 5): luolasto/portaali/alttari, nukkuminen.
+- Tehokkuus: osien tila vain tapahtumista (`NW_CONT` = palaminen, lämpö, edistyminen, pihkan kertymä; `c` = kaiverrus aloitettu/valmis), tasaus `NW_SLOW` 10 s,
+  tilattomat osatyypit ohitetaan `NW_NOST`, skannaus leimalla (ei Settejä), yksin isännöidessä ei skannausta (`nwAny`). Vieras lähettää koko tilan
+  `NW_FWD_T` 0,5 s toiminnosta, sitten vain tapahtumat (varatusta ikkunasta 1/s); isäntä välittää vieraan muutoksen muille heti (`nwRelay`).
+- Sijainnit: `NET_HZ` 20, paikallaan `NET_IDLE_T` 0,2 s (`netSame`), `npState` toistaa edellisen asennon liikkeelle lähtiessä.
+- **PÄÄTÖS (käyttäjä 16.12.): kirjanpito, ei kopioita.** Varaus / tapahtuma `netPieceTx` (`nwTxT`: tilallinen, ei ovi, ei varattava) / lunastus `netClaim`
+  (`NW_CL`: rack, sunk, pdone, rd, pkg, pkput; isäntä samalla funktiolla) / tasaus `rs`→`fvr`/`pd` (`NETW.rsF`/`rsP`, `nwFlBusy`) / tallennus `netSaveOk` (vaihe 4).
+  Listat rivi kerrallaan (`NW_FLM` `kl`, tunniste paikka); vieras ei saa lähettää `pakit`/`sunk`-lippuja (vain varaus/lunastus); pakin sulkeminen lähettää vain sen sisällön.
+- Arvoesineet (`NW_VAL`): vieras ei aja `valuableCensus`ia; vieras ilmoittaa määrät `{t:'val'}` muuttuessa ja ennen `lkEnd`iä, isäntä kirjaa heti `take`-annossa
+  (`g.val`), laskenta `netValHeld`. **PÄÄTÖS:** ei tietokantaa – maailma isännän selaimessa, reppu pelaajan omassa (vaihe 4).
+- Yhdistetty mainiin PR #3 (v4.46 m0.03 hallinta) → tämä on v4.47 m0.04; KORJAUKSET 199–200.
+- Testit: nettest 75 × OK (yhdistettynä PR #3:n kanssa; +38 vaihe 2: mm. työpisteet, viestimäärä paikallaan, sää, salama, kaivu, liput, taimi → puu, pakki, arvoesineet, lunastuskilpailu, tapahtuma, pakin nosto/lasku, tasaus, tallennussääntö), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty).
 
 ### v4.46 = m0.03 (moninpelin hallinta, 15.12.)
 - **Vieras putoaa pelistä** (isäntä lopetti, yhteys katkesi, poistui itse): ei uudelleenlatausta. Peli jäätyy (`state` 'netend'), häipyy mustaan 1,4 s ("Yhteys katkesi"

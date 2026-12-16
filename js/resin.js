@@ -91,7 +91,7 @@ function resinLabel(n,e){const h=resinHeldIds(),pk=h.w==='puukko',tool=pk||h.w==
   if(c<1){if(pk)return c>0?`Jatka pihkakuvion kaiverrusta (${Math.floor(c*100)} %)`:'Kaiverra pihkakuvio';if(c>0||tool)return 'Kaiverra ensin pihkakuvio puukolla';return null;}
   if((e.tot||0)>=eCap(e))return null;
   return 'Kiinnitä kulho narulla';}
-function resinInteract(n){const st=resinStore(),h=resinHeldIds();let e=st[n.id];
+function resinInteract(n){if(typeof netFlagTouch==='function')netFlagTouch('resin');   /* v4.47 moninpeli: muutos isännälle */const st=resinStore(),h=resinHeldIds();let e=st[n.id];
   if(e&&e.b&&!(h.w==='puukko'&&(e.c||0)<1&&!e.done)){resinDetach(n,e);return;}
   if(!isResinTree(n))return;
   const c=e?e.c||0:0;
@@ -108,9 +108,11 @@ function resinInteract(n){const st=resinStore(),h=resinHeldIds();let e=st[n.id];
   e.b=1;e.acc=e.acc||0;plSnd('pihka','kulho_kiinni');sfx('build');
   msg(`Kulho sidottu – noin ${eCap(e)} pihkaa tunnissa.`,'loot');}
 function resinTake(s){if(!s)return;s.n--;if(s.n<=0){const i=inv.indexOf(s);if(i>=0)inv[i]=null;}}
-function resinDetach(n,e){const k=Math.floor(e.acc||0);giveOrDrop('kulho',1,n.x,resinBase(n)+.6,n.z);giveOrDrop('naru',1,n.x,resinBase(n)+.6,n.z);
-  if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);e.acc-=k;bump('resin',k);oddEv('resin',k);addXp(k*4,'Pihkankeräys');}
-  e.b=0;plSnd('pihka','kulho_kiinni');msg(k>0?`Irrotit kulhon: ${k} pihkaa.`:'Irrotit kulhon – pihkaa ei ollut vielä kertynyt.','loot');}
+function resinDetach(n,e){if(typeof netClaim==='function'&&netClaim('rd',n.id,v=>{const k=v.n|0;if(netGuest()){e.acc=Math.max(0,(e.acc||0)-k);e.b=0;}resinGive(n,k);}))return;   /* v4.47 moninpeli: lunastus – kulho ja pihka vain kerran */
+  const k=Math.floor(e.acc||0);e.acc-=k;e.b=0;resinGive(n,k);}
+function resinGive(n,k){giveOrDrop('kulho',1,n.x,resinBase(n)+.6,n.z);giveOrDrop('naru',1,n.x,resinBase(n)+.6,n.z);
+  if(k>0){giveOrDrop('pihka',k,n.x,resinBase(n)+.6,n.z);bump('resin',k);oddEv('resin',k);addXp(k*4,'Pihkankeräys');}
+  plSnd('pihka','kulho_kiinni');msg(k>0?`Irrotit kulhon: ${k} pihkaa.`:'Irrotit kulhon – pihkaa ei ollut vielä kertynyt.','loot');}
 // E ilman kohdetta: puukko kädessä aivan muun puun vieressä → selvä ilmoitus
 function resinNoTarget(){const h=resinHeldIds();if(h.w!=='puukko'&&h.w!=='kulho'&&h.o!=='naru')return;
   for(const n of nodesNear(P.pos.x,P.pos.z,1.6,_resNl)){if(n.def.kind!=='tree'||n.isLog)continue;const hw=resinKind(n)?resinHW(n):(n.def.r||.3)*n.s;if(Math.hypot(n.x-P.pos.x,n.z-P.pos.z)>hw+.95)continue;
@@ -164,7 +166,7 @@ function resinKilled(n){const vv=RES.vis.get(n.id);if(vv){RES.vis.delete(n.id);}
   /* v2.96 kaatuva puu: kuvio (tai pihkavalumat) jää talteen fallTree:lle (resinFallAttach) ja tukin läiskälle (resinLogMark) */
   if(vv||e0)RES.fallen.set(n.id,{v:vv||null,e:e0?{...e0}:null,t:playTime});
   if(!e0)return;const e=e0;delete st[n.id];if(P.carve&&P.carve.id===n.id)P.carve=null;
-  if(!e.b)return;const k=Math.floor(e.acc||0),y=resinBase(n)+.3;spawnDrop('kulho',1,n.x+.6,y,n.z);spawnDrop('naru',1,n.x-.5,y,n.z+.3);if(k>0)spawnDrop('pihka',k,n.x,y,n.z+.6);
+  if(!e.b||(typeof netGuest==='function'&&netGuest()))return;   /* v4.47 vieras: kulhon ja pihkan pudottaa isäntä */const k=Math.floor(e.acc||0),y=resinBase(n)+.3;spawnDrop('kulho',1,n.x+.6,y,n.z);spawnDrop('naru',1,n.x-.5,y,n.z+.3);if(k>0)spawnDrop('pihka',k,n.x,y,n.z+.6);
   msg(`${n._storm?'Myrsky kaatoi pihkapuusi':'Pihkapuusi kaatui'} – kulho, naru${k>0?` ja ${k} pihkaa`:''} putosivat maahan.`,'warn');}
 
 /* ---------- ulkoasu ---------- */

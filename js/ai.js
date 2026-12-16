@@ -655,7 +655,7 @@ function updateStations(dt){
     if(isTorch(p.t)){const f=p.mesh.userData.flame,on=p.data.burn>0;f[0].visible=f[1].visible=on;if(on){p.data.burn=Math.max(0,p.data.burn-dt);const u=p.fl||(p.fl={cur:1,target:1,t:Math.random()*.2}),s=flick(u,dt);f[0].scale.set(.9+s*.15,.7+s*.5,.9+s*.15);f[1].scale.set(1,.8+s*.4,1);
         if(dist2(p.x,p.z,P.pos.x,P.pos.z)<30*30){if(Math.random()<dt*1.8)emitEmber(p.x+(Math.random()-.5)*.15,p.y+1.9,p.z+(Math.random()-.5)*.15,'spark');if(Math.random()<dt*.4)emitEmber(p.x,p.y+2,p.z,'smoke');}}}
     if(p.t==='vedenkeraaja')waterTick(p,dt);   // v3.06
-    if(p.t==='katiska')katTick(p,dt);else if(p.t==='savustin')savTick(p,dt);   // v3.06 fish.js
+    if(p.t==='katiska'){if(!(typeof netGuest==='function'&&netGuest()))katTick(p,dt);}else   /* v4.47 vieras: saalis isännältä */ if(p.t==='savustin')savTick(p,dt);   // v3.06 fish.js
     if(p.t==='sulatin')smTick(p,dt);   // v3.06 sulatusuunin jono, polttoaine ja lämpötila (smelt.js)
   }
   for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid,dd=same?Math.sqrt(dist2(g.x,g.z,P.pos.x,P.pos.z)):1e9;g.mesh.visible=same;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan

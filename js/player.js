@@ -568,6 +568,7 @@ function sitHold(dt){const S=P.sit;if(!S)return;if(!(S.p.camp||pieces.includes(S
 function sleepAt(p){
   P.spawn={x:p.x,z:p.z};msg('Herätyspaikka asetettu.','loot');
   if(!isNight())return;
+  if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 nukkuminen moninpelissä vasta vaiheessa 5 */
   bump('slept');
   if(!sheltered(p.x,p.y,p.z)){msg('Sänky tarvitsee katon yläpuolelleen.','warn');return;}
   if(mobs.some(m=>!m.dead&&m.def.ai==='hostile'&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<20*20)){msg('Et voi nukkua, vihollisia on lähellä.','warn');return;}

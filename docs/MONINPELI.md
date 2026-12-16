@@ -12,7 +12,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
-| 2 | Yhteinen maailma | tulossa |
+| 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
@@ -75,7 +75,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
 | Yhteys | WebRTC DataChannel (UDP, salattu DTLS) PeerJS-kirjastolla. Kirjasto kopioidaan repoon `js/lib/peerjs.min.js` (npm-paketista `peerjs`, UMD-versio; ei build-vaihetta, ei CDN-riippuvuutta). |
 | Yhteyden avaus | PeerJS:n julkinen pilvipalvelin (oletus). Vaihdettavissa asetuksella `SET.netHost`/`?peerHost=` omaan PeerServeriin (npm `peer`). |
 | Reitin etsintä | STUN (Googlen julkinen `stun:stun.l.google.com:19302`, PeerJS:n oletus). TURN-välityspalvelinta ei aluksi ole – ks. kohta 6. |
-| Kanavat | Kaksi yhteyttä vierasta kohden: **luotettava** (tapahtumat, pyynnöt, tilannekuva) ja **epäluotettava** (sijainnit 15/s). |
+| Kanavat | Kaksi yhteyttä vierasta kohden: **luotettava** (tapahtumat, pyynnöt, tilannekuva) ja **epäluotettava** (sijainnit 20/s liikkeessä, 5/s paikallaan). |
 | Topologia | Tähti: vieraat ↔ isäntä. Isäntä välittää muiden sijainnit. Enintään 4 pelaajaa (isännän laite laskee maailman). |
 | Viestit | JSON, kenttä `t` = tyyppi. Versionumero mukaan liittyessä: eri versiot eivät liity (selkeä ilmoitus). |
 | Huonekoodi | 6 merkkiä (A–Z ja 2–9 ilman sekoittuvia O/0, I/1). PeerJS-tunnus `hiidenmaa-online-<KOODI>`. |
@@ -86,7 +86,7 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   versiotarkistus, yhteyden katkeamisen käsittely. Kun `NET.mode==='off'`, mikään ei muutu yksinpelistä.
 - `js/netplayers.js` – muiden pelaajien hahmot (`makePlayer()` + nimikyltti), sijaintien puskurointi ja
   interpolointi (100 ms viive, ei nykimistä), animaation tila.
-- `js/networld.js` (vaihe 2→) – maailman tapahtumat isännän kautta.
+- `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
 - Kaikki uudet tiedostot `window.__GJS`-listaan oikeaan kohtaan (ks. CLAUDE.md, latausjärjestys).
@@ -132,7 +132,7 @@ Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myö
 - Testit: ks. kohta 5.
 
 Toteutus (v4.44): `js/net.js`, `js/netplayers.js`, `js/netmenu.js`, kirjasto `js/lib/peerjs.min.js` (PeerJS 1.5.5, ladataan vasta Moninpeli-toiminnoissa).
-Sijainnit 15/s, piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva ilman isännän reppua (vieraan reppu tyhjä vaiheeseen 4 asti).
+Sijainnit 15/s (v4.46: 20/s liikkeessä, 5/s paikallaan), piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva ilman isännän reppua (vieraan reppu tyhjä vaiheeseen 4 asti).
 Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
 Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
 
@@ -158,7 +158,56 @@ pelaajia enintään 4. Myöhemmin (vaihe 3) mahdollista: olentojen tila vain lä
   siirrot, maahan pudotus. Isäntä tarkistaa (etäisyys, aineet) ja lähettää tuloksen kaikille.
 - Työpisteet (nuotio, uuni, pata, sulatus): tila isännällä, vieraalle päivitykset.
 
+Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`typeof …==='function'`-ehdolla, yksinpelissä ei vaikutusta).
+- **Isäntä huomaa omat muutoksensa itse:** 0,1 s välein uudet/poistuneet rakennusosat (`p.nid`) ja maassa olevat esineet (`d.nid`), kunto, määrä ja
+  lepoasento; 0,5 s välein rakennusosien tila (`pieceSaveData`, sama muoto kuin tallennuksessa) JSON-vertailuna. Solmut (puut, kivet, pensaat): koukut
+  `killNode`/`reviveNode` (puun kaatumissuunta `n._fa` mukaan → vieras näkee saman kaatumisen ja samat tukit). Tukit: `lg.key` = puun id·4 + osa.
+- **Tapahtumat, ei jatkuvaa kyselyä (käyttäjä 16.12.):** viesti lähtee vain, kun jokin *muuttuu*. Jatkuvat ilmiöt (palaminen, lämpö, kypsyminen,
+  pihkan kertymä) lasketaan jokaisen koneella samoilla säännöillä; tapahtuma = syttyy/sammuu (luku 0 ↔ yli 0), tavarat, määrät, ovi …
+  (`nwKey`, `NW_CONT`). Luvut tasataan `NW_SLOW` 10 s välein. Seinät ym. tilattomat osat ohitetaan (`NW_NOST`), ja yksin isännöidessä ei tarkisteta mitään.
+- **Sää:** isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset (`nwEnvTick`); vieraan oma arvonta on pois
+  (`updateWind` `nG`). Kello käy kaikilla itse; tasaus 30 s välein ja heti hypyssä (nukkuminen), sallittu ero 0,5 s (`NW_TSYNC`).
+- **Salamointi ilman viestejä:** aika 6 s jaksoihin; jakson salama (onko, kohta, suunta, jyrähdyksen viive) arvotaan maailman siemenestä ja jakson
+  numerosta (`netBolt`) → lähekkäiset pelaajat näkevät ja kuulevat saman salaman. Keskimäärin 9 s välein, väli ≥ 4 s, kuten yksinpelissä.
+- **Pelaajien sijainnit:** liikkeessä 20/s, paikallaan 5/s (`NET_IDLE_T`; sama tila → ei lähetetä); hahmo piirretään joka ruudussa kahden
+  sijainnin välistä (100 ms puskuri), joten liike on sulava ruudunpäivityksen tahdissa. Liikkeelle lähtiessä ei nykäystä (`npState`).
+- **Asetukset eivät kulje verkossa:** grafiikka, piirtoetäisyys ym. vaikuttavat vain omaan näkymään. Isäntä lähettää koko saaren muutokset
+  piirtoetäisyydestään riippumatta (tarkistusrivi: verkkokoodi ei lue `SET`-arvoja).
+- **Vieraan pyynnöt:** osuma puuhun/kiveen/tukkiin (vahinko isännällä samoilla funktioilla `chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak`, vieras kuulee
+  ja näkee oman iskunsa heti), poiminta pensaasta, poiminta maasta (isäntä antaa, esine katoaa kaikilta), oma pudotus (paikallinen esine saa isännän
+  tunnisteen, ei kahta kappaletta), rakentaminen, korjaus, purku (palautukset vasta isännän vahvistettua), rakennusosan tilan muutos (ovi, nuotio, soihtu,
+  katiska, pelto, naulakko …), maanmuokkaus (`tf`: isäntä tekee ja kaikki toistavat saman työkalun käytön samassa järjestyksessä), istutus ja
+  taimet, pihka, kastelu ja madot, leirien halkopino ja kuivausteline, uponnut arkku ja maahan lasketut kalastuspakit (yhteiset liput `NW_FLM`,
+  `netFlagTouch` → `fq`/`fv`). Isännän kasvattamat uudet puut tulevat vieraille samalla tunnisteella (`nr` + laji).
+  Vieraan muutokset numeroidaan ja isäntä kuittaa ne (`ack`); vieras ohittaa isännän vanhan tiedon vain siihen asti (KORJAUKSET 200).
+  Isäntä tarkistaa etäisyyden vieraan viimeisimmästä sijainnista, työkalun tason ja lyöntitahdin.
+- **Varaus:** arkku/tynnyri ja muut säiliöt, keittopata, sulatusuuni, Kalastajan pöytä, löydetyt arkut (`flags.fc`) ja maahan lasketut pakit – yksi pelaaja kerrallaan
+  ("Vieras käyttää tätä."), ettei tavara monistu. Varaus vapautuu ikkunan sulkeutuessa tai pelaajan lähtiessä.
+- **Liittyjä** saa tilannekuvan lisäksi osien ja esineiden tunnisteet ja kaadettujen puiden tukit (`s.netw`); sen jälkeiset viestit odottavat puskurissa,
+  kunnes maailma on ladattu.
+- **Vielä ei yhteisiä** (vieraalle ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): Hautakumpu ja ulottuvuudet, alttari ja nukkuminen –
+  ne kuuluvat vaiheeseen 5. Olennot ovat vielä kummallakin omat (vaihe 3): vieraan omien olentojen saalis tulee yhteiseen maailmaan, ja vain isännän
+  olennot vahingoittavat rakennuksia.
+- **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
+  Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
+- **Kirjanpito – ei kopioita (käyttäjä 16.12.):** jokaisella tavaralla on aina yksi omistaja (maailma = isäntä, reppu = pelaaja), ja siirto niiden välillä
+  on yksi isännän vahvistama tapahtuma. (1) **Varaus:** arkut, pata, uuni, pöytä, löytöarkut, maassa olevat pakit – yksi kerrallaan. (2) **Tapahtuma**
+  `netPieceTx`: muut tilalliset rakennukset (nuotio, soihtu, pelto, katiska, savustin, naulakko, vedenkerääjä, pöydän pakki): vieras varaa, saa tuoreen
+  tilan, tekee toiminnon, vapauttaa heti tilan kanssa. (3) **Lunastus** `netClaim`: kertasaaliit (kuivausteline, uponnut arkku, halkopinon puut, pihkakulho,
+  pakin nosto/lasku) – isäntä tarkistaa ja merkitsee ensin (`NW_CL`), vain voittaja saa ("Joku ehti ensin."). (4) **Tasaus** `rs`/`fvr`: vieraan ohittama
+  isännän tieto pyydetään uudelleen kuittauksen jälkeen. (5) **Maasta poiminta** isäntä antaa ensin (`take`→`took`), **pudotus** isäntä luo (`drq`).
+  Listat (taimet, pakit) kulkevat rivi kerrallaan, ei koko listaa. Uusi tavaraa antava toiminto → jokin näistä viidestä, ei suoraa `netFlagTouch`/`netTouch`-reittiä.
+- **Ainutlaatuiset arvoesineet (avaimet, sinetti, sirpale, sydän):** vain isäntä palauttaa kadonneet (`valuableCensus`). Vieras kertoo isännälle
+  pelkät määrät muuttuessa (`{t:'val'}`, `nwValSend`), isäntä lisää ne laskentaan (`netValHeld`) → ei toista kappaletta. Vieraan lähtiessä esine palaa maailmaan.
+- **Tavarat ja tallennus:** reppu on pelaajan oma tieto (vaihe 4: oma selain); maailma (arkut, rakennukset, ajastimet) on isännän selaimessa.
+  Tietokantaa (esim. Supabase) ei tarvita – se olisi tarpeen vain, jos maailman pitäisi olla auki ilman isäntää (vaatisi myös pelipalvelimen).
+
 ### Vaihe 3 – olennot ja taistelu
+
+- **Periaatteet (käyttäjä 16.12., koskevat kaikkia vaiheita):** peli tuntuu samalta kuin yksinpeli; mahdollisimman vähän dataa ja laskentaa;
+  isäntä ei kuormitu eikä yhden pelaajan hitaus tai isännän jäätyminen pilaa muiden peliä; tapahtumat viesteinä, jatkuvat ilmiöt lasketaan
+  kunkin koneella; satunnaisuus, jonka pitää näkyä kaikille samana, arvotaan yhteisestä siemenestä ja kellosta (kuten salamat `netBolt`);
+  asetukset (grafiikka, piirtoetäisyys) vain omaan näkymään. Olentojen tila lähetetään **jokaisen pelaajan ympäriltä** (ei isännän piirtoetäisyyden mukaan).
 
 - Isäntä lähettää lähellä pelaajia olevien olentojen tilan (tunniste, tyyppi, sijainti, suunta, HP, animaatio) 10/s.
   Vieraalla olennot ovat "nukkeja", joita interpoloidaan.
@@ -170,6 +219,8 @@ pelaajia enintään 4. Myöhemmin (vaihe 3) mahdollista: olentojen tila vain lä
 
 - Jokaisella oma reppu, varusteet, taso, XP, nälkä ja HP. Vieraan hahmo tallentuu vieraan omaan
   selaimeen maailmakohtaisesti (`hmo_char_<maailman tunniste>`), isännän maailma isännän paikkaan.
+- **Tallennussääntö (valmiina v4.47):** vieraan hahmo tallennetaan vain, kun `netSaveOk()` (ei kuittaamattomia muutoksia, varausta, lunastusta eikä
+  odottavaa pudotusta). Pahin tapaus katkoksessa = tavara jää maailmaan, ei koskaan kahdeksi. Isäntä tallentaa maailman kuten ennen.
 - Arkut ja rakennukset ovat yhteisiä.
 
 ### Vaihe 5 – loput

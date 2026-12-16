@@ -571,7 +571,7 @@ function openChest(p){togglePanel('chest');curChest=p;plSnd('kaytto','arkku_auki
 function foundItems(key,loot,slots=8){const fc=fo('fc');if(!fc[key]){const it=[];for(const [id,n,q] of loot||[])if(ITEMS[id])it.push({id,n,q:q||1});while(it.length<slots)it.push(null);fc[key]=it;}return fc[key];}
 // v1.34: ensimmäisellä avauksella maailman saalissuunnitelma (wlLoot) ja Aarnihaudan sirpalearkut (flags.sirpC).
 const POTIONS=['parannusjuoma','elpymisjuoma','sisujuoma'];   // v2.00: arkkuun (ei tynnyri/säkki) 10 % / juoma ensimmäisellä avauksella
-function openFound(key,title,loot){if(loot&&!fo('fc')[key]){loot=wlLoot(key,loot).slice();const m=/^portal3:(\d+)$/.exec(key);if(m&&(flags.sirpC||[]).includes(+m[1]))loot.unshift(['kruunusirpale',1]);
+function openFound(key,title,loot){if(typeof netFoundOpen==='function'&&netFoundOpen(key,title,loot))return;   /* v4.47 moninpeli: arkku varataan (networld.js) */if(loot&&!fo('fc')[key]){loot=wlLoot(key,loot).slice();const m=/^portal3:(\d+)$/.exec(key);if(m&&(flags.sirpC||[]).includes(+m[1]))loot.unshift(['kruunusirpale',1]);
     const hk=/^(portal[12]):(\d+)$/.exec(key);if(hk&&flags.hkC&&flags.hkC[hk[1]]===+hk[2])loot.unshift(['hiidenkivi',1]);   // v2.62 HK_PLAN
     const xa=flags.xadd&&flags.xadd[key];if(xa){for(const e of xa)loot.unshift([e[0],e[1]]);delete flags.xadd[key];}   // v2.62 hukatut arvoesineet ulottuvuuden arkkuun
     if(title!=='Tynnyri'&&title!=='Hylätty säkki')for(const id of POTIONS)if(Math.random()<.1&&loot.length<8)loot.push([id,1]);}
@@ -681,10 +681,10 @@ function dropAt(g,i,all){const arr=uxArr(g),s=arr[i];if(!s)return false;const n=
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0){arr[i]=null;if(g==='i'&&selSlot===i)selSlot=-1;if(chestSel&&chestSel.g===g&&chestSel.i===i)chestSel=null;}
   sfx('pickup',.8,.5);invDirty=true;uxRerender();updGhost();return true;}
 // v1.57: pikapaikan pudotus pelissä (Q yksi, Shift+Q koko pino)
-function dropHot(all){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */const s=inv[hotSel];if(!s){msg('Pikapaikka on tyhjä.');return;}const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
+function dropHot(all){const s=inv[hotSel];if(!s){msg('Pikapaikka on tyhjä.');return;}const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0)inv[hotSel]=null;sfx('pickup',.8,.5);invDirty=true;}
 // Valitun esineen pudotus (Q yksi, Shift+Q kaikki).
-function dropSel(all){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.44 vieras ei vielä muuta maailmaa */const s=inv[selSlot];if(!s)return;const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
+function dropSel(all){const s=inv[selSlot];if(!s)return;const n=all?s.n:1;if(s.eq&&(all||s.n<=1)){s.eq=false;updateGear();}
   playerDrop(s.id,n,s.q,s);s.n-=n;if(s.n<=0){inv[selSlot]=null;selSlot=-1;selEq=null;}sfx('pickup',.8,.5);invDirty=true;renderInv();}
 
 /* ---------------- MAP ---------------- */

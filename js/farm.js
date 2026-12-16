@@ -32,7 +32,7 @@ function seedUse(o){o.n--;if(o.n<=0){inv[inv.indexOf(o)]=null;}invDirty=true;upd
 function plantTry(){if(P.dead||state!=='play'||playTime<FARM.cd)return true;FARM.cd=playTime+.5;const o=seedHeld();if(!o)return false;const S=SEEDS[o.id];
   if(P.inDun){msg('Täällä ei voi istuttaa.','warn');return true;}
   const c=camRayPoint(6);if(dist2(c.x,c.z,P.pos.x,P.pos.z)>7*7){msg('Kohta on liian kaukana.','warn');return true;}
-  const f=fieldAt(c.x,c.z);if(f){fieldSow(f,o);return true;}
+  const f=fieldAt(c.x,c.z);if(f){if(typeof netTouch==='function')netTouch(f);fieldSow(f,o);return true;}   /* v4.47 netTouch: kylvö isännälle */
   const h=terrainH(c.x,c.z);if(h<=water.position.y+.15){msg('Veteen ei voi istuttaa.','warn');return true;}
   if(Math.abs(h-P.pos.y)>3){msg('Kohta on liian kaukana.','warn');return true;}
   const tree=NODE[S.t].kind==='tree',gap=tree?SAP_GAP_T:SAP_GAP_C;
@@ -41,7 +41,7 @@ function plantTry(){if(P.dead||state!=='play'||playTime<FARM.cd)return true;FARM
   if(sapList().length>=SAP_MAX){msg(`Taimia voi olla kerralla enintään ${SAP_MAX}.`,'warn');return true;}
   if(P.stam<4){msg('Liian uupunut.','warn');return true;}
   P.stam-=4;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
-  const s={t:S.t,x:+c.x.toFixed(2),z:+c.z.toFixed(2),rz:S.rz?1:0,d:dayN};sapList().push(s);seedUse(o);sapMesh(s);
+  const s={t:S.t,x:+c.x.toFixed(2),z:+c.z.toFixed(2),rz:S.rz?1:0,d:dayN};sapList().push(s);if(typeof netFlagTouch==='function')netFlagTouch('sap');seedUse(o);sapMesh(s);
   sfx('build');burst(c.x,h+.15,c.z,0x6b5a3a,8,2.5);plSnd('kaytto','poiminta',{v:.5});bump('planted');if(s.rz)oddEv('rzplant');
   msg(`Istutit: ${sapName(s)}. Se kasvaa nukkuessa (30 % / yö).`,'loot');return true;}
 const _fmN=[];
@@ -63,7 +63,7 @@ function farmSync(force){const L=sapList();if(!force&&FARM.ref===L&&FARM.mesh.si
 function plantNode(type,x,z,s,rz){const k=chunkOf(x,z);let n=nodes.find(q=>q.planted&&!q.alive&&q.type===type&&q.im&&q.im.userData.k===k);
   if(n){if(flags.resin)delete flags.resin[n.id];n.ox=x;n.oz=z;n.s0=s;moveNode(n,x,z,s);syncNodeY(n);reviveNode(n);}
   else{n=plantTree(type,x,z,s);if(!n)return null;setNodeMatrix(n,true);}
-  n.rz=rz?1:0;n.deadT=null;markShadowDirty();return n;}
+  n.rz=rz?1:0;n.deadT=null;markShadowDirty();if(typeof netNodeEv==='function')netNodeEv(n);return n;}   /* v4.47 isäntä: uusi puu vieraille */
 /* v3.08 käyttäjä: ISTUTETUT PUUT KASVAVAT VAIHEITTAIN – taimesta tulee vaiheen 0 puu; joka 5. nukuttu yö (flags.sleepC) jokainen istutettu puu, joka ei ole
    vielä lopullisessa koossaan, arpoo 60 % (TREE_STAGE_P) → seuraava vaihe. Lajin tyypilliset koot TREE_STAGES; lopullinen vaihe arvotaan (n.gmx: viimeinen tai toiseksi
    viimeinen), puukohtainen kerroin n.gsk ±6 %. Pihkan määrä kasvaa koon mukana (resinCap n.s; pihkapuuksi vasta RESIN_MIN_S). Luonnon puut eivät muutu koskaan. */
@@ -112,7 +112,7 @@ function careConsider(consider){if(P.inDun||!careMode())return;
   for(const s of sapList())if(dist2(s.x,s.z,P.pos.x,P.pos.z)<9){const l=careLabel(s,sapName(s),true);if(l)consider(s.x,terrainH(s.x,s.z)+.3,s.z,{kind:'care',s,label:l},2.8,true);}
   for(const n of nodesNear(P.pos.x,P.pos.z,3.2,_cmN))if(n.planted&&n.alive&&n.gmx!=null&&(n.gst|0)<n.gmx){const l=careLabel(careOf(n),treeCareName(n),true);if(l)consider(n.x,n.y+.6,n.z,{kind:'care',n,label:l},3,true);}}
 function treeCareName(n){return ({kuusi:'kuusi',manty:'mänty',koivu:'koivu',aarnipuu:'aarnipuu'}[n.type]||'puu')+` (vaihe ${(n.gst|0)+1}/${n.gmx+1})`;}
-function careInteract(t){if(t.s){if(careApply(t.s,sapName(t.s),true)){sapMeshDrop(t.s);sapMesh(t.s);}return;}if(t.n)careApply(careOf(t.n),treeCareName(t.n),true);}
+function careInteract(t){if(typeof netFlagTouch==='function'){netFlagTouch('care');netFlagTouch('sap');}   /* v4.47 moninpeli: muutos isännälle */if(t.s){if(careApply(t.s,sapName(t.s),true)){sapMeshDrop(t.s);sapMesh(t.s);}return;}if(t.n)careApply(careOf(t.n),treeCareName(t.n),true);}
 // viljelylohko katseen kohdalta (kohopenkki: 4 lohkoa)
 function fieldSlotAt(p){const S=farmSlots(p);if(S.length===1)return 0;const c=camRayPoint(6),a=-(p.rot||0)*Math.PI/4,dx=c.x-p.x,dz=c.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
   let si=(lx>0?1:0)+(lz>0?2:0);if(!S[si].c){const k=S.findIndex(q=>q.c&&!q.g);if(k>=0)si=k;}return si;}
