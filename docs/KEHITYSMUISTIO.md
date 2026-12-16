@@ -1065,7 +1065,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   viivoin; tavallinen suora H (pystyviivat lähekkäin, lyhyt vaakaviiva keskellä – vino riimu näytti N-kirjaimelta), maapallon kanssa H vasemmalle ylös ettei merkki peitä jalkaa. Sovelluskuvake
   (`icon-*.png`, puhelimen kotinäyttö) pysyy petroolina. Linkit `?v=5`.
 - Kuvake 2 (16.12.): himmeämpi oranssi (rengas (214,146,62), riimu (236,192,128)); H pikseleihin kohdistettuna aina tarkalleen keskellä (`snap`, pienissä koko pikseleinä);
-  maapallo oikeaan alakulmaan renkaan päälle: tumma kiekko, valkoiset viivat (pituuspiirin kaari + päiväntasaaja, 48 px→ reuna, 96 px→ leveyspiirit), viivat lähes kiekon reunaan asti (`ir = gr - lw*0.6`), ei oranssia ääriviivaa; 32 ja 48 px:ssä pallon sivureunat 1 px leveämmät (`wx`, muuten litteä); 16–24 px ilman palloa. Linkit `?v=9`.
+  maapallo oikeaan alakulmaan renkaan päälle: tumma kiekko, valkoiset viivat (pituuspiirin kaari + päiväntasaaja, 48 px→ reuna, 96 px→ leveyspiirit), viivat lähes kiekon reunaan asti (`ir = gr - lw*0.6`), ei oranssia ääriviivaa; 32 ja 48 px:ssä pallon sivureunat 1 px leveämmät (`wx`, muuten litteä), 32 px:ssä kehä vaaleanharmaa `GRIM` (valkoinen tukkoinen, ilman kehää outo); 16–24 px ilman palloa. Linkit `?v=10`.
 
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
 - Uusi `js/netdun.js` (`ND`, ladataan netchar.js:n jälkeen). Vakiot `ND_SYNC_T` 0,5 s, `ND_USE_R` 9 m (portti), alttari 12 m, `ND_SPW_R` 6 m, `ND_SPW_NEAR` 26 m,

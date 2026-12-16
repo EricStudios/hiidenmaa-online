@@ -11,6 +11,7 @@ RING = (214, 146, 62)
 RUNE = (236, 192, 128)
 BG_IN, BG_OUT = (32, 21, 11), (10, 8, 6)
 GLOBE = (242, 240, 234)
+GRIM = (150, 146, 140)                    # 32 px:n pallon kehä
 GDISC = (24, 18, 12)                      # maapallon kiekko tumma, viivat valkoiset (GLOBE)
 
 def draw(size, globe=True):
@@ -57,8 +58,8 @@ def draw(size, globe=True):
         ir = gr - lw * 0.6                                       # viivat lähes kiekon reunaan asti (erottuu paremmin)
         mk = .45 if size >= 48 else .6                          # pienessä leveämpi pituuspiiri: kaksi kaarta erottuu
         d.ellipse((gc - ir * mk - wx / 2, gc - ir, gc + ir * mk + wx / 2, gc + ir), outline=GLOBE, width=lw)
-        if size >= 48:   # pallon reuna valkoisena (32 px:ssä tukkoinen)
-            d.ellipse((gc - ir - wx, gc - ir, gc + ir + wx, gc + ir), outline=GLOBE, width=lw)   # pallon reuna valkoisena
+        # pallon reuna: isoissa valkoinen, 32 px:ssä vaaleanharmaa (valkoisena tukkoinen, ilman kehää outo)
+        d.ellipse((gc - ir - wx, gc - ir, gc + ir + wx, gc + ir), outline=GLOBE if size >= 48 else GRIM, width=lw)
         d.line([(gc - ir - wx, gc), (gc + ir + wx, gc)], fill=GLOBE, width=lw)
         if size >= 96:   # leveyspiirit ja keskiviiva vain isoissa (pienessä tukkoinen)
             d.line([(gc, gc - ir), (gc, gc + ir)], fill=GLOBE, width=lw)
