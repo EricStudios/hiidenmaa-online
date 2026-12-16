@@ -50,15 +50,16 @@ def draw(size, globe=True):
         gr = snap(0.15 if size >= 64 else 0.17)
         gc = S * (0.85 if size >= 64 else 0.83)
         bw = max(K, S * 0.025)
-        d.ellipse((gc - gr - bw, gc - gr - bw, gc + gr + bw, gc + gr + bw), fill=BG_OUT + (255,))
-        d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=GDISC + (255,))
+        wx = K if size < 64 else 0                              # pienissä sivureunat 1 px leveämmät (muuten näyttää litteältä)
+        d.ellipse((gc - gr - bw - wx, gc - gr - bw, gc + gr + bw + wx, gc + gr + bw), fill=BG_OUT + (255,))
+        d.ellipse((gc - gr - wx, gc - gr, gc + gr + wx, gc + gr), fill=GDISC + (255,))
         lw = K if size <= 64 else int(S * 0.012)               # 1 kohdepikseli pienissä
         ir = gr - lw * 0.6                                       # viivat lähes kiekon reunaan asti (erottuu paremmin)
         mk = .45 if size >= 48 else .6                          # pienessä leveämpi pituuspiiri: kaksi kaarta erottuu
-        d.ellipse((gc - ir * mk, gc - ir, gc + ir * mk, gc + ir), outline=GLOBE, width=lw)
+        d.ellipse((gc - ir * mk - wx / 2, gc - ir, gc + ir * mk + wx / 2, gc + ir), outline=GLOBE, width=lw)
         if size >= 48:   # pallon reuna valkoisena (32 px:ssä tukkoinen)
-            d.ellipse((gc - ir, gc - ir, gc + ir, gc + ir), outline=GLOBE, width=lw)   # pallon reuna valkoisena
-        d.line([(gc - ir, gc), (gc + ir, gc)], fill=GLOBE, width=lw)
+            d.ellipse((gc - ir - wx, gc - ir, gc + ir + wx, gc + ir), outline=GLOBE, width=lw)   # pallon reuna valkoisena
+        d.line([(gc - ir - wx, gc), (gc + ir + wx, gc)], fill=GLOBE, width=lw)
         if size >= 96:   # leveyspiirit ja keskiviiva vain isoissa (pienessä tukkoinen)
             d.line([(gc, gc - ir), (gc, gc + ir)], fill=GLOBE, width=lw)
             for k in (-.5, .5):
