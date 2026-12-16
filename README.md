@@ -13,22 +13,32 @@
 
 ---
 
-## Yhdessä saarelle
+## Tervetuloa Hiidenmaahan – nyt yhdessä
 
-Haaksirikko jätti sinut tuntemattomalle saarelle. Yhdeksän talven ajan sitä on hallinnut kivinen
+Haaksirikko jätti teidät tuntemattomalle saarelle. Yhdeksän talven ajan sitä on hallinnut kivinen
 **Kalmanvartija**, ja yöllä metsistä kuuluu askelia, jotka eivät ole ihmisen.
 
-Nyt et ole yksin. Kutsu kaverisi samaan maailmaan, kaatakaa puut, rakentakaa suoja ennen pimeää
-ja seiskää selät vastakkain, kun korven silmät syttyvät. Kuka pitää vahtia nuotiolla, kun muut nukkuvat?
+Yksin saari on armoton. Yhdessä se on teidän. Kutsu kaverit samaan maailmaan, kaatakaa puut,
+rakentakaa suoja ennen pimeää ja seiskää selät vastakkain, kun korven silmät syttyvät.
 
 <p align="center">
-  <img src="docs/kuvat/iltasateet.jpg" width="49%" alt="Ilta-aurinko siivilöityy koivikon läpi">
-  <img src="docs/kuvat/mokki.jpg" width="49%" alt="Oma hirsimökki järven rannalla">
-  <img src="docs/kuvat/taistelu.jpg" width="49%" alt="Susi hyökkää, miekka ja kilpi valmiina">
-  <img src="docs/kuvat/nuotio.jpg" width="49%" alt="Nuotio yöllisessä metsässä">
+  <img src="docs/kuvat/online-yhdessa.jpg" width="100%" alt="Hiidenmaa Online – kolme seikkailijaa rinteellä, metsän reunassa hehkuvasilmäiset olennot">
 </p>
 
-## Näin pelaatte yhdessä
+<p align="center">
+  <img src="docs/kuvat/nuotio-online.jpg" width="49%" alt="Kolme pelaajaa nimikylttien kanssa nuotiolla illan hämärässä">
+  <img src="docs/kuvat/mokki.jpg" width="49%" alt="Oma hirsimökki järven rannalla">
+  <img src="docs/kuvat/taistelu.jpg" width="49%" alt="Susi hyökkää, miekka ja kilpi valmiina">
+  <img src="docs/kuvat/iltasateet.jpg" width="49%" alt="Ilta-aurinko siivilöityy koivikon läpi">
+</p>
+
+<p align="center"><b>Kokoontukaa.</b> · <b>Rakentakaa.</b> · <b>Taistelkaa.</b> · <b>Löytäkää saaren salaisuus.</b></p>
+
+<p align="center">
+  <img src="docs/kuvat/saari.jpg" width="100%" alt="Hiidenmaan saari pilvien takaa">
+</p>
+
+## Pelatkaa yhdessä
 
 1. Avaa **[ericstudios.github.io/hiidenmaa-online](https://ericstudios.github.io/hiidenmaa-online/)** – ei latauksia eikä rekisteröitymistä.
 2. Valitse **Moninpeli** ja luo maailma. Saat lyhyen koodin.
@@ -37,16 +47,16 @@ ja seiskää selät vastakkain, kun korven silmät syttyvät. Kuka pitää vahti
 Ei palvelimia eikä kuukausimaksuja: selaimet yhdistetään suoraan toisiinsa. Jokaisen oma reppu, taso ja varusteet
 kulkevat mukana, kun palaat samaan maailmaan. Yksinkin voi pelata, ja yksinpelin maailmat voi tuoda mukaan.
 
-<p align="center">
-  <img src="docs/kuvat/saari.jpg" width="100%" alt="Hiidenmaan saari pilvien takaa">
-</p>
+Hiidenmaa Online rakentuu vaihe vaiheelta, ja syvemmät salaisuudet avautuvat yhdessä pian.
+Etsitkö valmista yksinpeliä? **[Hiidenmaa 1.0](https://ericstudios.github.io/hiidenmaa/)**.
 
-## Kehitteillä
+## Palaute ja keskustelu
 
-Hiidenmaa Online rakentuu vaihe vaiheelta. Yhteinen maailma, taistelu kaverien rinnalla ja omat hahmot ovat jo pelattavissa,
-ja syvemmät salaisuudet avautuvat yhdessä pian. Etsitkö valmista yksinpeliä? **[Hiidenmaa 1.0](https://ericstudios.github.io/hiidenmaa/)**.
+- 🐞 **[Ilmoita ongelmasta](https://github.com/EricStudios/hiidenmaa-online/issues/new?template=1-ongelma.yml)** – jokin ei toimi niin kuin pitäisi.
+- 💡 **[Kerro toiveesi](https://github.com/EricStudios/hiidenmaa-online/issues/new?template=2-toive.yml)** – idea, jonka haluaisit nähdä pelissä.
+- 💬 **[Keskustelu](https://github.com/EricStudios/hiidenmaa-online/discussions)** – kysy neuvoa, etsi peliseuraa ja juttele muiden pelaajien kanssa.
 
-Löysitkö vian tai haluaisitko jotain uutta? Kerro siitä [täällä](https://github.com/EricStudios/hiidenmaa-online/issues/new/choose).
+<sub>Tarvitset ilmaisen GitHub-tunnuksen. Kirjoitukset näkyvät kaikille, joten älä jaa henkilötietoja.</sub>
 
 ---
 

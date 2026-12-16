@@ -1042,6 +1042,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ### Repon etusivu ja kuvakkeet (16.12., ei versionnostoa)
 - README julkaisusivuksi yksinpelin malliin (käyttäjä): pääkuva = käyttäjän tekemä jakokuva `docs/kuvat/banneri-online.jpg` (myös repon social preview), Pelaa nyt
   (`docs/kuvat/pelaa.png`), lyhyt tarina yhdessä pelaamisesta, kuvat, ohje (Moninpeli → koodi), maininta kehitysversiosta + linkki 1.0:aan, ©. Ei ominaisuuslistoja.
+- README:n rakenne yksinpelin mukaan (käyttäjä): tarina, online-kuva `docs/kuvat/online-yhdessa.jpg` (käyttäjän aurinkoinen kuva + ONLINE-teksti päävalikon
+  koristeviivoin ja iskulause, koottu HTML:stä Playwrightilla), ruudukko (uusi pelikuva `nuotio-online.jpg`: kolme pelaajaa nimikylttien kanssa nuotiolla,
+  hahmot `npState`-nukkeina ilman verkkoa, Ultra, `dayT` .775) + kuvateksti, saarikuva, Pelatkaa yhdessä, Palaute ja keskustelu (lomakkeet + Discussions).
 - Linkin esikatselu `img/esikatselu.jpg` = sama kuva 1200×630, kuvaus ja alt moninpelin mukaan (`index.html` og/twitter).
 - Kuvakkeet `icons/` (512, 192, apple 180): yksinpelin kultainen riimu sammaleenvihreäksi (sävy +54°, kylläisyys 60 %) + oikeaan alanurkkaan valkoinen maapallo
   tummalla merkkipohjalla; viittaukset `?v=2` (manifestit, apple-touch-icon) välimuistin takia.
