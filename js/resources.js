@@ -303,9 +303,9 @@ const ORE_DAYS=5,PICK_FAR=new Set(Object.keys(NODE).filter(k=>NODE[k].kind==='pi
 function rockReady(n){return n.respD==null?n.respawnAt<=playTime:dayN+dayT>=n.respD;}
 function pickReady(n){return !n.alive&&!n.thin&&!n.planted&&PICK_FAR.has(n.type)&&playTime-(n.deadT??-1e9)>=PICK_T&&dist2(n.ox,n.oz,P.pos.x,P.pos.z)>PICK_FAR_D*PICK_FAR_D&&!nearBase(n.x,n.z);}
 function pickRoll(){let c=0;for(const n of nodes)if(pickReady(n)&&Math.random()<PICK_K&&respawnNode(n))c++;return c;}
-function pickFarTick(dt){NODE_FAR.t-=dt;if(NODE_FAR.t>0)return;NODE_FAR.t=PICK_FAR_T;if(P.inDun||(typeof netGuest==='function'&&netGuest()))return;   /* v4.46 vieras: isäntä uusii marjat */pickRoll();}
+function pickFarTick(dt){NODE_FAR.t-=dt;if(NODE_FAR.t>0)return;NODE_FAR.t=PICK_FAR_T;if(P.inDun||(typeof netGuest==='function'&&netGuest()))return;   /* v4.47 vieras: isäntä uusii marjat */pickRoll();}
 const NODE_FAR={t:PICK_FAR_T};
-function killNode(n){markShadowDirty();if(typeof resinKilled==='function')resinKilled(n);   /* v2.91 pihkapuun kulho putoaa */n.alive=false;n.deadT=playTime;n.respawnAt=playTime+n.def.respawn;if(PICK_FAR.has(n.type))n.respawnAt=Infinity;if(n.def.kind==='rock')n.respD=dayN+dayT+ORE_DAYS;setNodeMatrix(n,false);if(n.col)n.col.off=true;if(typeof netNodeEv==='function')netNodeEv(n);}   /* v4.46 isäntä kertoo vieraille */
+function killNode(n){markShadowDirty();if(typeof resinKilled==='function')resinKilled(n);   /* v2.91 pihkapuun kulho putoaa */n.alive=false;n.deadT=playTime;n.respawnAt=playTime+n.def.respawn;if(PICK_FAR.has(n.type))n.respawnAt=Infinity;if(n.def.kind==='rock')n.respD=dayN+dayT+ORE_DAYS;setNodeMatrix(n,false);if(n.col)n.col.off=true;if(typeof netNodeEv==='function')netNodeEv(n);}   /* v4.47 isäntä kertoo vieraille */
 function reviveNode(n){markShadowDirty();n.alive=true;n.hp=n.maxHp;setNodeMatrix(n,true);if(n.col)n.col.off=false;if(typeof netNodeEv==='function')netNodeEv(n);}
 // Siirtää puun/kasvin uuteen paikkaan (törmäys, ruudukko, korkeus, koko).
 function moveNode(n,x,z,s){n.x=x;n.z=z;n.s=s;n.y=terrainH(x,z);n.maxHp=(n.def.hp||1)*(n.def.kind==='tree'?s*s*1.2:1);
@@ -421,7 +421,7 @@ function spawnLogs(n,a){
     for(const k of ks){let arr=NGRID.get(k);if(!arr)NGRID.set(k,arr=[]);arr.push(lg);lg.gk.push(k);}
     logs.push(lg);if(i===0&&typeof resinLogMark==='function')resinLogMark(n,a,lg);}   // v2.96 kaiverruksen jälki tukkiin
 }
-function removeLog(lg){if(typeof netLogEv==='function')netLogEv(lg);   /* v4.46 */lg.alive=false;scene.remove(lg.mesh);lg.mesh.geometry.dispose();for(const c of lg.cols)gridRemove(c);ngridRemove(lg);const i=logs.indexOf(lg);if(i>=0)logs.splice(i,1);}
+function removeLog(lg){if(typeof netLogEv==='function')netLogEv(lg);   /* v4.47 */lg.alive=false;scene.remove(lg.mesh);lg.mesh.geometry.dispose();for(const c of lg.cols)gridRemove(c);ngridRemove(lg);const i=logs.indexOf(lg);if(i>=0)logs.splice(i,1);}
 function clearLogs(){for(const lg of [...logs])removeLog(lg);}
 
 /* ---------------- METSÄ KASVAA ---------------- */

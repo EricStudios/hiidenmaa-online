@@ -745,7 +745,7 @@ function whaleTick(dt,live){if(!live||!whaleSea()){AMB.whT=null;return;}if(AMB.w
 function ambTick(dt){const a=actx;if(!a||a.state!=='running'||!soundOn||!CRE.ok){for(const k in AMB.L){ambStop(AMB.L[k].h);delete AMB.L[k];}return;}
   dt=Math.min(dt,.25);uwAudioTick();const vol=volK('amb'),now=a.currentTime,live=sndLive();   /* v3.08 myös Käynnissä-tila */
   // taukovalikko: kaikki hiljenevät 1 s ja palaavat (silmukat jatkuvat)
-  const dk=live||state==='paused'||state==='end'?(live?1:0):1;if(dk!==AMB.duck){AMB.duck=dk;if(AMB.gain)AMB.gain.gain.setTargetAtTime(dk,now,AMB_DUCK/3);}
+  const dk=live||state==='paused'||state==='end'||state==='netend'?(live?1:0):1;if(dk!==AMB.duck){AMB.duck=dk;if(AMB.gain)AMB.gain.gain.setTargetAtTime(dk,now,AMB_DUCK/3);}
   if(state==='paused')return;
   // paikan vaihto: vanhat pois 0,3 s, uudet 1 s:n päästä
   const pl=P.inDun?'d:'+ambPlace():'w';if(pl!==AMB.place){if(AMB.place!==null){for(const k in AMB.L){ambStop(AMB.L[k].h,AMB_CUT);delete AMB.L[k];}AMB.hold=AMB_HOLD;}AMB.place=pl;}
@@ -778,7 +778,7 @@ function sndLive(){return state==='play'||state==='ui'||(state==='paused'&&typeo
    (deadHush: creSnd/tgPlay/plSnd/mSnd). Pelaajan kuolinhuuto kulkee ohi (plSnd o.over). Herätessä äänet palaavat DEAD_BACK-pehmennyksellä. */
 const DEAD_FADE_P=.7,DEAD_BACK=.5;
 function deadHush(){return !!(P&&P.dead)&&state!=='end'&&state!=='menu';}
-function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead'||deadHush(),on=run||(state!=='menu'&&state!=='paused'&&state!=='end'&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
+function gameSndTick(){const a=actx;if(!a||!SBUS.m)return;const run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,dead=state==='dead'||deadHush(),on=run||(state!=='menu'&&state!=='paused'&&state!=='end'&&state!=='netend'&&!(typeof netFrozen==='function'&&netFrozen())&&!dead),tg=on?(run?RUN_G:state==='ui'?UI_G:1):0;   /* v3.08 kuolemaruudussa hidas häivytys */if(tg===SBUS.tg)return;SBUS.tg=tg;
   const t=a.currentTime;SBUS.m.gain.cancelScheduledValues(t);SBUS.m.gain.setValueAtTime(SBUS.m.gain.value,t);const wasD=SBUS.wd;SBUS.wd=dead;SBUS.m.gain.setTargetAtTime(tg,t,tg>0?(wasD?DEAD_BACK:.15):dead?(state==='dead'?DEAD_FADE:DEAD_FADE_P):state==='end'?DEAD_FADE:.2);}   // v3.61 lopputekstit: pelin äänet häipyvät
 function uwAudioTick(){const a=actx;if(!a||!SBUS.f)return;const uw=typeof CAM_UW!=='undefined'&&CAM_UW>0&&!P.inDun&&(state==='play'||state==='ui'||state==='paused'),ui=state==='ui',run=state==='paused'&&typeof pauseRun!=='undefined'&&pauseRun,key=(uw?1:0)+(ui?2:0)+(run?4:0);if(key===SBUS.uw)return;SBUS.uw=key;
   const t=a.currentTime;SBUS.f.frequency.cancelScheduledValues(t);SBUS.f.frequency.setTargetAtTime(uw?UW_LP:run?RUN_LP:ui?UI_LP:22000,t,.1);SBUS.g.gain.setTargetAtTime(uw?UW_G:1,t,.1);}   // v3.07 paneelissa pieni alipäästö

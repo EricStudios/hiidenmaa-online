@@ -1,5 +1,5 @@
 'use strict';
-/* Hiidenmaa Online – networld.js (v4.46 = m0.03, vaihe 2: yhteinen maailma). Suunnitelma: docs/MONINPELI.md › Vaihe 2.
+/* Hiidenmaa Online – networld.js (v4.47 = m0.03, vaihe 2: yhteinen maailma). Suunnitelma: docs/MONINPELI.md › Vaihe 2.
    Isäntä on maailman totuus. Kaikki tämän tiedoston toiminnot palaavat heti, kun NET.mode==='off' (yksinpeli ennallaan).
    - Tapahtumat, ei jatkuvaa kyselyä: isäntä arpoo säätilan ja tuulen kohteet ja lähettää vain muutokset ({t:'env'}, nwEnvTick);
      salamat, ukkonen ja puuskat arpoo kunkin kone itse samoilla todennäköisyyksillä. Vieraan oma säänvaihto ja tuulen arvonta pois.
@@ -58,7 +58,7 @@ function nwMark(p){const o=pieceSaveData(p);p._nd=JSON.stringify(o);p._nk=nwKey(
 function nwSig(p){return JSON.stringify(pieceSaveData(p));}
 /* isäntä: vieraan muutos muille vieraille heti (ei odota tasausta) */
 function nwRelay(p,pid){const o=pieceSaveData(p),s=JSON.stringify(o);if(s===p._nd)return;p._nd=s;p._nk=nwKey(o);nwAll({t:'pd',l:[[p.nid,o]]},pid);}
-/* v4.46 tapahtumat: jatkuvasti muuttuvat luvut (palaminen, lämpö, edistyminen) lasketaan kummallakin koneella samoilla säännöillä
+/* v4.47 tapahtumat: jatkuvasti muuttuvat luvut (palaminen, lämpö, edistyminen) lasketaan kummallakin koneella samoilla säännöillä
    → viesti vain, kun "tapahtuma" muuttuu (syttyy/sammuu = luku 0 ↔ yli 0, tavarat, määrät, ovi …); luvut tasataan NW_SLOW s välein */
 const NW_CONT=new Set(['fuel','burn','ember','doneT','char','heat','prog','coal','t','w','acc','fade']);
 const nwRep=(k,v)=>typeof v!=='number'?v:NW_CONT.has(k)?(v>0?1:0):k==='c'?(v<=0?0:v<1?1:2):v;   /* c = pihkakuvion kaiverrus: aloitettu / valmis */
@@ -93,7 +93,7 @@ function nwHostScan(full){
   nwFlushNodes();}
 function nwDropNew(d,list,o,c){d.nid=++NETW.dn;NETW.dm.set(d.nid,d);d._nn=d.n;d._nr=d.rest?1:0;list.push(nwDropRec(d,o,c));}
 function nwEnv(){return {t:'env',dt:nwR(dayT),dn:dayN,w:weather.cur,wd:typeof windState==='function'?windState():null};}
-/* v4.46 sää tapahtumina: isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset; salamat, ukkonen,
+/* v4.47 sää tapahtumina: isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset; salamat, ukkonen,
    puuskat ja sateen määrä syntyvät kunkin koneella samoilla todennäköisyyksillä (environment.js). Kello käy kummallakin itse:
    tasaus NW_ENV_SYNC s välein ja heti, jos aika hyppää (nukkuminen). */
 function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=weather.cur+'|'+(w?nwR(w.ta)+'|'+nwR(w.st):''),T=dayN+dayT,P0=NETW.envP;
@@ -134,6 +134,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;
     if(why){nwTo(pid,{t:'rmNo',k:d.k,why});return true;}
     nwTo(pid,{t:'rmOk',k:d.k,pc:[p.t,p.x,p.y,p.z,p.rot],d:pieceSaveData(p)});removePiece(p);plSnd('rakentaminen','purku',{pos:{x:p.x,y:p.y,z:p.z}});burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);return true;}
   case 'fix':{const p=NETW.pm.get(d.k);if(p&&pieces.includes(p)&&near(p.x,p.z,NW_BUILD_R)){p.hp=PIECES[p.t].hp;setPieceDamage(p);plSnd('rakentaminen','korjaus',{pos:{x:p.x,y:p.y+1,z:p.z}});}return true;}
+  case 'val':{if(!g)return true;const o={};for(const id of NW_VAL)o[id]=clamp((d.c&&d.c[id])|0,0,9);g.val=o;return true;}
   case 'tf':{const R=+d.R;if(!NW_TF.has(d.m)||!nwFin(d.x,d.z,d.h0)||!(R>=2&&R<=3.5)||!near(d.x,d.z,10))return true;
     for(const p of pieces)if(dist2(p.x,p.z,d.x,d.z)<(R+G*.6)**2)return true;
     if(!nwTerraDo(d.m,d.x,d.z,R,d.h0))return true;nwAll({t:'tf',m:d.m,x:d.x,z:d.z,R,h0:d.h0});
@@ -149,7 +150,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;
     nwDropNew(dr,NETW.dAdd,pid,d.c);return true;}
   case 'take':{const dr=NETW.dm.get(d.k);const m=dr&&dr.mesh.position;
     if(!dr||!drops.includes(dr)||dr.hold>0||!gp||dist2(gp.x,gp.z,m.x,m.z)>NW_TAKE_R*NW_TAKE_R||Math.abs(gp.y+.6-m.y)>3){nwTo(pid,{t:'tkNo',k:d.k});return true;}
-    const n=clamp(d.n|0,1,dr.n);dr.n-=n;nwTo(pid,{t:'took',k:d.k,i:dr.id,n,q:dr.q||1,ex:dr.ex||0});if(dr.n<=0)removeDrop(dr);return true;}
+    const n=clamp(d.n|0,1,dr.n);dr.n-=n;nwTo(pid,{t:'took',k:d.k,i:dr.id,n,q:dr.q||1,ex:dr.ex||0});if(NW_VAL.includes(dr.id)&&g){g.val=g.val||{};g.val[dr.id]=(g.val[dr.id]|0)+n;}if(dr.n<=0)removeDrop(dr);return true;}
   case 'lk':{const k=String(d.k||''),L=NETW.locks.get(k);if(L&&L.o!==pid){nwTo(pid,{t:'lkNo',k,by:nwName(L.o)});return true;}
     if(k[0]==='p'){const p=NETW.pm.get(+k.slice(1));if(!p||!pieces.includes(p)||!near(p.x,p.z,NW_USE_R)){nwTo(pid,{t:'lkNo',k});return true;}NETW.locks.set(k,{o:pid});nwTo(pid,{t:'lkOk',k,d:pieceSaveData(p)});return true;}
     if(k[0]==='f'){NETW.locks.set(k,{o:pid});nwTo(pid,{t:'lkOk',k,fc:fo('fc')[k.slice(1)]||null});return true;}
@@ -193,7 +194,7 @@ function nwLockReq(k,o){if(NETW.want&&performance.now()-NETW.want.at<NW_LOCK_TO*
 function nwOpenPiece(p){if(PIECES[p.t].store)openChest(p);else if(p.t==='patanuotio')potOpen(p);else if(p.t==='sulatin')smOpen(p);else if(p.t==='kalapoyta')tkTableOpen(p);}
 function nwRelease(){const M=NETW.mine;if(!M)return;NETW.mine=null;
   if(netHost()){NETW.locks.delete(M.k);if(M.fk)nwAll({t:'fc',k:M.fk,i:fo('fc')[M.fk]||null});return;}
-  if(netGuest()){const o={t:'lkEnd',k:M.k,q:++NETW.sq};if(M.gk)NETW.fq.set(M.gk,o.q);if(M.p){M.p._nq=o.q;o.d=pieceSaveData(M.p);M.p._nd=JSON.stringify(o.d);M.p._nk=nwKey(o.d);NETW.touch.set(M.p,performance.now()+NW_TOUCH*1000);}if(M.fk)o.fc=fo('fc')[M.fk]||null;if(M.gk==='pakit'){o.v=pakkiList();nwFlDiff('pakit',true,[]);}netSend(NET.r,o);}}
+  if(netGuest()){nwValSend(true);const o={t:'lkEnd',k:M.k,q:++NETW.sq};if(M.gk)NETW.fq.set(M.gk,o.q);if(M.p){M.p._nq=o.q;o.d=pieceSaveData(M.p);M.p._nd=JSON.stringify(o.d);M.p._nk=nwKey(o.d);NETW.touch.set(M.p,performance.now()+NW_TOUCH*1000);}if(M.fk)o.fc=fo('fc')[M.fk]||null;if(M.gk==='pakit'){o.v=pakkiList();nwFlDiff('pakit',true,[]);}netSend(NET.r,o);}}
 /* oma pudotus ilman tunnistetta → isännälle (paikallinen esine odottaa vastausta, sitten saa tunnisteen) */
 function nwForward(d){d.cid=++NETW.cid;const m=d.mesh.position;
   nwUp({t:'drq',c:d.cid,i:d.id,n:d.n,q:d.q||1,x:nwR(m.x),y:nwR(m.y),z:nwR(m.z),vx:nwR(d.vx||0),vy:nwR(d.vy||0),vz:nwR(d.vz||0),dm:d.dim||'world',ex:d.ex||0,h:d.hold>0?[nwR(d.hold),nwR(d.hy??m.y),nwR(d.ph||0)]:0});}
@@ -268,7 +269,7 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
   }
   return true;}
 
-/* ---------- v4.46 salamointi ilman viestejä: 6 s jaksot, jakson salama arvotaan maailman siemenestä ja jakson numerosta ----------
+/* ---------- v4.47 salamointi ilman viestejä: 6 s jaksot, jakson salama arvotaan maailman siemenestä ja jakson numerosta ----------
    Kello on tasattu isännän kanssa (NW_TSYNC), joten lähekkäiset pelaajat näkevät saman salaman ja kuulevat saman jyrähdyksen.
    Keskimäärin salama 9 s välein ja vähintään 4 s väli, kuten yksinpelissä (4 + 0…10 s). Yksinpeli käyttää omaa arvontaansa. */
 const NW_BOLT_S=6,NW_BOLT_P=.667,NW_BOLT_W=2;
@@ -278,13 +279,13 @@ function netBolt(W){if(typeof NET==='undefined'||NET.mode==='off')return false;i
   if(NETW.bT>=0&&t>=NETW.bT){NETW.bT=-1;const R=NETW.bR,nb=R[0]<.35;flash=.45;if(nb)strikeBolt(R[2]*TAU,110+R[3]*150);ambThunder(nb?.05+R[1]*.25:.5+R[1]*2.5);}
   return true;}
 
-/* ---------- v4.46 maanmuokkaus tapahtumina: isäntä tekee ja kertoo kaikille saman työkalun käytön (sama tulos kaikilla, sama järjestys) ---------- */
+/* ---------- v4.47 maanmuokkaus tapahtumina: isäntä tekee ja kertoo kaikille saman työkalun käytön (sama tulos kaikilla, sama järjestys) ---------- */
 const NW_TF=new Set(['dig','raise','path','restore']);
 function nwTerraDo(m,x,z,R,h0){if(!ftTool(m,x,z,R,h0))return false;terraFlush();mudFlush();for(const n of nodesNear(x,z,R+3,_sh))syncNodeY(n);return true;}
 function netTerraEv(m,x,z,R,h0){if(netHost())nwAll({t:'tf',m,x:nwR(x),z:nwR(z),R,h0:nwR(h0)});}
 function netTerraG(m,x,z,R,h0){if(!netGuest())return false;nwUp({t:'tf',m,x:nwR(x),z:nwR(z),R,h0:nwR(h0)});return true;}
 
-/* ---------- v4.46 yhteiset liput: pihka, hoito (kastelu, madot), leirit, taimet, maahan lasketut pakit, uponnut arkku ----------
+/* ---------- v4.47 yhteiset liput: pihka, hoito (kastelu, madot), leirit, taimet, maahan lasketut pakit, uponnut arkku ----------
    Isäntä vertaa tapahtuma-avainta (nwKey) täydellä kierroksella; vieras lähettää omat muutoksensa netFlagTouch-ikkunassa. */
 const NW_FLM={
   resin:{g:()=>resinStore()},
@@ -305,7 +306,13 @@ function nwFlApply(L){const on=new Set();for(const [m,k,v] of L){if(!NW_FLM[m]||
   for(const m of on)if(NW_FLM[m].on)try{NW_FLM[m].on();}catch(e){}}
 function netFlagTouch(m){if(!netGuest()||!NW_FLM[m])return;const n=performance.now();NETW.ft.set(m,n+NW_TOUCH*1000);NETW.ff.set(m,n+NW_FWD_T*1000);}
 
-/* ---------- v4.46 maahan laskettu kalastuspakki: varaus kuten arkulla (koko lista yhdellä avaimella) ---------- */
+/* ---------- v4.47 ainutlaatuiset arvoesineet (avaimet ym.): isäntä palauttaa kadonneet (story.js valuableCensus), joten sen pitää tietää
+   vieraiden repuissa olevat. Vieras kertoo vain näiden määrät, vain muuttuessa; muu reppu on vieraan oma tieto. Vieras ei laske itse. ---------- */
+const NW_VAL=['jaaavain','sinetti','luuavain','aarniavain','kruunusirpale','sydan'];
+function nwValSend(force){if(!netGuest())return;const c={};for(const id of NW_VAL){const n=invCount(id);if(n)c[id]=n;}const s=JSON.stringify(c);if(!force&&s===NETW.valS)return;NETW.valS=s;nwUp({t:'val',c});}
+function netValHeld(id){let n=0;if(netHost())for(const g of NET.conns.values())if(g.joined&&g.val)n+=g.val[id]|0;return n;}
+
+/* ---------- v4.47 maahan laskettu kalastuspakki: varaus kuten arkulla (koko lista yhdellä avaimella) ---------- */
 function netPakkiOpen(o){if(typeof NET==='undefined'||NET.mode==='off')return false;const k='gpakit';
   if(netHost()){const L=NETW.locks.get(k);if(L&&L.o!==NET.id){msg(`${nwName(L.o)} käyttää tätä.`,'warn');return true;}NETW.locks.set(k,{o:NET.id});NETW.mine={k,gk:'pakit'};return false;}
   if(NETW.mine&&NETW.mine.k===k&&NETW.mine.go)return false;
@@ -328,6 +335,7 @@ function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now()
     if(s!==p._nd){const k=nwKey(o),mine=NETW.mine&&NETW.mine.p===p;if((p._nf||0)>now||k!==p._nk||mine&&now-(p._nl||0)>NW_LOCK_FWD*1000){p._nd=s;p._nk=k;p._nl=now;p._nq=++NETW.sq;nwUp({t:'pcd',k:p.nid,d:o,q:p._nq});}}
     if(now>until)NETW.touch.delete(p);}
   if(P.carve)netFlagTouch('resin');
+  nwValSend(false);
   if(NETW.ft.size){const out=[];for(const [m,until] of NETW.ft){nwFlDiff(m,(NETW.ff.get(m)||0)>now,out);if(now>until){NETW.ft.delete(m);NETW.ff.delete(m);}}if(out.length){const q=++NETW.sq;for(const e of out)NETW.fq.set(e[0],q);nwUp({t:'fq',l:out,q});}}}
 /* moninpeli loppui: tila tyhjäksi (tunnisteet jäävät osiin ja esineisiin, eivät haittaa) */
-function netWorldReset(){NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();}
+function netWorldReset(){NETW.valS='';NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();}

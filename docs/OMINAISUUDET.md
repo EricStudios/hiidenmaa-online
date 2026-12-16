@@ -441,7 +441,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
 - **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
   10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
-- **Yhteinen maailma (v4.46, vaihe 2, `networld.js`):** isännän maailma on totuus. Kaadetut puut (sama kaatumissuunta ja tukit), louhitut kivet, poimitut
+- **Yhteinen maailma (v4.47, vaihe 2, `networld.js`):** isännän maailma on totuus. Kaadetut puut (sama kaatumissuunta ja tukit), louhitut kivet, poimitut
   pensaat, tukit, maassa olevat esineet, rakennukset (myös kunto ja tila: ovet, tulet, soihdut, padat, uunit, katiskat, pellot, naulakot, arkkujen sisältö),
   löydetyt arkut, kellonaika, päivä, sää ja tuuli näkyvät kaikille samoin. Vieraan lyönti, poiminta, rakentaminen, korjaus, purku ja pudotus kulkevat isännän
   kautta (sama vahinko ja säännöt kuin yksinpelissä; etäisyys vieraan sijainnista enintään 4,5 m lyönnissä, 3,6 m maasta poimiessa, 16 m rakentaessa).
@@ -451,6 +451,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   ja kello, keskimäärin 9 s välein myrskyssä kuten yksinpelissä). Asetukset (grafiikka, piirtoetäisyys) vaikuttavat vain omaan näkymään.
   Vieraalta vielä estetty (ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): luolastot ja ulottuvuudet, alttari, nukkuminen (vaihe 5).
   Olennot ovat vielä kummallakin omat (vaihe 3).
+- **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
+  Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
+- **Tauko (v4.46):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Vieraan valikko ei pysäytä peliä (aina Käynnissä-tila).
+- **Pelistä putoaminen (v4.46):** vieras ei lataa sivua uudelleen – peli jäätyy, häipyy mustaan ja palaa päävalikkoon (ei maailmaa auki), ilmoitus
+  "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 10 s). Chat-viestistä ilmoitusääni.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)

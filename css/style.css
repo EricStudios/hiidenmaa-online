@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.46';
+:root{--css-v:'4.47';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1563,4 +1563,13 @@ html.mob #binfo .biPin{cursor:pointer;font-size:13px;padding:8px 6px;color:#e8c2
 #netChat .ncRow{display:none;gap:6px}
 #netChat.open{pointer-events:auto}#netChat.open .ncList{overflow-y:auto;background:rgba(10,8,6,.35);padding:4px;border-radius:5px}#netChat.open .ncL.gone{opacity:1}
 #netChat.open .ncRow{display:flex}#netChat .ncIn{flex:1;min-width:0;height:36px;padding:0 10px;border:1px solid rgba(232,164,74,.6);border-radius:4px;background:rgba(10,8,6,.85);color:#f3e6d8;font:inherit;outline:none;user-select:text;-webkit-user-select:text}
-html.mob #netChat{top:calc(var(--vh,1vh)*22);width:min(400px,calc(var(--vw,1vw)*46));font-size:13px}html.mob #netChat .ncIn{height:34px}
+html.mob #netChat{top:calc(var(--vh,1vh)*22);width:min(400px,calc(var(--vw,1vw)*42));font-size:13px}html.mob #netChat .ncList{max-height:calc(var(--vh,1vh)*27)}html.mob #netChat .ncIn{height:34px}
+/* v4.46 moninpeli: vieraan putoaminen pelistä → jäätyy ja häipyy mustaan (netmenu.js nmLeave), isännän tauko (net.js netPauseSet), lukko, nimen vaatimus */
+#netFade{position:fixed;inset:0;z-index:9500;background:#000;opacity:0;transition:opacity 1.4s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:auto;text-align:center;padding:0 24px}
+#netFade.on{opacity:1}#netFade:not(.on){transition-duration:.8s}
+#netFade .nfT{font:400 40px 'Uncial Antiqua',serif;color:#f0d7a8;text-shadow:0 0 18px rgba(255,170,80,.35)}
+#netFade .nfS{font:500 17px/1.4 'Alegreya Sans',sans-serif;color:#cdbca4;max-width:560px}
+#netPause{position:absolute;left:50%;top:34%;transform:translateX(-50%);padding:8px 18px;border-radius:6px;background:rgba(10,8,6,.72);border:1px solid rgba(232,164,74,.55);color:#f3e6d8;font:600 17px 'Alegreya Sans',sans-serif;text-shadow:0 1px 2px #000;pointer-events:none;white-space:nowrap}
+.netRoom.locked .netCode{opacity:.7}
+#netName.need{border-color:#ff8a70;box-shadow:0 0 0 2px rgba(255,120,90,.45)}
+html.mob #netFade .nfT{font-size:30px}html.mob #netFade .nfS{font-size:15px}html.mob #netPause{font-size:14px;top:calc(var(--vh,1vh)*36)}

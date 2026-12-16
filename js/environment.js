@@ -144,7 +144,7 @@ function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.
 const WIND_RANGE={selkea:[1,4],pilvi:[3,7],tihku:[3,7],sade:[4,8],sumu:[1,3],lumi:[3,7],tuuli:[8,13],myrsky:[15,22]};
 const WIND={a:0,x:0,z:1,spd:3,gust:0};
 function windState(){let w=flags.wind;if(!w||typeof w.a!=='number'){const a=Math.random()*TAU;w=flags.wind={a,a0:a,ta:a,hold:120+Math.random()*240,turn:0,dur:1,spd:3,st:3,sT:0};}return w;}
-function updateWind(dt){const w=windState(),nG=typeof netGuest==='function'&&netGuest();   /* v4.46 moninpelin vieras: tuulen kohteet arpoo isäntä (networld.js), siirtymä lasketaan täällä */
+function updateWind(dt){const w=windState(),nG=typeof netGuest==='function'&&netGuest();   /* v4.47 moninpelin vieras: tuulen kohteet arpoo isäntä (networld.js), siirtymä lasketaan täällä */
   if(w.turn>0){w.turn=Math.max(0,w.turn-dt);const k=sstep(0,1,1-w.turn/w.dur);w.a=w.a0+(w.ta-w.a0)*k;if(w.turn<=0){w.a=w.ta;w.hold=120+Math.random()*240;}}
   else if(!nG){w.hold-=dt;if(w.hold<=0){w.a0=w.a;w.ta=w.a+(Math.random()*2-1)*Math.PI*2/3;w.dur=w.turn=40+Math.random()*50;}}
   const R=WIND_RANGE[weather.cur]||[2,5];w.sT-=dt;if(!nG&&(w.sT<=0||w.st<R[0]||w.st>R[1])){w.sT=20+Math.random()*25;w.st=R[0]+Math.random()*(R[1]-R[0]);}
@@ -162,7 +162,7 @@ function updateEnvironment(dt){
   // Pilvet tummuvat ensin (hitaasti), sade alkaa vasta kun taivas on tarpeeksi tumma.
   wDark=lerp(wDark,W.dark,kExp(.12,dt));wFog=lerp(wFog,W.fog,k);wCloud=lerp(wCloud,W.cloud||0,kExp(.15,dt));
   wRain=lerp(wRain,W.rain*(W.dark>.4?sstep(.6,.92,wDark/W.dark):1),kExp(.4,dt));wSnow=lerp(wSnow,W.snow||0,kExp(.4,dt));wWind=lerp(wWind,W.wind||0,k);
-  if(typeof netBolt==='function'&&netBolt(W)){}   /* v4.46 moninpeli: salamat kaikilla samaan aikaan ilman viestejä (networld.js) */
+  if(typeof netBolt==='function'&&netBolt(W)){}   /* v4.47 moninpeli: salamat kaikilla samaan aikaan ilman viestejä (networld.js) */
   else if(W.storm&&!P.inDun&&playTime>nextBolt){nextBolt=playTime+4+Math.random()*10;flash=.45;const nb=Math.random()<.35;if(nb)strikeBolt();ambThunder(nb?.05+Math.random()*.25:.5+Math.random()*2.5);}   // v2.67 salaman isku 0–3 s (lähellä heti)
   // Myrskyssä tuuli kaataa puun noin 5 s välein jossain 100 m säteellä (ei pelaajan rakennusten lähellä)
   if(W.storm&&!P.inDun){stormT-=dt;if(stormT<=0){stormT=4+Math.random()*2;stormFellTree();}}

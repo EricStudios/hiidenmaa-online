@@ -1285,7 +1285,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ```
 - **Muista:** PeerJS-yhteyden sulkeminen omasta aloitteesta → merkitse tila (valmis/lopetus) ennen `close()`:a. Testi `tools/nettest.mjs`.
 - **Huom. satunnaiset tarkistusrivit:** `tarkistus.mjs`:n "v1.90 pomon kuolema" ja "v4.14 esineet eivät mene seinän läpi" epäonnistuivat kerran kumpikin
-  (satunnaisuus, ei muutosten syytä) – sama ajo uudelleen = KAIKKI OK. Aja uudelleen ennen kuin etsit vikaa.
+  (satunnaisuus, ei muutosten syytä) – sama ajo uudelleen = KAIKKI OK. Aja uudelleen ennen kuin etsit vikaa. Samoin v4.46: "v2.98 F-tarkastelu" (uusi false = ajoitus).
 
 ## 197. Vieras putosi pelistä "Yhteys isäntään katkesi" (v4.45, kehitysvaiheessa)
 - **Oire:** testissä vieras palasi valikkoon kesken pelin, vaikka yhteys oli kunnossa. Pahimmillaan heti liittymisen jälkeen.
@@ -1297,7 +1297,16 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Testissä huomattavaa:** latausruudun aikana (`ldBusy()`) peli ohittaa näppäimet tarkoituksella – odota `!ldBusy()` ennen näppäilyä. Playwrightin
   `keyboard.type` syöttää ä/ö-merkit `insertText`:llä, joka raskaassa kuormassa voi korvata kentän sisällön (työkalun ilmiö, ei pelin vika).
 
-## 198. Moninpelin vieras: paikallinen järjestelmä pudotti saman tavaran kuin isäntä (v4.46, kehitysvaiheessa)
+## 198. Vieraan putoaminen pelistä latasi koko sivun – puhelimessa "napauta pelataksesi" (v4.45 → korjattu v4.46)
+- **Oire:** kun isäntä lopetti tai yhteys katkesi, vieraan sivu latautui uudelleen; puhelimessa näkyi aloitusnappi kuin pelin avauksessa.
+- **Syy:** `netGuestEnd` palasi omaan valikkoon `location.reload()`:lla (muistissa oli isännän kartta ja seed). Uudelleenlatauksessa ilman `hmo_pending`-merkkiä
+  boot.js näyttää aloitusnapin `#mobGate`.
+- **Ratkaisu:** ei uudelleenlatausta. net.js `netGuestEnd` sulkee yhteyden ja asettaa `NET.dirty`; netmenu.js `nmLeave` jäädyttää pelin (`state='netend'`),
+  häivyttää mustaan ja avaa päävalikon (`started=false`) + ilmoituksen syystä. Isännän maailma jää muistiin, joten main.js `netDirty()` pakottaa seuraavan
+  maailman avauksen uudelleenlatauksella (`switchMap` + `hmo_pending` → ei aloitusnappia).
+- **Muista:** moninpelistä poistuminen ei saa koskaan ladata sivua ilman `hmo_pending`-merkkiä. Uusi tila (`netend`) → lisää se äänien hiljennysehtoihin (audio.js).
+
+## 199. Moninpelin vieras: paikallinen järjestelmä pudotti saman tavaran kuin isäntä (v4.47, kehitysvaiheessa)
 - **Oire (huomattu koodatessa):** kun isäntä kertoo vieraalle puun kaatuneen, vieraan oma `killNode` → `resinKilled` pudotti pihkapuun kulhon ja narun,
   ja ne lähtivät vieraan pudotuksina isännälle – isäntä oli jo pudottanut samat → tavarat kahteen kertaan. Sama vaara kaatuvan puun saaliissa (`fallTree`).
 - **Ratkaisu:** vieraalla isännän tapahtuman toisto ei pudota mitään: `fallTree` (saalis), `resinKilled` (kulho), `damagePiece`, `katTick`, `pickFarTick`
@@ -1305,7 +1314,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Testissä huomattavaa:** `msgLog` pitää vain 10 viimeistä ilmoitusta (`msgLog.slice(n)` ei toimi pitkässä testissä) – nettest kerää ilmoitukset omaan
   listaansa (`window.__mc`). Kahden sivun testissä peliaika etenee hitaasti (~0,3 s/s): odota ehtoa (`waitForFunction`), ei kiinteää aikaa.
 
-## 199. Moninpeli: vieraan paikallinen palaminen kumosi isännän muutoksen (v4.46, kehitysvaiheessa)
+## 200. Moninpeli: vieraan paikallinen palaminen kumosi isännän muutoksen (v4.47, kehitysvaiheessa)
 - **Oire (testi, satunnainen):** isäntä sammutti nuotion, mutta vieraalla se jäi palamaan. Vieraan kosketusikkunassa (`NW_TOUCH`) vieras lähetti
   koko osan tilan joka kerta, kun se muuttui – palava nuotio muuttuu joka ruutu → vieraan vanha polttoainearvo ehti isännälle isännän muutoksen jälkeen.
 - **Ratkaisu:** tapahtumamalli. Jatkuvat luvut (`NW_CONT`: palaminen, lämpö, edistyminen, pihkan kertymä …) lasketaan kummallakin koneella itse; viesti

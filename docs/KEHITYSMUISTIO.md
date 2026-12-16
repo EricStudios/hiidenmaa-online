@@ -20,13 +20,19 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   nousee joka erässä (`tools/bump.sh … m0.01 m0.02`). Päävalikon ONLINE eeppisenä animaationa. Testi `tools/nettest.mjs`.
 - **Versio 4.45 (m0.02) – chat** (käyttäjä 15.12.): Enter avaa (T on tehtävän piilotus), mobiilissa Lisää › Chat, ilmoitus 10 s liittymisestä.
   Katkosvahti ajastimeen + taustavälilehti + latauksen armonaika (KORJAUKSET 197). Isännän lagi: docs/MONINPELI.md › Isännän hitaus.
-- **Versio 4.46 (m0.03) – vaihe 2 (yhteinen maailma):** `js/networld.js`. **PÄÄTÖS:** isäntä havaitsee omat muutoksensa vertailemalla (ei koukkuja
+- **Versio 4.47 (m0.04) – vaihe 2 (yhteinen maailma):** `js/networld.js`. **PÄÄTÖS:** isäntä havaitsee omat muutoksensa vertailemalla (ei koukkuja
   `addPiece`/`spawnDrop`-funktioihin), vieras pyytää; vahinko samoilla funktioilla (`chopDmg`/`pickDmg`/`treeFell`/`logBreak`/`rockBreak`, actions.js);
   säiliöt ja ikkunalliset työpisteet varataan yhdelle kerrallaan. Vain vaiheen 5 asiat (luolasto, ulottuvuudet, alttari, nukkuminen) estetään vieraalta `netGuestBlock`-kutsulla.
   **PÄÄTÖS (käyttäjä 16.12.): tapahtumat, ei jatkuvaa kyselyä.** Jatkuvat ilmiöt lasketaan jokaisen koneella samoilla säännöillä, viesti vain muutoksesta
   (`nwKey`/`NW_CONT`, tasaus 10 s); sää isännältä vain vaihtuessa; salamat yhteisestä siemenestä + kellosta (`netBolt`) – kukaan ei huomaa jaksotusta,
   määrä sama kuin yksinpelissä; sijainnit 20/s liikkeessä, 5/s paikallaan; asetukset vain omaan näkymään. Periaatteet: MONINPELI.md › Vaihe 3.
-  **SEURAAVAKSI:** vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.04.
+  **SEURAAVAKSI:** vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.05.
+- **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
+  ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
+  maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
+  Nimi pakollinen ennen peliä, vaihdettavissa kesken pelin. **PÄÄTÖS (tauko):** vain isäntä pysäyttää, ja se pysähtyy kaikilla; vieraan valikko ei pysäytä.
+  Chat: ilmoitusääni, puhelimessa paikka laatikoiden alla.
+  **SEURAAVAKSI:** vaihe 2 (yhteinen maailma: kellonaika ja sää isännältä, rakentaminen/kaato/poiminta isännän kautta) – nosta m0.04.
 
 ## ⭐ TÄRKEINTÄ NYT (päivitetty v4.42, 15.12.2026)
 
@@ -1000,7 +1006,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ## Versioloki
 
-### v4.46 = m0.03 (Online vaihe 2: yhteinen maailma, 16.12.)
+### v4.47 = m0.04 (Online vaihe 2: yhteinen maailma, 16.12.)
 - Uusi `js/networld.js` (`NETW`): isännän skannaus `nwHostScan` (0,1 s rakenne/esineet, 0,5 s osien tila `pieceSaveData`-JSON), solmujen koukut
   `netNodeEv` (killNode/reviveNode, istutettu puu `plantNode` → `nr` + laji), tukit `netLogEv` (`lg.key`), sää `{t:'env'}` vain muuttuessa (`nwEnvTick`, tasaus 30 s,
   ero ≤ `NW_TSYNC` 0,0007 vrk ≈ 0,5 s), maanmuokkaus `tf` (`netTerraG`/`netTerraEv`/`nwTerraDo`), liput `fq`/`fv` (`NW_FLM`: resin, care, campX, sap, pakit, sunk;
@@ -1015,7 +1021,23 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   tilattomat osatyypit ohitetaan `NW_NOST`, skannaus leimalla (ei Settejä), yksin isännöidessä ei skannausta (`nwAny`). Vieras lähettää koko tilan
   `NW_FWD_T` 0,5 s toiminnosta, sitten vain tapahtumat (varatusta ikkunasta 1/s); isäntä välittää vieraan muutoksen muille heti (`nwRelay`).
 - Sijainnit: `NET_HZ` 20, paikallaan `NET_IDLE_T` 0,2 s (`netSame`), `npState` toistaa edellisen asennon liikkeelle lähtiessä.
-- Testit: nettest 56 × OK (+31 vaihe 2: mm. työpisteet, viestimäärä paikallaan, sää, salama, kaivu, liput, taimi → puu, pakki), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty).
+- Arvoesineet (`NW_VAL`): vieras ei aja `valuableCensus`ia; vieras ilmoittaa määrät `{t:'val'}` muuttuessa ja ennen `lkEnd`iä, isäntä kirjaa heti `take`-annossa
+  (`g.val`), laskenta `netValHeld`. **PÄÄTÖS:** ei tietokantaa – maailma isännän selaimessa, reppu pelaajan omassa (vaihe 4).
+- Yhdistetty mainiin PR #3 (v4.46 m0.03 hallinta) → tämä on v4.47 m0.04; KORJAUKSET 199–200.
+- Testit: nettest 69 × OK (yhdistettynä PR #3:n kanssa; +32 vaihe 2: mm. työpisteet, viestimäärä paikallaan, sää, salama, kaivu, liput, taimi → puu, pakki, arvoesineet), tarkistus.mjs KAIKKI OK (+1 rivi v4.46, 6 riviä päivitetty).
+
+### v4.46 = m0.03 (moninpelin hallinta, 15.12.)
+- **Vieras putoaa pelistä** (isäntä lopetti, yhteys katkesi, poistui itse): ei uudelleenlatausta. Peli jäätyy (`state` 'netend'), häipyy mustaan 1,4 s ("Yhteys katkesi"
+  + syy), päävalikko ilman avointa maailmaa (`started=false`), ikkuna "Yhteys katkesi. Syy: …" (itse poistuessa ei ikkunaa). netmenu.js `nmLeave`, `#netFade`.
+  Syyt isännältä `{t:'bye',why}` (`NET_BYE`: stop/world/quit). Muistissa isännän maailma → `NET.dirty` → seuraava `playSave`/`startNewGame` lataa sivun (main.js `netDirty`).
+- **Isäntä:** Uusi koodi `netNewCode` (uusi PeerJS-tunnus, vanha `peer.disconnect()` – yhteydet säilyvät, `NET.old` suljetaan netStopissa); Lukitse `netLock`
+  (`deny why:'lock'` → "Peli on lukittu – isäntä ei ota nyt uusia pelaajia."; kesken liittymisen olevat pääsevät lipulla `NET.tickets`, 120 s). Lukko säilyy sivun latauksen yli.
+- **Viimeisin koodi** kentässä (`hmo_netlast`). **Nimi** pakollinen ennen isännöintiä/liittymistä (`nmNeedName`), vaihto kesken pelin `netRename` → `{t:'name'}`,
+  chatiin "X on nyt Y.", nimikyltti vaihtuu.
+- **Tauko:** vain isäntä (Tauko-tila valikossa) → `{t:'pause'}` → vieraalla maailma seis (`netFrozen`, main.js `netFrozenM`), banneri `#netPause`, äänet hiljaa.
+  Vieraalla aina Käynnissä-tila (`netRunForce`, Tila-nappi piilossa) – oma valikko ei pysäytä; asetus palautuu poistuessa.
+- **Chat:** viesti tulee/lähtee → ilmoitusääni (`chatSnd`, asetus Ilmoitusäänet). Puhelimessa chat vasemman yläkulman laatikoiden alle (`chatMobPos`), 5 riviä.
+- Testit: nettest 37 × OK, tarkistus.mjs KAIKKI OK (+1 rivi).
 
 ### v4.45 = m0.02 (chat, 15.12.)
 - Chat `js/netchat.js`: avaus `BIND.chat` (oletus Enter, Asetukset › Näppäimet), Enter lähettää, Esc sulkee; viestit isännän kautta (`{t:'chat'}`), 100 merkkiä,

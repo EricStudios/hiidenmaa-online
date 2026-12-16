@@ -212,7 +212,7 @@ function pakkiList(){if(!Array.isArray(flags.pakit))flags.pakit=[];return flags.
 function tkPakkiSync(){if(PKW.f===flags)return;for(const e of PKW.list){scene.remove(e.m);const i=interactables.indexOf(e.it);if(i>=0)interactables.splice(i,1);}PKW.list=[];PKW.f=flags;for(const o of pakkiList())tkPakkiSpawn(o);}
 function tkPakkiSpawn(o){pakkiNorm(o);const m=tkPakkiMesh(o.lv,false,o.box);o._sig=pakkiSig(o.box);m.position.set(o.x,o.y,o.z);m.rotation.y=o.ry||0;scene.add(m);
   const it={x:o.x,y:o.y+.3,z:o.z,r:2,pakki:o,label:()=>`Kalastuspakki (taso ${o.lv+1}) – E avaa · vasen nostaa`,use:()=>tkPakkiOpen(o),off:()=>P.inDun};interactables.push(it);PKW.list.push({o,m,it});}
-function tkPakkiOpen(o){if(typeof netPakkiOpen==='function'&&netPakkiOpen(o))return;   /* v4.46 moninpeli: yksi kerrallaan */pakkiNorm(o);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,pakki:o,title:`Kalastuspakki (taso ${o.lv+1}, ${pakkiSlots(o.lv)} paikkaa)`,data:{items:o.box}};tkSnd('pakki_auki')||plSnd('kaytto','arkku_auki',{v:.7,p:1.15});renderChest();}
+function tkPakkiOpen(o){if(typeof netPakkiOpen==='function'&&netPakkiOpen(o))return;   /* v4.47 moninpeli: yksi kerrallaan */pakkiNorm(o);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,pakki:o,title:`Kalastuspakki (taso ${o.lv+1}, ${pakkiSlots(o.lv)} paikkaa)`,data:{items:o.box}};tkSnd('pakki_auki')||plSnd('kaytto','arkku_auki',{v:.7,p:1.15});renderChest();}
 function tkPakkiCarry(o,from){if(invCount('kalapakki')){msg('Vain yksi pakki kerrallaan.','warn');return false;}const i=inv.indexOf(null);if(i<0){msg('Reppu on täynnä.','warn');return false;}
   const s={id:'kalapakki',n:1,q:1,box:o.box,lv:o.lv||0};inv[i]=s;for(const x of inv)if(x&&x!==s&&x.eq&&equipGroup(ITEMS[x.id].cat)==='offhand')x.eq=false;{const w=equipped('weapon');if(w&&(ITEMS[w.id].cat==='bow'||virvHeld(w)))w.eq=false;}s.eq=true;
   if(from==='ground'){if(typeof netFlagTouch==='function')netFlagTouch('pakit');const L=pakkiList(),j=L.indexOf(o);if(j>=0)L.splice(j,1);const e=PKW.list.find(e=>e.o===o);if(e){scene.remove(e.m);const k=interactables.indexOf(e.it);if(k>=0)interactables.splice(k,1);PKW.list.splice(PKW.list.indexOf(e),1);}}
@@ -234,7 +234,7 @@ function tkPakkiPanel(el){const o=curChest.pakki,w=equipped('weapon'),lines=[...
 function tkPrimary(w){if(P.inDun||state!=='play')return false;const t=lookTarget;
   if(t&&t.kind==='it'&&t.it.pakki){tkPakkiCarry(t.it.pakki,'ground');return true;}
   const o=equipped('offhand'),hold=o&&o.id==='kalapakki';
-  if(t&&t.kind==='piece'&&t.p.t==='kalapoyta'){if(typeof netTouch==='function')netTouch(t.p);   /* v4.46 moninpeli */const d=t.p.data;if(d.pk&&!hold){if(tkPakkiCarry(d.pk,'table')){d.pk=null;tkTableVis(t.p);}return true;}
+  if(t&&t.kind==='piece'&&t.p.t==='kalapoyta'){if(typeof netTouch==='function')netTouch(t.p);   /* v4.47 moninpeli */const d=t.p.data;if(d.pk&&!hold){if(tkPakkiCarry(d.pk,'table')){d.pk=null;tkTableVis(t.p);}return true;}
     if(hold&&!d.pk){d.pk=pakkiNorm({box:o.box||[],lv:o.lv||0});const i=inv.indexOf(o);if(i>=0)inv[i]=null;o.eq=false;invDirty=true;updateGear();tkTableVis(t.p);tkSnd('pakki_kiinni');msg('Pakki pöydällä.');return true;}}
   if(!hold||FS.st!=='idle'||(w.id&&w.cat!=='rod'))return false;   // vasara, lapio ym. toimivat normaalisti
   const {o:ro,d}=camRay(),tt=marchTerrain(ro,d,14);if(tt!=null){const x=ro.x+d.x*tt,z=ro.z+d.z*tt,y=terrainH(x,z);

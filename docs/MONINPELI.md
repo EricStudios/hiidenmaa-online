@@ -11,8 +11,8 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | Vaihe | Sisältö | Tila |
 | --- | --- | --- |
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
-| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02) |
-| 2 | Yhteinen maailma | valmis (v4.46 m0.03) |
+| 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
+| 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
 | 3 | Olennot ja taistelu | tulossa |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
@@ -136,6 +136,11 @@ Sijainnit 15/s (v4.46: 20/s liikkeessä, 5/s paikallaan), piirto 100 ms jäljess
 Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
 Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
 
+**Hallinta (v4.46, m0.03, käyttäjä 15.12.):** isännän Uusi koodi (`netNewCode`: uusi PeerJS-tunnus, vanha irti palvelimesta `disconnect()`, yhteydet säilyvät)
+ja Lukitse (`netLock`, vieras saa `deny lock`; liittymislippu `tk` päästää jo aloittaneen uudelleenlatauksen jälkeen). Nimi pakollinen, vaihto `{t:'name'}`.
+**PÄÄTÖS (tauko):** vain isäntä pysäyttää → `{t:'pause'}` → vieraalla maailma seis; vieraalla aina Käynnissä-tila. **PÄÄTÖS (putoaminen):** vieras ei lataa
+sivua, vaan häipyy päävalikkoon (`nmLeave`), syy `{t:'bye',why}`. Muistissa isännän maailma → seuraava maailma uudelleenlatauksella (`NET.dirty`).
+
 **Chat (v4.45, m0.02, käyttäjä 15.12.):** `js/netchat.js`. Avaus Enter (T on jo tehtävän piilotus; näppäin vaihdettavissa, mobiilissa Lisää › Chat),
 Enter lähettää, Esc sulkee. Viestit isännän kautta (enintään 100 merkkiä, 2 / s), rivit häipyvät 10 s, auki = 50 viimeistä. Liittymisestä (ja pelin
 avautumisesta isännälle) 10 s:n päästä ilmoitus, millä chat aukeaa. Liittymiset ja poistumiset näkyvät myös chatissa.
@@ -174,7 +179,7 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
   katiska, pelto, naulakko …), maanmuokkaus (`tf`: isäntä tekee ja kaikki toistavat saman työkalun käytön samassa järjestyksessä), istutus ja
   taimet, pihka, kastelu ja madot, leirien halkopino ja kuivausteline, uponnut arkku ja maahan lasketut kalastuspakit (yhteiset liput `NW_FLM`,
   `netFlagTouch` → `fq`/`fv`). Isännän kasvattamat uudet puut tulevat vieraille samalla tunnisteella (`nr` + laji).
-  Vieraan muutokset numeroidaan ja isäntä kuittaa ne (`ack`); vieras ohittaa isännän vanhan tiedon vain siihen asti (KORJAUKSET 199).
+  Vieraan muutokset numeroidaan ja isäntä kuittaa ne (`ack`); vieras ohittaa isännän vanhan tiedon vain siihen asti (KORJAUKSET 200).
   Isäntä tarkistaa etäisyyden vieraan viimeisimmästä sijainnista, työkalun tason ja lyöntitahdin.
 - **Varaus:** arkku/tynnyri ja muut säiliöt, keittopata, sulatusuuni, Kalastajan pöytä, löydetyt arkut (`flags.fc`) ja maahan lasketut pakit – yksi pelaaja kerrallaan
   ("Vieras käyttää tätä."), ettei tavara monistu. Varaus vapautuu ikkunan sulkeutuessa tai pelaajan lähtiessä.
@@ -185,6 +190,10 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
   olennot vahingoittavat rakennuksia.
 - **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
   Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
+- **Ainutlaatuiset arvoesineet (avaimet, sinetti, sirpale, sydän):** vain isäntä palauttaa kadonneet (`valuableCensus`). Vieras kertoo isännälle
+  pelkät määrät muuttuessa (`{t:'val'}`, `nwValSend`), isäntä lisää ne laskentaan (`netValHeld`) → ei toista kappaletta. Vieraan lähtiessä esine palaa maailmaan.
+- **Tavarat ja tallennus:** reppu on pelaajan oma tieto (vaihe 4: oma selain); maailma (arkut, rakennukset, ajastimet) on isännän selaimessa.
+  Tietokantaa (esim. Supabase) ei tarvita – se olisi tarpeen vain, jos maailman pitäisi olla auki ilman isäntää (vaatisi myös pelipalvelimen).
 
 ### Vaihe 3 – olennot ja taistelu
 

@@ -571,7 +571,7 @@ function openChest(p){togglePanel('chest');curChest=p;plSnd('kaytto','arkku_auki
 function foundItems(key,loot,slots=8){const fc=fo('fc');if(!fc[key]){const it=[];for(const [id,n,q] of loot||[])if(ITEMS[id])it.push({id,n,q:q||1});while(it.length<slots)it.push(null);fc[key]=it;}return fc[key];}
 // v1.34: ensimmäisellä avauksella maailman saalissuunnitelma (wlLoot) ja Aarnihaudan sirpalearkut (flags.sirpC).
 const POTIONS=['parannusjuoma','elpymisjuoma','sisujuoma'];   // v2.00: arkkuun (ei tynnyri/säkki) 10 % / juoma ensimmäisellä avauksella
-function openFound(key,title,loot){if(typeof netFoundOpen==='function'&&netFoundOpen(key,title,loot))return;   /* v4.46 moninpeli: arkku varataan (networld.js) */if(loot&&!fo('fc')[key]){loot=wlLoot(key,loot).slice();const m=/^portal3:(\d+)$/.exec(key);if(m&&(flags.sirpC||[]).includes(+m[1]))loot.unshift(['kruunusirpale',1]);
+function openFound(key,title,loot){if(typeof netFoundOpen==='function'&&netFoundOpen(key,title,loot))return;   /* v4.47 moninpeli: arkku varataan (networld.js) */if(loot&&!fo('fc')[key]){loot=wlLoot(key,loot).slice();const m=/^portal3:(\d+)$/.exec(key);if(m&&(flags.sirpC||[]).includes(+m[1]))loot.unshift(['kruunusirpale',1]);
     const hk=/^(portal[12]):(\d+)$/.exec(key);if(hk&&flags.hkC&&flags.hkC[hk[1]]===+hk[2])loot.unshift(['hiidenkivi',1]);   // v2.62 HK_PLAN
     const xa=flags.xadd&&flags.xadd[key];if(xa){for(const e of xa)loot.unshift([e[0],e[1]]);delete flags.xadd[key];}   // v2.62 hukatut arvoesineet ulottuvuuden arkkuun
     if(title!=='Tynnyri'&&title!=='Hylätty säkki')for(const id of POTIONS)if(Math.random()<.1&&loot.length<8)loot.push([id,1]);}

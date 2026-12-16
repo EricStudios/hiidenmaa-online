@@ -256,7 +256,7 @@ function placeBuild(){
   if(!ghostOk){msg(lastInvalid||'Ei voi rakentaa tähän.','warn');return;}
   const def=PIECES[buildSel];if(def.lvl&&playerLevel()<def.lvl){msg(`${def.n} aukeaa tasolla ${def.lvl}.`,'warn');return;}   // v3.02 rakennusosan tasovaatimus
   payReq(def.req);
-  if(!(typeof netBuildG==='function'&&netBuildG(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,poseOf(buildSel))))addPiece(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,undefined,undefined,poseOf(buildSel));   /* v4.46 vieras: isäntä rakentaa (networld.js) */bump('built');xpFirst('b_'+buildSel,4);sfx('build');plSnd('rakentaminen','asetus',{pos:{x:ghostPos.x,y:ghostPos.y,z:ghostPos.z}});burst(ghostPos.x,ghostPos.y+.5,ghostPos.z,0x8a5a32,6,2);
+  if(!(typeof netBuildG==='function'&&netBuildG(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,poseOf(buildSel))))addPiece(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,undefined,undefined,poseOf(buildSel));   /* v4.47 vieras: isäntä rakentaa (networld.js) */bump('built');xpFirst('b_'+buildSel,4);sfx('build');plSnd('rakentaminen','asetus',{pos:{x:ghostPos.x,y:ghostPos.y,z:ghostPos.z}});burst(ghostPos.x,ghostPos.y+.5,ghostPos.z,0x8a5a32,6,2);
 }
 // Vasaralla korjaus: kuluma pois, maksaa vauriota vastaavan osuuden rakennusaineista (vähintään 1).
 function lookedPiece(){const {o,d}=camRay();raycaster.set(o,d);raycaster.far=camDist+7;const hits=raycaster.intersectObjects(pieceRoots,true);return hits.length?hits[0].object.userData.piece:null;}
@@ -284,24 +284,24 @@ function repairLooked(){
   const max=PIECES[p.t].hp;if(p.hp>=max-.5){msg(`${PIECES[p.t].n} on ehjä.`);return;}
   const cost=repairCost(p);
   if(!hasReq(cost)){msg(`Korjaukseen tarvitaan: ${reqText(cost)}`,'warn');return;}
-  payReq(cost);p.hp=max;setPieceDamage(p);if(typeof netFixG==='function')netFixG(p);   /* v4.46 */REP.t=0;sfx('build');plSnd('rakentaminen','korjaus');burst(p.x,p.y+1,p.z,0xe8c070,8,3);msg(`${PIECES[p.t].n} korjattu.`,'loot');}
+  payReq(cost);p.hp=max;setPieceDamage(p);if(typeof netFixG==='function')netFixG(p);   /* v4.47 */REP.t=0;sfx('build');plSnd('rakentaminen','korjaus');burst(p.x,p.y+1,p.z,0xe8c070,8,3);msg(`${PIECES[p.t].n} korjattu.`,'loot');}
 function removeLooked(){
   const w=curWeapon();if(w.cat!=='hammer'){return;}
   const {o,d}=camRay();raycaster.set(o,d);raycaster.far=camDist+7;const hits=raycaster.intersectObjects(pieceRoots,true);if(!hits.length)return;
   const p=hits[0].object.userData.piece;if(!p)return;
   if(PIECES[p.t].store&&p.data.items.some(Boolean)){msg('Tyhjennä säiliö ensin.','warn');return;}
   if(p.t==='patanuotio'&&!p.data.spo&&potBusy(p)){msg('Ota ruoka padasta ensin.','warn');return;}   // v3.02
-  if(typeof netRemoveG==='function'&&netRemoveG(p))return;   /* v4.46 vieras: isäntä purkaa ja vastaa (networld.js → pieceRefund + pieceRemoveFx) */
+  if(typeof netRemoveG==='function'&&netRemoveG(p))return;   /* v4.47 vieras: isäntä purkaa ja vastaa (networld.js → pieceRefund + pieceRemoveFx) */
   pieceRefund(p);removePiece(p);pieceRemoveFx(p);
 }
-/* v4.46 purun palautukset ja tehosteet omina funktioinaan (moninpelissä vieras saa palautukset vasta isännän vahvistettua purun) */
+/* v4.47 purun palautukset ja tehosteet omina funktioinaan (moninpelissä vieras saa palautukset vasta isännän vahvistettua purun) */
 function pieceRefund(p){for(const [id,n] of Object.entries(PIECES[p.t].req))giveOrDrop(id,n,p.x,p.y+1,p.z);
   if(p.data.lv)for(let i=1;i<=p.data.lv;i++)for(const [id,n] of Object.entries(STORE_UP[i]))giveOrDrop(id,n,p.x,p.y+1,p.z);
   if(p.t==='patanuotio'&&p.data.pot)giveOrDrop(p.data.spo?'pilapata':'keittopata',1,p.x,p.y+1,p.z);   // v3.02 asennettu pata takaisin
   if(p.t==='sulatin')smRefund(p);   // v3.06 jono, valmiit ja polttoaine takaisin
   if(typeof nauRefund==='function')nauRefund(p);}   // v3.27 naulakon kalat maahan (ei katoa)
 function pieceRemoveFx(p){if(typeof rumble==='function')rumble('work');sfx(/^kivi/.test(p.t)?'crumble':'woodBreak');plSnd('rakentaminen','purku',{pos:{x:p.x,y:p.y,z:p.z}});burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);}
-function damagePiece(p,d,src){if(src==='mob'&&PIECES[p.t].mobProof)return;if(typeof netGuest==='function'&&netGuest())return;   /* v4.46 vieras: rakennusten kunto tulee isännältä */p.hp-=d;burst(p.x,p.y+1,p.z,0x8a5a32,4,2);if(p.hp>0)setPieceDamage(p);
+function damagePiece(p,d,src){if(src==='mob'&&PIECES[p.t].mobProof)return;if(typeof netGuest==='function'&&netGuest())return;   /* v4.47 vieras: rakennusten kunto tulee isännältä */p.hp-=d;burst(p.x,p.y+1,p.z,0x8a5a32,4,2);if(p.hp>0)setPieceDamage(p);
   if(p.hp<=0&&PIECES[p.t].glass){shatterGlass(p);return;}
   if(p.hp<=0){removePiece(p);sfx(/^kivi/.test(p.t)?'crumble':'woodBreak',1,clamp(1.1-Math.hypot(P.pos.x-p.x,P.pos.z-p.z)/60,.15,1));msg(`${PIECES[p.t].n} tuhoutui!`,'warn');if(PIECES[p.t].store)p.data.items.forEach(s=>{if(!s)return;spawnDrop(s.id,s.n,p.x,p.y+.5,p.z,s.q);if(s.fl)drops[drops.length-1].ex={fl:s.fl};});if(typeof nauRefund==='function')nauRefund(p);}}   // v3.27 kalat yksilöinä
 /* v2.07: lasi-ikkunan lasi särkyy (helinä, sinertävät sirpaleet), kehys jää aukkoikkunaksi täydellä kestävyydellä */
