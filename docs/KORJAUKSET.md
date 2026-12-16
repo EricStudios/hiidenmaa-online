@@ -1424,3 +1424,12 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** odotus ehtona (`W(h,t=>playTime>t+.3,…,20000)`). **Testissä ei kiinteitä odotuksia peliajan etenemiselle; tilaa palauttava kutsu
   (respawn ym.) ei saa jäädä `&&`-ketjun taakse, jos seuraavat rivit tarvitsevat sitä.**
 - **Sama ajo:** "paikallaan"-rivi vaati 0 rakennusviestiä 4 s:ssa, mutta isännän suunniteltu tasaus (`NW_SLOW` 10 s, palava nuotio) osuu ikkunaan ~40 %:ssa → sallitaan 1.
+
+## 214. Moninpeli: taustavälilehdellä (tai jumissa) oleva vieras oli kuolematon (v4.44 → korjattu v4.51)
+- **Oire:** isäntä löi vierasta, jonka välilehti oli taustalla (testattu kahdella välilehdellä samassa selaimessa): ei vahinkoa toisesta osumasta alkaen, ei tönäisyä.
+- **Syy:** taustalla `requestAnimationFrame` ei kutsu → `updatePlayer` ei aja. `hurtPlayer` asettaa `P.invul=.25`, joka vähenee vain player.js:ssä → jää päälle
+  → kaikki seuraavat osumat ohitetaan. Tönäisy (`P.kbx/kbz`) lisätään vasta ruudussa. PvP-suoja `pvProt` vertasi `playTime`a, joka ei kulu taustalla.
+- **Ratkaisu:** net.js:n ajastin (250 ms, kun ruutuja ei ole tullut 0,5 s) kutsuu `netBgStep(dt)` (netpvp.js): suoja-ajat kuluvat seinäkellon mukaan ja tönäisy siirtää
+  heti koko matkan seinät huomioiden; PvP-suoja `pvNow()` = performance.now. **Uusi pelaajan aikalaskuri, jonka pitää kulua myös taustalla → `netBgStep`iin.**
+  Testi: nettest "taustavälilehti" (rAF pysäytetty, kaksi osumaa).
+

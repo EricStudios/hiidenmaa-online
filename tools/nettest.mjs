@@ -315,11 +315,23 @@ try{
   const hh1=await h.evaluate(()=>P.hp);
   await g.evaluate(hid=>{const o=NP.get(hid);pvSend(o,14,'blunt',o.f.g.position.x-P.pos.x,o.f.g.position.z-P.pos.z,4,0,0);},hid);
   ok('v4.50 PvP: vieraan lyönti isäntään isännän tarkistamana',await W(h,h0=>P.hp<h0-1&&P.lastMob&&P.lastMob.type==='pvp',hh1,10000)||'vieras→isäntä');
-  await g.evaluate(()=>{P.hp=maxHp();NETPV.protU=playTime+60;});   /* testissä pitkä suoja: hidas selain */
+  await g.evaluate(()=>{P.hp=maxHp();NETPV.protU=pvNow()+60;});   /* testissä pitkä suoja: hidas selain */
   const pfl=await W(h,gid=>{const o=NP.get(gid);return !!o&&(o.fl&8192)>0&&!pvTargets().some(q=>q.id===gid);},gid,10000);
   const gh1=await g.evaluate(()=>P.hp);await h.evaluate(gid=>{const o=NP.get(gid);pvSend(o,20,'slash',0,1,2,0,0);},gid);await sleep(1500);
   ok('v4.50 PvP-suoja 2 s: osuma ei satuta, lippu näkyy muille',pfl&&await g.evaluate(h0=>P.hp>=h0-.01,gh1)||'suoja '+JSON.stringify([pfl,gh1,await g.evaluate(()=>[P.hp,NETPV.protU,playTime])]));
   await g.evaluate(()=>{NETPV.protU=0;});
+  /* v4.51 taustavälilehti: vieraan ruudut pysähtyvät (rAF ei kutsu) → osumat silti oikean kellon mukaan: vahinko joka kerta ja tönäisy siirtää */
+  await g.evaluate(()=>{P.hp=maxHp();P.invul=0;P.kbx=P.kbz=0;window.__rafL=[];window.__rafO=window.requestAnimationFrame;window.requestAnimationFrame=f=>{window.__rafL.push(f);return 0;};});
+  await sleep(900);const bg0=await g.evaluate(()=>[P.hp,P.pos.x,P.pos.z]);
+  await h.evaluate(gid=>{const o=NP.get(gid);pvSend(o,20,'slash',0,1,20,0,0);},gid);
+  const bg1=await W(g,h0=>P.hp<h0-1,bg0[0],8000)&&await g.evaluate(()=>[P.hp]);
+  const bgmv=bg1&&await W(g,p=>Math.hypot(P.pos.x-p[1],P.pos.z-p[2])>.5&&!P.kbx&&!P.kbz,bg0,8000);await sleep(800);
+  await h.evaluate(gid=>{const o=NP.get(gid);pvSend(o,20,'slash',0,1,20,0,0);},gid);
+  const bg2=bg1&&await W(g,h1=>P.hp<h1-1,bg1[0],8000);
+  const bgm=await g.evaluate(p=>Math.hypot(P.pos.x-p[1],P.pos.z-p[2]),bg0);
+  await g.evaluate(()=>{window.requestAnimationFrame=window.__rafO;const l=window.__rafL;window.__rafL=[];for(const f of l)requestAnimationFrame(f);});
+  ok('v4.51 taustavälilehti: vieras ei ole kuolematon – jokainen osuma vahingoittaa ja tönäisy siirtää heti',!!bg1&&bgmv&&bg2&&bgm>.5||JSON.stringify([bg0,bg1,bgmv,bg2,bgm,await g.evaluate(()=>[P.hp,P.invul,P.kbx,P.kbz])]));
+  await g.evaluate(()=>{P.hp=maxHp();P.invul=0;});
   await g.evaluate(()=>{P.burnT=3;P.igniteCd=0;if(typeof fishMeshes==='function'){fishMeshes(true);FS.bob.position.set(P.pos.x+5,P.pos.y,P.pos.z);}P.hp=maxHp()*.6;});
   ok('v4.50 tehosteet muille: palaminen (liekit, valo), onkisiima ja koho, terveys nimen alla',await W(h,gid=>{const o=NP.get(gid);return !!o&&!!o.fire&&!!o.L&&!!o.fl3&&o.hpS<.99;},gid,10000)||JSON.stringify(await h.evaluate(gid=>{const o=NP.get(gid);return o&&[!!o.fire,!!o.L,!!o.fl3,o.hpS,o.buf.length&&o.buf[o.buf.length-1].e];},gid)));
   const hu0=await h.evaluate(()=>{P.hunger=50;return P.hunger;});await g.evaluate(()=>{P.hunger=30;});
@@ -368,9 +380,10 @@ try{
   ok('vieraan valikko ei pysäytä peliä (Käynnissä-tila pakotettu, v4.51 Tila-nappi harmaana: "Pyydä isäntää pitämään tauko", painallus ei tee mitään)',await g.evaluate(()=>{pauseGame();const b=$('#bRun');b.click();
     const r=state==='paused'&&pauseRun===true&&!b.hidden&&b.disabled&&b.classList.contains('netNoPause')&&/Pyydä isäntää pitämään tauko/.test($('#bRunT').textContent);$('#bResume').click();return r||JSON.stringify([state,pauseRun,b.hidden,b.disabled,$('#bRunT').textContent]);}));
   await h.evaluate(()=>{pauseRun=false;pauseGame();});await sleep(700);
-  ok('v4.51 isännän taukovalikko aukeaa aina Käynnissä-tilassa (vieraan peli jatkuu), oma yksinpelin valinta ennallaan',await h.evaluate(()=>pauseRun===true&&!$('#bRun').disabled&&$('#bRunT').textContent==='Tila: Käynnissä'&&localStorage.getItem('hmo_prun')!=='1')
+  ok('v4.51 isännän taukovalikko aukeaa aina Käynnissä-tilassa (vieraan peli jatkuu), oma yksinpelin valinta ennallaan',await h.evaluate(()=>pauseRun===true&&!$('#bRun').disabled&&$('#bRunT').textContent==='Tila: Käynnissä'&&!$('#bRun').classList.contains('on')&&localStorage.getItem('hmo_prun')!=='1')
     &&await g.evaluate(()=>!netFrozen())||JSON.stringify(await h.evaluate(()=>[pauseRun,$('#bRunT').textContent])));
   await h.evaluate(()=>{$('#bRun').click();});await sleep(700);   /* tauko Tila-napista */
+  ok('v4.51 moninpelissä Tila-nappi sininen tauolla, tavallinen käynnissä',await h.evaluate(()=>pauseRun===false&&$('#bRun').classList.contains('on'))||'Tila-napin väri');
   ok('isännän tauko pysäyttää vieraan pelin',await g.evaluate(()=>{const y=P.pos.y;P.pos.y+=5;P.vel&&(P.vel.y=0);const t0=performance.now();return new Promise(r=>setTimeout(()=>{const fz=netFrozen()&&!$('#netPause').hidden&&Math.abs(P.pos.y-(y+5))<.01;P.pos.y=y;r(fz||'ei pysähtynyt '+netFrozen());},500));}));
   await h.evaluate(()=>{$('#bResume').click();});await sleep(700);
   ok('isännän jatko jatkaa vieraan peliä',await g.evaluate(()=>!netFrozen()&&$('#netPause').hidden&&msgLog.some(m=>m.t==='Peli jatkuu.'))||'jatko');

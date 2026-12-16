@@ -1053,8 +1053,21 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   `NCH_GRAVE_R` 6 m, skannaus `NCH_GSCAN` 0,5 s vain vieraiden ollessa. Vieras ei enää voi kerätä isännän kasaa paikallisesti (KORJAUKSET 212).
 - Tauko (käyttäjä 16.12.): main.js `pauseGame` asettaa isännälle `pauseRun=true` joka valikkokäynnillä; `#bRun`-valinta moninpelissä ei tallennu `hmo_prun`iin
   (net.js `netStop` palauttaa oman valinnan); vieraalla `#bRun` näkyy `disabled` + `.netNoPause` (harmaa), teksti "Pyydä isäntää pitämään tauko" (ennen piilossa).
+- Taustavälilehti (käyttäjä 16.12., KORJAUKSET 214): netpvp.js `netBgStep(dt)` net.js:n ajastimesta, kun ruutuja ei piirretä (> 0,5 s): `P.invul`, `stagger`, `hurtFlash`,
+  `spawnProt` kuluvat oikean kellon mukaan, tönäisy siirtää heti koko matkan kb/4,5 m (`collideXZ` 0,25 m askelin, `groundAt`, uidessa vain vaakasuunta). PvP-suoja `pvProt`
+  seinäkellosta (`pvNow` = performance.now) – `playTime` ei kulu taustalla. Vaihtoehdot 2–3 (isäntä laskee vieraan hahmon / palvelin) hylätty: raskas, ei tarvetta.
+- Valikko (käyttäjä 16.12.): `#mapName` piiloon, kartta maailmakorteissa omalla rivillä "Kartta: Nimi" (main.js `worldMapLine`, myös Moninpeli-näkymä); riimukoriste
+  80 % logon levyisenä keskellä, `margin-top` −21 px (`.mTitle.hasLogo .tRunes`); ONLINE tiiviimpi (`.olL` margin .015em, gap 10 px); päiden koristeviivat staattisena SVG:nä
+  (kapeneva viiva, kalevalakorujen kierrepunos, hannunvaakuna; esiin `olLineS` = scaleX); moninpelin versio tummempi kulta `#a8823e`.
+- Lisäasetukset (käyttäjä 16.12.): sama `<details>`-laatikko yksin- ja moninpelin maailmalistassa (netmenu.js `madvHtml`/`madvSeed`/`madvBind`, auki-tila `MADV`
+  säilyy uudelleenpiirrossa). DEV-seed siirretty sinne (`#newSeed`, `#netNewSeed`); yksinpelissä laatikko näkyy vain, kun siinä on jotain. **Harvoin tarvittavat uudet
+  maailmalistan asetukset → Lisäasetuksiin.**
+- Tila-nappi (käyttäjä 16.12.): moninpelissä (isäntä) sininen `.on` = Tauko, tavallinen = Käynnissä; yksinpelissä ennallaan (sininen = Käynnissä).
+- Sujuva ONLINE (käyttäjä 16.12.): netmenu.js oma rAF-laskuri `OLF`/`olFpsFrame`: 10 s keskiarvo > `OL_FPS_ON` 50 → `html.olHi` (alle `OL_FPS_OFF` 44 → pois), muistissa
+  `hmo_olfps` (seuraava käynnistys heti). olHi: sisääntulo `olInS` vain transform+opacity (ei blur/filter), kirjainten takana valot `.olGl` (`olGlIn`/`olGlP`, opacity+scale),
+  paikat `olGlPlace` (ResizeObserver). Tila vaihtuu vain, kun ONLINE ei näy (`olVis`) – muuten vaihto aloittaisi sisääntulon alusta. Ei lue `SET`iä.
 - Yhteinen tappo: actions.js `damageMob` → `ncHitMark` (`m.hitL`), netmobs.js `mk` 5. kenttä `ncShareIds`, `netKillCredit` + `ncShareHost`; `NCH_SHARE_T` 30 s, `NCH_BOSS_R` 60 m.
-- Testit: nettest 117 × OK (+11 riviä: oma hahmo liittyessä, taso nimikyltissä, kilpi/selkä/panssari, yhteinen tappo, syöminen omaan, yhteinen hautakasa, vain omistaja,
+- Testit: nettest 121 × OK (+13 riviä, mm. taustavälilehti, Tila-napin väri: oma hahmo liittyessä, taso nimikyltissä, kilpi/selkä/panssari, yhteinen tappo, syöminen omaan, yhteinen hautakasa, vain omistaja,
   keräys, tallennus, kirjanpito, uudelleenliittyminen; isännän kuoleman rivi odottaa ehtoa, KORJAUKSET 213), tarkistus +1 rivi v4.51 (2 riviä päivitetty: v1.56 ja v3.08 lukevat `backBuild`).
 
 ### v4.50 = m0.07 (käyttäjä 17.12.: PvP, tehosteet muille, aggro 1 s, pomot moninpelissä, uusi moninpelimaailma pitämällä)

@@ -231,7 +231,7 @@ function netTick(dt){if(NET.mode==='off'&&!netWantHost)return;const now=performa
 addEventListener('pagehide',()=>{if(NET.mode==='guest')netSend(NET.r,{t:'bye'});else if(NET.mode==='host')for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:'quit'});});
 /* v4.45 KORJAUKSET 197: taustalla olevassa välilehdessä selain pysäyttää ruutupäivityksen (requestAnimationFrame) → ilman tätä viestit loppuivat ja toinen
    pelaaja katkesi 10 s:ssa. Ajastin pitää yhteyden yllä (selain ajaa sitä taustallakin vähintään kerran sekunnissa); saapuviin vastataan lisäksi heti (yllä). */
-setInterval(()=>{if(NET.mode==='off')return;const now=performance.now();if(now-NET.tickAt<500)return;try{netTick(Math.min(1,(now-(NET.tickAt||now))/1000)||.25);}catch(e){}},250);
+setInterval(()=>{if(NET.mode==='off')return;const now=performance.now();if(now-NET.tickAt<500)return;try{if(typeof netBgStep==='function')netBgStep(Math.min(1,(now-(NET.tickAt||now))/1000));}catch(e){}   /* v4.51 taustalla osumat oikean kellon mukaan (netpvp.js) */try{netTick(Math.min(1,(now-(NET.tickAt||now))/1000)||.25);}catch(e){}},250);
 /* katkosvahti ajastimessa (ei ruutupäivityksessä): raskaalla koneella ruudut voivat ehtiä ennen jonossa odottavia viestejä → väärä katkos. Kaksi peräkkäistä havaintoa. */
 setInterval(netWatch,1000);
 function netWatch(){if(NET.mode==='off')return;const now=performance.now();

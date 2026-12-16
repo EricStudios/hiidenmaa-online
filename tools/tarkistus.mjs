@@ -2364,6 +2364,18 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!(NM_NEAR<NM_FAR&&NM_HZ>=5&&NM_FAR_T>=1/NM_HZ&&NM_CAP_R>=NM_NEAR&&NM_DMG_MAX>0&&NM_MELEE_R<=12))e.push('vakiot');
     if(/\bSET\./.test(L.length&&String([nmHostTick,netMobData,netMobDataG,netMobDolls,nmInterp,netMobTgt,netHurtG])))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.51 käyttäjä: kartta vain maailmakorteissa ("Kartta: …"), riimukoriste 20 % kapeampi logon alla, tiiviimpi ONLINE, sujuva ONLINE kun FPS 10 s > 50, taustavälilehdellä osumat oikean kellon mukaan',()=>{const e=[];
+    refreshMenu();if(!$('#mapName').hidden||$('#mapName').textContent)e.push('Kartta-teksti valikossa');
+    if(!/class="wMap">Kartta: <i>Hiidenmaa<\/i>/.test(worldMapLine({mapId:0}))||!/worldMapLine/.test(String(renderWorlds))||!/worldMapLine/.test(String(netMenuRender)))e.push('kartta korteissa');
+    {const r=$('.mTitle .tRunes'),lg=$('.mTitle .tLogo');if(lg){const k=r.getBoundingClientRect().width/lg.getBoundingClientRect().width;if(k<.7||k>.88)e.push('riimukoriste leveys '+k.toFixed(2));}}
+    {renderWorlds();const ws=$('#worlds'),h=madvHtml('sp',madvSeed('tSeed'));const ok1=/<details class="netAdv wAdv"[^>]*data-adv="sp"><summary>Lisäasetukset<\/summary><label>Seed \(DEV\) <input id="tSeed"/.test(h)&&madvHtml('sp','')===''&&/madvHtml\('sp',free>=0&&DEV\?madvSeed\('newSeed'\)/.test(String(renderWorlds));
+      const ok2=DEV||!ws.querySelector('#newSeed')&&!ws.querySelector('details[data-adv]');if(!ok1||!ok2)e.push('Lisäasetukset yksinpelissä (DEV-seed)');
+      if(!/madvSeed\('netNewSeed'\)/.test(String(netMenuRender))||/wNew[^`]*netNewSeed/.test(String(netMenuRender)))e.push('Lisäasetukset moninpelissä');}
+    if(OL_FPS_ON!==50||OL_WIN!==10||!(OL_FPS_OFF<OL_FPS_ON))e.push('FPS-rajat');
+    {const was=OLF.on;olHiSet(true,true);const G=document.querySelectorAll('.mTitle .olGl');if(G.length!==6||!document.documentElement.classList.contains('olHi')||getComputedStyle(G[0]).display==='none'||!/olGlP/.test(getComputedStyle(G[0]).animationName)||!/olInS/.test(getComputedStyle($('.mTitle .olL')).animationName)||/olGlow|blur/.test(getComputedStyle($('.mTitle .olL')).animationName))e.push('sujuva ONLINE');olHiSet(was,true);}
+    if(!/netBgStep/.test(String(netTick)+document.documentElement.outerHTML)&&!/pvNow/.test(String(pvProt)))e.push('pvNow');
+    {const p0=P.pos.clone(),iv=P.invul;P.invul=.25;netBgStep(1);if(P.invul!==.25)e.push('yksinpelissä taustan askel');P.invul=iv;P.pos.copy(p0);}
+    return e.length?'virhe '+e.join(', '):true;});
   t('v4.51 (m0.08) vaihe 4: pelaajakohtainen tila (vieraan hahmo omaan selaimeen hmo_char_<wid>, kirjanpito, taso ja varusteet muille, yhteinen hautakasa vain omistajalle, yhteinen tappo; moninpelin taukovalikko: isännällä aina Käynnissä, vieraalla Tila-nappi harmaana)',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netchar.js')>i('js/netboss.js')&&i('js/netchar.js')<i('js/netmenu.js')))e.push('järjestys');
     /* yksinpeli: ei vaikutusta */
@@ -2378,7 +2390,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const t=npTag('Testi',null,7);if(t.userData.lv!==7||t.userData.name!=='Testi')e.push('nimikyltin taso');npDisposeTag(t);}
     {const G=new THREE.Group(),h=backBuild(G,['kilpi','jousi','vasara','kirves','',1]);if(G.children.length<4||!h)e.push('backBuild');}
     if(/\bSET\./.test(String(netCharData)+String(netCharDataG)+String(ncTick)+String(ncData)))e.push('verkkokoodi lukee SET');
-    {refreshMenu();const b=$('#bRun');if(b.disabled||b.classList.contains('netNoPause'))e.push('yksinpelin Tila-nappi harmaana');}   /* v4.51 tauko moninpelissä vain isännältä */
+    {refreshMenu();const b=$('#bRun');if(b.disabled||b.classList.contains('netNoPause'))e.push('yksinpelin Tila-nappi harmaana');}
+    {const pr=pauseRun;pauseRun=true;refreshMenu();const on1=$('#bRun').classList.contains('on');pauseRun=pr;refreshMenu();if(!on1||!/NET\.mode==='host'\?!pauseRun:pauseRun/.test(String(refreshMenu)))e.push('Tila-napin väri (yksinpeli käynnissä sininen, moninpeli tauko sininen)');}   /* v4.51 tauko moninpelissä vain isännältä */
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.50 (m0.07) käyttäjä: PvP kuten olentoihin, 2 s suoja, tehosteet muille, aggro 1 s viive, Kalmanvartija moninpelissä (heitot, ryntäys, piikit, kivisade), uusi moninpelimaailma pitämällä',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);
     if(!(i('js/netpvp.js')>i('js/netdev.js')&&i('js/netboss.js')>i('js/netpvp.js')&&i('js/netboss.js')<i('js/netmenu.js')))e.push('järjestys');

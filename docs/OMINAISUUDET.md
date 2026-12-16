@@ -473,6 +473,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Uusi moninpelimaailma (v4.50):** kuten yksinpelissä – napsautus kysyy, pohjassa pitäminen aloittaa heti; opastus valittavissa.
 - **Hallinta (v4.46):** isäntä voi arpoa uuden koodin (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja lukita pelin (uudet eivät pääse: "Peli on lukittu").
   Viimeksi syötetty koodi säilyy kentässä. Nimi on annettava ennen isännöintiä tai liittymistä; sen voi vaihtaa kesken pelin (näkyy kaikille ja chatissa).
+- **Taustavälilehti (v4.51):** vaikka pelaajan välilehti on taustalla tai peli jumissa, osumat tekevät vahinkoa ja tönäisy siirtää hahmoa (seinät huomioiden);
+  muut näkevät uuden paikan. Suoja-ajat kuluvat oikean kellon mukaan.
 - **Tauko (v4.46, v4.51):** vain isäntä voi pysäyttää pelin, ja se pysähtyy kaikilla ("Isäntä pitää taukoa"). Isännän taukovalikko aukeaa moninpelissä
   aina Käynnissä-tilassa (maailma jatkuu); tauko tulee vasta Tila-napista, ja seuraavalla valikkokäynnillä tila on taas Käynnissä. Yksinpelin oma valinta ei muutu.
   Vieraan valikko ei pysäytä peliä: Tila-nappi on harmaa ja siinä lukee "Pyydä isäntää pitämään tauko".
@@ -990,6 +992,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ## Hiidenmaa Online – aloitus
 
 - Päävalikossa logon alla lukee **ONLINE**, selaimen välilehdellä "Hiidenmaa Online". Moninpeliominaisuudet tulevat vaiheittain (`docs/MONINPELI.md`). Muuten peli on yksinpelin 1.0 (v4.42).
+- (v4.51) Riimurivi 20 % logoa kapeampana keskellä logon alareunassa, ONLINE tiiviimpi, päissä Hiidenmaan koristeviivat (kierrepunos, hannunvaakuna), versio m0.xx tummempaa kultaa.
+  Kun selaimen keskimääräinen FPS on 10 s ajalta yli 50 (millä tahansa esiasetuksella), ONLINE tulee valikkoon sulavammin ja kirjainten takana on pehmeästi sykkivät valot.
+  Maailman kartta näkyy vain maailmakorteissa omalla rivillä "Kartta: Nimi" (ei enää taukovalikon yläosassa).
+- (v4.51) Maailmalistan alla on **Lisäasetukset** sekä yksin- että moninpelissä (DEV-tilassa uuden maailman seed; moninpelissä myös yhteyspalvelin).
+  Moninpelissä isännän Tila-nappi on sininen tauolla ja tavallinen käynnissä (yksinpelissä sininen = Käynnissä).
 
 ## v4.42 – versio 1.0
 

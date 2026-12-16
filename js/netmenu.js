@@ -10,7 +10,7 @@ function nmInp(el,enter){if(!el)return;el.addEventListener('keydown',e=>{e.stopP
 function netMenuStatus(){const e=$('#netView .netSt');if(e){e.textContent=NET.st||'';e.hidden=!NET.st;}}
 function nmPlayers(){const l=[...NET.names.entries()].map(([id,n])=>esc(n)+(typeof ncLv==='function'&&ncLv(id)?` <span class="netLv">taso ${ncLv(id)}</span>`:'')+(id===NET.id?' (sinä)':'')+(NET.mode==='guest'&&id===NET.hostId?' (isäntä)':NET.mode==='host'&&id===NET.id?' (isäntä)':''));
   return `<div class="netPl"><span class="note">Pelaajat ${l.length} / ${NET_MAX}:</span> ${l.join(' · ')}</div>`;}
-function nmWorldInfo(w){return `${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1} · ${(MAPS[w.mapId||0]||MAPS[0]).name}${w.min?` · ${w.min} min`:''}`;}
+function nmWorldInfo(w){return `${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1}${w.min?` · ${w.min} min`:''}`;}
 /* v4.49 käyttäjä: Moninpeli-näkymä samaan teemaan kuin Yksinpeli (maailmakortit, merkit, tuplaklikkaus, Uusi-laatikko); yläosa kahtena lohkona
    (Nimesi | Liity kaverin peliin / oma huone); maailman pysyvä koodi kortissa (Uusi koodi vaihtaa sen pysyvästi). */
 function nmTags(w,cur,last){const t=[];if(cur)t.push(`<span class="wTag cur">${NET.mode==='host'?(NET.locked?'Lukittu':'Auki'):'Pelaat nyt'}</span>`);else if(last)t.push('<span class="wTag last">Viimeksi pelattu</span>');
@@ -32,16 +32,16 @@ function netMenuRender(){const el=$('#netView');if(!el)return;
     if(started&&curList==='sp'&&curSlot>=0&&sp[curSlot]&&!host)h+=`<div class="netBox netOpen"><span><b>${esc(sp[curSlot].name)}</b> on yksinpelimaailma.</span><button class="btn pri" id="bNetOpenCur">Avaa tämä maailma moninpeliin</button></div>`;
     h+=`<h3>Moninpelimaailmat <span class="note">${used} / ${SLOTS}</span></h3>`;
     h+=mm.map((w,i)=>{if(!w)return '';const cur=isCurWorld('mp',i),code=cur&&host?NET.code:netCleanCode(w.code);
-      return `<div class="world mpw${cur?' cur':i===lw?' last':''}" data-mi="${i}" title="Tuplaklikkaus: ${cur?'palaa peliin':'isännöi'}">${nmTags(w,cur,i===lw)}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span></div>
+      return `<div class="world mpw${cur?' cur':i===lw?' last':''}" data-mi="${i}" title="Tuplaklikkaus: ${cur?'palaa peliin':'isännöi'}">${nmTags(w,cur,i===lw)}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span>${worldMapLine(w)}</div>
       <div class="wCode"><span>Koodi</span>${code?`<b>${code}</b>`:'<i>arvotaan, kun isännöit ensimmäisen kerran</i>'}${cur&&host||!code?'':`<button class="lnk" data-mcode="${i}" title="Arvo maailmalle uusi pysyvä koodi – vanha lakkaa toimimasta">Uusi koodi</button>`}</div>
       <div class="wBtns"><button class="btn pri" data-mhost="${i}">${cur?(host?'Pelissä':'Avaa peli'):'Isännöi'}</button><button class="btn" data-mren="${i}">Nimeä</button><button class="btn" data-mmove="${i}" title="Siirrä yksinpelin maailmoihin">Yksinpeliin</button><button class="btn" data-mdel="${i}"${cur?' title="Et voi poistaa maailmaa, jossa pelaat nyt."':''}>Poista</button></div></div>`;}).join('');
-    h+=free>=0?`<div class="wNew"><input id="netNewName" class="search" maxlength="28" placeholder="Moninpeli ${free+1}">${DEV?`<input id="netNewSeed" class="search" type="number" min="1" max="${SEED_MAX}" placeholder="Seed (DEV, tyhjä = satunnainen)">`:''}<label class="wTut"><input type="checkbox" id="netNewTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNetNew"><i class="mIco">ᛞ</i>Uusi moninpelimaailma<small class="bh">Uusi saari, joka aukeaa heti kavereille · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
+    h+=free>=0?`<div class="wNew"><input id="netNewName" class="search" maxlength="28" placeholder="Moninpeli ${free+1}"><label class="wTut"><input type="checkbox" id="netNewTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNetNew"><i class="mIco">ᛞ</i>Uusi moninpelimaailma<small class="bh">Uusi saari, joka aukeaa heti kavereille · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
       :`<div class="note">Kaikki ${SLOTS} moninpelipaikkaa ovat käytössä. Siirrä tai poista maailma tehdäksesi uuden.</div>`;
-    const spl=sp.map((w,i)=>!w?'':`<div class="world spw" data-si="${i}">${w.dev?'<div class="wTags"><span class="wTag dev">DEV käytetty</span></div>':''}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span></div><div class="wBtns"><button class="btn" data-smove="${i}" title="Maailma siirtyy Moninpeli-listalle">Siirrä</button><button class="btn" data-scopy="${i}" title="Yksinpelin maailma jää ennalleen, moninpeliin tulee kopio">Kopioi</button></div></div>`).join('');
+    const spl=sp.map((w,i)=>!w?'':`<div class="world spw" data-si="${i}">${w.dev?'<div class="wTags"><span class="wTag dev">DEV käytetty</span></div>':''}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span>${worldMapLine(w)}</div><div class="wBtns"><button class="btn" data-smove="${i}" title="Maailma siirtyy Moninpeli-listalle">Siirrä</button><button class="btn" data-scopy="${i}" title="Yksinpelin maailma jää ennalleen, moninpeliin tulee kopio">Kopioi</button></div></div>`).join('');
     if(spl)h+=`<h3>Tuo yksinpelistä <span class="note">siirrä tai kopioi maailma moninpeliin</span></h3>`+spl;}
-  h+=`<details class="netAdv"><summary>Lisäasetukset</summary><label>Yhteyspalvelin <input id="netHostIn" class="search" placeholder="tyhjä = PeerJS-pilvi (oletus)" value="${esc((()=>{try{return localStorage.getItem('hmo_nethost')||'';}catch(e){return '';}})())}"></label>
+  h+=`<details class="netAdv"${MADV.mp?' open':''} data-adv="mp"><summary>Lisäasetukset</summary>${!guest&&free>=0&&DEV?madvSeed('netNewSeed'):''}<label>Yhteyspalvelin <input id="netHostIn" class="search" placeholder="tyhjä = PeerJS-pilvi (oletus)" value="${esc((()=>{try{return localStorage.getItem('hmo_nethost')||'';}catch(e){return '';}})())}"></label>
     <span class="note">Selaimet yhdistetään suoraan toisiinsa. Palvelin vain auttaa niitä löytämään toisensa. Muuta vain, jos oletus lakkaa toimimasta.</span></details>`;
-  el.innerHTML=h;nmBind(el);}
+  el.innerHTML=h;nmBind(el);madvBind(el);}
 function nmBind(el){const q=s=>el.querySelector(s);
   {const n=q('#netName');nmInp(n,()=>n.blur());if(n)n.onchange=()=>{const v=netCleanName(n.value);if(!v)return;pNameDef(v);if(netOn()){netRename(v);netStatus(`Nimesi on nyt ${v}.`);}};}   /* v4.46 nimen vaihto myös kesken pelin */
   {const c=q('#netJoinC'),b=q('#bNetJoin');if(c){nmInp(c,()=>b.click());c.oninput=()=>{const v=netCleanCode(c.value);if(v!==c.value)c.value=v;};}
@@ -107,9 +107,39 @@ function nmLeave(why,own){let f=$('#netFade');if(!f){f=document.createElement('d
     $('#menu').hidden=false;setMenuView('main');if(typeof logoRandom==='function')logoRandom();refreshMenu();netMenuRender();
     try{if(window.__mus&&window.__mus.menu)window.__mus.menu();}catch(e){}
     f.classList.remove('on');setTimeout(()=>{f.hidden=true;NET.ending=false;if(!own)keyDialog('Yhteys katkesi.',[['OK',null]],'Syy: '+(why||'tuntematon.'));},NM_OUT*1000);},(NM_FADE+NM_HOLD)*1000);}
+/* v4.51 käyttäjä: Lisäasetukset-laatikko sekä yksin- että moninpelin maailmalistaan (DEV-seed ja tarvittaessa muut harvoin tarvittavat asetukset).
+   Auki/kiinni-tila säilyy valikon uudelleenpiirrossa (MADV). Yksinpelissä laatikko näkyy vain, kun siinä on jotain. */
+const MADV={sp:false,mp:false};
+function madvSeed(id){return `<label>Seed (DEV) <input id="${id}" class="search" type="number" min="1" max="${SEED_MAX}" placeholder="tyhjä = satunnainen"></label><span class="note">Uuden maailman saari: sama seed = sama saari.</span>`;}
+function madvHtml(k,inner){return inner?`<details class="netAdv wAdv"${MADV[k]?' open':''} data-adv="${k}"><summary>Lisäasetukset</summary>${inner}</details>`:'';}
+function madvBind(el){el.querySelectorAll('details[data-adv]').forEach(d=>{d.ontoggle=()=>{MADV[d.dataset.adv]=d.open;};});}
 /* v4.44 käyttäjä: päävalikon ONLINE eeppisenä animaationa – kirjaimet nousevat hehkuen yksitellen, kultainen kiilto kulkee aaltona, hehku sykkii,
    kipinät nousevat (css .olOn/.olL/.olSp). Kirjaimet jaetaan vasta tässä: index.html:n teksti ja textContent pysyvät "ONLINE". */
 (function(){for(const e of document.querySelectorAll('.mTitle .mBetaT')){if(e.classList.contains('olOn')||e.textContent.trim()!=='ONLINE')continue;
   e.textContent='';e.setAttribute('aria-label','ONLINE');[...'ONLINE'].forEach((ch,i)=>{const s=document.createElement('span');s.className='olL';s.style.setProperty('--i',i);s.textContent=ch;s.setAttribute('aria-hidden','true');e.appendChild(s);});
   for(let i=0;i<9;i++){const k=document.createElement('i');k.className='olSp';k.style.cssText=`--x:${(6+Math.random()*88).toFixed(1)}%;--d:${(-Math.random()*4).toFixed(2)}s;--t:${(2.6+Math.random()*2.2).toFixed(2)}s;--dx:${((Math.random()-.5)*26).toFixed(0)}px`;e.appendChild(k);}
   e.classList.add('olOn');}})();
+/* v4.51 käyttäjä: jos keskimääräinen FPS 10 s ajalta on yli 50 (millä tahansa esiasetuksella), ONLINE sujuvammaksi: kirjainten hehku
+   ei animoi filteriä (piirretään joka ruudussa → nykii), vaan jokaisen kirjaimen takana on oma pehmeä valo (.olGl), joka häivyttää vain
+   läpinäkyvyyttä ja kokoa (näytönohjain hoitaa → sulava). Oma laskuri (rAF), ei lue asetuksia. Pudotus alle OL_FPS_OFF → takaisin kevyeen. */
+const OL_FPS_ON=50,OL_FPS_OFF=44,OL_WIN=10;
+const OLF={b:[],t0:0,n:0,on:false,want:false,ro:null};
+function olGlPlace(){for(const e of document.querySelectorAll('.mTitle .mBetaT.olOn')){const G=e.querySelectorAll('.olGl'),L=e.querySelectorAll('.olL');
+  L.forEach((l,i)=>{if(G[i])G[i].style.left=(l.offsetLeft+l.offsetWidth/2).toFixed(1)+'px';});}}
+function olVis(){const e=document.querySelector('.mTitle .mBetaT.olOn');return !!e&&e.getClientRects().length>0;}
+/* Tila vaihtuu vain, kun ONLINE ei näy (valikko kiinni) – muuten animaatioiden vaihto aloittaisi sisääntulon alusta. force = heti. */
+function olHiSet(on,force){OLF.want=!!on;if(!force&&olVis())return;on=OLF.want;if(OLF.on===on&&(!on||document.querySelector('.olGl')))return;OLF.on=on;document.documentElement.classList.toggle('olHi',on);
+  if(on){for(const e of document.querySelectorAll('.mTitle .mBetaT.olOn')){if(e.querySelector('.olGl'))continue;const f=e.querySelector('.olL');
+    for(let i=0;i<6;i++){const g=document.createElement('i');g.className='olGl';g.style.setProperty('--i',i);g.setAttribute('aria-hidden','true');e.insertBefore(g,f);}   /* ennen kirjaimia → piirtyy niiden taakse */
+    if(!OLF.ro&&typeof ResizeObserver!=='undefined'){OLF.ro=new ResizeObserver(()=>{if(OLF.on)olGlPlace();});OLF.ro.observe(e);}}   /* näkyviin tullessa paikat ennen piirtoa */
+    olGlPlace();}}
+function olFpsAvg(){const b=OLF.b;if(b.length<OL_WIN)return 0;let n=0;for(const x of b)n+=x;return n/b.length;}
+function olFpsFrame(now){requestAnimationFrame(olFpsFrame);if(document.hidden){OLF.t0=0;return;}
+  if(!OLF.t0){OLF.t0=now;OLF.n=0;return;}OLF.n++;const el=now-OLF.t0;if(el<1000)return;
+  if(el>1500){OLF.b.length=0;}else{OLF.b.push(OLF.n*1000/el);if(OLF.b.length>OL_WIN)OLF.b.shift();}   /* pitkä tauko (välilehti piilossa) → aloita alusta */
+  OLF.t0=now;OLF.n=0;if(OLF.want!==OLF.on)olHiSet(OLF.want);const a=olFpsAvg();if(!a)return;
+  if(!OLF.want&&a>OL_FPS_ON)olHiSet(true);else if(OLF.want&&a<OL_FPS_OFF)olHiSet(false);
+  if(now-(OLF.sv||0)>OL_WIN*1000){OLF.sv=now;try{localStorage.setItem('hmo_olfps',String(Math.round(a)));}catch(e){}}}   /* muistiin: seuraavan käynnistyksen sisääntulo heti sujuvana */
+try{if(+localStorage.getItem('hmo_olfps')>OL_FPS_ON)olHiSet(true,true);}catch(e){}
+requestAnimationFrame(olFpsFrame);
+addEventListener('resize',()=>{if(OLF.on)olGlPlace();});
