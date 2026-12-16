@@ -30,19 +30,15 @@ def draw(size, globe=True):
     # rengas reunalla (paksumpi pienissä koissa, jotta näkyy)
     rw = S * (0.085 if size <= 32 else 0.07)
     d.ellipse((rw / 2, rw / 2, S - rw / 2, S - rw / 2), outline=RING, width=int(rw))
-    # riimu H (Haglaz): kaksi pystyviivaa ja vino poikkiviiva
+    # H: kaksi pystyviivaa ja suora vaakaviiva
     sw = S * (0.14 if size <= 16 else 0.115 if size <= 32 else 0.095)
-    # leveä riimu ja loiva poikkiviiva: ei näytä N-kirjaimelta; maapallon kanssa riimu vasemmalle ylös, jotta merkki ei peitä jalkaa
-    xl, xr = (S * 0.265, S * 0.595) if globe else (S * 0.315, S * 0.685)
+    # käyttäjä 16.12.: tavallinen H – pystyviivat lähekkäin, lyhyt vaakaviiva keskellä; maapallon kanssa vasemmalle ylös (merkki ei peitä jalkaa)
+    xl, xr = (S * 0.325, S * 0.555) if globe else (S * 0.385, S * 0.615)
     y0, y1 = (S * 0.215, S * 0.665) if globe else (S * 0.26, S * 0.74)
-    def bar(a, b):
-        d.line([a, b], fill=RUNE, width=int(sw))
-        for p in (a, b):
-            d.ellipse((p[0] - sw / 2, p[1] - sw / 2, p[0] + sw / 2, p[1] + sw / 2), fill=RUNE)
     for x in (xl, xr):
         d.rectangle((x - sw / 2, y0, x + sw / 2, y1), fill=RUNE)
-    ym, yh = (y0 + y1) / 2, (y1 - y0) * .13
-    bar((xl, ym - yh), (xr, ym + yh))   # loiva poikkiviiva kuten sovelluskuvakkeessa
+    ym = (y0 + y1) / 2
+    d.rectangle((xl, ym - sw / 2, xr, ym + sw / 2), fill=RUNE)   # vaakaviiva keskellä
     if globe:
         gc, gr = S * 0.80, S * 0.175
         d.ellipse((gc - gr - S * .03, gc - gr - S * .03, gc + gr + S * .03, gc + gr + S * .03), fill=BG_OUT + (255,))

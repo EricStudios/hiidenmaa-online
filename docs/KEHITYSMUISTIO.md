@@ -1062,7 +1062,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ### Välilehden kuvake oranssiksi (16.12., ei versionnostoa)
 - Käyttäjä: välilehden/pikakuvakkeen kuvake (`tools/favicon.py`) yksinpelin oranssilla (rengas (238,168,76), riimu (255,214,150)), maapallo valkoisena ohuemmin
-  viivoin; riimu leveämpi ja poikkiviiva loiva (ennen näytti N-kirjaimelta), maapallon kanssa riimu vasemmalle ylös ettei merkki peitä jalkaa. Sovelluskuvake
+  viivoin; tavallinen suora H (pystyviivat lähekkäin, lyhyt vaakaviiva keskellä – vino riimu näytti N-kirjaimelta), maapallon kanssa H vasemmalle ylös ettei merkki peitä jalkaa. Sovelluskuvake
   (`icon-*.png`, puhelimen kotinäyttö) pysyy petroolina. Linkit `?v=5`.
 
 ### v4.52 = m0.09 (Online vaihe 5: Hautakumpu ja ulottuvuudet, 16.12.)
