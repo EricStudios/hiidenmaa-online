@@ -20,7 +20,7 @@
    - Vieraan maailma latautuu tilannekuvasta (net.js netHostJoin: s.netw = netWorldSnap), sen jälkeen tulevat viestit odottavat
      puskurissa (NETW.buf), kunnes maailma on ladattu (netWorldLoad).
    Vielä ei yhteisiä (estetty vieraalta netGuestBlock): maanmuokkaus ja istutus, pihka, kastelu, leirien halkopino/teline,
-   luolastot ja ulottuvuudet, alttari, uponnut arkku, maahan laskettu kalastuspakki, nukkuminen. Olennot ovat vielä kummallakin omat (vaihe 3). */
+   v4.52: luolastot, ulottuvuudet ja alttari netdun.js:ssä; nukkuminen vielä estetty (vaihe 6). Olennot ovat vielä kummallakin omat (vaihe 3). */
 const NW_TSYNC=.0007,NW_SCAN=.1,NW_PSCAN=.5,NW_SLOW=10,NW_ENV_SYNC=30,NW_FWD_T=.5,NW_LOCK_FWD=1,NW_TOUCH=2.5,NW_LOCK_TO=5,NW_REACH=4.5,NW_HIT_GAP=.18,NW_BUF=5000,NW_BUILD_R=16,NW_DROP_R=8,NW_TAKE_R=3.6,NW_USE_R=10;
 const NETW={pn:0,pm:new Map(),dn:0,dm:new Map(),dAdd:[],cid:0,nq:new Map(),lq:[],ss:0,scanT:0,pscanT:0,slowT:NW_SLOW,envT:0,envK:'',envP:null,envJ:0,touchT:0,ready:true,buf:[],snap:null,
   touch:new Map(),cl:new Map(),cid2:0,rsF:new Set(),rsP:new Set(),sq:0,ack:0,fq:new Map(),fl:{},flP:0,ft:new Map(),ff:new Map(),bS:-1,bT:-1,bR:null,locks:new Map(),mine:null,want:null,by:null,nodeMap:null,hitT:new Map(),pickT:0};
@@ -161,7 +161,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;
   case 'lkEnd':{const k=String(d.k||''),L=NETW.locks.get(k);if(!L||L.o!==pid)return true;NETW.locks.delete(k);
     if(k[0]==='p'){const p=NETW.pm.get(+k.slice(1));if(p&&pieces.includes(p)&&d.d){netPieceApply(p,d.d,false);nwRelay(p,pid);}}
     else if(k==='gpakit'&&d.v&&Array.isArray(d.v.box)){const o=pakkiList().find(q=>Math.abs(q.x-d.v.x)<.05&&Math.abs(q.z-d.v.z)<.05);if(o){o.box=nwItems(d.v.box);PKW.f=null;tkPakkiSync();}}   /* vain avatun pakin sisältö */
-    else if(k[0]==='f'&&Array.isArray(d.fc)){const key=k.slice(1),it=nwItems(d.fc);fo('fc')[key]=it;nwAll({t:'fc',k:key,i:it},pid);}
+    else if(k[0]==='f'&&Array.isArray(d.fc)){const key=k.slice(1),it=nwItems(d.fc);fo('fc')[key]=it;nwAll({t:'fc',k:key,i:it},pid);if(typeof foundVis==='function')foundVis(key);}   /* v4.52 kansi auki isännälläkin */
     return true;}
   }
   return false;}
@@ -273,7 +273,7 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
       if(!o){netSend(NET.r,{t:'lkEnd',k:d.k});break;}NETW.mine={k:W.k,gk:'pakit',po:o,go:1};try{tkPakkiOpen(o);}finally{if(NETW.mine)NETW.mine.go=0;}}
     if(NETW.mine)NETW.mine.panel=openPanel;if(NETW.mine&&!openPanel)nwRelease();break;}
   case 'lkNo':{const W=NETW.want;NETW.want=null;if(W&&W.k===d.k)msg(d.by?`${netCleanName(d.by)} käyttää tätä.`:'Et ylety tähän nyt.','warn');break;}
-  case 'fc':{if(NETW.mine&&NETW.mine.fk===d.k)break;const fc=fo('fc');if(Array.isArray(d.i))fc[d.k]=nwItems(d.i);break;}
+  case 'fc':{if(NETW.mine&&NETW.mine.fk===d.k)break;const fc=fo('fc');if(Array.isArray(d.i))fc[d.k]=nwItems(d.i);if(typeof foundVis==='function')foundVis(d.k);break;}   /* v4.52 kansi auki (netdun.js) */
   }
   return true;}
 

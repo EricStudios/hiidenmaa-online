@@ -368,13 +368,16 @@ function chopLog(lg){const dx=lg.bx-lg.ax,dz=lg.bz-lg.az,L2=dx*dx+dz*dz,t=clamp(
   nt.m.scale.set(r*(.07+.035*k),r*(.2+.07*k),r*(.3+.1*k));nt.rim.scale.set(r*(.05+.03*k),r*(.27+.08*k),r*(.38+.12*k));
   if(k>=3)logCrack(lg,nt.th+(Math.random()-.5)*.8,nt.z+(Math.random()-.5)*.3,lg.len*(.08+Math.random()*.1));
   const wx=lg.ax+dx*t,wz=lg.az+dz*t,wy=lg.y+lg.rad*1.2;burst(wx,wy,wz,WOOD_IN,6,4);burst(wx,wy,wz,TRUNK_C[lg.src]||0x6b4527,3,3);}
-function useAltar(){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 pomot vasta vaiheessa 5 */
+function useAltar(){if(typeof netAltarG==='function'&&netAltarG())return;   /* v4.52 vieras: isäntä herättää (netdun.js) */
   if(flags.boss){cycAltarUse();return;}   // v3.89 uusi kierros (cycle.js)
   if(boss)return;
   // v0.75: jos vartija on vajonnut takaisin maahan, kivet ovat yhä alttarilla (flags.altarSt) – herätys ei vaadi uusia kiviä
   if(!flags.altarSt){if(invCount('kruunusirpale')<3){msg('Tarvitset kolme Kalmankruunun sirpaletta (Aarnihauta).','warn');return;}invRemove('kruunusirpale',3);}   // v1.34 (kohta 8)
-  flags.altarSt=0;syncAltar();if(typeof MUS_FB!=='undefined')MUS_FB.alt=playTime;   /* v3.70 käyttäjä: pomomusiikki alkaa jo sirpaleiden asettamisesta */msg('Sirpaleet hehkuvat… maa vapisee!','warn');sfx('roar');shake(.6);
-  circleStones.forEach(r=>r.material=MAT.glow);
+  altarWake();altarShow();}
+/* v4.52 alttarin herätys kahdessa osassa: altarWake = maailma (isäntä), altarShow = pelaajan näkymä (moninpelissä myös vieras) */
+function altarShow(){if(typeof MUS_FB!=='undefined')MUS_FB.alt=playTime;   /* v3.70 käyttäjä: pomomusiikki alkaa jo sirpaleiden asettamisesta */msg('Sirpaleet hehkuvat… maa vapisee!','warn');sfx('roar');shake(.6);
+  circleStones.forEach(r=>r.material=MAT.glow);}
+function altarWake(){flags.altarSt=0;syncAltar();
   const L=LOC.circle;setTimeout(()=>{boss=spawnMob('vartija',L.x,L.z-4);if(flags.bossHp){if(bossTired('vartija'))boss.hp=Math.min(boss.maxHp,flags.bossHp);delete flags.bossHp;}   /* v2.55: noustessaan täysi terveys (armon jälkeen säilyy) */boss.state='rise';boss.t=0;boss.sinking=1;boss.pos.y-=7.5;shockwave(L.x,6,L.z-4,10);},1600);
 }
 function openSarc(i){
@@ -389,11 +392,12 @@ function showLore(t,txt){const el=$('#msgs');const d=document.createElement('div
 function sinettiCarry(m){m.sinetti=1;const T=m.f&&m.f.torso;if(!T)return;const s=sinettiMesh(.9);s.position.set(.13,-.4,.21);s.rotation.y=.25;s.traverse(o=>{o.castShadow=false;});T.add(s);m.sinMesh=s;}
 const dunKilled={};
 function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacity=1;setTimeout(()=>{cb();setTimeout(()=>{if(hold)f.style.transition='opacity 1.1s';f.style.opacity=0;},hold||120);},380);}   /* v3.89 hold = musta ruutu pysyy (ms), sitten hidas häivytys (nukkuminen 2 s) */
-function enterDungeon(){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 luolasto vasta vaiheessa 5 */fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
-  dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m);cycScale(m);}});
+function enterDungeon(){fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
+  if(!(typeof netDunMobs==='function'&&netDunMobs()))dunSpawnAll();   /* v4.52 moninpeli: isäntä lataa, kun joku on sisällä; vieraalla nuket (netdun.js) */
   msg('Hautakumpu. Ilma on kylmää ja seisovaa.');});}
+function dunSpawnAll(){dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m);cycScale(m);}});}
 /* v4.15 käyttäjä: ulos tullessa ei kiven sisään – Hautakummun keskimmäiselle kiviportaalle (landmarks.js portaat ex+1,2+i·1,1), maailmaan aina
    kantavan pinnan päälle ja kivistä irti (safeSpot, KORJAUKSET 166) */
 const BARROW_EXIT_DX=12.8;
 function safeSpot(x,z,up){let y=groundAt(x,z,.3,terrainH(x,z)+(up??1.2));const p={x,z};for(let i=0;i<4;i++){const ox=p.x,oz=p.z;collideXZ(p,.38,1.8,y);if(Math.abs(p.x-ox)+Math.abs(p.z-oz)<1e-4)break;y=Math.max(terrainH(p.x,p.z),groundAt(p.x,p.z,.3,y+.3));}return {x:p.x,y,z:p.z};}
-function exitDungeon(){fadeTo(()=>{P.inDun=false;P.realm=null;P.spawnProt=3.2;const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z);P.pos.set(S.x,S.y,S.z);P.vy=0;camYaw=-Math.PI/2;for(const m of [...mobs])if(m.dun)mobRemove(m);});}
+function exitDungeon(){fadeTo(()=>{P.inDun=false;P.realm=null;P.spawnProt=3.2;const L=LOC.barrow,S=safeSpot(L.x+BARROW_EXIT_DX,L.z);P.pos.set(S.x,S.y,S.z);P.vy=0;camYaw=-Math.PI/2;if(!(typeof netDunMobs==='function'&&netDunMobs()))for(const m of [...mobs])if(m.dun)mobRemove(m);});}

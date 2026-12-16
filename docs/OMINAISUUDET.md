@@ -508,6 +508,17 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Hautakasa moninpelissä (v4.51):** kuolleen pelaajan hautakasa on yhteisessä maailmassa (näkyy kaikille ja kartalla, säilyy isännän tallennuksessa).
   **Vain omistaja voi kerätä sen** ("Hautakasa: Nimi (vain hän voi kerätä)") – kuten yksinpelissä, kukaan muu ei vie kuolleen tavaroita. Vieraan kasa kerätään
   kokonaan kerralla (reppuun on mahduttava); isäntä voi ottaa osan kuten yksinpelissä. Yksinpelissä syntyneet kasat kuuluvat maailman pelaajalle (isäntä).
+- **Hautakumpu ja ulottuvuudet yhdessä (v4.52, vaihe 5, `netdun.js`):** kaikki pelaajat voivat mennä Hautakumpuun ja ulottuvuuksiin yhdessä tai erikseen. Portti vie vain
+  astujan. Olennot ja pomot ovat samat kaikilla samassa tilassa (isäntä laskee); toisessa tilassa olevia pelaajia ja olentoja ei näy, PvP vain samassa tilassa.
+  Portin lukkoon, alttariin (3 kruunusirpaletta) ja Kalmanpesään voi käyttää omia avaimia/iskuja vieraanakin; portti aukeaa kaikille. Löytöarkut ja tynnyrit
+  yhteisiä (avattu kansi näkyy kaikilla). Ulottuvuuspomo herää, kun kuka tahansa astuu pomohuoneeseen, ja iskee kaikkiin huoneessa; kaatuessa avain putoaa
+  maahan pomon kohdalle ja tapon XP jaetaan kuten muillakin olennoilla. Pomon viestit ja tärinä tulevat vain samassa tilassa oleville.
+- **Toisen pelaajan kuolema (v4.52):** muut näkevät saman pehmeän kaatumisen kuin kuollut itse (suunta osuman mukaan, pomppu, rinteessä pää maassa, verilammikko;
+  vedessä vajoaminen, tulessa tuhkakasa). Herätessä ruumis jää maahan ja maatuu kuten omalla.
+- **Toisen pelaajan äänet (v4.52):** toimintaäänet (askeleet, lyönnit, rakentaminen, kalastus …) kuuluvat muille 30 % hiljempaa ja suun äänet (kipu, huuto,
+  hengästys) vielä 30 % hiljempaa (49 %); ääni tulee hahmon kohdalta ja vaimenee etäisyyden mukaan (yli 70 m ei kuulu). Valikkoäänet eivät kuulu muille.
+- **Nimikyltti (v4.52):** toisen pelaajan nimi, taso ja terveys näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
+  muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä.
 - Yksinpelissä moninpelikirjastoa ei ladata eikä mikään muutu.
 
 ## 16. Tallennus (save.js)
@@ -1042,7 +1053,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Linssiheijastus:** täysi voimakkuus ilman estettä (korjaus). Prismajuovat noin 55 %:na ja sateenkaarirengas noin 30 %:na kirkkaista päivistä.
 - **Valopylväät:** +5 % näkyvyys aamun nousu- ja keskipäivän laskujaksoilla (täysi taso ennallaan).
 - **Valonlähteen varjon vaihto** (kun siirryt tulelta toiselle): varjo häipyy ja nousee tasaisesti (0,6 s + 0,6 s) ilman kirkasta välähdystä tai nykäisyä.
-- **iPhone:** jos näkymä ei täytä näyttöä (harmaa palkki alhaalla tai sivulla) yli 1,5 s, ruutuun tulee ohje "Näyttö ei täyttynyt kokonaan – käännä puhelin hetkeksi pystyyn ja takaisin" (myös Safarissa). "Jatka silti" piilottaa sen tältä kerralta.
+- **Puhelimet (iPhone, v4.52 myös Android):** jos näkymä ei täytä näyttöä (harmaa palkki alhaalla tai sivulla) yli 1,5 s, ruutuun tulee ohje "Näyttö ei täyttynyt kokonaan – käännä puhelin hetkeksi pystyyn ja takaisin" (myös Safarissa). "Jatka silti" piilottaa sen tältä kerralta.
 - **Lopputekstien ohitus** (uudet kierrokset): puhelimella "Ohita lopputekstit napauttamalla näyttöä" (napautus mihin tahansa), tietokoneella "… painamalla [Esc]". Merkki on läpinäkyvämpi.
 
 ## v4.33 – valopylväät matalalla, pehmeä aurinko, varjojen vaihto, pimeämmät ulottuvuudet

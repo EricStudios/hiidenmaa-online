@@ -15,7 +15,7 @@ const SPW_HP=240; // Kalmanpesän kestävyys: murskataan hakulla (louhintateho p
 const RCH=7.6; // sisätilan kattokorkeus (pomojen pää ei osu kattoon)
 const REALM_IDS=Object.keys(REALMS);
 REALM_IDS.forEach((id,k)=>{REALMS[id].cx=DUN.x+(k+1)*230;REALMS[id].cz=DUN.z;});
-const BUILT={}, PORTALS=[], VENTS=[];
+const BUILT={}, PORTALS=[], VENTS=[], FOUND_VIS={};   /* v4.52 FOUND_VIS[avain] = arkun/tynnyrin kannen avaus (moninpeli: toisen pelaajan avaama) */
 // v1.42 (lista 4, kohdat 12–13): Kalmankammiossa arkkujen saalis 2×; Kalmankammiossa ja Aarnihaudassa 30 % mahdollisuus harvinaiseen:
 // metson sulkia, karhuntalja, sulkanuolia tai ★2-ase/-kilpi (v2.62: hiidenkivi pois – tasan 9 kätkettyä, ks. HK_PLAN).
 const RARE_LOOT=[()=>['sulka',3+(Math.random()*3|0)],()=>['karhuntalja',1],()=>['sulkanuolet',8+(Math.random()*6|0)],   /* v2.62 hiidenkivi pois */
@@ -125,7 +125,7 @@ function buildBarrel(add,cols,its,x,y,z,key,li){
   const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.06,10),mat(0x5a3a20));lid.position.y=1.02;g.add(lid);add(g);
   {const bc=addCircle(x,z,.44,y,y+1.05,'static');bc.ground=1;cols.push(bc);}   // v2.63 tynnyrin päällä voi seistä
   // Kansi avataan laiskasti (label-kutsussa): tynnyreitä rakennetaan myös latauksessa ennen kuin flags on olemassa.
-  let lidOpen=false;const open=()=>{lidOpen=true;lid.position.set(.35,.6,0);lid.rotation.z=1.3;};
+  let lidOpen=false;const open=()=>{lidOpen=true;lid.position.set(.35,.6,0);lid.rotation.z=1.3;};FOUND_VIS[key]=open;   /* v4.52 netdun.js foundVis */
   const it={x,y:y+.8,z,r:2.2,label:()=>{if(!lidOpen&&fo('rc')[key])open();return foundEmpty(key)?'Tynnyri (tyhjä)':'Avaa tynnyri';},use:()=>{const first=!fo('rc')[key];
     openFound(key,'Tynnyri',first?BARREL_LOOT[li%BARREL_LOOT.length]:null);if(first){fo('rc')[key]=1;open();burst(x,y+1,z,0x8a5a32,8,2);}}};
   interactables.push(it);its.push(it);}
@@ -206,7 +206,7 @@ function ensureRealm(id){
   L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms',a=chestFace(g,c.ix,c.iz),q=Math.abs(Math.sin(a))>.5;   // v4.39 etupuoli avoimeen suuntaan (q = käännetty 90°)
     let b;if(sarc){b=bx(1.1,.8,2.2,MAT.stone,p.x,y0+.4,p.z);b.add(bx(1.2,.18,2.3,mat(0x6f6a62),0,.5,0));}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
     const hl=sarc?1.1:.33,hw=.5,hx=q?hl:hw,hz=q?hw:hl;R.cols.push(addBox(p.x-hx,y0,p.z-hz,p.x+hx,y0+.7,p.z+hz,'static'));
-    const open=()=>{if(!sarc){openLid(b);return;}b.children[0].position.x=.5;b.children[0].rotation.z=.3;};if(fo('rc')[key])open();
+    const open=()=>{if(b.userData.op)return;b.userData.op=1;if(!sarc){openLid(b);return;}b.children[0].position.x=.5;b.children[0].rotation.z=.3;};if(fo('rc')[key])open();FOUND_VIS[key]=open;   /* v4.52 kansi auki muillekin (netdun.js foundVis) */
     const it={x:p.x,y:y0+.8,z:p.z,r:2.6,label:()=>(sarc?'Hautakirstu':'Arkku')+(foundEmpty(key)?' (tyhjä)':'')+' – avaa',use:()=>{const first=!fo('rc')[key];
       openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;open();burst(p.x,y0+1,p.z,D.glow,12,3);}}};
     interactables.push(it);R.its.push(it);});
@@ -274,26 +274,35 @@ function portalAutoOpen(){for(const id in REALMS){const D=REALMS[id];if(!D.locks
     if(opened&&!portalNeed(id).length){fo('rl')[id]=1;setPortalLook(id);msg(`${D.n}: portti tunnistaa tekosi – se on nyt auki.`,'loot');}else if(opened)setPortalLook(id);}}
 function setPortalLook(id){const p=PORTALS.find(q=>q.id===id);if(!p)return;const lk=portalLocked(id);p.lock.visible=lk;p.plane.material.color.setHex(lk?0x7a1a14:REALMS[id].glow);
   if(p.pads)for(const it in p.pads)p.pads[it].visible=!lockOpen(id,it);}
-function portalUse(id){if(typeof netGuestBlock==='function'&&netGuestBlock())return;   /* v4.47 ulottuvuudet vaiheessa 5 */
-  const D=REALMS[id];
-  if(!portalLocked(id)){enterRealm(id);return;}
+/* v4.52 portti kahdessa osassa: portalCore muuttaa maailman tilaa (lukot) ja kertoo tuloksen, portalShow näyttää sen pelaajalle.
+   Moninpelissä isäntä ajaa portalCore:n vieraan avaimilla (netdun.js netPortalG → {t:'pu'}), vieras portalShow:n. Yksinpelissä kuten ennen. */
+function portalCore(id,has,take){const D=REALMS[id];
+  if(!portalLocked(id))return {r:'enter'};
   const put=[];let alt=false;
-  for(const L of portalNeed(id)){if(invCount(L.it)>0){invRemove(L.it,1);lockSet(id,L.it);put.push(L.it);}else if(L.alt()||fo('rs')[id]){lockSet(id,L.it);alt=true;}}
+  for(const L of portalNeed(id)){if(has(L.it)){take(L.it);lockSet(id,L.it);put.push(L.it);}else if(L.alt()||fo('rs')[id]){lockSet(id,L.it);alt=true;}}
   const need=portalNeed(id);
-  if(!need.length){fo('rl')[id]=1;setPortalLook(id);msg(put.length?`${itNames(put)} ${put.length>1?'sopivat lukkoihin':'sopii lukkoon'} – portti aukeaa!`:'Portti tunnistaa tekosi ja aukeaa.','loot');sfx('craft');shake(.15);return;}
+  if(!need.length){fo('rl')[id]=1;setPortalLook(id);return {r:'open',put};}
   setPortalLook(id);
-  if(put.length||alt){msg(`${put.length?itNames(put)+' sopii lukkoon':'Yksi lukoista tunnistaa tekosi ja aukeaa'}. Vielä puuttuu: ${itNames(need.map(L=>L.it))}.`,'loot');sfx('craft');return;}
+  if(put.length||alt)return {r:'part',put,need:need.map(L=>L.it)};
+  return {r:'locked',put,need:need.map(L=>L.it),hint:need.map(L=>L.hint()).join(' ')};}
+function portalShow(id,o){const D=REALMS[id],put=o.put||[],need=(o.need||[]).filter(it=>ITEMS[it]);setPortalLook(id);
+  if(o.r==='enter'){enterRealm(id);return;}
+  if(o.r==='open'){msg(put.length?`${itNames(put)} ${put.length>1?'sopivat lukkoihin':'sopii lukkoon'} – portti aukeaa!`:'Portti tunnistaa tekosi ja aukeaa.','loot');sfx('craft');shake(.15);return;}
+  if(o.r==='part'){msg(`${put.length?itNames(put)+' sopii lukkoon':'Yksi lukoista tunnistaa tekosi ja aukeaa'}. Vielä puuttuu: ${itNames(need)}.`,'loot');sfx('craft');return;}
   if(D.reveal&&!flags.disc[D.reveal]){flags.disc[D.reveal]=1;msg(`${LOC[D.reveal].name} merkittiin karttaan.`,'loot');}
-  msg(`Portti on lukittu. Tarvitset: ${itNames(need.map(L=>L.it))}. ${need.map(L=>L.hint()).join(' ')}`,'warn');sfx('hit');
+  msg(`Portti on lukittu. Tarvitset: ${itNames(need)}. ${String(o.hint||'')}`,'warn');sfx('hit');
 }
+function portalUse(id){if(typeof netPortalG==='function'&&netPortalG(id))return;   /* v4.52 vieras: isäntä päättää lukoista (netdun.js) */
+  portalShow(id,portalCore(id,it=>invCount(it)>0,it=>invRemove(it,1)));}
 for(const id of REALM_IDS)buildPortal(id);
 
 /* ---------------- MATKUSTUS ---------------- */
 function enterRealm(id){fadeTo(()=>{
   const R=ensureRealm(id);P.inDun=true;P.realm=id;P.pos.set(R.entry.x+.6,DUN.y+.05,R.entry.z);P.vy=0;P.vel.set(0,0,0);camYaw=-Math.PI/2;P.yaw=Math.PI/2;P.spawnProt=3.2;
+  if(!(typeof netDunMobs==='function'&&netDunMobs())){   /* v4.52 moninpeli: isäntä lataa ulottuvuuden olennot, kun joku on siellä (netdun.js); vieraalla nuket */
   for(const m of [...mobs])if(m.dun)mobRemove(m);
   if(R.spw){R.spw.t=SPW_T-2;R.spw.list=[];}
-  spawnRealmMobs(id);msg(`${REALMS[id].n}. Portin suoja: et ole haavoittuva 3 sekuntiin.`);realmIntro(id);});}
+  spawnRealmMobs(id);}msg(`${REALMS[id].n}. Portin suoja: et ole haavoittuva 3 sekuntiin.`);realmIntro(id);});}
 // v1.42 (lista 4, kohta 17): ensimmäisellä käynnillä iso animoitu otsikko (ulottuvuuden värein, riimut, värinä); myöhemmin vain sivuviesti.
 const RUNE_ROW='ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ'.split(' ');
 let realmBanT=0;
@@ -306,7 +315,7 @@ function realmIntro(id){const t=realmGoalText(id);
   clearTimeout(realmBanT);realmBanT=setTimeout(()=>el.classList.remove('on'),6500);msg(t,'warn');}
 function exitRealm(){fadeTo(()=>{for(const f of FIRELINES)f.t=0;
   const id=P.realm,F=portalFront(id);P.inDun=false;P.realm=null;{const S=safeSpot(F.x,F.z);P.pos.set(S.x,S.y,S.z);}P.vy=0;   /* v4.15 ei kiven sisään */P.vel.set(0,0,0);camYaw=Math.atan2(-F.fx,-F.fz);P.spawnProt=3.2;
-  for(const m of [...mobs])if(m.dun){if(m.def.ai==='rboss'&&!m.dead)delete fo('rbHp')[m.realm];mobRemove(m);}
+  if(!(typeof netDunMobs==='function'&&netDunMobs()))for(const m of [...mobs])if(m.dun){if(m.def.ai==='rboss'&&!m.dead)delete fo('rbHp')[m.realm];mobRemove(m);}   /* v4.52 netdun.js */
   if(fo('rb')[id]&&typeof musDuskExit==='function')musDuskExit();});}// v1.33 (kohta 7): poistuminen parantaa pomon täyteen
 function spawnRealmMobs(id){const R=BUILT[id],dk=fo('rm')[id]||(fo('rm')[id]={});
   R.mobs.forEach((s,i)=>{if(dk[i])return;const m=realmize(spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1}),id);m.rmIdx=i;});
@@ -314,7 +323,9 @@ function spawnRealmMobs(id){const R=BUILT[id],dk=fo('rm')[id]||(fo('rm')[id]={})
 // Kutsutaan, kun mobi kuolee: tallentaa vartijoiden, sisätilojen vihollisten ja pomojen kaatumisen.
 function onMobKilled(m){
   if(m.siteK)fo('gk')[m.siteK+':'+m.gi]=1;
-  if(m.realm&&m.rmIdx!==undefined){if(m.rmIdx==='B'){fo('rb')[m.realm]=1;msg(`${m.def.n} on kaatunut!`,'loot');bossVictory(m.type);   /* v1.94: viimeinen pomo → rauha */sfx('roar');shake(.4);const k=REALMS[m.realm].key;if(k){giveOrDrop(k,1,m.pos.x,m.pos.y+1.2,m.pos.z);msg(`${ITEMS[k].n} – se avaa seuraavan portin.`,'loot');}}else{(fo('rm')[m.realm]||(fo('rm')[m.realm]={}))[m.rmIdx]=1;mobRespQueue(m.realm,m.rmIdx,m.type);}}
+  if(m.realm&&m.rmIdx!==undefined){if(m.rmIdx==='B'){fo('rb')[m.realm]=1;const me=rbHere(m);if(me)msg(`${m.def.n} on kaatunut!`,'loot');bossVictory(m.type);   /* v1.94: viimeinen pomo → rauha */sfx('roar');if(me)shake(.4);const k=REALMS[m.realm].key;
+    if(k){if(typeof ndKeyDrop==='function'&&ndKeyDrop(k,m)){if(me)msg(`${ITEMS[k].n} putosi – se avaa seuraavan portin.`,'loot');}else{giveOrDrop(k,1,m.pos.x,m.pos.y+1.2,m.pos.z);msg(`${ITEMS[k].n} – se avaa seuraavan portin.`,'loot');}}   /* v4.52 moninpelissä avain maahan pomon kohdalle (netdun.js) */
+    if(typeof ndBossDown==='function')ndBossDown(m);}else{(fo('rm')[m.realm]||(fo('rm')[m.realm]={}))[m.rmIdx]=1;mobRespQueue(m.realm,m.rmIdx,m.type);}}
 }
 
 /* ---------------- ULOTTUVUUSVERSIOT (v0.91, kohta 8) ---------------- */
@@ -327,7 +338,7 @@ const REALM_EYE={portal1:0x8fe6ff,portal2:0xff8a36,portal3:0x9aff7a};
 function makeArcher(m){if(m.archer||m.type!=='kalmo')return m;m.archer=true;const h=m.f.hand,ch=h.children;for(let i=ch.length-2;i<ch.length;i++)if(ch[i])ch[i].visible=false;
   const b=makeHeld('jousi');b.rotation.set(-.15,0,0);m.f.handL.add(b);m.bow=b;
   const sw=makeHeld('miekka');sw.rotation.set(-.15,0,0);h.add(sw);m.sword=sw;return m;}
-function realmize(m,id){m.realm=id;if(m.def.ai==='rboss'||m.rv)return m;m.rv=1;if(id==='portal2'&&m.type==='kalmo'&&Math.random()<.1)makeArcher(m);m.maxHp=Math.round(m.maxHp*1.1);m.hp=m.maxHp;
+function realmize(m,id,doll){m.realm=id;if(m.def.ai==='rboss'||m.rv)return m;m.rv=1;if(!doll&&id==='portal2'&&m.type==='kalmo'&&Math.random()<.1)makeArcher(m);   /* v4.52 doll = vieraan nukke (jousi isännältä) */m.maxHp=Math.round(m.maxHp*1.1);m.hp=m.maxHp;
   const f=m.f,base=f.biped?f.torso:f.body,H=f.head,s=f.s||1,col=REALM_EYE[id];
   const add=(par,me)=>{me.castShadow=true;par.add(me);return me;};
   const sph=(par,r,mt,x,y,z,sx=1,sy=1,sz=1)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,7,5),mt);me.position.set(x,y,z);me.scale.set(sx,sy,sz);return add(par,me);};
@@ -365,23 +376,31 @@ function animEyes(m,dt){const chase=m.state==='chase',t=playTime;m.blinkT-=dt;co
 /* ---------------- VAIHEITTAINEN POMO ---------------- */
 function summonMinions(m,n,cap=4){const R=REALMS[m.realm],cnt=mobs.filter(o=>o.boss===m&&!o.dead).length;
   for(let i=0;i<n&&cnt+i<cap;i++){const a=i/n*TAU+Math.random(),k=realmize(spawnMob(R.mobs[0],m.pos.x+Math.cos(a)*4.5,m.pos.z+Math.sin(a)*4.5,{y:DUN.y,dun:true}),m.realm);k.boss=m;k.state='chase';}
-  shockwave(m.pos.x,m.pos.y,m.pos.z,6,REALMS[m.realm].glow);}
+  shockwave(m.pos.x,m.pos.y,m.pos.z,6,REALMS[m.realm].glow);if(typeof nbFx==='function')nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:6,c:REALMS[m.realm].glow});}
 // v1.42 (lista 4, kohta 14): tulilinja – 8 m liekkivana pomosta pelaajaa kohti (pysähtyy seinään), 20 vahinkoa kerran + palaminen 4 s, kestää 5 s.
 const FIRELINES=[];
-function fireLine(m){const R=BUILT[m.realm];if(!R)return;const a=Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),sx=Math.sin(a),sz=Math.cos(a),y=m.pos.y,g=new THREE.Group();
+function fireLine(m){const R=BUILT[m.realm];if(!R)return;const a=Math.atan2(TP.pos.x-m.pos.x,TP.pos.z-m.pos.z),sx=Math.sin(a),sz=Math.cos(a),y=m.pos.y;   /* v4.52 kohdepelaajaa (TP) kohti */
   let len=0;for(let s=1;s<=8;s+=.25){if(pointBlocked(m.pos.x+sx*s,y+.6,m.pos.z+sz*s,false,true))break;len=s;}
-  const fl=[];for(let s=1;s<=len;s+=.5){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.9,6),(s*2)%2?MAT.flame2:MAT.flame);c.position.set(m.pos.x+sx*s+(Math.random()-.5)*.25,y+.4,m.pos.z+sz*s+(Math.random()-.5)*.25);g.add(c);fl.push(c);}
-  R.g.add(g);sfx('slam');shake(.35);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));burst(m.pos.x+sx*2,y+.3,m.pos.z+sz*2,0xff7a2a,14,5);
-  const L={x:m.pos.x+sx*(1+len)/2,y:y+1,z:m.pos.z+sz*(1+len)/2,c:0xff7a2a,i:1.6,on:()=>true};lightSources.push(L);updateLights();
-  FIRELINES.push({x0:m.pos.x+sx,z0:m.pos.z+sz,x1:m.pos.x+sx*len,z1:m.pos.z+sz*len,y,t:5,hit:false,g,fl,R,L});}
+  if(rbHere(m)){shake(.35);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));}
+  if(typeof nbFx==='function')nbFx(m,{k:'fl',x:nwRf(m.pos.x),y:nwRf(y),z:nwRf(m.pos.z),a:nwRf(a),l:len});
+  fireLineAdd(R,m.pos.x,y,m.pos.z,a,len,false);}
+/* v4.52 tulilinjan kuva ja vahinkoalue; vis = vieraan näkemä isännän linja (vahinko tulee isännältä) */
+function fireLineAdd(R,mx,y,mz,a,len,vis){const sx=Math.sin(a),sz=Math.cos(a),g=new THREE.Group();
+  const fl=[];for(let s=1;s<=len;s+=.5){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.9,6),(s*2)%2?MAT.flame2:MAT.flame);c.position.set(mx+sx*s+(Math.random()-.5)*.25,y+.4,mz+sz*s+(Math.random()-.5)*.25);g.add(c);fl.push(c);}
+  R.g.add(g);sfx('slam');burst(mx+sx*2,y+.3,mz+sz*2,0xff7a2a,14,5);
+  const L={x:mx+sx*(1+len)/2,y:y+1,z:mz+sz*(1+len)/2,c:0xff7a2a,i:1.6,on:()=>true};lightSources.push(L);updateLights();
+  FIRELINES.push({x0:mx+sx,z0:mz+sz,x1:mx+sx*len,z1:mz+sz*len,y,t:5,hit:false,g,fl,R,L,vis:!!vis});}
 function updateFireLines(dt){for(let i=FIRELINES.length-1;i>=0;i--){const f=FIRELINES[i];f.t-=dt;
     f.fl.forEach((c,j)=>{const k=Math.min(1,f.t/1);c.scale.set(k,k*(.6+.6*Math.abs(Math.sin(playTime*12+j*1.7))),k);});
-    if(P.inDun&&P.realm&&f.R===BUILT[P.realm]&&!P.dead&&Math.abs(P.pos.y-f.y)<1.5){const vx=f.x1-f.x0,vz=f.z1-f.z0,l2=vx*vx+vz*vz||1,u=clamp(((P.pos.x-f.x0)*vx+(P.pos.z-f.z0)*vz)/l2,0,1);
+    if(typeof nbFireHit==='function')nbFireHit(f);   /* v4.52 isäntä: vieraat linjalla (netboss.js) */
+    if(!f.vis&&P.inDun&&P.realm&&f.R===BUILT[P.realm]&&!P.dead&&Math.abs(P.pos.y-f.y)<1.5){const vx=f.x1-f.x0,vz=f.z1-f.z0,l2=vx*vx+vz*vz||1,u=clamp(((P.pos.x-f.x0)*vx+(P.pos.z-f.z0)*vz)/l2,0,1);
       if(dist2(P.pos.x,P.pos.z,f.x0+vx*u,f.z0+vz*u)<.75*.75){if(!f.hit){f.hit=true;HURT_K=1;hurtPlayer(20,f.x0,f.z0);msg('Tulilinja polttaa!','warn');}P.burnT=Math.max(P.burnT||0,4);}}
     if(f.t<=0){f.R.g.remove(f.g);const j=lightSources.indexOf(f.L);if(j>=0)lightSources.splice(j,1);updateLights();FIRELINES.splice(i,1);}}}
 // v1.42 (kohta 15): loppuvaihe alle 30 %: pomo hehkuu punaisena (materiaalit kopioidaan), vain ryntäyksiä ~1,5 s välein, 5 kalmoa 20 s välein.
 function bossFinalGlow(m){m.f.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){o.material=o.material.clone();o.material.userData.fin=1;}});m.finMats=[];m.f.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.userData&&o.material.userData.fin)m.finMats.push(o.material);});}
 // v1.91: onko piste pomohuoneessa? Säteiden väliin interpoloitu ääriviiva tai varaetäisyys (keskim. keskeltä seinään).
+/* v4.52 onko oma pelaaja pomon tilassa (yksinpelissä aina): moninpelin isäntä ei näe toisen ulottuvuuden tärinää ja ilmoituksia */
+function rbHere(m){return !m.dun||P.inDun&&String(P.realm||'dun')===String(m.realm||'dun');}
 function inBossRoom(R,x,z){const Q=R&&R.room;if(!Q)return false;const dx=x-Q.x,dz=z-Q.z,d=Math.hypot(dx,dz);
   if(d<Q.avg)return true;const N=Q.rays.length,f=((Math.atan2(dz,dx)/TAU)%1+1)%1*N,i=Math.floor(f)%N,j=(i+1)%N;return d<=lerp(Q.rays[i],Q.rays[j],f-Math.floor(f));}
 function realmBossAI(m,dt,dx,dz,dist){
@@ -392,29 +411,33 @@ function realmBossAI(m,dt,dx,dz,dist){
      etäisyys + näköyhteys pomon paikalta (seinät estävät). 8 s herätys (effects.js bossRisePose); pomo huomaa pelaajan nostaessaan päänsä. */
   if(m.state==='sleep'){const gy=m.riseY??DUN.y;f.g.visible=false;m.sinking=1;
     // v1.91: herätys kun pelaaja astuu pomohuoneeseen (inBossRoom: huoneen ääriviiva tai varaetäisyys = keskim. matka keskeltä seinään)
-    if(!P.dead&&!devOn('unseen')&&(P.spawnProt||0)<=0&&Math.abs(P.pos.y-gy)<4&&P.inDun===!!m.dun&&(m.devSpawn?dist<10:P.realm===m.realm&&inBossRoom(BUILT[m.realm],P.pos.x,P.pos.z))){m.state='rise';m.t=0;m.woke=0;sfx('slam',.45,.6);}
+    const wk=typeof nbWakeBy==='function'?nbWakeBy(m,gy,dist):null;   /* v4.52 moninpeli: kuka tahansa samassa ulottuvuudessa (netboss.js); yksinpelissä null */
+    if(wk!==null?wk:!P.dead&&!devOn('unseen')&&(P.spawnProt||0)<=0&&Math.abs(P.pos.y-gy)<4&&P.inDun===!!m.dun&&(m.devSpawn?dist<10:P.realm===m.realm&&inBossRoom(BUILT[m.realm],P.pos.x,P.pos.z))){m.state='rise';m.t=0;m.woke=0;sfx('slam',.45,.6);}
     return;}
   if(m.state==='rise'||m.state==='intro'){m.t+=dt;if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(3,dt));   // nukkuu kunnes nostaa päänsä
     if(bossRisePose(m,dt,m.riseY??DUN.y,(d.fh||4)+1.5))return;
-    m.pos.y=m.riseY??DUN.y;m.sinking=0;m.state='chase';m.phase=1;m.t=0;bossWakeRoar(m);return;}
+    m.pos.y=m.riseY??DUN.y;m.sinking=0;m.state='chase';m.phase=1;m.t=0;if(rbHere(m))bossWakeRoar(m);else Object.assign(m,{woke:1,angerDone:1,angerTry:99,inChase:1,chT:3});return;}   /* v4.52 isäntä muualla: ei ilmoitusta (vieraan nukke karjaisee itse) */
   const ph=m.hp>m.maxHp*.66?1:m.hp>m.maxHp*.33?2:3;
-  if(ph>(m.phase||1)){m.phase=ph;m.act=null;sfx('roar');bossRoar(m);shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));shockwave(m.pos.x,m.pos.y,m.pos.z,10,REALMS[m.realm].glow);msg(`${d.n} raivostuu!`,'warn');if(d.sum.includes(ph))summonMinions(m,ph===2?2:3);}
-  if(P.dead){m.state='sleep';m.woke=0;m.act=null;bossChargeReset(m);m.pos.x=m.home.x;m.pos.z=m.home.z;bossHide(m,(d.fh||4)+1.5);return;}// v0.75: ei parane; v1.90: vajoaa piiloon kotipaikalleen ja herää uudelleen kun pelaaja palaa
-  const sp=ph===3?1.25:ph===2?1.1:1,pr=P.spawnProt>0;
+  if(ph>(m.phase||1)){m.phase=ph;m.act=null;sfx('roar');bossRoar(m);rbHere(m)&&shake(.6);if(typeof nbFx==='function'){nbFx(m,{k:'roar'});nbFx(m,{k:'msg',m:`${d.n} raivostuu!`});nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:10,c:REALMS[m.realm].glow});}if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));shockwave(m.pos.x,m.pos.y,m.pos.z,10,REALMS[m.realm].glow);rbHere(m)&&msg(`${d.n} raivostuu!`,'warn');if(d.sum.includes(ph))summonMinions(m,ph===2?2:3);}
+  if(TP.dead){m.state='sleep';m.woke=0;m.act=null;bossChargeReset(m);m.pos.x=m.home.x;m.pos.z=m.home.z;bossHide(m,(d.fh||4)+1.5);return;}// v0.75: ei parane; v1.90: vajoaa piiloon kotipaikalleen ja herää uudelleen kun pelaaja palaa
+  const sp=ph===3?1.25:ph===2?1.1:1,pr=TP.spawnProt>0;   /* v4.52 kohdepelaaja (TP); kaikki kuolleet → TP.dead */
   const slow=d.kit.includes('throw')?BOSS_SLOW:1;   // v0.89: kiviä heittävä ulottuvuuspomo +10 % viive
   if(d.fireLine&&m.hp<=m.maxHp*.5&&!m.fin)m.flT=(m.flT??4)-dt;   // tulilinjan ajastin kulkee myös hyökkäysten aikana
   if(m.act){const a=m.act;a.t+=dt/slow;
     if(a.k==='swipe'){f.armR.rotation.x=a.t<.8?-2.6*a.t/.8:lerp(-2.6,-.2,Math.min(1,(a.t-.8)/.2));if(a.t>=.8&&!a.hit){a.hit=1;sfx('swing');if(dist<d.range+.8&&(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1)>.1)mobHurtP(m,d.dmg,m.pos.x,m.pos.z);}if(a.t>1.4)m.act=null;}
-    else if(a.k==='slam'){slamArms(f,a.t,1.1);if(a.t>=1.1&&!a.hit){a.hit=1;sfx('slam');shake(.6);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,m.pos.y,fz,SLAM_R,REALMS[m.realm].glow);burst(fx,m.pos.y+.3,fz,REALMS[m.realm].wall,16,7);if(dist2(fx,fz,P.pos.x,P.pos.z)<SLAM_R*SLAM_R&&P.pos.y-m.pos.y<1.5)hurtPlayer(stompDmg(d.dmg*1.2),fx,fz);}if(a.t>1.9)m.act=null;}
-    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),14*sp,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,d.dmg*1.1,m.pos.x,m.pos.z);P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}
-    else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);throwRock(hp,new V3(TP.pos.x+TP.vel.x*.6,TP.pos.y,TP.pos.z+TP.vel.z*.6),22);   /* v4.50 kohdepelaaja */}if(a.t>1.3)m.act=null;}
-    else if(a.k==='nova'){f.armR.rotation.x=f.armL.rotation.x=-2.9*Math.min(1,a.t/1.2);if(a.t>=1.2&&!a.hit){a.hit=1;sfx('slam');shake(.7);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));slamZone(m.pos.x,m.pos.y,m.pos.z,NOVA_R,REALMS[m.realm].glow);burst(m.pos.x,m.pos.y+.4,m.pos.z,REALMS[m.realm].glow,22,8);if(dist<NOVA_R&&P.pos.y-m.pos.y<.9)hurtPlayer(stompDmg(d.dmg*1.1),m.pos.x,m.pos.z);}if(a.t>1.8)m.act=null;}
+    else if(a.k==='slam'){slamArms(f,a.t,1.1);if(a.t>=1.1&&!a.hit){a.hit=1;sfx('slam');rbHere(m)&&shake(.6);if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));const fx=m.pos.x+Math.sin(m.yaw)*2.5,fz=m.pos.z+Math.cos(m.yaw)*2.5;slamZone(fx,m.pos.y,fz,SLAM_R,REALMS[m.realm].glow);burst(fx,m.pos.y+.3,fz,REALMS[m.realm].wall,16,7);if(typeof nbFx==='function')nbFx(m,{k:'slam',x:nwRf(fx),y:nwRf(m.pos.y),z:nwRf(fz),c:REALMS[m.realm].glow,w:REALMS[m.realm].wall});
+      for(const T of bossTgts(m,40))if(dist2(fx,fz,T.pos.x,T.pos.z)<SLAM_R*SLAM_R&&T.pos.y-m.pos.y<1.5){if(T===P)hurtPlayer(stompDmg(d.dmg*1.2),fx,fz);else bossHurt(T,m,stompDmgT(T,d.dmg*1.2),fx,fz);}}   /* v4.52 kaikki alueella (bossTgts) */if(a.t>1.9)m.act=null;}
+    else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),14*sp,dt);if(!a.hit&&dist<2.8){a.hit=1;mobHurtP(m,d.dmg*1.1,m.pos.x,m.pos.z);if(TP===P){P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{TP.kbx+=Math.sin(m.yaw)*10;TP.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}
+    else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);const to=new V3(TP.pos.x+TP.vel.x*.6,TP.pos.y,TP.pos.z+TP.vel.z*.6);throwRock(hp,to,22);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[hp.x,hp.y,hp.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});   /* v4.50 kohdepelaaja */}if(a.t>1.3)m.act=null;}
+    else if(a.k==='nova'){f.armR.rotation.x=f.armL.rotation.x=-2.9*Math.min(1,a.t/1.2);if(a.t>=1.2&&!a.hit){a.hit=1;sfx('slam');rbHere(m)&&shake(.7);if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));slamZone(m.pos.x,m.pos.y,m.pos.z,NOVA_R,REALMS[m.realm].glow);burst(m.pos.x,m.pos.y+.4,m.pos.z,REALMS[m.realm].glow,22,8);if(typeof nbFx==='function')nbFx(m,{k:'slam',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:NOVA_R,c:REALMS[m.realm].glow,w:REALMS[m.realm].glow});
+      for(const T of bossTgts(m,40))if(Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)<NOVA_R&&T.pos.y-m.pos.y<.9){if(T===P)hurtPlayer(stompDmg(d.dmg*1.1),m.pos.x,m.pos.z);else bossHurt(T,m,stompDmgT(T,d.dmg*1.1),m.pos.x,m.pos.z);}}if(a.t>1.8)m.act=null;}
     else if(a.k==='fireline'){const st=a.t%1.05;f.armR.rotation.x=f.armL.rotation.x=st<.7?-2.8*st/.7:lerp(-2.8,-.3,Math.min(1,(st-.7)/.15));if(st<.7)m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*5);
       const k=Math.floor(a.t/1.05);if(st>=.7&&a.done<=k&&k<a.n){a.done=k+1;fireLine(m);}if(a.t>a.n*1.05)m.act=null;}   // 1–3 iskua, 0,7 s ennakko kukin
-    else if(a.k==='summon'){f.armR.rotation.x=f.armL.rotation.x=-2.6*Math.min(1,a.t/1);if(a.t>=1&&!a.hit){a.hit=1;sfx('roar');bossRoar(m,{p:1.08,v:.85});summonMinions(m,2);m.sumT=22;}if(a.t>1.6)m.act=null;}
+    else if(a.k==='summon'){f.armR.rotation.x=f.armL.rotation.x=-2.6*Math.min(1,a.t/1);if(a.t>=1&&!a.hit){a.hit=1;sfx('roar');bossRoar(m,{p:1.08,v:.85});if(typeof nbFx==='function')nbFx(m,{k:'roar',p:1.08,v:.85});summonMinions(m,2);m.sumT=22;}if(a.t>1.6)m.act=null;}
     f.g.position.copy(m.pos);f.g.rotation.y=m.yaw;return;}
   m.sumT=(m.sumT||0)-dt;
-  if(d.final&&!m.fin&&m.hp<m.maxHp*.3){m.fin=true;m.finSum=0;bossFinalGlow(m);sfx('roar');bossRoar(m,{p:.88});shake(.8);if(typeof rumble==='function')rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));shockwave(m.pos.x,m.pos.y,m.pos.z,12,0xff3020);msg(`${d.n} hehkuu punaisena – viimeinen raivo!`,'warn');}
+  if(d.final&&!m.fin&&m.hp<m.maxHp*.3){m.fin=true;m.finSum=0;bossFinalGlow(m);sfx('roar');bossRoar(m,{p:.88});rbHere(m)&&shake(.8);if(typeof rumble==='function'&&rbHere(m))rumble('slam',rumbleK(m.pos.x,m.pos.z,6,30));shockwave(m.pos.x,m.pos.y,m.pos.z,12,0xff3020);rbHere(m)&&msg(`${d.n} hehkuu punaisena – viimeinen raivo!`,'warn');
+    if(typeof nbFx==='function'){nbFx(m,{k:'roar',p:.88});nbFx(m,{k:'sw',x:nwRf(m.pos.x),y:nwRf(m.pos.y),z:nwRf(m.pos.z),r:12,c:0xff3020});nbFx(m,{k:'msg',m:`${d.n} hehkuu punaisena – viimeinen raivo!`});}}
   if(m.fin){const p=.6+.4*Math.sin(playTime*6);for(const mt of m.finMats)mt.emissive.setRGB(.9*p,.08*p,.03*p);
     m.finSum-=dt;if(m.finSum<=0&&!pr){m.finSum=20;summonMinions(m,5,12);}
     if(m.atkCd<=0&&!pr){m.act={k:'charge',t:0};m.chargeT=playTime;m.atkCd=1.5+1.6;}   // ryntäys kestää 1,6 s + 1,5 s väli
@@ -440,14 +463,23 @@ function hitSpawner(w){if(!P.inDun||!P.realm)return false;const R=BUILT[P.realm]
   const dx=S.x-P.pos.x,dz=S.z-P.pos.z,d=Math.hypot(dx,dz),fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);
   if(d>w.range+1.1||(d>1.2&&(dx*fx+dz*fz)/d<.4))return false;
   // v0.93: pesän voi murskata millä tahansa (myös nyrkillä); muulla kuin hakulla isku tekee puolet kivihakun vahingosta (2× aika)
-  S.hp-=w.pick?(9+w.pick*3)*(1+.25*((w.q||1)-1)):6;if(!w.pick&&playTime>spwWarnT){spwWarnT=playTime+8;msg('Hakulla Kalmanpesä murskautuu kaksi kertaa nopeammin.');}const D=REALMS[P.realm];shake(.1);burst(S.x,S.y0+1.4,S.z,0x6e665c,8,4);burst(S.x,S.y,S.z,D.glow,5,3);
-  if(S.hp>0){sfx('pick');floatText(Math.ceil(S.hp/SPW_HP*100)+' %',S.x,S.y0+3.3,S.z,'#d9d2c3');return true;}
+  const dmg=w.pick?(9+w.pick*3)*(1+.25*((w.q||1)-1)):6;if(!w.pick&&playTime>spwWarnT){spwWarnT=playTime+8;msg('Hakulla Kalmanpesä murskautuu kaksi kertaa nopeammin.');}
+  if(typeof netSpwHitG==='function'&&netSpwHitG(P.realm,dmg)){const D=REALMS[P.realm];shake(.1);burst(S.x,S.y0+1.4,S.z,0x6e665c,8,4);burst(S.x,S.y,S.z,D.glow,5,3);sfx('pick');return true;}   /* v4.52 vieras: isäntä murskaa (netdun.js) */
+  return spwDamage(P.realm,dmg,null);}
+/* v4.52 isku pesään (yksinpeli: oma isku; moninpelin isäntä: myös vieraan isku, by = vieraan tunniste → XP ja viesti hänelle) */
+function spwDamage(id,dmg,by){const R=BUILT[id],S=R&&R.spw;if(!S)return false;const me=P.inDun&&P.realm===id,D=REALMS[id];
+  S.hp-=dmg;if(me){shake(.1);burst(S.x,S.y0+1.4,S.z,0x6e665c,8,4);burst(S.x,S.y,S.z,D.glow,5,3);}
+  if(S.hp>0){if(me){sfx('pick');floatText(Math.ceil(S.hp/SPW_HP*100)+' %',S.x,S.y0+3.3,S.z,'#d9d2c3');}if(typeof ndFx==='function')ndFx(id,{k:'sph',x:S.x,z:S.z,p:Math.ceil(S.hp/SPW_HP*100)});return true;}
   // tuhoutui
-  R.g.remove(S.g);for(const c of S.cols){gridRemove(c);const i=R.cols.indexOf(c);if(i>=0)R.cols.splice(i,1);}if(S.light)S.light.on=()=>false;
-  spwRubble(R,S.x,S.y0,S.z);fo('sd')[P.realm]=1;R.spw=null;
-  {const dk=fo('rm')[P.realm]||(fo('rm')[P.realm]={});R.mobs.forEach((q,i)=>{if(dist2(q.x,q.z,S.x,S.z)<12*12)dk[i]=1;});}   /* v0.93: pesän ympärille ei enää synny huoneen mobeja */sfx('crumble');shake(.5);shockwave(S.x,S.y0+.2,S.z,4,D.glow);burst(S.x,S.y0+1,S.z,0x6e665c,24,7);
-  for(const [id,n] of [['luu',4],['kivi',4],...(P.realm==='portal2'?[['kupari',3]]:P.realm==='portal3'?[['pihka',3]]:[])])if(ITEMS[id])for(let j=0;j<n;j++)spawnDrop(id,1,S.x+(Math.random()-.5)*1.6,S.y0+1,S.z+(Math.random()-.5)*1.6);
-  addXp(40,'Kalmanpesä murskattu');msg('Murskasit Kalmanpesän – se ei enää nostata vihollisia.','loot');return true;}
+  spwBreak(id);fo('sd')[id]=1;
+  {const dk=fo('rm')[id]||(fo('rm')[id]={});R.mobs.forEach((q,i)=>{if(dist2(q.x,q.z,S.x,S.z)<12*12)dk[i]=1;});}   /* v0.93: pesän ympärille ei enää synny huoneen mobeja */
+  if(me){sfx('crumble');shake(.5);}shockwave(S.x,S.y0+.2,S.z,4,D.glow);burst(S.x,S.y0+1,S.z,0x6e665c,24,7);
+  for(const [it,n] of [['luu',4],['kivi',4],...(id==='portal2'?[['kupari',3]]:id==='portal3'?[['pihka',3]]:[])])if(ITEMS[it])for(let j=0;j<n;j++)spawnDrop(it,1,S.x+(Math.random()-.5)*1.6,S.y0+1,S.z+(Math.random()-.5)*1.6);
+  if(by&&typeof ndXpTo==='function')ndXpTo(by,40,'Kalmanpesä murskattu','Murskasit Kalmanpesän – se ei enää nostata vihollisia.');
+  else{addXp(40,'Kalmanpesä murskattu');msg('Murskasit Kalmanpesän – se ei enää nostata vihollisia.','loot');}return true;}
+/* v4.52 pesän rakenteet pois ja rauniot tilalle (isäntä murskatessa, vieras isännän tiedosta flags.sd) */
+function spwBreak(id){const R=BUILT[id],S=R&&R.spw;if(!S)return;R.g.remove(S.g);for(const c of S.cols){gridRemove(c);const i=R.cols.indexOf(c);if(i>=0)R.cols.splice(i,1);}if(S.light)S.light.on=()=>false;
+  spwRubble(R,S.x,S.y0,S.z);R.spw=null;}
 // Murskatun pesän rauniot: matalia kiviä ja luita (ei törmäystä)
 function spwRubble(R,x,y0,z){const r=mulberry32(((x*73)^(z*37))|0);for(let k=0;k<9;k++){const a=r()*TAU,d=r()*1.1,s=.25+r()*.35;const m=bx(s,.12+r()*.25,s*(.7+r()*.6),mat(k%3?0x3a3632:0x2a2622),x+Math.cos(a)*d,y0+.08,z+Math.sin(a)*d,false);m.rotation.y=r()*3;R.g.add(m);}
   for(let k=0;k<5;k++){const a=r()*TAU,d=.6+r()*.9;const m=bx(.22,.2,.25,BONE_M,x+Math.cos(a)*d,y0+.1,z+Math.sin(a)*d,false);m.rotation.set(r(),r()*3,r());R.g.add(m);}}
@@ -457,13 +489,17 @@ function updateDungeons(dt){
   for(const id in BUILT)BUILT[id].g.visible=P.inDun&&P.realm===id;
   const RR=P.inDun&&P.realm?BUILT[P.realm]:null,S=RR&&RR.spw;
   if(S){S.cr.rotation.y+=dt*1.5;S.cr.position.y=S.y+Math.sin(playTime*2)*.15;S.list=S.list.filter(m=>!m.dead&&mobs.includes(m));S.cr.scale.setScalar(S.list.length?.8:1+S.t/SPW_T*.6);
-    if(!S.list.length&&!P.dead&&!(P.spawnProt>0)&&!devOn('freeze')&&dist2(S.x,S.z,P.pos.x,P.pos.z)<26*26){S.t+=dt;if(S.t>=SPW_T){S.t=0;const D=REALMS[P.realm];
-      for(let i=0;i<3;i++){const a=i/3*TAU+Math.random(),m=realmize(spawnMob(D.spw,S.x+Math.cos(a)*3.2,S.z+Math.sin(a)*3.2,{y:DUN.y,dun:true}),P.realm);m.state='chase';S.list.push(m);}
-      shockwave(S.x,DUN.y+.2,S.z,5,D.glow);burst(S.x,S.y,S.z,D.glow,16,5);sfx('roar');if(!S.seen){S.seen=1;msg('Kalmanpesä herää – murskaa se!','warn');}}}}
+    if(!(typeof netDunSpw==='function'&&netDunSpw(dt)))spwStep(P.realm,S,dt,!P.dead&&!(P.spawnProt>0)&&dist2(S.x,S.z,P.pos.x,P.pos.z)<26*26);}   /* v4.52 moninpeli: isäntä kaikissa ulottuvuuksissa, vieras ei synnytä (netdun.js) */
   for(const p of PORTALS){const lk=portalLocked(p.id);if(p.lk!==lk){p.lk=lk;setPortalLook(p.id);}p.plane.material.opacity=lk?.28:.5+.2*Math.sin(playTime*2.2+p.ph);}
   if(DEV){devRoomOutline();devRouteLine(dt);}
   // v1.94: pomopalkki hoidetaan yhdessä paikassa (ui.js bossBarTick) kaikille pomoille
 }
+/* v4.52 Kalmanpesän herätys omaksi funktioksi (moninpelissä isäntä ajaa sen jokaiselle ulottuvuudelle, jossa joku on): near = pelaaja lähellä */
+function spwStep(id,S,dt,near){S.list=S.list.filter(m=>!m.dead&&mobs.includes(m));
+  if(!S.list.length&&near&&!devOn('freeze')){S.t+=dt;if(S.t>=SPW_T){S.t=0;const D=REALMS[id];
+      for(let i=0;i<3;i++){const a=i/3*TAU+Math.random(),m=realmize(spawnMob(D.spw,S.x+Math.cos(a)*3.2,S.z+Math.sin(a)*3.2,{y:DUN.y,dun:true}),id);m.state='chase';S.list.push(m);}
+      if(typeof ndFx==='function')ndFx(id,{k:'spw',x:S.x,y:S.y,z:S.z,c:D.glow,m:S.seen?'':'Kalmanpesä herää – murskaa se!'});
+      if(P.inDun&&P.realm===id){shockwave(S.x,DUN.y+.2,S.z,5,D.glow);burst(S.x,S.y,S.z,D.glow,16,5);sfx('roar');if(!S.seen)msg('Kalmanpesä herää – murskaa se!','warn');}S.seen=1;}}}
 /* ---------------- DEV (v1.91): pomohuoneen ääriviiva ja siirrot (Ö-valikko, ui.js renderDevM) ---------------- */
 // Ääriviiva näkyy seinien läpi, kun DEV-täppä bossLine on päällä ja olet ulottuvuudessa: huoneen reuna lattialla ja 2,5 m korkeudella,
 // pystytolpat, pomon paikka (pylväs) ja varaetäisyyden ympyrä (himmeämpi). Pelaajan ollessa huoneessa viiva kirkastuu.

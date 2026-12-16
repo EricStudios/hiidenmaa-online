@@ -15,7 +15,8 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
 | 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06; PvP, tehosteet muille, aggro 1 s ja Kalmanvartija v4.50 m0.07) |
 | 4 | Pelaajakohtainen tila | valmis (v4.51 m0.08) |
-| 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
+| 5 | Hautakumpu, ulottuvuudet, portit, ulottuvuuspomot, alttari | valmis (v4.52 m0.09) |
+| 6 | Nukkuminen, loppujakso, kierrokset, yhteyden palautus | tulossa |
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 
@@ -309,10 +310,30 @@ Toteutus (v4.51, m0.08): `js/netchar.js` (`NCH`) + koukut (`typeof …==='functi
   tallennu yksinpelin asetukseen `hmo_prun` (palautuu `netStop`issa). Vieraalla Tila-nappi harmaana (`disabled`, `.netNoPause`): "Pyydä isäntää pitämään tauko".
 - **Suora anto** toiselle pelaajalle: ei erillistä toimintoa – pudotus maahan (Q / raahaus) on kirjanpidon mukainen ja toimii (ideajonossa kauppaikkuna).
 
-### Vaihe 5 – loput
+### Vaihe 5 – Hautakumpu ja ulottuvuudet (valmis v4.52, m0.09)
 
-- Ulottuvuudet ja luolastot (kaikki samaan ulottuvuuteen; portaali vie vain astujan), pomot ja pomomusiikki,
-  nukkuminen (kaikkien pitää olla sängyssä), loppujakso ja lopputekstit, kierrokset (cycle.js).
+Toteutus `js/netdun.js` (`ND`) + koukut (`typeof …==='function'`; yksinpelissä palaavat heti `false`/`null`, ks. tarkistusrivi v4.52).
+- **Tilat:** jokaisella pelaajalla on tila `''` (ulkona), `'dun'` (Hautakumpu) tai `'portal1'…'portal3'`. Tilat ovat fyysisesti eri paikoissa (`DUN` + 230 m välein), joten
+  isäntä voi pitää useaa auki yhtä aikaa. **Isäntä lataa tilan, kun siellä on joku pelaaja** (`ndLoad`: Hautakumpu `dunSpawnAll`, ulottuvuus `ensureRealm` + olennot),
+  ja purkaa sen, kun viimeinen lähtee (`ndUnload`, tarkistus 0,5 s `ndSync`). Vieras ei luo eikä poista luolaston olentoja itse (`netDunMobs`).
+- **Olennot:** isäntä laskee kaikki (myös ulottuvuuspomot); vieras saa vain oman tilansa olennot nukkeina (`mc`-rivin 12. kenttä = tila, lippu 4 = sinetin kantaja).
+  Kohteeksi kelpaa vain samassa tilassa oleva pelaaja (`nmTgtOk`); jos tilassa ei ole ketään, olento saa tyhjän kohteen `NM_VOID` (ei jahtaa isäntää ulkona).
+  Muiden hahmot näkyvät vain samassa tilassa (ai.js piilottaa toisen tilan olennot, netplayers piilottaa hahmot). PvP vain samassa tilassa.
+- **Portit ja avaimet (PÄÄTÖS: isäntä tarkistaa):** `portalUse` = `portalCore` (lukkojen logiikka, palauttaa tuloksen) + `portalShow` (viestit, avaus, sisäänmeno).
+  Vieras lähettää `{t:'pu'}` → isäntä tarkistaa etäisyyden (9 m) ja avaimet vieraan ilmoittamasta arvoesinekirjanpidosta `g.val` (ei pyynnön listasta) → `pur`:
+  vieras poistaa avaimet vasta vahvistuksesta. Ulottuvuuden siemen ja tila (`rs`, `rl`, `lk`, `rb`, `sd` …) tulevat isännältä ennen kuin vieras rakentaa sen
+  → sama pohja kaikilla. Muutokset kaikille `{t:'ndf'}` vain muuttuessa (`ndFlagScan`).
+- **Arkut:** löytöarkut ja tynnyrit kulkevat vaiheen 2 varauksella (`netFoundOpen`); kannet `foundVis`/`FOUND_VIS` avautuvat kaikilla.
+- **Pomot:** herätys kenen tahansa astuessa pomohuoneeseen (`nbWakeBy`); iskut kaikkiin tilan pelaajiin (`bossTgts`), tulilinja vieraalle vain kuvana (`fireLineAdd` vis),
+  vahinko isännältä `nbFireHit`. Viestit, tärinä ja karjunta vain samassa tilassa (`rbHere`). Avain putoaa maahan pomon kohdalle (`ndKeyDrop`, ei isännän reppuun),
+  voitto `{t:'bv'}` ja XP yhteisen tapon mukaan (v4.51). Nukella herätys/asennot `nbDollR`.
+- **Kalmanpesä:** vieraan isku `{t:'spw'}` → isäntä `spwDamage` (raja `ND_SPW_DMG`, väli `ND_HIT_GAP`), murskaus ja rauniot kaikille, XP murskaajalle (`ndx`).
+- **Alttari:** vieraan kolme sirpaletta isännän kautta (`alt` → `alr`), Kalmanvartija nousee isännän maailmaan.
+- **Kuolema luolastossa:** hautakasa omistajalle kuten v4.51.
+
+### Vaihe 6 – loput
+
+- Nukkuminen (kaikkien pitää olla sängyssä), loppujakso ja lopputekstit, kierrokset (cycle.js), pomomusiikki vieraalla tarkistettava.
 - Yhteyden palautus katkoksen jälkeen (sama nimi → sama hahmo).
 - ~~Tekstichat~~ – tehty jo v4.45 (m0.02, käyttäjän pyyntö).
 

@@ -8,7 +8,7 @@
    EI omiin asetuksiinsa) ja lataa sivun uudelleen (world.js NET_JOIN0), 3) uusi yhteys {resume:1} → isäntä lähettää tilannekuvan (serialize,
    paloina NET_SNAP_CH merkkiä) → loadData vierastilassa (ei tallennusta: save.js saveGame). Viestit JSON, kenttä t = tyyppi.
    v4.47 vaihe 2: yhteinen maailma omassa tiedostossaan networld.js (pyynnöt netWorldData/netWorldDataG, tilannekuvan lisäosa s.netw).
-   Vaiheen 5 toiminnot (luolasto, ulottuvuudet, alttari, nukkuminen) estetään vieraalta netGuestBlock-kutsulla. */
+   v4.52 vaihe 5: Hautakumpu, ulottuvuudet ja alttari toimivat vieraalla (netdun.js); netGuestBlock estää vielä nukkumisen (vaihe 6). */
 const NET_PFX='hiidenmaa-online-',NET_CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',NET_CODE_N=6,NET_MAX=4,NET_HZ=20,NET_JOIN_TO=15000,NET_SNAP_CH=16000,NET_DROP_T=10,NET_NAME_MAX=20,NET_KEEP=1,NET_LOAD_GRACE=50,NET_TICKET_T=120,NET_IDLE_T=.2;   /* v4.47 liikkeessä NET_HZ/s, paikallaan tai tauolla 5/s (NET_IDLE_T) */
 /* v4.46 isännän lopetuksen syy vieraalle ({t:'bye',why}) */
 const NET_BYE={stop:'Isäntä sulki moninpelin.',world:'Isäntä vaihtoi maailmaa.',quit:'Isäntä sulki pelin.'};
@@ -40,7 +40,9 @@ function netStatus(t){NET.st=t||'';if(typeof netMenuStatus==='function')netMenuS
 let netMeatT=0,netMeat=false;
 function netMyState(){const n=performance.now();if(n-netMeatT>500){netMeatT=n;netMeat=(invCount('liha')+invCount('pienliha')+invCount('suurliha'))>0;}
   const fl=(P.running?1:0)|(P.crouch?2:0)|(P.swim?4:0)|(!P.onGround&&!P.swim?8:0)|(P.dead?16:0)|(torchLit()&&!P.inDun?32:0)|(P.inTent?64:0)|(netMeat?128:0)|(P.spawnProt>0?256:0)|(P.atk?512:0)|(P.blocking?1024:0)|(devOn('unseen')?2048:0)|(typeof pvFlags==='function'?pvFlags():0);   /* v4.50 netpvp.js: 4096 palaa, 8192 PvP-suoja, 16384 jousi, 32768 istuu, 65536 kaivertaa */   /* v4.49 DEV Näkymätön isännän olennoille */
-  return [+P.pos.x.toFixed(2),+P.pos.y.toFixed(2),+P.pos.z.toFixed(2),+P.yaw.toFixed(3),fl,heldId||'',armorId||'',netDim(),P.dead?0:Math.round(clamp(P.hp/maxHp(),0,1)*20)/20,typeof pvFishEnd==='function'?pvFishEnd():0];}   /* 9 = kohon paikka (v4.50) */
+  return [+P.pos.x.toFixed(2),+P.pos.y.toFixed(2),+P.pos.z.toFixed(2),+P.yaw.toFixed(3),fl,heldId||'',armorId||'',netDim(),P.dead?0:Math.round(clamp(P.hp/maxHp(),0,1)*20)/20,typeof pvFishEnd==='function'?pvFishEnd():0,netDeathSpec()];}   /* 9 = kohon paikka (v4.50), 10 = kaatuminen (v4.52) */
+/* v4.52 käyttäjä: muut näkevät saman pehmeän kaatumisen kuin kuollut itse – suunta, sivukallistus, alkuvauhti ja laji (0 maa, 1 vesi, 2 tuhka, 3 tyhjyys) */
+function netDeathSpec(){const D=typeof pDeath!=='undefined'&&P.dead?pDeath:null;return D?[D.s,+(D.side||0).toFixed(2),+(D.w0||.45).toFixed(2),D.water?1:D.ash?2:D.void?3:0]:0;}
 function netDim(){return P.inDun?String(P.realm||'dun'):'';}
 
 /* ---------------- ISÄNTÄ ---------------- */
@@ -98,7 +100,8 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
   if(d.t==='bye'){netHostDrop(pid,'left');return;}
   if(g&&g.joined&&typeof netPvpData==='function'&&netPvpData(pid,d))return;   /* v4.50 PvP ja tehosteet (netpvp.js) */
   if(g&&g.joined&&typeof netDevData==='function'&&netDevData(pid,d))return;   /* v4.49 vieraan DEV-pyynnöt (netdev.js) */
-  if(g&&g.joined&&typeof netCharData==='function'&&netCharData(pid,d))return;   /* v4.51 taso, varusteet, hautakasat (netchar.js) */
+  if(g&&g.joined&&typeof netCharData==='function'&&netCharData(pid,d))return;
+  if(g&&g.joined&&typeof netDunData==='function'&&netDunData(pid,d))return;   /* v4.52 portti, alttari, Kalmanpesä (netdun.js) */   /* v4.51 taso, varusteet, hautakasat (netchar.js) */
   if(g&&g.joined){if(typeof netMobData==='function'&&netMobData(pid,d))return;if(typeof netWorldData==='function')netWorldData(pid,d);}}   /* v4.48 olennot ja taistelu (netmobs.js) */   /* v4.47 vaihe 2: maailman pyynnöt (networld.js) */
 function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
   const nw=typeof netWorldSnap==='function'?netWorldSnap():null;   /* v4.47 ensin muutokset muille, sitten tunnisteet (networld.js) */
@@ -164,7 +167,8 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(NET.mode==='guest'&&typeof netWorldDataG==='function'&&netWorldDataG(d))return;   /* v4.47 vaihe 2: yhteinen maailma */
   if(NET.mode==='guest'&&typeof netMobDataG==='function'&&netMobDataG(d))return;   /* v4.48 vaihe 3: olennot */
   if(NET.mode==='guest'&&typeof netPvpDataG==='function'&&netPvpDataG(d))return;   /* v4.50 PvP ja tehosteet */
-  if(NET.mode==='guest'&&typeof netCharDataG==='function'&&netCharDataG(d))return;   /* v4.51 pelaajakohtainen tila: tasot, varusteet, hautakasat (netchar.js) */
+  if(NET.mode==='guest'&&typeof netCharDataG==='function'&&netCharDataG(d))return;
+  if(NET.mode==='guest'&&typeof netDunDataG==='function'&&netDunDataG(d))return;   /* v4.52 luolasto ja ulottuvuudet (netdun.js) */   /* v4.51 pelaajakohtainen tila: tasot, varusteet, hautakasat (netchar.js) */
   if(d.t==='snap0'){NET.snap={n:d.n,got:0,p:new Array(d.n)};return;}
   if(d.t==='ps'&&Array.isArray(d.l)){if(NET.mode!=='guest')return;if(started&&performance.now()-NET.lastOut>NET_KEEP*1000)netGuestSend();   /* v4.45 vieraan välilehti taustalla */for(const e of d.l)if(Array.isArray(e)&&e[0]!==NET.id&&typeof npState==='function')npState(e[0],e.slice(1),NET.names.get(e[0])||'');return;}
   if(d.t==='list'&&Array.isArray(d.l)){for(const [id,n] of d.l)if(id!==NET.id)NET.names.set(id,netCleanName(n));return;}

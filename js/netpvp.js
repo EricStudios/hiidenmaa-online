@@ -8,7 +8,7 @@
    TEHOSTEET MUILLE: jatkuvat tilat sijaintiviestin lipuissa (net.js netMyState: 4096 palaa, 8192 suoja, 16384 jousi viritetty, 32768 istuu, 65536 kaivertaa,
      paikka 9 = kohon/vieheen paikka) → hahmolla liekit, soihdun valo, asennot ja onkisiima; kertatapahtumat {t:'pfx'} (osuma: veri, numero, ääni; syöminen;
      kaatuminen pelaajan iskuun) jonossa ja kerran ruudussa, isäntä välittää vain PV_FX_R säteellä oleville. Kuollut hahmo: verilammikko kuten omalla. */
-const PV_PROT_T=2,PV_KB_K=.6,PV_DMG_MAX=150,PV_RATE=8,PV_FX_R=90,PV_R=.38,PV_POOL_T=1.2;
+const PV_PROT_T=2,PV_KB_K=.6,PV_DMG_MAX=150,PV_RATE=8,PV_FX_R=90,PV_R=.38;
 const NETPV={mode:'off',protU:0,on:false,wasDead:false,q:[],qT:-1};
 
 /* ---------------- oma tila ---------------- */
@@ -52,7 +52,7 @@ function pvSend(o,dmg,dt,kx,kz,kb,fr,ar){const p=o.f.g.position,l=Math.hypot(kx,
 function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.isArray(d.l))pvRelay(pid,T.pos,d.l.slice(0,12));return true;}
   if(d.t!=='pv')return false;const T=NMOB.tg.get(pid),g=NET.conns.get(pid);if(!T||T.dead||!g||!nwFin(+d.d,+d.kx,+d.kz,+d.kb))return true;
   const now=performance.now()/1000;T.ptok=Math.min(PV_RATE,(T.ptok??PV_RATE)+(now-(T.ptokT||now))*PV_RATE);T.ptokT=now;if(T.ptok<1)return true;T.ptok-=1;
-  const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||U.inDun!==T.inDun)return true;const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
+  const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
   if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;
   pvDeliver(pid,g.name,T.pos.x,T.pos.z,{to:d.to,d:clamp(+d.d,0,PV_DMG_MAX),dt:String(d.dt||'blunt').slice(0,8),kx:+d.kx,kz:+d.kz,kb:clamp(+d.kb,0,80),fr:d.fr?1:0});return true;}
 function pvDeliver(by,name,x,z,e){const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
@@ -88,7 +88,20 @@ function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
     if(!o||!o.f.g.visible)continue;const p=o.f.g.position;
     if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
       floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;}
-    else if(e.k==='e'){o.eatT=1.4;plSnd('kaytto',e.l?'juominen':'syominen',{pos:{x:p.x,y:p.y+1.5,z:p.z}});}}}
+    else if(e.k==='e'){o.eatT=1.4;}   /* ääni tulee nyt toimintaäänenä (v4.52 k 's') */
+    else if(e.k==='s')npSnd(p,e);}}
+/* ---------- v4.52 käyttäjä: toisen pelaajan toimintaäänet kuuluvat (−30 %, NP_SND_K) ja suun äänet (huuto, kipu, hengästys …) vielä −30 % päälle (NP_VOICE_K);
+   ääni sijoitetaan hahmoon (tai lähettäjän antamaan paikkaan), joten etäisyys vaimentaa kuten muutkin maailman äänet. Lähettäjä: audio.js plSnd → netSndOut. ---------- */
+const NP_SND_K=.7,NP_VOICE_K=.7,NP_SND_RATE=10,NP_SND_R=70,NP_SND_SKIP=new Set(['valikot']),NP_SND_RX=/^[a-z0-9_]{1,24}$/;
+function netSndOut(g,ev,o){if(!pvOn()||NP_SND_SKIP.has(g)||!NP_SND_RX.test(g)||!NP_SND_RX.test(String(ev)))return;const n=pvNow();
+  if(n-(NETPV.sndT||0)>1000){NETPV.sndT=n;NETPV.sndN=0;}if(++NETPV.sndN>NP_SND_RATE)return;
+  const e={k:'s',g,ev:String(ev)};if(o.v!=null&&o.v!==1)e.v=+(+o.v||0).toFixed(2);if(o.p&&o.p!==1)e.p=+(+o.p).toFixed(2);if(o.until)e.u=+(+o.until).toFixed(2);if(o.lp)e.lp=Math.round(+o.lp);if(o.big)e.b=+(+o.big).toFixed(2);if(o.over)e.o=1;
+  if(o.pos&&isFinite(o.pos.x)&&isFinite(o.pos.z))e.q=[nwR(o.pos.x),nwR(o.pos.y??P.pos.y),nwR(o.pos.z)];netFxEv(e);}
+function npSnd(p,e){if(typeof plSnd!=='function'||!NP_SND_RX.test(String(e.g))||!NP_SND_RX.test(String(e.ev))||NP_SND_SKIP.has(e.g))return;
+  const q=Array.isArray(e.q)&&e.q.length===3&&nwFin(+e.q[0],+e.q[1],+e.q[2])&&Math.hypot(+e.q[0]-p.x,+e.q[2]-p.z)<40?{x:+e.q[0],y:+e.q[1],z:+e.q[2]}:{x:p.x,y:p.y+1.2,z:p.z};
+  if(Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>NP_SND_R)return;const mo=typeof plMouth==='function'&&plMouth(e.g,e.ev);
+  const o={pos:q,net:1,v:clamp(e.v==null?1:+e.v||0,0,3)*NP_SND_K*(mo?NP_VOICE_K:1)};if(e.p)o.p=clamp(+e.p||1,.25,4);if(e.u)o.until=clamp(+e.u||0,.05,30);if(e.lp)o.lp=clamp(+e.lp||0,100,22000);if(e.b)o.big=clamp(+e.b||0,0,3);if(e.o)o.over=1;
+  try{plSnd(e.g,e.ev,o);}catch(er){}}
 
 /* ---------------- muiden hahmojen tehosteet (netplayers.js npTick) ---------------- */
 let PV_LINE_MAT=null;
@@ -113,9 +126,7 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   else if(!fe&&o.fl3)npFishOff(o);
   if(o.fl3){const tip=_pvTip;if(o.held&&o.held.userData.tip){o.held.updateMatrixWorld(true);o.held.userData.tip.getWorldPosition(tip);}else F.hand.getWorldPosition(tip);
     const a=o.fl3.geometry.attributes.position.array;a[0]=tip.x;a[1]=tip.y;a[2]=tip.z;a[3]=+fe[0];a[4]=+fe[1];a[5]=+fe[2];o.fl3.geometry.attributes.position.needsUpdate=true;o.fb.position.set(+fe[0],+fe[1]+.03,+fe[2]);}
-  /* kuolema: verilammikko kuten omalla hahmolla */
-  if(dead&&!o.dd){o.dd=1;o.poolT=PV_POOL_T;}else if(!dead)o.dd=0;
-  if(o.poolT>0&&(o.poolT-=dt)<=0){const bk=+(SET.blood??1);if(bk)bloodPool(g.position.x,g.position.y,g.position.z,1.3*Math.sqrt(bk),BLEED_C.blood[0],P.inDun);}
+  /* kuolema: kaatuminen ja verilammikko netplayers.js npDeathStep (v4.52) */
   /* terveys nimen alla kuten olennoilla (5 %:n portain) */
   const hp=dead?1:clamp(+st.hp||1,0,1);if(hp!==o.hpS){o.hpS=hp;npTagHp(o,hp);}}
 const _pvTip=new THREE.Vector3();

@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.51';
+window.__BJV='4.52';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -80,7 +80,8 @@ window.__BJV='4.51';
        näkyvän alueen – kotinäytöllä näytön koko, selaimessa visualViewport (ei zoomattuna). Vajaa yli FIT_TOL px → palkki → ohje. KORJAUKSET 187. */
     function fitArea(){if(fitPwa()){var S=Math.min(screen.width||0,screen.height||0),L=Math.max(screen.width||0,screen.height||0);if(!S||!L)return null;var land=rWraw()>rHraw();return [land?L:S,land?S:L];}
       var v=window.visualViewport;if(!v||(v.scale&&Math.abs(v.scale-1)>.02))return null;return [v.width+v.offsetLeft,v.height+v.offsetTop];}
-    function fitBad(){if(!MB.ios)return false;var c=document.querySelector('#game canvas');if(!c||c.style.display==='none')return false;var r=gb.call(c),A=fitArea();if(!A||r.width<50||r.height<50)return false;
+    /* v4.52 käyttäjä: ohje kaikille puhelimille (ennen vain iPhone) – Androidin selain ja kotinäyttö voivat myös jättää harmaan palkin */
+    function fitBad(){var c=document.querySelector('#game canvas');if(!c||c.style.display==='none')return false;var r=gb.call(c),A=fitArea();if(!A||r.width<50||r.height<50)return false;
       return r.right<A[0]-FIT_TOL||r.bottom<A[1]-FIT_TOL;}
     function fitHint(on){if(on===FIT.on)return;FIT.on=on;var el=FIT.el;
       if(!el&&on){el=FIT.el=document.createElement('div');el.id='fitHint';
