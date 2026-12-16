@@ -64,10 +64,10 @@ for(const k of SITE_KEYS){if(LOC[k].kind==='ruin')buildPoiRuin(k);else if(LOC[k]
 /* ---------------- VARTIJAT JA LÖYDÖT ---------------- */
 let siteT=0;
 function updateSites(dt){
-  siteT-=dt;if(siteT>0)return;siteT=1;if(P.inDun)return;
-  for(const k of SITE_KEYS){const L=LOC[k],d2=dist2(L.x,L.z,P.pos.x,P.pos.z);
+  siteT-=dt;if(siteT>0)return;siteT=1;const mp=typeof netGuardNear==='function';if(P.inDun&&!mp)return;   /* v4.48 moninpeli: vartijat myös vieraiden lähelle (isäntä), vieras ei synnytä */
+  for(const k of SITE_KEYS){const L=LOC[k],d2=P.inDun?1e12:dist2(L.x,L.z,P.pos.x,P.pos.z);
     if(d2<30*30&&!flags.disc[k]){flags.disc[k]=1;msg(`Löysit paikan: ${L.name}`,'loot');}
-    if(d2>75*75)continue;
+    if(mp?!netGuardNear(L.x,L.z,75,d2):d2>75*75)continue;
     (GUARDS[k]||[]).forEach((type,i)=>{if(fo('gk')[k+':'+i]||mobs.some(m=>m.siteK===k&&m.gi===i))return;
       const a=i/(GUARDS[k].length)*TAU+k.charCodeAt(k.length-1),R=L.kind==='portal'?8:7,x=L.x+Math.cos(a)*R,z=L.z+Math.sin(a)*R;
       const m=spawnMob(type,x,z,{noBorn:1});m.siteK=k;m.gi=i;m.guard={x,z,r:(L.kind==='portal'?16:15)*2};/* v0.97: alue ×2 */});}

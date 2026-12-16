@@ -26,7 +26,21 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **PÄÄTÖS (käyttäjä 16.12.): tapahtumat, ei jatkuvaa kyselyä.** Jatkuvat ilmiöt lasketaan jokaisen koneella samoilla säännöillä, viesti vain muutoksesta
   (`nwKey`/`NW_CONT`, tasaus 10 s); sää isännältä vain vaihtuessa; salamat yhteisestä siemenestä + kellosta (`netBolt`) – kukaan ei huomaa jaksotusta,
   määrä sama kuin yksinpelissä; sijainnit 20/s liikkeessä, 5/s paikallaan; asetukset vain omaan näkymään. Periaatteet: MONINPELI.md › Vaihe 3.
-  **SEURAAVAKSI:** vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.05.
+  ~~SEURAAVAKSI:~~ (tehty v4.48) vaihe 3 (olennot ja taistelu: isännän olennot vieraille nukkeina, kohteeksi lähin pelaaja) – nosta m0.05.
+- **Versio 4.48 (m0.05) – vaihe 3 (olennot ja taistelu):** `js/netmobs.js`. **PÄÄTÖS:** isäntä laskee kaikki olennot; vieraalla vain nukkeja
+  (`netMobDolls` korvaa `updateMobs`:n, vieraan `spawner`/vartijat eivät synnytä). Tekoäly lukee kohdepelaajaa **`TP`** (ai.js; yksinpelissä `TP===P`),
+  isännällä vieras = sijaintiproksi (`nmProxy`), kohde `netMobTgt` (lähin elossa, pysyvyys, lyöjä etusijalla). Tila vain kunkin pelaajan ympäriltä
+  ja vain muuttuessa (lähellä 10/s, kaukana 2/s, paikallaan kerran). Osumat vieraaseen `hurt`-viestinä vieraan omaan `mobHurtP`:hen; vieraan lyönnit/nuolet
+  pyyntöinä (`mh`/`mi`, isäntä tarkistaa), nuolet näkyvät kaikille (`arw`). Tappo → XP tappajalle (`mobKillStats`), saalis isännän maailmaan.
+  **PÄÄTÖS (käyttäjä 16.12. "tuntuu samalta"):** olentojen määrää ja vaikeutta ei kerrota pelaajamäärällä – sama tiheys jokaisen pelaajan ympärillä.
+  Isännän kuolema ei enää pysäytä maailmaa vierailta (`netDeadStep`).
+  (vaihe 4 siirtyi: ensin v4.49 käyttäjän valikko- ja DEV-toiveet)
+- **Versio 4.49 (m0.06) – valikot, pysyvä koodi, DEV moninpelissä** (käyttäjä 16.12., samaan PR:ään kuin vaihe 3): päävalikon logo vasemmalla, riimukoriste
+  venytettynä logon alareunaan (läpinäkyvämpi, ei hover-nykintää), **Näppäimet-nappi pois päävalikosta** (Asetusten 1. välilehti), Moninpeli-näkymä korteilla
+  samaan teemaan kuin Yksinpeli. **PÄÄTÖS:** moninpelimaailmalla oma pysyvä koodi (Uusi koodi vaihtaa pysyvästi). **PÄÄTÖS:** vieraan DEV vain isännän
+  luvalla (DEV-valikko › DEV-tila kaikille → vieraat latautuvat samaan peliin). **PÄÄTÖS: reilu peli** – DEV-tilassa avaaminen kysytään (moninpelissä muiden
+  pelattua kahdesti), merkintä "DEV käytetty". DEV-salasana **060648**. Pysäytetyn pelin valikko piirtää 3D:n enintään 5/s, koristeanimaatiot pysähtyvät pelin aikana.
+  **SEURAAVAKSI:** vaihe 4 (pelaajakohtainen tila: vieraan hahmo omaan selaimeen `hmo_char_<maailma>`, `netSaveOk`) – nosta m0.07.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1005,6 +1019,39 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 | Kalmanvartija | 900 | 3,6 | 22–28 | 4 hyökkäystä, kutsuu kalmoja 50 %:ssa; v0.89 ryntäys 25 %/8 s, ennakko +40 %, kivi 30 % hitaampi |
 
 ## Versioloki
+
+### v4.49 = m0.06 (käyttäjä 16.12.: valikot, pysyvä koodi, DEV moninpelissä, reilu peli)
+- Päävalikko: `.tRunes` välilyönnein + `text-align-last:justify`, leveys = logon leveys, `margin-top:-14px`, `opacity:.28`, ei animaatiota eikä hover-siirtymää
+  (letter-spacing-siirtymä uudelleenasetteli → nykintä, KORJAUKSET 208). `#bKeys` poistettu (main.js `BH_IDS` → `bNet`), Asetukset-nappi avaa viimeisimmän välilehden.
+- Valikon keveys: `#menu.inGame:not(.animKeep)` pysäyttää logon SVG-animaatiot ja ONLINE-kipinät (`animKeep` = `SET.menuAnimKeep`); pysäytetty peli
+  (`state==='paused'&&!pauseRun`) piirtää 3D:n enintään `PAUSE3D_GAP` 200 ms välein, heti `pause3dDirty` (applyGfx, pauseGame) tai läpinäkyvän valikon aikana; säteitä ei tyhjennetä.
+- Moninpeli-näkymä (netmenu.js): `nmTags`, `.netTop`/`.netSec`/`.netLbl`/`.netCodeRow`, kortit `.world.mpw` (`.wCode`, `data-mcode`), `.world.spw`; tuplaklikkaus = Isännöi.
+- Pysyvä koodi (net.js): `netWorldCode(make)`/`netWorldCodeSet`, `netHostPeer(…,keep)` `NET_ID_TRIES` 8 × `NET_ID_WAIT` 2,5 s, `NET.tmpCode`; `netNewCode` tallentaa;
+  `netHostWhenReady` käyttää maailman koodia (tyhjä ei palautunut, KORJAUKSET 206); save.js `worldMove` kopio poistaa `.code`.
+  Uusi koodi välitetään pelissä oleville `{t:'code'}` → `netGuestCode` päivittää `hmo_netjoin`:n (muuten DEV-lataus palasi vanhalla koodilla, KORJAUKSET 209).
+- DEV (uusi `js/netdev.js`, `NDEV`): `netDevAll` (lippu jokaiselle, `{t:'dev',on,tk}`), `netDevApply` (`hmo_devg`, `hmo_netcarry`, `NET.ending` ennen latausta – KORJAUKSET 207),
+  `netCarryTake`, `netDevSpawnG`/`netDevData` (`dsp`, `NDEV_SPAWN_R` 14 m), `netDevRowHTML`; welcome sisältää `dev` ja aina lipun; `netSess` `dev`.
+  ai.js `tpUnseen()` (korvaa `devOn('unseen')`), sijaintilippu 2048, `netMobTgt` näkymätön viimeisenä; vieraalla `timeSpd()` = isännän `ts` (env), `worldSpd()` 1.
+- Reilu peli (save.js): `fairGate(L,i,go)`, `worldMarkDev`, `worldGuestSeen` (meta `.gn`, enintään 12), `saveGame` merkitsee `.dev`; kortin merkki `.wTag.dev`.
+- DEV-salasana `DEV_PW` 060648 (settings.js; vieraana kytkin kertoo, että DEV:n antaa isäntä).
+- Testit: nettest + 8 (pysyvä koodi, Uusi koodi pysyvä, kopio oma koodi, DEV-esto ilman omaa DEV:iä, DEV kaikille lukittuun peliin, vieraan DEV-rajat, DEV pois),
+  tarkistus +1 rivi v4.49 (2 riviä päivitetty: v2.15 tpUnseen, DEV-salasana).
+
+- Uusi `js/netmobs.js` (`NMOB`; nimi ei `NETM`, se on netmenu.js:n – KORJAUKSET 202). Viestit: isäntä → vieras `mc` (luonti: nid, tyyppi, koko, liput
+  puukko/jousi, maxHp, tila), `ms` (`l` lähellä, `f` kaukana; tila = [x,y,z,suunta,HP,tila,lisät]), `mk` (kuolema: nid, tappaja, tuhka, aurinko), `mr` (poisto),
+  `hurt` (`l` = osumat {d vahinko, x/z lähde, n nimi, ty tyyppi, b pomo, c osumaääni, sz koko} tai {ig:1} sytytys; `kb` tönäisy [kbx,kbz,vy]), `mmsg` (olennon viesti vieraalle), `arw` (nuoli kaikille); vieras → isäntä `mh` (osuma:
+  nid, vahinko, dt, kx, kz, kb), `mi` (sytytys), `arw` (oma nuoli), `rsp` (herääminen). Sijaintiviesti 9 kenttää (`netMyState`: liput soihtu 32, teltta 64,
+  liha 128, suoja 256, isku 512, torjunta 1024; terveys 0–1); vieraan hahmon isku- ja torjunta-asento netplayers.js `npAnim`.
+- Arvot: `NM_NEAR` 50 m, `NM_FAR` 130 m, `NM_HZ` 10, `NM_FAR_T` 0,5 s, `NM_CAP_R` 120 m (synnytyksen enimmäismäärän säde), `NM_DMG_MAX` 250,
+  `NM_MELEE_R` 9 m, `NM_ARROW_R` 160 m, `NM_SHOT_T` 8 s, `NM_HIT_RATE` 14/s, `NM_TGT_K` 1,5, `NM_AGGRO_T` 10 s, nukkejen viive `NM_DL_NEAR` 0,15 s /
+  `NM_DL_FAR` 0,75 s, nuolten näyttösäde `NM_ARW_R` 150 m, sytytyksen väli `NM_IG_T` 3 s, heräämisen raivaus `NM_RSP_R` 25 m.
+- Pelin tiedostot: ai.js `TP` + `tpMaxHp`/`tpMeat`/`tpArmedW`/`tpMsg`, `spawner` → `spawnFor` (oma ajastin pelaajittain), `m.nAk` iskulaskuri, `refreshFire`
+  `netTorches`; actions.js `damageMob` (`netMobHitG`/`nmHitSrc`/`m.hitBy`), `igniteMob`, `killMob` → `mobKillStats`, `burnVisTick`; state.js `shootArrow`
+  `netArrowEv`, `updateProjs` (`'vis'`, `netProjHitG`); player.js `respawnClear` (35 m raivaus omaksi funktioksi); story.js `updateSites` `netGuardNear`;
+  main.js `netDeadStep`; effects.js `bornScared` lukee `TP`:tä.
+- Pomot, luolasto ja ulottuvuudet: isäntä laskee kuten ennen (vaihe 5). Vieraan hautakasa ja reppu vieraan omia (vaihe 4).
+- Testit: nettest 86 × OK (+11 vaihe 3: nukke, kohde + takaa-ajo, hurt, interpolointi, vieraan lyönti, nuoli, tappo + XP, saalis, herääminen,
+  synnytys + vieras ei synnytä, isännän kuolema ei pysäytä maailmaa), tarkistus.mjs KAIKKI OK (+1 rivi v4.48, 5 riviä päivitetty; v4.14 kuivaan paikkaan, KORJAUKSET 205).
 
 ### v4.47 = m0.04 (Online vaihe 2: yhteinen maailma, 16.12.)
 - Uusi `js/networld.js` (`NETW`): isännän skannaus `nwHostScan` (0,1 s rakenne/esineet, 0,5 s osien tila `pieceSaveData`-JSON), solmujen koukut

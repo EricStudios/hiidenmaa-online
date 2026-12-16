@@ -10,10 +10,11 @@ const _hitl=[];
 let fireSrc=[],fireT=0;
 function refreshFire(dt){fireT-=dt;if(fireT>0)return;fireT=.4;fireSrc.length=0;
   for(const p of pieces){if(isFirePiece(p.t)&&fireLit(p))fireSrc.push({x:p.x,z:p.z,r:7});else if(isTorch(p.t)&&p.data.burn>0)fireSrc.push({x:p.x,z:p.z,r:5});}
-  if(torchLit()&&!P.inDun)fireSrc.push({x:P.pos.x,z:P.pos.z,r:6,torch:1});}
+  if(torchLit()&&!P.inDun)fireSrc.push({x:P.pos.x,z:P.pos.z,r:6,torch:1});
+  if(typeof netTorches==='function')netTorches(fireSrc);}   /* v4.48 vieraiden soihdut pelottavat olentoja (isäntä) */
 // Lähin avaus (ovi tai ikkuna), jonka mobi voi hajottaa päästäkseen pelaajan luo.
 function nearestOpening(m){let best=null,bd=1e9;for(const p of pieces){const b=bt(p.t);if((b!=='ovi'&&b!=='ikkunaseina')||PIECES[p.t].mobProof||(b==='ovi'&&p.data.open))continue;
-  const d=dist2(p.x,p.z,m.pos.x,m.pos.z);if(d<bd&&d<35*35&&dist2(p.x,p.z,P.pos.x,P.pos.z)<28*28){bd=d;best=p;}}return best;}
+  const d=dist2(p.x,p.z,m.pos.x,m.pos.z);if(d<bd&&d<35*35&&dist2(p.x,p.z,TP.pos.x,TP.pos.z)<28*28){bd=d;best=p;}}return best;}
 /* v2.08 PIIRITYS: MOB_MEM = muistiaika (s) viimeisestä kerrasta kun vihollinen näki pelaajan tai osui/sai osuman. siegeTarget: pelaajan lähellä
    (14 m) olevista osista – suljettu ovi, jos sen kestävyys on pienempi kuin lähimmän seinän (seinä, aukko-/lasi-ikkuna, terva-/kiviseinä), muuten lähin
    seinä (lasi ei ole erikoisasemassa). packAlert: saman lajin viholliset 20 m säteellä liittyvät jahtiin/piiritykseen. */
@@ -25,25 +26,38 @@ const CHASE_MEM=MOB_MEM*.6;function chaseKnows(m){return playTime-(m.seenT??-99)
 // pelaajan vain FORT_MEM s (sitten luopuu). Muuri estää näkemisen (collision.js lw).
 const FORT_MEM=3,FORT_IN=5.1;
 function fortIn(x,z){for(const k in FORT){const L=LOC[k];if(L&&dist2(x,z,L.x,L.z)<FORT_IN*FORT_IN)return k;}return null;}
-function fortLost(m){if(m.los||m.dun||P.inDun)return false;const a=fortIn(m.pos.x,m.pos.z),b=fortIn(P.pos.x,P.pos.z);return a!==b&&playTime-(m.seenT??-99)>FORT_MEM;}
+function fortLost(m){if(m.los||m.dun||TP.inDun)return false;const a=fortIn(m.pos.x,m.pos.z),b=fortIn(TP.pos.x,TP.pos.z);return a!==b&&playTime-(m.seenT??-99)>FORT_MEM;}
 function siegeTarget(m){let door=null,dd=1e9,wall=null,wd=1e9;
-  for(const p of pieces){const def=PIECES[p.t],b=bt(p.t);if(def.mobProof||def.snap!=='wall')continue;if(dist2(p.x,p.z,P.pos.x,P.pos.z)>14*14)continue;const d=dist2(p.x,p.z,m.pos.x,m.pos.z);if(d>40*40||Math.abs(p.y-m.pos.y)>1.6)continue;
+  for(const p of pieces){const def=PIECES[p.t],b=bt(p.t);if(def.mobProof||def.snap!=='wall')continue;if(dist2(p.x,p.z,TP.pos.x,TP.pos.z)>14*14)continue;const d=dist2(p.x,p.z,m.pos.x,m.pos.z);if(d>40*40||Math.abs(p.y-m.pos.y)>1.6)continue;
     if(b==='ovi'){if(p.data.open)continue;if(d<dd){dd=d;door=p;}}else if(SIEGE_WALLS.has(b)&&d<wd){wd=d;wall=p;}}
   if(door&&(!wall||door.hp<wall.hp))return door;return wall||door;}
 function packAlert(m){if(m.def.stalk)return;for(const o of mobs){if(o===m||o.dead||o.type!==m.type||!!o.dun!==!!m.dun||o.def.stalk)continue;if(dist2(o.pos.x,o.pos.z,m.pos.x,m.pos.z)>20*20)continue;
-    o.seenT=playTime;o.lastPX=P.pos.x;o.lastPZ=P.pos.z;if(o.def.ai==='neutral')o.angry=true;else if(o.def.ai!=='hostile')continue;if(o.state!=='chase'){o.state='chase';o.forgetT=0;}}}
+    o.seenT=playTime;o.lastPX=TP.pos.x;o.lastPZ=TP.pos.z;if(o.def.ai==='neutral')o.angry=true;else if(o.def.ai!=='hostile')continue;if(o.state!=='chase'){o.state='chase';o.forgetT=0;}}}
+/* v4.48 Online vaihe 3: TP = kohdepelaaja, jota juuri päivittyvä olento seuraa. Yksinpelissä aina P (sama olio → täsmälleen ennallaan).
+   Moninpelin isännällä netMobTgt valitsee lähimmän pelaajan samasta tilasta (netmobs.js; vieraan kohde = sijaintiproksi, jolla samat kentät kuin P:llä:
+   pos, vel, crouch, running, dead, spawnProt, inTent, inDun, uncrouchT, zone, hp). Mob-tekoäly lukee pelaajan tiedot aina TP:stä, ei P:stä.
+   Näkyvyys (sumu) ja äänet ovat oman näkymän asioita → niissä P. Vieraalla olennot ovat isännän nukkeja (netMobDolls). */
+let TP=P;
+function tpMaxHp(){return TP===P?maxHp():TP.mhp||100;}
+function tpMeat(){return TP===P?(invCount('liha')+invCount('pienliha')+invCount('suurliha'))>0:!!TP.meat;}
+function tpArmedW(){return TP===P?curWeapon():{cat:TP.wcat||''};}
+function tpUnseen(){return TP===P?devOn('unseen'):!!TP.unseen;}   /* v4.49 DEV Näkymätön kohdepelaajalle */
+function tpMsg(t,c){if(TP===P)msg(t,c);else if(typeof netMsgG==='function')netMsgG(TP,t,c);}
 function updateMobs(dt){
+  if(typeof netMobDolls==='function'&&netMobDolls(dt))return;   /* v4.48 vieras: isännän olennot nukkeina (netmobs.js) */
   refreshFire(dt);
+  const mpT=typeof netMobTgt==='function';
   for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];HURT_K=m.def.ai==='boss'||m.def.ai==='rboss'?1.2:m.guard?1.8:1;
     if(m.dead){if(m.dunFogHid){m.dunFogHid=0;m.f.g.visible=true;}   /* v4.18 sumurajaus pois kuolinanimaatiolta */if(m.born!==undefined)bornEnd(m);if(m.fireFx)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
-    const d=m.def,dx=P.pos.x-m.pos.x,dz=P.pos.z-m.pos.z,dist=Math.hypot(dx,dz);
+    TP=mpT?netMobTgt(m):P;
+    const d=m.def,dx=TP.pos.x-m.pos.x,dz=TP.pos.z-m.pos.z,dist=Math.hypot(dx,dz),dl=TP===P?dist:Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z);   /* dl = etäisyys omaan näkymään */
     if(!m.dun&&m!==boss&&dist>120){mobRemove(m);continue;}
     // Piirtoetäisyyden ulkopuolella (sumun takana) mobia ei piirretä eikä animoida
-    if(m!==boss&&!m.dun){const far=dist>scene.fog.far+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
+    if(m!==boss&&!m.dun){const far=dl>scene.fog.far+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
     /* v4.18 SUORITUSKYKY: ulottuvuuden olennot (64–160 osaa kukin) piirrettiin 100+ m päästä, vaikka sumu peittää kaiken fog.far-rajalla (28–40 m) –
        yli puolet ulottuvuuden piirtokutsuista. Sama raja kuin maailmassa (+DUN_FOG_PAD). Pomot (rboss) pois: niiden näkyvyys on herätyksen hallinnassa. */
-    else if(m.dun&&P.inDun&&d.ai!=='rboss'&&m.born===undefined){const far=dist>scene.fog.far+DUN_FOG_PAD;if(far===m.f.g.visible){m.f.g.visible=!far;if(far)m.dunFogHid=1;else m.dunFogHid=0;}}
-    if(m.dun!==P.inDun){continue;}
+    else if(m.dun&&P.inDun&&d.ai!=='rboss'&&m.born===undefined){const far=dl>scene.fog.far+DUN_FOG_PAD;if(far===m.f.g.visible){m.f.g.visible=!far;if(far)m.dunFogHid=1;else m.dunFogHid=0;}}
+    if(m.dun!==TP.inDun){continue;}
     m.flash=Math.max(0,m.flash-dt);for(const mt of m.mats)mt.emissive.setHex(m.flash>0?0x661111:0x000000);
     if(m.born!==undefined&&bornTick(m,dt,dist))continue;   // v2.14 syntyanimaatio (nousee makuulta)
     if(m.type==='emakko'&&!m.dun)famPlan(m,dt,dist);if(m.fam&&famStep(m,dt,dist))continue;   // v2.14 emakon ja porsaiden perhehetket
@@ -64,14 +78,14 @@ function updateMobs(dt){
     if(d.ai==='boss'||d.ai==='rboss')bossTrample(m,dt);   // v1.99: pomo murskaa alleen jäävät rakennelmat ja puut
     if(d.ai==='boss'){bossAI(m,dt,dx,dz,dist);continue;}
     if(d.ai==='rboss'){realmBossAI(m,dt,dx,dz,dist);continue;}
-    const night=isNight()&&!P.inDun;
+    const night=isNight()&&!TP.inDun;
     const hostile=d.ai==='hostile'||(d.ai==='neutral'&&m.angry);
-    const aggroR=(d.aggro||12)*(night?1.35:1)*(P.crouch?.5:1);
+    const aggroR=(d.aggro||12)*(night?1.35:1)*(TP.crouch?.5:1);
     // Näköyhteys (välimuistissa, tarkistus ~5 kertaa sekunnissa): ilman sitä ei aloiteta eikä jatketa jahtia.
-    // v2.98 teltassa (P.inTent) olennot eivät näe pelaajaa kuin aivan vierestä (TENT_SEE), kuten seinien takaa
-    m.losT=(m.losT||0)-dt;if(m.losT<=0){m.losT=.2+Math.random()*.1;m.los=dist<45&&!devOn('unseen')&&!(P.inTent&&dist>TENT_SEE)&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true);if(m.los&&m.state==='chase'){m.seenT=playTime;m.lastPX=P.pos.x;m.lastPZ=P.pos.z;}}   // v2.08: suljettu ovi estää näkemisen (lasi ei)
+    // v2.98 teltassa (TP.inTent) olennot eivät näe pelaajaa kuin aivan vierestä (TENT_SEE), kuten seinien takaa
+    m.losT=(m.losT||0)-dt;if(m.losT<=0){m.losT=.2+Math.random()*.1;m.los=dist<45&&!tpUnseen()&&!(TP.inTent&&dist>TENT_SEE)&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true);if(m.los&&m.state==='chase'){m.seenT=playTime;m.lastPX=TP.pos.x;m.lastPZ=TP.pos.z;}}   // v2.08: suljettu ovi estää näkemisen (lasi ei)
     // v2.15 DEV Näkymätön: olennot eivät näe eivätkä kuule pelaajaa; jahti ja suuttumus loppuvat, ellei pelaaja ole lyönyt alle 10 s sitten
-    if(devOn('unseen')&&playTime-(m.pHit??-99)>10){m.los=false;if(m.state==='chase'){m.state='idle';m.siege=null;m.thru=0;m.seenT=-99;m.wind=0;}m.angry=false;if(playTime-m.lastHit<10)m.lastHit=-99;}
+    if(tpUnseen()&&playTime-(m.pHit??-99)>10){m.los=false;if(m.state==='chase'){m.state='idle';m.siege=null;m.thru=0;m.seenT=-99;m.wind=0;}m.angry=false;if(playTime-m.lastHit<10)m.lastHit=-99;}
     m.noLos=m.state==='chase'&&!m.los?(m.noLos||0)+dt:0;
     // Pelko: tuli ja soihtu ajavat kaikki viholliset ja eläimet pois päin (myös vihaiset). Vartija ja ylimys eivät pelkää.
     if(m.type!=='ylimys'&&!m.guard){let fs=null,fd=1e9;   // v1.39: vartijat eivät pelkää tulta (pomot käsitellään ennen tätä)
@@ -83,13 +97,13 @@ function updateMobs(dt){
     // v0.97 (kohta 12): alue ×2. Alueen rajalla vartija ei seuraa pidemmälle vaan jää rajalle seisomaan ja taistelemaan; 1–10 s (arvottu)
     // kuluttua se alkaa palata alueelleen (ja paranee kuten ennen), kunnes huomaa pelaajan taas alueen sisällä.
     let atBorder=false;
-    if(m.guard){const gx=m.guard.x-m.pos.x,gz=m.guard.z-m.pos.z,gd=Math.hypot(gx,gz),pIn=dist2(P.pos.x,P.pos.z,m.guard.x,m.guard.z)<m.guard.r*m.guard.r;
+    if(m.guard){const gx=m.guard.x-m.pos.x,gz=m.guard.z-m.pos.z,gd=Math.hypot(gx,gz),pIn=dist2(TP.pos.x,TP.pos.z,m.guard.x,m.guard.z)<m.guard.r*m.guard.r;
       // v1.09 (lista 2, kohta 2): paluu kävellen (d.walk, esim. 20 m ≈ 10 s), paranee vain 1 %/s. Paluu keskeytyy, jos pelaaja tulee
       // alle 8 m päähän (myös alueen ulkopuolella) tai näkyy alueen sisällä. Keskeytyksen jälkeen (m.intr) vartija taistelee alueen
       // ulkopuolellakin niin kauan kuin pelaaja on alle 8 m päässä; kun pelaaja on kauempana, arvotaan uusi 1–10 s paluuajastin.
-      if(m.ret&&!P.dead&&!devOn('unseen')&&(dist<8||pIn&&m.los&&dist<(d.aggro||12)*1.35)){m.ret=false;m.retT=0;m.intr=gd>m.guard.r;m.state='chase';}
-      const engaged=m.intr&&dist<8&&!P.dead;
-      if(!m.ret&&gd>m.guard.r&&!engaged){atBorder=true;if(!(m.retT>0))m.retT=1+Math.random()*9;m.retT-=dt;if(m.retT<=0||P.dead){m.ret=true;m.retT=0;m.intr=false;}}
+      if(m.ret&&!TP.dead&&!tpUnseen()&&(dist<8||pIn&&m.los&&dist<(d.aggro||12)*1.35)){m.ret=false;m.retT=0;m.intr=gd>m.guard.r;m.state='chase';}
+      const engaged=m.intr&&dist<8&&!TP.dead;
+      if(!m.ret&&gd>m.guard.r&&!engaged){atBorder=true;if(!(m.retT>0))m.retT=1+Math.random()*9;m.retT-=dt;if(m.retT<=0||TP.dead){m.ret=true;m.retT=0;m.intr=false;}}
       else if(engaged)m.retT=0;
       else if(!m.ret&&gd<m.guard.r*.9){m.retT=0;m.intr=false;}
       if(m.ret){m.state='idle';m.wind=0;if(gd<3)m.ret=false;else{moveMob(m,gx,gz,d.walk||d.run*.5,dt);animMob(m,dt);m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.01*dt);continue;}}}
@@ -108,23 +122,23 @@ function updateMobs(dt){
     if(d.ai==='flee'){// säikähdysetäisyys: kävely 7 m, juoksu 16 m, ase kädessä ×1.4. Vahingoitettu pelkää 10 s.
       // Kyykyssä (v0.70): paikallaan ei huomata lainkaan; hiipiessä vain 1,5 m (eläin katsoo pelaajaa kohti) tai 0,9 m (selin), jotta
       // hiiviskelyisku ylettyy (aseen ulottuma ~2,3 m). Ennen kyykky = 3,5 m ja alle 4 m aina → eläin pakeni ennen kuin ylettyi lyömään.
-      const w=curWeapon(),armed=(w.cat==='weapon'||w.cat==='bow')&&!P.crouch,mv=Math.hypot(P.vel.x,P.vel.z)>.3,face=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1)>0;
-      const pr=d.per||{};const hid=P.crouch||playTime-(P.uncrouchT||-9)<.1||devOn('unseen');let sr=hid?0:P.running?16:7;   /* v1.39 (lista 4, kohta 1): kyykyssä ei huomata lainkaan; noustessa 0,1 s viive */if(armed)sr*=1.4;sr*=pr.scare||1;if(m.orphan)sr*=2;   /* v2.14: emonsa menettäneet porsaat pelkäävät 2× kauempaa */
+      const w=tpArmedW(),armed=(w.cat==='weapon'||w.cat==='bow')&&!TP.crouch,mv=Math.hypot(TP.vel.x,TP.vel.z)>.3,face=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1)>0;
+      const pr=d.per||{};const hid=TP.crouch||playTime-(TP.uncrouchT||-9)<.1||tpUnseen();let sr=hid?0:TP.running?16:7;   /* v1.39 (lista 4, kohta 1): kyykyssä ei huomata lainkaan; noustessa 0,1 s viive */if(armed)sr*=1.4;sr*=pr.scare||1;if(m.orphan)sr*=2;   /* v2.14: emonsa menettäneet porsaat pelkäävät 2× kauempaa */
       // v0.85 luonteet: jänis jähmettyy ensin (ellei pelaaja ole aivan vieressä), kettu jää katsomaan matkan päästä, poro-lauma pakenee yhdessä
-      const scared=hurt||(!P.dead&&dist<sr&&(m.los||P.crouch||dist<4));
+      const scared=hurt||(!TP.dead&&dist<sr&&(m.los||TP.crouch||dist<4));
       if(scared){if(m.state!=='flee'&&m.state!=='freeze'){if(pr.freeze&&!hurt&&dist>sr*.45){m.state='freeze';m.frzT=pr.freeze*(.7+Math.random()*.6);}else startFlee(m,dx,dz);}
         else if(m.state==='freeze'&&(hurt||dist<sr*.45))startFlee(m,dx,dz);}
       else if(m.state==='flee'&&dist>(pr.safe||28)*(m.orphan?2:1)&&!m.fly)m.state='idle';
-      else if(pr.curious&&m.state!=='flee'&&!P.dead&&!hid&&dist<26&&m.los)m.state='watch';
+      else if(pr.curious&&m.state!=='flee'&&!TP.dead&&!hid&&dist<26&&m.los)m.state='watch';
       else if(m.state==='watch')m.state='idle';
       if(m.state==='freeze'){m.frzT-=dt;m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(3,dt));if(m.frzT<=0)startFlee(m,dx,dz);moveMob(m,0,0,0,dt);animMob(m,dt);continue;}
       if(m.state==='watch'){m.actSnd='nuuhkiminen';m.actT=playTime;   /* v2.23: nuuhkiminen soi silmukkana niin kauan kuin eläin katsoo sinua (tgTick) */m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(2.5,dt));moveMob(m,0,0,0,dt);animMob(m,dt);continue;}
       if(m.fly){flyMob(m,dt);animMob(m,dt);continue;}}
-    else if(hostile&&!P.dead&&!(P.spawnProt>0)&&!(m.forgetT>0)&&((m.los&&dist<aggroR)||hurt)&&Math.abs(P.pos.y-m.pos.y)<6){if(m.state!=='chase'){m.seenT=playTime;m.lastPX=P.pos.x;m.lastPZ=P.pos.z;packAlert(m);}m.state='chase';}
+    else if(hostile&&!TP.dead&&!(TP.spawnProt>0)&&!(m.forgetT>0)&&((m.los&&dist<aggroR)||hurt)&&Math.abs(TP.pos.y-m.pos.y)<6){if(m.state!=='chase'){m.seenT=playTime;m.lastPX=TP.pos.x;m.lastPZ=TP.pos.z;packAlert(m);}m.state='chase';}
     /* v2.08: jahti jatkuu niin kauan kuin vihollinen muistaa pelaajan (MOB_MEM 30 s viimeisestä näkemisestä/osumasta), vaikka näköyhteys katkeaisi
        (esim. pelaaja pakenee taloon) → piiritys. Muistin loputtua rauhoittuu; talon sisällä ollessaan poistuu murtokohdasta ulos (tila 'exit'). */
-    else if(m.state==='chase'&&!hurt&&(P.dead||(!d.stalk&&((dist>aggroR*1.6&&m.los)||!chaseKnows(m)||fortLost(m))))){m.state='idle';m.siege=null;if(fortLost(m))m.seenT=-99;if(!chaseKnows(m)){m.angry=false;m.lastHit=-99;}m.noLos=0;
-      if(m.breach&&dist2(m.pos.x,m.pos.z,m.breach.x,m.breach.z)<10*10){const ux=m.breach.x-(m.lastPX??P.pos.x),uz=m.breach.z-(m.lastPZ??P.pos.z),ul=Math.hypot(ux,uz)||1;m.exitP={x:m.breach.x+ux/ul*4,z:m.breach.z+uz/ul*4};m.exitT=10;m.state='exit';}m.breach=null;}
+    else if(m.state==='chase'&&!hurt&&(TP.dead||(!d.stalk&&((dist>aggroR*1.6&&m.los)||!chaseKnows(m)||fortLost(m))))){m.state='idle';m.siege=null;if(fortLost(m))m.seenT=-99;if(!chaseKnows(m)){m.angry=false;m.lastHit=-99;}m.noLos=0;
+      if(m.breach&&dist2(m.pos.x,m.pos.z,m.breach.x,m.breach.z)<10*10){const ux=m.breach.x-(m.lastPX??TP.pos.x),uz=m.breach.z-(m.lastPZ??TP.pos.z),ul=Math.hypot(ux,uz)||1;m.exitP={x:m.breach.x+ux/ul*4,z:m.breach.z+uz/ul*4};m.exitT=10;m.state='exit';}m.breach=null;}
     if(m.state==='flee'){// pakosuunta pois pelaajasta satunnaisella poikkeamalla, vaihtuu 1.2–3 s välein
       const zig=d.per&&d.per.zig;m.fleeT=(m.fleeT||0)-dt;if(m.fleeT<=0){m.fleeT=zig?.35+Math.random()*.35:1.2+Math.random()*1.8;m.fleeA=(m.herdA??Math.atan2(-dx,-dz))+(Math.random()-.5)*(zig?2.2:hurt?1.6:.8);m.herdA=null;}
       tx=Math.sin(m.fleeA);tz=Math.cos(m.fleeA);spd=d.run;}
@@ -135,16 +149,16 @@ function updateMobs(dt){
       if(ar){if(ar.aim){tx=0;tz=0;}else{tx=dx;tz=dz;}spd=ar.spd;}else{
       if(!m.siege&&!m.thru&&!m.los&&m.noLos>1&&dist<30&&m.wind<=0&&(m.sgT=(m.sgT||0)-dt)<=0){m.sgT=.5;m.siege=siegeTarget(m);if(m.siege)packAlert(m);}   // v2.08: ei näe (talossa) → piiritys (haku 0,5 s välein)
       if(m.lunge){}   // v2.25 karhun syöksy (bearLunge alla)
-      else if(m.wind>0){m.wind-=dt;if(m.wind<=0){tgSnd(m,'huitaisu');if(mobReach(m,dist)<d.range+.25&&!P.dead&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true)){const f=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(f>.5){mobHurtP(m,d.dmg,m.pos.x,m.pos.z);if(d.kb&&!P.dead){P.kbx=dx/(dist||1)*d.kb;P.kbz=dz/(dist||1)*d.kb;P.vy=Math.max(P.vy,d.kb*.25);}}}m.atkCd=d.cd;}}
-      else if(d.mobile&&m.f.animal&&m.atkCd<=0&&dist>d.range*.85&&dist<d.range+3.2*lungeK(m)&&playTime-(m.lgT??-9)>4&&!m.siege&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true)){m.lunge={t:0};m.lgT=playTime;}
-      else if(mobReach(m,dist)<d.range+.2&&m.atkCd<=0&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true)){m.wind=MOB_WIND;}
-      else if(!m.siege&&m.atkCd<=0&&mobReach(m,dist)<d.range+1&&!losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true))m.siege=siegeTarget(m);
+      else if(m.wind>0){m.wind-=dt;if(m.wind<=0){tgSnd(m,'huitaisu');if(mobReach(m,dist)<d.range+.25&&!TP.dead&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){const f=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(f>.5){mobHurtP(m,d.dmg,m.pos.x,m.pos.z);if(d.kb&&!TP.dead){TP.kbx=dx/(dist||1)*d.kb;TP.kbz=dz/(dist||1)*d.kb;TP.vy=Math.max(TP.vy,d.kb*.25);}}}m.atkCd=d.cd;}}
+      else if(d.mobile&&m.f.animal&&m.atkCd<=0&&dist>d.range*.85&&dist<d.range+3.2*lungeK(m)&&playTime-(m.lgT??-9)>4&&!m.siege&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){m.lunge={t:0};m.lgT=playTime;}
+      else if(mobReach(m,dist)<d.range+.2&&m.atkCd<=0&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){m.wind=MOB_WIND;m.nAk=(m.nAk|0)+1;}   /* v4.48 iskulaskuri (vieraan nukke näyttää iskun) */
+      else if(!m.siege&&m.atkCd<=0&&mobReach(m,dist)<d.range+1&&!losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true))m.siege=siegeTarget(m);
       else if(dist>d.range*.8){tx=dx;tz=dz;spd=d.run;}
       // Piiritys: jos seinät estävät tien, mobi menee lähimmälle ovelle tai ikkunalle ja hajottaa sen (2× vahinko).
       if(m.siege&&!pieces.includes(m.siege)){m.breach={x:m.siege.x,z:m.siege.z};m.siege=null;m.thru=1;}   // v2.08: murtokohta muistiin (sisään ja ulos sitä kautta)
       // v2.08: murron jälkeen kulkee aukosta sisään (aukon kohta → 1,5 m sisäpuolelle), kunnes näkee pelaajan
       // vaiheet: 1 = 1,8 m aukon ulkopuolelle (kiertää kulman), 2 = aukkoon, 3 = 1,5 m sisäpuolelle
-      if(m.thru&&!m.siege&&m.breach){if(m.los&&m.thru>=2)m.thru=0;else{const lx=(m.lastPX??P.pos.x)-m.breach.x,lz=(m.lastPZ??P.pos.z)-m.breach.z,ll=Math.hypot(lx,lz)||1,o=m.thru===1?-1.8:m.thru===2?0:1.5,gx=m.breach.x+lx/ll*o,gz=m.breach.z+lz/ll*o;
+      if(m.thru&&!m.siege&&m.breach){if(m.los&&m.thru>=2)m.thru=0;else{const lx=(m.lastPX??TP.pos.x)-m.breach.x,lz=(m.lastPZ??TP.pos.z)-m.breach.z,ll=Math.hypot(lx,lz)||1,o=m.thru===1?-1.8:m.thru===2?0:1.5,gx=m.breach.x+lx/ll*o,gz=m.breach.z+lz/ll*o;
         if(Math.hypot(gx-m.pos.x,gz-m.pos.z)<.8)m.thru=m.thru>=3?0:m.thru+1;else if(m.wind<=0){tx=gx-m.pos.x;tz=gz-m.pos.z;spd=d.run;}}}
       if(!m.siege&&m.stuck>(m.thru?1.5:.5)&&m.wind<=0){m.siege=siegeTarget(m);if(m.siege)m.thru=0;}
       if(m.siege&&m.wind<=0){const sx=m.siege.x-m.pos.x,sz=m.siege.z-m.pos.z,sd=Math.hypot(sx,sz);
@@ -163,7 +177,7 @@ function updateMobs(dt){
     animMob(m,dt);
     if(m.archer)archerPose(m,dt);   // v1.88: jousen asento kuten pelaajalla
   }
-  HURT_K=1;
+  HURT_K=1;TP=P;if(mpT&&typeof nmAfterMobs==='function')nmAfterMobs();   /* v4.48 vieraiden osumat viesteinä */
   // separation
   for(let i=0;i<mobs.length;i++)for(let j=i+1;j<mobs.length;j++){const a=mobs[i],b=mobs[j];if(a.dead||b.dead)continue;const dx=b.pos.x-a.pos.x,dz=b.pos.z-a.pos.z,d=Math.hypot(dx,dz),r=a.def.r+b.def.r;if(d<r&&d>.001){const k=(r-d)/2/d;a.pos.x-=dx*k;a.pos.z-=dz*k;b.pos.x+=dx*k;b.pos.z+=dz*k;}}
 }
@@ -172,16 +186,16 @@ function updateMobs(dt){
 function temperAI(m,dt,dx,dz,dist,hurt,night){const d=m.def,t=d.temper;
   if(m.angry&&!hurt&&playTime-m.lastHit>12&&dist>(d.aggro||12)*1.3){m.angry=false;m.rolled=0;if(m.state==='chase')m.state='idle';}
   if(m.state==='flee'){if(dist>(d.per&&d.per.safe||28)&&!hurt)m.state='idle';else if(!m.angry)return false;}
-  if(m.angry||P.dead||P.inDun!==!!m.dun)return false;
-  const anger=(txt,lh=6)=>{m.angry=true;m.lastHit=playTime-lh;m.state='chase';m.seenT=playTime;m.lastPX=P.pos.x;m.lastPZ=P.pos.z;   /* v2.14: suuttunut tietää pelaajan sijainnin (muuten jahti loppui heti, KORJAUKSET 43) *//* v2.10: tiedostoääni (creTick) korvaa karjaisun → ei kahta päällekkäin */if(!creRes(m.type,'aggro')&&creAngerOk(m))sfx('roar',t==='elk'?.7:t==='sow'?1.1:1.6,.5);if(txt&&playTime-(m.growlT||-99)>20){m.growlT=playTime;msg(txt,'warn');}};
+  if(m.angry||TP.dead||TP.inDun!==!!m.dun)return false;
+  const anger=(txt,lh=6)=>{m.angry=true;m.lastHit=playTime-lh;m.state='chase';m.seenT=playTime;m.lastPX=TP.pos.x;m.lastPZ=TP.pos.z;   /* v2.14: suuttunut tietää pelaajan sijainnin (muuten jahti loppui heti, KORJAUKSET 43) *//* v2.10: tiedostoääni (creTick) korvaa karjaisun → ei kahta päällekkäin */if(TP===P&&!creRes(m.type,'aggro')&&creAngerOk(m))sfx('roar',t==='elk'?.7:t==='sow'?1.1:1.6,.5);if(txt&&playTime-(m.growlT||-99)>20){m.growlT=playTime;tpMsg(txt,'warn');}};   /* v4.48 viesti kohdepelaajalle */
   if(t==='sow'&&playTime-(m.pigScare??-99)<3){anger('Emakko puolustaa porsaitaan!',1);return false;}   // v2.14: oma porsas säikähti pelaajaa → suuttuu missä tahansa porsas onkin
-  if(P.crouch||playTime-(P.uncrouchT||-9)<.1||devOn('unseen'))return false;   // v1.39: kyykyssä eläin ei huomaa (v2.15: DEV Näkymätön)
+  if(TP.crouch||playTime-(TP.uncrouchT||-9)<.1||tpUnseen())return false;   // v1.39: kyykyssä eläin ei huomaa (v2.15: DEV Näkymätön)
   const see=m.los&&dist<(d.aggro||12);
   if(t==='elk'){if(dist>15)m.rolled=0;if(dist<6&&!m.rolled&&m.los){m.rolled=1;if(Math.random()<.35)anger('Hirvi suuttuu ja ryntää päin!');else startFlee(m,dx,dz);}}
-  else if(t==='lynx'){if(night&&P.hp<maxHp()*.5&&see)anger('Ilves vaanii heikentynyttä saalista!');else if(dist<10&&m.los&&m.state!=='flee')startFlee(m,dx,dz);}
-  else if(t==='ahma'){if(see&&(invCount('liha')+invCount('pienliha')+invCount('suurliha'))>0)anger('Ahma haistaa lihan ja hyökkää!');}
-  else if(t==='bear'){if(see&&dist<8)anger('Karhu hyökkää!');else if(m.los&&dist<14&&playTime-(m.growlT||-99)>12){m.growlT=playTime;sfx('roar',.55,.7);msg('Karhu murisee varoittavasti – pysy kaukana!','warn');m.state='idle';m.wander=null;m.yaw=Math.atan2(dx,dz);}}
-  else if(t==='sow'){if(mobs.some(k=>k.mom===m&&!k.dead&&dist2(k.pos.x,k.pos.z,P.pos.x,P.pos.z)<49))anger('Emakko puolustaa porsaitaan!');}
+  else if(t==='lynx'){if(night&&TP.hp<tpMaxHp()*.5&&see)anger('Ilves vaanii heikentynyttä saalista!');else if(dist<10&&m.los&&m.state!=='flee')startFlee(m,dx,dz);}
+  else if(t==='ahma'){if(see&&tpMeat())anger('Ahma haistaa lihan ja hyökkää!');}
+  else if(t==='bear'){if(see&&dist<8)anger('Karhu hyökkää!');else if(m.los&&dist<14&&playTime-(m.growlT||-99)>12){m.growlT=playTime;if(TP===P)sfx('roar',.55,.7);tpMsg('Karhu murisee varoittavasti – pysy kaukana!','warn');m.state='idle';m.wander=null;m.yaw=Math.atan2(dx,dz);}}
+  else if(t==='sow'){if(mobs.some(k=>k.mom===m&&!k.dead&&dist2(k.pos.x,k.pos.z,TP.pos.x,TP.pos.z)<49))anger('Emakko puolustaa porsaitaan!');}
   return false;}
 // v0.88 harvinaiset pelottavat (def.stalk): huomatessaan pelaajan seuraavat 30–60 s (eivät luovu jahdista näköyhteyden katketessa),
 // sitten poistuvat 5 s poispäin ja unohtavat (2 s jonka aikana eivät huomaa). Lyönti poistumisen aikana suututtaa uudelleen.
@@ -193,7 +207,7 @@ function stalkAI(m,dt,dx,dz,dist,hurt){const d=m.def;
   if(!isNight()&&m.state!=='chase'&&dist>45&&!m.dun){mobRemove(m);return true;}   // aamun tullen katoaa (kun ei jahtaa ja on kaukana)
   if(m.leaveT>0){if(hurt&&playTime-m.lastHit<.2){m.leaveT=0;m.stalkT=30+Math.random()*30;m.state='chase';return false;}
     m.leaveT-=dt;m.state='flee';moveMob(m,-dx,-dz,d.run*.8,dt);animMob(m,dt);if(m.leaveT<=0){m.state='idle';m.forgetT=2;m.wander=null;}return true;}
-  if(m.state==='chase'){if(!(m.stalkT>0)){m.stalkT=30+Math.random()*30;if(!m.helloed&&d.hello){m.helloed=1;msg(d.hello,'warn');sfx('roar',.5,.8);shake(.2);}}
+  if(m.state==='chase'){if(!(m.stalkT>0)){m.stalkT=30+Math.random()*30;if(!m.helloed&&d.hello){m.helloed=1;tpMsg(d.hello,'warn');if(TP===P){sfx('roar',.5,.8);shake(.2);}}}
     m.stalkT-=dt;if(m.stalkT<=0){m.leaveT=5;m.stalkT=0;m.state='flee';}}
   return false;}
 const SCARY={aarni:['hiidenkarhu','hiidenhirvi'],forest:['hiidenkarhu','kalmasusi'],moor:['hiidenhirvi','kalmasusi'],tunturi:['kalmasusi'],rakka:['kalmasusi'],suo:['suonakki']};
@@ -250,7 +264,7 @@ function famPlan(sow,dt,dist){if(sow.fam||sow.angry||sow.state!=='idle'||dist<14
   const F={k,t:0,dur:k==='play'?4.5:k==='root'?5:4,sow,kids:k==='nuzzle'?[kids[Math.random()*kids.length|0]]:k==='play'?kids.slice(0,2):kids};sow.fam=F;sow.wander=null;for(const c of F.kids){c.fam=F;c.wander=null;}}
 function famEnd(F){F.sow.fam=null;for(const c of F.kids)c.fam=null;}
 function famStep(m,dt,dist){const F=m.fam,sow=F.sow;
-  if(sow.dead||F.kids.some(c=>c.dead||c.state==='flee'||c.orphan)||sow.angry||sow.state!=='idle'||(dist<12&&!P.crouch)||playTime-m.lastHit<10||F.t>F.dur){famEnd(F);return false;}
+  if(sow.dead||F.kids.some(c=>c.dead||c.state==='flee'||c.orphan)||sow.angry||sow.state!=='idle'||(dist<12&&!TP.crouch)||playTime-m.lastHit<10||F.t>F.dur){famEnd(F);return false;}
   if(m===sow)F.t+=dt;const t=F.t,i=F.kids.indexOf(m),sp=m.def.walk||1.4;let tx=null,tz=null,spd=sp,face=null,hd=0,hop=0;
   if(m===sow){if(F.k==='nuzzle'){face=F.kids[0];hd=.45*sstep(.8,1.4,t)*(1-sstep(F.dur-.6,F.dur,t));}else if(F.k==='root')hd=(m.f.nk?0:.6)+Math.sin(t*6)*.12;else face=F.kids[0];}
   else if(F.k==='nuzzle'){const a=sow.yaw+Math.PI/2,s=Math.cos(sow.yaw)*(m.pos.x-sow.pos.x)-Math.sin(sow.yaw)*(m.pos.z-sow.pos.z)>0?1:-1;tx=sow.pos.x+Math.sin(sow.yaw)*.45+Math.sin(a)*.8*s;tz=sow.pos.z+Math.cos(sow.yaw)*.45+Math.cos(a)*.8*s;face=sow;hd=.25+Math.sin(t*9)*.22;}
@@ -263,12 +277,12 @@ function famStep(m,dt,dist){const F=m.fam,sow=F.sow;
   if(F.k==='root'&&!moving)headDown(m);   // v2.24: tonkiessa kärsä maahan asti
   animMob(m,dt);if(!moving||F.k==='nuzzle'&&m===sow)m.f.head.rotation.x+=hd;if(hop)m.f.g.position.y+=hop;return true;}
 // v2.16: olennon isku osuu pelaajaan → osumaääni (purema/kynsi/isku), vain jos vahinko meni läpi (ei torjuttu)
-function mobHurtP(m,dmg,x,z){const h=P.hp;P.lastMob={n:m.def.n,type:m.type,boss:m.def.ai==='boss'||m.def.ai==='rboss',t:playTime};hurtPlayer(dmg,x,z);   /* v2.73 kuolinsyy */if(P.hp<h||P.dead)tgHit(TG_HIT[m.type]||'isku',P.pos.x,P.pos.y+1.1,P.pos.z,clamp(tgSize(m),.85,1.15));}   // v2.22: osumat/-kansion kategoria
+function mobHurtP(m,dmg,x,z){if(TP!==P&&typeof netHurtG==='function'){netHurtG(TP,m,dmg*HURT_K,x,z);return;}   /* v4.48 kohde on vieras → hurt-viesti (netmobs.js) */const h=P.hp;P.lastMob={n:m.def.n,type:m.type,boss:m.def.ai==='boss'||m.def.ai==='rboss',t:playTime};hurtPlayer(dmg,x,z);   /* v2.73 kuolinsyy */if(P.hp<h||P.dead)tgHit(TG_HIT[m.type]||'isku',P.pos.x,P.pos.y+1.1,P.pos.z,clamp(tgSize(m),.85,1.15));}   // v2.22: osumat/-kansion kategoria
 /* v2.16 SYÖMINEN (TG_EAT, audio.js): rauhallinen eläin (ei vihainen, pelaaja yli 12 m, ei osumaa 10 s:iin) pysähtyy 20–50 s välein (55 %) syömään 3–6 s:
    pää alhaalla nyökkien, syömisääni lajin tavan mukaan (laidun, tonkiminen, rouskutus, nakerrus) – v2.23 silmukkana syömisen ajan. Pelaaja lähelle tai osuma keskeyttää. */
-function eatPlan(m,dt,dist){if(m.state!=='idle'||m.angry||m.fam||m.drink||m.born!==undefined||(dist<12&&!devOn('unseen'))||playTime-m.lastHit<10)return;
+function eatPlan(m,dt,dist){if(m.state!=='idle'||m.angry||m.fam||m.drink||m.born!==undefined||(dist<12&&!tpUnseen())||playTime-m.lastHit<10)return;
   m.eatCd=(m.eatCd??(8+Math.random()*20))-dt;if(m.eatCd>0)return;m.eatCd=20+Math.random()*30;if(Math.random()<.55){m.eatT=3+Math.random()*3;m.eatS=.3;m.wander=null;}}
-function eatStep(m,dt,dist){if((dist<10&&!P.crouch&&!devOn('unseen'))||m.state!=='idle'||m.angry||m.fam||playTime-m.lastHit<1){m.eatT=0;return false;}
+function eatStep(m,dt,dist){if((dist<10&&!TP.crouch&&!tpUnseen())||m.state!=='idle'||m.angry||m.fam||playTime-m.lastHit<1){m.eatT=0;return false;}
   m.eatT-=dt;moveMob(m,0,0,0,dt);headDown(m);animMob(m,dt);m.f.head.rotation.x+=(m.f.nk?0:.65)+Math.sin(playTime*7)*.09;   // v2.24: kaula laskee kuonon maahan
   if(TG_EAT[m.type]){m.actSnd='syominen_'+TG_EAT[m.type];m.actT=playTime;}return true;}   // v2.23: syömisääni silmukkana syömisen ajan (tgTick)
 /* v2.24 PÄÄ ALAS (käyttäjä: "pää menee tarpeeksi alas"): headDown(m, vesi) valitsee kaulan kulman mallin taulukosta nkTab (models.js) niin, että kuonon
@@ -293,11 +307,11 @@ function drinkSpot(m){const f=m.f,sc=f.g.scale.y||1,wy=water.position.y,a0=Math.
       if(wy-sh>.1||!nkPick(f.nkTab,(wy-sh)/sc+.01)||pointBlocked(stx,sh+.6,stz,false,true))break;
       best={r,x:stx,z:stz,fx:x,fz:z};break;}}
   return best;}
-function drinkPlan(m,dt,dist){if(m.state!=='idle'||m.angry||m.fam||m.eatT>0||m.born!==undefined||(dist<14&&!devOn('unseen'))||playTime-m.lastHit<15)return;
+function drinkPlan(m,dt,dist){if(m.state!=='idle'||m.angry||m.fam||m.eatT>0||m.born!==undefined||(dist<14&&!tpUnseen())||playTime-m.lastHit<15)return;
   m.drCd=(m.drCd??(20+Math.random()*60))-dt;if(m.drCd>0)return;m.drCd=70+Math.random()*90;if(Math.random()>.5)return;
   const S=drinkSpot(m);if(S){m.drink={x:S.x,z:S.z,fx:S.fx,fz:S.fz,k:'go',t:0,dur:4+Math.random()*4,ck:0,lx:m.pos.x,lz:m.pos.z};m.wander=null;}}
 function drinkStep(m,dt,dist){const D=m.drink;
-  if((dist<10&&!P.crouch&&!devOn('unseen'))||m.state!=='idle'||m.angry||m.fam||playTime-m.lastHit<1||(D.t+=dt)>(D.k==='go'?30:D.dur)){m.drink=null;return false;}
+  if((dist<10&&!TP.crouch&&!tpUnseen())||m.state!=='idle'||m.angry||m.fam||playTime-m.lastHit<1||(D.t+=dt)>(D.k==='go'?30:D.dur)){m.drink=null;return false;}
   if(D.k==='go'){const ex=D.x-m.pos.x,ez=D.z-m.pos.z;
     if(ex*ex+ez*ez>.3*.3){moveMob(m,ex,ez,m.def.walk||1.4,dt);animMob(m,dt);
       if((D.ck+=dt)>2){if(Math.hypot(m.pos.x-D.lx,m.pos.z-D.lz)<.4){m.drink=null;return false;}D.ck=0;D.lx=m.pos.x;D.lz=m.pos.z;}   // jumissa → luovuta
@@ -320,8 +334,8 @@ function bearLunge(m,dt,dx,dz,dist){const L=m.lunge,d=m.def;L.t+=dt;L.at=playTim
   if(t<c){m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),kExp(10,dt));return[0,0,0];}
   if(t<lp){if(!L.v)L.v=clamp((dist-d.range*.55)/LUNGE.l,2,15*lungeK(m));
     if(!L.hit&&t>=c+LUNGE.l*.72){L.hit=1;tgSnd(m,'huitaisu');
-      if(mobReach(m,dist)<d.range+.6&&!P.dead&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true)){const f=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);
-        if(f>.4||dist<(d.r||1)+.5){mobHurtP(m,d.dmg*1.15,m.pos.x,m.pos.z);if(d.kb&&!P.dead){P.kbx=dx/(dist||1)*d.kb*1.1;P.kbz=dz/(dist||1)*d.kb*1.1;P.vy=Math.max(P.vy,d.kb*.28);}}}}
+      if(mobReach(m,dist)<d.range+.6&&!TP.dead&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){const f=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);
+        if(f>.4||dist<(d.r||1)+.5){mobHurtP(m,d.dmg*1.15,m.pos.x,m.pos.z);if(d.kb&&!TP.dead){TP.kbx=dx/(dist||1)*d.kb*1.1;TP.kbz=dz/(dist||1)*d.kb*1.1;TP.vy=Math.max(TP.vy,d.kb*.28);}}}}
     return[dx,dz,dist>d.range*.5?L.v:0];}
   if(t<lp+LUNGE.r)return[0,0,0];
   m.lunge=null;m.atkCd=d.cd*1.4;return[0,0,0];}
@@ -346,7 +360,7 @@ function startFlee(m,dx,dz){m.state='flee';m.fleeT=0;const pr=m.def.per||{};if(m
 function flyMob(m,dt){const F=m.fly;F.t+=dt;const k=Math.min(1,F.t/F.dur);m.pos.x=lerp(F.x0,F.x1,k);m.pos.z=lerp(F.z0,F.z1,k);
   m.pos.y=lerp(F.y0,terrainH(F.x1,F.z1),k)+Math.sin(k*Math.PI)*F.h;m.speedNow=0;if(k>=1){m.fly=null;m.state='idle';m.t=2+Math.random()*3;}}
 // Iskun ulottuvuus 3D:ssä: vaakaetäisyys + pystyväli mobin iskukohdasta pelaajan vartaloon (0–1,8 m).
-function mobReach(m,dist){const sy=m.pos.y+(m.f.biped?1:.6)*(m.f.s||1),gap=Math.max(0,sy-(P.pos.y+1.8),P.pos.y-sy);return Math.hypot(dist,gap);}
+function mobReach(m,dist){const sy=m.pos.y+(m.f.biped?1:.6)*(m.f.s||1),gap=Math.max(0,sy-(TP.pos.y+1.8),TP.pos.y-sy);return Math.hypot(dist,gap);}
 // Kaikkien vihollisten ja eläinten liikenopeus × MOB_SPD (−15 %, v0.63)
 const MOB_SPD=.85;
 // v1.42 (lista 4, kohta 16): jousikalmo ampuu 3–20 m päästä 1 nuolen / 2,5 s (0,6 s tähtäys), vahinko kuin lähi-iskussa; pitää 6–14 m
@@ -356,21 +370,21 @@ const MOB_SPD=.85;
    (+ pieni hajonta), ei ennakoi liikettä → sivulle väistävä/häilyvä pelaaja jää nuolen ohi. Nuolen fysiikka sama kuin pelaajalla (shootArrow, painovoima
    ARCH_G, tuuli). v1.89: veto 1,9 s (sekunti lisää) ja jousi vasemmassa kädessä, miekka oikeassa – alle 2,4 m kalmo lyö miekalla. Jousen asento (kahva edessä, jänne poskella, nuoli) tulee pelaajan bowAimFig-funktiosta (player.js), ks. archerPose. */
 const _arF=new V3(),_arD=new V3(),_arX=new V3(),ARCH_DRAW=1.9,ARCH_SPD=32,ARCH_G=7,ARCH_TURN=1.0,ARCH_PITCH=.9;
-function archerAI(m,dt,dx,dz,dist){const d=m.def,los=!devOn('unseen')&&losClear(m.pos.x,mobEyeY(m),m.pos.z,P.pos.x,P.pos.y+1.3,P.pos.z,true);
+function archerAI(m,dt,dx,dz,dist){const d=m.def,los=!tpUnseen()&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true);
   if(m.aimT>0){
-    const k=kExp(4,dt);m.aimX+=(P.pos.x-m.aimX)*k;m.aimY+=(P.pos.y+1.15-m.aimY)*k;m.aimZ+=(P.pos.z-m.aimZ)*k;   // viive: tähtäyspiste seuraa pelaajaa hitaasti
+    const k=kExp(4,dt);m.aimX+=(TP.pos.x-m.aimX)*k;m.aimY+=(TP.pos.y+1.15-m.aimY)*k;m.aimZ+=(TP.pos.z-m.aimZ)*k;   // viive: tähtäyspiste seuraa pelaajaa hitaasti
     const ax=m.aimX-m.pos.x,az=m.aimZ-m.pos.z,hd=Math.hypot(ax,az)||1e-4,t=hd/ARCH_SPD,ty=m.aimY-(m.pos.y+1.35)+.5*ARCH_G*t*t;   // painovoimakorjaus nuolen lentoajalle
     const wy=Math.atan2(ax,az),wp=Math.atan2(ty,hd),dy=((wy-m.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;
     m.yaw+=clamp(dy,-ARCH_TURN*dt,ARCH_TURN*dt);m.aimPitch+=clamp(wp-m.aimPitch,-ARCH_PITCH*dt,ARCH_PITCH*dt);
     m.aimT-=dt;
     if(m.aimT<=0){m.atkCd=1.9;
-      if(!P.dead&&los){const cp=Math.cos(m.aimPitch),fx=Math.sin(m.yaw)*cp,fz=Math.cos(m.yaw)*cp;
+      if(!TP.dead&&los){const cp=Math.cos(m.aimPitch),fx=Math.sin(m.yaw)*cp,fz=Math.cos(m.yaw)*cp;
         _arF.set(m.pos.x+Math.sin(m.yaw)*.55,m.pos.y+1.35,m.pos.z+Math.cos(m.yaw)*.55);_arD.set(fx,Math.sin(m.aimPitch),fz);
         {const sp=2*Math.PI/180,r=Math.sqrt(Math.random())*Math.tan(sp),ph=Math.random()*TAU,ux=_arX.set(-_arD.z,0,_arD.x).normalize(),vy=_tmpV2.crossVectors(_arD,ux);
           _arD.addScaledVector(ux,Math.cos(ph)*r).addScaledVector(vy,Math.sin(ph)*r).normalize();}   // pieni hajonta kuten pelaajan jousessa
         shootArrow(_arF,_arD,ARCH_SPD,d.dmg,'mob',ARCH_G);sfx('bow');}}
     return {spd:0,aim:1};}
-  if(!P.dead&&los&&dist>=3.6&&dist<=20&&m.atkCd<=0){m.aimT=ARCH_DRAW;m.aimX=P.pos.x;m.aimY=P.pos.y+1.15;m.aimZ=P.pos.z;m.aimPitch=0;return {spd:0,aim:1};}
+  if(!TP.dead&&los&&dist>=3.6&&dist<=20&&m.atkCd<=0){m.aimT=ARCH_DRAW;m.aimX=TP.pos.x;m.aimY=TP.pos.y+1.15;m.aimZ=TP.pos.z;m.aimPitch=0;return {spd:0,aim:1};}
   if(!los||dist>14)return {spd:d.run};
   if(dist<6){m.vel.x-=dx/dist*10*dt;m.vel.z-=dz/dist*10*dt;}
   return {spd:0};}
@@ -403,6 +417,7 @@ function sunBurnAI(m,dt){const d=m.def;
   if(t<3){m.panT=(m.panT||0)-dt;if(m.panT<=0){m.panT=.35+Math.random()*.25;m.panA=Math.random()*TAU;}moveMob(m,Math.sin(m.panA),Math.cos(m.panA),(d.run||4)*1.3,dt);}
   else{const k=clamp(1-(t-3)/2.2,0,1);m.panT=(m.panT||0)-dt;if(m.panT<=0){m.panT=.6;m.panA+=(Math.random()-.5)*2;}moveMob(m,Math.sin(m.panA),Math.cos(m.panA),(d.run||4)*.6*k,dt);
     m.f.g.rotation.z=Math.sin(playTime*7)*.12*(1-k);}
+  if(TP!==P&&!TP.dead&&dist2(m.pos.x,m.pos.z,TP.pos.x,TP.pos.z)<1&&Math.abs(TP.pos.y-m.pos.y)<1.5&&typeof netHurtG==='function')netHurtG(TP,m,0,m.pos.x,m.pos.z,1);   /* v4.48 vieras syttyy (oma koneensa päättää) */
   if(canIgnitePlayer()&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<1&&Math.abs(P.pos.y-m.pos.y)<1.5){P.burnT=4;P.igniteCd=playTime+3;if(playTime-(P.igMsgT||-99)>12){P.igMsgT=playTime;msg('Palava olento sytytti sinut!','warn');}}
   animMob(m,dt);
   if(t>=SUN_BURN_T){m.f.g.rotation.z=0;m.sunKill=1;m.hp=0;stopBurn(m);m.burnT=1;killMob(m);m.burnT=0;}
@@ -592,16 +607,20 @@ const DAY_FOE_BIOMES={forest:1,suo:1,kangas:1,moor:1,aarni:1};
 const _spN=[];
 function spawnSpot(night){
   if(night&&Math.random()<.1){// lähelle: puun/kiven taakse
-    for(let t=0;t<8;t++){const a=Math.random()*TAU,d=20+Math.random()*10,x=P.pos.x+Math.cos(a)*d,z=P.pos.z+Math.sin(a)*d;
+    for(let t=0;t<8;t++){const a=Math.random()*TAU,d=20+Math.random()*10,x=TP.pos.x+Math.cos(a)*d,z=TP.pos.z+Math.sin(a)*d;
       nodesNear(x,z,5,_spN);const cov=_spN.find(n=>n.alive&&(n.def.kind==='tree'||n.def.kind==='rock'));
-      if(cov){const ux=cov.x-P.pos.x,uz=cov.z-P.pos.z,l=Math.hypot(ux,uz)||1,o=cov.def.r*cov.s+1.3,bx=cov.x+ux/l*o,bz=cov.z+uz/l*o;
+      if(cov){const ux=cov.x-TP.pos.x,uz=cov.z-TP.pos.z,l=Math.hypot(ux,uz)||1,o=cov.def.r*cov.s+1.3,bx=cov.x+ux/l*o,bz=cov.z+uz/l*o;
         if(!pointBlocked(bx,terrainH(bx,bz)+.5,bz))return {x:bx,z:bz,near:1,cover:1};}}
-    const a=Math.random()*TAU,d=20+Math.random()*10;return {x:P.pos.x+Math.cos(a)*d,z:P.pos.z+Math.sin(a)*d,near:1};}
-  const a=Math.random()*TAU,d=night?55+Math.random()*30:38+Math.random()*30;return {x:P.pos.x+Math.cos(a)*d,z:P.pos.z+Math.sin(a)*d};}
-function spawner(dt){
-  nightRoll();spawnT-=dt;if(spawnT>0||P.inDun||P.dead)return;
-  const night=isNight(),inA=P.zone==='aarni';spawnT=night?(inA?1.2:1.9):2.5;   // v1.33: yöllä enemmän (tahti 2,5 → 1,9 s, raja 14 → 18)
-  const alive=mobs.filter(m=>!m.dun&&!m.dead&&m!==boss&&!m.guard);const cap=night?(inA?22:18):10;
+    const a=Math.random()*TAU,d=20+Math.random()*10;return {x:TP.pos.x+Math.cos(a)*d,z:TP.pos.z+Math.sin(a)*d,near:1};}
+  const a=Math.random()*TAU,d=night?55+Math.random()*30:38+Math.random()*30;return {x:TP.pos.x+Math.cos(a)*d,z:TP.pos.z+Math.sin(a)*d};}
+/* v4.48 moninpeli: isäntä synnyttää olentoja jokaisen maailmassa olevan pelaajan ympärille omalla ajastimellaan (TP.spT) ja laskee rajan
+   (cap) vain sen pelaajan lähellä olevista (NM_CAP_R) – sama tiheys kuin yksinpelissä. Vieras ei synnytä mitään (isännän olennot tulevat nukkeina). */
+function spawner(dt){if(typeof netGuest==='function'&&netGuest())return;
+  nightRoll();const L=typeof netSpawnTargets==='function'?netSpawnTargets():null;if(!L){spawnFor(dt,null);return;}
+  for(const T of L){TP=T;try{spawnFor(dt,L);}finally{TP=P;}}}
+function spawnFor(dt,L){const own=TP===P;let st=(own?spawnT:TP.spT||0)-dt;if(own)spawnT=st;else TP.spT=st;if(st>0||TP.inDun||TP.dead)return;
+  const night=isNight(),inA=TP.zone==='aarni';st=night?(inA?1.2:1.9):2.5;if(own)spawnT=st;else TP.spT=st;   // v1.33: yöllä enemmän (tahti 2,5 → 1,9 s, raja 14 → 18)
+  const alive=mobs.filter(m=>!m.dun&&!m.dead&&m!==boss&&!m.guard&&(!L||dist2(m.pos.x,m.pos.z,TP.pos.x,TP.pos.z)<NM_CAP_R*NM_CAP_R));const cap=night?(inA?22:18):10;
   if(alive.length>=cap)return;
   const dayFoes=alive.filter(m=>m.def.ai==='hostile').length;
   for(let tries=0;tries<6;tries++){const sp=spawnSpot(night),x=sp.x,z=sp.z;const h=terrainH(x,z);if(h<.5)continue;

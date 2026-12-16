@@ -526,12 +526,14 @@ function respawn(){if(!P.dead||state!=='dead')return;if(typeof deathDimReset==='
   const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);
   if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);else P.pos.set(LOC.spawn.x,terrainH(LOC.spawn.x,LOC.spawn.z),LOC.spawn.z);
   /* v1.78: herätessä läheiset viholliset (≤ 35 m) katoavat savuna, jottei pelaaja kuole heti uudelleen. Pomot, vartijat ja
-     ulottuvuuksien viholliset jäävät; eläimet jäävät, paitsi suuttunut neutraali. */
-  {let n=0;for(const m of [...mobs]){if(m.dead||m.dun||m.guard||m===boss)continue;const ai=m.def.ai;if(ai==='boss'||ai==='rboss'||ai==='flee'||(ai==='neutral'&&!m.angry))continue;   // suuttunut neutraali (esim. karhu) katoaa myös
-    if(dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<35*35){if(typeof smokePuff==='function')for(let k=0;k<3;k++)smokePuff(m.pos.x,m.pos.y+.6+k*.4,m.pos.z,1.2,.35);mobRemove(m);n++;}}
-   if(n)P.respawnCleared=n;}
+     ulottuvuuksien viholliset jäävät; eläimet jäävät, paitsi suuttunut neutraali. v4.48 moninpelin vieras: isäntä siivoaa (netRespawnG → respawnClear). */
+  if(!(typeof netRespawnG==='function'&&netRespawnG(P.pos.x,P.pos.z)))respawnClear(P.pos.x,P.pos.z);
   fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
 }
+/* v4.48 herätyksen siivous omana funktionaan: moninpelissä isäntä siivoaa myös vieraan heräämispaikan (netmobs.js 'rsp') */
+function respawnClear(x,z){let n=0;for(const m of [...mobs]){if(m.dead||m.dun||m.guard||m===boss)continue;const ai=m.def.ai;if(ai==='boss'||ai==='rboss'||ai==='flee'||(ai==='neutral'&&!m.angry))continue;   // suuttunut neutraali (esim. karhu) katoaa myös
+    if(dist2(m.pos.x,m.pos.z,x,z)<35*35){if(typeof smokePuff==='function')for(let k=0;k<3;k++)smokePuff(m.pos.x,m.pos.y+.6+k*.4,m.pos.z,1.2,.35);mobRemove(m);n++;}}
+  if(n)P.respawnCleared=n;return n;}
 /* v2.79 ENSIMMÄINEN UNI (käyttäjä: pelaajalle vihje Kalmanummesta ja Hautakummusta jo alussa): ensimmäisen sängyssä nukutun yön jälkeen
    (bump('nights') → saavutus Hyvät yöunet) pelaaja näkee unen, joka kertoo nummen ja Hautakummun suunnan nukkumapaikasta (ei kiinteitä
    ilmansuuntia, dirIn) ja merkitsee Hautakummun karttaan. Kerran per maailma (flags.dream). */

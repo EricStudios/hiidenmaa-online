@@ -38,4 +38,7 @@ function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&1
   if(air&&!sw){hip=-.45;hipR=.15;kn=.9;knR=.5;arm=-.5;}
   if(sw){const p=Math.sin(o.ph*1.4+performance.now()/400)*.5;hip=p;hipR=-p;kn=knR=.2;arm=p*1.4;rx=1.15;}
   F.legL.rotation.x=hip;F.legR.rotation.x=hipR;F.kneeL.rotation.x=kn;F.kneeR.rotation.x=knR;F.armL.rotation.x=arm;F.armR.rotation.x=-arm;
+  /* v4.48 taistelu näkyy muille: lyönti (liput 512, käsi ylös → alas viistoon) ja torjunta (1024, kilpikäsi eteen) */
+  o.at=(fl&512)&&!dead?(o.at||0)+dt:0;if(o.at>0){const k=Math.min(1,o.at/.5);F.armR.rotation.x=k<.45?-2.6*k/.45:lerp(-2.6,.35,(k-.45)/.55);}
+  if((fl&1024)&&!dead)F.armL.rotation.x=-1.25;
   F.rig.position.y=ry;F.rig.rotation.x=rx;F.g.rotation.z=dead?Math.PI/2:0;if(dead)F.g.position.y+=.25;}

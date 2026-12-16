@@ -92,13 +92,13 @@ function nwHostScan(full){
   if(full){if(!NETW.flP)nwFlPrime();else{const fl=[];for(const m in NW_FLM)nwFlDiff(m,full===2,fl);if(fl.length)nwAll({t:'fv',l:fl});}}
   nwFlushNodes();}
 function nwDropNew(d,list,o,c){d.nid=++NETW.dn;NETW.dm.set(d.nid,d);d._nn=d.n;d._nr=d.rest?1:0;list.push(nwDropRec(d,o,c));}
-function nwEnv(){return {t:'env',dt:nwR(dayT),dn:dayN,w:weather.cur,wd:typeof windState==='function'?windState():null};}
+function nwEnv(){return {t:'env',dt:nwR(dayT),dn:dayN,w:weather.cur,wd:typeof windState==='function'?windState():null,ts:timeSpd()};}   /* v4.49 ts = isännän DEV-ajan nopeus */
 /* v4.47 sää tapahtumina: isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset; salamat, ukkonen,
    puuskat ja sateen määrä syntyvät kunkin koneella samoilla todennäköisyyksillä (environment.js). Kello käy kummallakin itse:
    tasaus NW_ENV_SYNC s välein ja heti, jos aika hyppää (nukkuminen). */
-function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=weather.cur+'|'+(w?nwR(w.ta)+'|'+nwR(w.st):''),T=dayN+dayT,P0=NETW.envP;
+function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=weather.cur+'|'+(w?nwR(w.ta)+'|'+nwR(w.st):'')+'|'+timeSpd(),T=dayN+dayT,P0=NETW.envP;
   NETW.envP=T;NETW.envT-=dt;NETW.envJ-=dt;
-  const jump=P0!=null&&Math.abs(T-P0)>Math.max(.004,dt*4/DAY_LEN)&&NETW.envJ<=0;
+  const jump=P0!=null&&Math.abs(T-P0)>Math.max(.004,dt*4*timeSpd()/DAY_LEN)&&NETW.envJ<=0;
   if(k!==NETW.envK||NETW.envT<=0||jump){NETW.envK=k;NETW.envT=NW_ENV_SYNC;if(jump)NETW.envJ=1;nwAll(nwEnv());}}
 /* uusi vieras: ensin muutokset muille, sitten tilannekuvan lisätiedot (osien ja esineiden tunnisteet, tukit, sää) */
 function netWorldSnap(){nwHostScan(true);
@@ -215,7 +215,7 @@ function nwDropAdd(r){const [k,id,n,q,x,y,z,vx,vy,vz,dim,ex,by,hold,o,c,bc]=r;if
 function nwPieceAdd(r){const [k,t,x,y,z,rot,f,hp,d]=r;if(NETW.pm.has(k)||!PIECES[t])return;const p=addPiece(t,x,y,z,rot,hp,d||{},f);p.nid=k;NETW.pm.set(k,p);nwMark(p);}
 function nwPieceDel(k){const p=NETW.pm.get(k);NETW.pm.delete(k);if(!p)return;if(NETW.mine&&NETW.mine.p===p){NETW.mine=null;if(openPanel)closePanels();}NETW.touch.delete(p);
   if(pieces.includes(p)){removePiece(p);burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);}}
-function nwEnvApply(e){if(!e)return;if(typeof e.dt==='number'&&(Math.abs(e.dt-dayT)>NW_TSYNC||e.dn!==dayN)){if(e.dn>dayN&&started)msg(`Päivä ${e.dn}`);dayT=e.dt;dayN=e.dn|0||dayN;}
+function nwEnvApply(e){if(!e)return;NETW.ts=e.ts>0&&e.ts<=100?+e.ts:1;if(typeof e.dt==='number'&&(Math.abs(e.dt-dayT)>NW_TSYNC||e.dn!==dayN)){if(e.dn>dayN&&started)msg(`Päivä ${e.dn}`);dayT=e.dt;dayN=e.dn|0||dayN;}
   if(typeof e.w==='string'&&WEATHERS[e.w]&&weather.cur!==e.w){weather.cur=e.w;if(started&&!P.inDun&&WMSG[e.w])msg(WMSG[e.w]);}weather.until=playTime+1e6;   /* vieraan oma säänvaihto pois */
   if(e.wd&&typeof e.wd==='object'&&typeof windState==='function'){const w=windState();for(const k of ['a','a0','ta','hold','turn','dur','spd','st','sT'])if(typeof e.wd[k]==='number'&&isFinite(e.wd[k]))w[k]=e.wd[k];}}
 /* vieras: maailman lataus tilannekuvasta (kutsutaan netWorldTickistä heti, kun loadData + startPlay ovat valmiit) */
@@ -377,4 +377,4 @@ function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now()
   for(const k of NETW.rsP){const p=NETW.pm.get(k);if(!p){NETW.rsP.delete(k);continue;}if((p._nf||0)<=now&&(p._nq||0)<=NETW.ack&&!(NETW.mine&&NETW.mine.p===p)){NETW.rsP.delete(k);nwUp({t:'rs',p:k});}}
   if(NETW.ft.size){const out=[];for(const [m,until] of NETW.ft){nwFlDiff(m,(NETW.ff.get(m)||0)>now,out);if(now>until){NETW.ft.delete(m);NETW.ff.delete(m);}}if(out.length){const q=++NETW.sq;for(const e of out)NETW.fq.set(e[0],q);nwUp({t:'fq',l:out,q});}}}
 /* moninpeli loppui: tila tyhjäksi (tunnisteet jäävät osiin ja esineisiin, eivät haittaa) */
-function netWorldReset(){NETW.valS='';NETW.cl.clear();NETW.rsF.clear();NETW.rsP.clear();NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();}
+function netWorldReset(){NETW.valS='';NETW.cl.clear();NETW.rsF.clear();NETW.rsP.clear();NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();if(typeof nmReset==='function')nmReset();}

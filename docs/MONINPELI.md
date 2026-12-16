@@ -13,7 +13,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 0 | Erotus yksinpelistä (omat tallennukset `hmo_`, tuonti, osoitteet) | valmis (v4.43) |
 | 1 | Prototyyppi: pelaajat näkevät toisensa + Yksinpeli/Moninpeli-valikko ja maailmalistat + chat | valmis (v4.44 m0.01, chat v4.45 m0.02, hallinta v4.46 m0.03) |
 | 2 | Yhteinen maailma | valmis (v4.47 m0.04) |
-| 3 | Olennot ja taistelu | tulossa |
+| 3 | Olennot ja taistelu | valmis (v4.48 m0.05; valikot, pysyvä koodi ja DEV moninpelissä v4.49 m0.06) |
 | 4 | Pelaajakohtainen tila | tulossa |
 | 5 | Ulottuvuudet, pomot, nukkuminen, loppujakso | tulossa |
 
@@ -29,8 +29,15 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
   Uusi moninpelimaailma) · **Tuo yksinpelistä** (jokaisen yksinpelimaailman Siirrä tai Kopioi) · Lisäasetukset (yhteyspalvelin).
 - **Vanhan maailman avaaminen milloin tahansa:** pelissä yksinpelimaailmassa Moninpeli-näkymässä "Avaa tämä maailma moninpeliin" → Siirrä
   (sama maailma siirtyy moninpelilistalle) tai Kopioi (yksinpelin maailma jää ennalleen, peli jatkuu kopiossa). Kumpikin avaa pelin heti.
-- **Isännöi** = maailma latautuu ja peli aukeaa itsestään (myös jos sivu latautuu uudelleen toisen kartan vuoksi: `hmo_nethost`). Koodi on uusi
-  joka isännöintikerralla. Jos isäntä vaihtaa maailmaa tai siirtää sen yksinpeliin, moninpeli sulkeutuu ja vieraat palaavat valikkoon.
+- **Isännöi** = maailma latautuu ja peli aukeaa itsestään (myös jos sivu latautuu uudelleen toisen kartan vuoksi: `hmo_nethost`).
+  Jos isäntä vaihtaa maailmaa tai siirtää sen yksinpeliin, moninpeli sulkeutuu ja vieraat palaavat valikkoon.
+- **PÄÄTÖS (käyttäjä 16.12., v4.49): jokaisella moninpelimaailmalla oma pysyvä koodi** (meta `.code`, net.js `netWorldCode`). Kaveri liittyy aina
+  samalla koodilla (viimeisin koodi säilyy hänen kentässään). Koodi näkyy maailmakortissa; **Uusi koodi** (kortissa tai pelin aikana) vaihtaa sen
+  pysyvästi, vanha lakkaa toimimasta (pelissä olevat jatkavat). **Lukitse** estää uudet liittyjät. Kopio saa oman koodin. Jos yhteyspalvelin pitää
+  koodia vielä varattuna (kaatumisen jälkeen), samaa koodia yritetään `NET_ID_TRIES` kertaa `NET_ID_WAIT` välein, sitten tilapäinen koodi (ei tallenneta).
+- **Poisto:** maailman, jossa pelaat juuri nyt, voi poistaa vasta toisesta maailmasta tai valikosta ilman avointa peliä (käyttäjä 16.12.: ok).
+- **v4.49 näkymä samaan teemaan kuin Yksinpeli:** yläosa kahtena lohkona (Nimesi | Liity kaverin peliin / oma huone), maailmakortit merkkeineen
+  (Pelaat nyt / Auki / Viimeksi pelattu / DEV käytetty), koodi kortissa, napit 2 × 2, tuplaklikkaus = Isännöi, Tuo yksinpelistä -kortit.
 - Moninpelin oma versionumero **m0.xx** näkyy versionumeron perässä (käyttäjä 15.12.; v4.44 = m0.01) ja nousee joka erässä.
 
 ## 1. Lähtökohdat (miksi näin)
@@ -87,6 +94,8 @@ eri kohtaan ja ne voi erikseen poistaa tai siirtää". Ratkaisu noudattaa yleist
 - `js/netplayers.js` – muiden pelaajien hahmot (`makePlayer()` + nimikyltti), sijaintien puskurointi ja
   interpolointi (100 ms viive, ei nykimistä), animaation tila.
 - `js/networld.js` (v4.46, vaihe 2) – yhteinen maailma: isännän muutosten havaitseminen, vieraan pyynnöt, varaukset, tilannekuvan lisäosa.
+- `js/netmobs.js` (v4.48, vaihe 3) – olennot ja taistelu: kohdepelaaja, olentojen tila vieraille, vieraan nuket, osumat, tappo, herääminen.
+- `js/netdev.js` (v4.49) – DEV-tila moninpelissä: isännän lupa kaikille, vieraan uudelleenlataus samaan peliin, DEV-toimintojen rajaus vieraalla.
 - Valikko: `index.html` + `main.js` – Yksinpeli / Moninpeli (Luo peli, Liity koodilla), pelaajan nimi
   (`pName`), huonekoodin näyttö ja kopiointi, pelaajalista.
 - Kaikki uudet tiedostot `window.__GJS`-listaan oikeaan kohtaan (ks. CLAUDE.md, latausjärjestys).
@@ -186,8 +195,7 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
 - **Liittyjä** saa tilannekuvan lisäksi osien ja esineiden tunnisteet ja kaadettujen puiden tukit (`s.netw`); sen jälkeiset viestit odottavat puskurissa,
   kunnes maailma on ladattu.
 - **Vielä ei yhteisiä** (vieraalle ilmoitus "Tämä ei vielä toimi vieraana moninpelissä."): Hautakumpu ja ulottuvuudet, alttari ja nukkuminen –
-  ne kuuluvat vaiheeseen 5. Olennot ovat vielä kummallakin omat (vaihe 3): vieraan omien olentojen saalis tulee yhteiseen maailmaan, ja vain isännän
-  olennot vahingoittavat rakennuksia.
+  ne kuuluvat vaiheeseen 5. (v4.48: olennot ovat isännän – vaihe 3.)
 - **Luottamus:** vieraan reppu on vielä paikallinen (vaihe 4), joten isäntä tarkistaa vain esineiden tunnisteet ja määrät, ei sitä, onko vieraalla tavarat.
   Vieraan ottama arvoesine (esim. avain) on vieraan repussa; jos vieras lähtee, pelin varareitti (`alt`) avaa portin.
 - **Kirjanpito – ei kopioita (käyttäjä 16.12.):** jokaisella tavaralla on aina yksi omistaja (maailma = isäntä, reppu = pelaaja), ja siirto niiden välillä
@@ -209,11 +217,46 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
   kunkin koneella; satunnaisuus, jonka pitää näkyä kaikille samana, arvotaan yhteisestä siemenestä ja kellosta (kuten salamat `netBolt`);
   asetukset (grafiikka, piirtoetäisyys) vain omaan näkymään. Olentojen tila lähetetään **jokaisen pelaajan ympäriltä** (ei isännän piirtoetäisyyden mukaan).
 
-- Isäntä lähettää lähellä pelaajia olevien olentojen tilan (tunniste, tyyppi, sijainti, suunta, HP, animaatio) 10/s.
-  Vieraalla olennot ovat "nukkeja", joita interpoloidaan.
-- Tekoäly valitsee kohteeksi lähimmän pelaajan (apufunktio `nearestPlayer(x,z)`; korvaa `P.pos`-viittaukset vaiheittain).
-- Vieraan lyönnit ja nuolet → pyyntö isännälle; isännän osumat vieraaseen → `hurt`-viesti (`mobHurtP`-reitti).
-- Kuolema ja uudelleensyntyminen kullekin pelaajalle omana.
+Toteutus (v4.48, m0.05): `js/netmobs.js` + koukut (`typeof …==='function'`-ehdolla; yksinpelissä `TP===P` eikä mikään muutu).
+- **Isäntä laskee kaikki olennot.** Vieraalla ei ole omia olentoja: `netMobDolls` korvaa vieraan `updateMobs`:n, vieraan `spawner` ja vartijat
+  eivät synnytä mitään. Vieraan olennot ovat **nukkeja**: sama malli (`spawnMob`, `noBorn`), sijainti ja suunta interpoloidaan kahden tilan välistä
+  (lähellä 0,15 s, kaukana 0,75 s jäljessä `NM_DL_*`), animaatio `animMob` nopeudesta, isku-, loikka-, syönti- (pää alas), palamis- ja syntymäanimaatio
+  isännän laskureista (`nmRec`/`nmEx`: iskulaskuri `m.nAk`, `l`, `h`, `e`, `f`, `b`, `r`, `s`), kuolema `mobDeathAnim` (tuhka/aurinko mukana).
+- **Kohdepelaaja `TP` (ai.js):** tekoälyn `P.pos`/`P.crouch`/`P.dead`/… -viittaukset luetaan `TP`:stä. Isännällä vieras on sijaintiproksi
+  (`nmProxy`), jolla on P:n kentät (sijainti, nopeus, kyykky, juoksu, kuollut, suoja, teltta, ulottuvuus, terveys, soihtu, liha, ase) → tekoäly
+  toimii sellaisenaan. `netMobTgt(m)` = lähin elossa oleva pelaaja samassa tilassa; kohde pysyy (`NM_TGT_K` 1,5), lyöjä on etusijalla
+  10 s (`m.hitBy`). Pomot ja luolasto: isäntä (vaihe 5). Apurit `tpMaxHp`/`tpMeat`/`tpArmedW`/`tpMsg` (ilves, ahma, pakeneminen, viestit).
+- **Tila vain lähellä pelaajia, tapahtumina:** kunkin vieraan ympäriltä (`NM_FAR` 130 m), ei isännän piirtoetäisyyden mukaan. Luonti `mc` luotettavasti,
+  tila `ms` epäluotettavalla kanavalla vain muuttuessa: lähellä (`NM_NEAR` 50 m) 10/s, kaukana 2/s; pysähtyneen olennon viimeinen tila kerran
+  luotettavasti (ei jatkuvaa lähetystä paikallaan olevista). Kuolema `mk`, poisto `mr`. Luvut pyöristetään (cm, 0,01 rad, HP 0,1).
+- **Synnyttäminen jokaisen pelaajan ympärille** yksinpelin säännöillä (`netSpawnTargets` → `spawnFor`, oma ajastin `TP.spT`, enimmäismäärä laskee vain
+  `NM_CAP_R` 120 m säteellä) → sama tiheys kuin yksinpelissä kunkin ympärillä. Vartijat heräävät kenen tahansa lähellä (`netGuardNear`), soihtu
+  karkottaa kenen tahansa kädessä (`netTorches`). **PÄÄTÖS (käyttäjä 16.12. "tuntuu samalta"): määrää ja vaikeutta ei kerrota pelaajamäärällä.**
+- **Osumat vieraaseen:** `mobHurtP` ja olentojen nuolet (`netProjHitG`) jonoon proksiin → kerran ruudussa `{t:'hurt',l,kb}` → vieraan oma
+  `mobHurtP`/`hurtPlayer` (torjunta, panssari, osumaääni, tärinä, kuolema vieraan koneella). Auringossa palava kalmo sytyttää vieraan (`ig`).
+- **Vieraan lyönnit:** `damageMob` nukkeen → `{t:'mh'}` (paikallisesti vain palaute: verta, ääni, palkki `netMobPred`, ei kuolemaa); isäntä
+  tarkistaa etäisyyden (lähi `NM_MELEE_R` 9 m, nuoli `NM_ARROW_R` 160 m ja vain ammutun nuolen jälkeen `NM_SHOT_T`), tahdin (`NM_HIT_RATE` 14/s) ja
+  enimmäisvahingon (`NM_DMG_MAX`) ja lyö samalla `damageMob`-funktiolla (tönäisy mukana). Sytytys `mi`. **Nuolet näkyvät kaikille** (`arw`,
+  owner `'vis'` = vain kuva, ei vahinkoa).
+- **Tappo:** XP, tappolaskurit, koetukset ja kierroksen XP sille, joka tappoi (`netKillCredit` → `mk.by` → vieraan `mobKillStats`). Saalis
+  (`spawnDrop`) syntyy isännän maailmaan → networld.js jakaa sen kaikille tunnisteella → ei kopioita (kirjanpito).
+- **Kuolema ja herääminen pelaajakohtaisia:** kuollut pelaaja ei ole kohde, maailma jatkuu muille isännän kuollessa (`netDeadStep` – ennen
+  isännän kuolema pysäytti olennot vierailta, KORJAUKSET 203). Vieraan herätessä isäntä raivaa heräämispaikan (`respawnClear`, `rsp`).
+  Vieraan hautakasa on vielä vieraan oma (reppu vaihe 4).
+- **Vieras ei kuormita isäntää:** viestit vain muutoksista, vieraan pyynnöt tarkistetaan ja rajoitetaan; yhden vieraan katkos ei pysäytä muita
+  (proksi poistuu `nmPlayerGone`, olennot valitsevat uuden kohteen).
+
+### DEV-tila moninpelissä ja reilu peli (v4.49, käyttäjä 16.12.)
+
+- **PÄÄTÖS: vieraan oma DEV-tila ei ole käytössä toisen pelissä** – DEV vieraalla vain isännän luvalla. Isäntä, jolla on DEV, valitsee DEV-valikosta
+  (Ä › Yleiset) **DEV-tila kaikille** → jokainen vieras latautuu samaan peliin DEV päällä; pois → ilman. Lukittukin peli päästää takaisin (lippu).
+  Vieraan reppu, sijainti, terveys, kamera ja nimi säilyvät latauksen yli (`hmo_netcarry`); arvoesineet palaavat maailmaan (ei kopioita).
+  core.js `DEV` lukee vieraana `hmo_devg`:n (ei omaa `hmo_devon`ia); lupa poistuu, kun vieras lähtee (oma asetus palaa seuraavassa latauksessa).
+- Vieraan DEV: olennon luonti pyydetään isännältä (`dsp`, vain kun lupa on annettu), Näkymätön kulkee sijaintiviestin lipussa 2048 (isännän olennot
+  eivät huomaa, kohteena viimeisenä), kello/sää/nopeudet isännältä (DEV-valikossa piilossa, isännän ajan nopeus `ts` env-viestissä), pomot ja ulottuvuudet vain isännällä.
+- **Reilu peli:** maailma, jota ei ole pelattu DEV-tilassa, avataan DEV päällä vasta varmistuksen jälkeen ("luotu reilussa tilassa"); moninpelimaailmassa,
+  jossa on käynyt muitakin (meta `.gn` nimet), varmistus kahdesti. Sen jälkeen pysyvä merkintä **DEV käytetty** kortissa (meta `.dev`), ei enää kysytä.
+  Uusi maailma DEV-tilassa saa merkinnän heti; tallennus merkitsee aina, jos DEV on päällä.
 
 ### Vaihe 4 – pelaajakohtainen tila
 
@@ -233,7 +276,7 @@ Toteutus (v4.46, m0.03): `js/networld.js` + pienet koukut pelin tiedostoissa (`t
 ## 4. Tasapaino ja säännöt
 
 - Fysiikka ja säännöt samat kuin yksinpelissä (CLAUDE.md: alusta ei muuta pelilogiikkaa).
-- Olentojen määrä ja vaikeus voivat myöhemmin kasvaa pelaajamäärän mukaan – päätetään vaiheessa 3 käyttäjän kanssa.
+- Olentojen määrä ja vaikeus eivät kasva pelaajamäärän mukaan (v4.48): jokaisen pelaajan ympärillä sama tiheys kuin yksinpelissä.
 
 ## 5. Testaus
 
