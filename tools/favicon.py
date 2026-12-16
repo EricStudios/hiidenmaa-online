@@ -53,7 +53,7 @@ def draw(size, globe=True):
         d.ellipse((gc - gr - bw, gc - gr - bw, gc + gr + bw, gc + gr + bw), fill=BG_OUT + (255,))
         d.ellipse((gc - gr, gc - gr, gc + gr, gc + gr), fill=GDISC + (255,))
         lw = K if size <= 64 else int(S * 0.012)               # 1 kohdepikseli pienissä
-        ir = gr * 0.78
+        ir = gr - lw * 0.6                                       # viivat lähes kiekon reunaan asti (erottuu paremmin)
         mk = .45 if size >= 48 else .6                          # pienessä leveämpi pituuspiiri: kaksi kaarta erottuu
         d.ellipse((gc - ir * mk, gc - ir, gc + ir * mk, gc + ir), outline=GLOBE, width=lw)
         if size >= 48:   # pallon reuna valkoisena (32 px:ssä tukkoinen)
