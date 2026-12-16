@@ -119,6 +119,12 @@ function madvBind(el){el.querySelectorAll('details[data-adv]').forEach(d=>{d.ont
   e.textContent='';e.setAttribute('aria-label','ONLINE');[...'ONLINE'].forEach((ch,i)=>{const s=document.createElement('span');s.className='olL';s.style.setProperty('--i',i);s.textContent=ch;s.setAttribute('aria-hidden','true');e.appendChild(s);});
   for(let i=0;i<9;i++){const k=document.createElement('i');k.className='olSp';k.style.cssText=`--x:${(6+Math.random()*88).toFixed(1)}%;--d:${(-Math.random()*4).toFixed(2)}s;--t:${(2.6+Math.random()*2.2).toFixed(2)}s;--dx:${((Math.random()-.5)*26).toFixed(0)}px`;e.appendChild(k);}
   e.classList.add('olOn');}})();
+/* 16.12. käyttäjä: ONLINE-animaatio myös pelin käynnistyessä – latausruudun alla se ehti jo päättyä, joten aloitetaan alusta, kun ruutu häipyy
+   (index.html __ldDone, vain käynnistyksen lataus päävalikkoon). Pausevalikossa animaatio alkaa itsestään (#menu tulee näkyviin). */
+function olReplay(){for(const e of document.querySelectorAll('.mTitle .mBetaT.olOn')){
+  if(e.getAnimations){for(const a of e.getAnimations({subtree:true})){try{a.cancel();a.play();}catch(x){}}}
+  else{e.classList.remove('olOn');void e.offsetWidth;e.classList.add('olOn');}}}
+window.__olReplay=olReplay;
 /* v4.51 käyttäjä: jos keskimääräinen FPS 10 s ajalta on yli 50 (millä tahansa esiasetuksella), ONLINE sujuvammaksi: kirjainten hehku
    ei animoi filteriä (piirretään joka ruudussa → nykii), vaan jokaisen kirjaimen takana on oma pehmeä valo (.olGl), joka häivyttää vain
    läpinäkyvyyttä ja kokoa (näytönohjain hoitaa → sulava). Oma laskuri (rAF), ei lue asetuksia. Pudotus alle OL_FPS_OFF → takaisin kevyeen. */

@@ -68,8 +68,24 @@ def draw(size, globe=True):
                 d.line([(gc - w, gc + ir * k), (gc + w, gc + ir * k)], fill=GLOBE, width=lw)
     return im.resize((size, size), Image.LANCZOS)
 
+HCOL = (222, 150, 64, 255)                # välilehden pelkkä H (näkyy tummalla ja vaalealla välilehdellä)
+
+def drawH(size):
+    """Välilehden pienet koot (16, 24): pelkkä H ilman ympyrää, suoraan pikseleinä (terävä).
+    Pystyviivat lähekkäin, poikkiviiva hieman vinossa portaana vasemmalta ylhäältä oikealle alas."""
+    lw, gap, step, bh = (2, 4, 1, 2) if size <= 16 else (3, 6, 2, 3)
+    im = Image.new('RGBA', (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    x0 = (size - (2 * lw + gap)) // 2
+    for x in (x0, x0 + lw + gap):
+        d.rectangle((x, 1, x + lw - 1, size - 2), fill=HCOL)
+    gx, m = x0 + lw, size // 2 - 1
+    for i in range(gap):
+        dy = round(step * i / (gap - 1)) - (step + 1) // 2
+        d.rectangle((gx + i, m + dy, gx + i, m + dy + bh - 1), fill=HCOL)
+    return im
+
 if __name__ == '__main__':
-    imgs = {s: draw(s, globe=s >= 32) for s in (16, 24, 32, 48, 64, 96, 128, 180, 192, 256)}
+    imgs = {s: (draw(s) if s >= 32 else drawH(s)) for s in (16, 24, 32, 48, 64, 96, 128, 180, 192, 256)}
     for s in (16, 32, 48, 96, 192, 256):
         imgs[s].save(os.path.join(OUT, 'favicon-%d.png' % s), optimize=True)
     imgs[256].save(os.path.join(OUT, 'favicon.ico'), sizes=[(s, s) for s in (16, 24, 32, 48, 64, 128, 256)],

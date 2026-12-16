@@ -1548,7 +1548,8 @@ html.mob #binfo .biPin{cursor:pointer;font-size:13px;padding:8px 6px;color:#e8c2
 .mTitle .mBetaT.olOn .olL:last-of-type{margin-right:0}
 .mTitle .mBetaT.olOn::before,.mTitle .mBetaT.olOn::after{width:46px;animation:olLine 1.1s cubic-bezier(.2,.8,.2,1) .2s both}
 .mTitle .mBetaT.olOn .olSp{position:absolute;left:var(--x);bottom:2px;width:3px;height:3px;border-radius:50%;background:#ffd98a;box-shadow:0 0 6px 1px rgba(255,190,90,.9);opacity:0;pointer-events:none;animation:olSpark var(--t) ease-out calc(1.4s + var(--d)) infinite}
-@keyframes olIn{0%{opacity:0;transform:translateY(16px) scale(1.7) rotateX(75deg);filter:blur(6px)}55%{opacity:1;filter:blur(0) drop-shadow(0 0 18px rgba(255,220,150,1)) drop-shadow(0 0 4px #fff3cf)}100%{opacity:1;transform:none;filter:drop-shadow(0 0 7px rgba(240,180,80,.45)) drop-shadow(0 2px 2px rgba(0,0,0,.85))}}
+/* 16.12. käyttäjä: valo häipyy pehmeästi – kaikissa avainkohdissa sama filter-lista (blur + 2 × drop-shadow), muuten selain vaihtaa sen hetkessä (ei liu'u) */
+@keyframes olIn{0%{opacity:0;transform:translateY(16px) scale(1.7) rotateX(75deg);filter:blur(6px) drop-shadow(0 0 0 rgba(255,220,150,0)) drop-shadow(0 0 0 rgba(255,243,207,0))}55%{opacity:1;filter:blur(0) drop-shadow(0 0 18px rgba(255,220,150,1)) drop-shadow(0 0 4px #fff3cf)}100%{opacity:1;transform:none;filter:blur(0) drop-shadow(0 0 7px rgba(240,180,80,.45)) drop-shadow(0 2px 2px rgba(0,0,0,.85))}}
 @keyframes olShine{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 @keyframes olGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(240,180,80,.4)) drop-shadow(0 2px 2px rgba(0,0,0,.85))}50%{filter:drop-shadow(0 0 15px rgba(255,205,120,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.85))}}
 @keyframes olLine{0%{width:0;opacity:0}100%{width:46px;opacity:1}}
@@ -1617,6 +1618,8 @@ html.mob #netFade .nfT{font-size:30px}html.mob #netFade .nfS{font-size:15px}html
 /* v4.51 käyttäjä: riimukoriste 20 % kapeampi (välit merkkien välistä pois), keskellä logon alla ja lähempänä logon alareunaa; ONLINE tiiviimpi.
    Ei hover-muutosta (KORJAUKSET 208). */
 .mTitle.hasLogo .tRunes{width:min(448px,calc((calc(var(--vw,1vw)*100) - 40px)*.8));margin:-21px auto 0}
+/* 16.12. käyttäjä: riimut vielä hieman lähemmäs logoa siirtämättä muuta (suhteellinen siirto ei vaikuta asetteluun) */
+.mTitle.hasLogo .tRunes{position:relative;top:-2px}
 @media (max-height:760px){:where(html:not(.rot)) .mTitle.hasLogo .tRunes{width:min(400px,calc((calc(var(--vw,1vw)*100) - 40px)*.8))}}@media (max-width:760px){:where(html.rot) .mTitle.hasLogo .tRunes{width:min(400px,calc((calc(var(--vw,1vw)*100) - 40px)*.8))}}
 .mTitle .mBetaT.olOn{gap:10px}.mTitle .mBetaT.olOn .olL{margin-right:.015em}
 /* v4.51 käyttäjä: ONLINE-tekstin päihin Hiidenmaan koristeviivat (staattinen SVG): ohut kapeneva kultaviiva, kalevalakorujen kierrepunos

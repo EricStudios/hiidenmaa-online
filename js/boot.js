@@ -198,7 +198,10 @@ window.__BJV='4.52';
     vuoristo:'Vuoristo',kalmanummi:'Kalmanummi',kalavesi:'Kalavesi',syvyys:'Syvyys',kammo:'Kammo',kammo_rauha:'Hiljainen kammo',syvyyksien_valtiaat:'Syvyyksien valtiaat',
     vartijan_legenda:'Kalmanvartijan legenda',vartija_puolivali:'Vartijan viimeinen taistelu',vartijan_voitto:'Vartijan voitto',ennatyskala:'Ennätyskala',lopputekstit:'Lopputekstit',valisoitto:'Välisoitto',niittylehto:'Niityt ja lehdot',aarniyo:'Aarnimetsän yö',paavalikko:'Päävalikko'};   // v3.86
   function muTitle(key){var b=String(key||'').split('/').pop().replace(/_\d+$/,'');var n=MU_TITLE[b];if(!n){n=b.replace(/_/g,' ');n=n.charAt(0).toUpperCase()+n.slice(1);}var v=/_(\d+)$/.exec(key||'');return n+(v&&+v[1]>0?' '+(+v[1]+1):'');}
-  function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita'}):null;}catch(e){}}
+  /* 16.12. käyttäjä: mediasoittimen (iPhonen Dynamic Island, lukitusnäyttö) kuvaksi sovelluskuvake – ilman artworkia iOS otti välilehden pyöreän kuvakkeen,
+     jonka läpinäkyvät kulmat näkyvät valkoisina */
+  var MU_ART=[192,512].map(function(n){var u='icons/icon-'+n+'.png?v=1';try{u=new URL(u,location.href).href;}catch(e){}return {src:u,sizes:n+'x'+n,type:'image/png'};});
+  function muMeta(h){try{if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;navigator.mediaSession.metadata=h?new MediaMetadata({title:muTitle(h.key),artist:'Hiidenmaa',album:'Hiidenmaa – ääniraita',artwork:MU_ART}):null;}catch(e){}}
   /* v3.44 tavallinen elementti (h.plain, varatapa): häivytys el.volume-arvolla ajastimella */
   function muFade(h,to,sec){if(!h)return;if(h.plain){clearInterval(h.fi);var v0=h.el.volume,t0=Date.now(),D=Math.max(20,sec*1000),tv=Math.max(0,Math.min(1,to));
       h.fi=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/D);try{h.el.volume=v0+(tv-v0)*k;}catch(e){}if(k>=1)clearInterval(h.fi);},40);return;}
