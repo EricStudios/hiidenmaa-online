@@ -1535,3 +1535,28 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** pelkkä luokan vaihto (`netQrToggle`) + CSS-siirtymät; `netMenuRender` säilyttää vierityksen (`nmScroller`). Pieni käyttöliittymän tilanvaihto → luokka, ei uudelleenpiirtoa.
   QR-paikannuskulmia ei saa pyöristää liikaa (säde 2,1/7 esti lukemisen, 1,6 toimii) – testaa QR-lukijalla aina ulkoasun muutoksen jälkeen.
 
+## 230. Moninpeli: kaadettu tukki ei hajonnut, vaikka hakkausjäljet näkyivät (v4.47 → korjattu v4.58)
+- **Oire:** vieras hakkasi tukkia, lovet näkyivät, mutta tukki ei koskaan hajonnut.
+- **Syy:** vieras rakensi tukit itse puun koosta (`spawnLogs`), mutta sai koon tallennuksesta pyöristettynä (0,01); isännällä tarkka arvo. Raja `n.s>1.3`
+  → isännällä 2 tukkia, vieraalla 1 (tai eri pituudet). Vieraan lyönti meni avaimella, jonka tukki oli isännällä muualla (yli `NW_REACH`) → ohitettiin.
+- **Ratkaisu:** isäntä lähettää tukkien päätepisteet (`{t:'lg+'}`, myös tilannekuvassa); vieras rakentaa ne `logAdd`:lla. Varalla isäntä käyttää vieraan
+  lähintä tukkia ja lähettää vieraalle oikeat tukit. **Älä anna vieraan laskea yhteisiä esineitä itse rajojen (>, <) kautta – lähetä tulos.**
+
+## 231. Moninpeli: kaatuva puu vahingoitti olentoja kahdesti (v4.47 → korjattu v4.58)
+- **Syy:** vieras toistaa puun kaatumisen (`fallTree(…,true)`) ja `crushPlayer` löi myös vieraan nukkeolentoja → vahinko isännälle `mh`-viestinä isännän oman vahingon päälle.
+- **Ratkaisu:** olennot vain `!netGuest()`; oma hahmo lasketaan edelleen jokaisella koneella (puu osuu kaikkiin pelaajiin).
+
+## 232. Ensimmäinen tukin/kiven hajoaminen nyki (varjostinten käännös) (→ korjattu v4.58)
+- **Oire:** lagipiikki tukin hajotessa (ensimmäisellä kerralla), varsinkin kun esineitä tippui paljon.
+- **Syy:** `logBreak` itse 0,3 ms; ensimmäinen pudotettu esine (kuvakkeen pursotus, MeshStandard + vertexColors + map) ja sirpaleet käänsivät ~10
+  varjostinohjelmaa (myös varjopassi) kesken pelin.
+- **Ratkaisu:** `ldWarmSprites` lisää latauksessa näkymättömän pienet pudotukset ja sirpaleen → `renderer.compile` + render. Tukki pudottaa enintään 3 pinoa.
+  Mittaa: `renderer.info.programs.length` ennen/jälkeen (uusi ohjelma kesken pelin = piikki).
+
+## 233. Moninpeli: isoon maailmaan ei päässyt liittymään – "Isäntä sulki yhteyden" (v4.44 → korjattu v4.58)
+- **Oire:** vieras putoaa heti liittymisen (tai DEV-uudelleenlatauksen) jälkeen, isännällä "X liittyi peliin" ja heti pois.
+- **Syy:** PeerJS:n JSON-sarjallistus hylkää viestin, jonka UTF-8-koko ≥ 16 300 tavua (`MessageToBig` → yhteyden `error` → `netHostDrop 'lost'`).
+  Tilannekuvan pala oli 16 000 merkkiä, mutta uudelleen sarjallistettuna jokainen `"` → `\"` ja ääkköset 2 tavua → yli rajan, kun maailma kasvoi.
+- **Ratkaisu:** `netSend` lähettää yli `NET_BG_LIM` (4000) merkin viestin paloina `{t:'bg',k,i,n,s}` (4000 merkkiä: pahin 3 t/merkki alle rajan);
+  jokainen vastaanotto (`netHostConn` r/u, `netConnect` r/u) kulkee `netBig(c,d)`:n kautta. Älä lähetä `c.send`:llä suoraan.
+  Testi: nettest DEV-rivi (`flags.__iso` iso ääkkösteksti), tarkistus v4.58 (kokoaminen).

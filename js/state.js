@@ -365,7 +365,7 @@ function treeHit(n,a,x,z,y){const H=(TREE_H[n.type]||5)*n.s,dx=x-n.x,dz=z-n.z,al
 const TREE_REF=67;
 function treeCrushK(n){return n.type==='aarnipuu'?.9:.4+.2*clamp((n.s-.6)/.8,0,1);}
 function crushPlayer(n,a,src){const ck=treeCrushK(n);
-  for(const m of mobs)if(m!==src&&!m.dead&&!m.dun&&treeHit(n,a,m.pos.x,m.pos.z,m.pos.y)){damageMob(m,ck*TREE_REF*(.8+Math.random()*.5),null,Math.sin(a),Math.cos(a),3);}
+  if(!(typeof netGuest==='function'&&netGuest()))for(const m of mobs)if(m!==src&&!m.dead&&!m.dun&&treeHit(n,a,m.pos.x,m.pos.z,m.pos.y)){   /* v4.58 vieraalla olennot ovat nukkeja: isäntä laskee niiden vahingon (ei tuplana) */damageMob(m,ck*TREE_REF*(.8+Math.random()*.5),null,Math.sin(a),Math.cos(a),3);}
   if(P.dead||P.inDun||godOn())return;
   if(treeHit(n,a,P.pos.x,P.pos.z,P.pos.y)){const d=maxHp()*ck;P.hp-=d;P.hurtFlash=.8;shake(.6);sfx('hurt');floatText('-'+Math.round(d),P.pos.x,P.pos.y+2.2,P.pos.z,'#e0614f');if(P.hp<=0){P.deathCause='tree';playerDie();}else msg('Kaatuva puu osui! Väistä sivuun, kun puu kallistuu.','warn');}}   // v1.70: lyhyt vihje sivuilmoituksena, kuolema → kuolinruudun vihje   // v1.70: kuolinsyy → vihje kuolinruudussa
 /* v4.17 käyttäjä: pomojen tömistyksen (slam, nova) vahinkosäde −20 % (BOSS_STOMP_K) ja selkeä alue: slamZone piirtää täsmälleen vahinkosäteen

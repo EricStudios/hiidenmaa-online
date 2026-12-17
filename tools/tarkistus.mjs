@@ -2419,11 +2419,19 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
-  t('v4.58 (m0.15) QR-koodi: teemana leimattu ruskea pyöreämoduulinen, napautus = perinteinen mustavalkoinen 1,5 × ilman uudelleenpiirtoa (kortti venyy sulavasti), ei "Skannaa"-tekstiä; vieritys säilyy uudelleenpiirrossa; kartan muiden pelaajien nuoli kulkusuuntaan; iPhone-ohje kotinäytön sovellukseen; kaatuminen syineen kaikkien chattiin',()=>{const e=[];
+  t('v4.58 (m0.15) QR-koodi: teemana leimattu ruskea pyöreämoduulinen, napautus = perinteinen mustavalkoinen 1,5 × ilman uudelleenpiirtoa (kortti venyy sulavasti), ei "Skannaa"-tekstiä; vieritys säilyy uudelleenpiirrossa; kartan muiden pelaajien nuoli kulkusuuntaan; iPhone-ohje kotinäytön sovellukseen; kaatuminen syineen kaikkien chattiin; tukit isännän tiedoista, puun isku muille, istuminen, varjostimet latauksessa, taukopyyntö',()=>{const e=[];
     for(const f of ['netQrToggle','qrTip','qrFinderD','nmScroller','netLiityIosTab','netDeathNote','pvDeathTxt'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     if(!String(playerDie).includes('netDeathNote')||!String(pvRelay).includes("'kd'")||!String(netPfxShow).includes("'kd'"))e.push('kaatumisilmoitus koukku');
     for(const k of ['mob','boss','drown','fire','fall','tree','hunger','void','hit']){const t=pvDeathTxt('x',{c:k,n:'Kalmanvartija ja hyvin pitkä nimi'});if(!/kaatui|hukkui|paloi|putosi|jäi|nääntyi/.test(t)||t.length>90)e.push('kuolinteksti '+k);}
     {const q=NETPV.q.length;netDeathNote({k:'mob',n:'Susi'});if(NETPV.q.length!==q)e.push('kaatumisilmoitus yksinpelissä');}
+    /* erä 2: tukit isännän tiedoista, puun isku, istuminen, piikki, taukopyyntö */
+    for(const f of ['logAdd','nwLogRec','netLogsNew','netLogsSkip','nwLogsOut','nwLogsApply','netPauseAsk','netPauseAskState','netPauseAskShow','netPauseAskAnswer','netPauseAskHide','netBig'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[spawnLogs,'netLogsSkip'],[spawnLogs,'netLogsNew'],[spawnLogs,'logAdd'],[crushPlayer,'netGuest'],[logBreak,'LOG_DROP_MAX'],[ldWarmSprites,'dropMesh'],[netMyState,'P.sit.h'],[npState,'sh:'],[npFx,'st.sh'],[refreshMenu,'netPauseAskState'],[netSend,"t:'bg'"],[netConnect,'netBig']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    {const c={_bg:null};const big={t:'x',s:'ä"\\'.repeat(9000)},js=JSON.stringify(big),N=Math.ceil(js.length/NET_BG_CH);let r=null;for(let i=N-1;i>=0;i--)r=netBig(c,{t:'bg',k:7,i,n:N,s:js.slice(i*NET_BG_CH,(i+1)*NET_BG_CH)});if(!r||r.s!==big.s||netBig(c,{t:'pos'}).t!=='pos')e.push('isojen viestien kokoaminen');}
+    if(netLogsSkip({id:1})!==false||netPauseAskState()!=='')e.push('moninpelisääntö yksinpelissä');
+    if(!document.getElementById('pqAsk')||!document.getElementById('bPqYes')||!document.getElementById('bPqNo'))e.push('taukopyynnön ilmoitus puuttuu');
+    {const n=nodes.find(q=>q.def.kind==='tree'&&q.alive&&!isResinTree(q)&&!(flags.resin&&flags.resin[q.id]));const n0=logs.length;spawnLogs(n,.5);   /* ei pihkapuuta: resinLogMark siirtäisi kuvion tukkiin (v2.91-rivi) */const L=logs.slice(n0);const ok=L.length>=1&&L.every(l=>l.key>>2===n.id&&Math.abs(l.len-Math.hypot(l.bx-l.ax,l.bz-l.az))<1e-6&&l.hp>0);for(const l of L)removeLog(l);if(!ok)e.push('spawnLogs/logAdd');}
+    if(!(LOG_DROP_MAX===3)||!/Math\.floor\(c\/k\)\+\(j<c%k\?1:0\)/.test(String(logBreak)))e.push('tukin pinot');   /* logBreak kuluttaisi maailman rng:tä → vain lähdetarkistus */
     const t0=qrSvg('https://x.y/?liity=ABC234',0),t1=qrSvg('https://x.y/?liity=ABC234',1);
     if(!/class="qrT"/.test(t0)||!/#55301a/.test(t0)||!/fill-rule="evenodd"/.test(t0)||!t0.includes('a.26 .26'))e.push('teeman koodi');
     if(!/class="qrB"/.test(t1)||!/crispEdges/.test(t1)||!/fill="#000"/.test(t1))e.push('mustavalkoinen');
@@ -2501,12 +2509,12 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     /* kirjanpito: siirto kesken → ei enempää kuin viimeksi varmasti */
     {const I=[{id:'kivi',n:5,q:1},{id:'kivi',n:3,q:1},null];ncTrim(I,'kivi',4);if(!(I[0].n===4&&I[1]===null))e.push('ncTrim');}
     for(const [f,k] of [[netSaveOk,'NCH.gq'],[netGuestResume,'ncJoinApply'],[netGuestEnd,'ncSave'],[netGuestEnd,'ncReset'],[netTick,'ncTick'],[netHostJoin,'ncHostPrep'],[netHostJoin,'ncSnap'],[netHostJoin,'ncPis'],[netHostDrop,'ncGone'],[netHostData,'netCharData'],[netGuestData,'netCharDataG'],[netWorldLoad,'ncAfterLoad'],
-      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'npTag(n,'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netNoPause'],[refreshMenu,'Pyydä isäntää pitämään tauko'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'npTag(n,'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netPauseAskState'],[refreshMenu,'Pyydä taukoa'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(!/own:g\.own/.test(String(serialize)))e.push('kasan omistaja tallennukseen');
     {const t=npTag('Testi',null,7);if(t.userData.lv!==undefined||t.userData.name!=='Testi'||/taso/.test(String(npTag)))e.push('nimikyltin taso (v4.55 ei näy)');npDisposeTag(t);}
     {const G=new THREE.Group(),h=backBuild(G,['kilpi','jousi','vasara','kirves','',1]);if(G.children.length<4||!h)e.push('backBuild');}
     if(/\bSET\./.test(String(netCharData)+String(netCharDataG)+String(ncTick)+String(ncData)))e.push('verkkokoodi lukee SET');
-    {refreshMenu();const b=$('#bRun');if(b.disabled||b.classList.contains('netNoPause'))e.push('yksinpelin Tila-nappi harmaana');}
+    {refreshMenu();const b=$('#bRun');if(b.disabled||b.classList.contains('netAsk'))e.push('yksinpelin Tila-nappi harmaana');}
     {const pr=pauseRun;pauseRun=true;refreshMenu();const on1=$('#bRun').classList.contains('on');pauseRun=pr;refreshMenu();if(!on1||!/NET\.mode==='host'\?!pauseRun:pauseRun/.test(String(refreshMenu)))e.push('Tila-napin väri (yksinpeli käynnissä sininen, moninpeli tauko sininen)');}   /* v4.51 tauko moninpelissä vain isännältä */
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.50 (m0.07) käyttäjä: PvP kuten olentoihin, 2 s suoja, tehosteet muille, aggro 1 s viive, Kalmanvartija moninpelissä (heitot, ryntäys, piikit, kivisade), uusi moninpelimaailma pitämällä',()=>{const e=[],L=window.__GJS.map(u=>u.split('?')[0]),i=k=>L.indexOf(k);

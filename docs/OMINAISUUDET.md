@@ -552,6 +552,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   on valmiina kentässä ja peli pyytää nimen. Toimii vain, kun isäntä on pelissä. QR luodaan pelissä itse (ei ulkoisia palveluja).
   Androidilla asennettu sovellus avautuu linkistä; iPhonessa linkki aukeaa aina Safarissa (ohje syöttää koodi kotinäytön sovelluksessa).
   Muiden pelaajien nuoli kartalla osoittaa kulkusuuntaan (v4.58).
+- **Taukopyyntö (v4.58):** vieraan valikossa **Pyydä taukoa** → isännälle ilmoitus (Pidä tauko / Ei nyt, 15 s) ja chat-rivi; vieraan napissa näkyy
+  "Taukopyyntö lähetetty" / "Isäntä piti tauon"; uusi pyyntö aikaisintaan 15 s päästä. Vain isäntä pysäyttää pelin.
+- **Tukit ja puut moninpelissä (v4.58):** tukit ovat kaikilla täsmälleen isännän mukaiset; kaatuva puu vahingoittaa jokaista alle jäävää pelaajaa.
+  Tukki pudottaa puut enintään 3 pinona (sama määrä). Istuva pelaaja näkyy muille oikealla korkeudella.
 - **Kaatuminen muille (v4.52, ilmoitus v4.58):** toisen pelaajan hahmo kaatuu pehmeästi samaan suuntaan kuin hänellä itsellään, kuolinhuuto kuuluu ja
   hautakasa näkyy; kaikkien chattiin tulee syy ("Matti kaatui – Susi oli vahvempi.", "hukkui", "paloi", "putosi kuoliaaksi" …; PvP: "kaatui pelaajan X iskuun").
 - **Pomon saalis pelaajittain (v4.57):** moninpelissä pomon saalis arvotaan jokaiselle pelissä olevalle omana eränä; erä on varattu omistajalleen 2 min

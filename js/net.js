@@ -33,14 +33,22 @@ function netErrTxt(e,code){const t=e&&e.type;if(t==='peer-unavailable')return `P
   if(t==='browser-incompatible')return 'Tämä selain ei tue moninpeliä (WebRTC).';
   if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed')return 'Yhteyspalvelimeen ei saatu yhteyttä. Tarkista internet-yhteys.';
   return 'Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa.';}
-function netSend(c,o){try{if(c&&c.open)c.send(o);}catch(e){}}
+/* v4.58 PeerJS (JSON) hylkää yli 16 300 tavun viestin ja katkaisee yhteyden (isossa maailmassa tilannekuvan pala + lainausmerkkien escapet + ääkköset
+   ylittivät → "Isäntä sulki yhteyden", KORJAUKSET 233). Iso viesti lähtee paloina {t:'bg'} (pala NET_BG_CH merkkiä: pahinkin escape/UTF-8 alle rajan), kootaan netBig:llä. */
+const NET_BG_LIM=4000,NET_BG_CH=4000,NET_BG_MAX=4000;let netBgK=0;
+function netSend(c,o){try{if(!c||!c.open)return;const s=JSON.stringify(o);if(s.length<NET_BG_LIM){c.send(o);return;}
+  const n=Math.ceil(s.length/NET_BG_CH),k=++netBgK;for(let i=0;i<n;i++)c.send({t:'bg',k,i,n,s:s.slice(i*NET_BG_CH,(i+1)*NET_BG_CH)});}catch(e){}}
+function netBig(c,d){if(!d||typeof d!=='object'||d.t!=='bg')return d;   /* palat → alkuperäinen viesti (null kunnes valmis) */
+  if(!Number.isInteger(d.n)||d.n<1||d.n>NET_BG_MAX||!Number.isInteger(d.i)||d.i<0||d.i>=d.n||typeof d.s!=='string'||d.s.length>NET_BG_CH)return null;
+  let b=c._bg;if(!b||b.k!==d.k||b.n!==d.n)b=c._bg={k:d.k,n:d.n,p:new Array(d.n),got:0};
+  if(b.p[d.i]==null){b.p[d.i]=d.s;b.got++;}if(b.got<b.n)return null;c._bg=null;try{return JSON.parse(b.p.join(''));}catch(e){return null;}}
 function netStatus(t){NET.st=t||'';if(typeof netMenuStatus==='function')netMenuStatus();}
 /* oma tila sijaintiviestiin: [x,y,z,suunta,liput,käsiesine,panssari,ulottuvuus,terveys 0–1]. Liput: 1 juoksu, 2 kyykky, 4 uinti, 8 ilmassa, 16 kuollut,
    v4.48 (vaihe 3, isännän olennot lukevat nämä vieraan proksista): 32 soihtu palaa, 64 teltassa, 128 raakaa lihaa repussa, 256 syntymäsuoja, 512 lyö, 1024 torjuu */
 let netMeatT=0,netMeat=false;
 function netMyState(){const n=performance.now();if(n-netMeatT>500){netMeatT=n;netMeat=(invCount('liha')+invCount('pienliha')+invCount('suurliha'))>0;}
   const fl=(P.running?1:0)|(P.crouch?2:0)|(P.swim?4:0)|(!P.onGround&&!P.swim?8:0)|(P.dead?16:0)|(torchLit()&&!P.inDun?32:0)|(P.inTent?64:0)|(netMeat?128:0)|(P.spawnProt>0?256:0)|(P.atk?512:0)|(P.blocking?1024:0)|(devOn('unseen')?2048:0)|(typeof pvFlags==='function'?pvFlags():0)|(typeof nsFlags==='function'?nsFlags():0);   /* v4.53 131072 sängyssä (netend.js) */   /* v4.50 netpvp.js: 4096 palaa, 8192 PvP-suoja, 16384 jousi, 32768 istuu, 65536 kaivertaa */   /* v4.49 DEV Näkymätön isännän olennoille */
-  return [+P.pos.x.toFixed(2),+P.pos.y.toFixed(2),+P.pos.z.toFixed(2),+P.yaw.toFixed(3),fl,heldId||'',armorId||'',netDim(),P.dead?0:Math.round(clamp(P.hp/maxHp(),0,1)*20)/20,typeof pvFishEnd==='function'?pvFishEnd():0,netDeathSpec(),Math.round(clamp(P.hunger/100,0,1)*20)/20,typeof netHeldX==='function'?netHeldX():'',typeof netDangle==='function'?netDangle():0];}   /* v4.56 12 = käsiesineen lisätieto (vavan osat / kalan paino), 13 = koukussa roikkuva kala [laji, kg] */   /* 9 = kohon paikka (v4.50), 10 = kaatuminen (v4.52), 11 = kylläisyys 0–1 (v4.55, nimikyltin palkki) */
+  return [+P.pos.x.toFixed(2),+P.pos.y.toFixed(2),+P.pos.z.toFixed(2),+P.yaw.toFixed(3),fl,heldId||'',armorId||'',netDim(),P.dead?0:Math.round(clamp(P.hp/maxHp(),0,1)*20)/20,typeof pvFishEnd==='function'?pvFishEnd():0,netDeathSpec(),Math.round(clamp(P.hunger/100,0,1)*20)/20,typeof netHeldX==='function'?netHeldX():'',typeof netDangle==='function'?netDangle():0,P.sit&&P.sitK>.05?+(+P.sit.h||.45).toFixed(2):0];}   /* v4.58 14 = istuimen korkeus (muille sama istuma-asento, netpvp.js npFx) */   /* v4.56 12 = käsiesineen lisätieto (vavan osat / kalan paino), 13 = koukussa roikkuva kala [laji, kg] */   /* 9 = kohon paikka (v4.50), 10 = kaatuminen (v4.52), 11 = kylläisyys 0–1 (v4.55, nimikyltin palkki) */
 /* v4.52 käyttäjä: muut näkevät saman pehmeän kaatumisen kuin kuollut itse – suunta, sivukallistus, alkuvauhti ja laji (0 maa, 1 vesi, 2 tuhka, 3 tyhjyys) */
 function netDeathSpec(){const D=typeof pDeath!=='undefined'&&P.dead?pDeath:null;return D?[D.s,+(D.side||0).toFixed(2),+(D.w0||.45).toFixed(2),D.water?1:D.ash?2:D.void?3:0]:0;}
 function netDim(){return P.inDun?String(P.realm||'dun'):'';}
@@ -80,8 +88,8 @@ function netNewCode(cb){if(NET.mode!=='host'||NET.busy)return cb&&cb(false,'');N
 function netLock(on){if(NET.mode!=='host')return;NET.locked=!!on;netSess();msg(on?'Peli lukittu – uudet pelaajat eivät pääse mukaan.':'Lukko avattu – kaverit voivat liittyä koodilla.','loot');
   if(typeof netMenuRender==='function')netMenuRender();}
 function netHostConn(c){
-  if(c.label==='u'){c.on('open',()=>NET.uc.set(c.peer,c));c.on('data',d=>netHostData(c.peer,d,c));c.on('close',()=>{if(NET.uc.get(c.peer)===c)NET.uc.delete(c.peer);});return;}
-  c.on('data',d=>netHostData(c.peer,d,c));c.on('close',()=>netHostDrop(c.peer,'left'));c.on('error',()=>netHostDrop(c.peer,'lost'));}
+  if(c.label==='u'){c.on('open',()=>NET.uc.set(c.peer,c));c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>{if(NET.uc.get(c.peer)===c)NET.uc.delete(c.peer);});return;}
+  c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>netHostDrop(c.peer,'left'));c.on('error',()=>netHostDrop(c.peer,'lost'));}
 function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')return;const g=NET.conns.get(pid);if(g)g.last=Math.max(g.last,performance.now());   /* v4.50 ei lyhennä latauksen armonaikaa (KORJAUKSET 210) */
   if(d.t==='p'){if(g&&g.joined&&Array.isArray(d.s)){g.s=d.s;if(typeof npState==='function')npState(pid,d.s,g.name);if(typeof nmProxy==='function')nmProxy(pid,d.s);   /* v4.48 olentojen kohde */if(performance.now()-NET.lastOut>NET_KEEP*1000)netHostSend();}return;}   /* v4.45 isännän välilehti taustalla: vastataan saapuviin */
   if(d.t==='hello'){
@@ -98,6 +106,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
     const nt=netCode()+netCode();NET.tickets.set(nt,now+NET_TICKET_T*1000);   /* v4.49 lippu myös palaavalle (DEV-lataus lukitussa pelissä) */
     netSend(c,{t:'welcome',id:pid,host:NET.name,hostId:NET.id,mapId:MAP_ID,seed:SEED,ver:netVer(),tk:nt,dev:typeof NDEV!=='undefined'&&NDEV.all?1:0});
     if(d.resume)netHostJoin(pid);return;}
+  if(d.t==='pq'&&g&&g.joined){netPauseAskShow(g);return;}   /* v4.58 taukopyyntö */
   if(d.t==='chat'&&g&&g.joined){const m=chatClean(d.m),t=performance.now()/1000;if(!m||t-(g.chatT||-9)<CHAT_GAP)return;g.chatT=t;if(!(typeof ncoMuted==='function'&&ncoMuted(pid)))chatAdd(g.name,m);   /* v4.45 chat isännän kautta */
     for(const o of NET.conns.values())if(o.joined&&o.id!==pid)netSend(o.r,{t:'chat',id:pid,n:g.name,m});return;}
   if(d.t==='name'&&g&&g.joined){const n=netCleanName(d.n),t=performance.now()/1000;if(!n||n===g.name||t-(g.nameT||-9)<2)return;g.nameT=t;netNameSet(pid,g.name,n);g.name=n;return;}   /* v4.46 nimen vaihto kesken pelin */
@@ -138,6 +147,21 @@ function netFrozen(){return NET.mode==='guest'&&NET.hostPause;}
 function netPauseSet(on){on=!!on;if(on===NET.hostPause)return;NET.hostPause=on;let e=$('#netPause');
   if(!e&&on){e=document.createElement('div');e.id='netPause';e.textContent='Isäntä pitää taukoa – peli on pysähdyksissä';const h=$('#hud');(h||document.body).appendChild(e);}
   if(e)e.hidden=!on;if(on&&typeof keysClear==='function')keysClear();msg(on?'Isäntä pysäytti pelin.':'Peli jatkuu.',on?'warn':'loot');}
+/* v4.58 käyttäjä: TAUKOPYYNTÖ. Vieraan "Pyydä taukoa" → {t:'pq'} → isännälle ilmoitus (#pqAsk: Pidä tauko / Ei nyt, chat-rivi, ääni);
+   vieraan napissa tila (lähetetty / isäntä piti tauon), kieltäytyminen {t:'pqn'}. Uusi pyyntö aikaisintaan NET_PQ_GAP s:n päästä. */
+const NET_PQ_GAP=15,NET_PQ_SHOW=15;
+function netPauseAskState(){if(NET.mode!=='guest')return '';if(NET.hostPause)return 'held';return performance.now()/1000-(NET.pqT??-1e9)<NET_PQ_GAP?'sent':'';}
+function netPauseAsk(){if(NET.mode!=='guest'||NET.hostPause||netPauseAskState())return;NET.pqT=performance.now()/1000;netSend(NET.r,{t:'pq'});
+  if(typeof chatAdd==='function')chatAdd('','Pyysit isännältä taukoa.',true);refreshMenu();
+  clearTimeout(NET.pqTm);NET.pqTm=setTimeout(()=>{if(typeof refreshMenu==='function')refreshMenu();},NET_PQ_GAP*1000+60);}
+function netPauseAskShow(g){const t=performance.now()/1000;if(t-(g.pqT??-1e9)<NET_PQ_GAP-1)return;g.pqT=t;const e=$('#pqAsk');
+  if(typeof chatAdd==='function')chatAdd('',`${g.name} pyytää taukoa.`,true);if(typeof chatSnd==='function')chatSnd();if(state==='play')msg(`${g.name} pyytää taukoa.`,'warn');
+  if(!e)return;NET.pqWho=g.id;$('#pqAskN').textContent=g.name;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');   /* palkki alusta */
+  clearTimeout(NET.pqHide);NET.pqHide=setTimeout(netPauseAskHide,NET_PQ_SHOW*1000);}
+function netPauseAskHide(){const e=$('#pqAsk');if(e)e.hidden=true;clearTimeout(NET.pqHide);NET.pqWho='';}
+function netPauseAskAnswer(yes){const id=NET.pqWho;netPauseAskHide();if(NET.mode!=='host')return;
+  if(yes){if(state==='play'){if(openPanel)closePanels();pauseGame();}pauseRun=false;refreshMenu();msg('Peli pysäytetty kaikilta.','loot');}
+  else{const g=NET.conns.get(id);if(g&&g.joined)netSend(g.r,{t:'pqn'});}}
 function netRunForce(on){if(on){if(NET.prOld===null){NET.prOld=pauseRun;pauseRun=true;}}else if(NET.prOld!==null){pauseRun=NET.prOld;NET.prOld=null;}if(typeof refreshMenu==='function')refreshMenu();}
 function netHostSend(){const now=performance.now(),l=[[NET.id,...netMyState()]];for(const g of NET.conns.values())if(g.joined&&g.s)l.push([g.id,...g.s]);
   if(netSame(l,now))return;NET.lastOut=now;for(const g of NET.conns.values())if(g.joined)netSend(NET.uc.get(g.id)||g.r,{t:'ps',l});}
@@ -163,10 +187,10 @@ function netConnect(code,resume,cb){let fin=false;const done=(ok,info)=>{if(fin)
     pr.on('error',e=>{if(!fin)done(false,netErrTxt(e,code));else if(NET.mode==='guest'&&e&&(e.type==='peer-unavailable'))netGuestEnd('Isännän peli sulkeutui.');});
     pr.on('open',id=>{NET.id=id;const c=pr.connect(NET_PFX+code,{label:'r',serialization:'json',reliable:true});NET.r=c;
       c.on('open',()=>netSend(c,{t:'hello',ver:netVer(),name:netMyName(),resume,tk:resume?netJoinInfo().tk||'':'',uid:typeof ncUid==='function'?ncUid():''}));
-      c.on('data',d=>{if(!d||typeof d!=='object')return;NET.lastIn=performance.now();
+      c.on('data',d=>{if(!d||typeof d!=='object')return;NET.lastIn=performance.now();d=netBig(c,d);if(!d)return;
         if(d.t==='deny'){if(d.why==='ver')return done(false,`Eri versio: isännällä ${d.hv}, sinulla ${netVer()}. Päivittäkää sivu molemmat.`);if(d.why==='full')return done(false,`Peli on täynnä (enintään ${d.max} pelaajaa).`);if(d.why==='kick')return done(false,'Isäntä on poistanut sinut tästä pelistä.');if(d.why==='lock')return done(false,'Peli on lukittu – isäntä ei ota nyt uusia pelaajia.');if(d.why==='dup')return done(false,'Hahmosi on jo pelissä toisella laitteella.');return done(false,'Isäntä ei hyväksynyt liittymistä.');}
         if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}Object.assign(NET,{mode:'guest',code,hostId:d.hostId,hostName:netCleanName(d.host)||'Isäntä',name:netMyName()});NET.devTk=String(d.tk||'');if(typeof netDevApply==='function'&&!!d.dev!==!!DEV)setTimeout(()=>netDevApply(d.dev,NET.devTk),0);   /* isäntä vaihtoi DEV-tilaa latauksen aikana */
-          NET.names.set(d.hostId,NET.hostName);NET.names.set(NET.id,NET.name);netRunForce(true);const u=pr.connect(NET_PFX+code,{label:'u',serialization:'json',reliable:false});u.on('open',()=>{NET.u=u;});u.on('data',x=>netGuestData(x));return;}
+          NET.names.set(d.hostId,NET.hostName);NET.names.set(NET.id,NET.name);netRunForce(true);const u=pr.connect(NET_PFX+code,{label:'u',serialization:'json',reliable:false});u.on('open',()=>{NET.u=u;});u.on('data',x=>{x=netBig(u,x);if(x)netGuestData(x);});return;}
         if(resume&&!fin&&d.t==='snapc'&&NET.snap){NET.snap.p[d.i]=d.s;if(++NET.snap.got>=NET.snap.n){let s=null;try{s=JSON.parse(NET.snap.p.join(''));}catch(e){}NET.snap=null;if(!s)return done(false,'Maailman lataus epäonnistui.');done(true,s);}return;}
         netGuestData(d);});
       c.on('close',()=>{if(!fin)done(false,'Isäntä sulki yhteyden.');else if(NET.mode==='guest')netGuestEnd('Isäntä lopetti pelin.');});});});}
@@ -186,7 +210,8 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(d.t==='leave'){const n=NET.names.get(d.id);NET.names.delete(d.id);if(typeof npRemove==='function')npRemove(d.id);if(n&&NET.mode==='guest'){msg(`${n} poistui pelistä.`);chatAdd('',`${n} poistui pelistä.`,true);}return;}
   if(d.t==='name'){const n=netCleanName(d.n);if(!n)return;const me=d.id===NET.id,o=me?NET.name:NET.names.get(d.id)||'';if(d.id===NET.hostId)NET.hostName=n;if(me)NET.name=n;NET.names.set(d.id,n);
     if(NET.mode==='guest'&&o&&o!==n)chatAdd('',`${o} on nyt ${n}.`,true);if(typeof netMenuRender==='function')netMenuRender();return;}
-  if(d.t==='pause'){if(NET.mode==='guest')netPauseSet(d.on);return;}
+  if(d.t==='pause'){if(NET.mode==='guest'){netPauseSet(d.on);if(d.on)NET.pqT=-1e9;if(typeof refreshMenu==='function')refreshMenu();}return;}
+  if(d.t==='pqn'){if(NET.mode==='guest'){NET.pqT=-1e9;msg('Isäntä ei voi pitää taukoa juuri nyt.','warn');if(typeof chatAdd==='function')chatAdd('','Isäntä ei voi pitää taukoa juuri nyt.',true);if(typeof refreshMenu==='function')refreshMenu();}return;}   /* v4.58 */
   if(d.t==='code'){if(NET.mode==='guest')netGuestCode(d.c);return;}   /* v4.49 isäntä vaihtoi koodin */
   if(d.t==='dev'){if(typeof netDevApply==='function')netDevApply(d.on,d.tk);return;}   /* v4.49 isäntä antoi/otti DEV-tilan (netdev.js) */
   if(d.t==='bye'&&NET.mode==='guest')netGuestEnd(NET_BYE[d.why]||'Isäntä lopetti pelin.');}
@@ -225,7 +250,7 @@ function netGuestBlock(t){if(NET.mode!=='guest')return false;const n=performance
 /* ---------------- YHTEISET ---------------- */
 /* isännän huone säilyy sivun uudelleenlatauksen yli (maailman vaihto toiselle kartalle): sessionStorage hmo_nethost */
 function netSess(){try{if(NET.mode==='host')sessionStorage.setItem('hmo_nethost',JSON.stringify({code:NET.code,list:NET.list,slot:NET.slot,locked:NET.locked,dev:typeof NDEV!=='undefined'&&NDEV.all?1:0}));else sessionStorage.removeItem('hmo_nethost');}catch(e){}}
-function netStop(why,code){if(NET.mode==='guest'){netGuestEnd(why||'',true);return;}if(NET.mode!=='host')return;
+function netStop(why,code){if(NET.mode==='guest'){netGuestEnd(why||'',true);return;}if(NET.mode!=='host')return;netPauseAskHide();
   for(const g of NET.conns.values())netSend(g.r,{t:'bye',why:code||'stop'});const prs=[NET.peer,...NET.old];setTimeout(()=>{for(const pr of prs)try{if(pr)pr.destroy();}catch(e){}},300);
   NET.conns.clear();NET.uc.clear();NET.names.clear();NET.tickets.clear();Object.assign(NET,{mode:'off',peer:null,code:'',id:'',old:[],locked:false});if(typeof ncReset==='function')ncReset();   /* v4.53 katkenneiden pito pois */if(typeof NDEV!=='undefined')NDEV.all=false;if(typeof netWorldReset==='function')netWorldReset();netSess();if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();
   try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}if(typeof refreshMenu==='function')refreshMenu();   /* v4.51 isännän pakotettu Käynnissä-tila pois: oma yksinpelin valinta takaisin */
@@ -253,4 +278,4 @@ setInterval(netWatch,1000);
 function netWatch(){if(NET.mode==='off')return;const now=performance.now();
   if(NET.mode==='guest'){if(now-NET.lastIn>NET_DROP_T*1000){if(++NET.watchN>=2)netGuestEnd(`Isännästä ei kuulunut mitään ${NET_DROP_T} sekuntiin (verkko katkesi tai isännän peli jumittui).`);}else NET.watchN=0;return;}
   for(const g of [...NET.conns.values()]){if(now-g.last>(g.joined?NET_DROP_T:NET_JOIN_TO/1000+5)*1000){if(++g.watchN>=2)netHostDrop(g.id,'lost');}else g.watchN=0;}}
-
+{const y=$('#bPqYes'),n=$('#bPqNo');if(y)y.onclick=()=>netPauseAskAnswer(true);if(n)n.onclick=()=>netPauseAskAnswer(false);}   /* v4.58 taukopyynnön vastaus (index.html #pqAsk) */

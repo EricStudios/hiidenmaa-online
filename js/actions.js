@@ -105,7 +105,8 @@ function doMeleeHit(w){
 /* v4.47 vahinko ja kaatuminen omina funktioinaan: sama sääntö omalle lyönnille ja moninpelissä vieraan lyönnille (isäntä, networld.js). own = oma lyönti (laskurit). */
 function chopDmg(w){return (5+w.chop*4)*(1+.25*((w.q||1)-1));}
 function pickDmg(w){return (9+w.pick*3)*(1+.25*((w.q||1)-1));}
-function logBreak(n){removeLog(n);const c=Math.max(1,dropScale(n.dropId,Math.round(rint(rng,3,4)*n.s)));for(let j=0;j<c;j++){const t=(j+.5)/c;spawnDrop(n.dropId,1,n.ax+(n.bx-n.ax)*t,n.y+.8,n.az+(n.bz-n.az)*t);}burst(n.x,n.y+.4,n.z,0x6b4527,12,4);}
+const LOG_DROP_MAX=3;
+function logBreak(n){removeLog(n);const c=Math.max(1,dropScale(n.dropId,Math.round(rint(rng,3,4)*n.s))),k=Math.min(c,LOG_DROP_MAX);for(let j=0;j<k;j++){const t=(j+.5)/k;spawnDrop(n.dropId,Math.floor(c/k)+(j<c%k?1:0),n.ax+(n.bx-n.ax)*t,n.y+.8,n.az+(n.bz-n.az)*t);}   /* v4.58 käyttäjä: sama määrä puuta enintään LOG_DROP_MAX pinona (vähemmän kappaleita = ei piikkiä, vähemmän verkkoviestejä) */burst(n.x,n.y+.4,n.z,0x6b4527,12,4);}
 function treeFell(n,a,own){const rz=isResinTree(n);killNode(n);fallTree(n,a,true);if(own){bump('trees');oddEv('tree');}n._seed={rz};}   // v3.06 siemen 5 % / pihkapuu 70 %
 function rockBreak(n,own){killNode(n);if(own)bump('rocks');burst(n.x,n.y+.6,n.z,0x8f8d86,16,6);for(const [id,lo,hi] of n.def.drops){const c=rint(rng,lo,hi);for(let j=0;j<c;j++)spawnDrop(id,1,n.x,n.y+.8,n.z);}}
 // v0.92: kb = tönäisyn alkunopeus (m/s, oletus 4); vaimenee 6/s → matka ≈ kb/7,5 m (mitattu). Isot olennot vastustavat (säde > 0,6 / 0,8).

@@ -110,6 +110,21 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   molempiin suuntiin: kaatuminen alkaa alusta ja päätyy maahan samaan suuntaan, kuolinhuuto kuuluu muille, hautakasa näkyy, herännyt pystyssä;
   toimintaäänet muille −30 % (`NP_SND_K`), suun äänet −51 % (× `NP_VOICE_K`). **Uutta:** kaatuminen muusta kuin PvP-iskusta kaikkien chattiin syyn
   kanssa ("Matti kaatui – Susi oli vahvempi.", "Isäntä hukkui.") – `netDeathNote` (player.js `playerDie`) → `{k:'kd'}` → `pvDeathTxt`; ennen tieto vain PvP:stä.
+  **Erä 2 (käyttäjä 17.12.: tukit, puun isku, istuminen, PvP, puukasan lagipiikki, esineiden liike, taukopyyntö):**
+  1. **Tukit eivät hajonneet** (hakkausjäljet näkyivät): vieras laski tukit itse puun koosta, joka oli tallennuksessa pyöristetty (0,01) → raja 1,3
+     ylittyi eri tavalla → eri määrä/pituus tukkeja → isäntä ei löytänyt vieraan lyömää tukkia. Nyt isäntä lähettää tukkien päätepisteet
+     (`{t:'lg+'}`, tilannekuvassa samoin), vieras rakentaa ne (`logAdd`), ja isäntä käyttää varalla vieraan lähintä tukkia + korjaa vieraan tukit.
+  2. **Kaatuva puu** osuu jokaiseen pelaajaan (kukin laskee oman hahmonsa); vieraan koneella puu vahingoitti olentoja toistamiseen → olennot vain isännällä.
+  3. **Istuminen muille:** korkeus oli kiinteä −0,45 (20–27 cm liian alhaalla) → istuimen korkeus tilassa (kohta 14), sama asento kuin omalla.
+  4. **PvP-kytkin** toimii (nettest: pois → ei kohteita/vahinkoa, päälle → taas). 5. **Puukasan lagipiikki:** syy ensimmäisen pudotetun esineen
+     ja sirpaleiden varjostinten käännös (~10 ohjelmaa) → käännetään latauksessa (`ldWarmSprites`); tukki pudottaa saman määrän puuta enintään
+     3 pinona (`LOG_DROP_MAX`). **Esineiden liike moninpelissä:** isäntä lähettää lähtöpaikan ja -nopeuden kerran, kaikki laskevat pudotuksen,
+     isäntä lähettää lopuksi tarkan lepopaikan (`drp`) → sama paikka, ei jatkuvaa liikennettä.
+  6. **Taukopyyntö:** vieraan nappi ei tehnyt mitään (harmaa) → "Pyydä taukoa" lähettää `{t:'pq'}`, napissa tila (lähetetty / isäntä piti tauon),
+     tekstit yhdellä rivillä (ei korkeuden hyppyä mobiilissa); isännälle ilmoitus `#pqAsk` (Pidä tauko / Ei nyt, 15 s palkki, chat-rivi, ääni).
+  7. **Iso maailma ei päästänyt liittymään** (nettest löysi): PeerJS:n JSON-kanava hylkää yli 16 300 tavun viestin ja katkaisee yhteyden
+     ("Isäntä sulki yhteyden"). Tilannekuvan 16 000 merkin pala + lainausmerkkien escapet + ääkköset ylitti rajan, kun maailma kasvoi.
+     Nyt `netSend` pilkkoo jokaisen yli 4000 merkin viestin paloiksi `{t:'bg'}` (4000 merkkiä, pahinkin tapaus alle rajan), `netBig` kokoaa (KORJAUKSET 233).
   PvP-isku palavaan pelaajaan antoi ensin kaksi riviä ("paloi" + "kaatui iskuusi") → `netDeathNote` ohittaa, kun `NETPV.by` on asetettu (nettest löysi).
 - **Versio 4.57 (m0.14) – vaihe 8: tilannekatsaus, QR ja liittymislinkki, reiluus pelaajamäärän mukaan (ajastettu ajo 17.12.):**
   **PR 15:n testivirheet:** kolme oli testin omia (virveli vie molemmat kädet → pakki riisui vavan; vieras rakensi laatan yli `NW_BUILD_R` 16 m päähän),
@@ -1145,6 +1160,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   `netQrToggle` vaihtaa luokat (`.bw`, huone + `.netTop` `qrBig`), `qrTip`, `netLiityIosTab`. netmenu.js `nmScroller` (vieritys talteen), `qrBig` renderöinnissä.
   css `.netQr` (136/204 px siirtymät), `--nmW`. netcoop.js `netMapPlayers` `rotate(-r)`. KORJAUKSET 228–229.
 - netpvp.js `netDeathNote`/`PV_DEATH_TXT`/`pvDeathTxt`, `{k:'kd'}` kaikille (`pvRelay`), player.js `playerDie`-koukku.
+- resources.js `logAdd` (spawnLogs:n runko), networld.js `nwLogRec`/`netLogsNew`/`netLogsSkip`/`nwLogsOut`/`nwLogsApply` (`{t:'lg+'}`, `l.hs`), 'hit'-varareitti;
+  state.js `crushPlayer` olennot vain `!netGuest()`; net.js kohta 14 `sh`, netpvp.js istuma-asento `o.sitW`; main.js `ldWarmSprites` pudotukset, actions.js `LOG_DROP_MAX`;
+  net.js `NET_PQ_GAP`/`netPauseAsk`/`netPauseAskState`/`netPauseAskShow`/`netPauseAskAnswer` (`{t:'pq'}`/`{t:'pqn'}`), index.html `#pqAsk`. KORJAUKSET 230–232.
 
 ### v4.57 = m0.14 (Online vaihe 8: QR, liittymislinkki, saalis pelaajittain, karttamerkki, 17.12.)
 - Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms; koodi `sessionStorage` `hmo_liity` uudelleenlatauksen yli), `netQrHtml`/`netQrBind`, `NETQ.bw`

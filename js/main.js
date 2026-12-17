@@ -18,8 +18,8 @@ function hasSave(){return slotMeta().some(Boolean);}
 // v1.43 (lista 4, kohta 32): taukovalikon tila – Tauko (maailma pysähtyy) tai Käynnissä (maailma päivittyy valikon takana)
 let pauseRun=false,intro=null,menuVis=true,uiAlt=false;   // intro ennen karttavaihdon jatkoa (KORJAUKSET 22)
 try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}
-function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){const gst=typeof NET!=='undefined'&&NET.mode==='guest',bh=b.querySelector('.bh');b.hidden=!inGame;b.disabled=gst;b.classList.toggle('netNoPause',gst);   /* v4.51 käyttäjä: vieraalla nappi harmaana, ei taukoa (vain isäntä) */
-    $('#bRunT').textContent=gst?'Pyydä isäntää pitämään tauko':'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?'Vain isäntä voi pysäyttää moninpelin':'Käynnissä: maailma jatkuu valikon takana';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
+function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){const gst=typeof NET!=='undefined'&&NET.mode==='guest',bh=b.querySelector('.bh');const pq=gst&&typeof netPauseAskState==='function'?netPauseAskState():'';b.hidden=!inGame;b.disabled=gst&&pq!=='';b.classList.toggle('netAsk',gst);b.classList.toggle('sent',pq==='sent');b.classList.toggle('held',pq==='held');   /* v4.58 käyttäjä: vieras pyytää taukoa (net.js netPauseAsk), palaute napissa */
+    $('#bRunT').textContent=gst?(pq==='held'?'Isäntä piti tauon':pq==='sent'?'Taukopyyntö lähetetty':'Pyydä taukoa'):'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?(pq==='held'?'Peli on pysähdyksissä':pq==='sent'?'Odotetaan isännän vastausta…':'Isäntä saa ilmoituksen'):'Käynnissä: maailma jatkuu valikon takana';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
   const m=slotMeta(),cm=listMeta(curList);$('#mapName').textContent='';   /* v4.51 käyttäjä: kartta vain maailmakorteissa (worldMapLine) */
   $('#curWorld').textContent=(typeof NET!=='undefined'&&NET.mode==='guest')?`Vieraana: ${NET.hostName}`:(inGame&&curSlot>=0&&cm[curSlot]?`${curList==='mp'?'Moninpeli':'Maailma'}: ${cm[curSlot].name}${typeof NET!=='undefined'&&NET.mode==='host'?' · koodi '+NET.code:''}`:'');renderWorlds();
   // v1.46: sankaripainike – jatka viimeisintä maailmaa tai aloita ensimmäinen; Maailmat-painikkeen alateksti
@@ -222,7 +222,7 @@ function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(we
   window.__ldShow('Maailma herää…');if(window.__ldSet)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
     const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
-$('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest')return;pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
+$('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
 $('#bSave').onclick=()=>{const ok=saveGame(true);if(ok)QUIT.saved=true;refreshMenu();const lbl=$('#bSave .bLbl'),prevT='Tallenna nyt';$('#bSave').classList.toggle('saved',!!ok);   // v1.49: oma tekstielementti (firstChild on riimulaatta)
@@ -306,11 +306,15 @@ function introGrassVis(on){for(const g of [typeof grassIM!=='undefined'?grassIM:
 function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
   for(const [tex,fog] of [[typeof introPuffTex==='function'?introPuffTex(1):null,false],[typeof smkTexGet==='function'?smkTexGet():null,true]]){if(!tex)continue;
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog,opacity:.002}));sp.position.copy(camera.position).addScaledVector(fw,6);scene.add(sp);W.push(sp);}
+  /* v4.58 käyttäjä ("tukin hajotessa lagipiikki"): pudotettujen esineiden ja sirpaleiden varjostimet käännetään jo latauksessa (ennen ensimmäinen
+     tukki/kivi käänsi ~10 ohjelmaa kesken pelin). Välimuistissa olevia geometrioita ei vapauteta (icoExtrude). */
+  if(typeof dropMesh==='function')for(const id of ['puu','kivi','tervaspuu','oksa','pihka','liha'])if(ITEMS[id]){try{const m=dropMesh(id);m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}catch(e){}}
+  if(typeof pGeo!=='undefined'){const m=new THREE.Mesh(pGeo,mat(0x6b4527));m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}
   return W;}
 function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   try{const dsc=intro&&intro.dsc,it=intro&&intro.t;
     update(1/60);statT=0;updateChunkVis();if(typeof terrLodTick==='function')terrLodTick();if(typeof shpTick==='function')shpTick();   // pelikamera (update laski sen) ja normaali sumu
-    introGrassVis(true);sun.shadow.needsUpdate=true;const W=ldWarmSprites();renderer.compile(scene,camera);renderer.render(scene,camera);for(const sp of W){scene.remove(sp);sp.material.dispose();}
+    introGrassVis(true);sun.shadow.needsUpdate=true;const W=ldWarmSprites();renderer.compile(scene,camera);renderer.render(scene,camera);for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}
     if(intro){intro.dsc=1;intro.t=4+INTRO_DIVE*.45;introCam(0);updateChunkVis();renderer.render(scene,camera);intro.t=it||0;intro.dsc=dsc;introCam(0);}   // intron puoliväli, sitten takaisin yläkameraan
     LD_PREWARM.n++;}catch(e){console.warn('ldPrewarm',e);}
   return LD_PREWARM.ms=Math.round(performance.now()-t0);}

@@ -123,7 +123,8 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   if(!dead){if(o.eatT>0){o.eatT-=dt;F.armR.rotation.x=-2.1+Math.sin(o.eatT*14)*.12;}
     if(fl&16384){F.armL.rotation.x=-1.55;F.armR.rotation.x=-1.45;}
     if(fl&65536)F.armR.rotation.x=-1.2+Math.sin(playTime*9)*.35;
-    if(fl&32768){F.legL.rotation.x=F.legR.rotation.x=-1.5;F.kneeL.rotation.x=F.kneeR.rotation.x=1.5;F.rig.position.y=-.45;F.rig.rotation.x=0;F.armL.rotation.x=F.armR.rotation.x=-.35;}}
+    if(fl&32768){o.sitW=1;const h=st.sh>0?st.sh:.35;F.legL.rotation.x=F.legR.rotation.x=-1.42;F.kneeL.rotation.x=F.kneeR.rotation.x=1.42;F.legL.rotation.z=.08;F.legR.rotation.z=-.08;F.rig.position.y=h+.05-.8;F.rig.rotation.x=-.03;F.armL.rotation.x=F.armR.rotation.x=-.5;F.armL.rotation.z=.1;F.armR.rotation.z=-.1;}   /* v4.58 sama kuin omalla (player.js sitHold/asento): istuimen korkeus tilasta (kohta 14) */
+    else if(o.sitW){o.sitW=0;F.legL.rotation.z=F.legR.rotation.z=0;F.armL.rotation.z=F.armR.rotation.z=0;}}
   if(o.hf>0)o.hf-=dt;
   /* onkisiima ja koho */
   const fe=!dead&&Array.isArray(st.e)&&st.e.length===3&&nwFin(+st.e[0],+st.e[1],+st.e[2])?st.e:null;

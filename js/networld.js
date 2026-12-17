@@ -22,7 +22,7 @@
    Vielä ei yhteisiä (estetty vieraalta netGuestBlock): maanmuokkaus ja istutus, pihka, kastelu, leirien halkopino/teline,
    v4.52: luolastot, ulottuvuudet ja alttari netdun.js:ssä; nukkuminen vielä estetty (vaihe 6). Olennot ovat vielä kummallakin omat (vaihe 3). */
 const NW_TSYNC=.0007,NW_SCAN=.1,NW_PSCAN=.5,NW_SLOW=10,NW_ENV_SYNC=30,NW_FWD_T=.5,NW_LOCK_FWD=1,NW_TOUCH=2.5,NW_LOCK_TO=5,NW_REACH=4.5,NW_HIT_GAP=.18,NW_BUF=5000,NW_BUILD_R=16,NW_DROP_R=8,NW_TAKE_R=3.6,NW_USE_R=10;
-const NETW={pn:0,pm:new Map(),dn:0,dm:new Map(),dAdd:[],cid:0,nq:new Map(),lq:[],ss:0,scanT:0,pscanT:0,slowT:NW_SLOW,envT:0,envK:'',envP:null,envJ:0,touchT:0,ready:true,buf:[],snap:null,
+const NETW={lp:[],lpS:new Set(),pn:0,pm:new Map(),dn:0,dm:new Map(),dAdd:[],cid:0,nq:new Map(),lq:[],ss:0,scanT:0,pscanT:0,slowT:NW_SLOW,envT:0,envK:'',envP:null,envJ:0,touchT:0,ready:true,buf:[],snap:null,
   touch:new Map(),cl:new Map(),cid2:0,rsF:new Set(),rsP:new Set(),sq:0,ack:0,fq:new Map(),fl:{},flP:0,ft:new Map(),ff:new Map(),bS:-1,bT:-1,bR:null,locks:new Map(),mine:null,want:null,by:null,nodeMap:null,hitT:new Map(),pickT:0};
 function netGuest(){return typeof NET!=='undefined'&&NET.mode==='guest';}
 function netHost(){return typeof NET!=='undefined'&&NET.mode==='host';}
@@ -68,10 +68,25 @@ function nwKey(o){return JSON.stringify(o,nwRep);}
 /* ---------- ISÄNTÄ: omien muutosten havaitseminen ja lähetys ---------- */
 function netNodeEv(n){if(!netHost())return;NETW.nq.set(n.id,{n,by:NETW.by||NET.id});}
 function netLogEv(lg){if(netHost()&&lg.key!=null)NETW.lq.push(lg.key);}
+/* v4.58 TUKIT ISÄNNÄN TIEDOISTA (käyttäjä: "kaadettuja tukkeja ei pysty rikkomaan, hakkausjäljet näkyvät"). Vieras laski tukit itse puun koosta, ja koko
+   oli pyöristetty eri tavalla (tallennus 0,01) → eri määrä tai pituus tukkeja → isäntä ei löytänyt vieraan lyömää tukkia (KORJAUKSET 230).
+   Nyt isäntä lähettää tukkien päätepisteet ({t:'lg+'}, myös tilannekuvassa), ja vieras rakentaa juuri ne (logAdd). */
+function nwLogRec(l){return [l.key,l.key>>2,nwR(l.a),nwR(l.ax),nwR(l.az),nwR(l.bx),nwR(l.bz),nwR(l.rad)];}
+function netLogsNew(n){if(!netHost())return;NETW.lpS.add(n.id);}   /* lähetetään seuraavassa nwFlushNodesissa (kaikki saman puun tukit kerralla) */
+function netLogsSkip(n){return netGuest()&&logs.some(l=>l.hs&&l.key>>2===n.id);}
+function nwLogsOut(srcs){const S=new Set(srcs);return {t:'lg+',s:[...S],l:logs.filter(l=>l.key!=null&&S.has(l.key>>2)).map(nwLogRec)};}
+function nwLogsApply(d){const src=new Set((Array.isArray(d.s)?d.s:[]).filter(x=>Number.isInteger(x))),by=new Map();
+  for(const r of Array.isArray(d.l)?d.l:[]){if(!Array.isArray(r)||r.length<8||!nwFin(r[2],r[3],r[4],r[5],r[6],r[7])||!Number.isInteger(r[0]))continue;const sr=r[0]>>2;src.add(sr);if(!by.has(sr))by.set(sr,[]);by.get(sr).push(r);}
+  for(const sr of src){const n=nwNode(sr),R=by.get(sr)||[],want=new Set(R.map(r=>r[0]));
+    for(const l of [...logs]){if(l.key==null||l.key>>2!==sr)continue;const r=R.find(q=>q[0]===l.key);
+      if(r&&Math.abs(l.ax-r[3])<.05&&Math.abs(l.az-r[4])<.05&&Math.abs(l.bx-r[5])<.05&&Math.abs(l.bz-r[6])<.05&&!l.hs0){l.hs=1;l.hs0=1;continue;}   /* sama tukki: pidetään (lovet säilyvät) */
+      if(r&&l.hs0)continue;removeLog(l);}
+    if(!n)continue;for(const r of R){if(logs.some(l=>l.key===r[0]&&l.hs0))continue;const lg=logAdd(n,r[0]&3,r[0],+r[3],+r[4],+r[5],+r[6],clamp(+r[7],.05,2),+r[2]);lg.hs=1;lg.hs0=1;}}}
 function nwFlushNodes(){if(NETW.nq.size){const k=[],r=[];
     for(const [id,e] of NETW.nq){const n=e.n;if(n.alive)r.push(n.planted?[id,nwR(n.x),nwR(n.z),nwR(n.s),n.type,n.rz?1:0]:[id,nwR(n.x),nwR(n.z),nwR(n.s)]);else{const a=n.def.kind==='tree'&&n._fa!=null?nwR(n._fa):null;n._fa=null;k.push([id,a,e.by]);}}
     NETW.nq.clear();if(k.length)nwAll({t:'nk',l:k});if(r.length)nwAll({t:'nr',l:r});}
-  if(NETW.lq.length){nwAll({t:'lg-',l:NETW.lq});NETW.lq=[];}}
+  if(NETW.lq.length){nwAll({t:'lg-',l:NETW.lq});NETW.lq=[];}
+  if(NETW.lpS.size){nwAll(nwLogsOut(NETW.lpS));NETW.lpS.clear();}}   /* v4.58 uudet tukit tarkkoina */
 const NW_NOST=new Set();   /* rakennustyypit, joilla ei ole tallennettavaa tilaa (seinät, lattiat …) → ei JSON-vertailua */
 function nwHostScan(full){
   /* rakennusosat (leima ss = tällä kierroksella nähty, ei uutta Settiä joka kierros) */
@@ -103,7 +118,7 @@ function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=
   if(k!==NETW.envK||NETW.envT<=0||jump){NETW.envK=k;NETW.envT=NW_ENV_SYNC;if(jump)NETW.envJ=1;nwAll(nwEnv());}}
 /* uusi vieras: ensin muutokset muille, sitten tilannekuvan lisätiedot (osien ja esineiden tunnisteet, tukit, sää) */
 function netWorldSnap(){nwHostScan(true);
-  return {pid:pieces.map(p=>[p.nid,p.t]),dr:drops.filter(d=>d.nid).map(d=>nwDropRec(d)),lg:logs.filter(l=>l.key!=null).map(l=>[l.key,l.key>>2,nwR(l.a)]),env:nwEnv()};}
+  return {pid:pieces.map(p=>[p.nid,p.t]),dr:drops.filter(d=>d.nid).map(d=>nwDropRec(d)),lg:logs.filter(l=>l.key!=null).map(nwLogRec),env:nwEnv()};}
 /* vieras lähti: varaukset vapaiksi */
 function nwPlayerGone(pid){for(const [k,L] of [...NETW.locks])if(L.o===pid)NETW.locks.delete(k);NETW.hitT.delete(pid);}
 
@@ -119,7 +134,10 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;if(
   if(typeof d.q==='number'&&(T==='pcd'||T==='fq'||T==='lkEnd'))nwTo(pid,{t:'ack',q:d.q});   /* kuittaus: kaikki tämän jälkeen vieraalle lähtevä sisältää sen muutoksen */
   switch(T){
   case 'hit':{const now=performance.now()/1000;if(now-(NETW.hitT.get(pid)||-9)<NW_HIT_GAP)return true;NETW.hitT.set(pid,now);
-    const n=d.lg?nwLog(d.k):nwNode(d.k);if(!n||!n.alive||!gp)return true;const kind=n.isLog?'log':n.def.kind;
+    let n=d.lg?nwLog(d.k):nwNode(d.k);if(!gp)return true;
+    if(d.lg&&(!n||nodeDist(n,gp.x,gp.z)-n.rad>NW_REACH)){let b=null,bd=NW_REACH;for(const l of logs){const e=nodeDist(l,gp.x,gp.z)-l.rad;if(e<bd){bd=e;b=l;}}   /* v4.58 vieraan tukki eri kuin isännän: lähin isännän tukki ja vieraalle oikeat tukit */
+      nwTo(pid,nwLogsOut(b?[d.k>>2,b.key>>2]:[d.k>>2]));n=b;}
+    if(!n||!n.alive)return true;const kind=n.isLog?'log':n.def.kind;
     if(nodeDist(n,gp.x,gp.z)-(n.isLog?n.rad:n.def.r*n.s)>NW_REACH)return true;
     const w={chop:clamp(d.c|0,0,9),pick:clamp(d.p|0,0,9),q:clamp(+d.q||1,1,5)};NETW.by=pid;
     try{if(kind==='tree'||kind==='log'){const tier=n.isLog?n.tier:(n.def.tier||1);if(w.chop<tier)return true;n.hp-=chopDmg(w);const q={x:n.isLog?gp.x:n.x,y:n.y+1,z:n.isLog?gp.z:n.z};
@@ -228,13 +246,12 @@ function nwEnvApply(e){if(!e)return;NETW.ts=e.ts>0&&e.ts<=100?+e.ts:1;if(typeof 
 function netWorldLoad(w){nwFlPrime();NETW.pm.clear();NETW.dm.clear();NETW.touch.clear();NETW.mine=NETW.want=null;
   if(w){const pid=w.pid||[];for(let i=0;i<pid.length&&i<pieces.length;i++){const p=pieces[i],[k,t]=pid[i];if(p.t===t&&!NETW.pm.has(k)){p.nid=k;NETW.pm.set(k,p);nwMark(p);}}
     for(const r of w.dr||[])nwDropAdd(r);
-    const bySrc=new Map();for(const [k,src,a] of w.lg||[]){if(!bySrc.has(src))bySrc.set(src,{a,keys:new Set()});bySrc.get(src).keys.add(k);}
-    for(const [src,o] of bySrc){const n=nwNode(src);if(!n)continue;const before=new Set(logs);spawnLogs(n,o.a);for(const lg of [...logs])if(!before.has(lg)&&!o.keys.has(lg.key))removeLog(lg);}
+    nwLogsApply({l:w.lg||[],s:[]});   /* v4.58 tukit isännän päätepisteistä */
     nwEnvApply(w.env);}
   weather.until=playTime+1e6;NETW.ready=true;const B=NETW.buf;NETW.buf=[];for(const d of B)try{netWorldDataG(d);}catch(e){console.error(e);}
   if(typeof ncAfterLoad==='function')ncAfterLoad();}   /* v4.51 oma hahmo valmiiksi: terveys, hautakasojen tunnisteet, tallennuksen lähtötila (netchar.js) */
 /* vieras: isännän viestit. Palauttaa true, jos viesti oli maailman viesti. */
-const NW_GT=new Set(['clOk','clNo','fvr','ack','tf','fv','env','nk','nr','lg-','pc+','pc-','ph','pd','dr+','dr-','drn','drp','pickOk','pickNo','bldNo','rmOk','rmNo','drNo','took','tkNo','lkOk','lkNo','fc']);
+const NW_GT=new Set(['clOk','clNo','fvr','ack','tf','fv','env','nk','nr','lg-','lg+','pc+','pc-','ph','pd','dr+','dr-','drn','drp','pickOk','pickNo','bldNo','rmOk','rmNo','drNo','took','tkNo','lkOk','lkNo','fc']);
 function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.ready){if(NETW.buf.length<NW_BUF)NETW.buf.push(d);return true;}const L=Array.isArray(d.l)?d.l:[];
   switch(T){
   case 'clOk':{const r=NETW.cl.get(d.c);NETW.cl.delete(d.c);if(r)r(d.v);break;}
@@ -251,6 +268,7 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
       else if(k==='rock'){burst(n.x,n.y+.6,n.z,0x8f8d86,16,6);plSnd('osumat','kivi_hajoaa',{pos:{x:n.x,y:n.y+.8,z:n.z}});if(by===NET.id)bump('rocks');}}
     break;
   case 'nr':for(const [id,x,z,s,ty,rz] of L){let n=nwNode(id);if(!n&&ty&&NODE[ty]&&nwFin(x,z,s)){n=plantNode(ty,x,z,s,rz);if(!n)continue;if(n.id!==id){n.id=id;NETW.nodeMap=null;}continue;}if(!n)continue;if(Math.abs(n.x-x)>.01||Math.abs(n.z-z)>.01||Math.abs(n.s-s)>.001)moveNode(n,x,z,s);syncNodeY(n);if(!n.alive)reviveNode(n);}break;
+  case 'lg+':nwLogsApply(d);break;
   case 'lg-':for(const k of L){const lg=nwLog(k);if(!lg)continue;burst(lg.x,lg.y+.4,lg.z,0x6b4527,12,4);plSnd('osumat','tukki_hajoaa',{pos:{x:lg.x,y:lg.y+.4,z:lg.z}});removeLog(lg);}break;
   case 'pc+':for(const r of L)nwPieceAdd(r);break;
   case 'pc-':for(const k of L)nwPieceDel(k);break;
@@ -384,4 +402,4 @@ function netWorldTick(dt){if(NET.mode==='off')return;const now=performance.now()
   for(const k of NETW.rsP){const p=NETW.pm.get(k);if(!p){NETW.rsP.delete(k);continue;}if((p._nf||0)<=now&&(p._nq||0)<=NETW.ack&&!(NETW.mine&&NETW.mine.p===p)){NETW.rsP.delete(k);nwUp({t:'rs',p:k});}}
   if(NETW.ft.size){const out=[];for(const [m,until] of NETW.ft){nwFlDiff(m,(NETW.ff.get(m)||0)>now,out);if(now>until){NETW.ft.delete(m);NETW.ff.delete(m);}}if(out.length){const q=++NETW.sq;for(const e of out)NETW.fq.set(e[0],q);nwUp({t:'fq',l:out,q});}}}
 /* moninpeli loppui: tila tyhjäksi (tunnisteet jäävät osiin ja esineisiin, eivät haittaa) */
-function netWorldReset(){NETW.valS='';NETW.cl.clear();NETW.rsF.clear();NETW.rsP.clear();NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();if(typeof nmReset==='function')nmReset();}
+function netWorldReset(){NETW.valS='';NETW.lpS.clear();NETW.cl.clear();NETW.rsF.clear();NETW.rsP.clear();NETW.sq=NETW.ack=0;NETW.fq.clear();NETW.fl={};NETW.flP=0;NETW.ft.clear();NETW.ff.clear();NETW.bS=-1;NETW.bT=-1;NETW.locks.clear();NETW.touch.clear();NETW.mine=NETW.want=null;NETW.nq.clear();NETW.lq=[];NETW.dAdd=[];NETW.buf=[];NETW.snap=null;NETW.ready=true;NETW.hitT.clear();if(typeof nmReset==='function')nmReset();}
