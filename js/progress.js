@@ -97,7 +97,7 @@ const GOALS=[
   {id:'marjat',t:'Poimi kolme kasvia',d:'Marjat ja sienet kasvavat metsissä. Paina E niiden luona.',xp:10,ok:()=>cnt('picked')>=3},
   {id:'paista',t:'Metsästä ja paista lihaa',d:'Peurat pakenevat – hiivi lähelle tai käytä keihästä tai jousta. Paista liha nuotiolla (E) ja ota se ajoissa. Pienriista kypsyy nopeimmin, suurriista (hirvi, karhu) täyttää parhaiten.',xp:20,ok:()=>invCount('paisti')||invCount('pienpaisti')||invCount('suurpaisti')||invCount('varras')||flags.ate||cnt('cooked')>0},
   {id:'sanky',t:'Rakenna sänky',d:'Sänky (puuta ja nahkaa) asettaa herätyspaikan ja antaa nukkua yöllä.',xp:15,ok:()=>anyP(p=>p.t==='sanky')},
-  {id:'arkku',t:'Rakenna arkku',d:'Arkku säilyttää tavaroita. Sitä voi laajentaa kehitysnapista.',xp:10,ok:()=>anyP(p=>PIECES[p.t].store)},
+  {id:'arkku',t:'Rakenna arkku',d:'Arkku säilyttää tavaroita. Sitä voi laajentaa kehitysnapista.',xp:10,ok:()=>anyP(p=>PIECES[p.t].store&&!PIECES[p.t].trash)},
   {id:'kupari',t:'Etsi kuparia',d:'Valmista piikivihakku työpenkillä (taso 2; piikiveä löytyy rannoilta) ja louhi oransseja kupariesiintymiä metsissä ja vuorten juurella.',xp:20,ok:()=>invCount('malmi')||invCount('kupari')||anyP(p=>p.t==='ahjo')},
   {id:'sulata',t:'Sulata ja tao',d:'Rakenna sulatusuuni, sulata malmi kupariksi ja rakenna ahjo.',xp:30,ok:()=>anyP(p=>p.t==='ahjo')},
   {id:'varusta',t:'Varustaudu',d:'Takoa kuparimiekka (taso 3) tai kuparipanssari (taso 4) ahjolla. Nuija on hyvä kalmoja vastaan.',xp:30,ok:()=>invCount('miekka')||invCount('kuparipanssari')||invCount('kuparikilpi')},

@@ -60,6 +60,7 @@ const PIECES={
   vedenkeraaja:{n:'Veden kerääjä',req:{kupari:4,rauta:2},hp:160,snap:'free',cat:'viljely',lvl:6},   // v3.06 sadevesi (pot.js waterTick)
   sulatin:{n:'Sulatusuuni',req:{kivi:20,puu:4},hp:300,snap:'free',cat:'tyopisteet'},
   ahjo:{n:'Ahjo',req:{kivi:10,kupari:6,puu:4},hp:300,snap:'free',cat:'tyopisteet'},
+  roskakori:{n:'Roskakori',req:{puu:6},hp:120,snap:'free',cat:'tyopisteet',lvl:15,store:8,trash:1},   // v4.59 Tyhjennä → sisältö pois minuutissa (trash.js)
   sanky:{n:'Sänky',req:{puu:8,nahka:4},hp:100,snap:'free',cat:'kalusto',alku:1,fine2:.28},
   arkku:{n:'Arkku',req:{puu:10},hp:120,snap:'free',cat:'sailytys',alku:1,store:16},
   teltta:{n:'Teltta',req:{nahka:6,puu:4},hp:90,snap:'free',cat:'kalusto',fine:.12},
@@ -227,6 +228,7 @@ function pieceBoxes(t,f=0){const def=PIECES[t];t=bt(t);if(def.dim)return[[0,def.
   case 'ahjo':return[[0,.55,0,1.7,1.1,1]];
   case 'sanky':return[[0,.25,0,1.1,.5,2.1]];
   case 'arkku':return[[0,.35,0,1,.7,.65]];
+  case 'roskakori':return[[0,.4,0,.66,.8,.66]];
   case 'soihtuteline':return[[0,.9,0,.2,1.8,.2]];
   case 'seinasoihtu':return[];
   default:return[];}}
@@ -485,7 +487,11 @@ function buildPieceMesh(t,f=0){
       const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.82,.52),new THREE.MeshStandardMaterial({map:tx,roughness:.6,metalness:.2}));pl.position.z=.052;g.add(pl);HERO_PLAQ.push({cv,tx,m:pl});if(HERO_PLAQ.length>60)heroPlaqueRefresh(true);
       for(const sd of [-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),gd);s.position.set(sd*.44,.3,.06);g.add(s);}break;}
     case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
-    case 'arkku':g.add(makeChest(def.stone?'kivi':'wood',1,.7,.65));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
+    case 'arkku':g.add(makeChest(def.stone?'kivi':'wood',1,.7,.65));break;
+    case 'roskakori':{const st=mat(0x7a5634,{roughness:.95}),st2=mat(0x6a4a2c,{roughness:.95}),ir=mat(0x3a3a3a,{metalness:.6,roughness:.5}),N=10,R=.3;   /* v4.59 avoin puusaavi: laudat, pohja, kaksi rautavannetta, sisällä tumma */
+      for(let i=0;i<N;i++){const a=i/N*TAU,b=bxw(.19,.8,.045,i%2?st:st2,Math.sin(a)*R,.4,Math.cos(a)*R);b.rotation.y=a;g.add(b);}
+      g.add(bx(.56,.05,.56,st2,0,.05,0),bx(.5,.02,.5,mat(0x2a2018),0,.62,0,false));
+      for(const y of [.16,.66]){const r=new THREE.Mesh(new THREE.CylinderGeometry(R+.035,R+.035,.05,N*2,1,true),ir);r.position.y=y;g.add(DET(r));}break;}   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
     case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);
       for(const y of[.18,.82]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.07,12),mat(0x3a3a3a));r.position.y=y;g.add(DET(r));}break;}
     case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */const fa=bx(.2,.25,.2,MAT.flame,0,1.7,0,false),fb=bx(.1,.12,.1,MAT.flame2,0,1.84,0,false);g.add(fa,fb);g.userData.flame=[fa,fb];break;}

@@ -686,7 +686,7 @@ function fireRainTick(p,dt){const d=p.data;if(!fireLit(p)){d.wetT=0;return;}if(!
     if(near&&playTime-fireRainMsgT>20){fireRainMsgT=playTime;msg('Sade sammutti nuotion (E sytyttää).','warn');}}}
 // v2.99 käyttäjä: äänimerkki, kun sulatusuunista tulee valmis harkko tai lasi (paikkamerkki p/rakentaminen/sulatin_valmis)
 function smeltDone(p){plSnd('rakentaminen','sulatin_valmis',{pos:{x:p.x,y:p.y+1,z:p.z}});}
-function updateStations(dt){
+function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   // v4.59 roskakorin tyhjennys (trash.js)
   for(const p of pieces){
     // piirtoetäisyys: kaukana (sumun takana) olevia rakennuksia ei piirretä
     {const far=dist2(p.x,p.z,P.pos.x,P.pos.z)>(scene.fog.far+25)**2;if(far===p.mesh.visible)p.mesh.visible=!far;}

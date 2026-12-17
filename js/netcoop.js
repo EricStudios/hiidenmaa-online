@@ -23,7 +23,7 @@ function netMapPlayers(g,pt,sx){if(!ncoOn()||P.inDun||typeof NP==='undefined')re
   for(const o of NP.values()){const s=ncoLast(o);if(!s||s.d)continue;const [x,y]=pt(s.x,s.z),r=sx>1?6:4,dead=s.f&16;
     g.save();g.translate(x,y);g.lineWidth=1.6;g.strokeStyle='rgba(12,9,6,.9)';g.fillStyle=ncoCol(o.id);
     if(dead){g.strokeStyle=ncoCol(o.id);g.lineWidth=2.4;g.beginPath();g.moveTo(-r,-r);g.lineTo(r,r);g.moveTo(r,-r);g.lineTo(-r,r);g.stroke();}
-    else{g.rotate(-(s.r||0)+Math.PI);g.beginPath();g.moveTo(0,r*1.5);g.lineTo(r,-r*.8);g.lineTo(0,-r*.3);g.lineTo(-r,-r*.8);g.closePath();g.fill();g.stroke();}
+    else{g.rotate(-(s.r||0));   /* v4.58 kärki (+y) = katsesuunta (sin r, cos r); ennen +π → nuoli kulki takaperin (KORJAUKSET 228) */g.beginPath();g.moveTo(0,r*1.5);g.lineTo(r,-r*.8);g.lineTo(0,-r*.3);g.lineTo(-r,-r*.8);g.closePath();g.fill();g.stroke();}
     g.restore();
     if(sx>1){const nm=ncoName(o.id);g.save();g.font=`700 ${typeof mapFs==='function'?mapFs(12):12}px Alegreya Sans, sans-serif`;g.textAlign='center';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;
       g.fillStyle=ncoCol(o.id);g.fillText(nm,x,y-r*1.6-3);g.restore();}}}

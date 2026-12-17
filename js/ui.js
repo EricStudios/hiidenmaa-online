@@ -584,7 +584,7 @@ function openFound(key,title,loot){if(typeof netFoundOpen==='function'&&netFound
 const foundEmpty=key=>{const it=fo('fc')[key];return !!it&&!it.some(Boolean);};
 function renderChest(){{const el=$('#chest');if(el&&curChest)el.dataset.st=curChest.grave?'hauta':curChest.pakki?'pakki':curChest.found?'loyto':PIECES[curChest.t]&&PIECES[curChest.t].stone?'kivi':(curChest.t||'');}   /* v3.06 teemoitettu tausta avauspaikan mukaan */if(!curChest)return;const items=curChest.data.items;$('#chestTitle').textContent=curChest.found?curChest.title:PIECES[curChest.t].n+(curChest.data.lv?` (taso ${curChest.data.lv+1})`:'');
   if(curChest.pakki&&typeof tkPakkiFilter==='function')tkPakkiFilter();   // v3.14 kalastuspakki: vain kalastustarvikkeet
-  if(curChest.found){$('#chestUp').innerHTML='';if(curChest.pakki&&typeof tkPakkiPanel==='function')tkPakkiPanel($('#chestUp'));}else
+  if(curChest.found){$('#chestUp').innerHTML='';if(curChest.pakki&&typeof tkPakkiPanel==='function')tkPakkiPanel($('#chestUp'));}else if(PIECES[curChest.t]&&PIECES[curChest.t].trash){$('#chestUp').dataset.th='';trashPanel();}else   /* v4.59 roskakori: Tyhjennä, ei laajennusta (trash.js) */
   upBtn($('#chestUp'),STORE_UP[(curChest.data.lv||0)+1],`Laajenna (taso ${(curChest.data.lv||0)+2})`,()=>{curChest.data.lv=(curChest.data.lv||0)+1;while(items.length<storeSlots(curChest))items.push(null);msg('Säilytystila kasvoi.','loot');},'chest',
     [['Paikkoja',storeSlots(curChest),storeSlots(curChest)+8]],renderChest,PIECES[curChest.t].n);
   if(curChest.grave&&!items.some(Boolean)){const g=curChest.grave;closePanels();if(graves.includes(g)){graveVanish(g);msg('Hautakasa on tyhjä.','loot');}return;}

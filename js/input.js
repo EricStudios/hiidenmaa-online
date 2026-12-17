@@ -35,6 +35,7 @@ addEventListener('keydown',e=>{if(!inReady()){e.preventDefault();return;}if(ldBu
   if(state!=='play'&&state!=='ui')return;
   if(e.repeat)return;
   const c=e.code;
+  if((c===BIND.menu||c===BIND.chat)&&typeof netPauseAskKey==='function'&&netPauseAskKey(c)){e.preventDefault();return;}   // v4.59 taukopyyntö näkyvissä: P = pidä tauko, Enter = ei nyt (net.js)
   if(c===BIND.chat&&typeof netOn==='function'&&netOn()&&!openPanel){e.preventDefault();chatOpen();return;}   // v4.45 moninpelin chat (netchat.js); yksinpelissä näppäin ei tee mitään
   if(typeof tutKey==='function'&&tutKey(e))return;   // v2.71 opastus: Enter = jatka, pysäytyksessä vain vaiheen näppäimet
   if(DEV&&c==='Quote'){togglePanel('dev');return;}// DEV: Ä avaa/sulkee kehitysvalikon

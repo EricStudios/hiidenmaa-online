@@ -1523,3 +1523,67 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** nettest "sankarin laatta" ja "vapa muille" epäonnistuivat, vaikka peli toimi oikein.
 - **Syy:** testi rakensi vieraana 21 m päähän (isäntä hylkää yli `NW_BUILD_R` 16 m); virveli vie molemmat kädet, joten kalapakki toiseen käteen riisui vavan.
 - **Ratkaisu:** etäisyydet rajan sisään, vapa ja pakki omina riveinään. **Ennen kuin epäilet peliä, tarkista testin oletukset pelin säännöistä (etäisyys, kädet).**
+
+## 228. Muiden pelaajien nuoli kartalla kulki takaperin (v4.54 → korjattu v4.58)
+- **Oire:** kartalla toisen pelaajan nuoli osoitti päinvastaiseen suuntaan kuin hän käveli.
+- **Syy:** nuolen kärki piirrettiin +y-suuntaan ja kierrettiin lisäksi `+Math.PI`:llä. `P.yaw` = kulkusuunta (sin, cos), kartassa y = z, joten kärki +y ja `rotate(-r)` riittää.
+- **Ratkaisu:** `netMapPlayers` `g.rotate(-(s.r||0))`. Oma nuoli `drawPlayerArrow` käyttää kameran kulmaa (kärki −y, `rotate(-camYaw)`) – älä kopioi sitä pelaajan yaw'lle.
+
+## 229. QR-koodin napautus liikautti Moninpeli-näkymän kortteja (v4.57 → korjattu v4.58)
+- **Oire:** QR:n vaihto mustavalkoiseksi hyppäytti maailmakortteja.
+- **Syy:** napautus kutsui `netMenuRender`ia → koko näkymä `innerHTML`:llä uudelleen (vieritys ja asettelu nollautuivat hetkeksi).
+- **Ratkaisu:** pelkkä luokan vaihto (`netQrToggle`) + CSS-siirtymät; `netMenuRender` säilyttää vierityksen (`nmScroller`). Pieni käyttöliittymän tilanvaihto → luokka, ei uudelleenpiirtoa.
+  QR-paikannuskulmia ei saa pyöristää liikaa (säde 2,1/7 esti lukemisen, 1,6 toimii) – testaa QR-lukijalla aina ulkoasun muutoksen jälkeen.
+
+## 230. Moninpeli: kaadettu tukki ei hajonnut, vaikka hakkausjäljet näkyivät (v4.47 → korjattu v4.58)
+- **Oire:** vieras hakkasi tukkia, lovet näkyivät, mutta tukki ei koskaan hajonnut.
+- **Syy:** vieras rakensi tukit itse puun koosta (`spawnLogs`), mutta sai koon tallennuksesta pyöristettynä (0,01); isännällä tarkka arvo. Raja `n.s>1.3`
+  → isännällä 2 tukkia, vieraalla 1 (tai eri pituudet). Vieraan lyönti meni avaimella, jonka tukki oli isännällä muualla (yli `NW_REACH`) → ohitettiin.
+- **Ratkaisu:** isäntä lähettää tukkien päätepisteet (`{t:'lg+'}`, myös tilannekuvassa); vieras rakentaa ne `logAdd`:lla. Varalla isäntä käyttää vieraan
+  lähintä tukkia ja lähettää vieraalle oikeat tukit. **Älä anna vieraan laskea yhteisiä esineitä itse rajojen (>, <) kautta – lähetä tulos.**
+
+## 231. Moninpeli: kaatuva puu vahingoitti olentoja kahdesti (v4.47 → korjattu v4.58)
+- **Syy:** vieras toistaa puun kaatumisen (`fallTree(…,true)`) ja `crushPlayer` löi myös vieraan nukkeolentoja → vahinko isännälle `mh`-viestinä isännän oman vahingon päälle.
+- **Ratkaisu:** olennot vain `!netGuest()`; oma hahmo lasketaan edelleen jokaisella koneella (puu osuu kaikkiin pelaajiin).
+
+## 232. Ensimmäinen tukin/kiven hajoaminen nyki (varjostinten käännös) (→ korjattu v4.58)
+- **Oire:** lagipiikki tukin hajotessa (ensimmäisellä kerralla), varsinkin kun esineitä tippui paljon.
+- **Syy:** `logBreak` itse 0,3 ms; ensimmäinen pudotettu esine (kuvakkeen pursotus, MeshStandard + vertexColors + map) ja sirpaleet käänsivät ~10
+  varjostinohjelmaa (myös varjopassi) kesken pelin.
+- **Ratkaisu:** `ldWarmSprites` lisää latauksessa näkymättömän pienet pudotukset ja sirpaleen → `renderer.compile` + render. Tukki pudottaa enintään 3 pinoa.
+  Mittaa: `renderer.info.programs.length` ennen/jälkeen (uusi ohjelma kesken pelin = piikki).
+
+## 233. Moninpeli: isoon maailmaan ei päässyt liittymään – "Isäntä sulki yhteyden" (v4.44 → korjattu v4.58)
+- **Oire:** vieras putoaa heti liittymisen (tai DEV-uudelleenlatauksen) jälkeen, isännällä "X liittyi peliin" ja heti pois.
+- **Syy:** PeerJS:n JSON-sarjallistus hylkää viestin, jonka UTF-8-koko ≥ 16 300 tavua (`MessageToBig` → yhteyden `error` → `netHostDrop 'lost'`).
+  Tilannekuvan pala oli 16 000 merkkiä, mutta uudelleen sarjallistettuna jokainen `"` → `\"` ja ääkköset 2 tavua → yli rajan, kun maailma kasvoi.
+- **Ratkaisu:** `netSend` lähettää yli `NET_BG_LIM` (4000) merkin viestin paloina `{t:'bg',k,i,n,s}` (4000 merkkiä: pahin 3 t/merkki alle rajan);
+  jokainen vastaanotto (`netHostConn` r/u, `netConnect` r/u) kulkee `netBig(c,d)`:n kautta. Älä lähetä `c.send`:llä suoraan.
+  Testi: nettest DEV-rivi (`flags.__iso` iso ääkkösteksti), tarkistus v4.58 (kokoaminen).
+
+## 234. Moninpeli: valo nytkähti ja vieras jäi ajassa jälkeen (v4.47 → korjattu v4.59)
+- **Oire:** valoisuus hyppäsi vieraalla välillä; selaimen jumin (5–10 s) tai alle 10 FPS:n jälkeen vieraan päivä oli jäljessä jopa 30 s.
+- **Syy:** isäntä lähetti ajan 30 s välein (3 desimaalia = 0,7 s) ja vieras hyppäsi siihen, kun ero > 0,5 s. Pelin kello kulkee `worldStep`:n rajatulla dt:llä
+  (≤ 0,1 s/ruutu), joten jumi tai hidas kone jättää kellon jälkeen.
+- **Ratkaisu:** `{t:'tk',T,ts,lk,hs}` 4 s välein; vieras: viive = pienin (vastaanotto − `hs`), tahti = kulmakerroin `NW_T_WIN` 24 s:n ikkunasta isännän kellolla
+  (kahden leiman väli heilui hitaalla isännällä), ennuste `nwClockG` joka ruutu ja
+  ero kiritään liukuen (`NW_T_TAU`); heti vain unessa/keskiyöllä/`j`. **Älä aseta `dayT`:tä vieraalla suoraan verkosta – käytä `nwTkApply`.**
+
+## 235. Moninpeli: äänet kahdesti (v4.52 → korjattu v4.59)
+- **Oire:** vieraan kirveenisku kuului isännällä kahdesti, puun kaatuminen kummallakin kahdesti, rakentaminen kahdesti.
+- **Syy:** `plSnd` lähettää pelaajan äänen muille (`netSndOut`); lisäksi (a) isäntä soitti saman äänen käsitellessään vieraan pyynnön ja (b) maailman
+  tapahtuma, jonka jokainen kone toistaa itse (puu kaatuu), lähetettiin vielä toisille.
+- **Ratkaisu:** maailman tapahtuman ääni `{loc:1}` (ei lähetetä); isännän pyyntökäsittely ei soita pelaajan toimintaääntä; verkosta tulleen maailman toiston
+  äänet eivät lähde (`NET.rx`), paitsi oma toiminto `{tx:1}`. Uusi maailman tapahtuman ääni → `loc:1`. Testi: nettest "v4.59 äänet".
+
+## 236. Moninpeli: latausnäyttö ja "lataus valmis" kahdesti liittyessä (v4.44 → korjattu v4.59)
+- **Syy:** sivun latauksen näyttö valmistui (ääni) ja `netGuestResume` + `saveLoad` avasivat uuden latausnäytön (toinen ääni).
+- **Ratkaisu:** vierasliittymisessä (`hmo_pending` 'net') `__ldNet` jättää käynnistyksen näytön auki; `ldShowOnce` jatkaa avointa näyttöä, `__ldDone` kerran.
+  Epäonnistuessa näyttö suljetaan (`nmLeave`, tai `__ldDone` jos yhteystietoa ei ole). Testi: nettest DEV-uudelleenlatausrivi (laskee näytöt ja äänet).
+
+## 237. Moninpeli: hidas isäntä (alle 10 FPS) hidasti koko maailman kaikilta (v4.44 → korjattu v4.59)
+- **Syy:** `frame` rajasi ruudun maailma-askeleen `WSTEP_MAX` 0,1 s:iin (yksinpelin jumisuoja). Isäntä laskee maailman, joten 5 FPS:llä (0,2 s/ruutu)
+  kello, olennot ja uusiutuminen kulkivat puolinopeudella – myös vierailla, joiden aika seuraa isäntää. Lisäksi aikaleima otettiin ennen ruudun askelta → vieras ~2 s edellä.
+- **Ratkaisu:** moninpelissä `wstepMax()` = `WSTEP_MAX_NET` 0,25 s (askel jaetaan osa-askeliin `WSPD_STEP`, fysiikka pysyy samana); yksinpeli ennallaan.
+  Leiman kello `nwHs` vähentää edellisen ruudun askeleen (`NETW.hsLag`). Uusi `Math.min(…,raw)`-maailma-askel → käytä `wstepMax()`.
+- **Testi:** `tools/netfps.mjs` (isäntä 5 FPS: maailman tahti 1,00, vieraan ero < 1 s) ja tarkistus.mjs v4.59-rivi.

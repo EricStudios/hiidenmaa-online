@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.57';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.59';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -18,8 +18,8 @@ function hasSave(){return slotMeta().some(Boolean);}
 // v1.43 (lista 4, kohta 32): taukovalikon tila – Tauko (maailma pysähtyy) tai Käynnissä (maailma päivittyy valikon takana)
 let pauseRun=false,intro=null,menuVis=true,uiAlt=false;   // intro ennen karttavaihdon jatkoa (KORJAUKSET 22)
 try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}
-function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){const gst=typeof NET!=='undefined'&&NET.mode==='guest',bh=b.querySelector('.bh');b.hidden=!inGame;b.disabled=gst;b.classList.toggle('netNoPause',gst);   /* v4.51 käyttäjä: vieraalla nappi harmaana, ei taukoa (vain isäntä) */
-    $('#bRunT').textContent=gst?'Pyydä isäntää pitämään tauko':'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?'Vain isäntä voi pysäyttää moninpelin':'Käynnissä: maailma jatkuu valikon takana';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
+function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){const gst=typeof NET!=='undefined'&&NET.mode==='guest',bh=b.querySelector('.bh');const pq=gst&&typeof netPauseAskState==='function'?netPauseAskState():'';b.hidden=!inGame;b.disabled=gst&&pq!=='';b.classList.toggle('netAsk',gst);b.classList.toggle('sent',pq==='sent');b.classList.toggle('held',pq==='held');   /* v4.58 käyttäjä: vieras pyytää taukoa (net.js netPauseAsk), palaute napissa */
+    $('#bRunT').textContent=gst?(pq==='held'?'Isäntä piti tauon':pq==='sent'?'Taukopyyntö lähetetty':'Pyydä taukoa'):'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?(pq==='held'?'Peli on pysähdyksissä':pq==='sent'?'Odotetaan isännän vastausta…':'Isäntä saa ilmoituksen'):'Käynnissä: maailma jatkuu valikon takana';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
   const m=slotMeta(),cm=listMeta(curList);$('#mapName').textContent='';   /* v4.51 käyttäjä: kartta vain maailmakorteissa (worldMapLine) */
   $('#curWorld').textContent=(typeof NET!=='undefined'&&NET.mode==='guest')?`Vieraana: ${NET.hostName}`:(inGame&&curSlot>=0&&cm[curSlot]?`${curList==='mp'?'Moninpeli':'Maailma'}: ${cm[curSlot].name}${typeof NET!=='undefined'&&NET.mode==='host'?' · koodi '+NET.code:''}`:'');renderWorlds();
   // v1.46: sankaripainike – jatka viimeisintä maailmaa tai aloita ensimmäinen; Maailmat-painikkeen alateksti
@@ -218,11 +218,15 @@ function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();s
 /* v2.59 TALLENNUKSEN JATKAMINEN LATAUSNÄYTÖLLÄ (ennen loadData jäädytti näytön): riimukivi (__ldShow) → lataus seuraavassa ruudussa → muutama
    ruutu varjostimille → valmis-leimahdus, häivytys peliin (__ldDone). Pelaaja suojassa (P.spawnProt) latausnäytön ajan. */
 const SAVE_LD_FRAMES=20;
+/* v4.59 käyttäjä: moninpeliin liityttäessä latausnäyttö tuli kahdesti ja "lataus valmis" -ääni soi kahdesti (sivun lataus + yhdistäminen).
+   Nyt käynnissä oleva latausnäyttö jatkuu (ldActive): __ldShow vain, jos näyttöä ei ole, ja __ldDone kerran lopussa. */
+function ldActive(){const s=document.getElementById('loadScr');return !!s&&!s.classList.contains('done')&&!s.dataset.fin;}
+function ldShowOnce(note){if(ldActive()){window.__ldBusy=Date.now();if(window.__ldNote)window.__ldNote(note);}else if(window.__ldShow)window.__ldShow(note);}
 function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
-  window.__ldShow('Maailma herää…');if(window.__ldSet)window.__ldSet(.1);
+  const cont=ldActive();window.__ldNet=0;ldShowOnce('Maailma herää…');if(window.__ldSet&&!cont)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
     const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
-$('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest')return;pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
+$('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
 $('#bSave').onclick=()=>{const ok=saveGame(true);if(ok)QUIT.saved=true;refreshMenu();const lbl=$('#bSave .bLbl'),prevT='Tallenna nyt';$('#bSave').classList.toggle('saved',!!ok);   // v1.49: oma tekstielementti (firstChild on riimulaatta)
@@ -238,7 +242,7 @@ refreshMenu();scrollHints($("#menu"));
 (function(){let p=null,d=null;try{p=sessionStorage.getItem('hmo_pending');d=sessionStorage.getItem('hmo_data');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_data');}catch(e){}
   if(p==='new'){window.__ldSndOnce=1;try{localStorage.removeItem('hmo_fresh');}catch(e){}newGame();tutOnNewWorld();startPlay();saveGame(true);setTimeout(()=>msg(`Kartta: ${MAP.name}`),300);startIntro(true);introVeil(true);window.__ldAfter=introRelease;}
   else if(p==='load'&&d){window.__ldSndOnce=1;try{loadData(JSON.parse(d));startPlay();setTimeout(()=>msg('Tervetuloa takaisin.','loot'),300);}catch(e){}}
-  else if(p==='net'&&typeof netGuestResume==='function'){window.__ldSndOnce=1;setTimeout(()=>{if(!netGuestResume()){try{sessionStorage.removeItem('hmo_netjoin');}catch(e){}}},60);}   /* v4.44 vieras liittyy (net.js) */
+  else if(p==='net'&&typeof netGuestResume==='function'){window.__ldSndOnce=1;window.__ldNet=1;setTimeout(()=>{if(!netGuestResume()){try{sessionStorage.removeItem('hmo_netjoin');}catch(e){}window.__ldNet=0;if(window.__ldDone)window.__ldDone();}},60);}   /* v4.44 vieras liittyy (net.js) */
   {let m=null;try{m=sessionStorage.getItem('hmo_netmsg');sessionStorage.removeItem('hmo_netmsg');}catch(e){}if(m)setTimeout(()=>{setMenuView('net');if(typeof netStatus==='function')netStatus(m);},400);}})();   /* v4.44 vieras palasi valikkoon: syy näkyviin */
 
 /* v1.43 (lista 4, kohta 11): uuden maailman intro ~6 s. 4 s korkealla pilvien yläpuolella (175 m, hidas kierto pelaajan ympäri),
@@ -306,11 +310,15 @@ function introGrassVis(on){for(const g of [typeof grassIM!=='undefined'?grassIM:
 function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
   for(const [tex,fog] of [[typeof introPuffTex==='function'?introPuffTex(1):null,false],[typeof smkTexGet==='function'?smkTexGet():null,true]]){if(!tex)continue;
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog,opacity:.002}));sp.position.copy(camera.position).addScaledVector(fw,6);scene.add(sp);W.push(sp);}
+  /* v4.58 käyttäjä ("tukin hajotessa lagipiikki"): pudotettujen esineiden ja sirpaleiden varjostimet käännetään jo latauksessa (ennen ensimmäinen
+     tukki/kivi käänsi ~10 ohjelmaa kesken pelin). Välimuistissa olevia geometrioita ei vapauteta (icoExtrude). */
+  if(typeof dropMesh==='function')for(const id of ['puu','kivi','tervaspuu','oksa','pihka','liha'])if(ITEMS[id]){try{const m=dropMesh(id);m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}catch(e){}}
+  if(typeof pGeo!=='undefined'){const m=new THREE.Mesh(pGeo,mat(0x6b4527));m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}
   return W;}
 function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   try{const dsc=intro&&intro.dsc,it=intro&&intro.t;
     update(1/60);statT=0;updateChunkVis();if(typeof terrLodTick==='function')terrLodTick();if(typeof shpTick==='function')shpTick();   // pelikamera (update laski sen) ja normaali sumu
-    introGrassVis(true);sun.shadow.needsUpdate=true;const W=ldWarmSprites();renderer.compile(scene,camera);renderer.render(scene,camera);for(const sp of W){scene.remove(sp);sp.material.dispose();}
+    introGrassVis(true);sun.shadow.needsUpdate=true;const W=ldWarmSprites();renderer.compile(scene,camera);renderer.render(scene,camera);for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}
     if(intro){intro.dsc=1;intro.t=4+INTRO_DIVE*.45;introCam(0);updateChunkVis();renderer.render(scene,camera);intro.t=it||0;intro.dsc=dsc;introCam(0);}   // intron puoliväli, sitten takaisin yläkameraan
     LD_PREWARM.n++;}catch(e){console.warn('ldPrewarm',e);}
   return LD_PREWARM.ms=Math.round(performance.now()-t0);}
@@ -504,6 +512,10 @@ addEventListener('beforeunload',ptSave);addEventListener('pagehide',ptSave);docu
 /* v3.22 käyttäjä: grafiikkataso ei saa muuttaa ajoitusta. Ennen dt rajattiin 0,05 s:iin → alle 20 FPS:llä peliaika (iskut, kestävyys, paluut) hidastui.
    Nyt ruutu saa olla 0,1 s asti ja se ajetaan enintään 0,05 s:n osa-askelina (fysiikka pysyy vakaana), joten tahti on sama kaikilla tasoilla. */
 const WSTEP_MAX=.1;
+/* v4.59 käyttäjä (testi 5 FPS): moninpelissä ruudun maailma-askel enintään WSTEP_MAX_NET (osa-askelin WSPD_STEP) – ennen alle 10 FPS:n isäntä
+   hidasti koko maailman (kello, olennot) kaikilta puolinopeuteen. Yksinpeli ennallaan (WSTEP_MAX). */
+const WSTEP_MAX_NET=.25;
+function wstepMax(){return typeof NET!=='undefined'&&NET.mode!=='off'?WSTEP_MAX_NET:WSTEP_MAX;}
 function worldStep(dt){const k=worldSpd();if(k===1){const n=Math.max(1,Math.ceil(dt/WSPD_STEP-1e-6));for(let i=0;i<n;i++)update(dt/n);return;}const tot=dt*k,n=Math.min(WSPD_MAX,Math.max(1,Math.ceil(tot/WSPD_STEP)));for(let i=0;i<n;i++)update(tot/n);}
 /* v3.25 käyttäjä: virtuaaliosoitin oli raskailla asetuksilla hidas – se päivittyy vain, kun selain ehtii piirtää ruudun. Paneelin ollessa auki 3D-tausta piirretään
    enintään 30 kertaa sekunnissa (UI3D_GAP) ja osoitinta liikutettaessa enintään 15 (UI3D_GAP_MOVE, 0,2 s viimeisestä liikkeestä). Maailma päivittyy normaalisti. */
@@ -517,9 +529,9 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
-    if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(WSTEP_MAX,raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
+    if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof tutTick==='function')tutTick(dt);   // v2.71 opastus ja kertavinkit
-    if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(WSTEP_MAX,raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
+    if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(wstepMax(),raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
     else if(state==='menu'&&MENU_V2_OFF)menuCamOld(dt);
     else if(state==='menu'){uwOverlayOff();   /* v2.18: vedenalainen sävy ja hukkumisreunat eivät jää valikon päälle (KORJAUKSET 47: ei omaksi if-riviksi ketjun keskelle) */
       if(SET.menuBg==='3d'){mbgShow(false);menuCam(Math.min(.25,raw));}else{mbgFrame(now);skip3d=true;}}   // v1.25: kuvat = ei 3D-piirtoa valikossa   // v1.25: kuvat = ei 3D-piirtoa valikossa
@@ -529,8 +541,8 @@ function frame(now){
       /* v4.49 käyttäjä: pysäytetyn pelin valikko kevyeksi – maailma ei liiku, joten 3D piirretään enintään PAUSE3D_GAP välein (kangas pitää edellisen kuvan);
          läpinäkyvä valikko (silmä) ja asetusmuutokset piirtyvät heti (pause3dDirty, applyGfx) */
       if(!pause3dDirty&&!(MENU_EL&&MENU_EL.classList.contains('seeThru'))&&now-pause3dT<PAUSE3D_GAP)skip3d=true;else{pause3dT=now;pause3dDirty=false;}}
-    else if(state==='dead'||state==='win'){if(!(state==='win'&&typeof netEndStep==='function'&&netEndStep(Math.min(WSTEP_MAX,raw)))){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}}   // v4.53 moninpeli: voittoruudun aikana maailma jatkuu muille
-    else if(state==='end'){if(typeof netEndStep==='function')netEndStep(Math.min(WSTEP_MAX,raw));if(endSkip3d())skip3d=true;}   // v4.53 lopputekstien aikana maailma jatkuu muille (netend.js)   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
+    else if(state==='dead'||state==='win'){if(!(state==='win'&&typeof netEndStep==='function'&&netEndStep(Math.min(wstepMax(),raw)))){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}}   // v4.53 moninpeli: voittoruudun aikana maailma jatkuu muille
+    else if(state==='end'){if(typeof netEndStep==='function')netEndStep(Math.min(wstepMax(),raw));if(endSkip3d())skip3d=true;}   // v4.53 lopputekstien aikana maailma jatkuu muille (netend.js)   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
   }catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe pelisilmukassa: '+(err&&err.message||err));}}   // v1.26 näkyviin
   // v1.38: piirtovirhe näkyy tarkkana (ennen try-lohkon ulkopuolella → selain näytti vain "Script error.", KORJAUKSET 28)
   /* v1.76: valikon partikkelit/animaatiot vain kun valikko näkyy (pelissä ei kuormaa). Valikon avautuessa partikkelikerros häivytetään
@@ -544,7 +556,7 @@ function frame(now){
     RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;try{renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
 }
 updateLights();applyGfx();refreshKeyHints();
-perfApply();if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js)
+perfApply();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
 requestAnimationFrame(frame);
 window.__game={renderer,keys,G,WH,get ghost(){return{sel:buildSel,ok:ghostOk,pos:ghostPos,why:lastInvalid}},placeBuild,openChest,scene,camera,P,get mobs(){return mobs},inv:()=>inv,pieces:()=>pieces,invAdd,addPiece,spawnMob,newGame,startPlay,flags:()=>flags,saveGame,serialize,loadData,setState:s=>state=s,get state(){return state},update,interact,togglePanel,useSlot,craft,RECIPE_BY,setBuildSel,enterDungeon,exitDungeon,camYaw:v=>camYaw=v,doMeleeHit,startAttack,nodes,setDay:v=>dayT=v};
 

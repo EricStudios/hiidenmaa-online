@@ -97,6 +97,55 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.59 (m0.16) – roskakori, aika tahdissa, äänet ilman tuplia, yksi latausnäyttö (käyttäjä 17.12.):**
+  1. **Roskakori** (työpisteet, taso 15, `puu` 6, vasara + työpenkki 20 m): avoin puusaavi, aukeaa arkkuikkunaan (8 paikkaa, ei laajennusta). **Tyhjennä** →
+     sisältö häviää 60 s:ssa (laskuri ikkunassa ja kehotteessa, Peru tyhjennys). Pelin läpäisyyn tarvittavat arvoesineet (`isValuable`) eivät tuhoudu:
+     ne arvotaan saaren arkkuihin (`relocateValuable`). Moninpelissä tyhjentää isäntä, ei kun vieras pitää koria auki. Ei kelpaa "Rakenna arkku" -tavoitteeseen.
+  2. **Aika samaan tahtiin:** ennen isäntä lähetti ajan 30 s välein ja vieras hyppäsi siihen (> 0,5 s ero → valon nytkähdys; selaimen jumi 5–10 s tai
+     alle 10 FPS jätti vieraan jälkeen). Nyt kello käy kaikilla, isäntä lähettää aikaleiman `{t:'tk'}` 4 s välein omalla kellollaan (`hs`), vieras suodattaa
+     viiveen (pienin havaittu = tuorein), mittaa isännän todellisen tahdin ja kiriää eron liukuen (τ 1,6 s, iso ero 2,6 s); heti hypätään vain unessa,
+     keskiyöllä tai unen jälkeen (`j`). Testi: tasainen ero < 0,3 s, 5–6 s jumi kiritään ilman hyppyä.
+  3. **Äänet muille ilman tuplia:** testi laski jokaisen soitetun äänen molemmilla koneilla – vieraan puunhakkuu kuului isännällä kahdesti (isäntä soitti
+     osuman itse käsitellessään lyönnin + vieraan lähettämä) ja kaatumisääni kummallakin kahdesti (oma + toisen lähettämä). Nyt maailman tapahtumat
+     (puu kaatuu, tömähdys, kivi/tukki hajoaa) `loc:1` = jokainen kone soittaa itse; isäntä ei soita vieraan osumaa/rakennusta/purkua/korjausta;
+     verkosta tulleiden maailman toistojen äänet eivät kaiu takaisin (`NET.rx`, oma poiminta/purku `tx`). Kirous kulhon kaatuessa kuuluu muille suun äänenä.
+  4. **Latausnäyttö kahdesti** liittyessä (sivun lataus + yhdistäminen, "lataus valmis" kahdesti) → sama latausnäyttö jatkuu (`ldActive`/`ldShowOnce`, `__ldNet`).
+  5. **Taukopyyntö tietokoneella:** hiiri on lukittu → **P** = Pidä tauko, **Enter** = Ei nyt (merkit ilmoituksessa); puhelimella napautus (testattu).
+  6. **Kodin lämpö vieraalla** tarkistettu: isännän talo suojaa, isännän soihtu lämmittää, isännän avaama ovi huomataan (kukin laskee oman hahmonsa).
+  7. **Matala FPS (käyttäjä: isäntä 5 FPS vs vieras 5 FPS):** uusi lyhyt testi `tools/netfps.mjs` (n. 6 min, kaksi asetelmaa, rAF-jarru 200 ms/ruutu):
+     aika, liike molempiin suuntiin, puun kaato + samat tukit, tukin hajoaminen, poiminta, taistelu, chat, tauko/jatko, uni, yhteys. **Löytyi:** alle 10 FPS:n
+     isäntä hidasti koko maailman (kello, olennot) kaikilta puolinopeuteen, koska ruudun maailma-askel oli rajattu 0,1 s:iin → moninpelissä `WSTEP_MAX_NET` 0,25 s
+     (osa-askelin, yksinpeli ennallaan; KORJAUKSET 237). Lisäksi aikaleiman kello edellisen ruudun lopusta (`NETW.hsLag`) → vieraan ero isännän ollessa 5 FPS
+     noin 0,3–0,7 s (ennen ~2 s), vieraan ollessa 5 FPS 0,05 s. Kaikki rivit OK molemmissa asetelmissa.
+- **Versio 4.58 (m0.15) – QR-koodin viimeistely ja kartan nuoli (käyttäjä 17.12.):**
+  QR teemana pyöristetyistä neliöistä, ruskea muste "leimattuna" pergamenttiin (musteen kuviointi, painauma, paperin syy, kuluneet reunat vain hiljaisella alueella).
+  Napautus vaihtaa perinteiseen mustavalkoiseen 1,5 × (136 → 204 px) **ilman näkymän uudelleenpiirtoa** (ennen kortit liikahtivat): ristihäivytys + kasvu 0,45 s,
+  kortti venyy sulavasti molempiin suuntiin, leveässä asettelussa nimisarake kapenee saman verran (`--nmW` 280 → 212 px), joten painikkeet eivät rivity.
+  Teksti "Skannaa puhelimella" pois. Paikannuskulmien pyöristys rajattu (1,6/1/0,8): voimakkaampi (2,1) esti lukemisen – QR-lukija testasi koot 136–400 px.
+  Muiden pelaajien nuoli kartalla oli 180° väärin (kulki takaperin) → korjattu. `netMenuRender` säilyttää vierityksen.
+  **Kotinäytön sovellus ja QR (käyttäjän kysymys):** Androidilla asennettu sovellus (Chrome WebAPK) avautuu linkistä itse, kun osoite on sovelluksen alueella
+  (`scope` /hiidenmaa-online/ – linkki on). iPhonessa ei ole keinoa: iOS avaa linkit aina Safarissa, ja kotinäytön sovelluksella on oma tallennus →
+  Safarissa (ilman nimeä) ohje "Pelaatko kotinäytön sovelluksella? Avaa se ja syötä koodi X" (`netLiityIosTab`).
+  **Kuolema ja äänet muille (käyttäjä: "katso miten kuoleminen toimii ja näkyy toisilla … äänet kuten halusin"):** tarkistettu kahdella selaimella
+  molempiin suuntiin: kaatuminen alkaa alusta ja päätyy maahan samaan suuntaan, kuolinhuuto kuuluu muille, hautakasa näkyy, herännyt pystyssä;
+  toimintaäänet muille −30 % (`NP_SND_K`), suun äänet −51 % (× `NP_VOICE_K`). **Uutta:** kaatuminen muusta kuin PvP-iskusta kaikkien chattiin syyn
+  kanssa ("Matti kaatui – Susi oli vahvempi.", "Isäntä hukkui.") – `netDeathNote` (player.js `playerDie`) → `{k:'kd'}` → `pvDeathTxt`; ennen tieto vain PvP:stä.
+  **Erä 2 (käyttäjä 17.12.: tukit, puun isku, istuminen, PvP, puukasan lagipiikki, esineiden liike, taukopyyntö):**
+  1. **Tukit eivät hajonneet** (hakkausjäljet näkyivät): vieras laski tukit itse puun koosta, joka oli tallennuksessa pyöristetty (0,01) → raja 1,3
+     ylittyi eri tavalla → eri määrä/pituus tukkeja → isäntä ei löytänyt vieraan lyömää tukkia. Nyt isäntä lähettää tukkien päätepisteet
+     (`{t:'lg+'}`, tilannekuvassa samoin), vieras rakentaa ne (`logAdd`), ja isäntä käyttää varalla vieraan lähintä tukkia + korjaa vieraan tukit.
+  2. **Kaatuva puu** osuu jokaiseen pelaajaan (kukin laskee oman hahmonsa); vieraan koneella puu vahingoitti olentoja toistamiseen → olennot vain isännällä.
+  3. **Istuminen muille:** korkeus oli kiinteä −0,45 (20–27 cm liian alhaalla) → istuimen korkeus tilassa (kohta 14), sama asento kuin omalla.
+  4. **PvP-kytkin** toimii (nettest: pois → ei kohteita/vahinkoa, päälle → taas). 5. **Puukasan lagipiikki:** syy ensimmäisen pudotetun esineen
+     ja sirpaleiden varjostinten käännös (~10 ohjelmaa) → käännetään latauksessa (`ldWarmSprites`); tukki pudottaa saman määrän puuta enintään
+     3 pinona (`LOG_DROP_MAX`). **Esineiden liike moninpelissä:** isäntä lähettää lähtöpaikan ja -nopeuden kerran, kaikki laskevat pudotuksen,
+     isäntä lähettää lopuksi tarkan lepopaikan (`drp`) → sama paikka, ei jatkuvaa liikennettä.
+  6. **Taukopyyntö:** vieraan nappi ei tehnyt mitään (harmaa) → "Pyydä taukoa" lähettää `{t:'pq'}`, napissa tila (lähetetty / isäntä piti tauon),
+     tekstit yhdellä rivillä (ei korkeuden hyppyä mobiilissa); isännälle ilmoitus `#pqAsk` (Pidä tauko / Ei nyt, 15 s palkki, chat-rivi, ääni).
+  7. **Iso maailma ei päästänyt liittymään** (nettest löysi): PeerJS:n JSON-kanava hylkää yli 16 300 tavun viestin ja katkaisee yhteyden
+     ("Isäntä sulki yhteyden"). Tilannekuvan 16 000 merkin pala + lainausmerkkien escapet + ääkköset ylitti rajan, kun maailma kasvoi.
+     Nyt `netSend` pilkkoo jokaisen yli 4000 merkin viestin paloiksi `{t:'bg'}` (4000 merkkiä, pahinkin tapaus alle rajan), `netBig` kokoaa (KORJAUKSET 233).
+  PvP-isku palavaan pelaajaan antoi ensin kaksi riviä ("paloi" + "kaatui iskuusi") → `netDeathNote` ohittaa, kun `NETPV.by` on asetettu (nettest löysi).
 - **Versio 4.57 (m0.14) – vaihe 8: tilannekatsaus, QR ja liittymislinkki, reiluus pelaajamäärän mukaan (ajastettu ajo 17.12.):**
   **PR 15:n testivirheet:** kolme oli testin omia (virveli vie molemmat kädet → pakki riisui vavan; vieras rakensi laatan yli `NW_BUILD_R` 16 m päähän),
   ulottuvuuspomon kaato satunnainen (yksi isku voi jäädä `NM_HIT_RATE`-rajaan → testi lyö uudelleen), onkirivi 3 → 6 uusintaa. Peliä ei tarvinnut muuttaa.
@@ -1125,6 +1174,24 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.59 = m0.16 (roskakori, aika tahdissa, äänet, latausnäyttö, 17.12.)
+- trash.js (uusi, smelt.js:n jälkeen): `TRASH_T`, `isTrash`, `trashNow`/`trashLeft`/`trashLabel`/`trashToggle`/`trashPanel`/`trashEmpty`/`trashTick` (ai.js `updateStations`);
+  pieces.js `roskakori` (`store:8,trash:1,lvl:15`, malli, törmäys), save.js `pieceSaveData` `tz`, networld.js `netPieceApply` `o.tz`, `netPieceBusy`, ui.js `renderChest`,
+  actions.js `pieceLabel`/`interact`, progress.js arkku-tavoite ilman roskakoria, buildinfo.js `PIECE_INFO.roskakori`, css `.trashBox`.
+- networld.js `NW_TK`/`NW_T_*` (tahti `NW_T_WIN` 24 s ikkunasta `tc.hist`), `nwHs`, `nwTkApply`, `nwClockG` (netWorldTick), `nwTimeSet`, `nwAsleep`, env-viestissä `T`/`j`/`lk`/`hs`, `NETW.tc`. KORJAUKSET 234.
+- audio.js `plSnd` `o.loc`, netpvp.js `netSndOut` `NET.rx`/`o.tx`, net.js `NET.rx` maailman käsittelyssä. KORJAUKSET 235.
+- main.js `ldActive`/`ldShowOnce`, `window.__ldNet`; net.js `netGuestResume`. KORJAUKSET 236. net.js `netPauseAskKey` (input.js), index.html `#pqKy`/`#pqKn`.
+- main.js `WSTEP_MAX_NET` 0,25 / `wstepMax()` (frame, 4 kohtaa), networld.js `NETW.hsLag` (`nwEnvTick` → `nwHs`). KORJAUKSET 237. Testi `tools/netfps.mjs`.
+
+### v4.58 = m0.15 (QR-koodin ulkoasu ja animaatio, kartan nuoli, 17.12.)
+- netqr.js: `qrSvg(t,0)` = `.qrT` (pyöristetyt moduulit .92/.26, `qrFinderD` evenodd, suodattimet paperi/syy/muste), `qrSvg(t,1)` = `.qrB` terävä; `netQrHtml` molemmat päällekkäin,
+  `netQrToggle` vaihtaa luokat (`.bw`, huone + `.netTop` `qrBig`), `qrTip`, `netLiityIosTab`. netmenu.js `nmScroller` (vieritys talteen), `qrBig` renderöinnissä.
+  css `.netQr` (136/204 px siirtymät), `--nmW`. netcoop.js `netMapPlayers` `rotate(-r)`. KORJAUKSET 228–229.
+- netpvp.js `netDeathNote`/`PV_DEATH_TXT`/`pvDeathTxt`, `{k:'kd'}` kaikille (`pvRelay`), player.js `playerDie`-koukku.
+- resources.js `logAdd` (spawnLogs:n runko), networld.js `nwLogRec`/`netLogsNew`/`netLogsSkip`/`nwLogsOut`/`nwLogsApply` (`{t:'lg+'}`, `l.hs`), 'hit'-varareitti;
+  state.js `crushPlayer` olennot vain `!netGuest()`; net.js kohta 14 `sh`, netpvp.js istuma-asento `o.sitW`; main.js `ldWarmSprites` pudotukset, actions.js `LOG_DROP_MAX`;
+  net.js `NET_PQ_GAP`/`netPauseAsk`/`netPauseAskState`/`netPauseAskShow`/`netPauseAskAnswer` (`{t:'pq'}`/`{t:'pqn'}`), index.html `#pqAsk`. KORJAUKSET 230–232.
 
 ### v4.57 = m0.14 (Online vaihe 8: QR, liittymislinkki, saalis pelaajittain, karttamerkki, 17.12.)
 - Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms; koodi `sessionStorage` `hmo_liity` uudelleenlatauksen yli), `netQrHtml`/`netQrBind`, `NETQ.bw`

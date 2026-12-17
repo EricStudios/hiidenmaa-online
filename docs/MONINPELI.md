@@ -18,7 +18,7 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 5 | Hautakumpu, ulottuvuudet, portit, ulottuvuuspomot, alttari | valmis (v4.52 m0.09) |
 | 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
 | 7 | Yhteispelin työkalut: pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu | valmis (v4.54 m0.11) |
-| 8 | Tilannekatsaus, QR + liittymislinkki, reiluus pelaajamäärän mukaan (saalis, terveys), karttamerkki, mykistys, hylätyt kasat | valmis (v4.57 m0.14) |
+| 8 | Tilannekatsaus, QR + liittymislinkki, reiluus pelaajamäärän mukaan (saalis, terveys), karttamerkki, mykistys, hylätyt kasat | valmis (v4.57 m0.14; QR-ulkoasu ja kartan nuoli v4.58 m0.15) |
 
 ### AVOIMET – tehtävä seuraavaksi (kirjattu 17.12., käsitelty v4.57)
 
