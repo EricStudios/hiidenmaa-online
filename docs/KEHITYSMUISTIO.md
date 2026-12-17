@@ -97,6 +97,11 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.60 (m0.17) – puhelimen kääntölukitus: näkymä ei enää käänny 180° kallistettaessa (käyttäjä 17.12.):**
+  iPhonella kääntölukitus päällä ja puhelin vaakaan: kun yläreunaa kallisti itseä kohti, näkymä kääntyi yhtäkkiä toisin päin. Syy: puoli luettiin pelkästä
+  gammasta (−90…90°), joka vaihtaa etumerkkiä, kun puhelin ohittaa pystyn (beta hyppää samalla 180°). Nyt puoli = painovoiman sivukomponentti näytön tasossa
+  `cos(beta)·sin(gamma)` (boot.js `rotGx`/`rotSide`), päätös vain kun puhelin on selvästi sivuttain (`ROT_GX_MIN` 0,6 ja 1,3 × pituussuunta), muuten puoli pysyy.
+  Simuloitu kallistus −70…70° molemmilla puolilla: vanha hyppäsi pystyn kohdalla, uusi pysyy. KORJAUKSET 238. (Laaja nettest v4.59:n jälkeen 221/221 OK.)
 - **Versio 4.59 (m0.16) – roskakori, aika tahdissa, äänet ilman tuplia, yksi latausnäyttö (käyttäjä 17.12.):**
   1. **Roskakori** (työpisteet, taso 15, `puu` 6, vasara + työpenkki 20 m): avoin puusaavi, aukeaa arkkuikkunaan (8 paikkaa, ei laajennusta). **Tyhjennä** →
      sisältö häviää 60 s:ssa (laskuri ikkunassa ja kehotteessa, Peru tyhjennys). Pelin läpäisyyn tarvittavat arvoesineet (`isValuable`) eivät tuhoudu:
@@ -1174,6 +1179,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.60 = m0.17 (kääntölukituksen 180°-hyppy, 17.12.)
+- boot.js `ROT_GX_MIN`/`ROT_GX_DOM`, `rotGx`/`rotGy`/`rotSide` (`ROT.gx`/`ROT.side`), `onOri` käyttää `rotSide`a myös kalibroinnissa (`hmo_rotgs`). KORJAUKSET 238.
 
 ### v4.59 = m0.16 (roskakori, aika tahdissa, äänet, latausnäyttö, 17.12.)
 - trash.js (uusi, smelt.js:n jälkeen): `TRASH_T`, `isTrash`, `trashNow`/`trashLeft`/`trashLabel`/`trashToggle`/`trashPanel`/`trashEmpty`/`trashTick` (ai.js `updateStations`);

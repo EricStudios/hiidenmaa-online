@@ -1317,6 +1317,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Pystynäkymää ei ole.
 - **Kääntyy automaattisesti kuten tavallisesti:** kun puhelimen kääntää 180° (vaaka toisin päin), peli kääntyy mukana – selain hoitaa sen, kun automaattinen kierto on päällä
   (Androidilla koko näytön tilassa ja kotinäytöltä avattuna järjestelmän vaakalukitus). iPhonen pystylukituksen ollessa päällä kääntö tulee liikeanturista; iPhone kysyy kerran luvan liikkeen ja suunnan käyttöön.
+  v4.60: puoli luetaan painovoiman suunnasta näytön tasossa, joten yläreunan kallistus itseä kohti (myös pystyn ohi) ei käännä näkymää; puoli vaihtuu vain, kun puhelin on selvästi sivuttain toisin päin.
 - Kun mobiiliversio on asetuksista pois, sivua ei kierretä.
 - **Mykistysnappi** valikon oikeassa alakulmassa Poistu-ruksin yläpuolella (kaikilla alustoilla): kaiutin = äänet päällä, yliviivattu kaiutin = mykistetty. Painallus asettaa kaikkien äänten
   voimakkuuden (master) 0 %:iin ja seuraava palauttaa edellisen arvon (jos se oli 0 %, 100 %). Äänet soivat kuten ennenkin, vain hiljaa. Tila säilyy ja näkyy Asetukset › Äänet ja musiikki -liukurissa.

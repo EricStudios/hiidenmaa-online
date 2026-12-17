@@ -1587,3 +1587,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** moninpelissä `wstepMax()` = `WSTEP_MAX_NET` 0,25 s (askel jaetaan osa-askeliin `WSPD_STEP`, fysiikka pysyy samana); yksinpeli ennallaan.
   Leiman kello `nwHs` vähentää edellisen ruudun askeleen (`NETW.hsLag`). Uusi `Math.min(…,raw)`-maailma-askel → käytä `wstepMax()`.
 - **Testi:** `tools/netfps.mjs` (isäntä 5 FPS: maailman tahti 1,00, vieraan ero < 1 s) ja tarkistus.mjs v4.59-rivi.
+
+## 238. Mobiili: kääntölukituksella näkymä kääntyi 180°, kun vaakapuhelimen yläreunaa kallisti itseä kohti (v3.60 → korjattu v4.60)
+- **Syy:** pystylukituksella puoli (`ROT.pref`) luettiin `deviceorientation`-tapahtuman gammasta. Gamma on vain −90…90°: kun vaakaan pidetty puhelin
+  ohittaa pystyn (yläreuna itseä kohti), gamma vaihtaa etumerkkiä ja beta hyppää 180° → 350 ms:n jälkeen näkymä kääntyi toisin päin.
+- **Ratkaisu:** boot.js `rotSide(e)` = painovoiman sivukomponentti näytön tasossa `cos(beta)·sin(gamma)` (jatkuva), päätös vain kun |x| ≥ `ROT_GX_MIN`
+  ja ≥ `ROT_GX_DOM` × pituussuunta `|sin(beta)|`; muuten puoli pysyy. **Älä lue suuntaa pelkästä gammasta tai betasta.**
+- **Testi:** tarkistus.mjs v4.60-rivi (sama asento pystyn molemmin puolin → sama puoli).
