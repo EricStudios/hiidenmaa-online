@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.60';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.61';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -57,7 +57,7 @@ function menuStagger(){let i=0;for(const b of $('#menu').querySelectorAll('.menu
 const fmtAt=t=>{try{return new Date(t).toLocaleString('fi-FI',{dateStyle:'short',timeStyle:'short'});}catch(e){return '';}};
 function worldMapLine(w){return `<span class="wMap">Kartta: <i>${esc((MAPS[w&&w.mapId||0]||MAPS[0]).name)}</i></span>`;}   // v4.51 käyttäjä: kartta omalla rivillä selkeästi
 function renderWorlds(){const el=$('#worlds');if(!el)return;const m=slotMeta(),used=m.filter(Boolean).length,free=m.findIndex(x=>!x);const lw=started?-1:lastWorld(m);   /* v3.08 käyttäjä: pelissä oleva maailma kirkas ääriviiva + "Pelaat nyt", muuten viimeksi pelattu vaalea + "Viimeksi pelattu" */
-  el.innerHTML=`<h3>Maailmat <span class="note">${used} / ${SLOTS}</span></h3>`+m.map((w,i)=>!w?'':`<div class="world${isCurWorld('sp',i)?' cur':i===lw?' last':''}" data-i="${i}" title="Tuplaklikkaus: pelaa · pidä pohjassa 1 s: kopioi maailman koodi">
+  el.innerHTML=`<h3>Maailmat <span class="note">${used} / ${SLOTS}</span></h3>`+m.map((w,i)=>!w?'':`<div class="world${isCurWorld('sp',i)?' cur':i===lw?' last':''}" data-i="${i}" title="Tuplaklikkaus: pelaa · pidä pohjassa 1 s: kopioi varmuuskopio">
     ${(()=>{const t=(isCurWorld('sp',i)?'<span class="wTag cur">Pelaat nyt</span>':i===lw?'<span class="wTag last">Viimeksi pelattu</span>':'')+(w.dev?'<span class="wTag dev" title="Maailmassa on käytetty DEV-tilaa">DEV käytetty</span>':'');return t?`<div class="wTags">${t}</div>`:'';})()}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1}${w.seed?` · seed ${w.seed}`:''}${w.min?` · ${w.min} min`:''}</span>${worldMapLine(w)}</div>
     <div class="wBtns"><button class="btn pri" data-play="${i}">${isCurWorld('sp',i)?'Pelissä':'Pelaa'}</button><button class="btn" data-ren="${i}">Nimeä</button><button class="btn" data-del="${i}">Poista</button></div></div>`).join('')+
     spImpHtml(free)+(free>=0?`<div class="wNew"><input id="newName" class="search" maxlength="28" placeholder="Maailma ${free+1}"><label class="wTut"><input type="checkbox" id="newTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNewWorld"><i class="mIco">ᚨ</i>Uusi maailma<small class="bh">Aloita rannalta ilman mitään – kartta arvotaan · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
@@ -92,9 +92,9 @@ function holdBtn(b,T,done,tap,ok){let t0=0,raf=0,fired=false;const stop=()=>{t0=
   b.addEventListener('pointerdown',e=>{if(e.button!==0||(ok&&!ok(e)))return;fired=false;t0=performance.now();b.classList.add('holding');raf=requestAnimationFrame(step);});
   b.addEventListener('pointerup',()=>{if(!t0)return;const short=performance.now()-t0<T*1000;stop();if(short&&tap&&!fired)tap();});
   for(const ev of ['pointerleave','pointercancel','blur'])b.addEventListener(ev,()=>{if(t0)stop();});}
-async function worldCodeCopy(i,card){let code='';worldToast(card,'Kopioidaan maailman koodia…');try{const d=isCurWorld('sp',i)?serialize():slotData(i);if(!d)throw 0;code=await packSave(d);}catch(e){worldToast(card,'Koodia ei voitu tehdä','bad');return;}
+async function worldCodeCopy(i,card,L){L=L||'sp';let code='';worldToast(card,'Kopioidaan varmuuskopiota…');try{code=await bkMake(L,i);if(!code)throw 0;}catch(e){worldToast(card,'Varmuuskopiota ei voitu tehdä','bad');return;}   /* v4.61 sama muoto kuin Asetukset › Tallennus (nimi ja tiedot mukana) */
   let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){try{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(e2){}}
-  worldToast(card,ok?'Maailman koodi kopioitu leikepöydälle ✓':'Kopiointi estetty – käytä Asetukset › Tallennus',ok?'':'bad');if(ok&&typeof mSnd==='function')mSnd('valikko','klikkaus');}
+  worldToast(card,ok?'Varmuuskopio kopioitu leikepöydälle ✓':'Kopiointi estetty – käytä Asetukset › Tallennus',ok?'':'bad');if(ok&&typeof mSnd==='function')mSnd('valikko','klikkaus');}
 function worldToast(card,t,cls){let e=card.querySelector('.wToast');if(!e){e=document.createElement('div');e.className='wToast';card.appendChild(e);}e.textContent=t;e.className='wToast on '+(cls||'');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
 // Valikon vierityksen vihjeet: ohuet, raaputetun näköiset tikkunuolet ylä- ja alareunassa, jotka sykkivät rauhallisesti,
 // kun sivua on piilossa ylhäällä tai alhaalla. Vierityspalkki on piilotettu CSS:llä.

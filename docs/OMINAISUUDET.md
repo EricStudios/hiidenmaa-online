@@ -608,6 +608,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   yksinpelin tallennuksiin (molemmat osoitteessa ericstudios.github.io). **Maailmat › Tuo yksinpelin maailmat (N)** (näkyy, kun yksinpelissä on tuomattomia maailmoja):
   kopioi yksinpelin maailmat vapaisiin paikkoihin (nimi, päivä, taso, kartta, seed ja kuvakaappaukset mukana) ja näppäimet, profiilit, seikkailijan nimen sekä kertavinkit,
   jos online-versiossa ei vielä ole omia. Alkuperäiset säilyvät. Sama maailma ei tule kahdesti; jos paikat loppuvat, loput voi tuoda maailman poistamisen jälkeen.
+- **Varmuuskopio (v4.61):** Asetukset › Tallennus: **Näytä koodi** / **Kopioi** / **Tallenna .txt-tiedostoon**, **Lataa koodista** / **Lataa .txt-tiedostosta**; maailmakortin pito 1 s
+  kopioi saman koodin. Koodi sisältää koko maailman ja tiedot (nimi, yksin-/moninpeli, päivä, taso, kartta, seed, pelattu aika; moninpelissä koodi ja kaikkien pelaajien hahmot).
+  Lataus kysyy aina: **Jatka tätä maailmaa** (sama maailma, toisella laitteella jatkuu täsmälleen; laitteen uudempi tallennus → varmistus) / **Tuo kopiona** (uusi maailma
+  "(kopio)") / Peruuta; lista täynnä → valitse korvattava; auki oleva peli → Tallenna ja avaa / Älä tallenna / Peruuta. Moninpelin isäntä sulkee ensin moninpelin.
+  **Moninpelissä varmuuskopion saa vain isäntä**; vieras vain, jos isäntä antaa Pelaajat-valikossa varmuuskopio-oikeuden.
+- **Pelaajat ja hahmot (v4.61, moninpeli):** isäntä tallentaa kaikkien pelaajien hahmot maailmaan (enintään 40, 60 s välein + lähtiessä) – isännän kopio ratkaisee liittyessä.
+  **Pelaajat-valikko** (Moninpeli › Pelaajat ja oikeudet / maailmakortin Pelaajat): nimi, taso, pelissä tai viimeksi, Siirtokoodi, Varmuuskopio-oikeus, Poista hahmo
+  (ei pelissä olevaa). **Siirtokoodi** XXX-XXX (24 h, kertakäyttöinen; isännältä tai itse Moninpeli › Jatka toisella laitteella) → uusi laite: Liity › "Jatkatko hahmoasi
+  toiselta laitteelta?". Hahmo ei siirry pelkällä nimellä. Kaksi samannimistä ei voi olla pelissä yhtä aikaa; nimen vaihto säilyttää hahmon.
 - `localStorage` (`hmo_save_v1`, automaattisesti 90 s välein; Online v4.43: kaikki avaimet `hmo_`, yksinpeli `hiidenmaa_` erillään), pakattu tallennuskoodi (`HM2:`) ja .txt-tiedosto.
 - Tallentuu: pelaaja, reppu, rakennukset, maanmuokkaukset, kaadetut ja siirtyneet puut, haudat, liput (`flags`: tarina, löydöt, avaimet,
   ulottuvuuksien siemenet, kaatuneet pomot, avatut arkut). Ei tallennu: maassa olevat esineet, kaukaiset viholliset.

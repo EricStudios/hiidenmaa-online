@@ -30,9 +30,17 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    Pomoilla on enemmän terveyttä useammalla pelaajalla, ja pomon saalis arvotaan jokaiselle omakseen (varattu omistajalleen 2 min).
    Kummallakin on omat grafiikka-asetukset – ne eivät vaikuta toiseen. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Nimen voi vaihtaa kesken pelin (Esc → Moninpeli → Nimesi).
    Isäntä voi Moninpeli-valikossa **lukita** pelin (uudet eivät pääse mukaan) tai arpoa **uuden koodin**. Vain isäntä voi pysäyttää pelin – silloin se pysähtyy kaikilla; kaveri voi pyytää taukoa (Esc → **Pyydä taukoa**), ja isäntä saa ilmoituksen. Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
-   **Oma hahmo:** jokaisella on oma reppu, varusteet, taso ja saavutukset. Kaverin hahmo tallentuu kaverin omalle laitteelle, ja kun hän liittyy samaan
+   **Oma hahmo:** jokaisella on oma reppu, varusteet, taso ja saavutukset. Kaverin hahmo tallentuu kaverin omalle laitteelle ja isännän maailmaan, ja kun hän liittyy samaan
    maailmaan uudelleen, hän jatkaa siitä mihin jäi (ensimmäisellä kerralla tyhjästä aloituspaikasta). Kuollessa tavarat jäävät hautakasaan, jonka vain
    omistaja voi kerätä. Tavaran voi antaa kaverille pudottamalla sen maahan.
+
+**Varmuuskopio ja toinen laite (v4.61):**
+- **Maailma mukaan toiselle laitteelle:** Asetukset › Tallennus › **Tallenna .txt-tiedostoon** (tai Kopioi koodi). Toisella laitteella Asetukset › Tallennus ›
+  **Lataa .txt-tiedostosta** (tai liitä koodi → Lataa koodista) → **Jatka tätä maailmaa**. Peli jatkuu täsmälleen siitä, mihin jäit. Kun palaat takaisin, tee sama
+  toiseen suuntaan – peli tunnistaa saman maailman ja varoittaa, jos laitteella on uudempi tallennus. **Tuo kopiona** tekee erillisen kopion.
+- Moninpelimaailman varmuuskopiossa ovat kaikkien pelaajien hahmot. Vain isäntä saa sen; isäntä voi antaa oikeuden kaverille: Moninpeli › **Pelaajat ja oikeudet**.
+- **Kaveri vaihtaa laitetta:** isäntä antaa Pelaajat-valikosta **Siirtokoodin** (tai kaveri tekee sen itse pelissä: Moninpeli › Jatka toisella laitteella). Uudella
+  laitteella Moninpeli › "Jatkatko hahmoasi toiselta laitteelta?" → koodi → Liity peliin. Koodi toimii kerran, 24 h.
 
 Yksinpelin maailmat (Hiidenmaa 1.0) saa kerran tuotua: Yksinpeli → **Tuo yksinpelin maailmat**. Alkuperäiset jäävät yksinpeliin.
 

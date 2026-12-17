@@ -439,6 +439,51 @@ Ajastettu ajo 17.12. (käyttäjä: "katso mitä moninpelin kannalta on valmis ja
   Puuttuu vain: suora yhteys ei aukea kaikissa verkoissa (kohta 6, TURN-palvelin = maksullinen → käyttäjän päätös), kauppaikkuna (ei tehdä),
   testaus oikeilla laitteilla useammalla pelaajalla (käyttäjä).
 
+### Vaihe 9 – varmuuskopiot ja hahmot isännälle (suunnitelma 17.12., ✅ TEHTY v4.61 m0.18 – testi `tools/bktest.mjs`)
+
+Käyttäjä 17.12.: "tallennuskoodi ja siitä lataus – miten toimii monien päivitysten jälkeen ja moninpelissä; kaikkien pelaajien data varmuuskopioon;
+nimen vaihto ja saman hahmon pelaaminen toisella laitteella; vain isäntä saa varmuuskopiot, ellei anna oikeutta hallintavalikosta; lataus kysyy ensin miten
+ladataan ja tallennetaanko kesken oleva peli; koodista ladattu = kuin olisi jatkettu; selkeä ja helppo (myös puhelimella)."
+
+**Lähtötila (ennen v4.61, kartoitettu):**
+- Asetukset › Tallennus: Näytä koodi / Kopioi / Lataa koodista / .txt (`packSave(serialize())`, HM2 = deflate + base64). Toimii yksinpelissä.
+- VIAT: 1) lataus kirjoitti **viimeksi pelatun maailman päälle kysymättä** (`curSlot` muistetaan valikossakin), myös moninpelimaailman; 2) nimi ei kulkenut
+  koodissa (paikan vanha nimi jäi); 3) isäntä saattoi ladata koodin kesken moninpelin (vierailla vanha maailma); 4) **vieras pystyi viemään isännän maailman**;
+  5) DEV-merkintä (meta `dev`) ei kulkenut → reilun tilan ohitus; 6) sama `flags.wid` kahdessa kopiossa.
+- Vieraan hahmo vain vieraan selaimessa (`hmo_char_<wid>`), isännällä kopio 10 min katkoksen jälkeen (`NCH.keep`) → isännän varmuuskopiossa ei vieraita,
+  laitteen vaihto vain 10 min sisällä samalla nimellä (kuka tahansa samalla nimellä olisi saanut hahmon), selaimen kopion muokkaus = huijausmahdollisuus.
+
+**Päätökset:**
+1. **Varmuuskopion muoto** `HM2:` + pakattu `{bk:1, m:{nimi, lista, koodi, dev, gn, päivä, taso, aika, kartta, seed, min}, s:serialize()}` (`bkMake`/`bkRead`, save.js).
+   Vanhat koodit (pelkkä tallennus) latautuvat: nimi "Tuotu maailma". Vienti tallentaa ensin (`saveGame`), joten koodi = sama tila kuin jatkaessa.
+   Kuvakaappaukset (lopputekstien kuvat) eivät kulje mukana (IndexedDB, isoja).
+2. **Kuka saa varmuuskopion:** yksinpelissä pelaaja; moninpelimaailmasta isäntä (maailma on hänen listallaan). Vieras ei näe Tallennus-sivun toimintoja,
+   paitsi jos isäntä on antanut **varmuuskopio-oikeuden** (Pelaajat-valikko): vieras pyytää `{t:'bkq'}` → isäntä tekee koodin → `{t:'bk'}` (paloina) → vieras
+   kopioi tai tallentaa .txt. Isännälle chat-rivi "X otti varmuuskopion."
+3. **Lataus (Lataa koodista / .txt) aina vaiheittain, ei koskaan kysymättä päälle:**
+   a) koodi luetaan → kortti: nimi, Yksinpeli/Moninpeli, päivä, taso, tehty, pelaajien hahmot (N);
+   b) moninpeli käynnissä: isäntä "Suljetaanko moninpeli ensin?", vieras: ei lataa ("Poistu ensin pelistä");
+   c) **miten ladataan:** *Jatka tätä maailmaa* (sama tunniste, koodi ja hahmot – laitteiden välillä pelaaminen; jos laitteella on sama maailma, se korvataan
+   ja näytetään kumpi on uudempi, vanhempaa ladattaessa varoitus) tai *Tuo kopiona* (uusi tunniste, ei koodia, nimi "(kopio)");
+   d) lista täynnä → valitaan korvattava maailma + punainen varmistus;
+   e) **kesken oleva peli:** "«X» on auki. Tallennetaanko se ennen?" Tallenna ja avaa / Älä tallenna / Peruuta;
+   f) kirjoitus listaan + meta, avaus samalla polulla kuin Pelaa/Isännöi (`playSave`, moninpelimaailma aukeaa heti kavereille `netHostWhenReady`), reilu peli `fairGate`.
+   Maailmakortin pito 1 s (kopioi koodi) käyttää samaa muotoa, myös moninpelikorteissa.
+4. **Hahmorekisteri isännälle** (`NCHR`, netchar.js, tallennuksessa `nchr`, ei tilannekuvassa vieraille): uid → {nimi, taso, aika, hahmo, kartan sumu,
+   siirtokoodi, oikeus}. Päivittyy vieraan varmuuskopiosta `chs` (≤ 5 s välein muuttuessa, aina lähtiessä; sumu ≤ 60 s välein). **Isännän kopio ratkaisee**
+   liittyessä (`auth`): vieraan selaimen kopiota käytetään vain, jos rekisterissä ei vielä ole hahmoa (siirtymä vanhasta). Enintään `NCHR_MAX` 40 hahmoa.
+   → Varmuuskopio sisältää kaikkien pelaajien hahmot; "Jatka tätä maailmaa" toisella laitteella → vieraat palaavat omiin hahmoihinsa.
+5. **Toinen laite = siirtokoodi** (`XXX-XXX`, 24 h, kertakäyttöinen): isäntä luo Pelaajat-valikosta tai pelaaja itse pelin aikana (Moninpeli › Jatka toisella
+   laitteella, `{t:'tcq'}` → `{t:'tc'}`). Uudella laitteella Liity-kohdan kenttä "Siirtokoodi" → isäntä tarkistaa jo ensimmäisessä yhteydessä (`deny tc`),
+   hahmo, hautakasat ja pito siirtyvät uudelle tunnisteelle, vanha laite saa "hautakiven" (`flags.nchm`). **Pelkkä nimi ei enää siirrä hahmoa** (v4.53:n
+   nimihaku poistettu). Laitteen vaihto rajattomasti: uusi koodi joka kerta.
+6. **Nimi:** hahmo seuraa tunnistetta, nimen vaihto ei hukkaa mitään (rekisteri päivittää nimen). Samaa nimeä ei voi olla pelissä kahdella yhtä aikaa (`deny name`).
+7. **Pelaajat-valikko** (isännän moninpelikortti + pelin aikana Moninpeli-näkymä): nimi, taso, viimeksi, pelissä/poissa; Siirtokoodi (näytä + kopioi),
+   Varmuuskopio-oikeus päälle/pois, Poista hahmo (varmistus). Toimii myös maailmalle, jota ei ole avattu (muokkaa tallennusta).
+8. **Testit:** yksinpelin .txt lataus koneelle (Playwright download) ja takaisin (setInputFiles), Kopioi/Lataa koodista, kopio ja jatko, korvausvalinta,
+   kesken olevan tallennus; tila sama kuin ennen vientiä (serialize-vertailu). Moninpeli: vieras kerää → isännän varmuuskopio → uusi selain lataa + isännöi →
+   vieras palaa hahmoonsa; siirtokoodi uudelle "laitteelle" (uusi selain), vanha ei saa kopiota; nimen vaihto; vieraan esto + oikeus; tarkistusrivit.
+
 ## 4. Tasapaino ja säännöt
 
 - Fysiikka ja säännöt samat kuin yksinpelissä (CLAUDE.md: alusta ei muuta pelilogiikkaa).

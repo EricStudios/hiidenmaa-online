@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.60';
+:root{--css-v:'4.61';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1697,3 +1697,20 @@ html.olHi .mTitle .mBetaT.olOn .olGl{display:block;position:absolute;top:50%;wid
 .mTitle .mVer .mMv{color:#a8823e;text-shadow:none}
 /* v4.51 käyttäjä: Lisäasetukset myös yksinpelin maailmalistassa (netmenu.js madvHtml) */
 #menu .wAdv{margin-top:10px}#menu .netAdv .note{display:block;margin:2px 0 8px}
+/* v4.61 Pelaajat-valikko (netmenu.js nmRegDlg), siirtokoodi, varmuuskopio */
+#nchrDlg{z-index:70}
+#nchrDlg .ncrBox{width:min(760px,calc(var(--vw,1vw)*94));max-width:none;box-sizing:border-box;max-height:calc(var(--vh,1vh)*86);overflow:auto;padding:16px 20px}
+#nchrDlg .akHead{display:flex;align-items:center;justify-content:space-between;gap:12px}#nchrDlg .akHead b{font:700 21px 'Cinzel',serif;color:#f2e6cc}
+#nchrDlg .ncrList{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+#nchrDlg .ncrRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:9px 12px;border-radius:8px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px rgba(255,220,160,.12)}
+#nchrDlg .ncrInfo{display:flex;flex-direction:column;min-width:150px;flex:1}#nchrDlg .ncrInfo b{font-size:17px;color:#f2e6cc}#nchrDlg .ncrInfo span{font-size:13px;opacity:.8}
+#nchrDlg .ncrOn{color:#9fe08a;font-style:normal;font-weight:700}
+#nchrDlg .ncrBtns{display:flex;flex-wrap:wrap;gap:6px}#nchrDlg .ncrBtns .btn{font-size:13px;padding:6px 10px}
+#nchrDlg .ncrTc,#menu .ncrTc{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding-top:4px}
+#nchrDlg .netCode{font:900 24px 'Cinzel',serif;letter-spacing:.16em;color:#f0c36a;text-shadow:0 0 12px rgba(240,180,80,.35);user-select:text;-webkit-user-select:text}
+#nchrDlg .ncrTc .note{flex-basis:100%;margin:0}
+#menu .netTcIn{margin-top:6px;font-size:13px}#menu .netTcIn summary{cursor:pointer;opacity:.85}#menu .netTcIn .netCodeRow{margin-top:6px;flex-wrap:wrap}
+#menu .netTcIn .note{flex-basis:100%}
+#menu .netTcMine{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,220,160,.15)}
+html.mob #nchrDlg .ncrBox{padding:10px 12px;max-height:calc(var(--vh,1vh)*92)}html.mob #nchrDlg .akHead b{font-size:17px}
+html.mob #nchrDlg .ncrBtns .btn{font-size:12px;padding:7px 9px}html.mob #nchrDlg .netCode{font-size:20px}

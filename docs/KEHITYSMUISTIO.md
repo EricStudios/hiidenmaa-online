@@ -97,6 +97,22 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.61 (m0.18) – varmuuskopiot ja hahmot isännälle (käyttäjä 17.12., suunnitelma `docs/MONINPELI.md` › Vaihe 9):**
+  1. **Varmuuskopio** (Asetukset › Tallennus, maailmakortin pito 1 s): koodi `HM2:` = `{bk:1,m,s}` (m = nimi, lista sp/mp, päivä, taso, kartta, seed, pelattu aika,
+     DEV-merkki, moninpelin koodi, pelaajamäärä), .txt-tiedosto `hiidenmaa-online_<nimi>_paiva<N>_<pvm>.txt`. Toisella laitteella **Jatka tätä maailmaa** = täsmälleen
+     sama peli (sama `flags.wid`, sama paikka listassa jos laitteella jo on; moninpelimaailma isännöidään samalla koodilla). **Tuo kopiona** = uusi tunniste, nimi "(kopio)".
+  2. **Tuonti kysyy aina ensin:** kortti (nimi, yksin-/moninpeli, päivä, taso, aika) → Jatka / Kopio / Peruuta; laitteen tallennus uudempi → erillinen varmistus;
+     lista täynnä → valitaan korvattava + punainen varmistus; auki oleva peli → Tallenna ja avaa / Älä tallenna / Peruuta; moninpelin isäntä → ensin sulkeminen;
+     vieras ei voi tuoda. DEV-varmuuskopio ilman DEV-merkintää → DEV-varoitus. Vanha pelkkä tallennuskoodi kelpaa ("Tuotu maailma").
+  3. **Vain isäntä saa varmuuskopion.** Vieras näkee selityksen; isäntä voi antaa **varmuuskopio-oikeuden** Pelaajat-valikosta → vieras pyytää (`bkq`), isäntä tekee
+     koodin ja chattiin rivi "X otti maailmasta varmuuskopion".
+  4. **Hahmorekisteri `NCHR` isännällä** (tallentuu maailmaan `nchr`, mukana varmuuskopiossa; vieraille ei lähetetä): jokaisen pelaajan hahmo (60 s välein + lähtiessä).
+     Isännän kopio ratkaisee liittyessä → toinen laite tai tyhjennetty selain saa hahmon isännältä. **Pelaajat-valikko** (Moninpeli › Pelaajat ja oikeudet / maailmakortin
+     Pelaajat): nimi, taso, pelissä/viimeksi, Siirtokoodi, Varmuuskopio-oikeus, Poista hahmo.
+  5. **Siirtokoodi** (XXX-XXX, 24 h, kertakäyttöinen): isännältä tai itse (Moninpeli › Jatka toisella laitteella). Uudella laitteella Liity-kohdan "Jatkatko hahmoasi
+     toiselta laitteelta?" → hahmo siirtyy uudelle tunnisteelle (pito, hautakasat, vanhalle hautakivi). **Nimellä ei enää siirry hahmo**; nimi on yksilöllinen
+     samanaikaisesti (liittyminen ja nimen vaihto estetään), nimen vaihto säilyttää hahmon. Vanha laite ei pääse, kun hahmo on pelissä toisella.
+  Testi `tools/bktest.mjs` (yksinpeli + moninpeli). KORJAUKSET 239–241.
 - **Versio 4.60 (m0.17) – puhelimen kääntölukitus: näkymä ei enää käänny 180° kallistettaessa (käyttäjä 17.12.):**
   iPhonella kääntölukitus päällä ja puhelin vaakaan: kun yläreunaa kallisti itseä kohti, näkymä kääntyi yhtäkkiä toisin päin. Syy: puoli luettiin pelkästä
   gammasta (−90…90°), joka vaihtaa etumerkkiä, kun puhelin ohittaa pystyn (beta hyppää samalla 180°). Nyt puoli = painovoiman sivukomponentti näytön tasossa
@@ -1179,6 +1195,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.61 = m0.18 (varmuuskopiot ja hahmorekisteri, 17.12.)
+- save.js `BK_V`, `bkLoading` (saveGame ohittaa latauksen ajan), `bkWid`/`bkMake`/`bkRead`/`bkFind`/`bkCard`/`bkImport`/`bkSave`/`bkFileName`/`bkDownload`, `saveIOHtml`/`wireSaveIO`
+  (settings.js Tallennus-sivu), serialize `nchr`, loadData/newGame `nchrIn`; main.js `worldCodeCopy` → `bkMake`.
+- netchar.js `NCHR`/`NCHR_MAX`/`NCHR_TC_T`/`NCHR_EX_T`, `nchrIn`/`nchrOut`/`nchrPut`/`nchrLvl`/`nchrTcNew`/`nchrTcFind`/`nchrMove`/`nchrDataG`/`nchrBkSend`/`nchrOf`/`nchrEdit`,
+  `netTcAsk`/`netBkAsk`, viestit `tcq`/`tc`/`bkq`/`bk`/`bkr`, `chs` + `ex` → rekisteri, `ncKeepTake` vain uid (+ rekisteri, `auth`), `ncKeepHas` myös rekisteristä.
+- net.js hello `tc` (`NET.tcIn`, `hmo_netjoin.tc`), kiellot `tc`/`tcon`/`name`, `nchrMove`, tilannekuvasta `delete s.nchr`, nimen vaihdon esto (`x:1`).
+- netmenu.js `#bNetReg`/`nmRegDlg` (`#nchrDlg`), `nmTcMineHtml` (`#bNetTc`), Liity-kohdan `details.netTcIn` `#netTcC`, korttien Pelaajat-nappi ja pito; css `#nchrDlg`.
+- Testit: `tools/bktest.mjs` (uusi), nettest v4.53-rivi siirtokoodilla, tarkistus v4.61. KORJAUKSET 239–241.
+- audio.js `crePos` ohittaa ei-äärelliset koordinaatit (nettest: vieraan tulen rätinä antoi AudioParam-virheen konsoliin).
 
 ### v4.60 = m0.17 (kääntölukituksen 180°-hyppy, 17.12.)
 - boot.js `ROT_GX_MIN`/`ROT_GX_DOM`, `rotGx`/`rotGy`/`rotSide` (`ROT.gx`/`ROT.side`), `onOri` käyttää `rotSide`a myös kalibroinnissa (`hmo_rotgs`). KORJAUKSET 238.
