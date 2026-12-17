@@ -93,13 +93,13 @@ function doMeleeHit(w){
   if(n.def.kind==='tree'||n.def.kind==='log'){if(!w.chop){if(!hitMob){msg('Tarvitset kirveen kaataaksesi puun.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     const tier=n.isLog?n.tier:(n.def.tier||1);if(w.chop<tier){if(!hitMob){msg('Tarvitset vahvemman kirveen.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     if(typeof netNodeHitG==='function'&&netNodeHitG(n,w,hitMob,fx,fz))return;   /* v4.47 vieras: osuma isännälle (networld.js) */
-    n.hp-=chopDmg(w);sfx(n.hp<=0?(n.isLog?'logBreak':'chopFinal'):n.isLog?'chopLog':'chop');shake(.08);if(!hitMob&&typeof rumble==='function')rumble('work');{const q={x:n.isLog?P.pos.x+fx:n.x,y:n.y+1,z:n.isLog?P.pos.z+fz:n.z};plSnd('osumat','osuma_puu',{pos:q});if(n.hp<=0)plSnd('osumat',n.isLog?'tukki_hajoaa':'puu_kaatuu',n.isLog?{pos:q}:{pos:q,until:fallDur(n),fit:1,p:creakP(n),rk:TREE_RK});   /* v2.67 narina −50 % kuuluvuus */}   /* v2.25 */
+    n.hp-=chopDmg(w);sfx(n.hp<=0?(n.isLog?'logBreak':'chopFinal'):n.isLog?'chopLog':'chop');shake(.08);if(!hitMob&&typeof rumble==='function')rumble('work');{const q={x:n.isLog?P.pos.x+fx:n.x,y:n.y+1,z:n.isLog?P.pos.z+fz:n.z};plSnd('osumat','osuma_puu',{pos:q});if(n.hp<=0)plSnd('osumat',n.isLog?'tukki_hajoaa':'puu_kaatuu',n.isLog?{pos:q,loc:1}:{pos:q,until:fallDur(n),fit:1,p:creakP(n),rk:TREE_RK,loc:1});   /* v2.67 narina −50 % kuuluvuus */}   /* v2.25 */
     if(n.isLog)chopLog(n);else burst(n.x,n.y+1.2,n.z,0x8a5a32,5,3);
     if(n.hp<=0){if(n.isLog)logBreak(n);else treeFell(n,Math.atan2(n.x-P.pos.x,n.z-P.pos.z),true);}}
   else if(n.def.kind==='rock'){if(!w.pick){if(!hitMob){msg('Tarvitset hakun louhiaksesi kiveä.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     if(w.pick<(n.def.tier||1)){if(!hitMob){msg('Tarvitset paremman hakun.','warn');sfx('hit');plSnd('osumat','ei_tehoa');}return;}
     if(typeof netNodeHitG==='function'&&netNodeHitG(n,w,hitMob,fx,fz))return;   /* v4.47 vieras: osuma isännälle */
-    n.hp-=pickDmg(w);sfx(n.hp<=0?'rockBreak':'pick');if(!hitMob&&typeof rumble==='function')rumble('work');{const q={x:n.x,y:n.y+.8,z:n.z};plSnd('osumat','osuma_kivi',{pos:q});if(n.hp<=0)plSnd('osumat','kivi_hajoaa',{pos:q});}   /* v2.25 */burst(n.x,n.y+.8,n.z,n.type==='kuparisuoni'?0xd9874a:n.type==='rautasuoni'?0x8a4f3c:0x8f8d86,6,4);shake(.08);
+    n.hp-=pickDmg(w);sfx(n.hp<=0?'rockBreak':'pick');if(!hitMob&&typeof rumble==='function')rumble('work');{const q={x:n.x,y:n.y+.8,z:n.z};plSnd('osumat','osuma_kivi',{pos:q});if(n.hp<=0)plSnd('osumat','kivi_hajoaa',{pos:q,loc:1});}   /* v2.25 */burst(n.x,n.y+.8,n.z,n.type==='kuparisuoni'?0xd9874a:n.type==='rautasuoni'?0x8a4f3c:0x8f8d86,6,4);shake(.08);
     if(n.hp<=0)rockBreak(n,true);}
 }
 /* v4.47 vahinko ja kaatuminen omina funktioinaan: sama sääntö omalle lyönnille ja moninpelissä vieraan lyönnille (isäntä, networld.js). own = oma lyönti (laskurit). */
@@ -290,7 +290,7 @@ function findInteract(){
   for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:(typeof ncGraveLabel==='function'&&ncGraveLabel(g))||(fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa')},3.2,true);   /* v4.51 toisen pelaajan kasa */
   return best;
 }
-function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
+function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].trash)return trashLabel(p);if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){
   case 'tikkaat':case 'kivitikkaat':return 'Kiipeä: pidä W (alas S)';
   case 'ovi':return p.data.open?'Sulje ovi':'Avaa ovi';
   case 'nuotio':case 'grilli':{if(p.data.cook.some(c=>c.t>=c.need))return 'Ota ruoka tulelta';const raw=!p.data.camp&&Object.keys(COOKABLE).some(id=>invCount(id)>0),em=emberOn(p);   /* v2.98 leirin nuotio: ei paistoa */return p.data.out&&p.data.fuel>0?'Sytytä nuotio uudelleen':raw&&(fireLit(p)||em)&&p.data.cook.length<(FIRE_SLOTS[p.t]||2)?(em?'Paista hiilloksella (−20 %)':'Paista ruokaa'):em?`Hiillos ${fmtMin(p.data.ember)} – lisää polttoainetta`:`Polttoainetta ${fuelText(fireRem(p),p)} – lisää`;}   // v3.02 hiilos
@@ -330,7 +330,7 @@ function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspe
     case 'kalapoyta':tkTableOpen(p);break;case 'katiska':katInteract(p);break;case 'savustin':savInteract(p);break;case 'kalanaulakko':case 'palkintotaulu':nauInteract(p);break;   // v3.06 fish.js
     case 'seinasoihtu':case 'soihtuteline':case 'kivisoihtu':torchFuelAdd(p);break;   // v2.91
     case 'sanky':sleepAt(p);break;
-    case 'arkku':case 'tynnyri':openChest(p);break;
+    case 'arkku':case 'tynnyri':case 'roskakori':openChest(p);break;
     case 'sulatin':smOpen(p);break;   // v3.06 sulatusuunin valikko (smelt.js)
     case 'tyopenkki':case 'ahjo':invCtx=p.t;togglePanel('inv');break;   // v3.06 tausta työpisteen mukaan
   }}

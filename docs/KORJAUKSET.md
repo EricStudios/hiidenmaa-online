@@ -1560,3 +1560,23 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** `netSend` lähettää yli `NET_BG_LIM` (4000) merkin viestin paloina `{t:'bg',k,i,n,s}` (4000 merkkiä: pahin 3 t/merkki alle rajan);
   jokainen vastaanotto (`netHostConn` r/u, `netConnect` r/u) kulkee `netBig(c,d)`:n kautta. Älä lähetä `c.send`:llä suoraan.
   Testi: nettest DEV-rivi (`flags.__iso` iso ääkkösteksti), tarkistus v4.58 (kokoaminen).
+
+## 234. Moninpeli: valo nytkähti ja vieras jäi ajassa jälkeen (v4.47 → korjattu v4.59)
+- **Oire:** valoisuus hyppäsi vieraalla välillä; selaimen jumin (5–10 s) tai alle 10 FPS:n jälkeen vieraan päivä oli jäljessä jopa 30 s.
+- **Syy:** isäntä lähetti ajan 30 s välein (3 desimaalia = 0,7 s) ja vieras hyppäsi siihen, kun ero > 0,5 s. Pelin kello kulkee `worldStep`:n rajatulla dt:llä
+  (≤ 0,1 s/ruutu), joten jumi tai hidas kone jättää kellon jälkeen.
+- **Ratkaisu:** `{t:'tk',T,ts,lk,hs}` 4 s välein; vieras: viive = pienin (vastaanotto − `hs`), tahti = kulmakerroin `NW_T_WIN` 24 s:n ikkunasta isännän kellolla
+  (kahden leiman väli heilui hitaalla isännällä), ennuste `nwClockG` joka ruutu ja
+  ero kiritään liukuen (`NW_T_TAU`); heti vain unessa/keskiyöllä/`j`. **Älä aseta `dayT`:tä vieraalla suoraan verkosta – käytä `nwTkApply`.**
+
+## 235. Moninpeli: äänet kahdesti (v4.52 → korjattu v4.59)
+- **Oire:** vieraan kirveenisku kuului isännällä kahdesti, puun kaatuminen kummallakin kahdesti, rakentaminen kahdesti.
+- **Syy:** `plSnd` lähettää pelaajan äänen muille (`netSndOut`); lisäksi (a) isäntä soitti saman äänen käsitellessään vieraan pyynnön ja (b) maailman
+  tapahtuma, jonka jokainen kone toistaa itse (puu kaatuu), lähetettiin vielä toisille.
+- **Ratkaisu:** maailman tapahtuman ääni `{loc:1}` (ei lähetetä); isännän pyyntökäsittely ei soita pelaajan toimintaääntä; verkosta tulleen maailman toiston
+  äänet eivät lähde (`NET.rx`), paitsi oma toiminto `{tx:1}`. Uusi maailman tapahtuman ääni → `loc:1`. Testi: nettest "v4.59 äänet".
+
+## 236. Moninpeli: latausnäyttö ja "lataus valmis" kahdesti liittyessä (v4.44 → korjattu v4.59)
+- **Syy:** sivun latauksen näyttö valmistui (ääni) ja `netGuestResume` + `saveLoad` avasivat uuden latausnäytön (toinen ääni).
+- **Ratkaisu:** vierasliittymisessä (`hmo_pending` 'net') `__ldNet` jättää käynnistyksen näytön auki; `ldShowOnce` jatkaa avointa näyttöä, `__ldDone` kerran.
+  Epäonnistuessa näyttö suljetaan (`nmLeave`, tai `__ldDone` jos yhteystietoa ei ole). Testi: nettest DEV-uudelleenlatausrivi (laskee näytöt ja äänet).

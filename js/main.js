@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.58';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.59';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -218,8 +218,12 @@ function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();s
 /* v2.59 TALLENNUKSEN JATKAMINEN LATAUSNÄYTÖLLÄ (ennen loadData jäädytti näytön): riimukivi (__ldShow) → lataus seuraavassa ruudussa → muutama
    ruutu varjostimille → valmis-leimahdus, häivytys peliin (__ldDone). Pelaaja suojassa (P.spawnProt) latausnäytön ajan. */
 const SAVE_LD_FRAMES=20;
+/* v4.59 käyttäjä: moninpeliin liityttäessä latausnäyttö tuli kahdesti ja "lataus valmis" -ääni soi kahdesti (sivun lataus + yhdistäminen).
+   Nyt käynnissä oleva latausnäyttö jatkuu (ldActive): __ldShow vain, jos näyttöä ei ole, ja __ldDone kerran lopussa. */
+function ldActive(){const s=document.getElementById('loadScr');return !!s&&!s.classList.contains('done')&&!s.dataset.fin;}
+function ldShowOnce(note){if(ldActive()){window.__ldBusy=Date.now();if(window.__ldNote)window.__ldNote(note);}else if(window.__ldShow)window.__ldShow(note);}
 function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
-  window.__ldShow('Maailma herää…');if(window.__ldSet)window.__ldSet(.1);
+  const cont=ldActive();window.__ldNet=0;ldShowOnce('Maailma herää…');if(window.__ldSet&&!cont)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
     const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
 $('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
@@ -238,7 +242,7 @@ refreshMenu();scrollHints($("#menu"));
 (function(){let p=null,d=null;try{p=sessionStorage.getItem('hmo_pending');d=sessionStorage.getItem('hmo_data');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_data');}catch(e){}
   if(p==='new'){window.__ldSndOnce=1;try{localStorage.removeItem('hmo_fresh');}catch(e){}newGame();tutOnNewWorld();startPlay();saveGame(true);setTimeout(()=>msg(`Kartta: ${MAP.name}`),300);startIntro(true);introVeil(true);window.__ldAfter=introRelease;}
   else if(p==='load'&&d){window.__ldSndOnce=1;try{loadData(JSON.parse(d));startPlay();setTimeout(()=>msg('Tervetuloa takaisin.','loot'),300);}catch(e){}}
-  else if(p==='net'&&typeof netGuestResume==='function'){window.__ldSndOnce=1;setTimeout(()=>{if(!netGuestResume()){try{sessionStorage.removeItem('hmo_netjoin');}catch(e){}}},60);}   /* v4.44 vieras liittyy (net.js) */
+  else if(p==='net'&&typeof netGuestResume==='function'){window.__ldSndOnce=1;window.__ldNet=1;setTimeout(()=>{if(!netGuestResume()){try{sessionStorage.removeItem('hmo_netjoin');}catch(e){}window.__ldNet=0;if(window.__ldDone)window.__ldDone();}},60);}   /* v4.44 vieras liittyy (net.js) */
   {let m=null;try{m=sessionStorage.getItem('hmo_netmsg');sessionStorage.removeItem('hmo_netmsg');}catch(e){}if(m)setTimeout(()=>{setMenuView('net');if(typeof netStatus==='function')netStatus(m);},400);}})();   /* v4.44 vieras palasi valikkoon: syy näkyviin */
 
 /* v1.43 (lista 4, kohta 11): uuden maailman intro ~6 s. 4 s korkealla pilvien yläpuolella (175 m, hidas kierto pelaajan ympäri),
@@ -548,7 +552,7 @@ function frame(now){
     RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;try{renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
 }
 updateLights();applyGfx();refreshKeyHints();
-perfApply();if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js)
+perfApply();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
 requestAnimationFrame(frame);
 window.__game={renderer,keys,G,WH,get ghost(){return{sel:buildSel,ok:ghostOk,pos:ghostPos,why:lastInvalid}},placeBuild,openChest,scene,camera,P,get mobs(){return mobs},inv:()=>inv,pieces:()=>pieces,invAdd,addPiece,spawnMob,newGame,startPlay,flags:()=>flags,saveGame,serialize,loadData,setState:s=>state=s,get state(){return state},update,interact,togglePanel,useSlot,craft,RECIPE_BY,setBuildSel,enterDungeon,exitDungeon,camYaw:v=>camYaw=v,doMeleeHit,startAttack,nodes,setDay:v=>dayT=v};
 

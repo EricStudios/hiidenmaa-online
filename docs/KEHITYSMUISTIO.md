@@ -97,6 +97,21 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.59 (m0.16) – roskakori, aika tahdissa, äänet ilman tuplia, yksi latausnäyttö (käyttäjä 17.12.):**
+  1. **Roskakori** (työpisteet, taso 15, `puu` 6, vasara + työpenkki 20 m): avoin puusaavi, aukeaa arkkuikkunaan (8 paikkaa, ei laajennusta). **Tyhjennä** →
+     sisältö häviää 60 s:ssa (laskuri ikkunassa ja kehotteessa, Peru tyhjennys). Pelin läpäisyyn tarvittavat arvoesineet (`isValuable`) eivät tuhoudu:
+     ne arvotaan saaren arkkuihin (`relocateValuable`). Moninpelissä tyhjentää isäntä, ei kun vieras pitää koria auki. Ei kelpaa "Rakenna arkku" -tavoitteeseen.
+  2. **Aika samaan tahtiin:** ennen isäntä lähetti ajan 30 s välein ja vieras hyppäsi siihen (> 0,5 s ero → valon nytkähdys; selaimen jumi 5–10 s tai
+     alle 10 FPS jätti vieraan jälkeen). Nyt kello käy kaikilla, isäntä lähettää aikaleiman `{t:'tk'}` 4 s välein omalla kellollaan (`hs`), vieras suodattaa
+     viiveen (pienin havaittu = tuorein), mittaa isännän todellisen tahdin ja kiriää eron liukuen (τ 1,6 s, iso ero 2,6 s); heti hypätään vain unessa,
+     keskiyöllä tai unen jälkeen (`j`). Testi: tasainen ero < 0,3 s, 5–6 s jumi kiritään ilman hyppyä.
+  3. **Äänet muille ilman tuplia:** testi laski jokaisen soitetun äänen molemmilla koneilla – vieraan puunhakkuu kuului isännällä kahdesti (isäntä soitti
+     osuman itse käsitellessään lyönnin + vieraan lähettämä) ja kaatumisääni kummallakin kahdesti (oma + toisen lähettämä). Nyt maailman tapahtumat
+     (puu kaatuu, tömähdys, kivi/tukki hajoaa) `loc:1` = jokainen kone soittaa itse; isäntä ei soita vieraan osumaa/rakennusta/purkua/korjausta;
+     verkosta tulleiden maailman toistojen äänet eivät kaiu takaisin (`NET.rx`, oma poiminta/purku `tx`). Kirous kulhon kaatuessa kuuluu muille suun äänenä.
+  4. **Latausnäyttö kahdesti** liittyessä (sivun lataus + yhdistäminen, "lataus valmis" kahdesti) → sama latausnäyttö jatkuu (`ldActive`/`ldShowOnce`, `__ldNet`).
+  5. **Taukopyyntö tietokoneella:** hiiri on lukittu → **P** = Pidä tauko, **Enter** = Ei nyt (merkit ilmoituksessa); puhelimella napautus (testattu).
+  6. **Kodin lämpö vieraalla** tarkistettu: isännän talo suojaa, isännän soihtu lämmittää, isännän avaama ovi huomataan (kukin laskee oman hahmonsa).
 - **Versio 4.58 (m0.15) – QR-koodin viimeistely ja kartan nuoli (käyttäjä 17.12.):**
   QR teemana pyöristetyistä neliöistä, ruskea muste "leimattuna" pergamenttiin (musteen kuviointi, painauma, paperin syy, kuluneet reunat vain hiljaisella alueella).
   Napautus vaihtaa perinteiseen mustavalkoiseen 1,5 × (136 → 204 px) **ilman näkymän uudelleenpiirtoa** (ennen kortit liikahtivat): ristihäivytys + kasvu 0,45 s,
@@ -1154,6 +1169,14 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.59 = m0.16 (roskakori, aika tahdissa, äänet, latausnäyttö, 17.12.)
+- trash.js (uusi, smelt.js:n jälkeen): `TRASH_T`, `isTrash`, `trashNow`/`trashLeft`/`trashLabel`/`trashToggle`/`trashPanel`/`trashEmpty`/`trashTick` (ai.js `updateStations`);
+  pieces.js `roskakori` (`store:8,trash:1,lvl:15`, malli, törmäys), save.js `pieceSaveData` `tz`, networld.js `netPieceApply` `o.tz`, `netPieceBusy`, ui.js `renderChest`,
+  actions.js `pieceLabel`/`interact`, progress.js arkku-tavoite ilman roskakoria, buildinfo.js `PIECE_INFO.roskakori`, css `.trashBox`.
+- networld.js `NW_TK`/`NW_T_*` (tahti `NW_T_WIN` 24 s ikkunasta `tc.hist`), `nwHs`, `nwTkApply`, `nwClockG` (netWorldTick), `nwTimeSet`, `nwAsleep`, env-viestissä `T`/`j`/`lk`/`hs`, `NETW.tc`. KORJAUKSET 234.
+- audio.js `plSnd` `o.loc`, netpvp.js `netSndOut` `NET.rx`/`o.tx`, net.js `NET.rx` maailman käsittelyssä. KORJAUKSET 235.
+- main.js `ldActive`/`ldShowOnce`, `window.__ldNet`; net.js `netGuestResume`. KORJAUKSET 236. net.js `netPauseAskKey` (input.js), index.html `#pqKy`/`#pqKn`.
 
 ### v4.58 = m0.15 (QR-koodin ulkoasu ja animaatio, kartan nuoli, 17.12.)
 - netqr.js: `qrSvg(t,0)` = `.qrT` (pyöristetyt moduulit .92/.26, `qrFinderD` evenodd, suodattimet paperi/syy/muste), `qrSvg(t,1)` = `.qrB` terävä; `netQrHtml` molemmat päällekkäin,

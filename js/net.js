@@ -117,7 +117,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
   if(g&&g.joined&&typeof netDunData==='function'&&netDunData(pid,d))return;
   if(g&&g.joined&&typeof netCoopData==='function'&&netCoopData(pid,d))return;   /* v4.54 vaihe 7: viive (netcoop.js) */
   if(g&&g.joined&&typeof netEndData==='function'&&netEndData(pid,d))return;   /* v4.53 vaihe 6: uni, kierros (netend.js) */   /* v4.52 portti, alttari, Kalmanpesä (netdun.js) */   /* v4.51 taso, varusteet, hautakasat (netchar.js) */
-  if(g&&g.joined){if(typeof netMobData==='function'&&netMobData(pid,d))return;if(typeof netWorldData==='function')netWorldData(pid,d);}}   /* v4.48 olennot ja taistelu (netmobs.js) */   /* v4.47 vaihe 2: maailman pyynnöt (networld.js) */
+  if(g&&g.joined){if(typeof netMobData==='function'&&netMobData(pid,d))return;if(typeof netWorldData==='function'){NET.rx=(NET.rx|0)+1;try{netWorldData(pid,d);}finally{NET.rx--;}}}}   /* v4.48 olennot ja taistelu (netmobs.js) */   /* v4.47 vaihe 2: maailman pyynnöt (networld.js) */
 function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
   const nw=typeof netWorldSnap==='function'?netWorldSnap():null;   /* v4.47 ensin muutokset muille, sitten tunnisteet (networld.js) */
   const kp=typeof ncKeepTake==='function'?ncKeepTake(g):null;   /* v4.53 palaava pelaaja: hahmo ja arvoesineet isännän pidosta (netchar.js) */
@@ -156,11 +156,13 @@ function netPauseAsk(){if(NET.mode!=='guest'||NET.hostPause||netPauseAskState())
   clearTimeout(NET.pqTm);NET.pqTm=setTimeout(()=>{if(typeof refreshMenu==='function')refreshMenu();},NET_PQ_GAP*1000+60);}
 function netPauseAskShow(g){const t=performance.now()/1000;if(t-(g.pqT??-1e9)<NET_PQ_GAP-1)return;g.pqT=t;const e=$('#pqAsk');
   if(typeof chatAdd==='function')chatAdd('',`${g.name} pyytää taukoa.`,true);if(typeof chatSnd==='function')chatSnd();if(state==='play')msg(`${g.name} pyytää taukoa.`,'warn');
-  if(!e)return;NET.pqWho=g.id;$('#pqAskN').textContent=g.name;e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');   /* palkki alusta */
+  if(!e)return;NET.pqWho=g.id;$('#pqAskN').textContent=g.name;if(typeof keyLabel==='function'){$('#pqKy').textContent=keyLabel(BIND.menu);$('#pqKn').textContent=keyLabel(BIND.chat);}e.hidden=false;e.classList.remove('go');void e.offsetWidth;e.classList.add('go');   /* palkki alusta */
   clearTimeout(NET.pqHide);NET.pqHide=setTimeout(netPauseAskHide,NET_PQ_SHOW*1000);}
+/* v4.59 käyttäjä: tietokoneella hiiri on lukittu → näppäimet: P (valikkonäppäin) = Pidä tauko, Enter (chat) = Ei nyt; ohje ilmoituksessa (.pqK) */
+function netPauseAskKey(c){const e=$('#pqAsk');if(NET.mode!=='host'||!e||e.hidden)return false;netPauseAskAnswer(c===BIND.menu);return true;}
 function netPauseAskHide(){const e=$('#pqAsk');if(e)e.hidden=true;clearTimeout(NET.pqHide);NET.pqWho='';}
 function netPauseAskAnswer(yes){const id=NET.pqWho;netPauseAskHide();if(NET.mode!=='host')return;
-  if(yes){if(state==='play'){if(openPanel)closePanels();pauseGame();}pauseRun=false;refreshMenu();msg('Peli pysäytetty kaikilta.','loot');}
+  if(yes){if(state==='play'||state==='ui'){if(openPanel)closePanels(false);pauseGame();if(typeof releaseLock==='function')releaseLock();}pauseRun=false;refreshMenu();msg('Peli pysäytetty kaikilta.','loot');}
   else{const g=NET.conns.get(id);if(g&&g.joined)netSend(g.r,{t:'pqn'});}}
 function netRunForce(on){if(on){if(NET.prOld===null){NET.prOld=pauseRun;pauseRun=true;}}else if(NET.prOld!==null){pauseRun=NET.prOld;NET.prOld=null;}if(typeof refreshMenu==='function')refreshMenu();}
 function netHostSend(){const now=performance.now(),l=[[NET.id,...netMyState()]];for(const g of NET.conns.values())if(g.joined&&g.s)l.push([g.id,...g.s]);
@@ -195,7 +197,7 @@ function netConnect(code,resume,cb){let fin=false;const done=(ok,info)=>{if(fin)
         netGuestData(d);});
       c.on('close',()=>{if(!fin)done(false,'Isäntä sulki yhteyden.');else if(NET.mode==='guest')netGuestEnd('Isäntä lopetti pelin.');});});});}
 function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performance.now();
-  if(NET.mode==='guest'&&typeof netWorldDataG==='function'&&netWorldDataG(d))return;   /* v4.47 vaihe 2: yhteinen maailma */
+  if(NET.mode==='guest'&&typeof netWorldDataG==='function'){NET.rx=(NET.rx|0)+1;let r;try{r=netWorldDataG(d);}finally{NET.rx--;}if(r)return;}   /* v4.59 NET.rx: maailman toiston äänet eivät kaiu takaisin (netpvp.js netSndOut) */   /* v4.47 vaihe 2: yhteinen maailma */
   if(NET.mode==='guest'&&typeof netMobDataG==='function'&&netMobDataG(d))return;   /* v4.48 vaihe 3: olennot */
   if(NET.mode==='guest'&&typeof netPvpDataG==='function'&&netPvpDataG(d))return;   /* v4.50 PvP ja tehosteet */
   if(NET.mode==='guest'&&typeof netCharDataG==='function'&&netCharDataG(d))return;
@@ -217,7 +219,7 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(d.t==='bye'&&NET.mode==='guest')netGuestEnd(NET_BYE[d.why]||'Isäntä lopetti pelin.');}
 /* 2. vaihe (uudelleenlatauksen jälkeen, main.js hmo_pending 'net'): yhteys, tilannekuva ja peliin */
 function netGuestResume(){let j=null;try{j=JSON.parse(sessionStorage.getItem('hmo_netjoin')||'null');}catch(e){}if(!j||!j.code)return false;
-  if(window.__ldShow)window.__ldShow('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.1);
+  if(typeof ldShowOnce==='function')ldShowOnce('Yhdistetään isäntään…');else if(window.__ldShow)window.__ldShow('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(window.__ldNet?.35:.1);
   netConnect(j.code,1,(ok,s)=>{if(!ok){netGuestEnd(s);return;}
     setCurSlot(-1);s.inv=[];if(typeof NETW!=='undefined'){netWorldReset();NETW.snap=s.netw||{};NETW.ready=false;}   /* v4.47 maailman tunnisteet ladataan, kun peli on käynnissä (networld.js) */
     {const cr=typeof netCarryTake==='function'?netCarryTake():null,ch=typeof ncJoinApply==='function'?ncJoinApply(s):null;if(cr){   /* v4.51 oma tallennettu hahmo tai uusi aloituspisteessä (netchar.js) */s.P=Object.assign({},s.P,cr.P);if(Array.isArray(cr.inv))s.inv=cr.inv;if(Array.isArray(cr.cam))s.cam=cr.cam;}   /* v4.49 DEV-lataus: oma tila säilyy */

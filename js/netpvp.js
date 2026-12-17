@@ -99,7 +99,7 @@ function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
 /* ---------- v4.52 käyttäjä: toisen pelaajan toimintaäänet kuuluvat (−30 %, NP_SND_K) ja suun äänet (huuto, kipu, hengästys …) vielä −30 % päälle (NP_VOICE_K);
    ääni sijoitetaan hahmoon (tai lähettäjän antamaan paikkaan), joten etäisyys vaimentaa kuten muutkin maailman äänet. Lähettäjä: audio.js plSnd → netSndOut. ---------- */
 const NP_SND_K=.7,NP_VOICE_K=.7,NP_SND_RATE=10,NP_SND_R=70,NP_SND_SKIP=new Set(['valikot']),NP_SND_RX=/^[a-z0-9_]{1,24}$/;
-function netSndOut(g,ev,o){if(!pvOn()||NP_SND_SKIP.has(g)||!NP_SND_RX.test(g)||!NP_SND_RX.test(String(ev)))return;const n=pvNow();
+function netSndOut(g,ev,o){if(NET.rx>0&&!o.tx||!pvOn()||NP_SND_SKIP.has(g)||!NP_SND_RX.test(g)||!NP_SND_RX.test(String(ev)))return;const n=pvNow();
   if(n-(NETPV.sndT||0)>1000){NETPV.sndT=n;NETPV.sndN=0;}if(++NETPV.sndN>NP_SND_RATE)return;
   const e={k:'s',g,ev:String(ev)};if(o.v!=null&&o.v!==1)e.v=+(+o.v||0).toFixed(2);if(o.p&&o.p!==1)e.p=+(+o.p).toFixed(2);if(o.until)e.u=+(+o.until).toFixed(2);if(o.lp)e.lp=Math.round(+o.lp);if(o.big)e.b=+(+o.big).toFixed(2);if(o.over)e.o=1;
   if(o.pos&&isFinite(o.pos.x)&&isFinite(o.pos.z))e.q=[nwR(o.pos.x),nwR(o.pos.y??P.pos.y),nwR(o.pos.z)];netFxEv(e);}

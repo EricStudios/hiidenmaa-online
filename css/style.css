@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.58';
+:root{--css-v:'4.59';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -170,6 +170,14 @@ textarea{width:100%;min-height:70px;background:rgba(0,0,0,.35);color:var(--bone)
 .mat{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:3px;font-size:12px;font-weight:700;background:rgba(0,0,0,.35)}
 .mat.ok{color:#cfe8b0}.mat.bad{color:#ff7a68;background:rgba(120,20,10,.45)}
 #chestUp,#invUp{margin:8px 0}
+/* v4.59 roskakori (trash.js): Tyhjennä-nappi, laskuri ja ohje arvoesineistä */
+.trashBox{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:8px;border:1px solid rgba(232,164,74,.22);background:linear-gradient(180deg,rgba(40,28,18,.55),rgba(24,17,11,.55))}
+.trashBox .trashBtn{flex:0 0 auto;min-width:118px;height:36px;white-space:nowrap}
+.trashTxt{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.25}.trashTxt b{font-size:14px;color:#f3dcb4;font-variant-numeric:tabular-nums}.trashTxt span{font-size:12px;color:#cdb79a;opacity:.85}
+.trashBox.on{border-color:rgba(214,96,60,.55);animation:trashPulse 1.6s ease-in-out infinite}.trashBox.on .trashTxt b{color:#ffb08a}
+@keyframes trashPulse{0%,100%{box-shadow:0 0 0 rgba(214,96,60,0)}50%{box-shadow:0 0 14px rgba(214,96,60,.35)}}
+@media (prefers-reduced-motion:reduce){.trashBox.on{animation:none}}
+html.mob .trashBox{gap:8px;padding:6px 8px}html.mob .trashBox .trashBtn{min-width:96px;height:32px}html.mob .trashTxt b{font-size:13px}html.mob .trashTxt span{font-size:11px}
 
 /* Erä 21: tilat repun vieressä */
 #effects{margin-top:10px;max-width:480px}
@@ -1549,6 +1557,8 @@ html.mob #binfo .biPin{cursor:pointer;font-size:13px;padding:8px 6px;color:#e8c2
 #pqAsk .pqBar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(232,164,74,.8);transform-origin:left}
 #pqAsk.go .pqBar{animation:pqBar 15s linear forwards}
 @keyframes pqBar{to{transform:scaleX(0)}}@keyframes pqIn{from{opacity:0;transform:translate(-50%,-10px)}}
+#pqAsk .btn{display:inline-flex;align-items:center;gap:8px}#pqAsk .pqK{font:600 11px/1 'Alegreya Sans',sans-serif;padding:3px 6px;border-radius:4px;border:1px solid rgba(255,220,170,.35);background:rgba(0,0,0,.28);color:#f3dcb4;letter-spacing:.04em}
+html.mob #pqAsk .pqK{display:none}
 html.mob #pqAsk{font-size:15px;gap:12px;padding:10px 12px 12px 16px;top:calc(var(--vh,1vh)*8)}html.mob #pqAsk .btn{height:34px}
 @media (prefers-reduced-motion:reduce){#pqAsk,#menu .mbtn.netAsk.sent{animation:none}}
 #menu .netImp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border:1px solid rgba(255,255,255,.08);border-radius:5px;background:rgba(0,0,0,.18)}

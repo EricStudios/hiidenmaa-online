@@ -182,6 +182,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   napsautus siirtää esineen, käyttöönotto perutaan. Ruoka syödään VAIN pikapaikan numerolla. Pudotus (Q, Pudota-nappi, raahaus ulos) heittää
   esineen ~3 m eteenpäin kameran suuntaan.
 - **Reppu:** 32 paikkaa, kehitys +8 paikkaa / +40 painoa (2 tasoa). Arkku 16→24→32, tynnyri 10→16→22.
+- **Roskakori (v4.59):** työpiste tasolta 15, 6 puuta (vasara, työpenkki 20 m). Avoin puusaavi, 8 paikkaa (ei laajennusta), aukeaa kuin arkku (E).
+  **Tyhjennä** → sisältö häviää 60 sekunnissa (laskuri ikkunassa ja kehotteessa "Avaa roskakori (tyhjenee 0:42)", **Peru tyhjennys**). Avaimet, sinetti,
+  kruunusirpaleet, sydän ja hiidenkivet eivät tuhoudu: ne katoavat ja arvotaan saaren arkkuihin kuten muutkin hukatut arvoesineet.
+  Purku vaatii tyhjän korin. Moninpelissä tyhjentää isäntä (odottaa, jos joku pitää koria auki).
 - **Avaimet:** Jääavain, Kalmon sinetti (v2.62, Routaportin toinen lukko), Luuavain, Aarniavain (ulottuvuuksien portit).
 
 ## 6. Rakentaminen (pieces.js, building.js)
@@ -554,6 +558,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Muiden pelaajien nuoli kartalla osoittaa kulkusuuntaan (v4.58).
 - **Taukopyyntö (v4.58):** vieraan valikossa **Pyydä taukoa** → isännälle ilmoitus (Pidä tauko / Ei nyt, 15 s) ja chat-rivi; vieraan napissa näkyy
   "Taukopyyntö lähetetty" / "Isäntä piti tauon"; uusi pyyntö aikaisintaan 15 s päästä. Vain isäntä pysäyttää pelin.
+  v4.59: tietokoneella **P** = Pidä tauko, **Enter** = Ei nyt (merkit ilmoituksessa); puhelimella napautus.
+- **Aika moninpelissä (v4.59):** kello käy kaikilla samaan tahtiin; isäntä lähettää aikaleiman 4 s välein, vieras kiriää eron liukuen (ei valon hyppyjä,
+  myös selaimen 5–10 s jumin jälkeen). Iso ero tasataan heti vain unessa tai keskiyön tienoilla.
+- **Äänet muille (v4.59):** pelaajan omat äänet (toiminnot −30 %, suun äänet kuten kirous −51 %) kuuluvat muille samoina tiedostoina; maailman tapahtumat
+  (puu kaatuu, tömähdys, kivi hajoaa) soivat jokaisella kerran. Liityttäessä yksi latausnäyttö ja yksi "lataus valmis" -ääni.
 - **Tukit ja puut moninpelissä (v4.58):** tukit ovat kaikilla täsmälleen isännän mukaiset; kaatuva puu vahingoittaa jokaista alle jäävää pelaajaa.
   Tukki pudottaa puut enintään 3 pinona (sama määrä). Istuva pelaaja näkyy muille oikealla korkeudella.
 - **Kaatuminen muille (v4.52, ilmoitus v4.58):** toisen pelaajan hahmo kaatuu pehmeästi samaan suuntaan kuin hänellä itsellään, kuolinhuuto kuuluu ja

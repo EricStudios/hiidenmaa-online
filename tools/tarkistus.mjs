@@ -1583,7 +1583,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       r=a&&b&&c&&MSND.tickV===.168&&MSND.tickPj===.02&&L[0]===.02&&sldSnap($('#tSld'))&&!sldSnap($('#tSld2'))||`virhe ${a}${b}${c} ${L.length}`;}
     finally{mSnd=om;box.remove();sldDrag=null;}return r;});
   t('v2.59 tallennuksen jatkaminen latausnäytöllä (riimukivi → leimahdus → häivytys peliin), latausnäytön ääni (v2.99 oletus aina, asetus 4 vaihtoehtoa)',()=>{
-    const a=/saveLoad\(s,welcome\)/.test(playSave.toString())&&/__ldShow\('Maailma herää…'\)/.test(saveLoad.toString())&&/__ldDone\(\)/.test(saveLoad.toString())&&/spawnProt/.test(saveLoad.toString())&&SAVE_LD_FRAMES===20;
+    const a=/saveLoad\(s,welcome\)/.test(playSave.toString())&&/ldShowOnce\('Maailma herää…'\)/.test(saveLoad.toString())&&/__ldShow\(note\)/.test(ldShowOnce.toString())&&/__ldDone\(\)/.test(saveLoad.toString())&&/spawnProt/.test(saveLoad.toString())&&SAVE_LD_FRAMES===20;
     const d=window.__ldDone.toString(),b=/SET\.ldSndM/.test(d)&&/M==='all'/.test(d)&&/s\.dataset\.later\|\|window\.__ldSndOnce/.test(d)&&/dataset\.later='1'/.test(window.__ldShow.toString());
     const c=SET_DEF.ldSndM==='all'&&SET_PAGES.snd.includes('ldSndM');   // v2.99 oletus aina
     return a&&b&&c||`virhe jatko ${a} ääni ${b} asetus ${c}`;});
@@ -2419,6 +2419,23 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.59 (m0.16) roskakori (taso 15, puusta, työpisteet, Tyhjennä → 1 min, arvoesineet saarelle), aika tahdissa (tk-leimat, liukuva kiri), yksi latausnäyttö liittyessä, äänet ilman tuplia (loc/NET.rx), taukopyyntö P/Enter',()=>{const e=[];
+    for(const f of ['trashTick','trashToggle','trashEmpty','trashPanel','trashLabel','nwTkApply','nwClockG','nwTimeSet','ldActive','ldShowOnce','netPauseAskKey','netPieceBusy'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    const D=PIECES.roskakori;if(!D||D.lvl!==15||D.cat!=='tyopisteet'||!D.trash||D.store!==8||Object.keys(D.req).join()!=='puu'||D.noBench)e.push('määrittely');
+    if(!PIECE_INFO.roskakori||binfoRows('roskakori').some(r=>/laajennus/.test(r[1])))e.push('tietoikkuna');
+    for(const [f,k] of [[updateStations,'trashTick'],[pieceLabel,'trashLabel'],[renderChest,'trashPanel'],[pieceSaveData,'tz'],[netPieceApply,'o.tz'],[netSndOut,'NET.rx'],[plSnd,'o.loc'],[netHostData,'NET.rx'],[nwEnvTick,"t:'tk'"],[netWorldTick,'nwClockG'],[saveLoad,'ldShowOnce'],[netGuestResume,'ldShowOnce']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(!NW_GT.has('tk'))e.push('tk vieraalle');
+    {const made=[];const x=P.pos.x+40,z=P.pos.z+40,t=addPiece('roskakori',x,terrainH(x,z),z,0);made.push(t);const om=msg,rv=window.relocateValuable;const rel=[];msg=()=>{};window.relocateValuable=relocateValuable=(id,n)=>rel.push([id,n]);
+      try{if(t.data.items.length!==8||pieceLabel(t)!=='Avaa roskakori')e.push('kori '+t.data.items.length);
+        t.data.items[0]={id:'puu',n:7,q:1};t.data.items[3]={id:'kruunusirpale',n:1,q:1};trashToggle(t);const s=trashLeft(t);if(!(s>=59&&s<=60)||!/tyhjenee 1:00|tyhjenee 0:59/.test(pieceLabel(t)))e.push('laskuri '+s+' '+pieceLabel(t));
+        trashT=0;trashTick(.1);if(t.data.items.filter(Boolean).length!==2)e.push('tyhjeni liian aikaisin');
+        t.data.tz=trashNow()-1e-6;trashT=0;trashTick(.1);if(t.data.items.some(Boolean)||t.data.tz||rel.length!==1||rel[0][0]!=='kruunusirpale')e.push('tyhjennys '+JSON.stringify(rel));
+        t.data.items[0]={id:'puu',n:1,q:1};trashToggle(t);trashToggle(t);if(t.data.tz)e.push('peru');
+        if(GOALS.find(g=>g.id==='arkku').ok()&&!pieces.some(p=>PIECES[p.t].store&&!PIECES[p.t].trash))e.push('roskakori kelpasi arkuksi');}
+      finally{msg=om;window.relocateValuable=relocateValuable=rv;for(const q of made)if(pieces.includes(q)){q.data.items=q.data.items.map(()=>null);removePiece(q);}}}
+    if(!document.getElementById('pqKy')||!document.getElementById('pqKn'))e.push('taukopyynnön näppäinmerkit');
+    if(netPauseAskKey(BIND.menu)!==false)e.push('P yksinpelissä');
+    return e.length?e.join(', '):true;});
   t('v4.58 (m0.15) QR-koodi: teemana leimattu ruskea pyöreämoduulinen, napautus = perinteinen mustavalkoinen 1,5 × ilman uudelleenpiirtoa (kortti venyy sulavasti), ei "Skannaa"-tekstiä; vieritys säilyy uudelleenpiirrossa; kartan muiden pelaajien nuoli kulkusuuntaan; iPhone-ohje kotinäytön sovellukseen; kaatuminen syineen kaikkien chattiin; tukit isännän tiedoista, puun isku muille, istuminen, varjostimet latauksessa, taukopyyntö',()=>{const e=[];
     for(const f of ['netQrToggle','qrTip','qrFinderD','nmScroller','netLiityIosTab','netDeathNote','pvDeathTxt'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     if(!String(playerDie).includes('netDeathNote')||!String(pvRelay).includes("'kd'")||!String(netPfxShow).includes("'kd'"))e.push('kaatumisilmoitus koukku');
