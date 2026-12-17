@@ -60,7 +60,7 @@ function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.
   const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
   if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;
   pvDeliver(pid,g.name,T.pos.x,T.pos.z,{to:d.to,d:clamp(+d.d,0,PV_DMG_MAX),dt:String(d.dt||'blunt').slice(0,8),kx:+d.kx,kz:+d.kz,kb:clamp(+d.kb,0,80),fr:d.fr?1:0});return true;}
-function pvDeliver(by,name,x,z,e){const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
+function pvDeliver(by,name,x,z,e){if(typeof nawAway==='function'&&nawAway(e.to)){nawHit(e.to,clamp(+e.d,0,PV_DMG_MAX),{pv:1,k:'pvp',by,n:name,x,z,c:e.dt==='blunt'?'murskaus':e.dt==='pierce'?'nuoli':'isku'});return;}   /* v4.62 poissa */const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
 /* kohde: oma hurtPlayer kuten olennon iskussa (vieras: {t:'pvh'} isännältä) */
 function netPvpApply(e){if(!pvOn()||P.dead||pvProt()||!nwFin(+e.d,+e.x,+e.z,+e.kx,+e.kz,+e.kb))return;
   const hk=HURT_K,hp=P.hp,n=String(e.n||'Pelaaja').slice(0,20);P.lastMob={n,type:'pvp',boss:false,t:playTime};NETPV.by=String(e.by||'');
@@ -156,4 +156,4 @@ function npDangle(o,fd,dt){const k=fd?fd[0]+'#'+fd[1]:'';if(k!==(o.fdK||'')){npD
   const a=D.ln.geometry.attributes.position;a.setXYZ(0,_pvTip2.x,_pvTip2.y,_pvTip2.z);a.setXYZ(1,D.piv.position.x,D.piv.position.y-.06,D.piv.position.z);a.needsUpdate=true;}
 function npDangleOff(o){if(o.fdD){scene.remove(o.fdD.piv,o.fdD.ln);o.fdD.piv.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fdD.ln.geometry.dispose();o.fdD=null;}o.fdK='';}
 function npFxOff(o){npLightOff(o);npFishOff(o);npDangleOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
-function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null);o.f.g.add(o.tag);}
+function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null,o.aw);o.f.g.add(o.tag);}

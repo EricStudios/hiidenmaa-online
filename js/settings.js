@@ -152,7 +152,7 @@ function sldSet(el,v){const mn=+el.dataset.min,mx=+el.dataset.max,st=+el.dataset
 function sldFromX(el,x){const r=el.getBoundingClientRect(),mn=+el.dataset.min,mx=+el.dataset.max;return sldSet(el,mn+clamp((x-r.left)/r.width,0,1)*(mx-mn));}
 /* v2.75 portaittainen säädin (≤ SLD_SNAP_N askelta, esim. esiasetus 8 tasoa): naputus vain arvon vaihtuessa; tiheät säätimet (äänenvoimakkuus ym.) naputtavat liikkeestä kuten ennen */
 const SLD_SNAP_N=12,sldSnap=el=>(+el.dataset.max-+el.dataset.min)/(+el.dataset.step||1)<=SLD_SNAP_N;
-function bindSld(id,onInput,onChange){const el=document.getElementById(id);if(!el)return;el.onmousedown=e=>{e.preventDefault();e.stopPropagation();const v0=+el.dataset.v;sldDrag={el,onInput,onChange,lv:v0};const v=sldFromX(el,e.clientX);if(sldSnap(el)&&v!==v0){sldDrag.lv=v;mSliderStep();}onInput&&onInput(v);};
+function bindSld(id,onInput,onChange){const el=document.getElementById(id);if(!el)return;{const oi=onInput;onInput=v=>{if(oi)oi(v);defTagSync();};}   /* v4.62 oletus-merkki heti */el.onmousedown=e=>{e.preventDefault();e.stopPropagation();const v0=+el.dataset.v;sldDrag={el,onInput,onChange,lv:v0};const v=sldFromX(el,e.clientX);if(sldSnap(el)&&v!==v0){sldDrag.lv=v;mSliderStep();}onInput&&onInput(v);};
   /* v3.49 mobiili: kosketusveto (sama käsittely kuin hiirellä) */
   el.ontouchstart=e=>{if(!e.touches.length)return;e.preventDefault();e.stopPropagation();el.onmousedown({clientX:e.touches[0].clientX,preventDefault(){},stopPropagation(){}});
     const mv=ev=>{if(!sldDrag||!ev.touches.length)return;ev.preventDefault();const x=ev.touches[0].clientX,v=sldFromX(sldDrag.el,x);sldDrag.onInput&&sldDrag.onInput(v);if(sldSnap(sldDrag.el)&&v!==sldDrag.lv){sldDrag.lv=v;mSliderStep();}};
@@ -173,6 +173,10 @@ const row=(l,c,n='')=>`<div class="setRow"><label>${l}</label>${c}<span class="n
 const optSel=(id,opts,cur,def)=>`<select id="${id}"${String(cur)===String(def)?' class="isdef"':''}>${opts.map(([v,t])=>{const d=def!==undefined&&String(v)===String(def);return `<option value="${v}"${d?' class="def"':''}${String(v)===String(cur)?' selected':''}>${t}${d?' · oletus':''}</option>`;}).join('')}</select>`;
 // Asetusrivi asetusavaimelle: valikko (opts) tai valintaruutu. Oletusarvo näkyy vaaleana ja merkinnällä "oletus".
 const isDef=k=>String(SET[k])===String(SET_DEF[k]);
+/* v4.62 käyttäjä: "oletus"-merkki päivittyy heti, kun asetusta (myös liukuria) muuttaa – ennen se päivittyi vasta sivun uudelleenpiirrossa */
+const defTagH=k=>` <span class="defTag" data-dk="${k}"${isDef(k)?'':' hidden'}>oletus</span>`;
+function defTagSync(){for(const e of document.querySelectorAll('#settings .defTag[data-dk]'))e.hidden=!isDef(e.dataset.dk);}
+for(const ev of ['input','change'])document.addEventListener(ev,e=>{if(e.target&&e.target.closest&&e.target.closest('#settings'))setTimeout(defTagSync,0);});
 /* v2.68 SUORITUSKYKYMERKIT: jokaisen grafiikka-asetuksen perässä väripallo nykyisen valinnan vaikutuksesta suorituskykyyn
    (0 vihreä = pieni, 1 keltainen = kohtalainen, 2 oranssi = suuri, 3 punainen = erittäin suuri) ja vihje hiiren alla (myös virtuaalisella osoittimella: .vh). */
 const PF_N=['Pieni','Kohtalainen','Suuri','Erittäin suuri'],PF_C=['g','y','o','r'];
@@ -197,7 +201,7 @@ function pfLvlRel(k){let l=pfLvl(k);if(l<=0||!SET_PAGES.xgfx.includes(k))return 
 function pfDot(k){const x=SET_PAGES.xgfx.includes(k),l=x?pfLvlRel(k):pfLvl(k);if(l<0)return '';const pi=x?presetIdx():-1;
   const t=PF_N[l]+' vaikutus suorituskykyyn'+(x&&l>0?` (${pi<0?'Custom':PRESET_N[pi]}-tasolla) – ${PF_FPS[l]}`:'')+(PF_X[k]?' – '+PF_X[k]:'');
   return ` <span class="pf ${PF_C[l]}" data-pf="${l}" aria-label="${t}"><i></i><b class="pfTip">${t}</b></span>`;}
-const setRow=(label,key,opts,note='')=>row(label+pfDot(key)+(isDef(key)?' <span class="defTag">oletus</span>':''),opts?optSel('s_'+key,opts,SET[key],SET_DEF[key]):tglHTML('s_'+key,!!SET[key]),note);
+const setRow=(label,key,opts,note='')=>row(label+pfDot(key)+defTagH(key),opts?optSel('s_'+key,opts,SET[key],SET_DEF[key]):tglHTML('s_'+key,!!SET[key]),note);
 function bindSet(keys){for(const k of keys){const el=$('#s_'+k);if(!el||el.type==='range')continue;if(el.classList.contains('tgl')){el.onclick=()=>{SET[k]=!SET[k];saveSet();if(k==='mobMotion'&&SET[k]&&window.__rot&&__rot.motionAsk)__rot.motionAsk(true);applyGfx();renderSettings();};continue;}/* v4.06 liikeanturin lupa napautuksesta (ele) */el.onchange=()=>{const d=SET_DEF[k];SET[k]=el.type==='checkbox'?el.checked:typeof d==='boolean'?el.value==='true':(typeof d==='number'&&el.value!=='native'?+el.value:el.value);saveSet();applyGfx();renderSettings();};}}
 /* v3.08 käyttäjä: Extra-grafiikan pikanapit – Kevyin = kaikki pois (oletukset), Vaativin = kaikki raskaimmilleen (XGFX_MAX). Vaativin kysyy varmistuksen
    ensimmäisellä kerralla (localStorage hmo_xmaxok). */
@@ -381,7 +385,7 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
     body.querySelectorAll('[data-use]').forEach(b=>b.onclick=()=>{const pr=loadProfiles()[b.dataset.use];if(!pr)return;Object.assign(SET,pr.set);if(pr.bind)Object.assign(BIND,pr.bind);saveSet();saveBinds();applyGfx();renderSettings();});
     body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>keyDialog(`Poistetaanko profiili «${b.dataset.del}»?`,[['Vahvista',()=>{const pr=loadProfiles();delete pr[b.dataset.del];saveProfiles(pr);renderSettings();}],['Peruuta',null]]));
   }else if(setTab==='snd'){   /* v2.53 ÄÄNET JA MUSIIKKI: master ylimpänä, mykistykset, säätimet 0–150 % (100 % = entinen oletus), löytöäänet */
-    const vr=(l,k,n,eg)=>row(l+(isDef(k)?' <span class="defTag">oletus</span>':''),sldHTML('sv_'+k,0,1.5,.05,+SET[k]),`<span class="volV" id="sv_${k}V">${Math.round(SET[k]*100)} %</span>`+(n?`<span class="volN">${n}</span>`:'')+(eg?`<span class="eg">esim. ${eg}</span>`:''));   // v4.07 käyttäjä: esimerkkiäänet säätimen perään; v4.08 KORJAUKSET 161: kuvaus + esimerkit näkyviin (row ottaa vain 3 parametria – 4. hävisi)
+    const vr=(l,k,n,eg)=>row(l+defTagH(k),sldHTML('sv_'+k,0,1.5,.05,+SET[k]),`<span class="volV" id="sv_${k}V">${Math.round(SET[k]*100)} %</span>`+(n?`<span class="volN">${n}</span>`:'')+(eg?`<span class="eg">esim. ${eg}</span>`:''));   // v4.07 käyttäjä: esimerkkiäänet säätimen perään; v4.08 KORJAUKSET 161: kuvaus + esimerkit näkyviin (row ottaa vain 3 parametria – 4. hävisi)
     body.innerHTML=`<div class="setGrid">${vr('Kaikki äänet (master)','volMaster','koko pelin äänenvoimakkuus – kaikki alla olevat kerrotaan tällä','musiikki, olennot, askeleet, sade – kaikki yhdessä')}</div>
       <h4 class="setSub">Mykistys</h4><div class="setGrid">${setRow('Äänet','sound',null,'pois = kaikki äänet ja musiikki hiljaa')+setRow('Musiikki','musicOn')+setRow('Ääniefektit','sfxOn',null,'kaikki muu kuin musiikki')}</div>
       <h4 class="setSub">Äänenvoimakkuudet</h4><div class="setGrid">${vr('Musiikki','musicVol','kaikki pelin musiikki: valikot, maailma, ulottuvuudet, pomot ja musiikkilista','päävalikon kappale, metsän musiikki, pomotaistelu, lopputekstit')+vr('Eläimet ja olennot','creVol','kaikki eläimet, hirviöt, pomot ja valas: äänet, askeleet ja toiminnot (ei pelaajaa)','suden ulvonta, karhun karjaisu, peuran askeleet, kalmon kalina, valaan laulu')+
@@ -400,9 +404,9 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       (typeof MOB!=='undefined'&&MOB.on?setRow('iPhone-sovitus','mobIos',[['auto','Automaattinen'+(MOB.iosDet?' (iPhone tunnistettu)':'')],['on','Päällä'],['off','Pois']],'iPhonen näytölle: lovi, Dynamic Island ja kotipalkki huomioidaan, ja koot pysyvät samoina myös aloitusnäytöltä avattuna; automaattinen = päälle iPhonessa'):'')+
       (typeof MOB!=='undefined'&&MOB.on&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'?setRow('Liikeanturi (180° kääntö)','mobMotion',null,'iPhone pystylukituksella: pelinäkymä kääntyy toisin päin, kun käännät puhelimen ympäri. Pois = lupaa ei kysytä'):'')+(typeof MOB!=='undefined'&&MOB.on?setRow('Napautus kohteeseen','mobTap',null,'lyhyt napautus pelinäkymään kääntää kohteeseen ja käyttää sitä (arkku, ovi, poiminta) tai lyö / rakentaa')+''+(MOB.ios?'':setRow('Koko näyttö pelissä','mobFs',null,'peli siirtyy koko näytölle ja vaaka-asentoon ensimmäisestä kosketuksesta')):'')+
       (typeof MOB!=='undefined'&&MOB.on?'':setRow('Hiiren rulla vaihtaa pikapaikkaa','wheelHotbar',null,'rulla vaihtaa pikapaikkaa zoomin sijaan (zoom säädetään alta); vasen klikkaus syö, juo tai pukee valitun esineen'))+   /* v3.49 hiiren rivit pois mobiilista */
-      row('Kameran etäisyys'+(isDef('zoom')?' <span class="defTag">oletus</span>':''),sldHTML('sZoom',2.2,10,.1,SET.zoom),`<span id="sZoomV">${(+SET.zoom).toFixed(1)} m</span>`)+
-      row('Kääntymisen herkkyys'+(isDef('sens')?' <span class="defTag">oletus</span>':''),sldHTML('sSens',.2,3,.05,SET.sens),`<span id="sSensV">${(+SET.sens).toFixed(2)}×</span>`)+
-      (typeof MOB!=='undefined'&&MOB.on?'':row('Osoittimen herkkyys (pelin paneelit)'+(isDef('curSens')?' <span class="defTag">oletus</span>':''),sldHTML('sCur',.3,3,.05,SET.curSens),`<span id="sCurV">${(+SET.curSens).toFixed(2)}×</span>`)+
+      row('Kameran etäisyys'+defTagH('zoom'),sldHTML('sZoom',2.2,10,.1,SET.zoom),`<span id="sZoomV">${(+SET.zoom).toFixed(1)} m</span>`)+
+      row('Kääntymisen herkkyys'+defTagH('sens'),sldHTML('sSens',.2,3,.05,SET.sens),`<span id="sSensV">${(+SET.sens).toFixed(2)}×</span>`)+
+      (typeof MOB!=='undefined'&&MOB.on?'':row('Osoittimen herkkyys (pelin paneelit)'+defTagH('curSens'),sldHTML('sCur',.3,3,.05,SET.curSens),`<span id="sCurV">${(+SET.curSens).toFixed(2)}×</span>`)+
       `<div class="note" style="grid-column:1/-1;margin:-4px 0 4px">Osoittimen herkkyys koskee pelin sisäisiä paneeleja (reppu, rakentaminen, kartta…). Päävalikossa käytetään tietokoneen omaa osoitinta, jonka nopeuden selain ei anna muuttaa.</div>`)+
       setRow('Käännä pystyhiiri','invY')+
       setRow('Opastus seuraavassa uudessa maailmassa','tutNext',null,'näppäinopastus ja kertavinkit seuraavan uuden maailman alkuun (valinta näkyy myös uuden maailman luonnissa)')+
@@ -413,8 +417,8 @@ function renderSettings(){const t=$('#setTabs');t.innerHTML='';
       setRow('3. Kaikki toimintovihjeet','actHints',null,'E-kehotteet: Avaa ovi, Istuta, Avaa arkku … – kaikki pitää muistaa itse (piilottaa myös 1. ja 2.)')+
       setRow('Näytä valikon nappien ohjeet aina','alwaysBtnHints',null,'oletuksena napin selitysrivi (esim. Uusi maailma: pidä pohjassa = heti) näkyy vain, kunnes olet käyttänyt nappia kerran')
     }</div><h4 class="setSub">HUD</h4><div class="setGrid">${
-      row('HUD:n koko'+(isDef('hudScale')?' <span class="defTag">oletus</span>':''),sldHTML('sHud',.6,1.5,.05,SET.hudScale),`<span id="sHudV">${Math.round(SET.hudScale*100)} %</span>`)+
-      row('Chatin ja ilmoitusten koko'+(isDef('chatScale')?' <span class="defTag">oletus</span>':''),sldHTML('sChat',.6,1.6,.05,SET.chatScale),`<span id="sChatV">${Math.round(SET.chatScale*100)} %</span>`)+   /* v2.99 */
+      row('HUD:n koko'+defTagH('hudScale'),sldHTML('sHud',.6,1.5,.05,SET.hudScale),`<span id="sHudV">${Math.round(SET.hudScale*100)} %</span>`)+
+      row('Chatin ja ilmoitusten koko'+defTagH('chatScale'),sldHTML('sChat',.6,1.6,.05,SET.chatScale),`<span id="sChatV">${Math.round(SET.chatScale*100)} %</span>`)+   /* v2.99 */
       `<div class="note" style="grid-column:1/-1;margin:-4px 0 4px">Koko pelin näkymän päällä oleva HUD: palkit, pikapaikat, kartta, kello, tehtävä, tavoite, viestit, tähtäin, pomopalkki, bannerit ja olentojen palkit. Jokainen osa kasvaa omasta reunastaan, joten mikään ei mene päällekkäin reunan yli. Paneelit (reppu, rakentaminen, kartta) eivät muutu.</div>`
     }</div>`+resetBtn+
    /* v3.27 */

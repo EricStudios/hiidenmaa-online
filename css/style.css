@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.61';
+:root{--css-v:'4.62';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -253,6 +253,7 @@ html.mob .trashBox{gap:8px;padding:6px 8px}html.mob .trashBox .trashBtn{min-widt
 @keyframes hintPulseDown{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.85;transform:translateY(2px)}}
 @media (max-width:560px){:where(html:not(.rot)) .scrollHint{left:3px}}@media (max-height:560px){:where(html.rot) .scrollHint{left:3px}}
 /* Asetukset: oletusarvo näkyy vaaleana ja merkinnällä */
+.defTag[hidden]{display:none!important}
 .defTag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2a2116;background:rgba(240,228,205,.75);vertical-align:1px}
 select.isdef{color:#f3ead8;background-color:rgba(120,96,70,.55)}
 option.def{color:#fbf3e2;background:#6a4c2c;font-weight:700}
@@ -1509,7 +1510,13 @@ html.mob #mobPhotoTip.on{opacity:1;transition:opacity .2s ease}
 
 /* v4.02 iPhone vaaka-avaus (boot.js FIT): puhelimella 3D-kangas ja säteet aina koko näkymän kokoisia (vanha innerHeight ei jätä harmaata palkkia alas) */
 html.mobB #game canvas,html.mobB #raysC{width:100%!important;height:100%!important}
-#fitHint{display:none}
+#fitHint,#portHint{display:none}
+#portHint.on{display:flex;position:fixed;inset:0;z-index:99991;align-items:center;justify-content:center;background:rgba(8,6,4,.9);color:#e8dcc0;font-family:var(--font-b);text-align:center;touch-action:none}   /* v4.62 pystyasento (html:n alla, ei bodyn kierrossa) */
+#portHint .fhBox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:300px;padding:20px 24px;border:1px solid rgba(200,170,110,.4);border-radius:10px;background:rgba(20,16,12,.92)}
+#portHint .fhIco{width:56px;height:56px;fill:none;stroke:#d8c08a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:phRot 2.2s ease-in-out infinite}
+#portHint b{font:600 18px 'Cinzel',serif;color:#f2ead8}#portHint span{font-size:14px;line-height:1.4;color:#c9bca0}
+#portHint button{margin-top:4px;padding:8px 18px;border-radius:6px;border:1px solid #8c7448;background:#2a2016;color:#e8dcc0;font:600 13px var(--font-b)}
+@keyframes phRot{0%,25%{transform:rotate(0deg)}55%,80%{transform:rotate(-90deg)}100%{transform:rotate(0deg)}}
 #fitHint.on{display:flex;position:fixed;inset:0;z-index:99990;align-items:center;justify-content:center;background:rgba(8,6,4,.88);color:#e8dcc0;font-family:var(--font-b);text-align:center;touch-action:none}
 #fitHint .fhBox{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:340px;padding:18px 22px;border:1px solid rgba(200,170,110,.4);border-radius:10px;background:rgba(20,16,12,.92)}
 #fitHint .fhIco{width:44px;height:44px;fill:none;stroke:#d8c08a;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;animation:fhRot 2.4s ease-in-out infinite}

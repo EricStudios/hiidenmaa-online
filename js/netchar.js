@@ -50,11 +50,12 @@ function ncJoinApply(s){const F=s.flags||(s.flags={}),w=String(F.wid||'');NCH.wi
   s.explored=c&&typeof c.ex==='string'?c.ex:null;   /* kartan sumu omasta (uudella tyhjä) */
   return c||{};}
 /* maailma ladattu ja peli käynnissä (networld.js netWorldLoad) */
+let ncDeadNote=0;
 function ncAfterLoad(){if(NET.mode!=='guest')return;
   if(NCH.fresh){P.hp=maxHp();P.stam=maxStam();}
   else if(NCH.dead){const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);   /* kuoli edellisellä kerralla: herää kuten respawn */
-    if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);P.hp=maxHp()*.6;P.stam=maxStam();P.hunger=Math.max(P.hunger,40);}
-  P.hp=Math.min(P.hp,maxHp());NCH.dead=false;
+    if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);P.hp=maxHp()*.6;P.stam=maxStam();P.hunger=Math.max(P.hunger,40);ncDeadNote=1;}
+  P.hp=Math.min(P.hp,maxHp());NCH.dead=false;if(ncDeadNote){ncDeadNote=0;setTimeout(()=>msg('Olit kaatunut. Hautakasasi odottaa kaatumispaikalla.','warn'),1500);}else if(!NCH.fresh)setTimeout(()=>msg('Jatkat siitä, mihin jäit.'),1500);
   if(NCH.gv)for(let i=0;i<graves.length&&i<NCH.gv.length;i++){const g=graves[i],k=NCH.gv[i];if(k){g.gid=k;NCH.gm.set(k,g);}}NCH.gv=null;
   if(NCH.kv){let n=0;for(const id of NW_VAL){const k=clamp(NCH.kv[id]|0,0,9);if(k){invAdd(id,k);n+=k;}}NCH.kv=null;if(n){msg('Sait arvoesineesi takaisin.','loot');if(typeof nwValSend==='function')nwValSend(true);}}   /* v4.53 */
   NCH.base=ncCount(inv);NCH.t=0;const B=NCH.buf;NCH.buf=[];for(const d of B)try{netCharDataG(d);}catch(e){console.error(e);}
@@ -62,12 +63,15 @@ function ncAfterLoad(){if(NET.mode!=='guest')return;
 function ncReset(){NCH.keep.clear();NCH.kv=null;NCH.bkS='';NCH.wid='';NCH.base=null;NCH.sig='';NCH.gq.clear();NCH.gm.clear();NCH.gt=null;NCH.buf=[];NCH.pi.clear();NCH.my='';NCH.fresh=NCH.dead=false;}
 
 /* ---------------- VIERAS: tallennus ---------------- */
+/* v4.62 käyttäjä: palatessa jatketaan samasta paikasta. Hautakummussa tai ulottuvuudessa tallennetaan sisäänkäynnin eteen (tila ei ole auki palatessa). */
+function ncOutPos(){let x=P.pos.x,y=P.pos.y,z=P.pos.z;if(P.inDun){try{let S;if(P.realm&&typeof portalFront==='function'){const F=portalFront(P.realm);S=safeSpot(F.x,F.z);}else{const L=LOC.barrow;S=safeSpot(L.x+BARROW_EXIT_DX,L.z);}x=S.x;y=S.y;z=S.z;}catch(e){}}
+  return {x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)};}
 function ncData(){const safe=typeof netSaveOk!=='function'||netSaveOk();
   let I=inv.map(s=>s&&!NW_VAL.includes(s.id)?JSON.parse(JSON.stringify(s)):null);   /* arvoesineet palaavat maailmaan (ei kopiota) */
   const cnt=ncCount(I);if(!safe&&NCH.base)for(const [id,n] of cnt){const b=NCH.base.get(id)||0;if(n>b)ncTrim(I,id,n-b);}   /* siirto kesken: ei enempää kuin viimeksi varmasti */
   const pf={};for(const k of NCH_PF)if(flags[k]!==undefined)pf[k]=flags[k];
   return {safe,cnt,d:{v:NCH_V,wid:NCH.wid,at:Date.now(),name:NET.name,host:NET.hostName,dead:P.dead?1:0,
-    P:{x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,packLv:P.packLv},
+    P:Object.assign(ncOutPos(),{hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,packLv:P.packLv}),
     cam:[camYaw,camPitch],inv:I,pf,ex:btoa(String.fromCharCode.apply(null,packBits(explored)))}};}
 function ncSave(force){if(typeof NET==='undefined'||NET.mode!=='guest'||!started||!NCH.wid||!NCH.base||(typeof NETW!=='undefined'&&!NETW.ready))return false;
   const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;ncBackup(o.d,force);return true;}
@@ -101,6 +105,9 @@ function ncShareIds(m){if(NET.mode!=='host')return 0;const by=m.hitBy||NET.id,l=
 
 /* ---------------- hautakasat ---------------- */
 const ncGrav=k=>NCH.gm.get(k)||null;
+/* v4.62 käyttäjä: poissa olevan pelaajan hautakasa ei näy muille (ei kartalla, ei majakkaa, ei kerättävissä). Hylätty kasa (g.free) näkyy kaikille. */
+function ncGraveShown(g){if(!ncOn()||!g.own||g.own==='h'||g.free||ncMine(g))return true;
+  if(NET.mode==='host'){for(const c of NET.conns.values())if(c.joined&&(c.uid||'x'+c.id)===g.own)return true;return false;}return !!(NCH.onu&&NCH.onu.has(g.own));}
 function ncMine(g){if(!g.own)return NET.mode!=='guest';return NET.mode==='host'?g.own==='h':g.own===ncUid();}
 function ncGraveLabel(g){if(!ncOn()||ncMine(g))return '';return g.free?`Hautakasa: ${g.on||'toinen pelaaja'} (hylätty – kuka tahansa voi kerätä)`:`Hautakasa: ${g.on||'toinen pelaaja'} (vain hän voi kerätä)`;}
 /* v4.57 HYLÄTTY HAUTAKASA (ideajono, PÄÄTÖS): toisen pelaajan kasa vapautuu kaikille, kun omistaja ei ole pelissä ja kasa on ollut olemassa
@@ -173,7 +180,8 @@ function netCharData(pid,d){const g=NET.conns.get(pid);switch(d.t){
     const items=gr.items.filter(Boolean);gr.items.length=0;graveVanish(gr);ncHostGraves();nwTo(pid,{t:'gvk',k:d.k,items});return true;}
   }return false;}
 const NCH_GT=new Set(['pi','pis','gv+','gv-','gvi','gvk','gvn','gvf']);
-function netCharDataG(d){if(d.t==='tc'||d.t==='bk'||d.t==='bkr'){nchrDataG(d);return true;}   /* v4.61 siirtokoodi ja varmuuskopio (ei odota maailmaa) */
+function netCharDataG(d){if(d.t==='tc'||d.t==='bk'||d.t==='bkr'){nchrDataG(d);return true;}
+  if(d.t==='onu'){NCH.onu=new Set(Array.isArray(d.l)?d.l.filter(x=>typeof x==='string').slice(0,16):[]);return true;}   /* v4.62 pelissä olevat (hautakasojen näkyvyys) */   /* v4.61 siirtokoodi ja varmuuskopio (ei odota maailmaa) */
   if(!NCH_GT.has(d.t))return false;
   if(d.t!=='pi'&&d.t!=='pis'&&!(started&&NETW.ready&&NCH.base)){if(NCH.buf.length<NCH_BUF)NCH.buf.push(d);return true;}   /* maailma latautuu vielä */
   const L=Array.isArray(d.l)?d.l:[];
@@ -195,7 +203,7 @@ function netCharDataG(d){if(d.t==='tc'||d.t==='bk'||d.t==='bkr'){nchrDataG(d);re
 
 /* ---------------- tick (net.js netTick) ---------------- */
 function ncTick(dt){if(!ncOn())return;NCH.t-=dt;if(NCH.t>0)return;NCH.t=NCH_TICK;ncPiTick();
-  if(NET.mode==='host'){ncKeepTick();NCH.gsT-=NCH_TICK;if(NCH.gsT<=0&&typeof nwAny==='function'&&nwAny()){NCH.gsT=NCH_GSCAN;ncHostGraves();}return;}
+  if(NET.mode==='host'){ncKeepTick();{const l=[...NET.conns.values()].filter(c=>c.joined).map(c=>c.uid||'x'+c.id).sort().join(',');if(l!==NCH.onuS){NCH.onuS=l;nwAll({t:'onu',l:l?l.split(','):[]});}}NCH.gsT-=NCH_TICK;if(NCH.gsT<=0&&typeof nwAny==='function'&&nwAny()){NCH.gsT=NCH_GSCAN;ncHostGraves();}return;}
   if(!NCH.base)return;NCH.full-=NCH_TICK;
   const s=JSON.stringify(inv)+'|'+(flags.xp|0)+'|'+(P.dead?1:0)+'|'+(typeof netSaveOk==='function'&&netSaveOk()?1:0);
   if(s!==NCH.sig||NCH.full<=0){NCH.sig=s;ncSave();}}

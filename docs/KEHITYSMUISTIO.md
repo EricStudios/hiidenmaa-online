@@ -97,6 +97,21 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
+  1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
+     ja yli `NP_SNAP_D` 8 m siirrossa ei liu'uteta (netplayers.js `npTick`). KORJAUKSET 242.
+  2. **Poissa (välilehti taustalla / puhelin lukossa):** vieras ilmoittaa heti `{t:'aw'}`, hiljaisuus yli `NAW_SIL` 6 s = poissa. Isäntä laskee vahingon itse (olennot, nuolet,
+     PvP, kaatuva puu; suoja-aika `NAW_INV`, panssari tilan panssarista), osumat ja kaatuminen näkyvät muille heti, hahmo ei liiku, kyltissä "· poissa", pelaajalistassa
+     Poissa. Palatessa `{t:'awr'}` → terveys vähenee / kaatuu siihen, missä oli. Katkesi poissa ollessa → tulos odottaa paluuta (`NAW.pend`). netcoop.js. KORJAUKSET 243.
+  3. **Paluu samaan paikkaan:** isännän kopio ratkaisee (v4.61); Hautakummusta tai ulottuvuudesta lähtenyt palaa sisäänkäynnin eteen (`ncOutPos`). Kaatuneena lähtenyt herää
+     sängystä/aloituspaikalta + ilmoitus "Olit kaatunut. Hautakasasi odottaa kaatumispaikalla.", muuten "Jatkat siitä, mihin jäit."
+  4. **Poissa olevan pelaajan hautakasa ei näy muille** (ei kartalla, ei majakkaa, ei kerättävissä) – `ncGraveShown`, pelissä olevat `{t:'onu'}`. Hylätty kasa näkyy kaikille.
+  5. **Asetusten "oletus"-merkki** päivittyy heti liukuria tai valintaa muutettaessa (`defTagH`/`defTagSync`, `bindSld`). KORJAUKSET 244.
+  6. **Minikartta:** muiden pelaajien nuoli = sama muoto kuin oma, 70 % koosta (`NCO_MAP_K`).
+  7. **Pystyasennon ilmoitus kaikille puhelimille** (boot.js `PORT`/`portWant`/`portHint`/`portCheck`, `#portHint`): puhelin pystyssä → "Peliä pelataan vaakatasossa –
+     käännä puhelin vaakaan" + kääntyvä puhelin -animaatio (`phRot`), peli tauolle, "Jatka silti" (nollautuu vaakaan käännettäessä). Kääntölukituksessa anturi (`rotGx`/`rotGy`)
+     ratkaisee: vaakaan käännetty puhelin ei näytä ilmoitusta. Kerros `documentElement`issä (ei kierretyn bodyn sisällä). Skaalausilmoitus `#fitHint` ennallaan, ei päällekkäin.
+  Testit (käyttäjä: nopeat, laajat vain pyynnöstä): syntaksi + kahden selaimen pikatesti (poissa, kuolema, ruumis, hiljaisuus, hautakasat, paluupaikka, kartta, oletus-merkki).
 - **Versio 4.61 (m0.18) – varmuuskopiot ja hahmot isännälle (käyttäjä 17.12., suunnitelma `docs/MONINPELI.md` › Vaihe 9):**
   1. **Varmuuskopio** (Asetukset › Tallennus, maailmakortin pito 1 s): koodi `HM2:` = `{bk:1,m,s}` (m = nimi, lista sp/mp, päivä, taso, kartta, seed, pelattu aika,
      DEV-merkki, moninpelin koodi, pelaajamäärä), .txt-tiedosto `hiidenmaa-online_<nimi>_paiva<N>_<pvm>.txt`. Toisella laitteella **Jatka tätä maailmaa** = täsmälleen
@@ -1195,6 +1210,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
+- netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,
+  viestit `aw`/`awi`/`awr`/`awn`, `NCO_MAP_K`; net.js koukut (`p`-tila, hiljaisuuden loppu, liittyminen, lähtö); netmobs.js `nmAfterMobs`; netpvp.js `pvDeliver`; state.js `fallTree`.
+- boot.js pystyasennon ilmoitus `PORT`/`portWant`/`portHint`/`portCheck` (`#portHint`, css `phRot`); boot.js- ja css-linkki `?v=4.62c`.
+- netchar.js `ncOutPos`, `ncDeadNote`, `ncGraveShown`, `{t:'onu'}` (`NCH.onu`/`NCH.onuS`); ai.js/actions.js/ui.js hautakasat `ncGraveShown`.
+- settings.js `defTagH`/`defTagSync` (+ `bindSld`), css `.defTag[hidden]`. KORJAUKSET 242–244.
 
 ### v4.61 = m0.18 (varmuuskopiot ja hahmorekisteri, 17.12.)
 - save.js `BK_V`, `bkLoading` (saveGame ohittaa latauksen ajan), `bkWid`/`bkMake`/`bkRead`/`bkFind`/`bkCard`/`bkImport`/`bkSave`/`bkFileName`/`bkDownload`, `saveIOHtml`/`wireSaveIO`

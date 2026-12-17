@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.61';
+window.__BJV='4.62';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -102,7 +102,25 @@ window.__BJV='4.61';
       if(on)try{if(typeof state!=='undefined'&&state==='play'&&typeof pauseGame==='function')pauseGame();}catch(e){}}
     function fitCheck(){var k=fitKey(),n=performance.now();if(k!==FIT.k){var first=!FIT.k;FIT.k=k;FIT.ch=n;if(ROT.apply()||!first)dispatchEvent(new Event('resize'));}
       if(window.scrollX||window.scrollY)try{scrollTo(0,0);}catch(e){}   // iOS voi vierittää sivua vaakaan käännettäessä
-      fitHint(!FIT.skip&&fitBad()&&n-FIT.ch>FIT_SETTLE&&n-FIT.t0>FIT_SETTLE);}
+      fitHint(!FIT.skip&&!PORT.on&&fitBad()&&n-FIT.ch>FIT_SETTLE&&n-FIT.t0>FIT_SETTLE);portCheck();}
+    /* v4.62 käyttäjä: PYSTYASENTO kaikilla puhelimilla – kun puhelin on pystyssä, ilmoitus "Peliä pelataan vaakatasossa" + kääntyvä puhelin.
+       Pysty = selain pystyssä JA liikeanturi sanoo puhelimen olevan pystyssä (ei kääntölukitus + vaaka, ei pöydällä). Ilman anturitietoa selaimen asento ratkaisee
+       (Jatka silti = ei tällä kertaa, kunnes puhelin on taas vaakana). Ilmoitus on html:n alla (ei bodyn kierrossa) → teksti oikein päin pystyssä. */
+    var PORT={el:null,on:false,skip:false,g:null,t:-1e9,up:0};ROT.port=PORT;
+    addEventListener('deviceorientation',function(e){if(e.beta==null||e.gamma==null)return;var x=rotGx(e),y=rotGy(e);PORT.g=[x,y];PORT.t=performance.now();});
+    function portWant(){if(!ROT.on||rHraw()<=rWraw()*1.05){PORT.skip=false;return false;}if(PORT.skip)return false;
+      if(performance.now()-PORT.t<2500&&PORT.g){var x=Math.abs(PORT.g[0]),y=Math.abs(PORT.g[1]);if(x>=.6&&x>=1.3*y)return false;if(y<.55)return PORT.on;}   /* sivuttain = kääntölukitus vaakana; lattea = ennallaan */
+      return true;}
+    function portHint(on){if(on===PORT.on)return;PORT.on=on;var el=PORT.el;
+      if(!el&&on){el=PORT.el=document.createElement('div');el.id='portHint';
+        el.innerHTML='<div class="fhBox"><svg class="fhIco phIco" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>'+
+          '<b>Peliä pelataan vaakatasossa</b><span>Käännä puhelin vaakaan.</span><button type="button">Jatka silti</button></div>';
+        var stop=function(e){e.stopPropagation();};['touchstart','touchend','mousedown','click','pointerdown'].forEach(function(t){el.addEventListener(t,stop);});
+        el.querySelector('button').addEventListener('click',function(e){e.stopPropagation();PORT.skip=true;portHint(false);});
+        de.appendChild(el);}
+      if(el)el.classList.toggle('on',on);if(on&&FIT.on)fitHint(false);
+      if(on)try{if(typeof state!=='undefined'&&state==='play'&&typeof pauseGame==='function')pauseGame();}catch(e){}}
+    function portCheck(){portHint(portWant());}ROT.portCheck=portCheck;
     function fitBurst(){FIT.t0=performance.now();FIT_BURST.forEach(function(ms){setTimeout(fitCheck,ms);});}
     ROT.fitCheck=fitCheck;fitCheck();fitBurst();setInterval(fitCheck,FIT_POLL);
     addEventListener('orientationchange',fitBurst);addEventListener('pageshow',fitBurst);addEventListener('load',fitBurst);

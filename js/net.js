@@ -90,8 +90,8 @@ function netLock(on){if(NET.mode!=='host')return;NET.locked=!!on;netSess();msg(o
 function netHostConn(c){
   if(c.label==='u'){c.on('open',()=>NET.uc.set(c.peer,c));c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>{if(NET.uc.get(c.peer)===c)NET.uc.delete(c.peer);});return;}
   c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>netHostDrop(c.peer,'left'));c.on('error',()=>netHostDrop(c.peer,'lost'));}
-function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')return;const g=NET.conns.get(pid);if(g)g.last=Math.max(g.last,performance.now());   /* v4.50 ei lyhennä latauksen armonaikaa (KORJAUKSET 210) */
-  if(d.t==='p'){if(g&&g.joined&&Array.isArray(d.s)){g.s=d.s;if(typeof npState==='function')npState(pid,d.s,g.name);if(typeof nmProxy==='function')nmProxy(pid,d.s);   /* v4.48 olentojen kohde */if(performance.now()-NET.lastOut>NET_KEEP*1000)netHostSend();}return;}   /* v4.45 isännän välilehti taustalla: vastataan saapuviin */
+function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')return;const g=NET.conns.get(pid);if(g){g.last=Math.max(g.last,performance.now());if(g.aw&&g.aw.sil&&d.t!=='aw'&&typeof nawOff==='function')nawOff(g);}   /* v4.62 hiljaisuuden jälkeen viesti = palasi (netcoop.js) */   /* v4.50 ei lyhennä latauksen armonaikaa (KORJAUKSET 210) */
+  if(d.t==='p'){if(g&&g.joined&&Array.isArray(d.s)){if(typeof nawStateIn==='function'&&!nawStateIn(g,d.s))return;   /* v4.62 poissa: hahmo paikallaan */g.s=d.s;if(typeof npState==='function')npState(pid,d.s,g.name);if(typeof nmProxy==='function')nmProxy(pid,d.s);   /* v4.48 olentojen kohde */if(performance.now()-NET.lastOut>NET_KEEP*1000)netHostSend();}return;}   /* v4.45 isännän välilehti taustalla: vastataan saapuviin */
   if(d.t==='hello'){
     if(String(d.ver)!==netVer()){netSend(c,{t:'deny',why:'ver',hv:netVer()});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}
     const n=[...NET.conns.values()].filter(x=>x.joined||x.id!==pid).length;if(!g&&n>=NET_MAX-1){netSend(c,{t:'deny',why:'full',max:NET_MAX});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}
@@ -132,13 +132,13 @@ function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
   for(let i=0;i<n;i++)netSend(g.r,{t:'snapc',i,s:str.slice(i*NET_SNAP_CH,(i+1)*NET_SNAP_CH)});
   if(NET.pz)netSend(g.r,{t:'pause',on:1});
   g.joined=true;g.last=performance.now()+NET_LOAD_GRACE*1000;NET.names.set(pid,g.name);if(typeof nbHpNow==='function')nbHpNow();   /* vieraan maailman lataus voi kestää: ei katkosta latauksen aikana */
-  netSend(g.r,{t:'list',l:[...NET.names.entries()]});if(typeof ncPis==='function')ncPis(g.r);if(typeof nchrBkSend==='function')nchrBkSend(pid);   /* v4.61 varmuuskopio-oikeus */   /* v4.51 tasot ja varusteet (netchar.js) */
+  netSend(g.r,{t:'list',l:[...NET.names.entries()]});if(typeof ncPis==='function')ncPis(g.r);if(typeof nchrBkSend==='function')nchrBkSend(pid);if(typeof nawJoin==='function')nawJoin(pid);   /* v4.62 poissaolon tulos odottanut paluuta */   /* v4.61 varmuuskopio-oikeus */   /* v4.51 tasot ja varusteet (netchar.js) */
   for(const o of NET.conns.values())if(o.id!==pid&&o.joined)netSend(o.r,{t:'join',id:pid,name:g.name});
   if(typeof worldGuestSeen==='function')worldGuestSeen(g.name);   /* v4.49 reilun pelin tupla-varmistus (save.js fairGate) */
   msg(`${g.name} liittyi peliin.`,'loot');chatAdd('',`${g.name} liittyi peliin.`,true);if(typeof netMenuRender==='function')netMenuRender();}
 function netHostDrop(pid,why){const g=NET.conns.get(pid);if(!g)return;NET.conns.delete(pid);const u=NET.uc.get(pid);NET.uc.delete(pid);
   try{g.r.close();}catch(e){}try{if(u)u.close();}catch(e){}
-  if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof ncGone==='function')ncGone(pid,g);   /* v4.51 isäntä tallentaa maailman vieraan lähtiessä */if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
+  if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof nawGone==='function')nawGone(g);if(typeof ncGone==='function')ncGone(pid,g);   /* v4.51 isäntä tallentaa maailman vieraan lähtiessä */if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
   if(g.joined){for(const o of NET.conns.values())if(o.joined)netSend(o.r,{t:'leave',id:pid});const t=why==='lost'?`Yhteys pelaajaan ${g.name} katkesi.`:`${g.name} poistui pelistä.`;msg(t);chatAdd('',t,true);}
   if(typeof netMenuRender==='function')netMenuRender();}
 function netHostTick(dt,now){

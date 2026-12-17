@@ -702,7 +702,7 @@ function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   //
     if(p.t==='katiska'){if(!(typeof netGuest==='function'&&netGuest()))katTick(p,dt);}else   /* v4.47 vieras: saalis isännältä */ if(p.t==='savustin')savTick(p,dt);   // v3.06 fish.js
     if(p.t==='sulatin')smTick(p,dt);   // v3.06 sulatusuunin jono, polttoaine ja lämpötila (smelt.js)
   }
-  for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid,dd=same?Math.sqrt(dist2(g.x,g.z,P.pos.x,P.pos.z)):1e9;g.mesh.visible=same;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan
+  for(const g of graves){const same=(g.dim||'world')===curDim()&&!g.hid&&(typeof ncGraveShown!=='function'||ncGraveShown(g)),dd=same?Math.sqrt(dist2(g.x,g.z,P.pos.x,P.pos.z)):1e9;g.mesh.visible=same;   /* v2.73 hid: piilossa kuolinkamerassa */   // v1.33 (kohta 13): majakka myös ulottuvuuksissa, hauta näkyy vain omassa tilassaan
     /* v4.34 käyttäjä: majakka ei välähdä esiin 50 m:n rajalla – häivytys BEAM_FADE_D m matkalla + ajallinen fade (BEAM_FADE_IN) */
     const tg=same?1-sstep(GRAVE_BEAM_R-BEAM_FADE_D,GRAVE_BEAM_R,dd):0;g.bk=lerp(g.bk||0,tg,kExp(BEAM_FADE_IN,dt));if(tg===0&&g.bk<.004)g.bk=0;g.beam.visible=g.bk>0;
     if(g.bk>0)graveFx(g,dt,g.bk);}

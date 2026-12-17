@@ -9,8 +9,8 @@ const NP=new Map(),NP_DELAY=100,NP_BUF=24,NP_TAG_Y=2.42;
 const NP_TAG_W=.92,NP_TAG_S=.9,NP_TAG_FADE=1,NP_TAG_IN=.15,NP_AIM_R=.55,NP_AIM_MAX=70,NP_AIM_H=[.1,.5,.9,1.3,1.7],NP_LOS_T=.25;
 /* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp). v4.55 käyttäjä: toisten tasoa ei näytetä – vain nimi ja terveys
    (v4.51:n "· taso N" pois kyltistä, pelaajalistasta ja valikosta) */
-function npTag(name,hp){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
-  const t0=name||'Pelaaja',t=t0;const w=Math.min(248,g.measureText(t).width+28)*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
+function npTag(name,hp,aw){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
+  const t0=name||'Pelaaja',t=aw?t0+' · poissa':t0;   /* v4.62 välilehti taustalla / puhelin lukossa */const w=Math.min(248,g.measureText(t).width+28)*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
   if(g.roundRect)g.roundRect(x0,10,w,44,12);else g.rect(x0,10,w,44);g.fill();g.fillStyle='#f3e6d8';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,33,w-10);
   if(hp!=null){const bw=Math.min(200,w-16)*NP_TAG_W,bx0=(256-bw)/2;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx0,50,bw,7);g.fillStyle=hp>.5?'#7fbf4a':hp>.25?'#d8b23a':'#d0452f';g.fillRect(bx0+1,51,Math.max(0,(bw-2)*hp),5);}
   const tx=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tx,depthTest:false,depthWrite:false,transparent:true});const s=new THREE.Sprite(m);
@@ -26,7 +26,7 @@ function npHuTick(o,dt){const hu=o.hu==null?1:o.hu,want=hu<NP_HU_SHOW;o.huA=clam
   const a=o.huA*(o.tagA||0);if(a<=.003){if(o.huS)o.huS.visible=false;return;}
   if(!o.huS)o.huS=npHuBar(o);const s=o.huS,bw=o.tag.userData.bw||180;if(want&&(s.userData.v!==hu||s.userData.bw!==bw)){s.userData.bw=bw;npHuDraw(s,hu,bw);}
   s.position.y=NP_TAG_Y+NP_HU_Y*NP_TAG_S;s.material.opacity=a;s.visible=true;}
-function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name,null);o.f.g.add(o.tag);o.hpS=undefined;}return o;}
+function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==name){o.f.g.remove(o.tag);npDisposeTag(o.tag);o.tag=npTag(name,null,o.aw);o.f.g.add(o.tag);o.hpS=undefined;}return o;}
   const f=makePlayer();f.g.userData.np=id;scene.add(f.g);const tag=npTag(name,null);f.g.add(tag);
   o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);if(typeof ncPiNew==='function')ncPiNew(o);   /* v4.51 kilpi, selkäesineet (netchar.js) */return o;}
 function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.dispose();}
@@ -36,11 +36,13 @@ function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!
   o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null,sh:isFinite(s[14])?clamp(+s[14],0,2):0});if(o.buf.length>NP_BUF)o.buf.shift();}
 function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);if(o.huS){o.huS.material.map.dispose();o.huS.material.dispose();}npDeathEnd(o,true);if(typeof npFxOff==='function')npFxOff(o);scene.remove(o.f.g);npDisposeTag(o.tag);}
 function npClear(){for(const id of [...NP.keys()])npRemove(id);}
+const NP_SNAP_D=8;
 const npAng=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k;};
 function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?String(P.realm||'dun'):'';
   for(const o of NP.values()){const B=o.buf;if(!B.length)continue;let a=B[0],b=B[0];
     for(let i=B.length-1;i>=0;i--)if(B[i].t<=T){a=B[i];b=B[Math.min(i+1,B.length-1)];break;}
-    const k=b.t>a.t?clamp((T-a.t)/(b.t-a.t),0,1):1,x=lerp(a.x,b.x,k),y=lerp(a.y,b.y,k),z=lerp(a.z,b.z,k),st=k<.5?a:b,F=o.f,g=F.g;
+    let k=b.t>a.t?clamp((T-a.t)/(b.t-a.t),0,1):1;if(((a.f^b.f)&16)||dist2(a.x,a.z,b.x,b.z)>NP_SNAP_D*NP_SNAP_D)k=k<1?0:1;   /* v4.62 kuolema/herääminen tai siirto: ei liukua (ruumis jäi puoliväliin, KORJAUKSET 242) */
+    const x=lerp(a.x,b.x,k),y=lerp(a.y,b.y,k),z=lerp(a.z,b.z,k),st=k<.5?a:b,F=o.f,g=F.g;
     if(o.dD&&!(st.f&16))npDeathEnd(o);else if(!(st.f&16))o.alive=1;   /* v4.52 herätessä ruumis jää maahan kuten omalla */
     g.visible=st.d===myDim;if(!g.visible){if(typeof npFxOff==='function')npFxOff(o);o.tagA=0;o.tag.visible=false;if(o.huS)o.huS.visible=false;continue;}o.hu=st.f&16?null:st.hu;
     if(o.px!==null&&dt>0){const v=Math.hypot(x-o.px,z-o.pz)/dt;o.spd+= (Math.min(v,12)-o.spd)*kExp(10,dt);}o.px=x;o.pz=z;
