@@ -2424,8 +2424,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const [f,k] of [[nawTick,'NAW_DROP'],[nawHit,'nawKb'],[nawGone,'nawCopyPos'],[netPfxShow,'npAwSnd'],[netSndOut,'NAW.qT'],[npTick,'npLife'],[netMyState,'netInspX'],[netMyState,'262144'],[ncData,'ncStNow'],[ncAfterLoad,'ncStApply'],[netHostDrop,'awDrop']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
     if(npTag('A',1).userData.bw!==npTag('Hyvin Pitkä Pelaajan Nimi',1).userData.bw)e.push('palkin pituus nimen mukaan');
     if(!NET_BYE.away)e.push('NET_BYE.away');
+    if(CHAT_KEEP!==20||typeof chatWheel!=='function'||typeof chatExitKey!=='function')e.push('chat: 20 viestiä / rulla / poistumisnäppäimet');
     for(const f of ['nbMuTick','nbMusCtx','nbMuIn','nwBoltAnchor'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
-    for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawn,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
+    for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawn,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)'],[chatTick,'chatLost'],[chatRender,'bot']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
     return e.length?e.join('; '):true;});
   t('v4.61 (m0.18) varmuuskopio (HM2 {bk,m,s}, .txt, tuonnin kysymykset jatka/kopio/tallennetaanko, vain isäntä tai oikeuden saanut), hahmorekisteri NCHR, siirtokoodi, nimi yksilöllinen',()=>{const e=[];
     for(const f of ['bkMake','bkRead','bkImport','bkSave','bkFind','bkCard','bkFileName','bkDownload','saveIOHtml','wireSaveIO','nchrIn','nchrOut','nchrPut','nchrLvl','nchrTcNew','nchrTcFind','nchrMove','nchrDataG','nchrBkSend','nchrOf','nchrEdit','netTcAsk','netBkAsk','nmRegDlg','nmTcMineHtml'])if(typeof window[f]!=='function')e.push('puuttuu '+f);

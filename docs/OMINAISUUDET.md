@@ -444,7 +444,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
   Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
 - **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
-  10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
+  10 s:ssa; avattuna näkyy historia (v4.63: enintään 20 viestiä, vanhin pois ensin; tietokoneella hiiren rulla vierittää). v4.63: Tab sulkee
+  kentässä; jos kenttä on menettänyt fokuksen, Esc, P, Tab ja valikkonäppäimet sulkevat chatin, samoin paneelin tai valikon avaus. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
 - **Yhteinen maailma (v4.47, vaihe 2, `networld.js`):** isännän maailma on totuus. Kaadetut puut (sama kaatumissuunta ja tukit), louhitut kivet, poimitut
   pensaat, tukit, maassa olevat esineet, rakennukset (myös kunto ja tila: ovet, tulet, soihdut, padat, uunit, katiskat, pellot, naulakot, arkkujen sisältö),
   löydetyt arkut, kellonaika, päivä, sää ja tuuli näkyvät kaikille samoin. Vieraan lyönti, poiminta, rakentaminen, korjaus, purku ja pudotus kulkevat isännän
