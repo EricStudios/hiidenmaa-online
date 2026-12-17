@@ -54,14 +54,14 @@ function netJoinUrl(code){let u;try{u=new URL(location.href);}catch(e){return ''
   for(const k of ['peerHost','peerPort','peerPath'])if(u.searchParams.get(k))q.set(k,u.searchParams.get(k));   /* oma yhteyspalvelin mukaan */
   q.set('liity',netCleanCode(code));u.search='?'+q.toString();return u.toString();}
 /* osoitteen ?liity=KOODI talteen (ennen valikkoa) ja pois osoiteriviltä */
-function netLiityGrab(){try{const u=new URL(location.href),c=netCleanCode(u.searchParams.get('liity')||'');if(!u.searchParams.has('liity'))return '';
-    u.searchParams.delete('liity');history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);
-    if(c.length===NET_CODE_N){NETQ.pend=c;try{localStorage.setItem('hmo_netlast',c);}catch(e){}}return c;}catch(e){return '';}}
+function netLiityGrab(){try{const u=new URL(location.href);if(!u.searchParams.has('liity')){const k=netCleanCode(sessionStorage.getItem('hmo_liity')||'');if(k.length===NET_CODE_N)NETQ.pend=k;return k;}   /* uudelleenlataus ennen valikkoa (esim. ensikäynnin aloitusjakso) */
+    const c=netCleanCode(u.searchParams.get('liity')||'');u.searchParams.delete('liity');history.replaceState(history.state,'',u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')+u.hash);
+    if(c.length===NET_CODE_N){NETQ.pend=c;try{localStorage.setItem('hmo_netlast',c);sessionStorage.setItem('hmo_liity',c);}catch(e){}}return c;}catch(e){return '';}}
 /* valikon ollessa valmis: Moninpeli-näkymä, koodi kenttään, nimellä liitytään heti */
 function netLiityTick(){if(!NETQ.pend)return;if(typeof state==='undefined'||state!=='menu'||started||NET.mode!=='off'||NET.busy)return;
   const L=document.getElementById('loadScr');if(window.__splashOn||L&&!L.classList.contains('done'))return;const G=document.getElementById('mobGate');if(G&&!G.hidden&&G.getClientRects().length)return;
   try{if(sessionStorage.getItem('hmo_netjoin'))return;}catch(e){}
-  const c=NETQ.pend;NETQ.pend='';setMenuView('net');netMenuRender();const inp=$('#netJoinC');if(inp)inp.value=c;
+  const c=NETQ.pend;NETQ.pend='';try{sessionStorage.removeItem('hmo_liity');}catch(e){}setMenuView('net');netMenuRender();const inp=$('#netJoinC');if(inp)inp.value=c;
   if(netCleanName(pNameDef())){netStatus(`Liitytään peliin ${c}…`);const b=$('#bNetJoin');if(b)b.click();}
   else{netStatus('Kirjoita nimesi ja paina Liity peliin.');const n=$('#netName');if(n){n.focus();n.classList.add('need');}}}
 function netQrHtml(){if(NET.mode!=='host'||!NET.code)return '';const url=netJoinUrl(NET.code),svg=qrSvg(url,NETQ.bw);if(!svg)return '';

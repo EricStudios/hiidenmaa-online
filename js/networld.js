@@ -110,7 +110,7 @@ function nwPlayerGone(pid){for(const [k,L] of [...NETW.locks])if(L.o===pid)NETW.
 /* isäntä: vieraan pyynnöt. Palauttaa true, jos viesti oli maailman viesti. */
 /* v4.57 isäntä tallentaa pian vieraan isojen siirtojen jälkeen (arkut, löytöarkut, poiminta, purku): isännän selaimen kaatuminen ei palauta
    maailmaa tilaan, jossa vieraan jo ottama tavara olisi vielä arkussa (vieraan hahmo on jo tallentanut sen). Enintään kerran NW_SAVE_GAP s:ssa. */
-const NW_SAVE_EV=new Set(['pcd','fq','take','rm']),NW_SAVE_D=6,NW_SAVE_GAP=20;
+const NW_SAVE_EV=new Set(['pcd','fq','take','rm']),NW_SAVE_D=6,NW_SAVE_GAP=45;
 function nwSaveSoon(){if(!netHost())return;const t=performance.now();if(!NETW.svT)NETW.svT=Math.max(t+NW_SAVE_D*1000,(NETW.svL||0)+NW_SAVE_GAP*1000);}
 function nwSaveTick(now){if(!NETW.svT||now<NETW.svT)return;NETW.svT=0;if(!started||curSlot<0)return;NETW.svL=now;try{saveGame(true);}catch(e){}}
 function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;if(NW_SAVE_EV.has(T))nwSaveSoon();

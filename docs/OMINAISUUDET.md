@@ -559,7 +559,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Chat-mykistys (v4.57):** Moninpeli-näkymän pelaajarivillä Mykistä / Poista mykistys – viestit piiloon vain sinulta, istunnon ajan.
 - **Hylätty hautakasa (v4.57):** toisen pelaajan hautakasa vapautuu kaikille, kun omistaja ei ole pelissä ja kasa on ollut olemassa tunnin peliaikaa
   (ilmoitus chatissa). Omistajan palatessa kasa on taas vain hänen.
-- **Isännän tallennus (v4.57):** isäntä tallentaa 6–20 s vieraan arkku-, löytöarkku-, poiminta- tai purkusiirron jälkeen.
+- **Isännän tallennus (v4.57):** isäntä tallentaa 6–45 s vieraan arkku-, löytöarkku-, poiminta- tai purkusiirron jälkeen.
 - **Uusiutuminen (v4.57):** Hautakummun ja ulottuvuuksien olennot uusiutuvat jonosta myös, kun siellä on vain vieras.
 - **PvP-tarkistukset (v4.55):** torjuttu pelaajan isku kuluttaa kilpeä ja vähentää vahinkoa täsmälleen kuten olennon isku (sama `hurtPlayer`); lyöntietäisyys on aseen
   ulottuma + pelaajan säde 0,38 m (sama kaava kuin olennoilla, joilla säde on lajin oma).

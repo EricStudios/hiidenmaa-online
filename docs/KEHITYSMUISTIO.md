@@ -110,7 +110,7 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   kierroksen `cycScale` säilyy pelaajamäärän muuttuessa (`m.nbHpM`, ennen pohja jäi vanhaksi). **Uusiutuminen:** ulottuvuuden/Hautakummun olennot uusiutuvat
   myös, kun siellä on vain vieras (`ndAreaLive`/`ndAreaNear`). **Ideajono:** karttamerkki (oikea klikkaus / pitkä painallus, 120 s, suunta chatissa),
   chat-mykistys pelaajariviltä (istunnon ajan), hylätty hautakasa vapautuu kaikille (omistaja poissa + 1 h peliaikaa, `NCH_GRAVE_FREE`),
-  isäntä tallentaa 6–20 s vieraan arkku-/poiminta-/purkusiirron jälkeen (`nwSaveSoon`). **PÄÄTÖS (antoikkuna):** ei tehdä – pudotus maahan + varaus riittää,
+  isäntä tallentaa 6–45 s vieraan arkku-/poiminta-/purkusiirron jälkeen (`nwSaveSoon`). **PÄÄTÖS (antoikkuna):** ei tehdä – pudotus maahan + varaus riittää,
   ja suora siirto pelaajalta toiselle vaatisi kaksivaiheisen kirjanpidon (kopioriski). **Tarkistettu, ei muutoksia:** ylipaino (hidastus omalla koneella,
   muut näkevät hitaamman liikkeen), lisävahingot (raaka vahinko < `NM_DMG_MAX` 250), ohjeet/vinkit (uni, tauko, armo jo moninpelille), pomomusiikki vieraalla
   (pomopalkin nukke), mobiili (linkki, chat, valikot, QR). **Mittaus 3 pelaajaa, 24–36 olentoa:** isäntä lähettää 6–8 kt/s (olentojen tila ~75 %), vieras 0,1–0,2 kt/s;
@@ -1127,7 +1127,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
 ### v4.57 = m0.14 (Online vaihe 8: QR, liittymislinkki, saalis pelaajittain, karttamerkki, 17.12.)
-- Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms), `netQrHtml`/`netQrBind`, `NETQ.bw`
+- Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms; koodi `sessionStorage` `hmo_liity` uudelleenlatauksen yli), `netQrHtml`/`netQrBind`, `NETQ.bw`
   (main.js `setMenuView` nollaa); css `.netRoom.hasQr`/`.netQr`. netmenu.js nappi `#bNetLink`, pelaajarivi "(sinä, isäntä)", mykistys `data-mute`.
 - ending.js: `enFin` aina "Sinulle". netboss.js: `nbHpScale` pohja `m.nbHpM`, `nbHpNow` (net.js liittyminen), `NB_RSV_T` 120, `NB_SCARCE`, `nbPlayerN`, `nbLootOwners`,
   `nbLootRsv`/`nbRsvRec`/`nbRsvSet`/`nbRsvBlock`/`nbRsvOther`, `nbScarceMul`; actions.js `killMob` erä per omistaja, effects.js loot `[id,c,o]`, state.js `updateDrops`,

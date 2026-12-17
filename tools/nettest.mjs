@@ -636,8 +636,9 @@ try{
   ok('v4.54 kolme pelaajaa: kaikki näkevät toisensa nimikyltein (myös vieras toisen vieraan), taso välittyy vieraalta vieraalle',await W(h6,([a,b])=>NP.has(a)&&NP.has(b)&&NP.size===2,[gid7,gid3],20000)
     &&await W(g6,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Liisa'&&NP.get(id).f.g.visible,gid3,20000)&&await W(g3,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Matti'&&ncLv(id)>1,gid7,20000)
     ||JSON.stringify([await h6.evaluate(()=>[...NP.keys()]),await g6.evaluate(()=>[...NP.values()].map(o=>o.tag.userData.name)),await g3.evaluate(()=>[...NP.values()].map(o=>[o.tag.userData.name,ncLv(o.id)]))]));
-  await g6.evaluate(()=>{chatOpen();NETC.inp.value='Hei Liisa';chatSubmit();});
-  ok('v4.54 kolme pelaajaa: chat vieraalta toiselle vieraalle',await W(g3,()=>NETC.lines.some(x=>x.n==='Matti'&&x.m==='Hei Liisa'),null,10000)||'chat');
+  let chOk=false;for(let i=0;i<3&&!chOk;i++){await sleep(700);await g6.evaluate(()=>{NETC.lastT=-9;chatOpen();NETC.inp.value='Hei Liisa';chatSubmit();});   /* viestitahti CHAT_GAP: yritä uudelleen */
+    chOk=await W(g3,()=>NETC.lines.some(x=>x.n==='Matti'&&x.m==='Hei Liisa'),null,5000);}
+  ok('v4.54 kolme pelaajaa: chat vieraalta toiselle vieraalle',chOk||JSON.stringify(await g3.evaluate(()=>NETC.lines.slice(-4).map(x=>[x.n,x.m]))));
   /* uni kolmella: kaksi sängyssä (2/3) ei riitä, kolmas → yö kuluu kaikilla */
   await h6.evaluate(()=>{const x=P.pos.x+11,z=P.pos.z+4;addPiece('sanky',x,terrainH(x,z),z,0);for(const m of [...mobs])if(m.def.ai==='hostile'||m.def.stalk)mobRemove(m);dayT=.9;NETW.envT=0;});
   for(const p of [g6,g3])await W(p,()=>pieces.filter(q=>q.t==='sanky').length>=3&&isNight(),null,15000);
@@ -851,11 +852,20 @@ try{
     &&await W(g6,()=>graves.some(g=>g.on==='Kalle'&&g.free),null,10000)&&await g6.evaluate(()=>{const g=graves.find(q=>q.on==='Kalle');P.pos.set(g.x+.8,g.y,g.z);P.vel.set(0,0,0);return /hylätty/.test(ncGraveLabel(g));})
     &&await (async()=>{await sleep(800);await g6.evaluate(()=>{const g=graves.find(q=>q.on==='Kalle');netGraveUse(g);});return await W(g6,()=>invCount('kivi')>=4&&!graves.some(q=>q.on==='Kalle'),null,10000);})()
     ||JSON.stringify([await h6.evaluate(()=>graves.map(g=>[g.on,g.own,!!g.free])),await g6.evaluate(()=>[graves.map(g=>[g.on,!!g.free]),invCount('kivi')])]));
-  ok('v4.57 pomon terveys: liittyjän mukaan ja herätetyn kierroksen kerroin säilyy',await h6.evaluate(()=>{const m=spawnMob('jaajattari',P.pos.x+60,P.pos.z+60);m.devSpawn=true;const b=MOBDEF.jaajattari.hp,n=nbHpN(),a=m.maxHp;m.maxHp=Math.round(m.maxHp*1.4);m.hp=m.maxHp;nbHpScale(m);
-      const c=m.maxHp;m.nbHpN=1;nbHpScale(m);const d=m.maxHp;mobRemove(m);if(boss===m)boss=null;return a===Math.round(b*nbHpK(n))&&Math.abs(d-b*1.4*nbHpK(n))<=2&&c===Math.round(a*1.4)||JSON.stringify([b,n,a,c,d]);}));
+  ok('v4.57 pomon terveys: liittyjän mukaan ja herätetyn kierroksen kerroin säilyy',await h6.evaluate(()=>{const m=spawnMob('jaajattari',P.pos.x+60,P.pos.z+60);m.devSpawn=true;const b=MOBDEF.jaajattari.hp,n=nbHpN(),k=m.cycK||1,a=m.maxHp;
+      m.maxHp=Math.round(m.maxHp*1.4);m.hp=m.maxHp;nbHpScale(m);const c=m.maxHp;   /* ulkoinen muutos (kuten cycScale) säilyy */
+      const N0=window.nbHpN;let d=0,e=0;try{window.nbHpN=()=>n+1;nbHpScale(m);d=m.maxHp;window.nbHpN=N0;nbHpScale(m);e=m.maxHp;}finally{window.nbHpN=N0;mobRemove(m);if(boss===m)boss=null;}   /* pelaaja liittyy ja lähtee */
+      return a===Math.round(Math.round(b*k)*nbHpK(n))&&c===Math.round(a*1.4)&&Math.abs(d-c/nbHpK(n)*nbHpK(n+1))<=2&&Math.abs(e-c)<=2||JSON.stringify([b,k,n,a,c,d,e]);}));
   ok('v4.57 QR-koodi ja liittymislinkki isännän Moninpeli-näkymässä, napautus mustavalkoiseksi, palaa teemaan',await h6.evaluate(()=>{pauseGame();setMenuView('main');setMenuView('net');const q=document.querySelector('#netQr svg'),l=document.querySelector('#bNetLink');
       const u=netJoinUrl(NET.code);const r=!!q&&!!l&&new RegExp('[?&]liity='+NET.code+'$').test(u)&&/fill="#2b1a0e"/.test(q.outerHTML);document.querySelector('#netQr').click();const bw=/fill="#000"/.test(document.querySelector('#netQr svg').outerHTML);
       setMenuView('main');setMenuView('net');const back=NETQ.bw===0;setMenuView('main');document.getElementById('bResume').click();return r&&bw&&back||JSON.stringify([!!q,!!l,u,bw,back]);}));
+  {const full=await h6.evaluate(()=>[...NET.conns.values()].filter(x=>x.joined).length>=NET_MAX-1);
+  if(full)ok('v4.57 liittymislinkki: avaus liittää suoraan (ohitettu: peli täynnä)',true);
+  else{const L=await page('linkki',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','2');localStorage.setItem('hmo_pname','Linkki');}});
+    await L.goto(await h6.evaluate(()=>netJoinUrl(NET.code)));let j=false;
+    for(let i=0;i<120&&!j;i++){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
+    ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st]).catch(e=>String(e))));
+    await L.context().close();await sleep(1500);}}
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);
   await g6.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:20000}).catch(()=>{});
