@@ -2419,6 +2419,16 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.60 (m0.17) kääntölukitus: vaakaan pidetyn puhelimen yläreunan kallistus pystyn ohi ei käännä näkymää 180° (painovoima näytön tasossa cosβ·sinγ, ei pelkkä gamma)',()=>{const e=[];
+    const x=new XMLHttpRequest();x.open('GET','js/boot.js',false);x.send();const src=x.responseText;
+    const m=src.match(/var ROT_GX_MIN=[\s\S]*?ROT\.gx=rotGx;ROT\.side=rotSide;/);if(!m)return 'rotSide puuttuu boot.js:stä';
+    const side=new Function('var ROT={};'+m[0]+'return rotSide;')();
+    /* sama asento (vaaka, vasen reuna alas) pystyn molemmin puolin: β 180/γ 70…80 ↔ β 0/γ −80…−70 → sama puoli */
+    const a=[[180,70],[180,80],[0,-80],[0,-70]].map(([b,g])=>Math.sign(side({beta:b,gamma:g})));if(a.some(v=>v!==a[0])||!a[0])e.push('puoli hyppää '+a);
+    if(Math.sign(side({beta:0,gamma:80}))!==-a[0])e.push('toinen puoli');
+    if(side({beta:5,gamma:10})!==0||side({beta:80,gamma:5})!==0)e.push('pysty/lattea ei saa päättää');
+    const on=src.slice(src.indexOf('function onOri'),src.indexOf("addEventListener('deviceorientation'"));if(!/rotSide\(e\)/.test(on)||/Math\.abs\(g\)[<>]55/.test(on))e.push('onOri ei käytä rotSidea');
+    return e.length?e.join(', '):true;});
   t('v4.59 (m0.16) roskakori (taso 15, puusta, työpisteet, Tyhjennä → 1 min, arvoesineet saarelle), aika tahdissa (tk-leimat, liukuva kiri), yksi latausnäyttö liittyessä, äänet ilman tuplia (loc/NET.rx), taukopyyntö P/Enter',()=>{const e=[];
     for(const f of ['trashTick','trashToggle','trashEmpty','trashPanel','trashLabel','nwTkApply','nwClockG','nwTimeSet','ldActive','ldShowOnce','netPauseAskKey','netPieceBusy'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     const D=PIECES.roskakori;if(!D||D.lvl!==15||D.cat!=='tyopisteet'||!D.trash||D.store!==8||Object.keys(D.req).join()!=='puu'||D.noBench)e.push('määrittely');

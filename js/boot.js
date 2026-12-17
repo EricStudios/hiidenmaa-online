@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.59';
+window.__BJV='4.60';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -61,9 +61,17 @@ window.__BJV='4.59';
     addEventListener('resize',function(){ROT.apply();},true);
     addEventListener('orientationchange',function(){setTimeout(function(){if(ROT.apply())dispatchEvent(new Event('resize'));},120);});
     /* pystylukitus: 180° käännös liikeanturilla (gamma = kallistus sivulle; vasen reuna alas → näkymä myötäpäivään). Merkki kalibroidaan, kun selain itse on vaaka-asennossa. */
-    var gT=0,gW=0;function onOri(e){var g=e.gamma;if(g==null||(typeof SET!=='undefined'&&SET.mobMotion===false))return;var W=rW(),H=rH(),now=performance.now();
-      if(W>H){var o=oAng();if(Math.abs(g)>55&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hmo_rotgs',String(sg));}catch(er){}}}return;}
-      if(Math.abs(g)<55){gW=0;return;}var w=(g*ROT.gs<0)?90:-90;if(w===ROT.pref){gW=0;return;}if(gW!==w){gW=w;gT=now;return;}
+    /* v4.60 käyttäjä (iPhone, kääntölukitus): vaakaan pidetyn puhelimen yläreunan kallistus itseä kohti pystyn ohi käänsi näkymän 180°. Syy: gamma on vain
+       −90…90° ja hyppää etumerkiltään pystyn kohdalla (beta hyppää samalla 180°). Nyt painovoiman sivukomponentti näytön tasossa rotGx = cos(beta)·sin(gamma)
+       (jatkuva kaikissa asennoissa); päätös vain kun puhelin on selvästi sivuttain (ROT_GX_MIN ja ROT_GX_DOM × pituussuunta), muuten pidetään nykyinen puoli. */
+    var ROT_GX_MIN=.6,ROT_GX_DOM=1.3;
+    function rotGx(e){var g=e.gamma,b=e.beta;if(g==null)return null;g*=Math.PI/180;if(b==null)return Math.sin(g);b*=Math.PI/180;return Math.cos(b)*Math.sin(g);}
+    function rotGy(e){var b=e.beta;return b==null?0:-Math.sin(b*Math.PI/180);}
+    function rotSide(e){var x=rotGx(e);if(x==null)return null;var y=rotGy(e);return Math.abs(x)>=ROT_GX_MIN&&Math.abs(x)>=ROT_GX_DOM*Math.abs(y)?x:0;}
+    ROT.gx=rotGx;ROT.side=rotSide;
+    var gT=0,gW=0;function onOri(e){if(e.gamma==null||(typeof SET!=='undefined'&&SET.mobMotion===false))return;var g=rotSide(e);if(g==null)return;var W=rW(),H=rH(),now=performance.now();
+      if(W>H){var o=oAng();if(g&&(o===90||o===270||o===-90)){var sg=((o===90)===(g<0))?1:-1;if(sg!==ROT.gs){ROT.gs=sg;try{localStorage.setItem('hmo_rotgs',String(sg));}catch(er){}}}return;}
+      if(!g){gW=0;return;}var w=(g*ROT.gs<0)?90:-90;if(w===ROT.pref){gW=0;return;}if(gW!==w){gW=w;gT=now;return;}
       if(now-gT>350){gW=0;ROT.pref=w;try{localStorage.setItem('hmo_rotpref',String(w));}catch(er){}if(ROT.apply())dispatchEvent(new Event('resize'));}}
     addEventListener('deviceorientation',onOri);ROT.onOri=onOri;
     // iPhone: anturin lupa kysytään kerran, kun näkymä on käännetty ja käyttäjä koskettaa (vaatii eleen)
