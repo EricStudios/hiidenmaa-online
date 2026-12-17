@@ -613,6 +613,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Lataus kysyy aina: **Jatka tätä maailmaa** (sama maailma, toisella laitteella jatkuu täsmälleen; laitteen uudempi tallennus → varmistus) / **Tuo kopiona** (uusi maailma
   "(kopio)") / Peruuta; lista täynnä → valitse korvattava; auki oleva peli → Tallenna ja avaa / Älä tallenna / Peruuta. Moninpelin isäntä sulkee ensin moninpelin.
   **Moninpelissä varmuuskopion saa vain isäntä**; vieras vain, jos isäntä antaa Pelaajat-valikossa varmuuskopio-oikeuden.
+- **Poissa (v4.62, moninpeli):** kun vieraan välilehti on taustalla tai puhelin lukossa (tai 6 s ilman viestejä), isäntä laskee hänen vahinkonsa (olennot, nuolet, PvP,
+  kaatuva puu) ja kaatumisen – muut näkevät ne heti. Hahmo seisoo paikallaan, nimikyltissä "· poissa", pelaajalistassa Poissa. Palatessa terveys vähenee tai pelaaja kaatuu.
+- **Paluu peliin (v4.62):** jatketaan samasta paikasta (Hautakummusta/ulottuvuudesta sisäänkäynnin edestä). Kaatuneena lähtenyt herää sängystä tai aloituspaikalta,
+  hautakasa jää kaatumispaikalle. Poissa olevan pelaajan hautakasa ei näy muille.
 - **Pelaajat ja hahmot (v4.61, moninpeli):** isäntä tallentaa kaikkien pelaajien hahmot maailmaan (enintään 40, 60 s välein + lähtiessä) – isännän kopio ratkaisee liittyessä.
   **Pelaajat-valikko** (Moninpeli › Pelaajat ja oikeudet / maailmakortin Pelaajat): nimi, taso, pelissä tai viimeksi, Siirtokoodi, Varmuuskopio-oikeus, Poista hahmo
   (ei pelissä olevaa). **Siirtokoodi** XXX-XXX (24 h, kertakäyttöinen; isännältä tai itse Moninpeli › Jatka toisella laitteella) → uusi laite: Liity › "Jatkatko hahmoasi

@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.61';
+:root{--css-v:'4.62';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -253,6 +253,7 @@ html.mob .trashBox{gap:8px;padding:6px 8px}html.mob .trashBox .trashBtn{min-widt
 @keyframes hintPulseDown{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:.85;transform:translateY(2px)}}
 @media (max-width:560px){:where(html:not(.rot)) .scrollHint{left:3px}}@media (max-height:560px){:where(html.rot) .scrollHint{left:3px}}
 /* Asetukset: oletusarvo näkyy vaaleana ja merkinnällä */
+.defTag[hidden]{display:none!important}
 .defTag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:8px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2a2116;background:rgba(240,228,205,.75);vertical-align:1px}
 select.isdef{color:#f3ead8;background-color:rgba(120,96,70,.55)}
 option.def{color:#fbf3e2;background:#6a4c2c;font-weight:700}

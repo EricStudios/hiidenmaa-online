@@ -287,7 +287,7 @@ function findInteract(){
   for(const p of pieces){if(SEATS[p.t]){seat(p);continue;}const l=pieceLabel(p);if(l&&dist2(p.x,p.z,P.pos.x,P.pos.z)<12)consider(p.x,p.y+.7,p.z,{kind:'piece',p,label:l},3,!!PIECES[p.t].store);}
   resinConsider(consider);   // v2.91 pihkapuut (vain aivan rungon vieressä)
   careConsider(consider);   // v3.08 kastelu ja madot (farm.js)
-  for(const g of graves)if((g.dim||'world')===curDim())consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:(typeof ncGraveLabel==='function'&&ncGraveLabel(g))||(fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa')},3.2,true);   /* v4.51 toisen pelaajan kasa */
+  for(const g of graves)if((g.dim||'world')===curDim()&&(typeof ncGraveShown!=='function'||ncGraveShown(g)))consider(g.x,g.y+.5,g.z,{kind:'grave',g,label:(typeof ncGraveLabel==='function'&&ncGraveLabel(g))||(fitsAll(g.items)?'Kerää tavarasi hautakasasta':'Reppuun ei mahdu kaikkea – tee tilaa')},3.2,true);   /* v4.51 toisen pelaajan kasa */
   return best;
 }
 function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(PIECES[p.t].trash)return trashLabel(p);if(PIECES[p.t].store)return 'Avaa '+PIECES[p.t].n.toLowerCase();if(bt(p.t)==='ovi')return p.data.open?'Sulje ovi':'Avaa ovi';switch(p.t){

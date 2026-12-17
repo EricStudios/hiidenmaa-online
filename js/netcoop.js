@@ -9,6 +9,7 @@
    - PVP-ASETUS (PÄÄTÖS): maailmakohtainen flags.pvpOff (oletus PvP päällä kuten v4.50). Isäntä vaihtaa valikosta → kaikille {t:'pvp'}; pois päältä
      lyönnit ja nuolet eivät osu pelaajiin (netpvp.js pvTargets + isännän tarkistus netPvpData). */
 const NCO_PING_T=2,NCO_LAT_Q=10,NCO_LIST_T=.25,NCO_LAT_BAD=250,NCO_LAT_AWFUL=600,NCO_KICK_T=400;
+const NCO_MAP_K=.7;
 const NCO_COL=['#6fc3e8','#f0c35a','#b994ee','#86dc9a','#ef8f7a','#e8e2d0'];
 const NCO={mode:'off',lat:new Map(),pend:new Map(),k:0,pT:0,sent:'',ban:new Set(),tired:new Set(),open:false,mob:false,el:null,lT:0,html:''};
 function ncoOn(){return typeof NET!=='undefined'&&NET.mode!=='off';}
@@ -20,13 +21,13 @@ function ncoCol(id){const i=Math.max(0,ncoIds().indexOf(id));return NCO_COL[i%NC
 /* ---------------- kartta (ui.js mapMarkers) ---------------- */
 function ncoLast(o){const B=o&&o.buf;return B&&B.length?B[B.length-1]:null;}
 function netMapPlayers(g,pt,sx){if(!ncoOn()||P.inDun||typeof NP==='undefined')return;ncoPinDraw(g,pt,sx);   /* v4.57 karttamerkit */
-  for(const o of NP.values()){const s=ncoLast(o);if(!s||s.d)continue;const [x,y]=pt(s.x,s.z),r=sx>1?6:4,dead=s.f&16;
+  for(const o of NP.values()){const s=ncoLast(o);if(!s||s.d)continue;const [x,y]=pt(s.x,s.z),S=(sx>1?9:7)*NCO_MAP_K,r=S*.7,dead=s.f&16;   /* v4.62 käyttäjä: sama nuoli kuin oma (ui.js drawPlayerArrow), 70 % koosta */
     g.save();g.translate(x,y);g.lineWidth=1.6;g.strokeStyle='rgba(12,9,6,.9)';g.fillStyle=ncoCol(o.id);
     if(dead){g.strokeStyle=ncoCol(o.id);g.lineWidth=2.4;g.beginPath();g.moveTo(-r,-r);g.lineTo(r,r);g.moveTo(r,-r);g.lineTo(-r,r);g.stroke();}
-    else{g.rotate(-(s.r||0));   /* v4.58 kärki (+y) = katsesuunta (sin r, cos r); ennen +π → nuoli kulki takaperin (KORJAUKSET 228) */g.beginPath();g.moveTo(0,r*1.5);g.lineTo(r,-r*.8);g.lineTo(0,-r*.3);g.lineTo(-r,-r*.8);g.closePath();g.fill();g.stroke();}
+    else{g.rotate(-(s.r||0));   /* v4.58 kärki (+y) = katsesuunta (sin r, cos r); ennen +π → nuoli kulki takaperin (KORJAUKSET 228) */g.lineWidth=1.3;g.beginPath();g.moveTo(0,S);g.lineTo(S*.7,-S*.8);g.lineTo(0,-S*.4);g.lineTo(-S*.7,-S*.8);g.closePath();g.fill();g.stroke();}
     g.restore();
     if(sx>1){const nm=ncoName(o.id);g.save();g.font=`700 ${typeof mapFs==='function'?mapFs(12):12}px Alegreya Sans, sans-serif`;g.textAlign='center';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;
-      g.fillStyle=ncoCol(o.id);g.fillText(nm,x,y-r*1.6-3);g.restore();}}}
+      g.fillStyle=ncoCol(o.id);g.fillText(nm,x,y-S-4);g.restore();}}}
 
 /* ---------------- pelaajalista ---------------- */
 function ncoWhere(d,fl,me){if(fl&16)return ['Kaatunut','dead'];if(fl&(typeof NS_FLAG!=='undefined'?NS_FLAG:131072))return ['Sängyssä','bed'];
@@ -34,7 +35,7 @@ function ncoWhere(d,fl,me){if(fl&16)return ['Kaatunut','dead'];if(fl&(typeof NS_
 function ncoRow(id){const me=id===NET.id;let hp=1,d='',fl=0;
   if(me){hp=P.dead?0:clamp(P.hp/maxHp(),0,1);d=P.inDun?String(P.realm||'dun'):'';fl=(P.dead?16:0)|(typeof nsFlags==='function'?nsFlags():0);}
   else{const s=ncoLast(typeof NP!=='undefined'&&NP.get(id));if(s){hp=s.f&16?0:(s.hp==null?1:+s.hp);d=s.d;fl=s.f;}}
-  const w=ncoWhere(d,fl,me),host=NET.mode==='host'?me:id===NET.hostId,L=host?null:NCO.lat.get(id);
+  const aw=!me&&!(fl&16)&&typeof NP!=='undefined'&&NP.get(id)&&NP.get(id).aw,w=aw?['Poissa','bed']:ncoWhere(d,fl,me),host=NET.mode==='host'?me:id===NET.hostId,L=host?null:NCO.lat.get(id);
   const lt=L==null?(host?'isäntä':'–'):L+' ms',lc=L==null?'':L>=NCO_LAT_AWFUL?' bad':L>=NCO_LAT_BAD?' warn':'';
   return `<div class="nclR${me?' me':''}"><i style="background:${ncoCol(id)}"></i><b>${esc(ncoName(id))}</b>`
     +`<span class="nclHp"><u style="width:${Math.round(hp*100)}%"></u></span><span class="nclW ${w[1]}">${w[0]}</span><span class="nclLat${lc}">${lt}</span></div>`;}
@@ -67,6 +68,8 @@ function netCoopData(pid,d){switch(d.t){
     NCO.lat.set(pid,Math.round((o==null?ms:o*.6+ms*.4)/NCO_LAT_Q)*NCO_LAT_Q);}return true;}
   case 'pin':ncoPinHost(pid,d);return true;   /* v4.57 karttamerkki */
   case 'bd':{const g=NET.conns.get(pid);if(g&&g.joined&&typeof d.ty==='string')netMercyAdd(ncoMercyKey(g),d.ty,d.c|0);return true;}   /* v4.55 armosääntö */
+  case 'aw':{const g=NET.conns.get(pid);if(!g||!g.joined)return true;if(nwFin(+d.mh)&&+d.mh>0)g.mh=clamp(+d.mh,1,9999);if(d.on)nawOn(g,+d.hp,0);else nawOff(g);return true;}   /* v4.62 poissa */
+  case 'awi':{const g=NET.conns.get(pid);if(g&&nwFin(+d.mh)&&+d.mh>0)g.mh=clamp(+d.mh,1,9999);return true;}
   }return false;}
 function netCoopDataG(d){switch(d.t){
   case 'btr':{if(typeof d.ty==='string'&&MOBDEF[d.ty]){NCO.tired.add(d.ty);if(typeof d.m==='string')msg(d.m.slice(0,90),'warn');}return true;}
@@ -75,12 +78,14 @@ function netCoopDataG(d){switch(d.t){
   case 'lat':{NCO.lat.clear();if(d.l&&typeof d.l==='object')for(const k of Object.keys(d.l).slice(0,16)){const v=+d.l[k];if(isFinite(v)&&v>=0)NCO.lat.set(k,Math.min(99990,Math.round(v)));}return true;}
   case 'pvp':{const off=!!d.off;if(!!flags.pvpOff===off)return true;if(off)flags.pvpOff=1;else delete flags.pvpOff;if(started)ncoPvpMsg(off);return true;}
   case 'kick':if(typeof netGuestEnd==='function'){NET.kicked=true;netGuestEnd('Isäntä poisti sinut pelistä. Hahmosi on tallessa.',false);NET.reCode='';}return true;   /* ei Yhdistä uudelleen -nappia */
+  case 'awr':nawResult(d);return true;   /* v4.62 poissaolon tulos */
+  case 'awn':nawNp(String(d.id||''),!!d.on);return true;
   }return false;}
 
 /* ---------------- tick (net.js netTick) ---------------- */
 function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;{const e=document.getElementById('mapPinHint');if(e){e.hidden=NET.mode==='off';e.textContent=(typeof MOB!=='undefined'&&MOB.on?'Pitkä painallus':'Oikea klikkaus')+': merkitse paikka muille';}}   /* v4.57 karttamerkki */if(NET.mode==='off'&&NCO.pins)NCO.pins.clear();NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';NCO.tired.clear();if(NET.mode==='off')NCO.ban.clear();}
   if(NET.mode==='off'){if(NCO.el&&!NCO.el.hidden)NCO.el.hidden=true;return;}
-  if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
+  nawTick(dt);if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
 
 /* ---------------- v4.55 ARMOSÄÄNTÖ MONINPELISSÄ (käyttäjä 16.12.) ----------------
    Yksinpelissä pomo lakkaa palauttamasta terveyttään, kun pelaaja on kaatunut sille BOSS_MERCY kertaa (vartija 5, muut 3). Moninpelissä jokaisen
@@ -156,3 +161,54 @@ function ncoPinDraw(g,pt,sx){if(!NCO.pins||!NCO.pins.size)return;const t=perform
     H={sx,sy,t:setTimeout(()=>{const [x,z]=ncoPinXY(sx,sy);if(ncoPinPlace(x,z)&&typeof rumble==='function')rumble('work',.4);H=null;},NCO_PIN_HOLD)};},{passive:true});
   const cancel=e=>{if(!H)return;const T=e.touches&&e.touches[0];if(T&&Math.hypot(T.clientX-H.sx,T.clientY-H.sy)<10)return;clearTimeout(H.t);H=null;};
   c.addEventListener('touchmove',cancel,{passive:true});c.addEventListener('touchend',()=>{if(H){clearTimeout(H.t);H=null;}},{passive:true});})();
+
+/* ---------------- v4.62 POISSA: välilehti taustalla / puhelin lukossa (käyttäjä 17.12.) ----------------
+   Taustalla selain ajaa peliä harvoin (ajastin ~1/s) tai ei lainkaan (puhelin lukossa): osumat tulivat ryöppynä, suoja-aika P.invul söi suurimman osan,
+   tönäisyt nykivät hahmoa ja kuolema näkyi muille vasta, kun pelaaja palasi. Nyt vieras ilmoittaa poissaolosta heti ({t:'aw',on:1,hp,mh}); hiljaisuus
+   yli NAW_SIL s (lukittu puhelin ei ehdi ilmoittaa) = poissa. Isäntä laskee poissa olevan vahingon itse: olennot ja nuolet (nmAfterMobs), PvP (pvDeliver)
+   ja kaatuva puu (state.js fallTree) – sama suoja-aika NAW_INV ja panssari tilan panssarista. Osumat ja kaatuminen näkyvät muille heti (hahmo kaatuu,
+   chat-rivi). Poissa oleva ei liiku eikä häntä tönäistä; nimikyltissä "poissa". Palatessa {t:'aw',on:0} → {t:'awr',dm,dd,…} → vieras vähentää
+   terveyden ja kaatuu tarvittaessa siihen, missä oli (hautakasa). Yhteys katkesi poissa ollessa → tulos odottaa paluuta tunnisteella (NAW.pend). */
+const NAW_SIL=6,NAW_INV=.25,NAW_HOLD_T=6;
+const NAW={me:false,meT:0,mh:0,pend:new Map()};
+function nawArmK(g){const a=String(g.s&&g.s[6]||'').split('#'),it=ITEMS[a[0]];if(!it||!it.arm)return 1;return 20/(20+it.arm*armorK({id:a[0],q:1,orn:+a[1]||0}));}
+function nawOn(g,hp,sil){if(NET.mode!=='host'||g.aw||!g.joined||!g.s)return;const mh=g.mh||100,f=g.s[4]|0;if(f&16)return;   /* kuollut ei ole "poissa" */
+  if(!(hp>0))hp=clamp(+g.s[8]||0,0,1)*mh;g.aw={hp,st:hp,lt:0,dd:0,c:'',n:'',ty:'',by:'',sil:sil?1:0};
+  const T=NMOB.tg.get(g.id);if(T){T.hq=[];T.kbx=T.kbz=T.vy=0;}nawNp(g.id,true);nwAll({t:'awn',id:g.id,on:1},g.id);}
+function nawRes(g){const A=g.aw;return {t:'awr',dm:nwR(Math.max(0,A.st-A.hp)),dd:A.dd?1:0,c:A.c,n:A.n,ty:A.ty,by:A.by};}
+function nawOff(g){if(NET.mode!=='host'||!g.aw)return;const r=nawRes(g);if(r.dd)g.awHold=performance.now();g.aw=null;netSend(g.r,r);nawNp(g.id,false);nwAll({t:'awn',id:g.id,on:0},g.id);}
+function nawGone(g){if(g&&g.aw&&g.uid){const r=nawRes(g);if(r.dm>0||r.dd)NAW.pend.set(g.uid,r);}}   /* net.js netHostDrop */
+function nawJoin(pid){const g=NET.conns.get(pid);if(!g||!g.uid)return;const r=NAW.pend.get(g.uid);if(!r)return;NAW.pend.delete(g.uid);netSend(g.r,r);}   /* net.js liittyminen */
+/* isäntä: vieraan tila poissa ollessa – liikettä ei välitetä (hahmo seisoo paikallaan); oma kuolema (myöhässä tullut osuma) kelpaa */
+function nawStateIn(g,s){if(g.aw&&g.aw.sil)nawOff(g);if(g.aw){if(!((s[4]|0)&16))return false;g.aw.dd=1;g.aw.c='';return true;}
+  if(g.awHold){if((s[4]|0)&16||performance.now()-g.awHold>NAW_HOLD_T*1000)g.awHold=0;else return false;}return true;}
+/* osuma poissa olevaan (palauttaa true = käsitelty täällä). raw: ei panssaria eikä suoja-aikaa (kaatuva puu) */
+function nawHit(id,d,src,raw){if(NET.mode!=='host')return false;const g=NET.conns.get(id);if(!g||!g.aw)return false;const A=g.aw,T=NMOB.tg.get(id);
+  if(A.dd||!T||!(d>0))return true;const now=performance.now();if(T.spawnProt&&!raw)return true;
+  if(!raw){if(now-A.lt<NAW_INV*1000)return true;A.lt=now;d*=nawArmK(g)*(src.pv?1:cycDmgK());}if(d<1&&!raw)return true;
+  A.hp-=d;const s=g.s.slice();s[8]=Math.round(clamp(A.hp/(g.mh||100),0,1)*20)/20;
+  const hx=nwFin(+src.x,+src.z)?T.pos.x-src.x:0,hz=nwFin(+src.x,+src.z)?T.pos.z-src.z:0,l=Math.hypot(hx,hz)||1;
+  pvRelay(id,T.pos,[{k:'h',d:Math.round(d),hx:nwR(hx/l),hz:nwR(hz/l),by:src.by||'',c:String(src.c||'isku').slice(0,16)}]);
+  if(A.hp<=0){A.dd=1;A.hp=0;A.c=src.k||'mob';A.n=String(src.n||'').slice(0,40);A.ty=String(src.ty||'');A.by=String(src.by||'');
+    s[4]=((s[4]|0)|16)&~(1|2|512|1024);s[8]=0;s[10]=[1,0,.45,0];   /* kaatuu muille heti (netplayers.js npDeathStep) */
+    pvRelay(id,T.pos,[src.k==='pvp'?{k:'k',by:A.by}:{k:'kd',c:A.c,n:A.n}]);}
+  g.s=s;npState(id,s,g.name);nmProxy(id,s);return true;}
+function nawAway(id){const g=NET.mode==='host'&&NET.conns.get(id);return !!(g&&g.aw);}
+/* kaatuva puu poissa olevien päälle (state.js fallTree; isäntä) */
+function nawTree(n,a,ck){if(NET.mode!=='host')return;for(const g of NET.conns.values()){if(!g.aw||g.aw.dd)continue;const T=NMOB.tg.get(g.id);
+  if(T&&!T.inDun&&treeHit(n,a,T.pos.x,T.pos.z,T.pos.y))nawHit(g.id,(g.mh||100)*ck,{k:'tree',c:'murskaus',x:n.x,z:n.z},true);}}
+/* vieras: tulos palatessa */
+function nawResult(d){NAW.me=false;if(!started||P.dead)return;const dm=clamp(+d.dm||0,0,1e5);
+  if(dm>0){P.hp-=dm;P.hurtFlash=.6;floatText('-'+Math.round(dm),P.pos.x,P.pos.y+2.2,P.pos.z,'#e0614f');}
+  if(d.dd||P.hp<=0){P.hp=0;const c=String(d.c||'');if(c==='tree')P.deathCause='tree';else if(c==='pvp'||c==='mob'||c==='boss')P.lastMob={n:String(d.n||'').slice(0,40)||'vihollinen',type:c==='pvp'?'pvp':String(d.ty||''),boss:c==='boss',t:playTime};
+    NETPV.by='_aw';try{playerDie();}finally{NETPV.by='';}msg('Kaaduit ollessasi poissa.','warn');}   /* chat-rivi tuli jo isännältä */
+  else if(dm>=1)msg(`Sait osumia ollessasi poissa (−${Math.round(dm)}).`,'warn');}
+/* nimikyltti "poissa" (kaikilla) */
+function nawNp(id,on){if(typeof NP==='undefined')return;const o=NP.get(id);if(!o||!!o.aw===on)return;o.aw=on;if(typeof npTagHp==='function')npTagHp(o,o.hpS==null?1:o.hpS);}
+/* vieras: piilossa → poissa; näkyviin → takaisin. Isäntä: hiljaisuus → poissa */
+document.addEventListener('visibilitychange',()=>{if(typeof NET==='undefined'||NET.mode!=='guest'||!started)return;
+  if(document.hidden){NAW.me=true;NAW.meT=0;nwUp({t:'aw',on:1,hp:+P.hp.toFixed(1),mh:Math.round(maxHp())});}else{nwUp({t:'aw',on:0});NAW.meT=performance.now();}});
+function nawTick(dt){if(NET.mode==='guest'){if(NAW.me&&NAW.meT&&performance.now()-NAW.meT>8000)NAW.me=false;   /* vastaus jäi tulematta */
+    NAW.iT=(NAW.iT||0)-dt;if(NAW.iT<=0&&started){NAW.iT=2;const m=Math.round(maxHp());if(m!==NAW.mh){NAW.mh=m;nwUp({t:'awi',mh:m});}}return;}
+  if(NET.mode!=='host'){NAW.pend.clear();return;}const now=performance.now();
+  for(const g of NET.conns.values())if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000)nawOn(g,0,1);}

@@ -1609,3 +1609,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** hahmo vain tunnisteella (`hmo_uid`) tai siirtokoodilla (`nchrTcNew`/`nchrTcFind`/`nchrMove`, kertakäyttöinen 24 h); isännän rekisteri `NCHR` tallentaa
   kaikkien hahmot maailmaan ja ratkaisee liittyessä. Nimi yksilöllinen samanaikaisesti (hello-kielto `name`, nimen vaihto `x:1`).
 - **Testi:** nettest v4.53/v4.61-rivit, `tools/bktest.mjs`.
+## 242. Moninpeli: toisen pelaajan ruumis siirtyi puoliväliin, kun hän heräsi (v4.52 → korjattu v4.62)
+- **Syy:** netplayers.js `npTick` interpoloi paikan viimeisen kuolleen ja ensimmäisen elävän tilan välillä; elävään vaihdettaessa ruumis kloonattiin liukuman kohdalta.
+- **Ratkaisu:** kun liput eroavat kuoleman osalta (`f&16`) tai siirto > `NP_SNAP_D`, ei interpolointia (k = 0/1). **Uusi teleporttityyppinen tila → sama sääntö.**
+## 243. Moninpeli: taustalla (välilehti / lukittu puhelin) olevaan osumat menivät huonosti läpi ja kuolema näkyi vasta palatessa (v4.44 → korjattu v4.62)
+- **Syy:** taustalla vieraan peli ajaa ajastinta ~1/s tai ei ollenkaan: viestin osumat käsiteltiin ryöppynä ja `P.invul` (0,25 s) söi ne, tönäisyt nykivät, kuolema vasta ruudun palatessa.
+- **Ratkaisu:** poissa-tila (netcoop.js `NAW`): isäntä laskee poissa olevan vahingon ja kuoleman ja näyttää ne muille heti; vieras saa tuloksen palatessa (`awr`).
+  **Uusi isännältä vieraaseen kohdistuva vahinko → tarkista `nawAway(id)` ja käytä `nawHit`.**
+## 244. Asetusten "oletus"-merkki ei lähtenyt, kun liukuria liikutti (→ korjattu v4.62)
+- **Syy:** merkki piirrettiin vain sivun piirrossa; pelin omat liukurit (`bindSld`) eivät piirrä sivua uudelleen.
+- **Ratkaisu:** `defTagH(k)` (merkki `data-dk`) + `defTagSync()` liukurin `onInput`:ssa ja asetusten input/change-tapahtumissa.
