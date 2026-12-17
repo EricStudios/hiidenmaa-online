@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.56';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.57';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -40,7 +40,7 @@ function lastWorld(m){let b=-1,t=-1;m.forEach((w,i)=>{if(w&&(w.at||0)>t){t=w.at|
 /* v1.46: valikon näkymät. 'main' = päänäkymä ilman vieritystä; 'worlds' ja 'settings' (Asetukset/Näppäimet) korvaavat sen leveällä
    näkymällä tyhjään tilaan. Takaisin-painike tai P palaa. #settings-paneelin hidden-tila ohjaa settings-näkymää (MutationObserver). */
 function setMenuView(v){const M=$('#menu');if(!M||M.dataset.view===v)return;M.dataset.view=v;if(v==='main')muteSync();   /* v3.60 liukuri on voinut muuttaa masteria */
-  if(v==='worlds')$('#mvTitle').textContent='Yksinpeli';else if(v==='net'){$('#mvTitle').textContent='Moninpeli';if(typeof netMenuRender==='function')netMenuRender();}else if(v==='settings')$('#mvTitle').textContent=setTab==='keys'?'Näppäimet':'Asetukset';
+  if(v==='worlds')$('#mvTitle').textContent='Yksinpeli';else if(v==='net'){$('#mvTitle').textContent='Moninpeli';if(typeof NETQ!=='undefined')NETQ.bw=0;   /* v4.57 QR takaisin teeman väreihin */if(typeof netMenuRender==='function')netMenuRender();}else if(v==='settings')$('#mvTitle').textContent=setTab==='keys'?'Näppäimet':'Asetukset';
   else{M.classList.remove('anim');void M.offsetWidth;M.classList.add('anim');}
   if(typeof sfx==='function')sfx('pickup',v==='main'?.8:1.2,.25);}
 function menuBack(){const M=$('#menu');if(!M||M.dataset.view==='main')return false;if(!$('#settings').hidden)$('#settings').hidden=true;setMenuView('main');return true;}

@@ -1506,3 +1506,20 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** sijaintiviestissä kulki vain käsiesineen tunniste; `makeHeld` luki kalan painon katsojan omasta varusteesta.
 - **Ratkaisu:** käsiesineen lisätieto (heldKeyn osa) kohdassa 12, `npHeldMesh` + `tkDressRod`, `makeHeld(id,kgX)`, koho/viehe vavan osista, roikkuva kala kohdassa 13.
   **Kun oma ulkoasu riippuu esineen lisätiedosta (heldKey/offKey), sama tieto muille.**
+
+## 225. Moninpeli: pomon kierroksen lisävoima katosi, kun pelaajamäärä muuttui (v4.55 → korjattu v4.57)
+- **Oire:** herätetyn kierroksen pomo (cycScale) menetti lisäterveytensä, kun pelaaja liittyi tai lähti.
+- **Syy:** `nbHpScale` tallensi pohjan `m.hpB` kerran; jos jokin muu (cycScale) muutti `maxHp`:tä myöhemmin, seuraava skaalaus laski vanhasta pohjasta.
+- **Ratkaisu:** `m.nbHpM` = viimeksi itse asetettu maxHp; jos se ei täsmää, pohja lasketaan uudelleen (`maxHp / nbHpK(vanha n)`).
+  **Kun kaksi järjestelmää skaalaa samaa arvoa, kumpikin tunnistaa toisen muutoksen – ei kiinteää pohjaa.**
+
+## 226. Moninpeli: ulottuvuuden olennot eivät uusiutuneet, kun siellä oli vain vieras (v4.52 → korjattu v4.57)
+- **Oire:** vieras ulottuvuudessa (isäntä ulkona): kuolleet olennot eivät palanneet jonosta ennen kuin tila ladattiin uudelleen; lähellä olon tarkistus ohitti vieraan.
+- **Syy:** dungeons.js `mobRespawnTick` katsoi vain isännän `P.inDun`/`P.realm`/`P.pos`.
+- **Ratkaisu:** netdun.js `ndAreaLive(alue)` (isännän lataama tila, `ND.live`) ja `ndAreaNear` (kuka tahansa tilan pelaaja). Yksinpeli ennallaan.
+  **Yksinpelin "pelaaja on täällä" -ehdot (P.inDun, P.pos) moninpelissä aina kaikkien pelaajien kautta.**
+
+## 227. Testi: vieraan rakennus yli rakennusetäisyyden ja virveli + kalapakki (v4.56-testit → korjattu v4.57)
+- **Oire:** nettest "sankarin laatta" ja "vapa muille" epäonnistuivat, vaikka peli toimi oikein.
+- **Syy:** testi rakensi vieraana 21 m päähän (isäntä hylkää yli `NW_BUILD_R` 16 m); virveli vie molemmat kädet, joten kalapakki toiseen käteen riisui vavan.
+- **Ratkaisu:** etäisyydet rajan sisään, vapa ja pakki omina riveinään. **Ennen kuin epäilet peliä, tarkista testin oletukset pelin säännöistä (etäisyys, kädet).**

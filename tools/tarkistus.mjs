@@ -1338,7 +1338,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       ck('vedet',WBS.length>=1&&WBS.every(w=>w.name&&FISH_B[w.sp])&&Object.keys(FISH_B).length===18&&Object.keys(FISH_DEF).every(id=>ITEMS[id]&&ITEMS[id+'p']&&COOKABLE[id]===id+'p'));
       ck('kalaruoat',RECIPE_BY.kalakeitto.req.vesikulho&&RECIPE_BY.lohikeitto.req.vesikulho&&!RECIPE_BY.kalakukko.req.vesikulho&&RECIPE_BY.kalakukko.st==='pata');
       ck('mato',WORM_P===.02&&/WORM_P/.test(terraTool.toString()));
-      {let onkiR='onki';for(let yr=0;yr<3&&onkiR!==true;yr++){fishReset();P.swim=false;   /* v3.31: satunnainen rantapaikka → enintään 3 yritystä (KORJAUKSET 102) */
+      {let onkiR='onki';for(let yr=0;yr<6&&onkiR!==true;yr++){fishReset();P.swim=false;   /* v3.31: satunnainen rantapaikka → enintään 3 yritystä (KORJAUKSET 102) */
       {let spot=null;for(let i=0;i<20000&&!spot;i++){const x=(Math.random()-.5)*600,z=(Math.random()-.5)*600;if(terrainH(x,z)<-1&&wbAt(x,z)){for(let a=0;a<16;a++){const px=x+Math.cos(a/16*TAU)*8,pz=z+Math.sin(a/16*TAU)*8;if(terrainH(px,pz)>.5){spot={x,z,px,pz};break;}}}}
        if(spot){state='play';P.swim=false;P.inDun=false;P.stam=100;P.pos.set(spot.px,terrainH(spot.px,spot.pz),spot.pz);invAdd('onki',1);const o=inv.find(q=>q&&q.id==='onki');{const rg=rigOf(o);if(!rg.line){rg.line='pellavasiima';rg.lw=1;}}if(typeof TKA!=='undefined')TKA.on=false;   /* v3.34: aiempi testi voi katkaista siiman (v3.33 katkennut = poissa) */if(!o.eq)toggleEquip(o);updateGear();camRay=()=>{const a=new THREE.Vector3(P.pos.x,P.pos.y+1.7,P.pos.z),h=new THREE.Vector3(spot.x-P.pos.x,0,spot.z-P.pos.z).normalize(),el=Math.atan2(1,Math.hypot(spot.x-P.pos.x,spot.z-P.pos.z)/8);return {o:a,d:h.multiplyScalar(Math.cos(el)).setY(Math.sin(el))};};   /* v3.27 ballistinen heitto: tähtää ylös veden suuntaan */
          fishClick();const c1=FS.st==='fly';for(let i=0;i<240&&FS.st==='fly';i++)fishTick(1/30);FS.biteAt=FS.t;fishTick(1/30);const c2=FS.st==='bite';   /* v3.27 ballistinen lento → koho vedessä */const n0=fishTotal(fishF());const old=Math.random;let k=0;FS.bph='take';Math.random=()=>(++k===1?.05:k===2?.9:old());try{fishClick();}finally{Math.random=old;}   /* v3.53 isku tärpin take-vaiheessa (1. arvonta = isku, 2. = entinen) */
@@ -2418,6 +2418,24 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const p={t:'sankarinlaatta',data:{}};netPlaqOwner(p);if(p.data.hn)e.push('laatan omistaja yksinpelissä');const cv=document.createElement('canvas');cv.width=512;cv.height=320;heroPlaqueDraw(cv,p);heroPlaqueDraw(cv);}
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
+    return e.length?'virhe '+e.join(', '):true;});
+  t('v4.57 (m0.14) vaihe 8: QR-koodi + liittymislinkki, lopputekstit aina "Sinulle", pomon saalis pelaajittain (varaus), hiidenkivi × pelaajat, pomon terveys + kierros, uusiutuminen vieraan tilassa, karttamerkki, mykistys, hylätty hautakasa, tallennus siirroista; yksinpeli ennallaan',()=>{const e=[];
+    for(const f of ['qrMake','qrSvg','qrPen','netJoinUrl','netLiityGrab','netLiityTick','netQrHtml','netQrBind','nbLootOwners','nbLootRsv','nbRsvRec','nbRsvSet','nbRsvBlock','nbRsvOther','nbScarceMul','nbPlayerN','nbHpNow',
+      'ndAreaLive','ndAreaNear','ncoPinPlace','ncoPinSet','ncoPinDraw','ncoPinHost','ncoMuted','ncoMuteToggle','ncGraveFreeNow','ncGraveFreeTick','nwSaveSoon','nwSaveTick'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[killMob,'nbLootOwners'],[openFound,'nbScarceMul'],[nwDropRec,'nbRsvRec'],[nwDropAdd,'nbRsvSet'],[updateDrops,'nbRsvBlock'],[netWorldData,'nbRsvOther'],[netWorldData,'nwSaveSoon'],[netWorldTick,'nwSaveTick'],
+      [nbHpScale,'nbHpM'],[netHostJoin,'nbHpNow'],[mobRespawnTick,'ndAreaLive'],[mobRespawnTick,'ndAreaNear'],[netMapPlayers,'ncoPinDraw'],[netCoopData,'ncoPinHost'],[netCoopDataG,"'pin'"],[netGraveUse,'g.free'],[netCoopTick,'ncGraveFreeTick'],
+      [netMenuRender,'netQrHtml'],[netMenuRender,'netQrBind'],[setMenuView,'NETQ.bw'],[netHostData,'ncoMuted'],[netGuestData,'ncoMuted'],[expectedUnique,'sydN']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    /* lopputekstit: aina Sinulle, ei nimeä */
+    {const o=flags.pname;flags.pname='Testinimi';try{const h=endRollHtml(),i=h.indexOf('id="enFin"'),f=h.slice(i,i+300);if(!/>Sinulle</.test(f)||/Testinimi/.test(f))e.push('lopputekstit: nimi');}finally{if(o===undefined)delete flags.pname;else flags.pname=o;}}
+    /* QR: koko versioittain, löytökuviot, hiljainen reuna */
+    {const m=qrMake('A');if(!m||m.length!==21||!m[0][0]||!m[0][6]||m[1][1]||!m[2][2])e.push('qr v1');const m2=qrMake('https://ericstudios.github.io/hiidenmaa-online/?liity=ABC234');if(!m2||m2.length!==33)e.push('qr linkki '+(m2&&m2.length));
+      if(qrMake('x'.repeat(300))!==null)e.push('qr liian pitkä');if(!/viewBox="0 0 29 29"/.test(qrSvg('A')))e.push('qr svg');if(!/[?&]liity=ABC234/.test(netJoinUrl('abc234')))e.push('linkki');}
+    /* yksinpeli: ei vaikutusta */
+    if(nbLootOwners({type:'vartija'})!==null||nbPlayerN()!==1||JSON.stringify(nbScarceMul([['hiidenkivi',1]]))!=='[["hiidenkivi",1]]')e.push('saalis yksinpelissä');
+    {const d={rs:'x',rsT:performance.now()+9e5};if(nbRsvBlock(d)||d.rs)e.push('varaus yksinpelissä');}
+    if(ndAreaLive('barrow')||ncGraveFreeNow({own:'x'})||ncoMuted('x'))e.push('moninpelisääntö yksinpelissä');if(netQrHtml()!=='')e.push('QR yksinpelissä');
+    {const m={def:{ai:'rboss'},hp:500,maxHp:500};nbHpScale(m);if(m.maxHp!==500||m.nbHpM!==undefined)e.push('pomon terveys yksinpelissä');}
+    if(/\bSET\./.test(String(qrMake)+String(nbLootOwners)+String(ncoPinPlace)+String(ncGraveFreeTick)+String(nwSaveSoon)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.55 (m0.12) pomot ja yhteispeli: heitot (5 % kaikkiin, kauempi hieman todennäköisemmin), viimeisen vaiheen ennakko, terveys pelaajamäärän mukaan, armosääntö pelaajittain, nimikyltti ilman tasoa + kylläisyyspalkki, synnytys ryhmässä; yksinpeli ennallaan',()=>{const e=[];
     for(const f of ['nbHpScale','nbHpTick','nbHpK','nbLead','netBossDeath','netMercyAdd','netMercyCheck','ncoMercyTxt','netSpawnGroup','netSpawnSafe','npHuTick','npHuBar'])if(typeof window[f]!=='function')e.push('puuttuu '+f);

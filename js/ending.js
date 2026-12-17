@@ -287,7 +287,8 @@ function endRollHtml(){let h='<svg class="enLogoS" viewBox="0 0 1000 230" aria-l
       for(const [role,ns] of rows)h+='<div class="enR">'+(role?'<div class="enRole">'+endRole(role)+'</div>':'')+ns.map(n=>'<div class="enN'+(big?' big':'')+'">'+endName(n)+'</div>').join('')+'</div>';
       h+='</div>';}
     if(note)h+='<div class="enSm">'+endEsc(note)+'</div>';h+='</div>';}
-  const nm=typeof pName==='function'&&pName();h+='<div class="enSec enFin" id="enFin"><div class="enH">Suurimmat kiitokset:</div><div class="enN fin">'+endEsc(nm||'Sinulle')+'</div><div class="enSm">– joka kuljit Hiidenmaan loppuun asti. Kiitos, että pelasit.</div></div>';
+  /* v4.57 käyttäjä 17.12.: aina "Sinulle" – ei pelaajan nimeä, vaikka nimi olisi asetettu */
+  h+='<div class="enSec enFin" id="enFin"><div class="enH">Suurimmat kiitokset:</div><div class="enN fin">Sinulle</div><div class="enSm">– joka kuljit Hiidenmaan loppuun asti. Kiitos, että pelasit.</div></div>';
   h+='<div class="enCopy" id="enCopy">'+END_COPY.map((t,i)=>'<div'+(i?' class="enCopyS"':'')+'>'+endEsc(t)+'</div>').join('')+'</div>';   // v3.69 viimeisenä (pysähtyy kiitosten kanssa ruutuun)
   return h;}
 

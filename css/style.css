@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.56';
+:root{--css-v:'4.57';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1611,6 +1611,12 @@ html.mob #netList{top:calc(var(--vh,1vh)*12);font-size:13px;width:min(520px,calc
 #menu .netCodeRow .btn{height:38px}
 #menu .netHostN{font:800 20px 'Cinzel',serif;color:#f6ecd2}
 #menu .netRoom .netPl{flex-basis:auto}
+/* v4.57 QR-koodi isäntäkortin oikeassa reunassa (netqr.js): tummanruskea pergamentilla, napautus = mustavalkoinen */
+#menu .netRoom.hasQr{position:relative;padding-right:166px;min-height:170px}
+#menu .netQr{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:136px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;user-select:none}
+#menu .netQr svg{width:136px;height:136px;display:block;border-radius:5px;box-shadow:0 0 0 2px rgba(232,164,74,.55),0 4px 14px rgba(0,0,0,.5);transition:box-shadow .2s}
+#menu .netQr:hover svg{box-shadow:0 0 0 2px rgba(255,196,110,.9),0 4px 18px rgba(0,0,0,.55)}
+#menu .netQr span{font-size:11.5px;opacity:.78;letter-spacing:.02em}
 #menu .netOpen{justify-content:space-between}
 #menu .world .wTags{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 -6px}#menu .world .wTags .wTag{margin:0}
 #menu .world .wTag.dev{background:rgba(200,80,60,.18);color:#f0b0a0;border:1px solid rgba(220,100,80,.45)}

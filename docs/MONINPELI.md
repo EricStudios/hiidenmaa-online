@@ -18,6 +18,27 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 5 | Hautakumpu, ulottuvuudet, portit, ulottuvuuspomot, alttari | valmis (v4.52 m0.09) |
 | 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
 | 7 | Yhteispelin työkalut: pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu | valmis (v4.54 m0.11) |
+| 8 | Tilannekatsaus, QR + liittymislinkki, reiluus pelaajamäärän mukaan (saalis, terveys), karttamerkki, mykistys, hylätyt kasat | valmis (v4.57 m0.14) |
+
+### AVOIMET – tehtävä seuraavaksi (kirjattu 17.12., käsitelty v4.57)
+
+Merkitse kohta tehdyksi (~~yliviivaus~~ + versio), älä poista. Uudet avoimet kohdat listan loppuun.
+
+**A. Testivirheet v4.56-ajosta – ~~tehty v4.57~~:** 1. ulottuvuuspomon kaato: satunnainen (isku voi jäädä isännän lyöntitahdin `NM_HIT_RATE` rajaan) →
+testi lyö uudelleen. 2.–3. vapa ja roikkuva kala: testin vika (virveli vie molemmat kädet, pakki riisui vavan) → vapa ja pakki erikseen. 4. sankarin laatta:
+testin vika (vieras rakensi yli `NW_BUILD_R` 16 m päähän, isäntä hylkäsi oikein) → etäisyydet korjattu. 5. onkirivi: 3 → 6 uusintaa. Peliin ei tarvittu muutoksia.
+
+**B. Käyttäjän pyynnöt – ~~tehty v4.57~~:** 6. ~~QR-koodi + liittymislinkki~~ (`js/netqr.js`, luettu QR-lukijalla). 7. ~~Lopputeksteissä aina "Sinulle"~~.
+8. ~~Vaihe 8 tilannekatsaus~~ (ks. Vaihe 8). 9. ~~Mobiili~~ (linkki, chat, valikot, QR testattu puhelinemulaatiolla). 10. ~~Arvotavarat pelaajamäärän mukaan~~
+(pomon saalis pelaajittain + varaus, hiidenkivi × pelaajat; avaimet yksittäisinä). 11. ~~Ylipaino ja lisävahingot~~ (sama sääntö, ei muutoksia).
+12. ~~Pomon terveys liittyjän mukaan + kierros~~ (heti liittyessä, `cycScale` säilyy).
+
+**C. Ideajono – ~~käsitelty v4.57~~:** ~~karttamerkki~~, ~~chat-mykistys~~, ~~hylätty hautakasa~~ (1 h), ~~isännän tallennus siirroista~~, ~~pomomusiikki
+vieraalla~~ (toimi jo), ~~uusiutumisjono vieraan tilassa~~ (korjattu). **Ei tehty (PÄÄTÖS):** anto-/kauppaikkuna – pudotus maahan + varaus riittää, suora siirto
+vaatisi kaksivaiheisen kirjanpidon (kopioriski).
+
+**Uudet avoimet (v4.57):** QR myös vieraalle ("kutsu kaveri"); isännälle näkymä hylätyistä hautakasoista; kun kaikki on testattu oikeilla laitteilla,
+käyttäjän päätös: onko moninpeli "valmis" (ks. Vaihe 8 › Valmis / puuttuu).
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 
@@ -400,11 +421,30 @@ Kriittinen läpikäynti (mitä yhteistyöselviytymispeleissä on aina ja mitä t
   näyttää lukijan oman saaliin, uuden voi tehdä; kanteen lukija ja selitys.
 - Ideajono: yhteinen karttamerkki ("tule tänne"), pelaajan mykistys chatissa, antoikkuna, QR-koodi ja suora liittymislinkki (käyttäjän idea 16.12.).
 
+### Vaihe 8 – tilannekatsaus ja reiluus (valmis v4.57, m0.14)
+
+Ajastettu ajo 17.12. (käyttäjä: "katso mitä moninpelin kannalta on valmis ja mitä ei, optimointi, 1 vs 2 vs 3 pelaajaa, läpäistävyys, ohjeet").
+- **Liittyminen:** liittymislinkki `?liity=KOODI` ja QR-koodi isäntäkortissa (`js/netqr.js`, oma kooderi, ei ulkoisia palveluja). Puhelimella jakovalikko.
+- **Reiluus pelaajamäärän mukaan (PÄÄTÖS):** pomon saalis jokaiselle omana (varaus 2 min), hiidenkivi arkuissa × pelaajat, vartijan sydän jokaiselle;
+  avaimet ja sinetti yksittäisinä (portti aukeaa yhteisesti). Pomon terveys päivittyy heti liittyessä, kierroksen lisävoima säilyy.
+- **Läpäistävyys 1/2/3 pelaajalla (tarkistettu):** avainketju ja varareitit (`alt`, `portalAutoOpen`) toimivat isännän kirjanpidolla; kadonneet arvoesineet
+  lasketaan isännän maailmasta + vieraiden pidoista (`netValHeld`) ja palautetaan arkkuun (`relocateValuable`); arkkujen täyttö (`peaceRefill`) yhteinen;
+  viholliset yhdessä −50 %, olennot −30 %; armosääntö pelaajittain; uni vaatii kaikki ulkona olevat; kierros ja loppujakso kaikilla.
+- **Optimointi (mitattu 3 pelaajaa, 24–36 olentoa):** isäntä lähettää 6–8 kt/s yhteensä (olentojen tila ~75 %), vieras 0,1–0,2 kt/s; verkkokoodi
+  0,3–0,6 ms/ruutu hitaassa testiympäristössä. Toisen pelaajan toiminta ei rasita muita: olentojen tila vain pelaajan ympäriltä (`NM_NEAR`/`NM_FAR`),
+  synnytys pelaajittain ryhmärajoin. Lisäoptimointia ei tarvita nyt.
+- **Yhteispeli:** karttamerkki (oikea klikkaus / pitkä painallus), chat-mykistys, hylätty hautakasa vapautuu (omistaja poissa + 1 h), isäntä tallentaa
+  vieraan isojen siirtojen jälkeen, uusiutuminen myös vieraan tilassa, lopputekstit aina "Sinulle".
+- **Valmis / puuttuu:** moninpeli kattaa koko pelin kulun (maailma, olennot, rakentaminen, luolastot, pomot, uni, loppu, kierrokset, yhteyden palautus).
+  Puuttuu vain: suora yhteys ei aukea kaikissa verkoissa (kohta 6, TURN-palvelin = maksullinen → käyttäjän päätös), kauppaikkuna (ei tehdä),
+  testaus oikeilla laitteilla useammalla pelaajalla (käyttäjä).
+
 ## 4. Tasapaino ja säännöt
 
 - Fysiikka ja säännöt samat kuin yksinpelissä (CLAUDE.md: alusta ei muuta pelilogiikkaa).
 - Olentojen määrä (v4.48 → v4.55): kaukana toisistaan jokaisen ympärillä sama tiheys kuin yksinpelissä; yhdessä olentoja summa −30 % ja vihollisia summa −50 %.
 - Pomot (v4.55): terveys 2 pelaajalla 1,5×, 3 pelaajalla 2,3×; armosääntö: jokainen pelaaja kaatuu samalle pomolle 2 kertaa.
+- Saalis (v4.57): pomon saalis jokaiselle omana (varaus `NB_RSV_T` 120 s), hiidenkivi arkuissa × pelaajat, vartijan sydän jokaiselle; avaimet yksittäisinä.
 
 ## 5. Testaus
 

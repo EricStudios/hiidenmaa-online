@@ -21,9 +21,13 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
    (näkyy myös taukovalikossa ja Moninpeli-näkymässä).
    - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: Esc → Moninpeli →
      **Avaa tämä maailma moninpeliin**.
-3. **Kaveri:** Moninpeli → kirjoita nimi ja koodi → **Liity peliin**.
+   - **Liittymislinkki ja QR-koodi (v4.57):** isännän Moninpeli-näkymässä on QR-koodi ja nappi **Kopioi liittymislinkki** (puhelimella jakovalikko).
+     Kaveri skannaa koodin puhelimen kameralla tai avaa linkin → peli aukeaa ja liittyy suoraan (jos nimi puuttuu, peli pyytää sen ensin).
+     Jos puhelin ei lue koodia, napauta sitä: se vaihtuu mustavalkoiseksi. Linkki toimii vain, kun isäntä on pelissä.
+3. **Kaveri:** Moninpeli → kirjoita nimi ja koodi → **Liity peliin** (tai avaa isännän linkki / skannaa QR-koodi).
 4. Pelatkaa. Puut, kivet, marjat, maassa olevat tavarat, rakennukset, arkut, nuotiot, maanmuokkaus, taimet, pihka ja leirit ovat yhteisiä,
-   samoin kellonaika, sää ja salamat. Arkkua voi käyttää yksi kerrallaan. Vieraana ei vielä voi mennä luolastoon eikä nukkua (tulossa).
+   samoin kellonaika, sää ja salamat. Arkkua voi käyttää yksi kerrallaan. Hautakumpu, ulottuvuudet ja pomot toimivat kaikilla; yö kuluu, kun kaikki ulkona olevat ovat sängyssä.
+   Pomoilla on enemmän terveyttä useammalla pelaajalla, ja pomon saalis arvotaan jokaiselle omakseen (varattu omistajalleen 2 min).
    Kummallakin on omat grafiikka-asetukset – ne eivät vaikuta toiseen. **Chat:** paina Enter, kirjoita, Enter lähettää (puhelimella Lisää › Chat). Nimen voi vaihtaa kesken pelin (Esc → Moninpeli → Nimesi).
    Isäntä voi Moninpeli-valikossa **lukita** pelin (uudet eivät pääse mukaan) tai arpoa **uuden koodin**. Vain isäntä voi pysäyttää pelin – silloin se pysähtyy kaikilla. Isännän maailma tallentuu isännän laitteelle (Moninpeli-listaan). Kaverin omat maailmat eivät muutu.
    **Oma hahmo:** jokaisella on oma reppu, varusteet, taso ja saavutukset. Kaverin hahmo tallentuu kaverin omalle laitteelle, ja kun hän liittyy samaan

@@ -547,6 +547,20 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   työpenkillä. Kansilehdellä "Lukija: nimi" ja selitys.
 - **Kylmä ja lämmin moninpelissä (v4.56):** jokainen laskee oman tilansa yhteisistä tiedoista (tulet, hiillos, rakennukset, kodin lämpö, sää, yö) – sama sääntö kuin
   yksinpelissä; toisen pelaajan nuotio lämmittää sinuakin, soihtu kädessä ei lämmitä ketään. Hytinä kuuluu muille.
+- **Liittymislinkki ja QR-koodi (v4.57):** isännän Moninpeli-näkymässä QR-koodi (tummanruskea pergamentilla, napautus = mustavalkoinen, palaa teemaan näkymään
+  palatessa) ja **Kopioi liittymislinkki** (puhelimella jakovalikko). Linkki `…/?liity=KOODI` avaa pelin ja liittää suoraan, jos nimi on asetettu; muuten koodi
+  on valmiina kentässä ja peli pyytää nimen. Toimii vain, kun isäntä on pelissä. QR luodaan pelissä itse (ei ulkoisia palveluja).
+- **Pomon saalis pelaajittain (v4.57):** moninpelissä pomon saalis arvotaan jokaiselle pelissä olevalle omana eränä; erä on varattu omistajalleen 2 min
+  ("Varattu pelaajalle X – vapautuu n s kuluttua"), sen jälkeen kenen tahansa. Arkkujen hiidenkivet × pelaajamäärä avaushetkellä; Kalmanvartijan sydän
+  jokaiselle. Avaimet ja Kalmon sinetti ovat yksittäisiä (portti aukeaa kaikille yhteisesti).
+- **Pomon terveys (v4.57):** päivittyy heti, kun pelaaja liittyy tai lähtee (osuus säilyy); herätetyn kierroksen lisävoima pysyy mukana.
+- **Karttamerkki (v4.57):** isolla kartalla oikea klikkaus (puhelimella pitkä painallus) merkitsee paikan kaikkien kartalle ja minikartalle 2 minuutiksi
+  (pelaajan väri); chatissa jokaiselle oma suunta ja matka. Yksi merkki per pelaaja, enintään 2 s välein.
+- **Chat-mykistys (v4.57):** Moninpeli-näkymän pelaajarivillä Mykistä / Poista mykistys – viestit piiloon vain sinulta, istunnon ajan.
+- **Hylätty hautakasa (v4.57):** toisen pelaajan hautakasa vapautuu kaikille, kun omistaja ei ole pelissä ja kasa on ollut olemassa tunnin peliaikaa
+  (ilmoitus chatissa). Omistajan palatessa kasa on taas vain hänen.
+- **Isännän tallennus (v4.57):** isäntä tallentaa 6–45 s vieraan arkku-, löytöarkku-, poiminta- tai purkusiirron jälkeen.
+- **Uusiutuminen (v4.57):** Hautakummun ja ulottuvuuksien olennot uusiutuvat jonosta myös, kun siellä on vain vieras.
 - **PvP-tarkistukset (v4.55):** torjuttu pelaajan isku kuluttaa kilpeä ja vähentää vahinkoa täsmälleen kuten olennon isku (sama `hurtPlayer`); lyöntietäisyys on aseen
   ulottuma + pelaajan säde 0,38 m (sama kaava kuin olennoilla, joilla säde on lajin oma).
 - **Nukkuminen yhdessä (v4.53, vaihe 6):** sänkyyn mennään kuten yksinpelissä, mutta yö kuluu vasta, kun kaikki elossa ja ulkona olevat pelaajat ovat sängyssä.
@@ -1673,7 +1687,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Kappaleen loputtua: hallinta pois, maailma pysähtyy ja häipyy mustaan (3 s). **Lopputekstit** = lopputekstien kappale (104 s) + 15 s, ei ohitettavissa: mustavalkoinen kuva, valokiilat ja pöly
   koko ruudulla, pieni HIIDENMAA-logo listan yläpäässä, keskellä pieni suomenkielinen teksti (otsikot Cinzel, nimet EB Garamond, otsikko 2 px nimiä isompi), isot välit (osastojen välissä n. 12 riviä; saman tehtävän nimet allekkain).
   22 osastoa, 92 ryhmää ja 287 tarkkaa tehtävää (v3.69; v3.63: 1–4 nimeä tehtävää kohden, samaan aiheeseen liittyvät tehtävät tiiviisti peräkkäin, ryhmien välissä n. 4 riviä), 192 nimeä, keksityt kansainväliset nimet (kiinalaiset muodossa “Kutsumanimi” merkit (pinyin)). Sivuilla 23 mustavalkoista pelikuvaa + pelaajan 3 omaa kuvaa nousevat
-  hitaammin kuin teksti. Lopussa "Suurimmat kiitokset:" + seikkailijan nimi (tai "Sinulle"). Automaattitallennus 4 s ennen loppua.
+  hitaammin kuin teksti. Lopussa "Suurimmat kiitokset: Sinulle" (v4.57: aina, ei seikkailijan nimeä). Automaattitallennus 4 s ennen loppua.
   v3.69: logon alla ennen tekijöitä kappale (kiitos pelaajalle + yksi virke tarinan synnystä); tehtävien perässä pieni lyhenne (SFX, ADR, AD, DP, DIT, VFX, UI, QA …); osasto
   Kamera ja valaisu; elokuvatuotannon tehtävät (apulaisohjaajat, kamera-assistentit, jälkiäänitys, M&E-miksaus …). Viimeisenä kiitosten alla tekijänoikeudet: © 2026 EricStudios ja
   KSPK-Tech, kaikki oikeudet pidätetään, luvaton kopiointi kielletty, fiktiolauseke ja kolmannen osapuolen lisenssit (three.js, fontit); rulla pysähtyy niin, että molemmat näkyvät.

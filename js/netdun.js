@@ -29,6 +29,11 @@ function ndFx(dim,e){if(!netHost()||!nwAny()||!nwFin(+e.x,+e.z))return;e.dm=dim;
 
 /* ---------------- ISÄNTÄ ---------------- */
 function ndOcc(){const o=new Set();if(P.inDun)o.add(String(P.realm||'dun'));for(const T of NMOB.tg.values())if(T.dim==='dun'||REALMS[T.dim])o.add(T.dim);return o;}
+/* v4.57 uusiutumisjono (dungeons.js mobRespawnTick): alue 'barrow' = tila 'dun'; ladattu = isäntä tai vieras siellä; lähellä = kuka tahansa tilan pelaaja */
+function ndAreaDim(a){return a==='barrow'?'dun':a;}
+function ndAreaLive(a){return netHost()&&ND.live.has(ndAreaDim(a));}
+function ndAreaNear(a,x,z,R){const d=ndAreaDim(a),r2=R*R;if(P.inDun&&String(P.realm||'dun')===d&&dist2(x,z,P.pos.x,P.pos.z)<r2)return true;
+  if(!netHost())return false;for(const T of NMOB.tg.values())if(T.dim===d&&!T.dead&&dist2(x,z,T.pos.x,T.pos.z)<r2)return true;return false;}
 function ndHas(d){return mobs.some(m=>m.dun&&!m.dead&&nmMDim(m)===d);}
 function ndLoad(d){if(d==='dun'){dunSpawnAll();return;}if(!REALMS[d])return;const R=ensureRealm(d);if(ndHas(d))return;   /* jo auki (esim. moninpeli avattiin ulottuvuudessa) */
   if(R.spw){R.spw.t=SPW_T-2;R.spw.list=[];}spawnRealmMobs(d);}
