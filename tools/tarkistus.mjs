@@ -2419,6 +2419,24 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.58 (m0.15) QR-koodi: teemana leimattu ruskea pyöreämoduulinen, napautus = perinteinen mustavalkoinen 1,5 × ilman uudelleenpiirtoa (kortti venyy sulavasti), ei "Skannaa"-tekstiä; vieritys säilyy uudelleenpiirrossa; kartan muiden pelaajien nuoli kulkusuuntaan; iPhone-ohje kotinäytön sovellukseen; kaatuminen syineen kaikkien chattiin',()=>{const e=[];
+    for(const f of ['netQrToggle','qrTip','qrFinderD','nmScroller','netLiityIosTab','netDeathNote','pvDeathTxt'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    if(!String(playerDie).includes('netDeathNote')||!String(pvRelay).includes("'kd'")||!String(netPfxShow).includes("'kd'"))e.push('kaatumisilmoitus koukku');
+    for(const k of ['mob','boss','drown','fire','fall','tree','hunger','void','hit']){const t=pvDeathTxt('x',{c:k,n:'Kalmanvartija ja hyvin pitkä nimi'});if(!/kaatui|hukkui|paloi|putosi|jäi|nääntyi/.test(t)||t.length>90)e.push('kuolinteksti '+k);}
+    {const q=NETPV.q.length;netDeathNote({k:'mob',n:'Susi'});if(NETPV.q.length!==q)e.push('kaatumisilmoitus yksinpelissä');}
+    const t0=qrSvg('https://x.y/?liity=ABC234',0),t1=qrSvg('https://x.y/?liity=ABC234',1);
+    if(!/class="qrT"/.test(t0)||!/#55301a/.test(t0)||!/fill-rule="evenodd"/.test(t0)||!t0.includes('a.26 .26'))e.push('teeman koodi');
+    if(!/class="qrB"/.test(t1)||!/crispEdges/.test(t1)||!/fill="#000"/.test(t1))e.push('mustavalkoinen');
+    if(/Skannaa/.test(String(netQrHtml)))e.push('Skannaa-teksti');
+    if(/netMenuRender/.test(String(netQrBind)+String(netQrToggle)))e.push('vaihto piirtää näkymän uudelleen');
+    if(!String(netMenuRender).includes('nmScroller'))e.push('vieritys ei säily');
+    if(!String(netMapPlayers).includes('g.rotate(-(s.r||0));')||/rotate\(-\(s\.r\|\|0\)\)\+Math\.PI|rotate\(-\(s\.r\|\|0\)\+Math\.PI/.test(String(netMapPlayers)))e.push('kartan nuolen suunta');
+    {const M=document.getElementById('menu'),d=document.createElement('div');d.className='netQr';d.style.transition='none';M.appendChild(d);const w0=parseFloat(getComputedStyle(d).width);d.classList.add('bw');const w1=parseFloat(getComputedStyle(d).width);d.remove();   /* valikko voi olla piilossa → laskettu arvo, ei offsetWidth */
+      if(w0!==136||w1!==204)e.push('koko '+w0+'→'+w1);}
+    {const r=document.createElement('div');r.className='netBox netTop';r.style.transition='none';document.getElementById('menu').appendChild(r);const a=getComputedStyle(r).getPropertyValue('--nmW').trim();r.classList.add('qrBig');const b=getComputedStyle(r).getPropertyValue('--nmW').trim();r.remove();
+      if(a!=='280px'||b!=='212px')e.push('nimisarake '+a+'→'+b);}
+    if(netLiityIosTab()&&!/iPhone|iPad|iPod/.test(navigator.userAgent))e.push('iOS-tunnistus');
+    return e.length?'virhe '+e.join(', '):true;});
   t('v4.57 (m0.14) vaihe 8: QR-koodi + liittymislinkki, lopputekstit aina "Sinulle", pomon saalis pelaajittain (varaus), hiidenkivi × pelaajat, pomon terveys + kierros, uusiutuminen vieraan tilassa, karttamerkki, mykistys, hylätty hautakasa, tallennus siirroista; yksinpeli ennallaan',()=>{const e=[];
     for(const f of ['qrMake','qrSvg','qrPen','netJoinUrl','netLiityGrab','netLiityTick','netQrHtml','netQrBind','nbLootOwners','nbLootRsv','nbRsvRec','nbRsvSet','nbRsvBlock','nbRsvOther','nbScarceMul','nbPlayerN','nbHpNow',
       'ndAreaLive','ndAreaNear','ncoPinPlace','ncoPinSet','ncoPinDraw','ncoPinHost','ncoMuted','ncoMuteToggle','ncGraveFreeNow','ncGraveFreeTick','nwSaveSoon','nwSaveTick'])if(typeof window[f]!=='function')e.push('puuttuu '+f);

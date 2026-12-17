@@ -44,10 +44,29 @@ function qrPen(M){const N=M.length;let p=0,dark=0;const row=(get)=>{let run=1;fo
     const s=[];for(let i=0;i<N;i++)s.push(get(i)?1:0);const t=s.join('');let q=t.indexOf('1011101');while(q>=0){const a=t.slice(Math.max(0,q-4),q),b=t.slice(q+7,q+11);if(q<4||/^0000$/.test(a)||q+11>N||/^0000$/.test(b))p+=40;q=t.indexOf('1011101',q+1);}};
   for(let y=0;y<N;y++){row(i=>M[y][i]);row(i=>M[i][y]);for(let x=0;x<N;x++){if(M[y][x])dark++;if(x<N-1&&y<N-1){const c=M[y][x];if(M[y][x+1]===c&&M[y+1][x]===c&&M[y+1][x+1]===c)p+=3;}}}
   return p+10*Math.floor(Math.abs(dark*20/(N*N)-10));}
-/* SVG: hiljainen reuna 4 moduulia; väri teeman mukaan tai mustavalkoinen */
-function qrSvg(text,bw){const M=qrMake(text);if(!M)return '';const N=M.length,S=N+8,dk=bw?'#000':'#2b1a0e',lt=bw?'#fff':'#eadcb6';let d='';
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+4} ${y+4}h1v1h-1z`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" role="img" aria-label="QR-koodi liittymislinkkiin"><rect width="${S}" height="${S}" fill="${lt}"/><path d="${d}" fill="${dk}"/></svg>`;}
+/* SVG: hiljainen reuna 4 moduulia.
+   v4.58 käyttäjä: teeman koodi pyöristetyistä neliöistä, ruskea muste "leimattuna" pergamenttiin (musteen kuviointi + painauma, paperin syy,
+   kuluneet reunat vain hiljaisella alueella – moduulien muoto ja paikka eivät muutu, joten lukeminen säilyy). bw = perinteinen terävä musta/valkoinen. */
+function qrFinderD(x,y){const r=(X,Y,w,R)=>`M${X+R} ${Y}h${w-2*R}a${R} ${R} 0 0 1 ${R} ${R}v${w-2*R}a${R} ${R} 0 0 1 -${R} ${R}h-${w-2*R}a${R} ${R} 0 0 1 -${R} -${R}v-${w-2*R}a${R} ${R} 0 0 1 ${R} -${R}z`;
+  return r(x,y,7,1.6)+r(x+1,y+1,5,1)+r(x+2,y+2,3,.8);}   /* evenodd: rengas + keskus */
+function qrSvg(text,bw){const M=qrMake(text);if(!M)return '';const N=M.length,S=N+8;
+  if(bw){let d='';for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x])d+=`M${x+4} ${y+4}h1v1h-1z`;
+    return `<svg class="qrB" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" shape-rendering="crispEdges" role="img" aria-label="QR-koodi liittymislinkkiin"><rect width="${S}" height="${S}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;}
+  const inF=(x,y)=>x<7&&y<7||x>=N-7&&y<7||x<7&&y>=N-7;let d='';
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(M[y][x]&&!inF(x,y)){const X=x+4.04,Y=y+4.04;d+=`M${X+.26} ${Y}h.4a.26 .26 0 0 1 .26 .26v.4a.26 .26 0 0 1 -.26 .26h-.4a.26 .26 0 0 1 -.26 -.26v-.4a.26 .26 0 0 1 .26 -.26z`;}
+  const f=qrFinderD(4,4)+qrFinderD(N-3,4)+qrFinderD(4,N-3),id='q'+(qrSvg.n=(qrSvg.n||0)+1);
+  return `<svg class="qrT" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" role="img" aria-label="QR-koodi liittymislinkkiin"><defs>`
+    +`<filter id="${id}p" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="7" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="1.6"/></filter>`
+    +`<filter id="${id}g"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .3  0 0 0 0 .16  0 0 0 .22 -.04"/><feComposite in2="SourceGraphic" operator="in"/></filter>`
+    +`<filter id="${id}i" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="3" result="n"/>`
+    +`<feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.45 1.2" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="ink"/>`
+    +`<feGaussianBlur in="SourceAlpha" stdDeviation=".12" result="b"/><feOffset in="b" dx="-.1" dy="-.12" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/>`
+    +`<feFlood flood-color="#1e0d03" flood-opacity=".55"/><feComposite in2="e" operator="in" result="sh"/>`
+    +`<feGaussianBlur in="SourceAlpha" stdDeviation=".22" result="b2"/><feOffset in="b2" dx=".08" dy=".1" result="o2"/><feComposite in="o2" in2="SourceAlpha" operator="out" result="e2"/>`
+    +`<feFlood flood-color="#fff4d8" flood-opacity=".38"/><feComposite in2="e2" operator="in" result="hl"/><feMerge><feMergeNode in="hl"/><feMergeNode in="ink"/><feMergeNode in="sh"/></feMerge></filter></defs>`
+    +`<rect x=".8" y=".8" width="${S-1.6}" height="${S-1.6}" rx="2.4" fill="#e4cf9f" filter="url(#${id}p)"/>`
+    +`<rect x=".8" y=".8" width="${S-1.6}" height="${S-1.6}" rx="2.4" fill="#000" filter="url(#${id}g)"/>`
+    +`<g fill="#55301a" filter="url(#${id}i)"><path d="${d}"/><path d="${f}" fill-rule="evenodd"/></g></svg>`;}
 
 /* ---------------- liittymislinkki ---------------- */
 function netJoinUrl(code){let u;try{u=new URL(location.href);}catch(e){return '';}u.hash='';const q=new URLSearchParams();
@@ -63,10 +82,18 @@ function netLiityTick(){if(!NETQ.pend)return;if(typeof state==='undefined'||stat
   try{if(sessionStorage.getItem('hmo_netjoin'))return;}catch(e){}
   const c=NETQ.pend;NETQ.pend='';try{sessionStorage.removeItem('hmo_liity');}catch(e){}setMenuView('net');netMenuRender();const inp=$('#netJoinC');if(inp)inp.value=c;
   if(netCleanName(pNameDef())){netStatus(`Liitytään peliin ${c}…`);const b=$('#bNetJoin');if(b)b.click();}
-  else{netStatus('Kirjoita nimesi ja paina Liity peliin.');const n=$('#netName');if(n){n.focus();n.classList.add('need');}}}
-function netQrHtml(){if(NET.mode!=='host'||!NET.code)return '';const url=netJoinUrl(NET.code),svg=qrSvg(url,NETQ.bw);if(!svg)return '';
-  return `<div class="netQr${NETQ.bw?' bw':''}" id="netQr" title="Napauta: ${NETQ.bw?'teeman värit':'mustavalkoinen (jos puhelin ei lue)'}">${svg}<span>Skannaa puhelimella</span></div>`;}
-function netQrBind(el){const q=el.querySelector('#netQr');if(q)q.onclick=()=>{NETQ.bw=NETQ.bw?0:1;netMenuRender();};
+  else{netStatus('Kirjoita nimesi ja paina Liity peliin.'+(netLiityIosTab()?` Pelaatko kotinäytön sovelluksella? Avaa se ja syötä koodi ${c}.`:''));const n=$('#netName');if(n){n.focus();n.classList.add('need');}}}
+/* v4.58 iPhone/iPad: koodin skannaus avaa aina Safarin, ei kotinäytön sovellusta (iOS ei anna verkkosovelluksen kaapata linkkejä, ja sovelluksella on
+   oma tallennus) → selaimessa ohje syöttää koodi sovelluksessa. Androidilla asennettu sovellus (WebAPK) avautuu linkistä itse, kun osoite on scopen sisällä. */
+function netLiityIosTab(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+  return ios&&!(typeof MOB!=='undefined'&&MOB.pwa);}
+function netQrHtml(){if(NET.mode!=='host'||!NET.code)return '';const url=netJoinUrl(NET.code),t=qrSvg(url,0),b=qrSvg(url,1);if(!t||!b)return '';
+  return `<div class="netQr${NETQ.bw?' bw':''}" id="netQr" role="button" tabindex="0" title="${qrTip()}">${t}${b}</div>`;}
+function qrTip(){return NETQ.bw?'Napauta: teeman värit':'Napauta: perinteinen mustavalkoinen ja suurempi (jos puhelin ei lue)';}
+/* v4.58 vaihto ilman näkymän uudelleenpiirtoa (käyttäjä: kortit liikahtivat): luokka vaihtuu, CSS-siirtymä kasvattaa koodin 1,5-kertaiseksi
+   ja kortti venyy sulavasti molempiin suuntiin (netmenu.js lisää huoneelle qrBig-luokan NETQ.bw:n mukaan) */
+function netQrToggle(q){NETQ.bw=NETQ.bw?0:1;q.classList.toggle('bw',!!NETQ.bw);for(const r of [q.closest('.netRoom'),q.closest('.netTop')])if(r)r.classList.toggle('qrBig',!!NETQ.bw);q.title=qrTip();}
+function netQrBind(el){const q=el.querySelector('#netQr');if(q){q.onclick=()=>netQrToggle(q);q.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();netQrToggle(q);}};}
   const b=el.querySelector('#bNetLink');if(b)b.onclick=()=>{const u=netJoinUrl(NET.code);
     if(typeof MOB!=='undefined'&&MOB.on&&navigator.share){navigator.share({title:'Hiidenmaa Online',text:'Liity peliini Hiidenmaassa:',url:u}).catch(()=>{});return;}   /* puhelimella jakovalikko */
     try{navigator.clipboard.writeText(u).then(()=>netStatus('Liittymislinkki kopioitu – lähetä se kaverille.'),()=>netStatus('Linkki: '+u));}catch(e){netStatus('Linkki: '+u);}};}

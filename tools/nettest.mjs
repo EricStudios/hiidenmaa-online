@@ -354,6 +354,13 @@ try{
     ||JSON.stringify([await g.evaluate(()=>[P.dead,netDeathSpec()]),await h.evaluate(gid=>{const o=NP.get(gid);return o&&[!!o.dD,o.dD&&o.dD.t,o.f.g.rotation.x];},gid)]));
   await h.evaluate(()=>{window.__cs=new Set(corpses.map(c=>c.o));});
   await W(g,()=>state==='dead',null,15000);await g.evaluate(()=>{respawn();P.spawnProt=0;});
+  /* v4.58 käyttäjä: kaatuminen muusta syystä chattiin kaikille syyn kanssa; PvP-kaatuminen vain kerran (oma rivi 'k') */
+  {const gnm=await g.evaluate(()=>NET.name),pvN=await h.evaluate(n=>NETC.lines.filter(x=>x.sys&&x.m.startsWith(n+' ')&&!/liittyi/.test(x.m)).length,gnm);
+    await W(g,()=>!P.dead&&state==='play',null,15000);await sleep(400);
+    await g.evaluate(()=>{P.invul=0;P.spawnProt=0;NETPV.protU=0;P.lastMob={n:'Susi',type:'susi',boss:false,t:playTime};hurtPlayer(9999,P.pos.x+1,P.pos.z);});
+    ok('v4.58 kaatuminen olennolle: muille chattiin "<nimi> kaatui – Susi oli vahvempi.", PvP-kaatuminen (myös palaessa) vain kerran',pvN===1&&await W(h,n=>NETC.lines.some(x=>x.sys&&x.m===n+' kaatui – Susi oli vahvempi.'),gnm,10000)
+      ||JSON.stringify([pvN,await h.evaluate(()=>NETC.lines.filter(x=>x.sys).slice(-3).map(x=>x.m))]));
+    await W(g,()=>state==='dead',null,15000);await g.evaluate(()=>{respawn();P.spawnProt=0;});}
   ok('v4.52 herätessä ruumis jää maahan muille ja hahmo nousee pystyyn',await W(h,([gid,n])=>{const o=NP.get(gid);return !!o&&!o.dD&&o.f.g.rotation.x===0&&corpses.some(c=>!__cs.has(c.o));},[gid,0],15000)
     ||JSON.stringify(await h.evaluate(gid=>{const o=NP.get(gid);return [!!o.dD,o.f.g.rotation.x,corpses.length];},gid)));
   /* v4.52 toisen pelaajan äänet: toimintaääni −30 %, suun ääni vielä −30 %, paikka hahmossa */
@@ -857,7 +864,7 @@ try{
       const N0=window.nbHpN;let d=0,e=0;try{window.nbHpN=()=>n+1;nbHpScale(m);d=m.maxHp;window.nbHpN=N0;nbHpScale(m);e=m.maxHp;}finally{window.nbHpN=N0;mobRemove(m);if(boss===m)boss=null;}   /* pelaaja liittyy ja lähtee */
       return a===Math.round(Math.round(b*k)*nbHpK(n))&&c===Math.round(a*1.4)&&Math.abs(d-c/nbHpK(n)*nbHpK(n+1))<=2&&Math.abs(e-c)<=2||JSON.stringify([b,k,n,a,c,d,e]);}));
   ok('v4.57 QR-koodi ja liittymislinkki isännän Moninpeli-näkymässä, napautus mustavalkoiseksi, palaa teemaan',await h6.evaluate(()=>{pauseGame();setMenuView('main');setMenuView('net');const q=document.querySelector('#netQr svg'),l=document.querySelector('#bNetLink');
-      const u=netJoinUrl(NET.code);const r=!!q&&!!l&&new RegExp('[?&]liity='+NET.code+'$').test(u)&&/fill="#2b1a0e"/.test(q.outerHTML);document.querySelector('#netQr').click();const bw=/fill="#000"/.test(document.querySelector('#netQr svg').outerHTML);
+      const u=netJoinUrl(NET.code);const r=!!q&&!!l&&new RegExp('[?&]liity='+NET.code+'$').test(u)&&/fill="#55301a"/.test(q.outerHTML);const q0=document.querySelector('#netQr');q0.click();const bw=document.querySelector('#netQr')===q0&&q0.classList.contains('bw')&&/fill="#000"/.test(q0.querySelector('.qrB').outerHTML)&&q0.closest('.netRoom').classList.contains('qrBig');   /* v4.58 vaihto ilman uudelleenpiirtoa */
       setMenuView('main');setMenuView('net');const back=NETQ.bw===0;setMenuView('main');document.getElementById('bResume').click();return r&&bw&&back||JSON.stringify([!!q,!!l,u,bw,back]);}));
   {const full=await h6.evaluate(()=>[...NET.conns.values()].filter(x=>x.joined).length>=NET_MAX-1);
   if(full)ok('v4.57 liittymislinkki: avaus liittää suoraan (ohitettu: peli täynnä)',true);

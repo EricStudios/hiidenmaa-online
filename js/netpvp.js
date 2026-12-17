@@ -26,6 +26,11 @@ function netPvpTick(){if(NETPV.mode!==NET.mode){NETPV.mode=NET.mode;NETPV.on=fal
 function netFxEv(e){if(pvOn()&&NETPV.q.length<12)NETPV.q.push(e);}
 /* oma osuma (hurtPlayer): veri ja numero muille; osumaäänen laji tarkentuu samassa ruudussa (audio.js tgHit → netFxCat) */
 function netFxHurt(d,hx,hz){if(!pvOn())return;NETPV.qT=playTime;netFxEv({k:'h',d:Math.round(d),hx:nwR(hx),hz:nwR(hz),by:NETPV.by||''});}
+/* v4.58 käyttäjä ("miten kuoleminen toimii ja näkyy toisilla"): muutkin kuin PvP-kaatumiset kaikkien chattiin syyn kanssa ({k:'kd'}, PvP:llä oma 'k') */
+const PV_DEATH_TXT={mob:n=>`kaatui – ${n} oli vahvempi`,boss:n=>`kaatui – ${n} oli vahvempi`,drown:()=>'hukkui',fire:()=>'paloi',fall:()=>'putosi kuoliaaksi',
+  tree:()=>'jäi kaatuvan puun alle',hunger:()=>'nääntyi nälkään',void:()=>'putosi tyhjyyteen',hit:()=>'kaatui'};
+function netDeathNote(c){if(!pvOn()||!c||c.k==='pvp'||NETPV.by)return;   /* PvP-iskun aikana (myös palaessa) vain 'k'-rivi */netFxEv({k:'kd',c:PV_DEATH_TXT[c.k]?c.k:'hit',n:String(c.n||'').slice(0,24)});}
+function pvDeathTxt(id,e){const f=PV_DEATH_TXT[e.c]||PV_DEATH_TXT.hit,n=String(e.n||'').replace(/[<>]/g,'').slice(0,24)||'vihollinen';return `${pvName(id)} ${f(n)}.`.slice(0,90);}
 function netFxCat(cat,x,z){if(!pvOn()||NETPV.qT!==playTime||Math.abs(x-P.pos.x)>.01||Math.abs(z-P.pos.z)>.01)return;const e=NETPV.q[NETPV.q.length-1];if(e&&e.k==='h')e.c=String(cat).slice(0,16);}
 
 /* ---------------- PvP: lyöjä ---------------- */
@@ -78,13 +83,14 @@ function netBgStep(dt){if(typeof NET==='undefined'||NET.mode==='off'||!started||
 /* ---------------- tapahtumat muille ---------------- */
 /* isäntä: näytä itse ja välitä lähellä oleville (ei lähettäjälle) */
 function pvRelay(id,pos,l){if(id!==NET.id)netPfxShow(id,l);
-  const all=l.some(e=>e&&e.k==='k');   /* kaatuminen chattiin kaikille */
+  const all=l.some(e=>e&&(e.k==='k'||e.k==='kd'));   /* kaatuminen chattiin kaikille (v4.58 myös muut syyt) */
   for(const g of NET.conns.values()){if(!g.joined||g.id===id)continue;const U=NMOB.tg.get(g.id);if(all||U&&dist2(U.pos.x,U.pos.z,pos.x,pos.z)<PV_FX_R*PV_FX_R)netSend(g.r,{t:'pfx',id,l});}}
 function netPvpDataG(d){if(d.t==='pvh'){netPvpApply(d);return true;}if(d.t==='pfx'){if(Array.isArray(d.l))netPfxShow(String(d.id||''),d.l.slice(0,12));return true;}return false;}
 function pvName(id){return id===NET.id?NET.name:NET.names.get(id)||(id===NET.hostId?NET.hostName:'')||'Pelaaja';}
 function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
   for(const e of l){if(!e||typeof e!=='object')continue;
     if(e.k==='k'){const t=e.by===NET.id?`${pvName(id)} kaatui iskuusi.`:`${pvName(id)} kaatui pelaajan ${pvName(String(e.by||''))} iskuun.`;msg(t.slice(0,90));if(typeof chatAdd==='function')chatAdd('',t,true);continue;}
+    if(e.k==='kd'){const t=pvDeathTxt(id,e);msg(t);if(typeof chatAdd==='function')chatAdd('',t,true);continue;}
     if(!o||!o.f.g.visible)continue;const p=o.f.g.position;
     if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
       floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;}

@@ -444,6 +444,7 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
     else if(!P.inDun&&y<.2){const sp=shorePoint(gx,gz);if(sp){gx=sp.x;gz=sp.z;y=sp.y;}}
     makeGrave({x:gx,y,z:gz,items,dim,hid:true});P.graveAt={x:gx,z:gz,dim};if(typeof netGraveMine==='function')netGraveMine(graves[graves.length-1]);}else P.graveAt=null;   /* v4.51 moninpeli: kasa yhteiseen maailmaan (netchar.js) */
   startPlayerDeath(cause.k);   // v1.37 / v2.73: kaatuminen (effects.js)
+  if(typeof netDeathNote==='function')netDeathNote(cause);   /* v4.58 moninpeli: kaatuminen ja syy muiden chattiin (netpvp.js) */
   const bk=P.bossKill,bTip=bk&&bk.mp&&typeof ncoMercyTxt==='function'?ncoMercyTxt(bk):bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
   P.bossKill=null;P.deathCause=null;P.voidDeath=false;
   closeAllForDeath();setTimeout(()=>{closeAllForDeath();if(!P.dead)return;state='dead';releaseLock();deathScreen(cause,bTip,items.length>0);$('#deadS').hidden=false;$('#hud').hidden=true;},wd?3800:cause.k==='void'?1700:3200);   // v2.18 vedessä vajoaminen; v2.73 kaatuminen ja kamera ehtivät näkyä

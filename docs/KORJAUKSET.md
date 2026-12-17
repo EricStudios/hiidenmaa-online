@@ -1523,3 +1523,15 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** nettest "sankarin laatta" ja "vapa muille" epäonnistuivat, vaikka peli toimi oikein.
 - **Syy:** testi rakensi vieraana 21 m päähän (isäntä hylkää yli `NW_BUILD_R` 16 m); virveli vie molemmat kädet, joten kalapakki toiseen käteen riisui vavan.
 - **Ratkaisu:** etäisyydet rajan sisään, vapa ja pakki omina riveinään. **Ennen kuin epäilet peliä, tarkista testin oletukset pelin säännöistä (etäisyys, kädet).**
+
+## 228. Muiden pelaajien nuoli kartalla kulki takaperin (v4.54 → korjattu v4.58)
+- **Oire:** kartalla toisen pelaajan nuoli osoitti päinvastaiseen suuntaan kuin hän käveli.
+- **Syy:** nuolen kärki piirrettiin +y-suuntaan ja kierrettiin lisäksi `+Math.PI`:llä. `P.yaw` = kulkusuunta (sin, cos), kartassa y = z, joten kärki +y ja `rotate(-r)` riittää.
+- **Ratkaisu:** `netMapPlayers` `g.rotate(-(s.r||0))`. Oma nuoli `drawPlayerArrow` käyttää kameran kulmaa (kärki −y, `rotate(-camYaw)`) – älä kopioi sitä pelaajan yaw'lle.
+
+## 229. QR-koodin napautus liikautti Moninpeli-näkymän kortteja (v4.57 → korjattu v4.58)
+- **Oire:** QR:n vaihto mustavalkoiseksi hyppäytti maailmakortteja.
+- **Syy:** napautus kutsui `netMenuRender`ia → koko näkymä `innerHTML`:llä uudelleen (vieritys ja asettelu nollautuivat hetkeksi).
+- **Ratkaisu:** pelkkä luokan vaihto (`netQrToggle`) + CSS-siirtymät; `netMenuRender` säilyttää vierityksen (`nmScroller`). Pieni käyttöliittymän tilanvaihto → luokka, ei uudelleenpiirtoa.
+  QR-paikannuskulmia ei saa pyöristää liikaa (säde 2,1/7 esti lukemisen, 1,6 toimii) – testaa QR-lukijalla aina ulkoasun muutoksen jälkeen.
+

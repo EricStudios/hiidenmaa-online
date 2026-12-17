@@ -97,6 +97,20 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.58 (m0.15) – QR-koodin viimeistely ja kartan nuoli (käyttäjä 17.12.):**
+  QR teemana pyöristetyistä neliöistä, ruskea muste "leimattuna" pergamenttiin (musteen kuviointi, painauma, paperin syy, kuluneet reunat vain hiljaisella alueella).
+  Napautus vaihtaa perinteiseen mustavalkoiseen 1,5 × (136 → 204 px) **ilman näkymän uudelleenpiirtoa** (ennen kortit liikahtivat): ristihäivytys + kasvu 0,45 s,
+  kortti venyy sulavasti molempiin suuntiin, leveässä asettelussa nimisarake kapenee saman verran (`--nmW` 280 → 212 px), joten painikkeet eivät rivity.
+  Teksti "Skannaa puhelimella" pois. Paikannuskulmien pyöristys rajattu (1,6/1/0,8): voimakkaampi (2,1) esti lukemisen – QR-lukija testasi koot 136–400 px.
+  Muiden pelaajien nuoli kartalla oli 180° väärin (kulki takaperin) → korjattu. `netMenuRender` säilyttää vierityksen.
+  **Kotinäytön sovellus ja QR (käyttäjän kysymys):** Androidilla asennettu sovellus (Chrome WebAPK) avautuu linkistä itse, kun osoite on sovelluksen alueella
+  (`scope` /hiidenmaa-online/ – linkki on). iPhonessa ei ole keinoa: iOS avaa linkit aina Safarissa, ja kotinäytön sovelluksella on oma tallennus →
+  Safarissa (ilman nimeä) ohje "Pelaatko kotinäytön sovelluksella? Avaa se ja syötä koodi X" (`netLiityIosTab`).
+  **Kuolema ja äänet muille (käyttäjä: "katso miten kuoleminen toimii ja näkyy toisilla … äänet kuten halusin"):** tarkistettu kahdella selaimella
+  molempiin suuntiin: kaatuminen alkaa alusta ja päätyy maahan samaan suuntaan, kuolinhuuto kuuluu muille, hautakasa näkyy, herännyt pystyssä;
+  toimintaäänet muille −30 % (`NP_SND_K`), suun äänet −51 % (× `NP_VOICE_K`). **Uutta:** kaatuminen muusta kuin PvP-iskusta kaikkien chattiin syyn
+  kanssa ("Matti kaatui – Susi oli vahvempi.", "Isäntä hukkui.") – `netDeathNote` (player.js `playerDie`) → `{k:'kd'}` → `pvDeathTxt`; ennen tieto vain PvP:stä.
+  PvP-isku palavaan pelaajaan antoi ensin kaksi riviä ("paloi" + "kaatui iskuusi") → `netDeathNote` ohittaa, kun `NETPV.by` on asetettu (nettest löysi).
 - **Versio 4.57 (m0.14) – vaihe 8: tilannekatsaus, QR ja liittymislinkki, reiluus pelaajamäärän mukaan (ajastettu ajo 17.12.):**
   **PR 15:n testivirheet:** kolme oli testin omia (virveli vie molemmat kädet → pakki riisui vavan; vieras rakensi laatan yli `NW_BUILD_R` 16 m päähän),
   ulottuvuuspomon kaato satunnainen (yksi isku voi jäädä `NM_HIT_RATE`-rajaan → testi lyö uudelleen), onkirivi 3 → 6 uusintaa. Peliä ei tarvinnut muuttaa.
@@ -1125,6 +1139,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.58 = m0.15 (QR-koodin ulkoasu ja animaatio, kartan nuoli, 17.12.)
+- netqr.js: `qrSvg(t,0)` = `.qrT` (pyöristetyt moduulit .92/.26, `qrFinderD` evenodd, suodattimet paperi/syy/muste), `qrSvg(t,1)` = `.qrB` terävä; `netQrHtml` molemmat päällekkäin,
+  `netQrToggle` vaihtaa luokat (`.bw`, huone + `.netTop` `qrBig`), `qrTip`, `netLiityIosTab`. netmenu.js `nmScroller` (vieritys talteen), `qrBig` renderöinnissä.
+  css `.netQr` (136/204 px siirtymät), `--nmW`. netcoop.js `netMapPlayers` `rotate(-r)`. KORJAUKSET 228–229.
+- netpvp.js `netDeathNote`/`PV_DEATH_TXT`/`pvDeathTxt`, `{k:'kd'}` kaikille (`pvRelay`), player.js `playerDie`-koukku.
 
 ### v4.57 = m0.14 (Online vaihe 8: QR, liittymislinkki, saalis pelaajittain, karttamerkki, 17.12.)
 - Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms; koodi `sessionStorage` `hmo_liity` uudelleenlatauksen yli), `netQrHtml`/`netQrBind`, `NETQ.bw`

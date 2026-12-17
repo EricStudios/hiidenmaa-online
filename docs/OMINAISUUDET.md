@@ -547,9 +547,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   työpenkillä. Kansilehdellä "Lukija: nimi" ja selitys.
 - **Kylmä ja lämmin moninpelissä (v4.56):** jokainen laskee oman tilansa yhteisistä tiedoista (tulet, hiillos, rakennukset, kodin lämpö, sää, yö) – sama sääntö kuin
   yksinpelissä; toisen pelaajan nuotio lämmittää sinuakin, soihtu kädessä ei lämmitä ketään. Hytinä kuuluu muille.
-- **Liittymislinkki ja QR-koodi (v4.57):** isännän Moninpeli-näkymässä QR-koodi (tummanruskea pergamentilla, napautus = mustavalkoinen, palaa teemaan näkymään
-  palatessa) ja **Kopioi liittymislinkki** (puhelimella jakovalikko). Linkki `…/?liity=KOODI` avaa pelin ja liittää suoraan, jos nimi on asetettu; muuten koodi
+- **Liittymislinkki ja QR-koodi (v4.57, ulkoasu v4.58):** isännän Moninpeli-näkymässä QR-koodi (pyöristetyt neliöt ruskealla "leimattuna" pergamenttiin; napautus =
+  perinteinen mustavalkoinen 1,5 × sulavalla animaatiolla, kortti venyy mukana; palaa teemaan näkymään palatessa) ja **Kopioi liittymislinkki** (puhelimella jakovalikko). Linkki `…/?liity=KOODI` avaa pelin ja liittää suoraan, jos nimi on asetettu; muuten koodi
   on valmiina kentässä ja peli pyytää nimen. Toimii vain, kun isäntä on pelissä. QR luodaan pelissä itse (ei ulkoisia palveluja).
+  Androidilla asennettu sovellus avautuu linkistä; iPhonessa linkki aukeaa aina Safarissa (ohje syöttää koodi kotinäytön sovelluksessa).
+  Muiden pelaajien nuoli kartalla osoittaa kulkusuuntaan (v4.58).
+- **Kaatuminen muille (v4.52, ilmoitus v4.58):** toisen pelaajan hahmo kaatuu pehmeästi samaan suuntaan kuin hänellä itsellään, kuolinhuuto kuuluu ja
+  hautakasa näkyy; kaikkien chattiin tulee syy ("Matti kaatui – Susi oli vahvempi.", "hukkui", "paloi", "putosi kuoliaaksi" …; PvP: "kaatui pelaajan X iskuun").
 - **Pomon saalis pelaajittain (v4.57):** moninpelissä pomon saalis arvotaan jokaiselle pelissä olevalle omana eränä; erä on varattu omistajalleen 2 min
   ("Varattu pelaajalle X – vapautuu n s kuluttua"), sen jälkeen kenen tahansa. Arkkujen hiidenkivet × pelaajamäärä avaushetkellä; Kalmanvartijan sydän
   jokaiselle. Avaimet ja Kalmon sinetti ovat yksittäisiä (portti aukeaa kaikille yhteisesti).
