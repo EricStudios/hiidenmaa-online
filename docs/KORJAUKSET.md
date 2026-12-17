@@ -1619,3 +1619,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 244. Asetusten "oletus"-merkki ei lähtenyt, kun liukuria liikutti (→ korjattu v4.62)
 - **Syy:** merkki piirrettiin vain sivun piirrossa; pelin omat liukurit (`bindSld`) eivät piirrä sivua uudelleen.
 - **Ratkaisu:** `defTagH(k)` (merkki `data-dk`) + `defTagSync()` liukurin `onInput`:ssa ja asetusten input/change-tapahtumissa.
+
+## 245. Pystyssä pidetyllä puhelimella ei ilmoitusta vaaka-asennosta (→ lisätty v4.62)
+- **Syy:** pystyssä peli vain kierrettiin vaakaan (ROT), joten pelaaja ei tiennyt, että puhelin kuuluu kääntää.
+- **Ratkaisu:** boot.js `portCheck` (kutsutaan `fitCheck`:stä): `rHraw()>rWraw()` → `#portHint`. Anturi (`deviceorientation`, 2,5 s tuore) ohittaa kääntölukituksen tapauksessa.
+  **Ilmoitus lisätään `documentElement`iin, ei bodyyn** – body on pystyssä kierretty 90°. `#fitHint` ei näy samaan aikaan (`!PORT.on`).
+

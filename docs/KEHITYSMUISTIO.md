@@ -108,6 +108,9 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   4. **Poissa olevan pelaajan hautakasa ei näy muille** (ei kartalla, ei majakkaa, ei kerättävissä) – `ncGraveShown`, pelissä olevat `{t:'onu'}`. Hylätty kasa näkyy kaikille.
   5. **Asetusten "oletus"-merkki** päivittyy heti liukuria tai valintaa muutettaessa (`defTagH`/`defTagSync`, `bindSld`). KORJAUKSET 244.
   6. **Minikartta:** muiden pelaajien nuoli = sama muoto kuin oma, 70 % koosta (`NCO_MAP_K`).
+  7. **Pystyasennon ilmoitus kaikille puhelimille** (boot.js `PORT`/`portWant`/`portHint`/`portCheck`, `#portHint`): puhelin pystyssä → "Peliä pelataan vaakatasossa –
+     käännä puhelin vaakaan" + kääntyvä puhelin -animaatio (`phRot`), peli tauolle, "Jatka silti" (nollautuu vaakaan käännettäessä). Kääntölukituksessa anturi (`rotGx`/`rotGy`)
+     ratkaisee: vaakaan käännetty puhelin ei näytä ilmoitusta. Kerros `documentElement`issä (ei kierretyn bodyn sisällä). Skaalausilmoitus `#fitHint` ennallaan, ei päällekkäin.
   Testit (käyttäjä: nopeat, laajat vain pyynnöstä): syntaksi + kahden selaimen pikatesti (poissa, kuolema, ruumis, hiljaisuus, hautakasat, paluupaikka, kartta, oletus-merkki).
 - **Versio 4.61 (m0.18) – varmuuskopiot ja hahmot isännälle (käyttäjä 17.12., suunnitelma `docs/MONINPELI.md` › Vaihe 9):**
   1. **Varmuuskopio** (Asetukset › Tallennus, maailmakortin pito 1 s): koodi `HM2:` = `{bk:1,m,s}` (m = nimi, lista sp/mp, päivä, taso, kartta, seed, pelattu aika,
@@ -1211,6 +1214,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,
   viestit `aw`/`awi`/`awr`/`awn`, `NCO_MAP_K`; net.js koukut (`p`-tila, hiljaisuuden loppu, liittyminen, lähtö); netmobs.js `nmAfterMobs`; netpvp.js `pvDeliver`; state.js `fallTree`.
+- boot.js pystyasennon ilmoitus `PORT`/`portWant`/`portHint`/`portCheck` (`#portHint`, css `phRot`); boot.js- ja css-linkki `?v=4.62c`.
 - netchar.js `ncOutPos`, `ncDeadNote`, `ncGraveShown`, `{t:'onu'}` (`NCH.onu`/`NCH.onuS`); ai.js/actions.js/ui.js hautakasat `ncGraveShown`.
 - settings.js `defTagH`/`defTagSync` (+ `bindSld`), css `.defTag[hidden]`. KORJAUKSET 242–244.
 

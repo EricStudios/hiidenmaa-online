@@ -1148,6 +1148,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Valopylväät:** +5 % näkyvyys aamun nousu- ja keskipäivän laskujaksoilla (täysi taso ennallaan).
 - **Valonlähteen varjon vaihto** (kun siirryt tulelta toiselle): varjo häipyy ja nousee tasaisesti (0,6 s + 0,6 s) ilman kirkasta välähdystä tai nykäisyä.
 - **Puhelimet (iPhone, v4.52 myös Android):** jos näkymä ei täytä näyttöä (harmaa palkki alhaalla tai sivulla) yli 1,5 s, ruutuun tulee ohje "Näyttö ei täyttynyt kokonaan – käännä puhelin hetkeksi pystyyn ja takaisin" (myös Safarissa). "Jatka silti" piilottaa sen tältä kerralta.
+- **Pystyasento (v4.62, kaikki puhelimet):** puhelin pystyssä → ilmoitus "Peliä pelataan vaakatasossa – käännä puhelin vaakaan" kääntyvän puhelimen kuvan kanssa, peli tauolle. "Jatka silti" piilottaa sen, kunnes puhelin on käännetty vaakaan.
 - **Lopputekstien ohitus** (uudet kierrokset): puhelimella "Ohita lopputekstit napauttamalla näyttöä" (napautus mihin tahansa), tietokoneella "… painamalla [Esc]". Merkki on läpinäkyvämpi.
 
 ## v4.33 – valopylväät matalalla, pehmeä aurinko, varjojen vaihto, pimeämmät ulottuvuudet
