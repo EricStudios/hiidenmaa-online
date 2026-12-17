@@ -85,11 +85,11 @@ function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.i
   terra:terraList(),mud:mudList(),ft:ftList(),   /* v2.65 (v11) tarkat laikut */
   planted:nodes.filter(n=>n.planted).map(n=>n.gmx!=null?[n.type,+n.x.toFixed(2),+n.z.toFixed(2),+n.s.toFixed(2),n.rz?1:0,n.gst|0,n.gmx,+(n.gsk||1).toFixed(3)]:[n.type,+n.x.toFixed(2),+n.z.toFixed(2),+n.s.toFixed(2),n.rz?1:0]),   /* v3.08 kasvuvaihe gst/gmx/gsk (ei n.gk = NGRID-avain) */   /* v3.06 rz pihkapuu; kuolleetkin (id:t pysyvät, paikka käytetään uudelleen) */
   nodes:nodes.filter(n=>!n.alive&&!n.thin).map(n=>n.respD!=null?[n.id,0,+(n.respD-dayN-dayT).toFixed(3)]:[n.id,isFinite(n.respawnAt)?Math.round(n.respawnAt-playTime):-1]),   /* v2.99 kivet: jäljellä olevat päivät; -1 = kaukouusiutuva poiminta */graves:graves.map(g=>({x:g.x,y:g.y,z:g.z,items:g.items,dim:g.dim,own:g.own,on:g.on}))   /* v4.51 own/on = omistaja (moninpeli: 'h' = maailman pelaaja, muuten pelaajan tunniste) */,dk:dunKilled,
-  explored:btoa(String.fromCharCode.apply(null,packBits(explored)))};}
+  explored:btoa(String.fromCharCode.apply(null,packBits(explored))),...(typeof nchrOut==='function'&&nchrOut()?{nchr:nchrOut()}:{})};}   /* v4.61 vieraiden hahmot isännän maailmassa (netchar.js) */
 function packBits(a){const o=new Uint8Array(Math.ceil(a.length/8));for(let i=0;i<a.length;i++)if(a[i])o[i>>3]|=1<<(i&7);return Array.from(o);}
-function saveGame(silent){if(ENDG.noSave)return false;   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
-function loadData(s){
-  resetWorld();
+function saveGame(silent){if(ENDG.noSave||bkLoading)return false;   /* v4.61 varmuuskopion avaus kesken: vanha maailma ei tallennu uuden päälle */   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
+function loadData(s){bkLoading=false;
+  resetWorld();if(typeof nchrIn==='function')nchrIn(s.nchr);   /* v4.61 hahmorekisteri */
   playTime=s.playTime||0;dayT=s.dayT??.3;dayN=s.dayN||1;weather=s.weather||weather;weather.until=Math.min(weather.until,playTime+300);
   flags=Object.assign({disc:{},runes:{},ruins:{},sarc:[0,0,0],boss:0,goal:0,won:0,seen:{},xp:0,cnt:{},ach:{},first:{}},s.flags||{});
   if(!flags.bio)flags.bio={meadow:1};zoneQuiet=true;
@@ -127,7 +127,7 @@ function resetWorld(){endPlayerDeath();if(P.gearLock&&typeof gearUnlock==='funct
   circleStones.forEach(r=>r.material=new THREE.MeshBasicMaterial({color:0x2a3a39}));sarcs.forEach(s=>{s.lid.position.x=0;s.lid.rotation.z=0;});
   $('#bossbar').hidden=true;$('#bbVig').hidden=true;BB.m=null;
 }
-function newGame(){
+function newGame(){if(typeof nchrIn==='function')nchrIn(null);
   resetWorld();playTime=0;dayT=.28;dayN=1;weather={cur:'selkea',until:240};flags={disc:{},runes:{},ruins:{},sarc:[0,0,0],boss:0,goal:0,won:0,seen:{},xp:0,cnt:{},ach:{},first:{},gv:4,xpv:1,qv:2,bio:{meadow:1}};zoneQuiet=true;
   P.packLv=0;P.lifeStart=0;P.safe=null;recalcBon();inv=new Array(32).fill(null);P.pos.set(LOC.spawn.x,terrainH(LOC.spawn.x,LOC.spawn.z),LOC.spawn.z);P.hp=maxHp();P.stam=100;P.hunger=80;P.underT=P.drownT=0;P.subm=false;P.buffs={};P.spawn=null;P.deaths=0;P.kills=0;P.inDun=false;P.realm=null;P.spawnProt=0;P.dead=false;P.heal=0;P.wetT=0;
   camYaw=Math.PI*1.1;camPitch=.3;P.yaw=camYaw+Math.PI;fig.g.rotation.x=0;resetFog();exploreTick(SPAWN_EXP);invDirty=true;updateGear();goalShown=-1;planLoot(false);
@@ -146,11 +146,78 @@ async function unpackSave(code){code=code.trim().replace(/\s+/g,'');
   if(code.startsWith('HM2:')){const bin=atob(code.slice(4)),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const ds=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return JSON.parse(await new Response(ds).text());}
   return JSON.parse(decodeURIComponent(escape(atob(code))));}
-function wireSaveIO(){const msgEl=$('#ioMsg'),say=t=>{msgEl.textContent=t;};
-  const make=async()=>{const c=await packSave(serialize());$('#saveCode').value=c;return c;};
-  $('#bExport').onclick=async()=>{if(!started){say('Aloita tai jatka peliä ensin.');return;}const c=await make();say(`Koodi luotu (${c.length} merkkiä).`);};
-  $('#bCopy').onclick=async()=>{if(!started&&!$('#saveCode').value){say('Aloita tai jatka peliä ensin.');return;}const t=$('#saveCode');const c=t.value||await make();navigator.clipboard.writeText(c).then(()=>say('Kopioitu leikepöydälle.')).catch(()=>{t.select();say('Valittu – kopioi Ctrl+C:llä.');});};
-  $('#bImport').onclick=async()=>{try{const s=await unpackSave($('#saveCode').value);playSave(s,'Peli ladattu koodista.');}catch(e){say('Koodi ei kelpaa.');}};
-  $('#bDownload').onclick=async()=>{if(!started){say('Aloita tai jatka peliä ensin.');return;}const c=await make();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/plain'}));
-    a.download=`hiidenmaa-online_paiva${dayN}_${new Date().toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);say('Tiedosto ladattu (tallennus: päivä '+dayN+').');};
-  $('#fUpload').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const s=await unpackSave(await f.text());playSave(s,'Peli ladattu tiedostosta.');}catch(err){say('Tiedosto ei kelpaa tallenteeksi.');}e.target.value='';};}
+/* v4.61 VARMUUSKOPIO (docs/MONINPELI.md › Vaihe 9, käyttäjä 17.12.): koodi/.txt = {bk, m: maailman tiedot (nimi, lista, koodi, dev, …), s: tallennus}.
+   Vienti tallentaa ensin → koodi = sama tila kuin jatkaessa. Moninpelimaailman varmuuskopio vain isännälle (vieras isännän luvalla, netchar.js bkq).
+   Lataus vaiheittain (bkImport): kortti → (moninpeli käynnissä?) → Jatka tätä maailmaa / Tuo kopiona → (paikka täynnä: korvattava) → kesken oleva peli
+   tallennetaanko → kirjoitus listaan + avaus kuten Pelaa/Isännöi. Koskaan ei kirjoiteta maailman päälle kysymättä (ennen: viimeksi pelatun päälle). */
+const BK_V=1;let bkLoading=false;   /* bkLoading: tuonnin ja latauksen välissä ei tallenneta vanhaa maailmaa uuden päälle (saveGame) */
+const bkList=L=>L==='mp'?'Moninpeli':'Yksinpeli';
+function bkWid(L,i){/* maailman pysyvä tunniste myös yksinpeliin: tunnistaa saman maailman toisella laitteella */
+  if(isCurWorld(L,i)){if(!flags.wid)flags.wid=(typeof netCode==='function'?netCode()+netCode():Math.random().toString(36).slice(2,14));return;}
+  const d=listData(L,i);if(d&&d.flags&&!d.flags.wid){d.flags.wid=typeof netCode==='function'?netCode()+netCode():Math.random().toString(36).slice(2,14);try{localStorage.setItem(listKey(L,i),JSON.stringify(d));}catch(e){}}}
+async function bkMake(L,i){if(L===undefined){L=curList;i=curSlot;}if(i<0)return null;const cur=isCurWorld(L,i);
+  if(cur&&typeof NET!=='undefined'&&NET.mode==='guest')return null;   /* vieras: vain isännän kautta (bkq) */
+  bkWid(L,i);if(cur)saveGame(true);const s=cur?serialize():listData(L,i),w=listMeta(L)[i];if(!s||!w)return null;
+  const m={name:w.name||'Maailma',list:L,day:w.day||s.dayN||1,lvl:w.lvl||0,at:cur?Date.now():w.at||Date.now(),made:Date.now(),mapId:s.mapId||0,seed:s.seed|0,min:w.min|0};
+  if(w.dev)m.dev=1;if(L==='mp'&&w.code)m.code=w.code;if(Array.isArray(w.gn))m.gn=w.gn.slice(0,12);m.np=s.nchr&&typeof s.nchr==='object'?Object.keys(s.nchr).length:0;
+  return packSave({bk:BK_V,m,s});}
+async function bkRead(code){const o=await unpackSave(String(code||''));if(!o||typeof o!=='object')throw new Error('koodi');
+  const ok=s=>s&&typeof s==='object'&&typeof s.v==='number'&&s.P&&typeof s.P==='object';
+  if(o.bk&&ok(o.s)){const m=o.m&&typeof o.m==='object'?o.m:{},s=o.s;return {s,m:{name:String(m.name||'Tuotu maailma').slice(0,40),list:m.list==='mp'?'mp':'sp',day:m.day|0||s.dayN||1,lvl:m.lvl|0,at:+m.at||0,made:+m.made||0,
+    mapId:s.mapId||0,seed:s.seed|0,min:m.min|0,dev:m.dev?1:0,code:typeof m.code==='string'&&typeof netCleanCode==='function'?netCleanCode(m.code):'',gn:Array.isArray(m.gn)?m.gn.filter(x=>typeof x==='string').slice(0,12):null,np:m.np|0}};}
+  if(ok(o))return {s:o,old:1,m:{name:'Tuotu maailma',list:'sp',day:o.dayN||1,lvl:0,at:0,made:0,mapId:o.mapId||0,seed:o.seed|0,min:Math.round((o.playTime||0)/60),dev:0,code:'',gn:null,np:0}};   /* vanha koodi (ennen v4.61) */
+  throw new Error('koodi');}
+function bkFind(wid){if(!wid)return null;for(const L of ['sp','mp']){const mm=listMeta(L);for(let i=0;i<SLOTS;i++){if(!mm[i])continue;
+  const w=isCurWorld(L,i)?flags.wid:((listData(L,i)||{}).flags||{}).wid;if(w===wid)return {L,i,w:mm[i]};}}return null;}
+function bkCard(b){const m=b.m;return `«${m.name}» · ${bkList(m.list)} · päivä ${m.day} · taso ${m.lvl||1}${m.np?` · ${m.np} pelaajan hahmo${m.np>1?'t':''}`:''}`;}
+function bkImport(b,say){say=say||(()=>{});
+  if(typeof NET!=='undefined'&&NET.mode==='guest'){say('Olet vieraana – poistu ensin kaverin pelistä, niin voit avata varmuuskopion.');return;}
+  if(typeof NET!=='undefined'&&NET.mode==='host'){keyDialog('Moninpeli on käynnissä.',[['Sulje moninpeli ja jatka',()=>{netStop('Moninpeli suljettu.','stop');setTimeout(()=>bkImport(b,say),300);}],['Peruuta',null]],
+    'Varmuuskopio avataan vasta, kun moninpeli on suljettu. Vieraat palaavat omaan valikkoonsa ja maailmasi tallentuu.');return;}
+  const m=b.m,wid=b.s.flags&&b.s.flags.wid||'',same=bkFind(wid),when=m.made||m.at?` Tehty ${fmtAt(m.made||m.at)}.`:'';
+  const pick=copy=>{let L=same&&!copy?same.L:m.list;const mm=listMeta(L);if(same&&!copy){bkSave(b,L,same.i,false);return;}const j=mm.findIndex(x=>!x);if(j>=0){bkSave(b,L,j,copy);return;}
+    keyDialog(`${bkList(L)}n paikat ovat täynnä. Minkä maailman tilalle varmuuskopio avataan?`,mm.map((w,i)=>[`«${w.name}» · päivä ${w.day||1}`,()=>setTimeout(()=>keyDialog(`Korvataanko «${w.name}»?`,[['Korvaa',()=>bkSave(b,L,i,copy)],['Peruuta',null]],'Korvattua maailmaa ei voi palauttaa. Voit ensin ottaa siitä varmuuskopion (pidä maailmakorttia pohjassa 1 s).',1),60)]).concat([['Peruuta',null]]));};
+  const hint='Jatka = sama maailma (esim. toiselta laitteelta): liittymiskoodi ja pelaajien hahmot säilyvät. Kopio = erillinen uusi maailma.';
+  if(same){const newer=(same.w.at||0)>(m.at||0)+5000;
+    keyDialog(`Varmuuskopio: ${bkCard(b)}.${when}`,[['Jatka tätä maailmaa',()=>{if(!newer){pick(false);return;}setTimeout(()=>keyDialog('Laitteen tallennus on uudempi kuin varmuuskopio.',[['Korvaa silti',()=>pick(false)],['Peruuta',null]],
+      `Laitteella: päivä ${same.w.day||1}, ${fmtAt(same.w.at)}. Varmuuskopio: päivä ${m.day}, ${fmtAt(m.at)}. Uudempi tallennus katoaa.`,1),60);}],['Tuo kopiona',()=>pick(true)],['Peruuta',null]],
+      `Laitteella on jo tämä maailma: «${same.w.name}» (${bkList(same.L)}, päivä ${same.w.day||1}, ${fmtAt(same.w.at)})${newer?' – laitteen tallennus on UUDEMPI':''}. Jatka korvaa sen varmuuskopiolla. ${hint}`);}
+  else keyDialog(`Varmuuskopio: ${bkCard(b)}.${when}`,[['Jatka tätä maailmaa',()=>pick(false)],['Tuo kopiona',()=>pick(true)],['Peruuta',null]],(b.old?'Vanha tallennuskoodi (ilman maailman nimeä). ':'')+hint);
+  {const y=document.querySelector('#keyDlgB .btn');if(y)y.classList.add('pri');}}
+/* kirjoitus listaan + kesken olevan pelin tallennus + avaus kuten Pelaa/Isännöi */
+function bkSave(b,L,j,copy){const m=b.m;
+  const fin=save=>{if(save&&started)saveGame(true);const out=JSON.parse(JSON.stringify(b.s));if(copy)(out.flags||(out.flags={})).wid=typeof netCode==='function'?netCode()+netCode():Math.random().toString(36).slice(2,14);   /* kopio = oma maailma, oma tunniste */
+    const meta={name:(copy?m.name+' (kopio)':m.name).slice(0,40),at:m.at||Date.now(),day:m.day||1,lvl:m.lvl||0,mapId:out.mapId||0,seed:out.seed|0,min:m.min|0};if(m.dev)meta.dev=1;
+    if(!copy&&L==='mp'&&m.code)meta.code=m.code;if(!copy&&m.gn)meta.gn=m.gn;
+    const go=()=>{bkLoading=true;try{localStorage.setItem(listKey(L,j),JSON.stringify(out));}catch(e){bkLoading=false;keyDialog('Varmuuskopiota ei voitu tallentaa.',[['OK',null]],'Selaimen tallennustila on täynnä. Poista jokin maailma ja yritä uudelleen.');return;}
+      const mm=listMeta(L);mm[j]=meta;setListMeta(L,mm);setCurList(L);setCurSlot(j);if(L==='mp'&&typeof netHostWhenReady==='function'&&typeof netCleanName==='function'&&netCleanName(pNameDef()))netHostWhenReady(meta.code||undefined);
+      if($('#settings'))$('#settings').hidden=true;playSave(out,`Varmuuskopio avattu: ${meta.name}.`);};
+    if(DEV&&!meta.dev)keyDialog('Varmuuskopio avataan DEV-tila päällä.',[['Avaa DEV-tila päällä',()=>{meta.dev=1;go();}],['Peruuta',null]],'Maailmaan jää pysyvä merkintä "DEV käytetty". Ilman DEV-tilaa: Asetukset › Ohjaus › Kehittäjätyökalut pois.',1);
+    else go();};   /* reilu peli (vrt. fairGate): DEV-tilassa avattu maailma saa merkinnän */
+  const cur=started&&curSlot>=0&&!(typeof NET!=='undefined'&&NET.mode==='guest')?listMeta(curList)[curSlot]:null;
+  if(cur)keyDialog(`«${cur.name}» on auki.`,[['Tallenna ja avaa',()=>fin(true)],['Älä tallenna',()=>fin(false)],['Peruuta',null]],'Tallennetaanko kesken oleva peli ennen varmuuskopion avaamista?');else fin(false);
+  {const y=document.querySelector('#keyDlgB .btn');if(y)y.classList.add('pri');}}
+function bkFileName(m){const n=String(m&&m.name||'maailma').toLowerCase().replace(/[åä]/g,'a').replace(/ö/g,'o').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,24)||'maailma';
+  return `hiidenmaa-online_${n}_paiva${m&&m.day||dayN}_${new Date().toISOString().slice(0,10)}.txt`;}
+function bkDownload(code,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([code],{type:'text/plain'}));a.download=bkFileName(m);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function saveIOHtml(){const guest=typeof NET!=='undefined'&&NET.mode==='guest';
+  if(guest)return `<p class="note">Olet vieraana: maailma on isännän. Hahmosi tallentuu automaattisesti isännälle ja omaan selaimeesi.</p>`+(NET.bkOk?
+    `<p class="note">Isäntä on antanut sinulle oikeuden ottaa maailmasta varmuuskopion.</p><textarea id="saveCode" spellcheck="false" readonly placeholder="Varmuuskopio tulee tähän"></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="bBkAsk">Pyydä varmuuskopio isännältä</button><button class="btn" id="bCopy">Kopioi</button><button class="btn" id="bDownload">Tallenna .txt-tiedostoon</button></div><div class="note" id="ioMsg"></div>`
+    :`<p class="note">Varmuuskopion voi ottaa vain isäntä – tai pelaaja, jolle isäntä antaa siihen oikeuden (Moninpeli › Pelaajat).</p>`);
+  return `<p class="note">Varmuuskopio on maailman koko tallennus koodina tai .txt-tiedostona. Sillä voit siirtää maailman toiselle laitteelle ja jatkaa siitä, mihin jäit.${curList==='mp'&&started?' Moninpelimaailman varmuuskopiossa ovat kaikkien pelaajien hahmot.':''}</p>
+    <textarea id="saveCode" spellcheck="false" placeholder="Varmuuskopion koodi tulee tähän – tai liitä tähän koodi ja paina Lataa koodista"></textarea>
+    <div class="row" style="margin-top:6px"><button class="btn" id="bExport">Näytä koodi</button><button class="btn" id="bCopy">Kopioi</button><button class="btn" id="bImport">Lataa koodista</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="bDownload">Tallenna .txt-tiedostoon</button><label class="btn" for="fUpload" style="cursor:pointer">Lataa .txt-tiedostosta</label><input type="file" id="fUpload" accept=".txt,text/plain" hidden></div>
+    <div class="note" id="ioMsg"></div><p class="note">Lataus kysyy aina ensin: jatketaanko samaa maailmaa vai tuodaanko kopio, ja tallennetaanko auki oleva peli. Mitään ei korvata kysymättä.</p>`;}
+function wireSaveIO(){const msgEl=$('#ioMsg'),say=t=>{if(msgEl)msgEl.textContent=t;};let lastM=null;
+  const need=()=>{if(!started||curSlot<0){say('Avaa ensin maailma – tai pidä maailmakorttia pohjassa 1 s (kopioi varmuuskopion).');return false;}return true;};
+  const make=async()=>{const c=await bkMake();if(!c){say('Varmuuskopiota ei voitu tehdä.');return '';}$('#saveCode').value=c;lastM=listMeta(curList)[curSlot];return c;};
+  const copy=async c=>{try{await navigator.clipboard.writeText(c);say('Kopioitu leikepöydälle.');}catch(e){const t=$('#saveCode');t.select();say('Valittu – kopioi Ctrl+C:llä tai pitkällä painalluksella.');}};
+  {const b=$('#bExport');if(b)b.onclick=async()=>{if(!need())return;const c=await make();if(c)say(`Varmuuskopio tehty (${c.length} merkkiä).`);};}
+  {const b=$('#bCopy');if(b)b.onclick=async()=>{const t=$('#saveCode');let c=t.value;if(!c){if(!$('#bExport')){say('Pyydä ensin varmuuskopio isännältä.');return;}if(!need())return;c=await make();}if(c)copy(c);};}
+  {const b=$('#bImport');if(b)b.onclick=async()=>{const v=$('#saveCode').value;if(!v.trim()){say('Liitä ensin varmuuskopion koodi kenttään.');return;}let bk=null;try{bk=await bkRead(v);}catch(e){say('Koodi ei kelpaa.');return;}say('');bkImport(bk,say);};}
+  {const b=$('#bDownload');if(b)b.onclick=async()=>{let c=$('#saveCode').value,m=lastM;if(!$('#bExport')){if(!c){say('Pyydä ensin varmuuskopio isännältä.');return;}try{m=(await bkRead(c)).m;}catch(e){}}
+    else{if(!need())return;c=await make();m=lastM;}if(!c)return;bkDownload(c,m);say(`Tiedosto tallennettu: ${bkFileName(m)}`);};}
+  {const f=$('#fUpload');if(f)f.onchange=async e=>{const F=e.target.files[0];if(!F)return;let bk=null;try{bk=await bkRead(await F.text());}catch(err){say('Tiedosto ei kelpaa varmuuskopioksi.');e.target.value='';return;}e.target.value='';say('');bkImport(bk,say);};}
+  {const b=$('#bBkAsk');if(b)b.onclick=()=>{if(typeof netBkAsk==='function'&&netBkAsk())say('Pyydetty – odota hetki…');};}}

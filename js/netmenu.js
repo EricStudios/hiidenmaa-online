@@ -4,7 +4,7 @@
    jota hallitaan täällä: Isännöi (pelaa + avaa huone), Nimeä, Yksinpeliin (siirto), Poista, Uusi moninpelimaailma. Yksinpelin maailman voi milloin tahansa
    siirtää tai kopioida moninpeliin (Tuo yksinpelistä; pelissä "Avaa tämä maailma moninpeliin") ja takaisin. Liity koodilla: isännän maailmaan vieraana
    (vieraan omat maailmat eivät muutu). Nimi = seikkailijan oletusnimi (fish.js pNameDef). Yhteyspalvelin Lisäasetuksissa (hmo_nethost, tyhjä = PeerJS-pilvi). */
-const NETM={moveBusy:false};
+const NETM={moveBusy:false,tcOpen:false};
 function nmStop(e){e.stopPropagation();}
 function nmInp(el,enter){if(!el)return;el.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&enter)enter();});el.addEventListener('keyup',nmStop);}
 function netMenuStatus(){const e=$('#netView .netSt');if(e){e.textContent=NET.st||'';e.hidden=!NET.st;}}
@@ -28,18 +28,18 @@ function netMenuRender(){const el=$('#netView');if(!el)return;
   h+=`<div class="netBox netTop${host&&typeof NETQ!=='undefined'&&NETQ.bw?' qrBig':''}"><div class="netSec netMe"><span class="netLbl">Nimesi</span><input id="netName" class="search" maxlength="${NET_NAME_MAX}" placeholder="Seikkailija" value="${esc(netCleanName(pNameDef()))}"><span class="note">Näkyy muille pelaajille ja chatissa.</span></div>`;
   if(host)h+=`<div class="netSec netRoom${NET.locked?' locked':''}${typeof netQrHtml==='function'?' hasQr'+(NETQ.bw?' qrBig':''):''}">${typeof netQrHtml==='function'?netQrHtml():''}<span class="netLbl">${NET.locked?'Pelisi on lukittu':'Pelisi on auki'} · ${esc((mm[curSlot]||{}).name||'')}</span>`
     +`<div class="netCodeRow"><b class="netCode" id="netCode" title="Maailman liittymiskoodi">${NET.code}</b><button class="btn" id="bNetCopy">Kopioi koodi</button>${typeof netQrHtml==='function'?'<button class="btn" id="bNetLink" title="Linkki avaa pelin ja liittää kaverisi suoraan">Kopioi liittymislinkki</button>':''}`
-    +`<button class="btn" id="bNetNewCode"${NET.busy?' disabled':''} title="Vanha koodi lakkaa toimimasta. Pelissä olevat jatkavat.">Uusi koodi</button><button class="btn${NET.locked?' pri':''}" id="bNetLock">${NET.locked?'Avaa lukko':'Lukitse'}</button><button class="btn" id="bNetStop">Sulje moninpeli</button></div>${nmPlayers()}`
+    +`<button class="btn" id="bNetNewCode"${NET.busy?' disabled':''} title="Vanha koodi lakkaa toimimasta. Pelissä olevat jatkavat.">Uusi koodi</button><button class="btn${NET.locked?' pri':''}" id="bNetLock">${NET.locked?'Avaa lukko':'Lukitse'}</button><button class="btn" id="bNetStop">Sulje moninpeli</button></div>${nmPlayers()}<div class="netCodeRow"><button class="btn" id="bNetReg" title="Hahmot, siirtokoodit ja varmuuskopio-oikeudet">Pelaajat ja oikeudet</button></div>`
     +`<span class="note">${NET.locked?'Lukittu: uudet pelaajat eivät pääse liittymään. Pelissä olevat jatkavat.':NET.tmpCode?'Tilapäinen koodi: maailman oma koodi oli varattu. Seuraavalla kerralla käytetään taas maailman koodia.':'Koodi pysyy tällä maailmalla samana – kaverisi voi liittyä sillä aina uudelleen.'}</span></div>`;
-  else if(guest)h+=`<div class="netSec netRoom"><span class="netLbl">Olet vieraana</span><div class="netCodeRow"><b class="netHostN">${esc(NET.hostName)}</b><button class="btn" id="bNetLeave">Poistu pelistä</button></div>${nmPlayers()}<span class="note">Mitään ei tallennu omiin maailmoihisi. Vain isäntä voi pysäyttää pelin.</span></div>`;
-  else h+=`<div class="netSec netJoin"><span class="netLbl">Liity kaverin peliin</span><div class="netCodeRow"><input id="netJoinC" class="search netCodeIn" maxlength="${NET_CODE_N}" placeholder="KOODI" autocomplete="off" spellcheck="false" value="${esc(nmLastCode())}"><button class="btn pri" id="bNetJoin"${NET.busy?' disabled':''}>Liity peliin</button></div><span class="note">Kaverisi maailman koodi (${NET_CODE_N} merkkiä). Viimeisin koodi muistetaan.</span>${NET.reCode?`<div class="netCodeRow netRe"><button class="btn pri" id="bNetRe"${NET.busy?' disabled':''}>Yhdistä uudelleen (${NET.reCode})</button><span class="note">Yhteys katkesi – palaat samaan hahmoon.</span></div>`:''}</div>`;
+  else if(guest)h+=`<div class="netSec netRoom"><span class="netLbl">Olet vieraana</span><div class="netCodeRow"><b class="netHostN">${esc(NET.hostName)}</b><button class="btn" id="bNetLeave">Poistu pelistä</button></div>${nmPlayers()}<span class="note">Mitään ei tallennu omiin maailmoihisi. Vain isäntä voi pysäyttää pelin.</span>${nmTcMineHtml()}</div>`;
+  else h+=`<div class="netSec netJoin"><span class="netLbl">Liity kaverin peliin</span><div class="netCodeRow"><input id="netJoinC" class="search netCodeIn" maxlength="${NET_CODE_N}" placeholder="KOODI" autocomplete="off" spellcheck="false" value="${esc(nmLastCode())}"><button class="btn pri" id="bNetJoin"${NET.busy?' disabled':''}>Liity peliin</button></div><span class="note">Kaverisi maailman koodi (${NET_CODE_N} merkkiä). Viimeisin koodi muistetaan.</span><details class="netTcIn"${NETM.tcOpen?' open':''}><summary>Jatkatko hahmoasi toiselta laitteelta?</summary><div class="netCodeRow"><input id="netTcC" class="search netCodeIn" maxlength="7" placeholder="SIIRTOKOODI" autocomplete="off" spellcheck="false"><span class="note">Kirjoita siirtokoodi ja paina Liity peliin. Koodin saat isännältä tai vanhalta laitteeltasi (pelin aikana Moninpeli › Jatka toisella laitteella).</span></div></details>${NET.reCode?`<div class="netCodeRow netRe"><button class="btn pri" id="bNetRe"${NET.busy?' disabled':''}>Yhdistä uudelleen (${NET.reCode})</button><span class="note">Yhteys katkesi – palaat samaan hahmoon.</span></div>`:''}</div>`;
   h+='</div>';
   if(!guest){
     if(started&&curList==='sp'&&curSlot>=0&&sp[curSlot]&&!host)h+=`<div class="netBox netOpen"><span><b>${esc(sp[curSlot].name)}</b> on yksinpelimaailma.</span><button class="btn pri" id="bNetOpenCur">Avaa tämä maailma moninpeliin</button></div>`;
     h+=`<h3>Moninpelimaailmat <span class="note">${used} / ${SLOTS}</span></h3>`;
     h+=mm.map((w,i)=>{if(!w)return '';const cur=isCurWorld('mp',i),code=cur&&host?NET.code:netCleanCode(w.code);
-      return `<div class="world mpw${cur?' cur':i===lw?' last':''}" data-mi="${i}" title="Tuplaklikkaus: ${cur?'palaa peliin':'isännöi'}">${nmTags(w,cur,i===lw)}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span>${worldMapLine(w)}</div>
+      return `<div class="world mpw${cur?' cur':i===lw?' last':''}" data-mi="${i}" title="Tuplaklikkaus: ${cur?'palaa peliin':'isännöi'} · pidä pohjassa 1 s: kopioi varmuuskopio">${nmTags(w,cur,i===lw)}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span>${worldMapLine(w)}</div>
       <div class="wCode"><span>Koodi</span>${code?`<b>${code}</b>`:'<i>arvotaan, kun isännöit ensimmäisen kerran</i>'}${cur&&host||!code?'':`<button class="lnk" data-mcode="${i}" title="Arvo maailmalle uusi pysyvä koodi – vanha lakkaa toimimasta">Uusi koodi</button>`}</div>
-      <div class="wBtns"><button class="btn pri" data-mhost="${i}">${cur?(host?'Pelissä':'Avaa peli'):'Isännöi'}</button><button class="btn" data-mren="${i}">Nimeä</button><button class="btn" data-mmove="${i}" title="Siirrä yksinpelin maailmoihin">Yksinpeliin</button><button class="btn" data-mdel="${i}"${cur?' title="Et voi poistaa maailmaa, jossa pelaat nyt."':''}>Poista</button></div></div>`;}).join('');
+      <div class="wBtns"><button class="btn pri" data-mhost="${i}">${cur?(host?'Pelissä':'Avaa peli'):'Isännöi'}</button><button class="btn" data-mreg="${i}" title="Hahmot, siirtokoodit ja varmuuskopio-oikeudet">Pelaajat</button><button class="btn" data-mren="${i}">Nimeä</button><button class="btn" data-mmove="${i}" title="Siirrä yksinpelin maailmoihin">Yksinpeliin</button><button class="btn" data-mdel="${i}"${cur?' title="Et voi poistaa maailmaa, jossa pelaat nyt."':''}>Poista</button></div></div>`;}).join('');
     h+=free>=0?`<div class="wNew"><input id="netNewName" class="search" maxlength="28" placeholder="Moninpeli ${free+1}"><label class="wTut"><input type="checkbox" id="netNewTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNetNew"><i class="mIco">ᛞ</i>Uusi moninpelimaailma<small class="bh">Uusi saari, joka aukeaa heti kavereille · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
       :`<div class="note">Kaikki ${SLOTS} moninpelipaikkaa ovat käytössä. Siirrä tai poista maailma tehdäksesi uuden.</div>`;
     const spl=sp.map((w,i)=>!w?'':`<div class="world spw" data-si="${i}">${w.dev?'<div class="wTags"><span class="wTag dev">DEV käytetty</span></div>':''}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${nmWorldInfo(w)}</span>${worldMapLine(w)}</div><div class="wBtns"><button class="btn" data-smove="${i}" title="Maailma siirtyy Moninpeli-listalle">Siirrä</button><button class="btn" data-scopy="${i}" title="Yksinpelin maailma jää ennalleen, moninpeliin tulee kopio">Kopioi</button></div></div>`).join('');
@@ -52,10 +52,16 @@ function nmScroller(el){for(let e=el;e&&e!==document.body;e=e.parentElement){con
 function nmBind(el){const q=s=>el.querySelector(s);
   {const n=q('#netName');nmInp(n,()=>n.blur());if(n)n.onchange=()=>{const v=netCleanName(n.value);if(!v)return;pNameDef(v);if(netOn()){netRename(v);netStatus(`Nimesi on nyt ${v}.`);}};}   /* v4.46 nimen vaihto myös kesken pelin */
   {const c=q('#netJoinC'),b=q('#bNetJoin');if(c){nmInp(c,()=>b.click());c.oninput=()=>{const v=netCleanCode(c.value);if(v!==c.value)c.value=v;};}
+    const tci=q('#netTcC');if(tci){nmInp(tci,()=>b.click());tci.oninput=()=>{const v=netCleanCode(tci.value),f=v.length>3?v.slice(0,3)+'-'+v.slice(3):v;if(f!==tci.value)tci.value=f;};}
+    {const dt=q('details.netTcIn');if(dt)dt.ontoggle=()=>{NETM.tcOpen=dt.open;};}
     if(b)b.onclick=()=>{if(!nmNeedName())return;const code=netCleanCode(c.value);if(code.length!==NET_CODE_N){netStatus(`Koodissa on ${NET_CODE_N} merkkiä.`);return;}
-      const go=()=>{if(started&&curSlot>=0)saveGame(true);netJoin(code,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();});netMenuRender();};
+      const tc=tci?netCleanCode(tci.value):'';if(tc&&tc.length!==NET_CODE_N){netStatus(`Siirtokoodissa on ${NET_CODE_N} merkkiä (esim. ABC-DEF).`);return;}   /* v4.61 hahmo toiselta laitteelta */
+      const go=()=>{if(started&&curSlot>=0)saveGame(true);netJoin(code,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();},tc);netMenuRender();};
       if(started)keyDialog('Liitytäänkö kaverin peliin?',[['Liity',go],['Peruuta',null]],'Nykyinen maailmasi tallennetaan ja suljetaan.');else go();};}
   {const b=q('#bNetRe');if(b)b.onclick=()=>nmRejoin();}
+  {const b=q('#bNetReg');if(b)b.onclick=()=>nmRegDlg(curSlot);}el.querySelectorAll('[data-mreg]').forEach(b=>b.onclick=()=>nmRegDlg(+b.dataset.mreg));   /* v4.61 Pelaajat-valikko */
+  {const b=q('#bNetTc');if(b)b.onclick=()=>{if(typeof netTcAsk==='function'&&netTcAsk())netStatus('Pyydetään siirtokoodia isännältä…');};}
+  {const b=q('#bNetTcCp');if(b)b.onclick=()=>nmCopy(nchrFmt(NET.tcMine.c));}
   {const b=q('#bNetPvp');if(b)b.onclick=()=>{if(typeof netPvpSet==='function')netPvpSet(!flags.pvpOff);netMenuRender();};}   /* v4.54 PvP-asetus */
   for(const b of el.querySelectorAll('[data-mute]'))b.onclick=()=>{if(typeof ncoMuteToggle==='function')ncoMuteToggle(b.dataset.mute);netMenuRender();};   /* v4.57 chat-mykistys */
   for(const b of el.querySelectorAll('[data-kick]'))b.onclick=()=>{const id=b.dataset.kick,nm=NET.names.get(id)||'pelaaja';
@@ -79,7 +85,8 @@ function nmBind(el){const q=s=>el.querySelector(s);
     keyDialog(`Poistetaanko moninpelimaailma «${m[i].name}» pysyvästi?`,[['Vahvista',()=>{listDelete('mp',i);netMenuRender();refreshMenu();}],['Peruuta',null]],'Poistoa ei voi perua.');});
   el.querySelectorAll('[data-mcode]').forEach(b=>b.onclick=()=>{const i=+b.dataset.mcode,m=listMeta('mp');if(!m[i])return;
     keyDialog(`Arvotaanko maailmalle «${m[i].name}» uusi koodi?`,[['Uusi koodi',()=>{const m2=listMeta('mp');if(!m2[i])return;m2[i].code=netCode();setListMeta('mp',m2);netStatus(`Uusi koodi: ${m2[i].code}. Vanha ei enää toimi.`);netMenuRender();}],['Peruuta',null]],'Vanha koodi lakkaa toimimasta. Kerro uusi koodi kavereillesi.');});
-  el.querySelectorAll('.world[data-mi]').forEach(c=>c.ondblclick=e=>{if(e.target.closest('button,input'))return;const b=c.querySelector('[data-mhost]');if(b)b.click();});
+  el.querySelectorAll('.world[data-mi]').forEach(c=>{c.ondblclick=e=>{if(e.target.closest('button,input'))return;const b=c.querySelector('[data-mhost]');if(b)b.click();};
+    holdBtn(c,CODE_HOLD,()=>worldCodeCopy(+c.dataset.mi,c,'mp'),null,e=>!e.target.closest('button,input'));});   /* v4.61 pito 1 s = varmuuskopio leikepöydälle (vain isännän omat maailmat) */
   const imp=copy=>b=>b.onclick=()=>{const i=+(copy?b.dataset.scopy:b.dataset.smove),m=slotMeta();if(!m[i])return;const j=worldMove('sp',i,copy);
     netStatus(j<0?'Moninpelin paikat ovat täynnä – siirrä tai poista ensin maailma.':`«${m[i].name}» ${copy?'kopioitu':'siirretty'} moninpeliin.`);netMenuRender();refreshMenu();};
   el.querySelectorAll('[data-smove]').forEach(imp(false));el.querySelectorAll('[data-scopy]').forEach(imp(true));
@@ -164,3 +171,29 @@ function olFpsFrame(now){requestAnimationFrame(olFpsFrame);if(document.hidden){O
 try{if(+localStorage.getItem('hmo_olfps')>OL_FPS_ON)olHiSet(true,true);}catch(e){}
 requestAnimationFrame(olFpsFrame);
 addEventListener('resize',()=>{if(OLF.on)olGlPlace();});
+
+/* ---------------- v4.61 PELAAJAT-VALIKKO, SIIRTOKOODI (docs/MONINPELI.md › Vaihe 9) ---------------- */
+function nmCopy(t){try{navigator.clipboard.writeText(t).then(()=>netStatus('Kopioitu: '+t),()=>netStatus(t));}catch(e){netStatus(t);}}
+function nmTcMineHtml(){const t=NET.tcMine&&NET.tcMine.t>Date.now()?NET.tcMine:null;
+  return `<div class="netTcMine"><span class="netLbl">Jatka toisella laitteella</span>${t?`<div class="netCodeRow"><b class="netCode">${nchrFmt(t.c)}</b><button class="btn" id="bNetTcCp">Kopioi</button></div>
+    <span class="note">Kirjoita koodi uudella laitteella: Moninpeli › Jatkatko hahmoasi toiselta laitteelta? Voimassa ${fmtAt(t.t)} asti, kerran. Hahmosi siirtyy, eikä tämä laite saa sitä enää.</span>`
+    :`<div class="netCodeRow"><button class="btn" id="bNetTc">Luo siirtokoodi</button></div><span class="note">Pelaa samaa hahmoa esimerkiksi puhelimella ja tietokoneella: luo koodi täällä ja käytä sitä toisella laitteella liittyessä.</span>`}</div>`;}
+function nmRegDlg(i){const m=listMeta('mp')[i];if(!m||i<0)return;let d=$('#nchrDlg');if(!d){d=document.createElement('div');d.id='nchrDlg';d.className='dlg';document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.hidden=true;};}
+  const R=nchrOf(i),live=isCurWorld('mp',i)&&NET.mode==='host',on=u=>live&&ncConnUid(u)?1:0,now=Date.now();
+  const U=Object.keys(R).sort((a,b)=>(on(b)-on(a))||((R[b].at||0)-(R[a].at||0)));
+  const row=u=>{const r=R[u],tc=r.tc&&r.tc.t>now?r.tc:null;return `<div class="ncrRow"><div class="ncrInfo"><b>${esc(r.n)}</b><span>taso ${r.l||1} · ${on(u)?'<i class="ncrOn">pelissä</i>':'viimeksi '+fmtAt(r.at)}</span></div>
+    <div class="ncrBtns"><button class="btn" data-ntc="${u}">${tc?'Uusi siirtokoodi':'Siirtokoodi'}</button><button class="btn${r.bk?' pri':''}" data-nbk="${u}">Varmuuskopio-oikeus: ${r.bk?'kyllä':'ei'}</button><button class="btn" data-nrm="${u}">Poista hahmo</button></div>
+    ${tc?`<div class="ncrTc"><span>Siirtokoodi</span><b class="netCode">${nchrFmt(tc.c)}</b><button class="btn" data-ncp="${tc.c}">Kopioi</button><span class="note">Voimassa ${fmtAt(tc.t)} asti, kerran. ${esc(r.n)} kirjoittaa sen uudella laitteella liittyessään.</span></div>`:''}</div>`;};
+  d.innerHTML=`<div class="dlgBox ncrBox"><div class="akHead"><b>Pelaajat · ${esc(m.name)}</b><button class="btn" id="ncrClose">Sulje</button></div>
+    <p class="note">Pelaajien hahmot tallentuvat tähän maailmaan ja sen varmuuskopioon. Sinun hahmosi (isäntä) kulkee maailman mukana.</p>
+    <div class="ncrList">${U.length?U.map(row).join(''):'<p class="note">Kukaan muu ei ole vielä pelannut tässä maailmassa.</p>'}</div>
+    <p class="note"><b>Siirtokoodi</b> = pelaaja jatkaa samaa hahmoa toisella laitteella. <b>Varmuuskopio-oikeus</b> = pelaaja saa ottaa maailmasta varmuuskopion (Asetukset › Tallennus).</p></div>`;
+  d.hidden=false;const re=()=>nmRegDlg(i);
+  d.querySelector('#ncrClose').onclick=()=>{d.hidden=true;};
+  d.querySelectorAll('[data-ntc]').forEach(b=>b.onclick=()=>{const u=b.dataset.ntc;nchrEdit(i,o=>o[u]&&nchrTcNew(u,o[u]));re();});
+  d.querySelectorAll('[data-ncp]').forEach(b=>b.onclick=()=>{const t=nchrFmt(b.dataset.ncp);try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Kopioitu ✓';},()=>{b.textContent=t;});}catch(e){b.textContent=t;}});
+  d.querySelectorAll('[data-nbk]').forEach(b=>b.onclick=()=>{const u=b.dataset.nbk;nchrEdit(i,o=>{if(o[u])o[u].bk=o[u].bk?0:1;});
+    if(live)for(const g of NET.conns.values())if(g.joined&&g.uid===u)nchrBkSend(g.id);re();});
+  d.querySelectorAll('[data-nrm]').forEach(b=>b.onclick=()=>{const u=b.dataset.nrm,r=R[u];if(!r)return;if(on(u)){netStatus(`${r.n} on pelissä – poista hänet ensin pelistä.`);d.hidden=true;netMenuRender();return;}
+    d.hidden=true;keyDialog(`Poistetaanko hahmo ${r.n}?`,[['Poista',()=>{nchrEdit(i,o=>{delete o[u];});if(live)NCH.keep.delete(u);re();}],['Peruuta',re]],'Reppu, taso ja edistyminen katoavat. Pelaaja aloittaa alusta, jos hän liittyy uudelleen.',1);});}
+

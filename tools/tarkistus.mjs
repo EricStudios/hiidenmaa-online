@@ -2419,6 +2419,24 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.61 (m0.18) varmuuskopio (HM2 {bk,m,s}, .txt, tuonnin kysymykset jatka/kopio/tallennetaanko, vain isäntä tai oikeuden saanut), hahmorekisteri NCHR, siirtokoodi, nimi yksilöllinen',()=>{const e=[];
+    for(const f of ['bkMake','bkRead','bkImport','bkSave','bkFind','bkCard','bkFileName','bkDownload','saveIOHtml','wireSaveIO','nchrIn','nchrOut','nchrPut','nchrLvl','nchrTcNew','nchrTcFind','nchrMove','nchrDataG','nchrBkSend','nchrOf','nchrEdit','netTcAsk','netBkAsk','nmRegDlg','nmTcMineHtml'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[serialize,'nchrOut'],[loadData,'nchrIn'],[loadData,'bkLoading=false'],[newGame,'nchrIn(null)'],[saveGame,'bkLoading'],[netHostJoin,'delete s.nchr'],[netHostJoin,'nchrBkSend'],[netHostData,'nchrTcFind'],[netHostData,"'tcon'"],[netHostData,"'name'"],[netHostData,'nchrMove'],[netCharDataG,'nchrDataG'],[worldCodeCopy,'bkMake'],[renderSettings,'saveIOHtml'],[bkImport,'Moninpeli on käynnissä'],[bkImport,'Olet vieraana'],[bkSave,'on auki'],[bkImport,'Tuo kopiona'],[bkImport,'Jatka tätä maailmaa']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    if(/hello\.n|\.name===[a-z]\.n|byName/.test(String(ncKeepFind)+String(ncKeepTake)))e.push('hahmo nimellä (vain tunnisteella)');
+    /* yksinpeli: ei rekisteriä, ei vaikutusta */
+    if(nchrOut()!==null||Object.keys(NCHR).length||netTcAsk()!==false||netBkAsk()!==false)e.push('yksinpelissä rekisteri');if('nchr' in serialize())e.push('nchr tallennuksessa yksinpelissä');
+    if(!/Tallenna \.txt-tiedostoon/.test(saveIOHtml())||!/Lataa \.txt-tiedostosta/.test(saveIOHtml()))e.push('tallennussivu');
+    if(bkFileName({name:'Kotisaari Ö',day:7})!==`hiidenmaa-online_kotisaari-o_paiva7_${new Date().toISOString().slice(0,10)}.txt`&&!/^hiidenmaa-online_kotisaari-o_paiva7_\d{4}-\d\d-\d\d\.txt$/.test(bkFileName({name:'Kotisaari Ö',day:7})))e.push('tiedostonimi '+bkFileName({name:'Kotisaari Ö',day:7}));
+    if(nchrFmt('abc234')!=='ABC-234')e.push('siirtokoodin muoto');if(nchrLvl(0)!==1||nchrLvl(1e9)<nchrLvl(1e5)||nchrLvl(needXp(1))!==2)e.push('nchrLvl');
+    /* rekisteri: siirtokoodi kertakäyttöinen, siirto uudelle tunnisteelle */
+    {const sN=NCHR,sF=flags.nchm,sw=window.nwSaveSoon;try{NCHR={aaaaaa:{n:'Testi',l:3,at:1,d:{inv:[]},ex:'',tc:null,bk:1}};flags.nchm=undefined;
+      const tc=nchrTcNew('aaaaaa');if(!tc||!/^[A-Z0-9]{6}$/.test(tc.c)||nchrTcFind(tc.c)!=='aaaaaa'||nchrTcFind(tc.c.slice(0,3)+'-'+tc.c.slice(3))!=='aaaaaa')e.push('siirtokoodi');
+      NCHR.aaaaaa.tc.t=Date.now()-1;if(nchrTcFind(tc.c))e.push('vanhentunut kelpaa');NCHR.aaaaaa.tc.t=Date.now()+1e6;
+      if(!nchrMove('aaaaaa','bbbbbb')||NCHR.aaaaaa||!NCHR.bbbbbb||NCHR.bbbbbb.bk!==1||NCHR.bbbbbb.tc||nchrTcFind(tc.c)||flags.nchm.aaaaaa!=='bbbbbb')e.push('siirto');
+      nchrIn({cccccc:{n:'<b>x',d:{}},zz:{n:'y',d:{}},dddddd:{n:'z'}});if(Object.keys(NCHR).join()!=='cccccc'||/</.test(NCHR.cccccc.n))e.push('nchrIn suodatus '+Object.keys(NCHR));
+    }finally{NCHR=sN;flags.nchm=sF;}}
+    if(/\bSET\./.test(String(nchrPut)+String(nchrMove)+String(nchrDataG)+String(bkMake)))e.push('verkkokoodi lukee SET');
+    return e.length?e.join(', '):true;});
   t('v4.60 (m0.17) kääntölukitus: vaakaan pidetyn puhelimen yläreunan kallistus pystyn ohi ei käännä näkymää 180° (painovoima näytön tasossa cosβ·sinγ, ei pelkkä gamma)',()=>{const e=[];
     const x=new XMLHttpRequest();x.open('GET','js/boot.js',false);x.send();const src=x.responseText;
     const m=src.match(/var ROT_GX_MIN=[\s\S]*?ROT\.gx=rotGx;ROT\.side=rotSide;/);if(!m)return 'rotSide puuttuu boot.js:stä';

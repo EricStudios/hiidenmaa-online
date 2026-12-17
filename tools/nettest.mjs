@@ -729,10 +729,13 @@ try{
   ok('v4.53 katkos: isäntä pitää hahmon (10 min) ja arvoesineen kirjanpidossa, vieraalla "Yhdistä uudelleen" ilmoituksessa ja valikossa',await W(h6,u=>{const r=NCH.keep.get(u);return !!r&&!!r.gone&&r.name==='Matti'&&r.val&&r.val.sinetti===1&&ncKeptVal('sinetti')===1&&netValHeld('sinetti')>=1;},pre6.uid,10000)
     &&await g6.evaluate(c=>NET.reCode===c&&[...document.querySelectorAll('#keyDlg button')].some(b=>b.textContent==='Yhdistä uudelleen')&&(()=>{setMenuView('net');netMenuRender();const b=$('#bNetRe');return !!b&&b.textContent.includes(c);})(),code6)
     ||JSON.stringify([await h6.evaluate(u=>NCH.keep.get(u)&&Object.assign({},NCH.keep.get(u),{d:0}),pre6.uid),await g6.evaluate(()=>[NET.reCode,[...document.querySelectorAll('#keyDlg button')].map(b=>b.textContent)])]));
-  /* toinen laite: hahmon tallennus pois ja uusi tunniste – sama nimi */
-  await g6.evaluate(w=>{localStorage.removeItem('hmo_char_'+w);localStorage.removeItem('hmo_uid');$('#keyDlg').hidden=true;},pre6.wid);
-  await g6.evaluate(()=>{$('#bNetRe').click();});await joinG6();
-  ok('v4.53 uudelleenliittyminen (Yhdistä uudelleen, toinen laite samalla nimellä): sama hahmo – reppu, XP, paikka, terveys – arvoesine takaisin, ei kopioita',await g6.evaluate(p=>{const e=[];if(NET.mode!=='guest')e.push('mode');if(ncUid()===p.uid)e.push('sama uid');if(flags.xp!==p.xp)e.push('xp '+flags.xp+'/'+p.xp);
+  /* toinen laite: hahmon tallennus pois ja uusi tunniste – v4.61 pelkkä nimi ei riitä: ilman siirtokoodia uusi hahmo ei saa vanhaa, siirtokoodilla saa */
+  await g6.evaluate(w=>{localStorage.removeItem('hmo_char_'+w);localStorage.removeItem('hmo_uid');NCH.uid='';$('#keyDlg').hidden=true;},pre6.wid);
+  const tc6=await h6.evaluate(u=>{const t=nchrTcNew(u);return t&&t.c;},pre6.uid);
+  const badTc=await g6.evaluate(c=>new Promise(res=>netJoin(c,(o,e)=>res(o?'ok':e),'ZZZZZZ')),code6);
+  ok('v4.61 väärä siirtokoodi: liittyminen estyy selkeällä ilmoituksella',/Siirtokoodi ei kelpaa/.test(badTc)||badTc);
+  await g6.evaluate(([c,t])=>{netJoin(c,()=>{},t);},[code6,tc6]);await joinG6();
+  ok('v4.53/v4.61 toinen laite siirtokoodilla: sama hahmo – reppu, XP, paikka, terveys – arvoesine takaisin, ei kopioita',await g6.evaluate(p=>{const e=[];if(NET.mode!=='guest')e.push('mode');if(ncUid()===p.uid)e.push('sama uid');if(flags.xp!==p.xp)e.push('xp '+flags.xp+'/'+p.xp);
     const iv=inv.filter(Boolean).filter(s=>!NW_VAL.includes(s.id)).map(s=>s.id+':'+s.n).sort().join();if(iv!==p.inv)e.push('reppu '+iv+' / '+p.inv);if(Math.hypot(P.pos.x-p.x,P.pos.z-p.z)>3)e.push('paikka');if(Math.abs(Math.round(P.hp)-p.hp)>2)e.push('hp '+P.hp+'/'+p.hp);
     if(invCount('sinetti')!==1)e.push('sinetti '+invCount('sinetti'));return e.length?e.join(', '):true;},pre6)
     &&await W(h6,u=>!NCH.keep.has(u)&&flags.nchm&&!!flags.nchm[u]&&ncKeptVal('sinetti')===0,pre6.uid,15000)

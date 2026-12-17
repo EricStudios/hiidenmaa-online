@@ -38,7 +38,7 @@ function ncTrim(I,id,k){for(let i=I.length-1;i>=0&&k>0;i--){const s=I[i];if(!s||
 function ncJoinApply(s){const F=s.flags||(s.flags={}),w=String(F.wid||'');NCH.wid=w;NCH.base=null;NCH.sig='';NCH.gq.clear();NCH.gm.clear();NCH.gt=null;NCH.buf=[];NCH.my='';
   let c=ncLoad(w);const K=s.nch&&typeof s.nch==='object'?s.nch:null;delete s.nch;NCH.kv=K&&K.val&&typeof K.val==='object'?K.val:null;   /* v4.53 isännän pito */
   if(K&&K.gone){c=null;try{localStorage.removeItem(ncKey(w));}catch(e){}}   /* hahmo siirtyi toiselle laitteelle */
-  else if(K&&K.d&&typeof K.d==='object'&&K.d.v===NCH_V&&(!c||K.mv||(+K.at||0)>(+c.at||0))){const ex=c&&c.ex;c=K.d;if(!c.ex&&ex&&!K.mv)c.ex=ex;}
+  else if(K&&K.d&&typeof K.d==='object'&&K.d.v===NCH_V&&(!c||K.mv||K.auth||(+K.at||0)>(+c.at||0))){const ex=c&&c.ex;c=K.d;if(!c.ex&&ex&&!K.mv)c.ex=ex;}   /* v4.61 isännän rekisteri ratkaisee (auth): selaimen kopion muokkaus ei auta */
   NCH.fresh=!c;NCH.dead=!!(c&&c.dead);NCH.gv=Array.isArray(s.gv)?s.gv:null;
   for(const k of NCH_PF)delete F[k];const pf=c&&c.pf&&typeof c.pf==='object'?c.pf:ncPf0();for(const k of NCH_PF)if(pf[k]!==undefined)F[k]=pf[k];
   const P0=s.P||{},q=c&&c.P||{},ok=c&&[q.x,q.y,q.z].every(v=>typeof v==='number'&&isFinite(v));
@@ -73,7 +73,7 @@ function ncSave(force){if(typeof NET==='undefined'||NET.mode!=='guest'||!started
   const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;ncBackup(o.d,force);return true;}
 /* v4.53 varmuuskopio isännälle (ilman kartan sumua): yhteyden palautus myös toiselta laitteelta */
 function ncBackup(d,force){if(!NET.r)return;const now=Date.now(),x=Object.assign({},d);delete x.ex;delete x.at;const s=JSON.stringify(x);
-  if(!force&&(s===NCH.bkS||now-NCH.bkT<NCH_BK_T*1000))return;NCH.bkS=s;NCH.bkT=now;x.at=d.at;netSend(NET.r,{t:'chs',d:x});}
+  if(!force&&(s===NCH.bkS||now-NCH.bkT<NCH_BK_T*1000))return;NCH.bkS=s;NCH.bkT=now;x.at=d.at;if(d.ex&&(force||now-(NCH.exT||0)>NCHR_EX_T*1000)){x.ex=d.ex;NCH.exT=now;}netSend(NET.r,{t:'chs',d:x});}   /* v4.61 sumu rekisteriin harvemmin */
 addEventListener('pagehide',()=>{try{ncSave();}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)try{ncSave();}catch(e){}});
 
@@ -143,26 +143,27 @@ function ncKeptVal(id){let n=0;const now=Date.now();for(const r of NCH.keep.valu
 function ncConnUid(u){for(const g of NET.conns.values())if(g.joined&&g.uid===u)return true;return false;}
 /* hahmo siirtyi toiselle laitteelle, joka on pelissä → sama hahmo ei kahdesti */
 function ncDupUid(u){const M=flags.nchm;if(!u||!M||typeof M!=='object')return false;const t=M[u];return !!t&&ncConnUid(t);}
-function ncKeepFind(u,name){const r=u&&NCH.keep.get(u);if(r)return r;const nm=ncNm(name);if(!nm)return null;
-  for(const q of NCH.keep.values())if(q.gone&&ncNm(q.name)===nm&&!ncConnUid(q.uid))return q;return null;}
-function ncKeepHas(u,name){const r=ncKeepFind(u,name);return !!(r&&r.gone);}
-/* net.js netHostJoin ennen tilannekuvaa: palaavan pelaajan hahmo ja arvoesineet */
+function ncKeepFind(u){return u&&NCH.keep.get(u)||null;}   /* v4.61: vain tunnisteella – pelkkä nimi ei enää siirrä hahmoa (toinen laite = siirtokoodi) */
+function ncKeepHas(u){const r=ncKeepFind(u);return !!(r&&r.gone)||!!(u&&NCHR[u]);}   /* lukko: palaava pelaaja pääsee (pito tai rekisteri) */
+/* net.js netHostJoin ennen tilannekuvaa: palaavan pelaajan hahmo (isännän pito tai rekisteri, uudempi) ja arvoesineet */
 function ncKeepTake(g){if(NET.mode!=='host'||!g||!g.uid)return null;const M=flags.nchm&&typeof flags.nchm==='object'?flags.nchm:null;
-  const r=ncKeepFind(g.uid,g.name);
-  if(!r){if(M&&M[g.uid])return {gone:1};return null;}
-  let mv=0;if(r.uid!==g.uid){const old=r.uid;NCH.keep.delete(old);r.uid=g.uid;NCH.keep.set(g.uid,r);mv=1;   /* sama nimi toiselta laitteelta: hahmo siirtyy */
-    const F=flags.nchm||(flags.nchm={});F[old]=g.uid;for(const k in F)if(F[k]===old)F[k]=g.uid;delete F[g.uid];
-    for(const q of graves)if(q.own===old)q.own=g.uid;}
-  else if(M&&M[g.uid])delete M[g.uid];
-  const val=r.gone&&r.val?r.val:null;r.gone=0;r.val=null;if(val)g.val=Object.assign({},val);
-  return r.d?{d:r.d,at:r.at||0,mv,val}:(val?{val}:null);}
+  const r=ncKeepFind(g.uid),R=NCHR[g.uid];
+  if(!r&&!R){if(M&&M[g.uid])return {gone:1};return null;}
+  if(M&&M[g.uid])delete M[g.uid];
+  let val=null;if(r){val=r.gone&&r.val?r.val:null;r.gone=0;r.val=null;if(val)g.val=Object.assign({},val);}
+  let d=null,at=0;if(r&&r.d){d=r.d;at=+r.at||0;}if(R&&R.d&&(+R.at||0)>=at){d=R.d;at=+R.at||0;}
+  if(!d)return val?{val}:null;const o=Object.assign({},d);if(R&&R.ex&&!o.ex)o.ex=R.ex;
+  return {d:o,at,mv:g.tcMv?1:0,auth:1,val};}
 function ncKeepTick(){const now=Date.now();for(const [u,r] of NCH.keep)if(r.gone&&now-r.gone>NCH_KEEP_T*1000)NCH.keep.delete(u);}
 
 /* ---------------- viestit ---------------- */
 function netCharData(pid,d){const g=NET.conns.get(pid);switch(d.t){
   case 'pi':{const i=ncPiClean(d.i);if(!i)return true;ncPiApply(pid,i);nwAll({t:'pi',id:pid,i},pid);return true;}
   case 'chs':{if(!g||!g.uid||!d.d||typeof d.d!=='object'||d.d.v!==NCH_V)return true;let s='';try{s=JSON.stringify(d.d);}catch(e){return true;}if(s.length>300000)return true;   /* v4.53 varmuuskopio */
-    const o=JSON.parse(s);o.wid=flags.wid||'';const r=NCH.keep.get(g.uid)||{uid:g.uid};Object.assign(r,{name:g.name,d:o,at:+o.at||Date.now(),gone:0});NCH.keep.set(g.uid,r);return true;}
+    const o=JSON.parse(s);const ex=typeof o.ex==='string'?o.ex:'';delete o.ex;o.wid=flags.wid||'';const r=NCH.keep.get(g.uid)||{uid:g.uid};Object.assign(r,{name:g.name,d:o,at:+o.at||Date.now(),gone:0});NCH.keep.set(g.uid,r);nchrPut(g,o,ex);return true;}
+  case 'tcq':{if(!g||!g.uid)return true;const t=NCHR[g.uid]?nchrTcNew(g.uid):null;nwTo(pid,t?{t:'tc',c:t.c,x:t.t}:{t:'tc',err:'Hahmoasi ei ole vielä tallennettu – yritä hetken päästä.'});return true;}   /* v4.61 siirtokoodi itselle */
+  case 'bkq':{if(!g||!g.uid)return true;const R=NCHR[g.uid],now=performance.now();if(!R||!R.bk){nwTo(pid,{t:'bk',err:'Isäntä ei ole antanut sinulle varmuuskopio-oikeutta.'});return true;}if(now-(g.bkT||-1e9)<10000)return true;g.bkT=now;
+    bkMake('mp',curSlot).then(c=>{if(!c||!NET.conns.has(pid))return;nwTo(pid,{t:'bk',c});chatAdd('',`${g.name} otti maailmasta varmuuskopion.`,true);});return true;}   /* v4.61 varmuuskopio isännän luvalla */
   case 'gvq':{if(!g||typeof d.c!=='number'||!nwFin(d.x,d.y,d.z))return true;const items=nwItems(d.items).filter(Boolean);if(!items.length)return true;
     makeGrave({x:d.x,y:d.y,z:d.z,items,dim:typeof d.dim==='string'?d.dim:'world',own:g.uid||'x'+pid,on:g.name});const gr=graves[graves.length-1];gr.c=d.c;gr.cp=pid;gr.gt=playTime;ncHostGraves();return true;}
   case 'gvt':{const gr=ncGrav(d.k),gp=typeof nwGuestPos==='function'?nwGuestPos(pid):null;let why='';
@@ -172,7 +173,8 @@ function netCharData(pid,d){const g=NET.conns.get(pid);switch(d.t){
     const items=gr.items.filter(Boolean);gr.items.length=0;graveVanish(gr);ncHostGraves();nwTo(pid,{t:'gvk',k:d.k,items});return true;}
   }return false;}
 const NCH_GT=new Set(['pi','pis','gv+','gv-','gvi','gvk','gvn','gvf']);
-function netCharDataG(d){if(!NCH_GT.has(d.t))return false;
+function netCharDataG(d){if(d.t==='tc'||d.t==='bk'||d.t==='bkr'){nchrDataG(d);return true;}   /* v4.61 siirtokoodi ja varmuuskopio (ei odota maailmaa) */
+  if(!NCH_GT.has(d.t))return false;
   if(d.t!=='pi'&&d.t!=='pis'&&!(started&&NETW.ready&&NCH.base)){if(NCH.buf.length<NCH_BUF)NCH.buf.push(d);return true;}   /* maailma latautuu vielä */
   const L=Array.isArray(d.l)?d.l:[];
   switch(d.t){
@@ -197,3 +199,43 @@ function ncTick(dt){if(!ncOn())return;NCH.t-=dt;if(NCH.t>0)return;NCH.t=NCH_TICK
   if(!NCH.base)return;NCH.full-=NCH_TICK;
   const s=JSON.stringify(inv)+'|'+(flags.xp|0)+'|'+(P.dead?1:0)+'|'+(typeof netSaveOk==='function'&&netSaveOk()?1:0);
   if(s!==NCH.sig||NCH.full<=0){NCH.sig=s;ncSave();}}
+
+/* ---------------- v4.61 HAHMOREKISTERI (docs/MONINPELI.md › Vaihe 9) ----------------
+   Isäntä säilyttää jokaisen vieraan hahmon maailman tallennuksessa (NCHR → serialize nchr; ei tilannekuvassa vieraille). Päivittyy vieraan
+   varmuuskopiosta 'chs'. Liittyessä isännän kopio ratkaisee (ncKeepTake auth). Toinen laite: siirtokoodi (24 h, kertakäyttöinen) isännältä
+   (Pelaajat-valikko) tai itse pelin aikana ('tcq'); liittyessä hello.tc → nchrMove (hahmo, pito, hautakasat, vanhalle hautakivi flags.nchm).
+   Varmuuskopio-oikeus (bk): vieras voi pyytää isännältä maailman varmuuskopion ('bkq' → 'bk'). */
+const NCHR_MAX=40,NCHR_TC_T=24*3600*1000,NCHR_EX_T=60;
+let NCHR={};
+function nchrClean(r){if(!r||typeof r!=='object'||!r.d||typeof r.d!=='object')return null;
+  return {n:netCleanName(r.n)||'Pelaaja',l:r.l|0,at:+r.at||0,d:r.d,ex:typeof r.ex==='string'?r.ex:'',tc:r.tc&&typeof r.tc.c==='string'?{c:netCleanCode(r.tc.c),t:+r.tc.t||0}:null,bk:r.bk?1:0};}
+function nchrIn(x){NCHR={};if(!x||typeof x!=='object')return;for(const u in x){const r=nchrClean(x[u]);if(ncUidClean(u)&&r)NCHR[u]=r;}}
+function nchrOut(){return Object.keys(NCHR).length?NCHR:null;}
+function nchrLvl(x){let L=1;while(L<LVL_MAX&&x>=needXp(L)){x-=needXp(L);L++;}return L;}
+function nchrN(){return Object.keys(NCHR).length;}
+function nchrTrim(){const k=Object.keys(NCHR);if(k.length<=NCHR_MAX)return;k.sort((a,b)=>(NCHR[a].at||0)-(NCHR[b].at||0));for(const u of k.slice(0,k.length-NCHR_MAX))if(!ncConnUid(u))delete NCHR[u];}
+function nchrPut(g,o,ex){if(NET.mode!=='host'||!g||!g.uid)return;const R=NCHR[g.uid]||(NCHR[g.uid]={tc:null,bk:0,ex:''});
+  R.n=g.name;R.at=+o.at||Date.now();R.d=o;const pi=NCH.pi.get(g.id);if(pi)R.l=pi.l|0;else if(o.pf)R.l=nchrLvl(o.pf.xp|0);if(ex)R.ex=ex;nchrTrim();}
+const nchrFmt=c=>{c=netCleanCode(c);return c.length===6?c.slice(0,3)+'-'+c.slice(3):c;};
+function nchrTcFind(c){c=netCleanCode(c);if(c.length!==NET_CODE_N)return '';const now=Date.now();for(const u in NCHR){const t=NCHR[u].tc;if(t&&t.c===c&&t.t>now)return u;}return '';}
+function nchrTcNew(u,R){R=R||NCHR[u];if(!R)return null;let c='';for(let i=0;i<20;i++){c=netCode();if(!nchrTcFind(c))break;}R.tc={c,t:Date.now()+NCHR_TC_T};if(R===NCHR[u]&&typeof nwSaveSoon==='function')nwSaveSoon();return R.tc;}
+/* siirto uudelle laitteelle (isäntä, hello.tc): kaikki vanhan tunnisteen tiedot uudelle, vanha saa hautakiven */
+function nchrMove(old,nu){if(!old||!nu||old===nu)return false;const R=NCHR[old];if(!R)return false;delete NCHR[old];R.tc=null;NCHR[nu]=R;
+  const r=NCH.keep.get(old);if(r){NCH.keep.delete(old);r.uid=nu;NCH.keep.set(nu,r);}
+  const F=flags.nchm&&typeof flags.nchm==='object'?flags.nchm:(flags.nchm={});F[old]=nu;for(const k in F)if(F[k]===old)F[k]=nu;delete F[nu];
+  for(const q of graves)if(q.own===old)q.own=nu;if(typeof ncHostGraves==='function')ncHostGraves();if(typeof nwSaveSoon==='function')nwSaveSoon();return true;}
+/* vieras: siirtokoodi itselle ja varmuuskopio-oikeus */
+function netTcAsk(){if(typeof NET==='undefined'||NET.mode!=='guest'||!NET.r)return false;const n=performance.now();if(n-(NET.tcT||-1e9)<3000)return false;NET.tcT=n;netSend(NET.r,{t:'tcq'});return true;}
+function netBkAsk(){if(typeof NET==='undefined'||NET.mode!=='guest'||!NET.r||!NET.bkOk)return false;const n=performance.now();if(n-(NET.bkT||-1e9)<10000)return false;NET.bkT=n;netSend(NET.r,{t:'bkq'});return true;}
+function nchrDataG(d){if(NET.mode!=='guest')return;
+  if(d.t==='tc'){if(d.err){NET.tcMine=null;netStatus(String(d.err).slice(0,120));}else{NET.tcMine={c:netCleanCode(d.c),t:+d.x||0};netStatus('');}if(typeof netMenuRender==='function')netMenuRender();return;}
+  if(d.t==='bkr'){NET.bkOk=!!d.on;if(typeof renderSettings==='function'&&$('#settings')&&!$('#settings').hidden&&setTab==='save')renderSettings();return;}
+  if(d.t==='bk'){const e=$('#ioMsg'),t=$('#saveCode');if(d.err){if(e)e.textContent=String(d.err).slice(0,120);return;}if(typeof d.c!=='string')return;NET.bkCode=d.c;if(t)t.value=d.c;if(e)e.textContent=`Varmuuskopio saatu (${d.c.length} merkkiä) – kopioi tai tallenna tiedostoon.`;}}
+/* isäntä: oikeuden tieto vieraalle (liittyessä ja muuttuessa) */
+function nchrBkSend(pid){const g=NET.conns.get(pid);if(NET.mode!=='host'||!g||!g.joined)return;const R=g.uid&&NCHR[g.uid];netSend(g.r,{t:'bkr',on:R&&R.bk?1:0});}
+/* Pelaajat-valikko: maailman rekisteri luettavaksi / muokattavaksi (avattu maailma elävänä, muuten tallennuksesta) */
+function nchrOf(i){if(isCurWorld('mp',i))return NCHR;const d=listData('mp',i);const o={};if(d&&d.nchr&&typeof d.nchr==='object')for(const u in d.nchr){const r=nchrClean(d.nchr[u]);if(r)o[u]=r;}return o;}
+function nchrEdit(i,fn){if(isCurWorld('mp',i)){const r=fn(NCHR);if(NET.mode==='host'&&typeof saveGame==='function')saveGame(true);return r;}
+  const d=listData('mp',i);if(!d)return null;const o=d.nchr&&typeof d.nchr==='object'?d.nchr:(d.nchr={});for(const u in o){const r=nchrClean(o[u]);if(r)o[u]=r;else delete o[u];}
+  const r=fn(o);if(!Object.keys(o).length)delete d.nchr;try{localStorage.setItem(mpKey(i),JSON.stringify(d));}catch(e){}return r;}
+

@@ -1594,3 +1594,18 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** boot.js `rotSide(e)` = painovoiman sivukomponentti näytön tasossa `cos(beta)·sin(gamma)` (jatkuva), päätös vain kun |x| ≥ `ROT_GX_MIN`
   ja ≥ `ROT_GX_DOM` × pituussuunta `|sin(beta)|`; muuten puoli pysyy. **Älä lue suuntaa pelkästä gammasta tai betasta.**
 - **Testi:** tarkistus.mjs v4.60-rivi (sama asento pystyn molemmin puolin → sama puoli).
+## 239. Varmuuskopion lataus koodista korvasi viimeksi pelatun maailman kysymättä (vanha tallennuskoodi → korjattu v4.61)
+- **Syy:** "Lataa koodista" kirjoitti koodin suoraan nykyiseen paikkaan; nimi, lista (yksin/moninpeli) ja tieto samasta maailmasta puuttuivat koodista, eikä auki olevaa peliä tallennettu.
+- **Ratkaisu:** save.js `bkMake` = `{bk,m,s}` (meta mukana), `bkImport` kysyy aina: Jatka tätä maailmaa (sama `flags.wid` → sama paikka) / Tuo kopiona / Peruuta, uudempi
+  laitteella → varmistus, täysi lista → korvattavan valinta, auki oleva peli → Tallenna ja avaa / Älä tallenna. Lataus `bkLoading` estää välitallennuksen.
+  **Uusi tuontitapa → aina `bkImport`, ei suoraa `localStorage.setItem`ia.**
+- **Testi:** `tools/bktest.mjs` (yksinpeli), tarkistus v4.61.
+## 240. Vieras sai isännän maailman tallennuskoodin (moninpeli v4.44 → korjattu v4.61)
+- **Syy:** Asetukset › Tallennus teki koodin pelissä olevasta tilasta myös vieraalla, joka näki koko isännän maailman.
+- **Ratkaisu:** `bkMake` palauttaa vieraalla `null`, sivu näyttää selityksen; varmuuskopion saa vain isännän antamalla oikeudella (`NCHR[uid].bk`, `bkq` → isäntä tekee koodin).
+- **Testi:** `tools/bktest.mjs` (moninpeli).
+## 241. Toisen laitteen pelaaja sai toisen hahmon pelkällä nimellä (v4.53 → korjattu v4.61)
+- **Syy:** `ncKeepTake` etsi pudonneen hahmon myös nimellä, joten kuka tahansa samalla nimellä liittyvä sai hahmon; vieraan hahmo oli vain hänen omassa selaimessaan.
+- **Ratkaisu:** hahmo vain tunnisteella (`hmo_uid`) tai siirtokoodilla (`nchrTcNew`/`nchrTcFind`/`nchrMove`, kertakäyttöinen 24 h); isännän rekisteri `NCHR` tallentaa
+  kaikkien hahmot maailmaan ja ratkaisee liittyessä. Nimi yksilöllinen samanaikaisesti (hello-kielto `name`, nimen vaihto `x:1`).
+- **Testi:** nettest v4.53/v4.61-rivit, `tools/bktest.mjs`.
