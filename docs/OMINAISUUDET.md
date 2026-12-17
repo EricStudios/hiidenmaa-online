@@ -484,6 +484,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Vajoaa vasta, kun kaikki ovat yli 90 m päässä. Ulottuvuuspomot: sama ryntäyssääntö; Kalmaherran tulilinjoja +1 jokaista lisäpelaajaa kohden, 1,05 s välein, kukin lähintä kohti.
 - **Pomon terveys pelaajamäärän mukaan (v4.55, käyttäjä 16.12.):** 1 pelaaja 1×, 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja; herätetyn kierroksen kertoimen
   päälle). Pelaajia = isäntä ja liittyneet vieraat; kun joku liittyy tai lähtee kesken taistelun, terveys skaalautuu 1 s:ssa ja osuus (%) säilyy.
+- **Näyttö pysyy päällä pelatessa (v4.63):** puhelin tai tietokone ei sammuta näyttöä eikä mene virransäästöön pelin aikana (ei päävalikossa eikä tauolla;
+  moninpelissä myös tauolla). Toimii Chromessa, Edgessä, Androidilla ja iPhonen Safarissa (iOS 16.4+; kotinäytön sovelluksena iOS 18.4+).
+- **Verilammikot (v4.63):** toisen pelaajan kuolinlammikko häipyy ruumiin mukana; jos pelaaja lähti kuolleena, lammikko häipyy 6 s:ssa.
 - **Pomot moninpelimaailmassa (v4.63, käyttäjä 17.12.):** terveys aina vähintään kahden pelaajan mukaan (1,5×), vaikka isäntä pelaisi yksin (yksinpelissä 1×).
   Pomot liikkuvat 15 % nopeammin (kävely ja ryntäys). Ryntäyksen jälkeen kohde on aina lähin pelaaja. Ryntäys ulottuu 80 % kerroista kohteeseen asti
   (2 m ohi, jatkoa enintään 2,5 s, este pysäyttää); muuten sama pituus kuin ennen. Saaliit lasketaan todellisesta pelaajamäärästä.

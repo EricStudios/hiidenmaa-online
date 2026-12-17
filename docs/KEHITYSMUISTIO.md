@@ -127,6 +127,10 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
      80 % kohteeseen asti (`nbChargeStep`: `NB_CH_FULL_P` .8, `NB_CH_OVER` 2 m, a.t pidetään `NB_CH_HOLD` 1,4:ssä enintään `NB_CH_EX_MAX` 2,5 s; nukelle `ax` →
      `nbChargeHold`; effects.js jalat `a.ex`). Tarkistettu: terveys MP > SP, kesken liittyvä näkee pomon (nukke, terveys, palkki, musiikki) ja hänen iskunsa osuvat.
      Yksinpeli ennallaan.
+  15. **Näyttö ei sammu pelatessa (käyttäjä 17.12.):** Screen Wake Lock (main.js `WAKE`/`wakeTick`/`wakeWant`, `WAKE_DT` 2 s, epäonnistuessa `WAKE_RETRY` 10 s,
+     uusi yritys kosketuksesta/näppäimestä): lukko pelin aikana, ei päävalikossa eikä taukovalikossa (moninpelissä myös tauolla). Ei tukea → ei mitään.
+  16. **Verilammikot häipyvät aina:** toisen pelaajan kuolinlammikko jäi pysyvästi, kun hän lähti kuolleena tai hahmo oli piilossa herätessä → `poolRelease`
+     (effects.js, `POOL_REL_T` 6 s; ruumiin poisto 2,5 s tasaisesti). Osumaläikät (10 s) ja olentojen lammikot tarkistettu – kunnossa. KORJAUKSET 249.
 - **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
   1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
      ja yli `NP_SNAP_D` 8 m siirrossa ei liu'uteta (netplayers.js `npTick`). KORJAUKSET 242.
@@ -1247,6 +1251,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   css `olInM` (puhelin); netcoop.js `NBMU`/`NB_MU_R`/`nbMuList`/`nbMuTick`/`nbMuIn`/`nbMusCtx` ({t:'bmu'}); networld.js `nwBoltAnchor`, `NETW.bR[4]`; render.js `strikeBolt` 3. parametri.
   netchat.js `CHAT_KEEP` 20, `chatWheel`, `chatExitKey`/`CHAT_EXIT`, `chatLost`/`CHAT_LOST_T`.
   netboss.js `NB_HP_MIN_N`/`nbMpWorld`/`nbRealN`, `NB_SPD_K`/`nbSpdSet`, `nbAfterCharge`, `NB_CH_*`/`nbChargeStep`/`nbChargeHold` (ryntäys kohteeseen).
+  main.js `WAKE`/`wakeTick`/`wakeWant` (näyttö päällä); effects.js `poolRelease`/`POOL_REL_T` (KORJAUKSET 249).
 
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,

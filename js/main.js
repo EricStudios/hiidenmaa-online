@@ -620,3 +620,16 @@ function muteToggle(){if(muteOn())SET.volMaster=+SET.muteV>0?+SET.muteV:1;else{S
 function muteSync(){const b=$('#bMute');if(!b)return;const m=muteOn(),t=m?'Äänet päälle':'Mykistä äänet';b.classList.toggle('on',m);b.setAttribute('aria-pressed',m?'true':'false');
   b.setAttribute('aria-label',t);const x=b.querySelector('.qTxt');if(x)x.textContent=t;}
 (function(){const b=$('#bMute');if(!b)return;b.addEventListener('click',e=>{e.preventDefault();muteToggle();});muteSync();})();
+/* v4.63 käyttäjä 17.12.: näyttö ei sammu eikä mene virransäästöön pelatessa (Screen Wake Lock: Chrome/Edge/Android, Safari iOS 16.4+, kotinäytön sovellus iOS 18.4+).
+   Lukko pelin aikana (ei päävalikossa eikä taukovalikossa – moninpelissä myös taukovalikossa, koska maailma jatkuu). Selain vapauttaa lukon taustalla → uusi pyyntö
+   palatessa (WAKE_DT s välein ja kosketuksesta/näppäimestä, Safari vaatii käyttäjän eleen). Vain näyttö – ei vaikuta pelilogiikkaan. Ei tukea → ei mitään. */
+const WAKE_DT=2,WAKE_RETRY=10;
+const WAKE={s:null,busy:false,failT:0};
+function wakeWant(){if(!started||document.hidden||state==='menu'||state==='netend')return false;if(state==='paused')return typeof netOn==='function'&&netOn();return true;}
+function wakeTick(ev){const wl=navigator.wakeLock;if(!wl||WAKE.busy)return;const want=wakeWant();
+  if(!want){if(WAKE.s){const s=WAKE.s;WAKE.s=null;s.release().catch(()=>{});}return;}
+  if(WAKE.s||(!ev&&performance.now()<WAKE.failT))return;WAKE.busy=true;
+  wl.request('screen').then(s=>{WAKE.busy=false;if(!wakeWant()){s.release().catch(()=>{});return;}WAKE.s=s;s.addEventListener('release',()=>{if(WAKE.s===s)WAKE.s=null;});})
+    .catch(()=>{WAKE.busy=false;WAKE.failT=performance.now()+WAKE_RETRY*1000;});}
+setInterval(()=>wakeTick(),WAKE_DT*1000);document.addEventListener('visibilitychange',()=>wakeTick());
+for(const k of ['pointerdown','keydown','touchend'])addEventListener(k,()=>{if(!WAKE.s&&wakeWant())wakeTick(true);},{capture:true,passive:true});

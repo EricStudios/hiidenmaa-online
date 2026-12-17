@@ -1638,3 +1638,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
   lainkaan → olento katosi (alueelta lähtiessä, moninpelin nukke kaukana) ja valo jäi paikalleen.
 - **Ratkaisu:** `mobRemove` kutsuu `stopBurn`ia, kuollessa `fireFx||fireLight`, ja valon `on` = `!m.dead&&mobs.includes(m)`. **Uusi olentoon sidottu valo → `on`-ehto olennon elossaoloon ja poisto `mobRemove`ssa.**
 
+## 249. Toisen pelaajan kuolinlammikko jäi maahan pysyvästi (→ korjattu v4.63)
+- **Syy:** `bloodPool` tekee lammikon, jonka `life` on 1e9 – se häipyy vain ruumiin mukana (`corpses`, `fk`). `npDeathEnd(o,true)` (kuollut pelaaja lähti) ja herääminen
+  hahmon ollessa piilossa eivät luoneet ruumista → lammikko jäi ikuisesti. Ruumiiden enimmäismäärän ylitys poisti lammikon 0,5 s:ssa (välähdys).
+- **Ratkaisu:** `poolRelease(sp,T)` (effects.js) häivyttää tasaisesti (`foT`/`fo0`, `POOL_REL_T` 6 s); netplayers.js `npDeathEnd` ja oma `endPlayerDeath` kutsuvat sitä,
+  kun lammikko ei siirry ruumiille, `corpseRemove` 2,5 s. **Uusi `life:1e9`-läikkä → aina omistaja (ruumis) tai `poolRelease`.**
+

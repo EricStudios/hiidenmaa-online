@@ -2425,6 +2425,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(npTag('A',1).userData.bw!==npTag('Hyvin Pitkä Pelaajan Nimi',1).userData.bw)e.push('palkin pituus nimen mukaan');
     if(!NET_BYE.away)e.push('NET_BYE.away');
     for(const f of ['nbMpWorld','nbRealN','nbSpdSet','nbAfterCharge','nbChargeStep','nbChargeHold'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const f of ['wakeTick','wakeWant','poolRelease'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[npDeathEnd,'poolRelease'],[corpseRemove,'poolRelease'],[updateSplats,'foT'],[endPlayerDeath,'poolRelease']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
     if(NB_HP_MIN_N!==2||NB_SPD_K!==1.15||NB_CH_FULL_P!==.8)e.push('pomovakiot');
     for(const [f,k] of [[moveMob,'m.nbSpd'],[bossAI,'nbAfterCharge'],[bossAI,'nbChargeStep'],[realmBossAI,'nbAfterCharge'],[realmBossAI,'nbChargeStep'],[nbHpN,'NB_HP_MIN_N'],[nbPlayerN,'nbRealN'],[bossChargePose,'a.ex']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
     if(NET.mode==='off'&&curList!=='mp'&&nbHpN()!==1)e.push('yksinpelin pomo skaalautuu');

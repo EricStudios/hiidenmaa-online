@@ -129,7 +129,8 @@ function npDeathStep(o,st,dt){const F=o.f,g=F.g,dun=P.inDun,K=Array.isArray(st.k
   else if(!D.pool&&D.rest){D.pool=true;const sk=Math.sin(Math.min(D.th,Math.PI/2));D.poolS=deathPoolAt(x+D.fx*.85*sk,D.y,z+D.fz*.85*sk,dun);}}
 function npDeathEnd(o,gone){const D=o.dD;if(!D)return;o.dD=null;const g=o.f.g;
   if(D.pile){if(gone){scene.remove(D.pile);D.pile.geometry.dispose();D.pile.material.dispose();}else corpses.push({o:D.pile,t:0,y0:D.pile.position.y,pool:null,pile:true});}
-  else if(!gone&&g.visible&&D.kind===0){const c=g.clone(true),rm=[];c.traverse(q=>{if(q.isSprite||q.isPoints)rm.push(q);});for(const q of rm)q.parent.remove(q);c.rotation.order='YXZ';scene.add(c);corpses.push({o:c,t:0,y0:c.position.y,pool:D.poolS});}
+  else if(!gone&&g.visible&&D.kind===0){const c=g.clone(true),rm=[];c.traverse(q=>{if(q.isSprite||q.isPoints)rm.push(q);});for(const q of rm)q.parent.remove(q);c.rotation.order='YXZ';scene.add(c);corpses.push({o:c,t:0,y0:c.position.y,pool:D.poolS});D.poolS=null;}
+  if(D.poolS)poolRelease(D.poolS);   /* v4.63 lähti kuolleena / hahmo ei näkyvissä → lammikko häipyy (ennen jäi pysyvästi) */
   while(corpses.length>CORPSE_MAX)corpseRemove(corpses[0]);
   g.rotation.order='XYZ';g.rotation.x=0;g.rotation.z=0;o.f.armL.rotation.z=0;o.f.armR.rotation.z=0;}
 /* nimikyltti katseella: viisi pistettä hahmon pituudelta (jaloista päähän), etäisyys katseen säteestä (sallitaan hieman enemmän kaukana); näköyhteys NP_LOS_T s välein */
