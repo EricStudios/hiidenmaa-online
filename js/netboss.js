@@ -14,13 +14,30 @@ const NB={q:[],dolls:0,hpT:0,zig:new Map(),zt:0};
    Perusarvo m.hpB; vieraan nukelle maxHp lisätiedossa mh (nbRec → nbDollEx). Yksinpelissä ei mitään. */
 const NB_HP_K=[1,1,1.5,2.3],NB_HP_ADD=.8,NB_HP_DT=1;
 function nbHpK(n){return n<NB_HP_K.length?NB_HP_K[Math.max(0,n)]:NB_HP_K[NB_HP_K.length-1]+NB_HP_ADD*(n-NB_HP_K.length+1);}
-function nbHpN(){if(typeof NET==='undefined'||NET.mode!=='host')return 1;let n=1;for(const g of NET.conns.values())if(g.joined)n++;return n;}
-function nbHpScale(m){if(typeof NET==='undefined'||NET.mode!=='host'||!m||m.doll||m.dead)return;const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;
+/* v4.63 käyttäjä 17.12.: moninpelimaailmassa pomon terveys aina vähintään kahden pelaajan mukaan (NB_HP_MIN_N), myös kun isäntä pelaa yksin;
+   lisäksi pomot liikkuvat NB_SPD_K × nopeammin (m.nbSpd → ai.js moveMob: kävely ja ryntäys). Isäntä laskee, vieraalla nukke. */
+const NB_HP_MIN_N=2,NB_SPD_K=1.15;
+function nbMpWorld(){return typeof NET!=='undefined'&&(NET.mode==='host'||(NET.mode==='off'&&typeof curList!=='undefined'&&curList==='mp'));}
+function nbRealN(){let n=1;if(typeof NET!=='undefined'&&NET.mode==='host')for(const g of NET.conns.values())if(g.joined)n++;return n;}   /* todellinen pelaajamäärä (saaliit) */
+function nbHpN(){return nbMpWorld()?Math.max(NB_HP_MIN_N,nbRealN()):1;}
+function nbHpScale(m){if(!nbMpWorld()||!m||m.doll||m.dead)return;const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;
   const n=nbHpN();if(m.hpB==null||m.nbHpM!==m.maxHp)m.hpB=m.maxHp/nbHpK(m.nbHpN||1);   /* v4.57 joku muu (herätetyn kierroksen cycScale) muutti terveyttä → uusi pohja, kerroin säilyy */
   if((m.nbHpN||1)===n&&m.nbHpM===m.maxHp)return;const f=m.maxHp>0?clamp(m.hp/m.maxHp,0,1):1;
   m.maxHp=Math.max(1,Math.round(m.hpB*nbHpK(n)));m.hp=Math.max(m.hp>0?1:0,Math.round(m.maxHp*f));m.nbHpN=n;m.nbHpM=m.maxHp;}
+function nbSpdSet(m){if(!m||m.doll)return;const a=m.def.ai;m.nbSpd=(a==='boss'||a==='rboss')&&nbMpWorld()?NB_SPD_K:0;}
+/* v4.63 käyttäjä 17.12.: ryntäyksen jälkeen kohde = lähin pelaaja (ei viivettä, ei satunnaista vaihtoa eikä aiempaa jaksoa) */
+function nbAfterCharge(m){if(typeof NET==='undefined'||NET.mode!=='host'||!NMOB.tg.size)return;const all=[P,...NMOB.tg.values()].filter(T=>nbSame(m,T)&&!T.dead&&!(T===P?devOn('unseen'):T.unseen));
+  if(!all.length)return;all.sort((a,b)=>nbD(m,a)-nbD(m,b));const T=all[0];m.nbF=null;m.tgId=nbId(T);m.tgC=null;m.nbSwN=playTime+NB_SW_DT;if(typeof TP!=='undefined')TP=T;}
+/* v4.63 käyttäjä 17.12.: moninpelissä ryntäys ulottuu NB_CH_FULL_P (80 %) kerroista kohteeseen asti (+ NB_CH_OVER m ohi); muuten ennallaan (minimi sama).
+   Juoksuvaihetta jatketaan pitämällä a.t kohdassa NB_CH_HOLD (asento juoksee, jalat a.ex:n mukaan), enintään NB_CH_EX_MAX s, jumissa loppuu. Nukelle lippu ax. */
+const NB_CH_FULL_P=.8,NB_CH_OVER=2,NB_CH_HOLD=1.4,NB_CH_EX_MAX=2.5;
+function nbChargeStep(m,a,CT,dt){if(!nbMpWorld())return;const x=m.pos.x,z=m.pos.z;
+  if(!a.nb){a.nb=1;a.full=Math.random()<NB_CH_FULL_P;const T=CT||TP;a.need=T?Math.hypot(T.pos.x-x,T.pos.z-z)+NB_CH_OVER:0;a.run=0;a.ex=0;a.px=x;a.pz=z;a.ax=0;return;}
+  const d=Math.hypot(x-a.px,z-a.pz);a.px=x;a.pz=z;a.run+=d;
+  if(a.full&&a.t>NB_CH_HOLD&&a.run<a.need&&a.ex<NB_CH_EX_MAX&&d>dt*3){a.ex+=a.t-NB_CH_HOLD;a.t=NB_CH_HOLD;a.ax=1;}else a.ax=0;}
+function nbChargeHold(a,dt){if(a&&a.k==='charge'&&a.ax&&a.t>NB_CH_HOLD){a.ex=(a.ex||0)+(a.t-NB_CH_HOLD);a.t=NB_CH_HOLD;}}   /* vieraan nukke */
 function nbHpNow(){if(typeof NB!=='undefined')NB.hpT=0;}   /* v4.57 liittyminen/lähtö: terveys heti oikeaan (net.js) */
-function nbHpTick(){const t=performance.now();if(t<NB.hpT)return;NB.hpT=t+NB_HP_DT*1000;for(const m of mobs)if(m.def.ai==='boss'||m.def.ai==='rboss')nbHpScale(m);
+function nbHpTick(){const t=performance.now();if(t<NB.hpT)return;NB.hpT=t+NB_HP_DT*1000;for(const m of mobs)if(m.def.ai==='boss'||m.def.ai==='rboss'){nbHpScale(m);nbSpdSet(m);}
   if(typeof netMercyCheck==='function')netMercyCheck();}
 
 /* ---------------- ISÄNTÄ: kohteet ---------------- */
@@ -105,7 +122,7 @@ function nbFireHit(f){if(NET.mode!=='host'||!NMOB.tg.size||f.vis)return;f.hs=f.h
     if(!f.hs.has(T)){f.hs.add(T);T.hq.push({d:20,x:nwR(f.x0),z:nwR(f.z0),n:'Tulilinja',ty:'',b:1,c:'isku',sz:1});netMsgG(T,'Tulilinja polttaa!','warn');}
     if(playTime-T.igT>=NM_IG_T){T.igT=playTime;T.hq.push({ig:1});}}}
 /* nmRec: pomon lisätiedot nukelle */
-function nbRec(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;if((m.nbHpN||1)>1)ex.mh=Math.round(m.maxHp);   /* v4.55 skaalattu terveys */if(m.act){ex.ak=m.act.k;ex.at=nwR(m.act.t);}if(m.phase2)ex.p2=1;if(m.state==='rise'||m.state==='intro'||m.state==='sink')ex.t=nwR(m.t||0);if(m.woke)ex.w=1;
+function nbRec(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;if((m.nbHpN||1)>1)ex.mh=Math.round(m.maxHp);   /* v4.55 skaalattu terveys */if(m.act){ex.ak=m.act.k;ex.at=nwR(m.act.t);if(m.act.ax)ex.ax=1;}if(m.phase2)ex.p2=1;if(m.state==='rise'||m.state==='intro'||m.state==='sink')ex.t=nwR(m.t||0);if(m.woke)ex.w=1;
   if(a==='rboss'){if((m.phase|0)>1)ex.ph=m.phase|0;if(m.fin)ex.fn=1;}}   /* v4.52 ulottuvuuspomo: vaihe ja loppuraivo */
 
 /* ---------------- VIERAS: pomon nukke ja tehosteet ---------------- */
@@ -113,7 +130,7 @@ function nbDollAdd(m,ex){const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;m.nB
   if(a==='rboss'){m.riseY=DUN.y;m.home={x:m.pos.x,z:m.pos.z};m.phase=1;if(m.state==='sleep'){m.pos.y=DUN.y;bossHide(m,(m.def.fh||4)+1.5);m.nSl=1;}}   /* v4.52 ulottuvuuspomon nukke: nukkuu piilossa kuten isännällä */
   else{m.riseY=terrainH(m.pos.x,m.pos.z);boss=m;}nbDollEx(m,ex||{});}
 function nbDollEx(m,ex){if(!m.nBoss)return;if(ex.mh>0&&isFinite(+ex.mh))m.maxHp=+ex.mh;
-  if(ex.ak){const k=String(ex.ak).slice(0,10),t=+ex.at||0;if(!m.act||m.act.k!==k||t+.05<m.act.t-.3)m.act={k,t,hit:0};else if(Math.abs(m.act.t-t)>.25)m.act.t=t;}else if(m.act){m.act=null;bossChargeReset(m);}
+  if(ex.ak){const k=String(ex.ak).slice(0,10),t=+ex.at||0;if(!m.act||m.act.k!==k||t+.05<m.act.t-.3)m.act={k,t,hit:0};else if(Math.abs(m.act.t-t)>.25)m.act.t=t;m.act.ax=ex.ax?1:0;}else if(m.act){m.act=null;bossChargeReset(m);}
   if(ex.p2&&!m.phase2){m.phase2=true;if(m.type==='vartija'&&typeof vartijaRage==='function')vartijaRage(m);}
   if(ex.ph>(m.phase|0))m.phase=ex.ph|0;if(ex.fn&&!m.fin){m.fin=true;bossFinalGlow(m);}   /* v4.52 ulottuvuuspomo (ilmoitukset ja karjaisu tulevat bfx-tapahtumina) */
   if(ex.t!=null)m.nT=+ex.t||0;if(ex.w)m.woke=1;}
@@ -122,7 +139,7 @@ function nbDoll(m,dt){if(!m.nBoss)return false;const f=m.f;if(m.def.ai==='rboss'
   if(m.state==='rise'){m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;const gy=terrainH(m.pos.x,m.pos.z);if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));bossRisePose(m,dt,gy,7.5);return true;}
   if(m.rz)bossRiseFxEnd(m);f.g.visible=true;
   if(m.phase2&&m.state==='chase'&&!(m.act&&m.act.k==='charge'))bossEyes(m,.5);
-  const a=m.act;if(!a)return false;a.t+=dt/BOSS_SLOW;
+  const a=m.act;if(!a)return false;a.t+=dt/BOSS_SLOW;nbChargeHold(a);
   if(a.k==='swipe')f.armR.rotation.x=a.t<1.12?-2.6*a.t/1.12:lerp(-2.6,-.2,Math.min(1,(a.t-1.12)/.2));
   else if(a.k==='slam')slamArms(f,a.t,1.54);
   else if(a.k==='spikes')slamArms(f,a.t,.9);
@@ -140,7 +157,7 @@ function nbDollR(m,dt){const f=m.f,d=m.def;
   if(m.state==='rise'||m.state==='intro'){m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));if(bossRisePose(m,dt,DUN.y,(d.fh||4)+1.5))return true;m.nRose=1;return true;}
   if(m.rz)bossRiseFxEnd(m);f.g.visible=true;if(m.sinking){m.sinking=0;m.pos.y=DUN.y;}
   if(m.nRose&&!m.nWr){m.nWr=1;m.woke=0;bossWakeRoar(m);}   /* herätyksen karjaisu ja ilmoitus (nähty nousu) */
-  const a=m.act;if(!a){if(m.chPose)bossChargeReset(m);return false;}const slow=d.kit.includes('throw')?BOSS_SLOW:1;a.t+=dt/slow;
+  const a=m.act;if(!a){if(m.chPose)bossChargeReset(m);return false;}const slow=d.kit.includes('throw')?BOSS_SLOW:1;a.t+=dt/slow;nbChargeHold(a);
   if(a.k==='swipe')f.armR.rotation.x=a.t<.8?-2.6*a.t/.8:lerp(-2.6,-.2,Math.min(1,(a.t-.8)/.2));
   else if(a.k==='slam')slamArms(f,a.t,1.1);
   else if(a.k==='charge')bossChargePose(m,a);
@@ -176,7 +193,7 @@ function nbReset(){NB.q.length=0;NB.dolls=0;NB.zig.clear();}
    - Avaimet ja sinetti (etenemisen lukot) pysyvät yksittäisinä: portti aukeaa kaikille yhteisesti, joten useampi avain ei auttaisi ketään.
    - Varaus kulkee pudonneen esineen tietueessa (networld.js nwDropRec kohta 17: [omistaja, nimi, jäljellä s]); isäntä tarkistaa vieraan poiminnan. */
 const NB_RSV_T=120,NB_SCARCE=['hiidenkivi'];
-function nbPlayerN(){if(typeof NET==='undefined'||NET.mode==='off')return 1;if(NET.mode==='host')return nbHpN();return Math.max(1,NET.names.size);}
+function nbPlayerN(){if(typeof NET==='undefined'||NET.mode==='off')return 1;if(NET.mode==='host')return nbRealN();return Math.max(1,NET.names.size);}
 function nbLootOwners(m){if(typeof NET==='undefined'||NET.mode!=='host')return null;const L=[{u:'h',n:String(NET.name||'Isäntä')}];
   for(const g of NET.conns.values())if(g.joined)L.push({u:g.uid||'x'+g.id,n:String(g.name||'Vieras')});if(L.length<2)return null;
   if(m&&m.type==='vartija'&&!m.devSpawn)flags.sydN=Math.max(flags.sydN|0,L.length);return L;}   /* story.js expectedUnique: sydän jokaiselle */

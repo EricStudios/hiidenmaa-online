@@ -47,6 +47,7 @@ function ncJoinApply(s){const F=s.flags||(s.flags={}),w=String(F.wid||'');NCH.wi
     spawn:c&&q.spawn&&isFinite(q.spawn.x)?q.spawn:null,deaths:c?q.deaths|0:0,kills:c?q.kills|0:0,packLv:c?q.packLv|0:0,inDun:false,realm:null});
   s.inv=c&&Array.isArray(c.inv)?c.inv.map(o=>o&&typeof o==='object'&&ITEMS[o.id]&&o.n>0?o:null):[];
   if(c&&Array.isArray(c.cam)&&c.cam.every(v=>typeof v==='number'&&isFinite(v)))s.cam=c.cam;
+  NCH.st=c&&Array.isArray(c.st)&&c.st.length<=8&&c.st.every(v=>isFinite(v))?c.st:null;   /* v4.63 tilat (ncStApply) */
   s.explored=c&&typeof c.ex==='string'?c.ex:null;   /* kartan sumu omasta (uudella tyhjä) */
   return c||{};}
 /* maailma ladattu ja peli käynnissä (networld.js netWorldLoad) */
@@ -55,6 +56,7 @@ function ncAfterLoad(){if(NET.mode!=='guest')return;
   if(NCH.fresh){P.hp=maxHp();P.stam=maxStam();}
   else if(NCH.dead){const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);   /* kuoli edellisellä kerralla: herää kuten respawn */
     if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);P.hp=maxHp()*.6;P.stam=maxStam();P.hunger=Math.max(P.hunger,40);ncDeadNote=1;}
+  if(!NCH.fresh&&!NCH.dead&&NCH.st)ncStApply(NCH.st);NCH.st=null;
   P.hp=Math.min(P.hp,maxHp());NCH.dead=false;if(ncDeadNote){ncDeadNote=0;setTimeout(()=>msg('Olit kaatunut. Hautakasasi odottaa kaatumispaikalla.','warn'),1500);}else if(!NCH.fresh)setTimeout(()=>msg('Jatkat siitä, mihin jäit.'),1500);
   if(NCH.gv)for(let i=0;i<graves.length&&i<NCH.gv.length;i++){const g=graves[i],k=NCH.gv[i];if(k){g.gid=k;NCH.gm.set(k,g);}}NCH.gv=null;
   if(NCH.kv){let n=0;for(const id of NW_VAL){const k=clamp(NCH.kv[id]|0,0,9);if(k){invAdd(id,k);n+=k;}}NCH.kv=null;if(n){msg('Sait arvoesineesi takaisin.','loot');if(typeof nwValSend==='function')nwValSend(true);}}   /* v4.53 */
@@ -66,13 +68,19 @@ function ncReset(){NCH.keep.clear();NCH.kv=null;NCH.bkS='';NCH.wid='';NCH.base=n
 /* v4.62 käyttäjä: palatessa jatketaan samasta paikasta. Hautakummussa tai ulottuvuudessa tallennetaan sisäänkäynnin eteen (tila ei ole auki palatessa). */
 function ncOutPos(){let x=P.pos.x,y=P.pos.y,z=P.pos.z;if(P.inDun){try{let S;if(P.realm&&typeof portalFront==='function'){const F=portalFront(P.realm);S=safeSpot(F.x,F.z);}else{const L=LOC.barrow;S=safeSpot(L.x+BARROW_EXIT_DX,L.z);}x=S.x;y=S.y;z=S.z;}catch(e){}}
   return {x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)};}
+/* v4.63 käyttäjä: palatessa myös tilat ennallaan – puhelimen kyykky- ja juoksukytkin (pelaaja valmiiksi kyykyssä), valittu pikapaikka */
+function ncStNow(){const M=typeof MOB!=='undefined'?MOB:null;const S=P.sit&&P.sitK>.5&&P.sit.p&&pieces.includes(P.sit.p)?P.sit:null;return [M&&M.crouch?1:0,M&&M.run?1:0,P.crouch?1:0,hotSel|0,S?S.p.x:0,S?S.p.z:0,S?+S.lx||0:0,S?(S.fwd<0?-1:1):0];}   /* 4–7 istuin: paikka, istuinkohta, suunta */
+function ncStApply(st){if(!Array.isArray(st))return;const M=typeof MOB!=='undefined'?MOB:null;
+  if(M){M.crouch=!!st[0];M.run=!!st[1];if(M.vis)M.vis.rc=-1;if(M.crouch&&M.on){P.crouch=true;P.crouchK=1;}}hotSel=clamp(st[3]|0,0,7);invDirty=true;
+  if(st.length>=8&&st[7]&&typeof sitStart==='function'){const p=pieces.find(q=>SEATS[q.t]&&Math.abs(q.x-st[4])<.05&&Math.abs(q.z-st[5])<.05);   /* v4.63 istui lähtiessä → istuu taas samalla paikalla */
+    if(p&&!P.sit&&sitStart(p,+st[6])){const S=P.sit,a=p.rot*Math.PI/4;S.fwd=st[7]<0?-1:1;S.yaw=a+(S.fwd>0?0:Math.PI);S.fy=S.yaw;S.t=SIT_T;P.sitK=1;P.yaw=S.yaw;S.fx=S.x+Math.sin(S.yaw)*.8;S.fz=S.z+Math.cos(S.yaw)*.8;P.pos.set(S.x,S.y,S.z);}}}
 function ncData(){const safe=typeof netSaveOk!=='function'||netSaveOk();
   let I=inv.map(s=>s&&!NW_VAL.includes(s.id)?JSON.parse(JSON.stringify(s)):null);   /* arvoesineet palaavat maailmaan (ei kopiota) */
   const cnt=ncCount(I);if(!safe&&NCH.base)for(const [id,n] of cnt){const b=NCH.base.get(id)||0;if(n>b)ncTrim(I,id,n-b);}   /* siirto kesken: ei enempää kuin viimeksi varmasti */
   const pf={};for(const k of NCH_PF)if(flags[k]!==undefined)pf[k]=flags[k];
   return {safe,cnt,d:{v:NCH_V,wid:NCH.wid,at:Date.now(),name:NET.name,host:NET.hostName,dead:P.dead?1:0,
     P:Object.assign(ncOutPos(),{hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,packLv:P.packLv}),
-    cam:[camYaw,camPitch],inv:I,pf,ex:btoa(String.fromCharCode.apply(null,packBits(explored)))}};}
+    cam:[camYaw,camPitch],st:ncStNow(),inv:I,pf,ex:btoa(String.fromCharCode.apply(null,packBits(explored)))}};}
 function ncSave(force){if(typeof NET==='undefined'||NET.mode!=='guest'||!started||!NCH.wid||!NCH.base||(typeof NETW!=='undefined'&&!NETW.ready))return false;
   const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;ncBackup(o.d,force);return true;}
 /* v4.53 varmuuskopio isännälle (ilman kartan sumua): yhteyden palautus myös toiselta laitteelta */

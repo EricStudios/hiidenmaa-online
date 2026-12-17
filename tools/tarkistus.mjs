@@ -2419,6 +2419,21 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     {const g=makeHeld('hauki',3),g2=makeHeld('hauki');if(!g||!g2)e.push('kala kädessä');}
     if(/\bSET\./.test(String(nbLineAim)+String(nbDirStep)+String(npDangle)+String(netPlaqTick)))e.push('verkkokoodi lukee SET');
     return e.length?'virhe '+e.join(', '):true;});
+  t('v4.63 (m0.20) poissa 20 s katkaisu + tönäisy + äänet, elävä seisonta muille (High+), palkki vakio, tilat paluussa, puhelimen ONLINE ilman 3D:tä',()=>{const e=[];
+    for(const f of ['nawKb','nawCopyPos','npAwSnd','npLifeOn','npLife','npInsp','netInspX','ncStNow','ncStApply'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[nawTick,'NAW_DROP'],[nawHit,'nawKb'],[nawGone,'nawCopyPos'],[netPfxShow,'npAwSnd'],[netSndOut,'NAW.qT'],[npTick,'npLife'],[netMyState,'netInspX'],[netMyState,'262144'],[ncData,'ncStNow'],[ncAfterLoad,'ncStApply'],[netHostDrop,'awDrop']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
+    if(npTag('A',1).userData.bw!==npTag('Hyvin Pitkä Pelaajan Nimi',1).userData.bw)e.push('palkin pituus nimen mukaan');
+    if(!NET_BYE.away)e.push('NET_BYE.away');
+    for(const f of ['nbMpWorld','nbRealN','nbSpdSet','nbAfterCharge','nbChargeStep','nbChargeHold'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const f of ['wakeTick','wakeWant','poolRelease'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[npDeathEnd,'poolRelease'],[corpseRemove,'poolRelease'],[updateSplats,'foT'],[endPlayerDeath,'poolRelease']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
+    if(NB_HP_MIN_N!==2||NB_SPD_K!==1.15||NB_CH_FULL_P!==.8)e.push('pomovakiot');
+    for(const [f,k] of [[moveMob,'m.nbSpd'],[bossAI,'nbAfterCharge'],[bossAI,'nbChargeStep'],[realmBossAI,'nbAfterCharge'],[realmBossAI,'nbChargeStep'],[nbHpN,'NB_HP_MIN_N'],[nbPlayerN,'nbRealN'],[bossChargePose,'a.ex']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
+    if(NET.mode==='off'&&curList!=='mp'&&nbHpN()!==1)e.push('yksinpelin pomo skaalautuu');
+    if(CHAT_KEEP!==20||typeof chatWheel!=='function'||typeof chatExitKey!=='function')e.push('chat: 20 viestiä / rulla / poistumisnäppäimet');
+    for(const f of ['nbMuTick','nbMusCtx','nbMuIn','nwBoltAnchor'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawn,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)'],[chatTick,'chatLost'],[chatRender,'bot']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
+    return e.length?e.join('; '):true;});
   t('v4.61 (m0.18) varmuuskopio (HM2 {bk,m,s}, .txt, tuonnin kysymykset jatka/kopio/tallennetaanko, vain isäntä tai oikeuden saanut), hahmorekisteri NCHR, siirtokoodi, nimi yksilöllinen',()=>{const e=[];
     for(const f of ['bkMake','bkRead','bkImport','bkSave','bkFind','bkCard','bkFileName','bkDownload','saveIOHtml','wireSaveIO','nchrIn','nchrOut','nchrPut','nchrLvl','nchrTcNew','nchrTcFind','nchrMove','nchrDataG','nchrBkSend','nchrOf','nchrEdit','netTcAsk','netBkAsk','nmRegDlg','nmTcMineHtml'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     for(const [f,k] of [[serialize,'nchrOut'],[loadData,'nchrIn'],[loadData,'bkLoading=false'],[newGame,'nchrIn(null)'],[saveGame,'bkLoading'],[netHostJoin,'delete s.nchr'],[netHostJoin,'nchrBkSend'],[netHostData,'nchrTcFind'],[netHostData,"'tcon'"],[netHostData,"'name'"],[netHostData,'nchrMove'],[netCharDataG,'nchrDataG'],[worldCodeCopy,'bkMake'],[renderSettings,'saveIOHtml'],[bkImport,'Moninpeli on käynnissä'],[bkImport,'Olet vieraana'],[bkSave,'on auki'],[bkImport,'Tuo kopiona'],[bkImport,'Jatka tätä maailmaa']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);

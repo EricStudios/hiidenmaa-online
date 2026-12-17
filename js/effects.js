@@ -28,7 +28,7 @@ function splat(x,y,z,r,color,life,op=.85,nx,nz){if(!(r>0))return null;
 function updateSplats(dt){for(let i=splats.length-1;i>=0;i--){const s=splats[i];s.t+=dt;if(s.flow)updateFlow(s,dt);
   if(s.pool){if(s.t<s.grow+.1){const k=1-(1-Math.min(1,s.t/s.grow))**2;if(Math.abs(k-s.pool.k)>.004){s.pool.k=k;poolShape(s,k);}}}
   else{const g=Math.min(1,s.t/s.grow);s.m.scale.set(s.r0*(.4+.6*g),s.r1*(.4+.6*g),1);}
-  s.m.material.opacity=s.op*Math.min(1,s.t*6)*Math.min(1,(s.life-s.t)/2.5)*(s.fk??1);   /* v2.78 fk: ruumiin mukana hiipuminen */if(s.t>=s.life){scene.remove(s.m);s.m.material.dispose();splats.splice(i,1);}}}
+  s.m.material.opacity=s.op*Math.min(1,s.t*6)*Math.min(1,(s.life-s.t)/2.5)*(s.fk??1)*(s.foT?Math.max(0,1-(s.t-s.fo0)/s.foT):1);   /* v4.63 poolRelease: tasainen häivytys */   /* v2.78 fk: ruumiin mukana hiipuminen */if(s.t>=s.life){scene.remove(s.m);s.m.material.dispose();splats.splice(i,1);}}}
 /* v2.78 KUOLEMAN VERILAMMIKKO MAASTON MUKAAN (käyttäjä: lammikko leijui rinteessä litteänä kiekkona). Säteittäinen verkko (POOL_SEG suuntaa ×
    POOL_RING rengasta), jonka jokainen kärki istuu maahan (groundY: maasto, rakennuksen lattia, luolaston lattia). Jokaiseen suuntaan veri valuu
    askelin (0,1 m): alarinteeseen pidemmälle, ylärinteeseen lyhyemmin; pysähtyy jyrkkään nousuun (> 0,08 m / 0,1 m), jyrkänteen reunalle
@@ -50,6 +50,10 @@ function bloodPool(x,y,z,r,color,dun){const hC=groundY(x,z,y,dun),e=.5;let dx=0,
   const mt=new THREE.MeshStandardMaterial({color,roughness:.3,metalness:.05,vertexColors:true,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   const m=new THREE.Mesh(g,mt);m.renderOrder=1;m.receiveShadow=true;scene.add(m);
   const sp={m,t:0,life:1e9,op:.93,grow:POOL_GROW,r0:1,r1:1,pool:{x,z,hC,dun,reach,k:-1}};splats.push(sp);poolShape(sp,.02);return sp;}
+/* v4.63 käyttäjä 17.12.: kuolinlammikko (life 1e9) ilman ruumista häipyy POOL_REL_T s:ssa – ennen jäi maahan pysyvästi, kun kuollut pelaaja poistui
+   pelistä tai hänen hahmonsa ei ollut näkyvissä herätessä; ruumiin poisto (enimmäismäärä) häivyttää lammikon tasaisesti (ennen välähdys 0,5 s). */
+const POOL_REL_T=6;
+function poolRelease(sp,T){if(!sp||sp.foT)return;T=T||POOL_REL_T;sp.fo0=sp.t;sp.foT=T;sp.life=Math.min(sp.life,sp.t+T);}
 function poolShape(s,k){const Q=s.pool,pos=s.m.geometry.attributes.position.array;pos[0]=Q.x;pos[1]=Q.hC+.025;pos[2]=Q.z;
   for(let a=0;a<POOL_SEG;a++){const an=a/POOL_SEG*TAU,ux=Math.cos(an),uz=Math.sin(an);let hp=Q.hC;
     for(let ri=1;ri<=POOL_RING;ri++){const d=Q.reach[a]*ri/POOL_RING*Math.max(.02,k),px=Q.x+ux*d,pz=Q.z+uz*d,h=groundY(px,pz,hp,Q.dun),v=(1+(ri-1)*POOL_SEG+a)*3;hp=h;
@@ -181,7 +185,7 @@ function bossWakeRoar(m){if(m.woke)return;m.woke=1;if(!creSnd(m,'aggro'))sfx('ro
    0–0,6 s valmistautuu: kyyristyy, kädet taakse, SILMÄT KIRKASTUVAT · 0,6–1,45 s etukeno 0,45 rad, polvet koukussa, jalat juoksevat ·
    loppu palautuu. bossChargeReset nollaa asennon myös, jos ryntäys keskeytyy (vaihe vaihtuu, pomo kuolee). */
 function bossChargePose(m,a){const f=m.f;if(f.g.rotation.order!=='YXZ')f.g.rotation.order='YXZ';m.chPose=1;
-  const wk=sstep(0,.5,a.t),run=sstep(.55,.75,a.t)*(1-sstep(1.4,1.6,a.t)),ph=a.t*15,cr=wk*(1-run);
+  const wk=sstep(0,.5,a.t),run=sstep(.55,.75,a.t)*(1-sstep(1.4,1.6,a.t)),ph=(a.t+(a.ex||0))*15,cr=wk*(1-run);
   f.g.rotation.x=.16*cr+.45*run;
   if(f.head)f.head.rotation.x=-.18*cr-.38*run;
   if(f.armL){const ax=.55*cr+(.95+Math.sin(ph)*.25)*run;f.armL.rotation.set(ax,0,.18);f.armR.rotation.set(ax,0,-.18);}   // kädet taakse
@@ -449,10 +453,11 @@ const _pAshMat=new THREE.MeshStandardMaterial({color:0x111010,roughness:1,emissi
 function endPlayerDeath(){const D=pDeath;pDeath=null;deathVig(0);if(!D)return;
   if(!D.void&&!D.ash){const c=fig.g.clone(true);c.visible=true;c.rotation.order='YXZ';c.traverse(o=>{o.castShadow=o.castShadow&&o.isMesh;});scene.add(c);corpses.push({o:c,t:0,y0:c.position.y,pool:D.poolS});}
   else if(D.ash&&D.pile)corpses.push({o:D.pile,t:0,y0:D.pile.position.y,pool:null,pile:true});
+  if((D.void||D.ash)&&D.poolS)poolRelease(D.poolS);
   if(D.saved)for(const [o,mt] of D.saved)o.material=mt;
   while(corpses.length>CORPSE_MAX)corpseRemove(corpses[0]);
   fig.g.visible=true;fig.g.rotation.order='XYZ';fig.g.rotation.x=0;fig.g.rotation.z=0;}
-function corpseRemove(c){const i=corpses.indexOf(c);if(i>=0)corpses.splice(i,1);scene.remove(c.o);if(c.mats)for(const m of c.mats)m.dispose();if(c.pile){c.o.geometry.dispose();c.o.material.dispose();}if(c.pool)c.pool.life=Math.min(c.pool.life,c.pool.t+.5);}
+function corpseRemove(c){const i=corpses.indexOf(c);if(i>=0)corpses.splice(i,1);scene.remove(c.o);if(c.mats)for(const m of c.mats)m.dispose();if(c.pile){c.o.geometry.dispose();c.o.material.dispose();}if(c.pool)poolRelease(c.pool,2.5);}
 // ruumis: v2.78 alkaa hiipua heti, kun pelaaja herää (CORPSE_HOLD 0): vajoaa 0,4 m ja haalistuu CORPSE_ROT 12 s:ssa; verilammikko hiipuu samassa tahdissa (fk)
 function corpseTick(dt){for(const c of [...corpses]){c.t+=dt;if(c.t<CORPSE_HOLD)continue;const k=Math.min(1,(c.t-CORPSE_HOLD)/CORPSE_ROT);
   if(!c.mats&&!c.pile){c.mats=[];c.o.traverse(o=>{if(o.isMesh&&o.material){o.material=o.material.clone();o.material.transparent=true;c.mats.push(o.material);}});if(c.pool)c.pool.life=c.pool.t+CORPSE_ROT+.5;}

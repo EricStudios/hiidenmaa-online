@@ -444,7 +444,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
   Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
 - **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
-  10 s:ssa; avattuna näkyy 50 viimeistä. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
+  10 s:ssa; avattuna näkyy historia (v4.63: enintään 20 viestiä, vanhin pois ensin; tietokoneella hiiren rulla vierittää). v4.63: Tab sulkee
+  kentässä; jos kenttä on menettänyt fokuksen, Esc, P, Tab ja valikkonäppäimet sulkevat chatin, samoin paneelin tai valikon avaus. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
 - **Yhteinen maailma (v4.47, vaihe 2, `networld.js`):** isännän maailma on totuus. Kaadetut puut (sama kaatumissuunta ja tukit), louhitut kivet, poimitut
   pensaat, tukit, maassa olevat esineet, rakennukset (myös kunto ja tila: ovet, tulet, soihdut, padat, uunit, katiskat, pellot, naulakot, arkkujen sisältö),
   löydetyt arkut, kellonaika, päivä, sää ja tuuli näkyvät kaikille samoin. Vieraan lyönti, poiminta, rakentaminen, korjaus, purku ja pudotus kulkevat isännän
@@ -483,6 +484,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Vajoaa vasta, kun kaikki ovat yli 90 m päässä. Ulottuvuuspomot: sama ryntäyssääntö; Kalmaherran tulilinjoja +1 jokaista lisäpelaajaa kohden, 1,05 s välein, kukin lähintä kohti.
 - **Pomon terveys pelaajamäärän mukaan (v4.55, käyttäjä 16.12.):** 1 pelaaja 1×, 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja; herätetyn kierroksen kertoimen
   päälle). Pelaajia = isäntä ja liittyneet vieraat; kun joku liittyy tai lähtee kesken taistelun, terveys skaalautuu 1 s:ssa ja osuus (%) säilyy.
+- **Näyttö pysyy päällä pelatessa (v4.63):** puhelin tai tietokone ei sammuta näyttöä eikä mene virransäästöön pelin aikana (ei päävalikossa eikä tauolla;
+  moninpelissä myös tauolla). Toimii Chromessa, Edgessä, Androidilla ja iPhonen Safarissa (iOS 16.4+; kotinäytön sovelluksena iOS 18.4+).
+- **Verilammikot (v4.63):** toisen pelaajan kuolinlammikko häipyy ruumiin mukana; jos pelaaja lähti kuolleena, lammikko häipyy 6 s:ssa.
+- **Pomot moninpelimaailmassa (v4.63, käyttäjä 17.12.):** terveys aina vähintään kahden pelaajan mukaan (1,5×), vaikka isäntä pelaisi yksin (yksinpelissä 1×).
+  Pomot liikkuvat 15 % nopeammin (kävely ja ryntäys). Ryntäyksen jälkeen kohde on aina lähin pelaaja. Ryntäys ulottuu 80 % kerroista kohteeseen asti
+  (2 m ohi, jatkoa enintään 2,5 s, este pysäyttää); muuten sama pituus kuin ennen. Saaliit lasketaan todellisesta pelaajamäärästä.
+  Kesken pomotaistelun liittyvä näkee pomon, sen terveyden, pomopalkin ja pomomusiikin heti, ja terveys kasvaa liittyjän mukaan (osuus säilyy).
 - **Armosääntö moninpelissä (v4.55, käyttäjä 16.12.):** pomo lakkaa palauttamasta terveyttään, kun **jokainen** paikalla oleva pelaaja on kaatunut sille 2 kertaa
   (yksinpelissä 3, Kalmanvartija 5). Kuolinruudussa oma laskuri ("X kaatoi sinut (1/2). Kun jokainen pelaaja on kaatunut sille 2 kertaa, se ei enää palauta
   terveyttään."), ja kun ehto täyttyy, kaikille ilmoitus "X on uupunut – se ei enää palauta terveyttään." Uupuminen on pysyvä kuten yksinpelissä.
@@ -544,6 +552,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Nimikyltti (v4.52):** toisen pelaajan nimi ja terveys (v4.55: ei tasoa) näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
   muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä. **v4.55 kylläisyys:** terveyspalkin alla ohut oranssi palkki, kun sen
   pelaajan kylläisyys on alle puolen; kun se nousee yli puolen, palkki häipyy 2 sekunnissa.
+- **Nimikyltti (v4.63):** terveyspalkki aina saman pituinen; vain nimen laatikko venyy. **Elävä seisonta (High+ ja Ultra):** muiden hengitys, AFK-eleet ja F-tarkastelu näkyvät.
 - **Muut näkevät (v4.56):** vavan osat (kela, siima, koho tai viehe, mato), heitetyn kohon tai vieheen oikeanlaisena, koukussa roikkuvan saaliin, kädessä olevan
   kalan oikean kokoisena, virvelin vasemmassa kädessä ja kalapakin tasonsa näköisenä (lisäksi aiemmin: selkäesineet, panssarin koristelu, kilpi, käsiesineet).
 - **Sankarin laatta moninpelissä (v4.56):** näyttää rakentajan nimen, tason ja nimikkeen kaikille (ennen jokainen näki oman nimensä); taso päivittyy.
@@ -615,6 +624,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   **Moninpelissä varmuuskopion saa vain isäntä**; vieras vain, jos isäntä antaa Pelaajat-valikossa varmuuskopio-oikeuden.
 - **Poissa (v4.62, moninpeli):** kun vieraan välilehti on taustalla tai puhelin lukossa (tai 6 s ilman viestejä), isäntä laskee hänen vahinkonsa (olennot, nuolet, PvP,
   kaatuva puu) ja kaatumisen – muut näkevät ne heti. Hahmo seisoo paikallaan, nimikyltissä "· poissa", pelaajalistassa Poissa. Palatessa terveys vähenee tai pelaaja kaatuu.
+- **Poissa (v4.63):** yli 20 s poissa → isäntä katkaisee yhteyden; hahmo ja paikka säilyvät (Yhdistä uudelleen jatkaa samasta). Poissa olevaa voi lyödä: hahmo tönäistään, kipu- ja kuolinäänet kuuluvat. "poissa" tummanpunaisena.
+- **Pomomusiikki ja salamat (v4.63, moninpeli):** pomomusiikki alkaa yhtä aikaa kaikilla samassa ulottuvuudessa tai maailmassa 120 m säteellä pomosta. Salama osuu samaan kohtaan kaikilla. Kaatunut herää omaan herätyspaikkaansa (oma sänky) tai aloituspisteeseen.
+- **Palava olento (v4.63):** valo sammuu heti, kun olento kuolee tai katoaa.
+- **Paluu (v4.63):** puhelimen kyykky- ja juoksukytkin, valittu pikapaikka ja istumapaikka säilyvät (palaa valmiiksi kyykyssä tai istumassa). Jos lähtee kala koukussa, kala putoaa maahan sätkimään ja jää maahan (vedessä ui pois).
 - **Paluu peliin (v4.62):** jatketaan samasta paikasta (Hautakummusta/ulottuvuudesta sisäänkäynnin edestä). Kaatuneena lähtenyt herää sängystä tai aloituspaikalta,
   hautakasa jää kaatumispaikalle. Poissa olevan pelaajan hautakasa ei näy muille.
 - **Pelaajat ja hahmot (v4.61, moninpeli):** isäntä tallentaa kaikkien pelaajien hahmot maailmaan (enintään 40, 60 s välein + lähtiessä) – isännän kopio ratkaisee liittyessä.

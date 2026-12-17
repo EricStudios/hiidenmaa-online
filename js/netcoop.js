@@ -80,12 +80,15 @@ function netCoopDataG(d){switch(d.t){
   case 'kick':if(typeof netGuestEnd==='function'){NET.kicked=true;netGuestEnd('Isäntä poisti sinut pelistä. Hahmosi on tallessa.',false);NET.reCode='';}return true;   /* ei Yhdistä uudelleen -nappia */
   case 'awr':nawResult(d);return true;   /* v4.62 poissaolon tulos */
   case 'awn':nawNp(String(d.id||''),!!d.on);return true;
+  case 'bmu':nbMuIn(d.l);return true;
+  case 'flp':nwFlop(d,false);return true;   /* v4.63 kala putoaa */
+  case 'flx':if(typeof FLOPS!=='undefined')for(const F of [...FLOPS])if(F.nw===d.id&&!F.nwHost&&!F.swim)fpFlopKill(F);return true;   /* v4.63 pomomusiikki */
   }return false;}
 
 /* ---------------- tick (net.js netTick) ---------------- */
 function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;{const e=document.getElementById('mapPinHint');if(e){e.hidden=NET.mode==='off';e.textContent=(typeof MOB!=='undefined'&&MOB.on?'Pitkä painallus':'Oikea klikkaus')+': merkitse paikka muille';}}   /* v4.57 karttamerkki */if(NET.mode==='off'&&NCO.pins)NCO.pins.clear();NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';NCO.tired.clear();if(NET.mode==='off')NCO.ban.clear();}
   if(NET.mode==='off'){if(NCO.el&&!NCO.el.hidden)NCO.el.hidden=true;return;}
-  nawTick(dt);if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
+  nawTick(dt);nbMuTick(dt);nwFlopTick();if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
 
 /* ---------------- v4.55 ARMOSÄÄNTÖ MONINPELISSÄ (käyttäjä 16.12.) ----------------
    Yksinpelissä pomo lakkaa palauttamasta terveyttään, kun pelaaja on kaatunut sille BOSS_MERCY kertaa (vartija 5, muut 3). Moninpelissä jokaisen
@@ -169,15 +172,17 @@ function ncoPinDraw(g,pt,sx){if(!NCO.pins||!NCO.pins.size)return;const t=perform
    ja kaatuva puu (state.js fallTree) – sama suoja-aika NAW_INV ja panssari tilan panssarista. Osumat ja kaatuminen näkyvät muille heti (hahmo kaatuu,
    chat-rivi). Poissa oleva ei liiku eikä häntä tönäistä; nimikyltissä "poissa". Palatessa {t:'aw',on:0} → {t:'awr',dm,dd,…} → vieras vähentää
    terveyden ja kaatuu tarvittaessa siihen, missä oli (hautakasa). Yhteys katkesi poissa ollessa → tulos odottaa paluuta tunnisteella (NAW.pend). */
-const NAW_SIL=6,NAW_INV=.25,NAW_HOLD_T=6;
+const NAW_SIL=6,NAW_INV=.25,NAW_HOLD_T=6,NAW_DROP=20,NAW_KB0=.6,NAW_KB_MAX=4;   /* v4.63 poissa yli NAW_DROP s → yhteys katki; tönäisy NAW_KB0 m + iskun oma */
 const NAW={me:false,meT:0,mh:0,pend:new Map()};
 function nawArmK(g){const a=String(g.s&&g.s[6]||'').split('#'),it=ITEMS[a[0]];if(!it||!it.arm)return 1;return 20/(20+it.arm*armorK({id:a[0],q:1,orn:+a[1]||0}));}
 function nawOn(g,hp,sil){if(NET.mode!=='host'||g.aw||!g.joined||!g.s)return;const mh=g.mh||100,f=g.s[4]|0;if(f&16)return;   /* kuollut ei ole "poissa" */
-  if(!(hp>0))hp=clamp(+g.s[8]||0,0,1)*mh;g.aw={hp,st:hp,lt:0,dd:0,c:'',n:'',ty:'',by:'',sil:sil?1:0};
+  if(!(hp>0))hp=clamp(+g.s[8]||0,0,1)*mh;g.aw={hp,st:hp,lt:0,dd:0,c:'',n:'',ty:'',by:'',sil:sil?1:0,t0:performance.now(),mv:0};
   const T=NMOB.tg.get(g.id);if(T){T.hq=[];T.kbx=T.kbz=T.vy=0;}nawNp(g.id,true);nwAll({t:'awn',id:g.id,on:1},g.id);}
-function nawRes(g){const A=g.aw;return {t:'awr',dm:nwR(Math.max(0,A.st-A.hp)),dd:A.dd?1:0,c:A.c,n:A.n,ty:A.ty,by:A.by};}
+function nawRes(g){const A=g.aw,T=NMOB.tg.get(g.id),r={t:'awr',dm:nwR(Math.max(0,A.st-A.hp)),dd:A.dd?1:0,c:A.c,n:A.n,ty:A.ty,by:A.by};if(A.mv&&T&&!T.inDun)r.p=[nwR(T.pos.x),nwR(T.pos.y),nwR(T.pos.z)];return r;}   /* v4.63 p = tönäisyn jälkeinen paikka */
 function nawOff(g){if(NET.mode!=='host'||!g.aw)return;const r=nawRes(g);if(r.dd)g.awHold=performance.now();g.aw=null;netSend(g.r,r);nawNp(g.id,false);nwAll({t:'awn',id:g.id,on:0},g.id);}
-function nawGone(g){if(g&&g.aw&&g.uid){const r=nawRes(g);if(r.dm>0||r.dd)NAW.pend.set(g.uid,r);}}   /* net.js netHostDrop */
+function nawGone(g){if(g&&g.aw&&g.uid){const r=nawRes(g);if(r.dm>0||r.dd||r.p)NAW.pend.set(g.uid,r);if(r.p)nawCopyPos(g.uid,r.p);}}   /* net.js netHostDrop */
+/* v4.63 isännän hahmokopioon tönäisyn jälkeinen paikka (paluu jatkuu siitä; ncKeepTake/NCHR ratkaisee liittyessä) */
+function nawCopyPos(u,p){const set=d=>{if(d&&d.P){d.P.x=p[0];d.P.y=p[1];d.P.z=p[2];}};try{const r=NCH.keep.get(u);if(r)set(r.d);if(typeof NCHR!=='undefined'&&NCHR[u])set(NCHR[u].d);}catch(e){}}
 function nawJoin(pid){const g=NET.conns.get(pid);if(!g||!g.uid)return;const r=NAW.pend.get(g.uid);if(!r)return;NAW.pend.delete(g.uid);netSend(g.r,r);}   /* net.js liittyminen */
 /* isäntä: vieraan tila poissa ollessa – liikettä ei välitetä (hahmo seisoo paikallaan); oma kuolema (myöhässä tullut osuma) kelpaa */
 function nawStateIn(g,s){if(g.aw&&g.aw.sil)nawOff(g);if(g.aw){if(!((s[4]|0)&16))return false;g.aw.dd=1;g.aw.c='';return true;}
@@ -188,17 +193,23 @@ function nawHit(id,d,src,raw){if(NET.mode!=='host')return false;const g=NET.conn
   if(!raw){if(now-A.lt<NAW_INV*1000)return true;A.lt=now;d*=nawArmK(g)*(src.pv?1:cycDmgK());}if(d<1&&!raw)return true;
   A.hp-=d;const s=g.s.slice();s[8]=Math.round(clamp(A.hp/(g.mh||100),0,1)*20)/20;
   const hx=nwFin(+src.x,+src.z)?T.pos.x-src.x:0,hz=nwFin(+src.x,+src.z)?T.pos.z-src.z:0,l=Math.hypot(hx,hz)||1;
+  if(hx||hz){nawKb(T,hx/l,hz/l,NAW_KB0+clamp(+src.kb||0,0,40)/4.5,(s[4]|0)&4);A.mv=1;s[0]=nwR(T.pos.x);s[1]=nwR(T.pos.y);s[2]=nwR(T.pos.z);}   /* v4.63 tönäisy näkyy muille */
   pvRelay(id,T.pos,[{k:'h',d:Math.round(d),hx:nwR(hx/l),hz:nwR(hz/l),by:src.by||'',c:String(src.c||'isku').slice(0,16)}]);
   if(A.hp<=0){A.dd=1;A.hp=0;A.c=src.k||'mob';A.n=String(src.n||'').slice(0,40);A.ty=String(src.ty||'');A.by=String(src.by||'');
-    s[4]=((s[4]|0)|16)&~(1|2|512|1024);s[8]=0;s[10]=[1,0,.45,0];   /* kaatuu muille heti (netplayers.js npDeathStep) */
+    s[4]=((s[4]|0)|16)&~(1|2|512|1024);s[8]=0;s[10]=[(hx||hz)&&(Math.sin(+s[3]||0)*hx+Math.cos(+s[3]||0)*hz)<0?-1:1,0,.45,0];   /* kaatuu muille heti (netplayers.js npDeathStep) */
     pvRelay(id,T.pos,[src.k==='pvp'?{k:'k',by:A.by}:{k:'kd',c:A.c,n:A.n}]);}
   g.s=s;npState(id,s,g.name);nmProxy(id,s);return true;}
+/* v4.63 tönäisy poissa olevan paikkaan (isäntä): sama askellus kuin netpvp.js netBgStep, seinät ja maa huomioiden */
+function nawKb(T,ux,uz,d,sw){d=Math.min(NAW_KB_MAX,d);if(!(d>0))return;const n=Math.max(1,Math.ceil(d/.25)),feet=T.pos.y;
+  for(let i=0;i<n;i++){T.pos.x+=ux*d/n;T.pos.z+=uz*d/n;if(!T.inDun)collideXZ(T.pos,.38,1.8,feet);}if(!T.inDun&&!sw)T.pos.y=groundAt(T.pos.x,T.pos.z,.38,feet);}
 function nawAway(id){const g=NET.mode==='host'&&NET.conns.get(id);return !!(g&&g.aw);}
 /* kaatuva puu poissa olevien päälle (state.js fallTree; isäntä) */
 function nawTree(n,a,ck){if(NET.mode!=='host')return;for(const g of NET.conns.values()){if(!g.aw||g.aw.dd)continue;const T=NMOB.tg.get(g.id);
   if(T&&!T.inDun&&treeHit(n,a,T.pos.x,T.pos.z,T.pos.y))nawHit(g.id,(g.mh||100)*ck,{k:'tree',c:'murskaus',x:n.x,z:n.z},true);}}
 /* vieras: tulos palatessa */
 function nawResult(d){NAW.me=false;if(!started||P.dead)return;const dm=clamp(+d.dm||0,0,1e5);
+  if(Array.isArray(d.p)&&!P.inDun&&nwFin(+d.p[0],+d.p[1],+d.p[2])&&Math.hypot(+d.p[0]-P.pos.x,+d.p[2]-P.pos.z)<NAW_KB_MAX*6){P.pos.set(+d.p[0],+d.p[1],+d.p[2]);P.vel.set(0,0,0);P.kbx=P.kbz=0;}   /* v4.63 tönäisty paikka */
+  if(dm>0||d.dd)NAW.qT=performance.now()+4000;
   if(dm>0){P.hp-=dm;P.hurtFlash=.6;floatText('-'+Math.round(dm),P.pos.x,P.pos.y+2.2,P.pos.z,'#e0614f');}
   if(d.dd||P.hp<=0){P.hp=0;const c=String(d.c||'');if(c==='tree')P.deathCause='tree';else if(c==='pvp'||c==='mob'||c==='boss')P.lastMob={n:String(d.n||'').slice(0,40)||'vihollinen',type:c==='pvp'?'pvp':String(d.ty||''),boss:c==='boss',t:playTime};
     NETPV.by='_aw';try{playerDie();}finally{NETPV.by='';}msg('Kaaduit ollessasi poissa.','warn');}   /* chat-rivi tuli jo isännältä */
@@ -211,4 +222,37 @@ document.addEventListener('visibilitychange',()=>{if(typeof NET==='undefined'||N
 function nawTick(dt){if(NET.mode==='guest'){if(NAW.me&&NAW.meT&&performance.now()-NAW.meT>8000)NAW.me=false;   /* vastaus jäi tulematta */
     NAW.iT=(NAW.iT||0)-dt;if(NAW.iT<=0&&started){NAW.iT=2;const m=Math.round(maxHp());if(m!==NAW.mh){NAW.mh=m;nwUp({t:'awi',mh:m});}}return;}
   if(NET.mode!=='host'){NAW.pend.clear();return;}const now=performance.now();
-  for(const g of NET.conns.values())if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000)nawOn(g,0,1);}
+  for(const g of NET.conns.values()){if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000)nawOn(g,0,1);
+    if(g.aw&&!g.awDrop&&now-g.aw.t0>NAW_DROP*1000){g.awDrop=1;const id=g.id;try{netSend(g.r,{t:'bye',why:'away'});}catch(e){}setTimeout(()=>netHostDrop(id,'away'),400);}}}   /* v4.63 käyttäjä: poissa yli 20 s → yhteys katki (hahmo + paikka talteen nawGone/ncGone) */
+
+/* ---------------- v4.63 POMOMUSIIKKI YHTÄ AIKAA (käyttäjä 17.12.) ----------------
+   Ennen musiikki riippui omasta nukesta (pomo alle 70 m, nuken tila tulee vain lähellä olevista olennoista) → alkoi eri aikaan tai ei lainkaan.
+   Nyt isäntä kertoo hereillä olevat pomot muuttuessa {t:'bmu',l:[[tila,tyyppi,x,z,herätyksen kulunut aika | 99]]}; jokainen kone soittaa pomomusiikin,
+   kun on SAMASSA ULOTTUVUUDESSA (tai Hautakummussa) tai maailmassa NB_MU_R m säteellä pomosta – samalla herätyksen ajoituksella (main.js musicCtx). */
+const NB_MU_R=120,NB_MU_SEND=2;
+const NBMU={l:[],at:0,sig:'',t:0,ty:''};
+function nbMuList(){const L=[];for(const m of mobs){const a=m.def&&m.def.ai;if((a!=='boss'&&a!=='rboss')||m.dead||m.state==='sleep'||m.state==='sink')continue;
+  const rise=m.state==='rise'||m.state==='intro';L.push([nmMDim(m),String(m.type),Math.round(m.pos.x),Math.round(m.pos.z),rise?Math.round((m.t||0)*100)/100:99]);}return L;}
+function nbMuTick(dt){if(NET.mode!=='host')return;const L=nbMuList();NBMU.l=L;NBMU.at=performance.now();
+  const sig=L.map(e=>e[0]+'|'+e[1]+'|'+(e[4]<99?'r':'c')).join(',');NBMU.t-=dt;
+  if(sig!==NBMU.sig||(L.length&&NBMU.t<=0)){NBMU.sig=sig;NBMU.t=NB_MU_SEND;if(nwAny())nwAll({t:'bmu',l:L});}}
+function nbMuIn(l){if(!Array.isArray(l))return;NBMU.l=l.slice(0,8).filter(e=>Array.isArray(e)&&e.length===5&&typeof e[0]==='string'&&typeof e[1]==='string'&&nwFin(+e[2],+e[3],+e[4]));NBMU.at=performance.now();}
+/* main.js musicCtx: 'boss' kun pomomusiikin pitää soida tällä koneella (tyyppi NBMU.ty kappaleen valintaan) */
+function nbMusCtx(){NBMU.ty='';if(typeof NET==='undefined'||NET.mode==='off'||P.dead||!NBMU.l.length)return '';const me=netDim(),el=(performance.now()-NBMU.at)/1000;
+  for(const e of NBMU.l){if(e[0]!==me)continue;if(me===''&&dist2(+e[2],+e[3],P.pos.x,P.pos.z)>NB_MU_R*NB_MU_R)continue;
+    const t=+e[4]>=99?99:+e[4]+el;if(e[1]==='vartija'||t>=BOSS_RISE-BOSS_MU_EARLY){NBMU.ty=e[1];return 'boss';}}return '';}
+
+/* ---------------- v4.63 KALA KOUKUSSA LÄHTIESSÄ (käyttäjä 17.12.) ----------------
+   Vieras lähtee (tai katkaistaan poissa) kala vielä koukussa reppuun laittamatta → kala putoaa maahan sätkimään (fishphys.js fpFlop, kaikilla: {t:'flp'}).
+   Sätkivää ei voi poimia moninpelissä; NWF_T s kuluttua isäntä tekee siitä tavallisen maassa olevan kalan (spawnDrop + fl, synkronoituu kaikille),
+   vedessä se ui pois. Kirjanpito: koukussa oleva kala ei ole vieraan repussa eikä tallennu → ei kopiota. */
+const NWF_T=3.5;let nwfN=0;
+function netFishFall(g){if(NET.mode!=='host'||!g||!Array.isArray(g.s))return;const s=g.s,D=s[13];if(!Array.isArray(D)||!FISH_DEF[D[0]]||((s[4]|0)&16)||s[7])return;
+  const sp=String(D[0]),kg=clamp(+D[1]||.2,.01,200),a=+s[3]||0,x=+s[0]+Math.sin(a)*.9,z=+s[2]+Math.cos(a)*.9,y=+s[1]+1.4,vx=Math.sin(a)*1.2,vz=Math.cos(a)*1.2,id=++nwfN;
+  nwFlop({id,sp,kg,x,y,z,vx,vz},true);nwAll({t:'flp',id,sp,kg:nwR(kg),x:nwR(x),y:nwR(y),z:nwR(z),vx:nwR(vx),vz:nwR(vz)});}
+function nwFlop(o,host){if(typeof fpFlop!=='function'||!FISH_DEF[o.sp]||!nwFin(+o.x,+o.y,+o.z,+o.vx,+o.vz,+o.kg))return null;
+  const F=fpFlop(o.sp,+o.kg,fbLen(o.sp,+o.kg,.5),+o.x,+o.y,+o.z,+o.vx,1.5,+o.vz);F.nw=o.id;F.nwHost=!!host;F.it.off=()=>true;return F;}
+function nwFlopTick(){if(typeof FLOPS==='undefined')return;for(const F of [...FLOPS]){if(!F.nw)continue;
+  if(!F.nwHost){if(F.age>NWF_T+4&&!F.swim)fpFlopKill(F);continue;}
+  if(F.swim>0&&!F.nwGone){F.nwGone=1;nwAll({t:'flx',id:F.nw});continue;}
+  if(!F.swim&&F.age>=NWF_T){const d=spawnDrop(F.sp,1,F.x,F.y+.1,F.z,1,true);d.vx=d.vz=0;d.vy=1;d.ex={fl:[{kg:F.kg,cm:F.cm,t:fishNow()}]};fpFlopKill(F);nwAll({t:'flx',id:F.nw});}}}

@@ -97,6 +97,40 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.63 (m0.20) – poissa 20 s katkaisu, tönäisy ja äänet poissa olevalle, elävä seisonta muille (High+), tilat paluussa (käyttäjä 17.12.):**
+  1. **Poissa yli `NAW_DROP` 20 s → isäntä katkaisee yhteyden** (`{t:'bye',why:'away'}`, chat "… oli poissa yli 20 s – yhteys katkaistiin."). Hahmo, paikka ja poissaolon
+     tulos jäävät isännälle (`NAW.pend`, `nawCopyPos` päivittää hahmokopion paikan) → Yhdistä uudelleen jatkaa samasta kohdasta. Nimikyltin "· poissa" tummanpunaisena `NP_AW_COL`.
+  2. **Osuma poissa olevaan tönäisee** (`nawKb`: `NAW_KB0` 0,6 m + iskun oma tönäisy / 4,5, enintään `NAW_KB_MAX` 4 m, seinät ja maa) – paikka muille heti, palatessa
+     vieras siirtyy siihen (`awr.p`). Kaatumissuunta iskun suunnasta. **Kipu- ja kuolinäänet** soittaa jokainen kone itse hahmon kohdalla (netpvp.js `npAwSnd`);
+     palatessa vieraan oma kipu/kuolema ei lähde muille uudelleen (`NAW.qT` 4 s, `netSndOut`).
+  3. **Muiden pää** jäi kuoleman jälkeen −0,3 rad (yläviistoon) – nyt pää palautuu aina perusasentoon (`npLife`). KORJAUKSET 247.
+  4. **Elävä seisonta muille (High+ ja Ultra, `npLifeOn`):** hengitys, AFK-eleet (pää katselee, paino jalalta toiselle, venyttely, rapsutus paljaalla kädellä) ja F-tarkastelu
+     (käsi IK:lla, käden suunta, pää seuraa; heitot/pyöritykset pois) piirretään omalla koneella. Lähettäjä: AFK-lippu 262144 (`NP_AFK_F`) ja tila kohta 15 `netInspX` [animaatio, suunta, R×3].
+  5. **Nimikyltin terveyspalkki aina `NP_BAR_W` 150 px** (ei nimen mukaan); nimen laatikko venyy pitkälle nimelle.
+  6. **Puhelimen ONLINE-intro** ilman 3D-kääntöä ja suotimia (`olInM`) – iOS piirsi violetin viivan. KORJAUKSET 246.
+  7. **Paluussa tilat ennallaan:** puhelimen kyykky- ja juoksukytkin (valmiiksi kyykyssä) ja valittu pikapaikka hahmon tietoihin `st` (`ncStNow`/`ncStApply`).
+  8. **Pomomusiikki yhtä aikaa** (netcoop.js `NBMU`/`nbMuTick`/`nbMusCtx`): isäntä kertoo hereillä olevat pomot muuttuessa `{t:'bmu'}` (tila, tyyppi, paikka,
+     herätyksen kulunut aika); musiikki soi kaikilla samassa ulottuvuudessa tai maailmassa `NB_MU_R` 120 m säteellä, samalla ajoituksella (main.js musicCtx).
+  9. **Salama samassa paikassa kaikilla** (networld.js `nwBoltAnchor`, render.js `strikeBolt(…,{x,z,r})`): ankkuri = ulkona olevista pelaajista yhteisellä
+     satunnaisluvulla valittu, muoto yhteisestä siemenestä; ukkosen viive oman etäisyyden mukaan. Ei viestejä.
+  10. **Uudelleensyntyminen** tarkistettu: jokainen herää omaan herätyspaikkaansa (`P.spawn` hahmon tiedoissa) tai aloituspisteeseen; toisen sänky ei vaikuta.
+  11. **Palavan olennon valo jäi maahan** (kuoli tuleen tai poistettiin alueelta lähtiessä): valo sammuu kuollessa ja poistettaessa (`mobRemove`, `fireLight.on`). KORJAUKSET 248.
+  12. **Paluu istuen ja kala koukussa:** istuin tallentuu tiloihin (`st` 4–7) → palatessa istuu samalla paikalla. Lähtiessä koukussa oleva kala putoaa
+      maahan sätkimään kaikilla (netcoop.js `netFishFall`/`nwFlop`, `{t:'flp'}`/`{t:'flx'}`), `NWF_T` 3,5 s jälkeen siitä tulee maassa oleva kala (vedessä ui pois).
+      Kalastuksen kesken oleva heitto ei palaudu (vapa on kädessä, heitä uudelleen).
+  Testit (nopeat): kahden selaimen pikatesti (tönäisy, äänet, 20 s katkaisu, hahmokopion paikka, AFK/tarkastelu nukelle, pää, palkki, tilat) + puhelinemulaation kuva.
+  13. **Chat (käyttäjä 17.12.):** historia enintään `CHAT_KEEP` 20 viestiä (vanhin pois ensin); tietokoneella hiiren rulla vierittää historiaa chatin ollessa auki
+     (`chatWheel`, ei pikapaikan vaihtoa/zoomia; ylös vieritetty kohta pysyy uuden viestin tullessa). Ei jää jumiin: kentässä Esc/Tab sulkee; kentän ulkopuolella
+     Esc, P, Tab ja valikkonäppäimet (`CHAT_EXIT`, `chatExitKey`) sulkevat; samoin paneelin avaus, valikko ja fokuksen katoaminen yli 1,5 s (`chatLost`).
+  14. **Pomot moninpelissä (käyttäjä 17.12.):** terveys vähintään kahden pelaajan mukaan moninpelimaailmassa (`NB_HP_MIN_N` 2, `nbMpWorld`; saaliit todellisesta
+     määrästä `nbRealN`), nopeus +15 % (`NB_SPD_K` → `m.nbSpd`, ai.js `moveMob`), ryntäyksen jälkeen kohde lähin (`nbAfterCharge`, ai.js + dungeons.js), ryntäys
+     80 % kohteeseen asti (`nbChargeStep`: `NB_CH_FULL_P` .8, `NB_CH_OVER` 2 m, a.t pidetään `NB_CH_HOLD` 1,4:ssä enintään `NB_CH_EX_MAX` 2,5 s; nukelle `ax` →
+     `nbChargeHold`; effects.js jalat `a.ex`). Tarkistettu: terveys MP > SP, kesken liittyvä näkee pomon (nukke, terveys, palkki, musiikki) ja hänen iskunsa osuvat.
+     Yksinpeli ennallaan.
+  15. **Näyttö ei sammu pelatessa (käyttäjä 17.12.):** Screen Wake Lock (main.js `WAKE`/`wakeTick`/`wakeWant`, `WAKE_DT` 2 s, epäonnistuessa `WAKE_RETRY` 10 s,
+     uusi yritys kosketuksesta/näppäimestä): lukko pelin aikana, ei päävalikossa eikä taukovalikossa (moninpelissä myös tauolla). Ei tukea → ei mitään.
+  16. **Verilammikot häipyvät aina:** toisen pelaajan kuolinlammikko jäi pysyvästi, kun hän lähti kuolleena tai hahmo oli piilossa herätessä → `poolRelease`
+     (effects.js, `POOL_REL_T` 6 s; ruumiin poisto 2,5 s tasaisesti). Osumaläikät (10 s) ja olentojen lammikot tarkistettu – kunnossa. KORJAUKSET 249.
 - **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
   1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
      ja yli `NP_SNAP_D` 8 m siirrossa ei liu'uteta (netplayers.js `npTick`). KORJAUKSET 242.
@@ -1210,6 +1244,14 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
+- netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;
+  netplayers.js `NP_AW_COL`, `NP_BAR_W`, `NPL`/`npLifeOn`/`npLife`/`npInsp`/`netInspX`, `NP_AFK_F`; net.js tila kohta 15 + lippu 262144; netchar.js `st`/`ncStNow`/`ncStApply`;
+  css `olInM` (puhelin); netcoop.js `NBMU`/`NB_MU_R`/`nbMuList`/`nbMuTick`/`nbMuIn`/`nbMusCtx` ({t:'bmu'}); networld.js `nwBoltAnchor`, `NETW.bR[4]`; render.js `strikeBolt` 3. parametri.
+  netchat.js `CHAT_KEEP` 20, `chatWheel`, `chatExitKey`/`CHAT_EXIT`, `chatLost`/`CHAT_LOST_T`.
+  netboss.js `NB_HP_MIN_N`/`nbMpWorld`/`nbRealN`, `NB_SPD_K`/`nbSpdSet`, `nbAfterCharge`, `NB_CH_*`/`nbChargeStep`/`nbChargeHold` (ryntäys kohteeseen).
+  main.js `WAKE`/`wakeTick`/`wakeWant` (näyttö päällä); effects.js `poolRelease`/`POOL_REL_T` (KORJAUKSET 249).
 
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,

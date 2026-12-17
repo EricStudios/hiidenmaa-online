@@ -71,7 +71,7 @@ function netProjHitG(p,pos){if(NET.mode!=='host'||!NMOB.tg.size||p.owner==='play
     T.hq.push({d:nwR(p.dmg),x:nwR(pos.x-p.v.x),z:nwR(pos.z-p.v.z),c:rk?'murskaus':'nuoli',sz:1});return true;}}
   return false;}
 function nmAfterMobs(){if(NET.mode!=='host')return;for(const T of NMOB.tg.values()){if(!T.hq.length&&!T.kbx&&!T.kbz&&!T.vy)continue;
-  if(typeof nawAway==='function'&&nawAway(T.id)){for(const h of T.hq)if(h&&!h.ig)nawHit(T.id,+h.d||0,{k:h.b?'boss':'mob',n:h.n,ty:h.ty,c:h.c,x:+h.x,z:+h.z});T.hq=[];T.kbx=T.kbz=T.vy=0;continue;}   /* v4.62 poissa: isäntä laskee (netcoop.js) */
+  if(typeof nawAway==='function'&&nawAway(T.id)){let kb=Math.hypot(T.kbx||0,T.kbz||0);for(const h of T.hq)if(h&&!h.ig){nawHit(T.id,+h.d||0,{k:h.b?'boss':'mob',n:h.n,ty:h.ty,c:h.c,x:+h.x,z:+h.z,kb});kb=0;}T.hq=[];T.kbx=T.kbz=T.vy=0;continue;}   /* v4.62 poissa: isäntä laskee (netcoop.js) */
   const o={t:'hurt',l:T.hq};if(T.kbx||T.kbz||T.vy)o.kb=[nwR(T.kbx),nwR(T.kbz),nwR(T.vy)];T.hq=[];T.kbx=T.kbz=T.vy=0;nwTo(T.id,o);}}
 function netMsgG(T,t,c){if(T&&T.id)nwTo(T.id,{t:'mmsg',m:String(t).slice(0,90),c:c||''});}
 /* tappo: vieraan tappama → tilastot vieraalle 'mk'-viestissä (isäntä ei kirjaa niitä itselleen) */
@@ -177,7 +177,7 @@ function nmEx(m,ex,first){ex=ex&&typeof ex==='object'?ex:{};
 function netMobDolls(dt){if(!netGuest())return false;const now=performance.now();
   if(NMOB.buf.length&&started&&NETW.ready){const B=NMOB.buf;NMOB.buf=[];for(const d of B)try{netMobDataG(d);}catch(e){console.error(e);}}
   for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];
-    if(m.dead){if(m.born!==undefined)bornEnd(m);if(m.fireFx)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}
+    if(m.dead){if(m.born!==undefined)bornEnd(m);if(m.fireFx||m.fireLight)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}
     if(!m.doll||m.menu){if(!m.menu)mobRemove(m);continue;}   /* vieraalla ei omia olentoja */
     nmInterp(m,now,dt);const dl=Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z),far=dl>scene.fog.far+8;if(far!==!m.f.g.visible)m.f.g.visible=!far;if(far){m.f.g.position.copy(m.pos);continue;}
     m.flash=Math.max(0,m.flash-dt);for(const mt of m.mats)mt.emissive.setHex(m.flash>0?0x661111:0x000000);

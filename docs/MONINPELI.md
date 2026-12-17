@@ -19,6 +19,8 @@ Suunnitelma on tehty 14.–15.12.2026 yhdessä käyttäjän kanssa. Pysyvät pä
 | 6 | Nukkuminen, loppujakso, kierrokset, pomomusiikki vieraalla, yhteyden palautus | valmis (v4.53 m0.10) |
 | 7 | Yhteispelin työkalut: pelaajat kartalla, pelaajalista, yhteyden viive, PvP-asetus, potkaisu | valmis (v4.54 m0.11) |
 | 8 | Tilannekatsaus, QR + liittymislinkki, reiluus pelaajamäärän mukaan (saalis, terveys), karttamerkki, mykistys, hylätyt kasat | valmis (v4.57 m0.14; QR-ulkoasu ja kartan nuoli v4.58 m0.15) |
+| 9 | Varmuuskopiot ja hahmorekisteri isännälle, siirtokoodi | valmis (v4.61 m0.18) |
+| 10 | Poissa-tila (taustalla / lukossa: isäntä laskee vahingon, 20 s → katkaisu, tönäisy, äänet), paluu samaan paikkaan ja tilaan, hautakasojen näkyvyys, elävä seisonta muille (High+), pomomusiikki ja salamat yhtä aikaa | valmis (v4.62 m0.19, v4.63 m0.20) |
 
 ### AVOIMET – tehtävä seuraavaksi (kirjattu 17.12., käsitelty v4.57)
 
@@ -39,6 +41,10 @@ vaatisi kaksivaiheisen kirjanpidon (kopioriski).
 
 **Uudet avoimet (v4.57):** QR myös vieraalle ("kutsu kaveri"); isännälle näkymä hylätyistä hautakasoista; kun kaikki on testattu oikeilla laitteilla,
 käyttäjän päätös: onko moninpeli "valmis" (ks. Vaihe 8 › Valmis / puuttuu).
+
+**Tilanne 17.12. (v4.63 m0.20):** käyttäjän pyynnöt v4.59–v4.63 tehty (roskakori, aika, poissa-tila, varmuuskopiot, hahmorekisteri, pystyasennon ilmoitus,
+elävä seisonta, pomomusiikki ja salamat yhtä aikaa, tilat paluussa, palavan olennon valo, chat 20 viestiä + rulla, pomot: terveys ≥ 2 pelaajaa, +15 % nopeus, ryntäys kohteeseen ja sen jälkeen lähin). Käyttäjä testaa itse; laajat testit (tarkistus, nettest, full157) vain pyynnöstä.
+Avoimina yllä olevat (QR vieraalle, hylättyjen kasojen näkymä, valmis-päätös).
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)
 

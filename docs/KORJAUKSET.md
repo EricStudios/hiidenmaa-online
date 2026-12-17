@@ -1625,3 +1625,22 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** boot.js `portCheck` (kutsutaan `fitCheck`:stä): `rHraw()>rWraw()` → `#portHint`. Anturi (`deviceorientation`, 2,5 s tuore) ohittaa kääntölukituksen tapauksessa.
   **Ilmoitus lisätään `documentElement`iin, ei bodyyn** – body on pystyssä kierretty 90°. `#fitHint` ei näy samaan aikaan (`!PORT.on`).
 
+## 246. Puhelimen ONLINE-intro piirsi violetin viivan (→ korjattu v4.63)
+- **Syy:** iOS WebKit ei leikkaa `background-clip:text`-kirjainta oikein 3D-käännön (rotateX + perspective) ja animoidun blur/drop-shadow-suotimen aikana.
+- **Ratkaisu:** puhelimella (`html.mob`/`html.mobB`) sisääntulo `olInM` (vain 2D transform + opacity), ei suotimia eikä will-changea. **Älä lisää gradienttitekstille 3D-käännöstä tai animoitua suodinta puhelimella.**
+
+## 247. Toisen pelaajan pää jäi kuoleman jälkeen yläviistoon (→ korjattu v4.63)
+- **Syy:** `npDeathStep` kääntää pään −0,3 rad; `npAnim` ei aseta päätä, eikä `npDeathEnd` palauttanut sitä.
+- **Ratkaisu:** `npLife` (netplayers.js) asettaa pään joka ruutu perusasentoon (kyykyssä −0,12) pehmeästi. **Uusi nuken asento → palauta se `npLife`ssa tai `npDeathEnd`issä.**
+
+## 248. Palavan olennon valo jäi maahan (→ korjattu v4.63)
+- **Syy:** `igniteMob` lisää valon `m.fireLight` (`on:()=>true`). Kuollessa se poistettiin vain, jos liekkimalli `m.fireFx` oli olemassa, eikä `mobRemove` poistanut sitä
+  lainkaan → olento katosi (alueelta lähtiessä, moninpelin nukke kaukana) ja valo jäi paikalleen.
+- **Ratkaisu:** `mobRemove` kutsuu `stopBurn`ia, kuollessa `fireFx||fireLight`, ja valon `on` = `!m.dead&&mobs.includes(m)`. **Uusi olentoon sidottu valo → `on`-ehto olennon elossaoloon ja poisto `mobRemove`ssa.**
+
+## 249. Toisen pelaajan kuolinlammikko jäi maahan pysyvästi (→ korjattu v4.63)
+- **Syy:** `bloodPool` tekee lammikon, jonka `life` on 1e9 – se häipyy vain ruumiin mukana (`corpses`, `fk`). `npDeathEnd(o,true)` (kuollut pelaaja lähti) ja herääminen
+  hahmon ollessa piilossa eivät luoneet ruumista → lammikko jäi ikuisesti. Ruumiiden enimmäismäärän ylitys poisti lammikon 0,5 s:ssa (välähdys).
+- **Ratkaisu:** `poolRelease(sp,T)` (effects.js) häivyttää tasaisesti (`foT`/`fo0`, `POOL_REL_T` 6 s); netplayers.js `npDeathEnd` ja oma `endPlayerDeath` kutsuvat sitä,
+  kun lammikko ei siirry ruumiille, `corpseRemove` 2,5 s. **Uusi `life:1e9`-läikkä → aina omistaja (ruumis) tai `poolRelease`.**
+

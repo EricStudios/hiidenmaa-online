@@ -60,7 +60,7 @@ function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.
   const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
   if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;
   pvDeliver(pid,g.name,T.pos.x,T.pos.z,{to:d.to,d:clamp(+d.d,0,PV_DMG_MAX),dt:String(d.dt||'blunt').slice(0,8),kx:+d.kx,kz:+d.kz,kb:clamp(+d.kb,0,80),fr:d.fr?1:0});return true;}
-function pvDeliver(by,name,x,z,e){if(typeof nawAway==='function'&&nawAway(e.to)){nawHit(e.to,clamp(+e.d,0,PV_DMG_MAX),{pv:1,k:'pvp',by,n:name,x,z,c:e.dt==='blunt'?'murskaus':e.dt==='pierce'?'nuoli':'isku'});return;}   /* v4.62 poissa */const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
+function pvDeliver(by,name,x,z,e){if(typeof nawAway==='function'&&nawAway(e.to)){nawHit(e.to,clamp(+e.d,0,PV_DMG_MAX),{pv:1,k:'pvp',by,n:name,x,z,kb:clamp(+e.kb||0,0,80)*PV_KB_K,c:e.dt==='blunt'?'murskaus':e.dt==='pierce'?'nuoli':'isku'});return;}   /* v4.62 poissa */const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}
 /* kohde: oma hurtPlayer kuten olennon iskussa (vieras: {t:'pvh'} isännältä) */
 function netPvpApply(e){if(!pvOn()||P.dead||pvProt()||!nwFin(+e.d,+e.x,+e.z,+e.kx,+e.kz,+e.kb))return;
   const hk=HURT_K,hp=P.hp,n=String(e.n||'Pelaaja').slice(0,20);P.lastMob={n,type:'pvp',boss:false,t:playTime};NETPV.by=String(e.by||'');
@@ -89,20 +89,23 @@ function netPvpDataG(d){if(d.t==='pvh'){netPvpApply(d);return true;}if(d.t==='pf
 function pvName(id){return id===NET.id?NET.name:NET.names.get(id)||(id===NET.hostId?NET.hostName:'')||'Pelaaja';}
 function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
   for(const e of l){if(!e||typeof e!=='object')continue;
-    if(e.k==='k'){const t=e.by===NET.id?`${pvName(id)} kaatui iskuusi.`:`${pvName(id)} kaatui pelaajan ${pvName(String(e.by||''))} iskuun.`;msg(t.slice(0,90));if(typeof chatAdd==='function')chatAdd('',t,true);continue;}
-    if(e.k==='kd'){const t=pvDeathTxt(id,e);msg(t);if(typeof chatAdd==='function')chatAdd('',t,true);continue;}
+    if(e.k==='k'){const t=e.by===NET.id?`${pvName(id)} kaatui iskuusi.`:`${pvName(id)} kaatui pelaajan ${pvName(String(e.by||''))} iskuun.`;msg(t.slice(0,90));if(typeof chatAdd==='function')chatAdd('',t,true);npAwSnd(o,'kuolema');continue;}
+    if(e.k==='kd'){const t=pvDeathTxt(id,e);msg(t);if(typeof chatAdd==='function')chatAdd('',t,true);npAwSnd(o,'kuolema');continue;}
     if(!o||!o.f.g.visible)continue;const p=o.f.g.position;
     if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
-      floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;}
+      floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;npAwSnd(o,d>=20?'kipu_kova':'kipu');}
     else if(e.k==='e'){o.eatT=1.4;}   /* ääni tulee nyt toimintaäänenä (v4.52 k 's') */
     else if(e.k==='s')npSnd(p,e);}}
 /* ---------- v4.52 käyttäjä: toisen pelaajan toimintaäänet kuuluvat (−30 %, NP_SND_K) ja suun äänet (huuto, kipu, hengästys …) vielä −30 % päälle (NP_VOICE_K);
    ääni sijoitetaan hahmoon (tai lähettäjän antamaan paikkaan), joten etäisyys vaimentaa kuten muutkin maailman äänet. Lähettäjä: audio.js plSnd → netSndOut. ---------- */
 const NP_SND_K=.7,NP_VOICE_K=.7,NP_SND_RATE=10,NP_SND_R=70,NP_SND_SKIP=new Set(['valikot']),NP_SND_RX=/^[a-z0-9_]{1,24}$/;
-function netSndOut(g,ev,o){if(NET.rx>0&&!o.tx||!pvOn()||NP_SND_SKIP.has(g)||!NP_SND_RX.test(g)||!NP_SND_RX.test(String(ev)))return;const n=pvNow();
+function netSndOut(g,ev,o){if(g==='kipu'&&typeof NAW!=='undefined'&&NAW.qT>performance.now())return;   /* v4.63 poissaolon tulos: muut kuulivat äänet jo */
+  if(NET.rx>0&&!o.tx||!pvOn()||NP_SND_SKIP.has(g)||!NP_SND_RX.test(g)||!NP_SND_RX.test(String(ev)))return;const n=pvNow();
   if(n-(NETPV.sndT||0)>1000){NETPV.sndT=n;NETPV.sndN=0;}if(++NETPV.sndN>NP_SND_RATE)return;
   const e={k:'s',g,ev:String(ev)};if(o.v!=null&&o.v!==1)e.v=+(+o.v||0).toFixed(2);if(o.p&&o.p!==1)e.p=+(+o.p).toFixed(2);if(o.until)e.u=+(+o.until).toFixed(2);if(o.lp)e.lp=Math.round(+o.lp);if(o.big)e.b=+(+o.big).toFixed(2);if(o.over)e.o=1;
   if(o.pos&&isFinite(o.pos.x)&&isFinite(o.pos.z))e.q=[nwR(o.pos.x),nwR(o.pos.y??P.pos.y),nwR(o.pos.z)];netFxEv(e);}
+/* v4.63 käyttäjä: poissa olevan pelaajan (välilehti taustalla) kipu- ja kuolinäänet tuottaa jokainen kone itse hahmon kohdalla – hänen oma koneensa ei ehdi lähettää niitä */
+function npAwSnd(o,ev){if(!o||!o.aw||!o.f.g.visible)return;const p=o.f.g.position;npSnd(p,ev==='kuolema'?{g:'kipu',ev,o:1}:{g:'kipu',ev});}
 function npSnd(p,e){if(typeof plSnd!=='function'||!NP_SND_RX.test(String(e.g))||!NP_SND_RX.test(String(e.ev))||NP_SND_SKIP.has(e.g))return;
   const q=Array.isArray(e.q)&&e.q.length===3&&nwFin(+e.q[0],+e.q[1],+e.q[2])&&Math.hypot(+e.q[0]-p.x,+e.q[2]-p.z)<40?{x:+e.q[0],y:+e.q[1],z:+e.q[2]}:{x:p.x,y:p.y+1.2,z:p.z};
   if(Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>NP_SND_R)return;const mo=typeof plMouth==='function'&&plMouth(e.g,e.ev);

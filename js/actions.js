@@ -136,7 +136,7 @@ function igniteMob(m){if(m.dead)return;if(typeof netMobIgniteG==='function'&&net
     for(let i=0;i<6;i++){const a2=i/6*TAU+.5,c=new THREE.Mesh(new THREE.ConeGeometry(.12*r*2,(.7+Math.random()*.4)*r*2,6),i%2?MAT.flame2:MAT.flame);c.position.set(Math.cos(a2)*r*.5,h*(.9+Math.random()*.4),Math.sin(a2)*r*.5);g.add(c);}   // v1.37 (kohta 36): korkeampi liekkikruunu
     {const gl=new THREE.Mesh(new THREE.SphereGeometry(r*1.1,10,8),new THREE.MeshBasicMaterial({color:0xff7a2a,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false}));gl.position.y=h*.8;gl.userData.glow=1;g.add(gl);}
     m.f.g.add(g);m.fireFx=g;}
-  if(!m.fireLight){m.fireLight={x:m.pos.x,y:m.pos.y+.4,z:m.pos.z,c:0xff7a2a,i:2.2,on:()=>true,move:true};lightSources.push(m.fireLight);updateLights();}   // v1.23 valo maahan mobin alle
+  if(!m.fireLight){m.fireLight={x:m.pos.x,y:m.pos.y+.4,z:m.pos.z,c:0xff7a2a,i:2.2,on:()=>!m.dead&&mobs.includes(m),move:true};   /* v4.63 kuollut / poistettu olento ei valaise (KORJAUKSET 248) */lightSources.push(m.fireLight);updateLights();}   // v1.23 valo maahan mobin alle
   if(fresh&&playTime-(m.igFx||-99)>4){m.igFx=playTime;sfx('build',1.4,.6);floatText('Syttyi!',m.pos.x,m.pos.y+(m.barH||2)+.6,m.pos.z,'#ff9a3a');}m.hurtT=playTime;}
 function stopBurn(m){m.burnT=0;if(m.fireFx){m.f.g.remove(m.fireFx);m.fireFx=null;}if(m.fireLight){const i=lightSources.indexOf(m.fireLight);if(i>=0)lightSources.splice(i,1);m.fireLight=null;updateLights();}}
 /* v4.48 palamisen ulkoasu omana funktionaan (moninpelin vieraan nukke näyttää isännän palavan olennon) */
