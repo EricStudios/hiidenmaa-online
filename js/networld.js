@@ -334,10 +334,18 @@ function netWorldDataG(d){const T=d.t;if(!NW_GT.has(T))return false;if(!NETW.rea
    Kello on tasattu isännän kanssa (NW_TSYNC), joten lähekkäiset pelaajat näkevät saman salaman ja kuulevat saman jyrähdyksen.
    Keskimäärin salama 9 s välein ja vähintään 4 s väli, kuten yksinpelissä (4 + 0…10 s). Yksinpeli käyttää omaa arvontaansa. */
 const NW_BOLT_S=6,NW_BOLT_P=.667,NW_BOLT_W=2;
+/* v4.63 salaman ankkuri: kaikilla sama pelaaja (ulkona olevat tunnisteen mukaan järjestettynä, yhteinen satunnaisluku valitsee) – paikat ovat jokaisella
+   tiedossa (oma P, muiden nuket), joten salama osuu samaan maailman kohtaan ilman viestejä */
+function nwBoltAnchor(u){const L=[];if(!P.inDun)L.push([String(NET.id||''),P.pos.x,P.pos.z]);
+  if(typeof NP!=='undefined')for(const [id,o] of NP){const b=o.buf&&o.buf[o.buf.length-1];if(b&&!b.d)L.push([String(id),b.x,b.z]);}
+  if(!L.length)return {x:P.pos.x,z:P.pos.z};L.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const e=L[Math.min(L.length-1,Math.floor((u||0)*L.length))];return {x:e[1],z:e[2]};}
 function netBolt(W){if(typeof NET==='undefined'||NET.mode==='off')return false;if(!W.storm||P.inDun)return true;
   const t=(dayN+dayT)*DAY_LEN,i=Math.floor(t/NW_BOLT_S);
-  if(i>NETW.bS||i<NETW.bS-50){NETW.bS=i;const r=mulberry32((Math.imul(i,2654435761)^Math.imul(SEED|0,40503)^0x5bd1e995)>>>0);NETW.bT=r()<NW_BOLT_P?i*NW_BOLT_S+r()*NW_BOLT_W:-1;NETW.bR=[r(),r(),r(),r()];}
-  if(NETW.bT>=0&&t>=NETW.bT){NETW.bT=-1;const R=NETW.bR,nb=R[0]<.35;flash=.45;if(nb)strikeBolt(R[2]*TAU,110+R[3]*150);ambThunder(nb?.05+R[1]*.25:.5+R[1]*2.5);}
+  if(i>NETW.bS||i<NETW.bS-50){NETW.bS=i;const r=mulberry32((Math.imul(i,2654435761)^Math.imul(SEED|0,40503)^0x5bd1e995)>>>0);NETW.bT=r()<NW_BOLT_P?i*NW_BOLT_S+r()*NW_BOLT_W:-1;NETW.bR=[r(),r(),r(),r(),r()];NETW.bI=i;}
+  if(NETW.bT>=0&&t>=NETW.bT){NETW.bT=-1;const R=NETW.bR,nb=R[0]<.35;flash=.45;
+    if(nb){const A=nwBoltAnchor(R[4]),dd=110+R[3]*150,x=A.x+Math.sin(R[2]*TAU)*dd,z=A.z+Math.cos(R[2]*TAU)*dd,me=Math.hypot(x-P.pos.x,z-P.pos.z);   /* v4.63 käyttäjä: salama samassa paikassa kaikilla */
+      strikeBolt(null,null,{x,z,r:mulberry32((Math.imul(NETW.bI|0,374761393)^Math.imul(SEED|0,668265263))>>>0)});ambThunder(clamp(me/340,.05,4));}
+    else ambThunder(.5+R[1]*2.5);}
   return true;}
 
 /* ---------- v4.47 maanmuokkaus tapahtumina: isäntä tekee ja kertoo kaikille saman työkalun käytön (sama tulos kaikilla, sama järjestys) ---------- */

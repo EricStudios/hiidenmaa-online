@@ -1633,3 +1633,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `npDeathStep` kääntää pään −0,3 rad; `npAnim` ei aseta päätä, eikä `npDeathEnd` palauttanut sitä.
 - **Ratkaisu:** `npLife` (netplayers.js) asettaa pään joka ruutu perusasentoon (kyykyssä −0,12) pehmeästi. **Uusi nuken asento → palauta se `npLife`ssa tai `npDeathEnd`issä.**
 
+## 248. Palavan olennon valo jäi maahan (→ korjattu v4.63)
+- **Syy:** `igniteMob` lisää valon `m.fireLight` (`on:()=>true`). Kuollessa se poistettiin vain, jos liekkimalli `m.fireFx` oli olemassa, eikä `mobRemove` poistanut sitä
+  lainkaan → olento katosi (alueelta lähtiessä, moninpelin nukke kaukana) ja valo jäi paikalleen.
+- **Ratkaisu:** `mobRemove` kutsuu `stopBurn`ia, kuollessa `fireFx||fireLight`, ja valon `on` = `!m.dead&&mobs.includes(m)`. **Uusi olentoon sidottu valo → `on`-ehto olennon elossaoloon ja poisto `mobRemove`ssa.**
+

@@ -617,7 +617,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poissa (v4.62, moninpeli):** kun vieraan välilehti on taustalla tai puhelin lukossa (tai 6 s ilman viestejä), isäntä laskee hänen vahinkonsa (olennot, nuolet, PvP,
   kaatuva puu) ja kaatumisen – muut näkevät ne heti. Hahmo seisoo paikallaan, nimikyltissä "· poissa", pelaajalistassa Poissa. Palatessa terveys vähenee tai pelaaja kaatuu.
 - **Poissa (v4.63):** yli 20 s poissa → isäntä katkaisee yhteyden; hahmo ja paikka säilyvät (Yhdistä uudelleen jatkaa samasta). Poissa olevaa voi lyödä: hahmo tönäistään, kipu- ja kuolinäänet kuuluvat. "poissa" tummanpunaisena.
-- **Paluu (v4.63):** puhelimen kyykky- ja juoksukytkin sekä valittu pikapaikka säilyvät (palaa valmiiksi kyykyssä).
+- **Pomomusiikki ja salamat (v4.63, moninpeli):** pomomusiikki alkaa yhtä aikaa kaikilla samassa ulottuvuudessa tai maailmassa 120 m säteellä pomosta. Salama osuu samaan kohtaan kaikilla. Kaatunut herää omaan herätyspaikkaansa (oma sänky) tai aloituspisteeseen.
+- **Palava olento (v4.63):** valo sammuu heti, kun olento kuolee tai katoaa.
+- **Paluu (v4.63):** puhelimen kyykky- ja juoksukytkin, valittu pikapaikka ja istumapaikka säilyvät (palaa valmiiksi kyykyssä tai istumassa). Jos lähtee kala koukussa, kala putoaa maahan sätkimään ja jää maahan (vedessä ui pois).
 - **Paluu peliin (v4.62):** jatketaan samasta paikasta (Hautakummusta/ulottuvuudesta sisäänkäynnin edestä). Kaatuneena lähtenyt herää sängystä tai aloituspaikalta,
   hautakasa jää kaatumispaikalle. Poissa olevan pelaajan hautakasa ei näy muille.
 - **Pelaajat ja hahmot (v4.61, moninpeli):** isäntä tallentaa kaikkien pelaajien hahmot maailmaan (enintään 40, 60 s välein + lähtiessä) – isännän kopio ratkaisee liittyessä.

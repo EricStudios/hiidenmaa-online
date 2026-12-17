@@ -69,9 +69,11 @@ function ncReset(){NCH.keep.clear();NCH.kv=null;NCH.bkS='';NCH.wid='';NCH.base=n
 function ncOutPos(){let x=P.pos.x,y=P.pos.y,z=P.pos.z;if(P.inDun){try{let S;if(P.realm&&typeof portalFront==='function'){const F=portalFront(P.realm);S=safeSpot(F.x,F.z);}else{const L=LOC.barrow;S=safeSpot(L.x+BARROW_EXIT_DX,L.z);}x=S.x;y=S.y;z=S.z;}catch(e){}}
   return {x:+x.toFixed(2),y:+y.toFixed(2),z:+z.toFixed(2)};}
 /* v4.63 käyttäjä: palatessa myös tilat ennallaan – puhelimen kyykky- ja juoksukytkin (pelaaja valmiiksi kyykyssä), valittu pikapaikka */
-function ncStNow(){const M=typeof MOB!=='undefined'?MOB:null;return [M&&M.crouch?1:0,M&&M.run?1:0,P.crouch?1:0,hotSel|0];}
+function ncStNow(){const M=typeof MOB!=='undefined'?MOB:null;const S=P.sit&&P.sitK>.5&&P.sit.p&&pieces.includes(P.sit.p)?P.sit:null;return [M&&M.crouch?1:0,M&&M.run?1:0,P.crouch?1:0,hotSel|0,S?S.p.x:0,S?S.p.z:0,S?+S.lx||0:0,S?(S.fwd<0?-1:1):0];}   /* 4–7 istuin: paikka, istuinkohta, suunta */
 function ncStApply(st){if(!Array.isArray(st))return;const M=typeof MOB!=='undefined'?MOB:null;
-  if(M){M.crouch=!!st[0];M.run=!!st[1];if(M.vis)M.vis.rc=-1;if(M.crouch&&M.on){P.crouch=true;P.crouchK=1;}}hotSel=clamp(st[3]|0,0,7);invDirty=true;}
+  if(M){M.crouch=!!st[0];M.run=!!st[1];if(M.vis)M.vis.rc=-1;if(M.crouch&&M.on){P.crouch=true;P.crouchK=1;}}hotSel=clamp(st[3]|0,0,7);invDirty=true;
+  if(st.length>=8&&st[7]&&typeof sitStart==='function'){const p=pieces.find(q=>SEATS[q.t]&&Math.abs(q.x-st[4])<.05&&Math.abs(q.z-st[5])<.05);   /* v4.63 istui lähtiessä → istuu taas samalla paikalla */
+    if(p&&!P.sit&&sitStart(p,+st[6])){const S=P.sit,a=p.rot*Math.PI/4;S.fwd=st[7]<0?-1:1;S.yaw=a+(S.fwd>0?0:Math.PI);S.fy=S.yaw;S.t=SIT_T;P.sitK=1;P.yaw=S.yaw;S.fx=S.x+Math.sin(S.yaw)*.8;S.fz=S.z+Math.cos(S.yaw)*.8;P.pos.set(S.x,S.y,S.z);}}}
 function ncData(){const safe=typeof netSaveOk!=='function'||netSaveOk();
   let I=inv.map(s=>s&&!NW_VAL.includes(s.id)?JSON.parse(JSON.stringify(s)):null);   /* arvoesineet palaavat maailmaan (ei kopiota) */
   const cnt=ncCount(I);if(!safe&&NCH.base)for(const [id,n] of cnt){const b=NCH.base.get(id)||0;if(n>b)ncTrim(I,id,n-b);}   /* siirto kesken: ei enempää kuin viimeksi varmasti */

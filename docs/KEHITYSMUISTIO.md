@@ -109,6 +109,15 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   5. **Nimikyltin terveyspalkki aina `NP_BAR_W` 150 px** (ei nimen mukaan); nimen laatikko venyy pitkälle nimelle.
   6. **Puhelimen ONLINE-intro** ilman 3D-kääntöä ja suotimia (`olInM`) – iOS piirsi violetin viivan. KORJAUKSET 246.
   7. **Paluussa tilat ennallaan:** puhelimen kyykky- ja juoksukytkin (valmiiksi kyykyssä) ja valittu pikapaikka hahmon tietoihin `st` (`ncStNow`/`ncStApply`).
+  8. **Pomomusiikki yhtä aikaa** (netcoop.js `NBMU`/`nbMuTick`/`nbMusCtx`): isäntä kertoo hereillä olevat pomot muuttuessa `{t:'bmu'}` (tila, tyyppi, paikka,
+     herätyksen kulunut aika); musiikki soi kaikilla samassa ulottuvuudessa tai maailmassa `NB_MU_R` 120 m säteellä, samalla ajoituksella (main.js musicCtx).
+  9. **Salama samassa paikassa kaikilla** (networld.js `nwBoltAnchor`, render.js `strikeBolt(…,{x,z,r})`): ankkuri = ulkona olevista pelaajista yhteisellä
+     satunnaisluvulla valittu, muoto yhteisestä siemenestä; ukkosen viive oman etäisyyden mukaan. Ei viestejä.
+  10. **Uudelleensyntyminen** tarkistettu: jokainen herää omaan herätyspaikkaansa (`P.spawn` hahmon tiedoissa) tai aloituspisteeseen; toisen sänky ei vaikuta.
+  11. **Palavan olennon valo jäi maahan** (kuoli tuleen tai poistettiin alueelta lähtiessä): valo sammuu kuollessa ja poistettaessa (`mobRemove`, `fireLight.on`). KORJAUKSET 248.
+  12. **Paluu istuen ja kala koukussa:** istuin tallentuu tiloihin (`st` 4–7) → palatessa istuu samalla paikalla. Lähtiessä koukussa oleva kala putoaa
+      maahan sätkimään kaikilla (netcoop.js `netFishFall`/`nwFlop`, `{t:'flp'}`/`{t:'flx'}`), `NWF_T` 3,5 s jälkeen siitä tulee maassa oleva kala (vedessä ui pois).
+      Kalastuksen kesken oleva heitto ei palaudu (vapa on kädessä, heitä uudelleen).
   Testit (nopeat): kahden selaimen pikatesti (tönäisy, äänet, 20 s katkaisu, hahmokopion paikka, AFK/tarkastelu nukelle, pää, palkki, tilat) + puhelinemulaation kuva.
 - **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
   1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
@@ -1227,7 +1236,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
 - netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;
   netplayers.js `NP_AW_COL`, `NP_BAR_W`, `NPL`/`npLifeOn`/`npLife`/`npInsp`/`netInspX`, `NP_AFK_F`; net.js tila kohta 15 + lippu 262144; netchar.js `st`/`ncStNow`/`ncStApply`;
-  css `olInM` (puhelin).
+  css `olInM` (puhelin); netcoop.js `NBMU`/`NB_MU_R`/`nbMuList`/`nbMuTick`/`nbMuIn`/`nbMusCtx` ({t:'bmu'}); networld.js `nwBoltAnchor`, `NETW.bR[4]`; render.js `strikeBolt` 3. parametri.
 
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,

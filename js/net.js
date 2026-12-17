@@ -138,7 +138,7 @@ function netHostJoin(pid){const g=NET.conns.get(pid);if(!g)return;
   msg(`${g.name} liittyi peliin.`,'loot');chatAdd('',`${g.name} liittyi peliin.`,true);if(typeof netMenuRender==='function')netMenuRender();}
 function netHostDrop(pid,why){const g=NET.conns.get(pid);if(!g)return;if(g.awDrop)why='away';   /* v4.63 vieraan vastaus-bye ehtii ennen omaa katkaisua */NET.conns.delete(pid);const u=NET.uc.get(pid);NET.uc.delete(pid);
   try{g.r.close();}catch(e){}try{if(u)u.close();}catch(e){}
-  if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof nawGone==='function')nawGone(g);if(typeof ncGone==='function')ncGone(pid,g);   /* v4.51 isäntä tallentaa maailman vieraan lähtiessä */if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
+  if(g.joined&&typeof netFishFall==='function')netFishFall(g);   /* v4.63 koukun kala maahan */if(typeof npRemove==='function')npRemove(pid);NET.names.delete(pid);if(typeof nawGone==='function')nawGone(g);if(typeof ncGone==='function')ncGone(pid,g);   /* v4.51 isäntä tallentaa maailman vieraan lähtiessä */if(typeof nwPlayerGone==='function')nwPlayerGone(pid);if(typeof nmPlayerGone==='function')nmPlayerGone(pid);   /* v4.47 varaukset vapaiksi */
   if(g.joined){for(const o of NET.conns.values())if(o.joined)netSend(o.r,{t:'leave',id:pid});const t=why==='lost'?`Yhteys pelaajaan ${g.name} katkesi.`:why==='away'?`${g.name} oli poissa yli 20 s – yhteys katkaistiin.`:`${g.name} poistui pelistä.`;msg(t);chatAdd('',t,true);}
   if(typeof netMenuRender==='function')netMenuRender();}
 function netHostTick(dt,now){

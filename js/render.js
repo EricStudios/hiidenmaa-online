@@ -701,12 +701,13 @@ const sunGlow=(function(){const t=canvasTex((g,s)=>{const gr=g.createRadialGradi
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,opacity:.0}));sp.scale.setScalar(SUN_GLOW_S);sp.renderOrder=-5;scene.add(sp);return sp;})();
 // Salama: sahalaitainen valkoinen jono pilvestä maahan, näkyy lyhyen hetken (strikeBolt()).
 let boltGrp=null,boltT=0;
-function strikeBolt(aw,dw){if(boltGrp){scene.remove(boltGrp);boltGrp=null;}
-  const d=new V3();camera.getWorldDirection(d);const a0=aw!=null?aw:Math.atan2(d.x,d.z)+(Math.random()-.5)*1.7,dist=dw!=null?dw:110+Math.random()*150,bx0=camera.position.x+Math.sin(a0)*dist,bz0=camera.position.z+Math.cos(a0)*dist;
+function strikeBolt(aw,dw,at){if(boltGrp){scene.remove(boltGrp);boltGrp=null;}   /* v4.63 at = {x,z,r}: maailman piste ja yhteinen satunnaisluku (moninpeli: sama salama kaikilla) */
+  const rnd=at&&at.r?at.r:Math.random;
+  const d=new V3();camera.getWorldDirection(d);const a0=aw!=null?aw:Math.atan2(d.x,d.z)+(rnd()-.5)*1.7,dist=at?150:dw!=null?dw:110+rnd()*150,bx0=at?at.x:camera.position.x+Math.sin(a0)*dist,bz0=at?at.z:camera.position.z+Math.cos(a0)*dist;
   const top=CLOUDS[0].userData.h+10,bot=Math.max(0,terrainH(bx0,bz0)),g=new THREE.Group(),bm=new THREE.MeshBasicMaterial({color:0xeaf2ff,fog:false});
-  const chain=(x0,y0,z0,x1,y1,z1,w,n)=>{let px=x0,py=y0,pz=z0;for(let i=1;i<=n;i++){const t=i/n,nx=x0+(x1-x0)*t+(i<n?(Math.random()-.5)*dist*.07:0),ny=y0+(y1-y0)*t,nz=z0+(z1-z0)*t+(i<n?(Math.random()-.5)*dist*.07:0);
+  const chain=(x0,y0,z0,x1,y1,z1,w,n)=>{let px=x0,py=y0,pz=z0;for(let i=1;i<=n;i++){const t=i/n,nx=x0+(x1-x0)*t+(i<n?(rnd()-.5)*dist*.07:0),ny=y0+(y1-y0)*t,nz=z0+(z1-z0)*t+(i<n?(rnd()-.5)*dist*.07:0);
       const L=Math.hypot(nx-px,ny-py,nz-pz),seg=new THREE.Mesh(new THREE.BoxGeometry(w,L,w),bm);seg.position.set((px+nx)/2,(py+ny)/2,(pz+nz)/2);seg.lookAt(nx,ny,nz);seg.rotateX(Math.PI/2);g.add(seg);px=nx;py=ny;pz=nz;}return[px,py,pz];};
-  chain(bx0,top,bz0,bx0+(Math.random()-.5)*20,bot,bz0+(Math.random()-.5)*20,1.1,14);
-  for(let b=0;b<2;b++){const sy=top-(.2+Math.random()*.5)*(top-bot);chain(bx0,sy,bz0,bx0+(Math.random()-.5)*60,sy-30-Math.random()*30,bz0+(Math.random()-.5)*60,.6,5);}
+  chain(bx0,top,bz0,bx0+(rnd()-.5)*20,bot,bz0+(rnd()-.5)*20,1.1,14);
+  for(let b=0;b<2;b++){const sy=top-(.2+rnd()*.5)*(top-bot);chain(bx0,sy,bz0,bx0+(rnd()-.5)*60,sy-30-rnd()*30,bz0+(rnd()-.5)*60,.6,5);}
   scene.add(g);boltGrp=g;boltT=.28;return{x:bx0,z:bz0};}
 const rain=(function(){const N=900,g=new THREE.BufferGeometry(),p=new Float32Array(N*6);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6).fill(1),3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.45,vertexColors:true}));l.frustumCulled=false;l.visible=false;scene.add(l);const r=mulberry32(9);for(let i=0;i<N;i++){const x=(r()-.5)*50,y=r()*30,z=(r()-.5)*50;p.set([x,y,z,x+.05,y+.7,z],i*6);}return l;})();

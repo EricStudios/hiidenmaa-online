@@ -48,7 +48,7 @@ function updateMobs(dt){
   refreshFire(dt);
   const mpT=typeof netMobTgt==='function';
   for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];HURT_K=m.def.ai==='boss'||m.def.ai==='rboss'?1.2:m.guard?1.8:1;
-    if(m.dead){if(m.dunFogHid){m.dunFogHid=0;m.f.g.visible=true;}   /* v4.18 sumurajaus pois kuolinanimaatiolta */if(m.born!==undefined)bornEnd(m);if(m.fireFx)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
+    if(m.dead){if(m.dunFogHid){m.dunFogHid=0;m.f.g.visible=true;}   /* v4.18 sumurajaus pois kuolinanimaatiolta */if(m.born!==undefined)bornEnd(m);if(m.fireFx||m.fireLight)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
     TP=mpT?netMobTgt(m):P;
     const d=m.def,dx=TP.pos.x-m.pos.x,dz=TP.pos.z-m.pos.z,dist=Math.hypot(dx,dz),dl=TP===P?dist:Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z);   /* dl = etäisyys omaan näkymään */
     if(!m.dun&&m!==boss&&dist>120){mobRemove(m);continue;}

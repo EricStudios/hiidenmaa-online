@@ -80,12 +80,15 @@ function netCoopDataG(d){switch(d.t){
   case 'kick':if(typeof netGuestEnd==='function'){NET.kicked=true;netGuestEnd('Isäntä poisti sinut pelistä. Hahmosi on tallessa.',false);NET.reCode='';}return true;   /* ei Yhdistä uudelleen -nappia */
   case 'awr':nawResult(d);return true;   /* v4.62 poissaolon tulos */
   case 'awn':nawNp(String(d.id||''),!!d.on);return true;
+  case 'bmu':nbMuIn(d.l);return true;
+  case 'flp':nwFlop(d,false);return true;   /* v4.63 kala putoaa */
+  case 'flx':if(typeof FLOPS!=='undefined')for(const F of [...FLOPS])if(F.nw===d.id&&!F.nwHost&&!F.swim)fpFlopKill(F);return true;   /* v4.63 pomomusiikki */
   }return false;}
 
 /* ---------------- tick (net.js netTick) ---------------- */
 function netCoopTick(dt){if(NCO.mode!==NET.mode){NCO.mode=NET.mode;{const e=document.getElementById('mapPinHint');if(e){e.hidden=NET.mode==='off';e.textContent=(typeof MOB!=='undefined'&&MOB.on?'Pitkä painallus':'Oikea klikkaus')+': merkitse paikka muille';}}   /* v4.57 karttamerkki */if(NET.mode==='off'&&NCO.pins)NCO.pins.clear();NCO.lat.clear();NCO.pend.clear();NCO.sent='';NCO.mob=false;NCO.html='';NCO.tired.clear();if(NET.mode==='off')NCO.ban.clear();}
   if(NET.mode==='off'){if(NCO.el&&!NCO.el.hidden)NCO.el.hidden=true;return;}
-  nawTick(dt);if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
+  nawTick(dt);nbMuTick(dt);nwFlopTick();if(NET.mode==='host'){ncoPingTick(dt);netPlaqTick(dt);NCO.gfT=(NCO.gfT||0)-dt;if(NCO.gfT<=0){NCO.gfT=5;if(typeof ncGraveFreeTick==='function')ncGraveFreeTick();}}   /* v4.57 hylätyt hautakasat */ncoListTick(dt);}
 
 /* ---------------- v4.55 ARMOSÄÄNTÖ MONINPELISSÄ (käyttäjä 16.12.) ----------------
    Yksinpelissä pomo lakkaa palauttamasta terveyttään, kun pelaaja on kaatunut sille BOSS_MERCY kertaa (vartija 5, muut 3). Moninpelissä jokaisen
@@ -221,3 +224,35 @@ function nawTick(dt){if(NET.mode==='guest'){if(NAW.me&&NAW.meT&&performance.now(
   if(NET.mode!=='host'){NAW.pend.clear();return;}const now=performance.now();
   for(const g of NET.conns.values()){if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000)nawOn(g,0,1);
     if(g.aw&&!g.awDrop&&now-g.aw.t0>NAW_DROP*1000){g.awDrop=1;const id=g.id;try{netSend(g.r,{t:'bye',why:'away'});}catch(e){}setTimeout(()=>netHostDrop(id,'away'),400);}}}   /* v4.63 käyttäjä: poissa yli 20 s → yhteys katki (hahmo + paikka talteen nawGone/ncGone) */
+
+/* ---------------- v4.63 POMOMUSIIKKI YHTÄ AIKAA (käyttäjä 17.12.) ----------------
+   Ennen musiikki riippui omasta nukesta (pomo alle 70 m, nuken tila tulee vain lähellä olevista olennoista) → alkoi eri aikaan tai ei lainkaan.
+   Nyt isäntä kertoo hereillä olevat pomot muuttuessa {t:'bmu',l:[[tila,tyyppi,x,z,herätyksen kulunut aika | 99]]}; jokainen kone soittaa pomomusiikin,
+   kun on SAMASSA ULOTTUVUUDESSA (tai Hautakummussa) tai maailmassa NB_MU_R m säteellä pomosta – samalla herätyksen ajoituksella (main.js musicCtx). */
+const NB_MU_R=120,NB_MU_SEND=2;
+const NBMU={l:[],at:0,sig:'',t:0,ty:''};
+function nbMuList(){const L=[];for(const m of mobs){const a=m.def&&m.def.ai;if((a!=='boss'&&a!=='rboss')||m.dead||m.state==='sleep'||m.state==='sink')continue;
+  const rise=m.state==='rise'||m.state==='intro';L.push([nmMDim(m),String(m.type),Math.round(m.pos.x),Math.round(m.pos.z),rise?Math.round((m.t||0)*100)/100:99]);}return L;}
+function nbMuTick(dt){if(NET.mode!=='host')return;const L=nbMuList();NBMU.l=L;NBMU.at=performance.now();
+  const sig=L.map(e=>e[0]+'|'+e[1]+'|'+(e[4]<99?'r':'c')).join(',');NBMU.t-=dt;
+  if(sig!==NBMU.sig||(L.length&&NBMU.t<=0)){NBMU.sig=sig;NBMU.t=NB_MU_SEND;if(nwAny())nwAll({t:'bmu',l:L});}}
+function nbMuIn(l){if(!Array.isArray(l))return;NBMU.l=l.slice(0,8).filter(e=>Array.isArray(e)&&e.length===5&&typeof e[0]==='string'&&typeof e[1]==='string'&&nwFin(+e[2],+e[3],+e[4]));NBMU.at=performance.now();}
+/* main.js musicCtx: 'boss' kun pomomusiikin pitää soida tällä koneella (tyyppi NBMU.ty kappaleen valintaan) */
+function nbMusCtx(){NBMU.ty='';if(typeof NET==='undefined'||NET.mode==='off'||P.dead||!NBMU.l.length)return '';const me=netDim(),el=(performance.now()-NBMU.at)/1000;
+  for(const e of NBMU.l){if(e[0]!==me)continue;if(me===''&&dist2(+e[2],+e[3],P.pos.x,P.pos.z)>NB_MU_R*NB_MU_R)continue;
+    const t=+e[4]>=99?99:+e[4]+el;if(e[1]==='vartija'||t>=BOSS_RISE-BOSS_MU_EARLY){NBMU.ty=e[1];return 'boss';}}return '';}
+
+/* ---------------- v4.63 KALA KOUKUSSA LÄHTIESSÄ (käyttäjä 17.12.) ----------------
+   Vieras lähtee (tai katkaistaan poissa) kala vielä koukussa reppuun laittamatta → kala putoaa maahan sätkimään (fishphys.js fpFlop, kaikilla: {t:'flp'}).
+   Sätkivää ei voi poimia moninpelissä; NWF_T s kuluttua isäntä tekee siitä tavallisen maassa olevan kalan (spawnDrop + fl, synkronoituu kaikille),
+   vedessä se ui pois. Kirjanpito: koukussa oleva kala ei ole vieraan repussa eikä tallennu → ei kopiota. */
+const NWF_T=3.5;let nwfN=0;
+function netFishFall(g){if(NET.mode!=='host'||!g||!Array.isArray(g.s))return;const s=g.s,D=s[13];if(!Array.isArray(D)||!FISH_DEF[D[0]]||((s[4]|0)&16)||s[7])return;
+  const sp=String(D[0]),kg=clamp(+D[1]||.2,.01,200),a=+s[3]||0,x=+s[0]+Math.sin(a)*.9,z=+s[2]+Math.cos(a)*.9,y=+s[1]+1.4,vx=Math.sin(a)*1.2,vz=Math.cos(a)*1.2,id=++nwfN;
+  nwFlop({id,sp,kg,x,y,z,vx,vz},true);nwAll({t:'flp',id,sp,kg:nwR(kg),x:nwR(x),y:nwR(y),z:nwR(z),vx:nwR(vx),vz:nwR(vz)});}
+function nwFlop(o,host){if(typeof fpFlop!=='function'||!FISH_DEF[o.sp]||!nwFin(+o.x,+o.y,+o.z,+o.vx,+o.vz,+o.kg))return null;
+  const F=fpFlop(o.sp,+o.kg,fbLen(o.sp,+o.kg,.5),+o.x,+o.y,+o.z,+o.vx,1.5,+o.vz);F.nw=o.id;F.nwHost=!!host;F.it.off=()=>true;return F;}
+function nwFlopTick(){if(typeof FLOPS==='undefined')return;for(const F of [...FLOPS]){if(!F.nw)continue;
+  if(!F.nwHost){if(F.age>NWF_T+4&&!F.swim)fpFlopKill(F);continue;}
+  if(F.swim>0&&!F.nwGone){F.nwGone=1;nwAll({t:'flx',id:F.nw});continue;}
+  if(!F.swim&&F.age>=NWF_T){const d=spawnDrop(F.sp,1,F.x,F.y+.1,F.z,1,true);d.vx=d.vz=0;d.vy=1;d.ex={fl:[{kg:F.kg,cm:F.cm,t:fishNow()}]};fpFlopKill(F);nwAll({t:'flx',id:F.nw});}}}
