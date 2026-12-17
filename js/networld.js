@@ -115,7 +115,7 @@ function nwEnv(j){return {t:'env',dt:nwR(dayT),dn:dayN,T:+(dayN+dayT).toFixed(6)
 /* v4.47 sää tapahtumina: isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset; salamat, ukkonen,
    puuskat ja sateen määrä syntyvät kunkin koneella samoilla todennäköisyyksillä (environment.js). Kello käy kummallakin itse:
    tasaus NW_ENV_SYNC s välein ja heti, jos aika hyppää (nukkuminen). */
-function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=weather.cur+'|'+(w?nwR(w.ta)+'|'+nwR(w.st):'')+'|'+timeSpd(),T=dayN+dayT,P0=NETW.envP;
+function nwEnvTick(dt){NETW.hsLag=Math.min(dt||0,typeof wstepMax==='function'?wstepMax():.1);const w=typeof windState==='function'?windState():null,k=weather.cur+'|'+(w?nwR(w.ta)+'|'+nwR(w.st):'')+'|'+timeSpd(),T=dayN+dayT,P0=NETW.envP;
   NETW.envP=T;NETW.envT-=dt;NETW.envJ-=dt;
   const jump=P0!=null&&Math.abs(T-P0)>Math.max(.004,dt*4*timeSpd()/DAY_LEN)&&NETW.envJ<=0;
   if(k!==NETW.envK||NETW.envT<=0||jump){NETW.envK=k;NETW.envT=NW_ENV_SYNC;NETW.tkT=NW_TK;if(jump)NETW.envJ=1;nwAll(nwEnv(jump));return;}
@@ -126,7 +126,7 @@ function nwEnvTick(dt){const w=typeof windState==='function'?windState():null,k=
    Iso ero (> NW_T_BIG s, esim. jumi) kiritään nopeammin mutta liukuen; heti hypätään vain nukkuessa, keskiyön tienoilla (ei valon muutosta) tai unen jälkeen (j). */
 const NW_TK=4,NW_T_WIN=24,NW_T_DEAD=.12,NW_T_TAU=1.6,NW_T_TAU_BIG=2.6,NW_T_BIG=20;
 function nwTimeLk(){return typeof devOn==='function'&&(devOn('lockTW')||devOn('freeze'))?1:0;}
-function nwHs(){return +(performance.now()/1000).toFixed(3);}   /* isännän oma kello leimaan */
+function nwHs(){return +(performance.now()/1000-(NETW.hsLag||0)).toFixed(3);}   /* isännän oma kello leimaan; hsLag: netTick ajetaan ennen ruudun maailma-askelta → kello vastaa edellisen ruudun loppua */
 function nwTkApply(d,snap){const T=+d.T;if(!isFinite(T)||T<0)return;const tc=NETW.tc,now=performance.now()/1000,base=(d.ts>0&&d.ts<=100?+d.ts:1)/DAY_LEN,hs=+d.hs;
   if(!isFinite(hs)){tc.T=T;tc.at=now*1000;tc.r=d.lk?0:base;if(snap)nwTimeSet(T);return;}
   if(snap||d.lk){tc.hs=null;tc.hist=[];}   /* hyppy (uni, DEV) tai lukittu kello: tahdin mittaus alkaa alusta */

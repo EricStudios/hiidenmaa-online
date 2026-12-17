@@ -1580,3 +1580,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** sivun latauksen näyttö valmistui (ääni) ja `netGuestResume` + `saveLoad` avasivat uuden latausnäytön (toinen ääni).
 - **Ratkaisu:** vierasliittymisessä (`hmo_pending` 'net') `__ldNet` jättää käynnistyksen näytön auki; `ldShowOnce` jatkaa avointa näyttöä, `__ldDone` kerran.
   Epäonnistuessa näyttö suljetaan (`nmLeave`, tai `__ldDone` jos yhteystietoa ei ole). Testi: nettest DEV-uudelleenlatausrivi (laskee näytöt ja äänet).
+
+## 237. Moninpeli: hidas isäntä (alle 10 FPS) hidasti koko maailman kaikilta (v4.44 → korjattu v4.59)
+- **Syy:** `frame` rajasi ruudun maailma-askeleen `WSTEP_MAX` 0,1 s:iin (yksinpelin jumisuoja). Isäntä laskee maailman, joten 5 FPS:llä (0,2 s/ruutu)
+  kello, olennot ja uusiutuminen kulkivat puolinopeudella – myös vierailla, joiden aika seuraa isäntää. Lisäksi aikaleima otettiin ennen ruudun askelta → vieras ~2 s edellä.
+- **Ratkaisu:** moninpelissä `wstepMax()` = `WSTEP_MAX_NET` 0,25 s (askel jaetaan osa-askeliin `WSPD_STEP`, fysiikka pysyy samana); yksinpeli ennallaan.
+  Leiman kello `nwHs` vähentää edellisen ruudun askeleen (`NETW.hsLag`). Uusi `Math.min(…,raw)`-maailma-askel → käytä `wstepMax()`.
+- **Testi:** `tools/netfps.mjs` (isäntä 5 FPS: maailman tahti 1,00, vieraan ero < 1 s) ja tarkistus.mjs v4.59-rivi.

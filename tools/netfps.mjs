@@ -1,0 +1,95 @@
+// v4.59 käyttäjä: moninpeli matalalla FPS:llä – isäntä 5 FPS vs vieras 5 FPS (toinen normaali). Kriittiset kohdat: maailman aika (reaaliajassa, vieras samassa ajassa),
+// toisen pelaajan liike, puunkaato ja tukit, poiminta, taistelu (olento ↔ vieras), chat, tauko, uni, yhteyden pysyvyys. 5 FPS = rAF-jarru (200 ms ruutu).
+// Käyttö: python3 -m http.server 8977 (repon juuressa) + oma PeerServer (npx peerjs --port 9000 -H 127.0.0.1) ja:
+//   PW=<playwright index.mjs> THREE=<three.min.js> node tools/netfps.mjs   → pitää tulostaa KAIKKI OK (kesto ~3 min). Pieni ikkuna + esiasetus 0 (normaali ≈ 20 FPS).
+'use strict';
+const body=async ({h,g,gid,hid,W,ok,sleep})=>{
+  const fps=p=>p.evaluate(()=>new Promise(r=>{let n=0;const t=performance.now();const f=()=>{n++;if(performance.now()-t<2500)requestAnimationFrame(f);else r(+(n/2.5).toFixed(1));};requestAnimationFrame(f);}));
+  for(const p of [h,g])await p.evaluate(()=>{applyPreset(0);SET.noAuto=true;applyGfx();for(const m of [...mobs])if(m.def.ai==='hostile'||m.def.stalk)mobRemove(m);P.hp=maxHp();});
+  const slow=(p,on)=>p.evaluate(on=>{window.__slowOn=on;if(on&&!window.__slowF){window.__slowF=1;let last=performance.now();const f=()=>{if(window.__slowOn){while(performance.now()-last<200){}}last=performance.now();requestAnimationFrame(f);};requestAnimationFrame(f);}},on);
+  const name={h:'isäntä',g:'vieras'};
+  for(const who of ['h','g']){const S=who==='h'?h:g,F=who==='h'?g:h,tag=`[${name[who]} 5 FPS]`;
+    await slow(S,true);await sleep(2500);const f1=[await fps(h),await fps(g)];console.log(tag,'fps isäntä/vieras',f1);
+    const t0=Date.now();
+    // 1. maailman aika: isännän tahti oikeaan aikaan nähden ja vieraan ero isäntään
+    {const a=await h.evaluate(()=>[dayN+dayT,performance.now()]);await sleep(5000);const b=await h.evaluate(()=>[dayN+dayT,performance.now()]);const DL=await h.evaluate(()=>DAY_LEN);const HR=(b[0]-a[0])*DL/((b[1]-a[1])/1000);
+      const d=[];for(let i=0;i<4;i++){const [x,y]=await Promise.all([h.evaluate(()=>[dayN+dayT,Date.now()]),g.evaluate(()=>[dayN+dayT,Date.now()])]);d.push(+((y[0]-x[0])*DL-HR*(y[1]-x[1])/1000).toFixed(2));await sleep(700);}
+      d.sort((p,q)=>Math.abs(p)-Math.abs(q));console.log(tag,'isännän maailman tahti',HR.toFixed(2),'vieraan ero s',d);
+      ok(tag+' aika: isännän maailma reaaliajassa (≥ 0,9) ja vieras samassa ajassa',HR>.9&&Math.abs(d[1])<.6||JSON.stringify([HR,d]));}
+    // 2. toisen pelaajan liike: kumpikin siirtää hahmoaan, toinen näkee 2 s:ssa
+    for(const [P1,P2,id] of [[h,g,hid],[g,h,gid]]){const tgt=await P1.evaluate(()=>{const x=P.pos.x+6,z=P.pos.z+3;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);return [x,z];});
+      const t=Date.now();const seen=await W(P2,([id,x,z])=>{const o=NP.get(id);return !!o&&Math.hypot(o.f.g.position.x-x,o.f.g.position.z-z)<.6;},[id,tgt[0],tgt[1]],8000);
+      ok(tag+' liike: '+(P1===h?'isäntä':'vieras')+' näkyy toisella oikeassa paikassa',seen&&Date.now()-t<3000||'viive '+(Date.now()-t)+' ms '+seen);}
+    // 3. vieras kaataa puun ja hajottaa tukin isännän kautta
+    {const W3=await g.evaluate(()=>Object.assign({},ITEMS.rautakirves,{range:2.2}));
+      const tr=await h.evaluate(()=>{let b=null,bd=1e9;for(const n of nodes)if(n.alive&&n.def.kind==='tree'&&n.type!=='aarnipuu'&&n.s>1&&n.s<1.25){const d=Math.hypot(n.x-P.pos.x,n.z-P.pos.z);if(d<bd){bd=d;b=n;}}return {id:b.id,x:b.x,z:b.z};});
+      await g.evaluate(t=>{P.pos.set(t.x-1.2,terrainH(t.x-1.2,t.z),t.z);P.vel.set(0,0,0);},tr);await h.evaluate(t=>{P.pos.set(t.x+5,terrainH(t.x+5,t.z+4),t.z+4);},tr);await sleep(800);
+      let hits=0;for(let i=0;i<50;i++){const a=await g.evaluate(([id,w])=>{const n=nwNode(id);if(!n.alive)return 0;P.yaw=Math.atan2(n.x-P.pos.x,n.z-P.pos.z);doMeleeHit(w);return 1;},[tr.id,W3]);if(!a)break;hits++;await sleep(300);}
+      const fell=await W(h,id=>logs.some(l=>l.key>>2===id),tr.id,15000)&&await W(g,id=>logs.some(l=>l.key>>2===id),tr.id,15000);
+      const L=await h.evaluate(id=>logs.filter(l=>l.key>>2===id).map(l=>l.key),tr.id),LG=await g.evaluate(id=>logs.filter(l=>l.key>>2===id).map(l=>l.key),tr.id);
+      ok(tag+' puu kaatuu vieraan iskuista, samat tukit molemmilla',fell&&L.length>0&&JSON.stringify(L)===JSON.stringify(LG)||JSON.stringify([hits,L,LG]));
+      const k=L[0];if(k!=null){await g.evaluate(k=>{const l=nwLog(k);const dx=l.bx-l.ax,dz=l.bz-l.az,len=Math.hypot(dx,dz),nx=-dz/len,nz=dx/len,x=l.x+nx*1.1,z=l.z+nz*1.1;P.pos.set(x,terrainH(x,z),z);P.yaw=Math.atan2(-nx,-nz);},k);await sleep(500);
+        for(let i=0;i<40;i++){const r=await g.evaluate(([k,w])=>{if(!nwLog(k))return 0;doMeleeHit(w);return 1;},[k,W3]);if(!r)break;await sleep(300);}
+        ok(tag+' tukki hajoaa vieraan iskuista molemmilla',await W(h,k=>!nwLog(k),k,10000)&&await W(g,k=>!nwLog(k),k,10000)||'tukki jäi');}
+      // 4. poiminta: vieras kävelee pudonneen puun luo
+      const got=await W(g,()=>[...NETW.dm.values()].some(d=>d.id==='puu'&&d.rest),null,20000);
+      if(got){const pk=await g.evaluate(()=>{const e=[...NETW.dm].find(([k,d])=>d.id==='puu'&&d.rest);const m=e[1].mesh.position;P.pos.set(m.x,terrainH(m.x,m.z),m.z);P.vel.set(0,0,0);return [e[0],invCount('puu')];});
+        ok(tag+' poiminta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0]),pk,10000)&&await W(h,k=>!NETW.dm.has(k),pk[0],10000)||'poiminta');}
+      else ok(tag+' poiminta (pudotus ei asettunut)','pudotus ei asettunut 20 s:ssa');}
+    // 5. taistelu: isännän olento, vieras lyö ja olento lyö vierasta
+    {await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;const m=spawnMob('susi',x,z);m.devSpawn=1;},gid);
+      await g.evaluate(()=>{P.hp=maxHp();P.invul=0;P.spawnProt=0;window.__hp0=P.hp;});
+      const hurt=await W(g,()=>P.hp<__hp0||P.dead,null,20000);
+      await g.evaluate(()=>{if(!P.dead)P.hp=maxHp();});
+      const r=await g.evaluate(()=>{const m=mobs.find(m=>m.type==='susi'&&!m.dead);if(!m)return null;P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);const x=m.pos.x-Math.sin(P.yaw)*1.2,z=m.pos.z-Math.cos(P.yaw)*1.2;P.pos.set(x,terrainH(x,z),z);for(let i=0;i<2;i++)doMeleeHit(Object.assign({},ITEMS.rautakirves,{range:3}));return 1;});
+      const hit=r!=null&&await W(h,()=>mobs.some(m=>m.type==='susi'&&(m.hp<m.maxHp||m.dead)),null,8000);
+      ok(tag+' taistelu: olento vahingoittaa vierasta, vieraan isku osuu isännän olentoon',hit&&hurt||JSON.stringify([r,hit,hurt]));
+      await h.evaluate(()=>{for(const m of [...mobs])if(m.type==='susi')mobRemove(m);});await g.evaluate(()=>{if(P.dead&&state==='dead')respawn();});await W(g,()=>!P.dead,null,10000);await g.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();});await sleep(500);}
+    // 6. chat edestakaisin
+    {const t=Date.now();await g.evaluate(()=>chatSubmit?0:0);await g.evaluate(()=>{NETC.inp&&0;netSend(NET.r,{t:'chat',m:'hei 5fps'});});
+      const c=await W(h,()=>NETC.lines.some(x=>x.m==='hei 5fps'),null,8000);ok(tag+' chat vieraalta isännälle < 3 s',c&&Date.now()-t<3000||'chat '+(Date.now()-t));
+      await h.evaluate(()=>{NETC.lines=NETC.lines.filter(x=>x.m!=='hei 5fps');});}
+    // 7. tauko: isäntä pysäyttää, vieras jäätyy, jatko
+    {await h.evaluate(()=>{if(P.dead&&state==='dead')respawn();});await W(h,()=>!P.dead&&state==='play',null,10000);const hs0=await h.evaluate(()=>[state,P.dead,openPanel]);await h.evaluate(()=>{pauseGame();pauseRun=false;refreshMenu();});const hs1=await h.evaluate(()=>[state,pauseRun,NET.pz]);const fz=await W(g,()=>netFrozen(),null,8000);await h.evaluate(()=>$('#bResume').click());const un=await W(g,()=>!netFrozen(),null,8000);
+      ok(tag+' tauko ja jatko välittyvät',fz&&un||JSON.stringify([fz,un,hs0,hs1]));}
+    // 9. uni: molemmat sänkyyn → aamu kaikilla, ajat samat
+    {const d0=await h.evaluate(()=>{for(const p of [...pieces])if(p.t==='sanky')removePiece(p);for(const dx of [5,8]){const x=P.pos.x+dx,z=P.pos.z+4;addPiece('sanky',x,terrainH(x,z),z,0);}for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);dayT=.9;NETW.envT=0;return dayN;});
+      await W(g,()=>pieces.filter(p=>p.t==='sanky').length>=2&&isNight(),null,15000);
+      await g.evaluate(()=>{for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);const b=pieces.filter(p=>p.t==='sanky').sort((a,b)=>a.x-b.x)[1];P.pos.set(b.x+1.3,b.y+.1,b.z);nsBedEnter(b);});await sleep(1200);
+      await h.evaluate(()=>{const b=pieces.filter(p=>p.t==='sanky').sort((a,b)=>a.x-b.x)[0];P.pos.set(b.x+1.3,b.y+.1,b.z);nsBedEnter(b);});
+      const mo=await W(h,d=>dayN===d+1&&!isNight()&&!NEND.in,d0,30000)&&await W(g,d=>dayN===d+1&&!isNight()&&!NEND.in,d0,30000);await sleep(5000);
+      const [x,y]=await Promise.all([h.evaluate(()=>dayN+dayT),g.evaluate(()=>dayN+dayT)]);
+      ok(tag+' uni: kaikki sängyssä → aamu molemmilla, sama aika',mo&&Math.abs(x-y)*720<1.2||JSON.stringify([mo,x,y]));}
+    // 8. yhteys pysyi koko ajan
+    ok(tag+' yhteys pysyi ('+Math.round((Date.now()-t0)/1000)+' s)',await h.evaluate(gid=>NET.conns.has(gid)&&NET.conns.get(gid).joined,gid)&&await g.evaluate(()=>NET.mode==='guest')||'yhteys katkesi');
+    await slow(S,false);await sleep(1500);}
+};
+
+const { chromium } = await import(process.env.PW||'playwright');
+const THREE_JS=process.env.THREE,BASE='http://localhost:8977/index.html',Q=`?peerHost=127.0.0.1&peerPort=9000`;
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const R={},ok=(k,v)=>{R[k]=v===true?true:(v||'VIRHE');console.log((v===true?'OK  ':'XX  ')+k+(v===true?'':' '+v));},errs=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function page(name,opts,init){const ctx=await b.newContext(Object.assign({viewport:{width:+(process.env.VW||480),height:+(process.env.VH||300)}},opts||{}));const p=await ctx.newPage();
+  p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+(e.stack||'').split('\n')[1]));
+  await p.addInitScript(init||(()=>{}));await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};});
+  await p.route('**/three.min.js',r=>r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
+  await p.route('**/fonts.googleapis.com/**',r=>r.abort());return p;}
+const ready=p=>p.waitForFunction('window.__game&&typeof NET!=="undefined"',null,{timeout:120000});
+const W=(p,f,arg,to=8000)=>p.waitForFunction(f,arg,{timeout:to}).then(()=>true).catch(()=>false);
+const MC=()=>{if(window.__mc)return;window.__mc=[];const keep=window.msg;window.msg=function(t,c){window.__mc.push(String(t));return keep.apply(this,arguments);};};
+try{
+  const h=await page('isäntä',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');localStorage.setItem('hmo_pname','Isäntä');}});
+  await h.goto(BASE+Q);await ready(h);
+  const code=await h.evaluate(()=>new Promise(res=>{setCurList('mp');setCurSlot(1);const m=listMeta('mp');m[1]={name:'Mini',at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setListMeta('mp',m);
+    window.__game.newGame();startPlay();saveGame(true);netHostStart((o,e)=>res(o?NET.code:'ERR '+e));}));
+  const mk=async nm=>{const g=await page(nm,null,new Function(`if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','3');localStorage.setItem('hmo_seed','777');localStorage.setItem('hmo_pname','${nm}');}`));
+    await g.goto(BASE+Q);await ready(g);await g.evaluate(c=>netJoin(c,()=>{}),code);await g.waitForNavigation({timeout:60000}).catch(()=>{});await ready(g);
+    await g.waitForFunction('NET.mode==="guest"&&started&&state==="play"&&NETW.ready&&NCH.base',null,{timeout:90000}).catch(()=>{});
+    for(let i=0;i<4;i++){try{await g.evaluate(MC);break;}catch(e){await sleep(1500);await ready(g);}}return g;};
+  const g=await mk('Matti');await h.evaluate(MC);
+  for(const p of [h,g])await p.waitForFunction('NP.size>=1',null,{timeout:20000}).catch(()=>{});
+  const gid=await g.evaluate(()=>NET.id),hid=await h.evaluate(()=>NET.id);
+  console.log('liitytty',code,gid,hid);
+  await body({h,g,gid,hid,W,ok,sleep,mk,page,code,MC});
+}catch(e){console.log('POIKKEUS',e.message);errs.push('POIKKEUS '+e.message);}
+console.log('errors',errs);const bad=Object.values(R).filter(v=>v!==true).length+errs.length;console.log(bad?'VIRHEITÄ: '+bad:'KAIKKI OK');await b.close();process.exit(bad?1:0);

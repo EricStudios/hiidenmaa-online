@@ -1135,7 +1135,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v3.22: kirveen paluu sivulle sulava (IK + kierto lepoon) ja sama joka FPS:llä, pehmennys kExp, peliaika = oikea aika alle 20 FPS:llä (osa-askeleet)',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};const st=state;state='play';locked=true;const Q=new THREE.Quaternion(),Qr=new THREE.Quaternion();
     ck('kExp',Math.abs(kExp(14,1/60)-14/60)<1e-9&&Math.abs((1-kExp(9,1/15))-Math.pow(1-kExp(9,1/60),4))<1e-9);
-    ck('osa-askeleet',WSTEP_MAX>=.1&&/WSPD_STEP/.test(worldStep.toString())&&/worldStep\(Math\.min\(WSTEP_MAX,raw\)\)/.test(frame.toString()));
+    ck('osa-askeleet',WSTEP_MAX>=.1&&/WSPD_STEP/.test(worldStep.toString())&&/worldStep\(Math\.min\(wstepMax\(\),raw\)\)/.test(frame.toString()));
     let kv=inv.find(s=>s&&s.id==='kirves');if(!kv){invAdd('kirves',1);kv=inv.find(s=>s&&s.id==='kirves');}const eq0=kv.eq;if(!kv.eq)toggleEquip(kv);updateGear();
     const res={};for(const dt of [1/60,1/15]){P.atk=null;mouseL=false;for(let i=0;i<40;i++)update(1/30);let prev=null,mx=0,t=0;
       for(let i=0;t<1.7;i++){mouseL=i===0;P.stam=100;update(dt);t+=dt;heldMesh.getWorldQuaternion(Q);fig.rig.getWorldQuaternion(Qr);Q.premultiply(Qr.invert());
@@ -2435,6 +2435,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       finally{msg=om;window.relocateValuable=relocateValuable=rv;for(const q of made)if(pieces.includes(q)){q.data.items=q.data.items.map(()=>null);removePiece(q);}}}
     if(!document.getElementById('pqKy')||!document.getElementById('pqKn'))e.push('taukopyynnön näppäinmerkit');
     if(netPauseAskKey(BIND.menu)!==false)e.push('P yksinpelissä');
+    /* matala FPS (tools/netfps.mjs): moninpelissä maailma-askel WSTEP_MAX_NET, yksinpeli ennallaan; leiman kello edellisen ruudun lopusta (hsLag) */
+    if(typeof wstepMax!=='function'||!(WSTEP_MAX_NET>=.2)||wstepMax()!==WSTEP_MAX)e.push('wstepMax');
+    if((String(frame).match(/wstepMax\(\)/g)||[]).length<4||/Math\.min\(WSTEP_MAX,/.test(String(frame)))e.push('frame ei käytä wstepMax');
+    if(!String(nwEnvTick).includes('hsLag')||!String(nwHs).includes('hsLag'))e.push('hsLag');
     return e.length?e.join(', '):true;});
   t('v4.58 (m0.15) QR-koodi: teemana leimattu ruskea pyöreämoduulinen, napautus = perinteinen mustavalkoinen 1,5 × ilman uudelleenpiirtoa (kortti venyy sulavasti), ei "Skannaa"-tekstiä; vieritys säilyy uudelleenpiirrossa; kartan muiden pelaajien nuoli kulkusuuntaan; iPhone-ohje kotinäytön sovellukseen; kaatuminen syineen kaikkien chattiin; tukit isännän tiedoista, puun isku muille, istuminen, varjostimet latauksessa, taukopyyntö',()=>{const e=[];
     for(const f of ['netQrToggle','qrTip','qrFinderD','nmScroller','netLiityIosTab','netDeathNote','pvDeathTxt'])if(typeof window[f]!=='function')e.push('puuttuu '+f);

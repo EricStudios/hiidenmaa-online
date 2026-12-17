@@ -179,7 +179,7 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
   `**/three.min.js`-pyyntö siihen `page.route`:lla (vain testiä varten, ei peliin).
 - Tarkista aina, ettei konsoliin tule virheitä, ja että tallennus + lataus toimii. **Ennen koodausta lue kehitysmuistion "Koodausmuistiinpanot"** (maahan sijoittaminen, stencil, yhdistäminen, Ultra-tunnistus, testiajojen vinkit)
   ja "Osumaäänien tarkistus" (uusi hyökkäys pelaajaan aina `mobHurtP`:n kautta).
-- **Moninpeli (v4.44):** `tools/nettest.mjs` (oma PeerServer scratchpadissa: `npm i peer` ja `npx peerjs --port 9000 -H 127.0.0.1`) – pitää tulostaa `KAIKKI OK`. **Syntaksi ennen testejä (KORJAUKSET 62):** `for f in js/*.js tools/tarkistus.mjs; do node --check $f >/dev/null || echo VIRHE $f; done`.
+- **Moninpeli (v4.44):** `tools/nettest.mjs` (oma PeerServer scratchpadissa: `npm i peer` ja `npx peerjs --port 9000 -H 127.0.0.1`) – pitää tulostaa `KAIKKI OK`; v4.59 matala FPS `tools/netfps.mjs` (isäntä/vieras 5 FPS; maailma-askel `wstepMax()`). **Syntaksi ennen testejä (KORJAUKSET 62):** `for f in js/*.js tools/tarkistus.mjs; do node --check $f >/dev/null || echo VIRHE $f; done`.
 - **Uusi tai muutettu malli (v3.98):** `tools/zfight.mjs` (päällekkäiset pinnat; `EXTRA=1` myös olennot ja paikat) – pitää tulostaa `ZFIGHT OK`. **Laaja testi ja versionnosto (v3.47):** `tools/full157.mjs` (`MAPS=0,3`, palvelin portissa 8977) ja `sh tools/bump.sh VANHA UUSI`.
 - **Ominaisuustarkistus jokaisen erän jälkeen:** `tools/tarkistus.mjs` (pitää tulostaa `KAIKKI OK`; rivi palauttaa `true` tai virhetekstin – teksti = virhe, KORJAUKSET 48). Lisää uudelle ominaisuudelle
   oma tarkistusrivi, jotta sen katoaminen huomataan. Ennen haaran nollausta tarkista, ettei yhdistämättömiä committeja katoa.

@@ -41,7 +41,7 @@ try{
   const code=await h.evaluate(()=>new Promise(res=>{setCurList('mp');setCurSlot(0);const m=listMeta('mp');m[0]={name:'Yhteinen',at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setListMeta('mp',m);
     window.__game.newGame();startPlay();flags.xp=5000;saveGame(true);netHostStart((o,e)=>res(o?NET.code:'ERR '+e));}));   /* v4.51 isännällä korkea taso: vieras ei saa sitä */
   /* v4.46: sisältöä ennen liittymistä – rakennus, maassa oleva esine ja kaadetun puun tukit tulevat vieraalle tilannekuvassa samoin tunnistein */
-  const pre=await h.evaluate(()=>new Promise(res=>{const x=P.pos.x+6,z=P.pos.z+3;const p=addPiece('tyopenkki',x,terrainH(x,z),z,0);spawnDrop('kivi',2,P.pos.x+2,terrainH(P.pos.x+2,P.pos.z)+1,P.pos.z);
+  const pre=await h.evaluate(()=>new Promise(res=>{const x=P.pos.x+6,z=P.pos.z+3;const p=addPiece('tyopenkki',x,terrainH(x,z),z,0);spawnDrop('kivi',2,P.pos.x+2,terrainH(P.pos.x+2,P.pos.z+7)+1,P.pos.z+7);   /* v4.59 kauempana: vieras syntyy isännän viereen ja poimisi sen (maailma nyt oikeassa ajassa) */
     const n=nodes.filter(q=>q.alive&&q.def.kind==='tree'&&(q.def.tier||1)<=1&&q.s>=SMALL_TREE+.1).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];
     treeFell(n,1.2,true);const t0=Date.now(),chk=()=>{const c=logs.filter(l=>l.key>>2===n.id).length;if(c||Date.now()-t0>40000)return res({n:n.id,logs:c});setTimeout(chk,200);};chk();}));   /* testiselaimessa peliaika etenee hitaasti */
   ok('v4.49 maailman pysyvä koodi tallentuu maailmaan',await h.evaluate(c=>listMeta('mp')[0].code===c,code)||'meta-koodi');
@@ -99,6 +99,10 @@ try{
     ||await g.evaluate(hid=>{const o=NP.get(hid);return JSON.stringify([o.offId,o.bkK,o.ar,o.f.armorParts.length]);},hid));
   // ---------- v4.46 vaihe 2: yhteinen maailma ----------
   const W=(p,f,arg,to=8000)=>p.waitForFunction(f,arg,{timeout:to}).then(()=>true).catch(()=>false);
+  /* v4.59: moninpelin maailma kulkee nyt oikeassa ajassa myös hitaassa testiselaimessa (wstepMax) → sudet ehtivät kaataa pelaajat testien välissä.
+     CALM ennen kohtia, jotka vaativat elossa olevat pelaajat: vihamieliset olennot pois (isäntä), kaatuneet ylös, terveys täyteen, tuli pois. */
+  const CALM=async()=>{await h.evaluate(()=>{for(const m of [...mobs]){if(m.dead||m===boss||m.dun||m.guard)continue;const ai=m.def.ai;if(ai==='flee'||ai==='boss'||ai==='rboss'||(ai==='neutral'&&!m.angry))continue;mobRemove(m);}});
+    for(const p of [h,g]){await W(p,()=>!P.dead||state==='dead',null,15000);await p.evaluate(()=>{if(P.dead&&state==='dead'){respawn();P.spawnProt=0;}P.hp=maxHp();P.burnT=0;});}};
   ok('tilannekuva: rakennus, maassa oleva esine ja tukit samoin tunnistein',await g.evaluate(([pre,hs])=>{const e=[];
     for(const [nid,t] of hs.p)if(!NETW.pm.has(nid)||NETW.pm.get(nid).t!==t)e.push('osa '+nid);for(const [nid,id] of hs.d)if(!NETW.dm.has(nid)||NETW.dm.get(nid).id!==id)e.push('esine '+nid);
     const lk=logs.filter(l=>l.key>>2===pre.n).map(l=>l.key).sort().join();if(!pre.logs||lk!==hs.l)e.push('tukit '+lk+' / '+hs.l);if(nwNode(pre.n).alive)e.push('puu pystyssä');return e.length?e.join(', '):true;},
@@ -341,7 +345,7 @@ try{
   await g.evaluate(()=>{const o=P.pos,d=new THREE.Vector3(1,0,0);shootArrow(new THREE.Vector3(o.x,o.y+1.5,o.z),d,30,5,'player',7);});
   ok('vieraan nuoli näkyy isännälle (vain kuva, osuman päättää isäntä)',await W(h,()=>projs.some(p=>p.owner==='vis')||window.__vis,null,10000)||'nuoli '+JSON.stringify([await h.evaluate(()=>__rx),await g.evaluate(()=>[P.dead,state])]));
   const k0=await g.evaluate(()=>P.kills),hk0=await h.evaluate(()=>P.kills);
-  await g.evaluate(k=>{const m=NMOB.dolls.get(k);damageMob(m,999,'slash',1,0,2);},mk);
+  await g.evaluate(k=>{const m=NMOB.dolls.get(k);P.pos.x=m.pos.x+9;P.pos.z=m.pos.z;P.pos.y=terrainH(P.pos.x,P.pos.z)+.1;P.vel.set(0,0,0);damageMob(m,999,'slash',1,0,2);},mk);   /* v4.59 vieras kauemmas: muuten poimisi saaliin ennen tarkistusta */
   ok('vieraan tappo: isäntä kaataa olennon, kuolema-animaatio vieraalla, XP ja tilasto vieraalle (ei isännälle)',await W(h,()=>!mobs.some(q=>q.nettest&&!q.dead),null,15000)&&await W(g,([k,k0])=>{const m=mobs.find(q=>q.nid===k);return (!m||m.dead)&&P.kills===k0+1;},[mk,k0],15000)&&await h.evaluate(k=>P.kills===k,hk0)||JSON.stringify([await g.evaluate(()=>P.kills),k0]));
   ok('saalis syntyy isännän maailmaan ja näkyy vieraalle samalla tunnisteella',await W(g,()=>[...NETW.dm.values()].some(d=>d.id==='nahka'),null,15000)&&await h.evaluate(()=>[...NETW.dm.values()].some(d=>d.id==='nahka'))||'saalis');
   await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=spawnMob('susi',T.pos.x+5,T.pos.z-2,{noBorn:1});m.nettest3=1;},gid);
@@ -391,6 +395,7 @@ try{
   await h.evaluate(()=>{const m=mobs.find(q=>q.nettestB);mobRemove(m);});
   ok('v4.50 pomon poisto siivoaa vieraan nuken',await W(g,k=>!NMOB.dolls.has(k)&&boss!==null?!mobs.some(q=>q.nid===k):!NMOB.dolls.has(k),bk,15000)||'pomo pois');
   /* PvP: isäntä viereen ja kohti vierasta */
+  await CALM();
   if(await g.evaluate(()=>P.dead))await W(g,()=>state==='dead',null,15000);
   await g.evaluate(()=>{if(P.dead||state==='dead'){respawn();P.spawnProt=0;}P.hp=maxHp();P.vel.set(0,0,0);P.kbx=P.kbz=0;P.blocking=false;});   /* pomon isku voi kaataa vieraan (60 hp): herätys aina (KORJAUKSET 213) */
   await W(g,()=>state==='play'&&!P.dead,null,10000);await sleep(2300);   /* herätyksen PvP-suoja ohi */
@@ -436,7 +441,7 @@ try{
   await h.evaluate(()=>{window.__cs=new Set(corpses.map(c=>c.o));});
   await W(g,()=>state==='dead',null,15000);await g.evaluate(()=>{respawn();P.spawnProt=0;});
   /* v4.58 käyttäjä: kaatuminen muusta syystä chattiin kaikille syyn kanssa; PvP-kaatuminen vain kerran (oma rivi 'k') */
-  {const gnm=await g.evaluate(()=>NET.name),pvN=await h.evaluate(n=>NETC.lines.filter(x=>x.sys&&x.m.startsWith(n+' ')&&!/liittyi/.test(x.m)).length,gnm);
+  {const gnm=await g.evaluate(()=>NET.name),pvN=await h.evaluate(n=>NETC.lines.filter(x=>x.sys&&x.m.startsWith(n+' ')&&!/liittyi|oli vahvempi/.test(x.m)).length,gnm);   /* v4.59 pomo/susi voi kaataa vieraan aiemmin (maailma oikeassa ajassa) – lasketaan vain PvP-rivit */
     await W(g,()=>!P.dead&&state==='play',null,15000);await sleep(400);
     await g.evaluate(()=>{P.invul=0;P.spawnProt=0;NETPV.protU=0;P.lastMob={n:'Susi',type:'susi',boss:false,t:playTime};hurtPlayer(9999,P.pos.x+1,P.pos.z);});
     ok('v4.58 kaatuminen olennolle: muille chattiin "<nimi> kaatui – Susi oli vahvempi.", PvP-kaatuminen (myös palaessa) vain kerran',pvN===1&&await W(h,n=>NETC.lines.some(x=>x.sys&&x.m===n+' kaatui – Susi oli vahvempi.'),gnm,10000)
@@ -460,9 +465,9 @@ try{
   ok('v4.51 vieraan hautakasa on yhteinen: isännän maailmassa omistajan kanssa, vieraalla sama tunniste, hahmo tallentui tyhjänä',await W(h,u=>graves.some(q=>q.own===u&&q.gid&&q.items.some(s=>s&&s.id==='nahka')),gu,15000)
     &&await W(g,u=>graves.some(q=>q.own===u&&q.gid)&&!NCH.gq.size,gu,15000)&&await g.evaluate(()=>{const c=JSON.parse(localStorage.getItem('hmo_char_'+NCH.wid));return !!c&&!c.inv.some(x=>x&&x.id==='nahka');})
     ||JSON.stringify([await h.evaluate(()=>graves.map(q=>[q.own,q.gid,q.items.length])),await g.evaluate(()=>[graves.map(q=>[q.own,q.gid]),NCH.gq.size])]));
-  ok('v4.51 vain omistaja voi kerätä hautakasan (isäntä ei saa vieraan tavaroita)',await h.evaluate(u=>{const q=graves.find(x=>x.own===u&&x.items.some(z=>z&&z.id==='nahka'));const n=JSON.stringify(q.items),k=invCount('nahka');const r=netGraveUse(q);
+  ok('v4.51 vain omistaja voi kerätä hautakasan (isäntä ei saa vieraan tavaroita)',await h.evaluate(u=>{const nk=x=>x.items.reduce((a,z)=>a+(z&&z.id==='nahka'?z.n:0),0),q=graves.filter(x=>x.own===u&&nk(x)>0).sort((a,b)=>nk(b)-nk(a))[0];   /* v4.59 aiempi kaatuminen voi jättää toisenkin nahkakasan: suurin */const n=JSON.stringify(q.items),k=invCount('nahka');const r=netGraveUse(q);
     return r===true&&JSON.stringify(q.items)===n&&graves.includes(q)&&invCount('nahka')===k&&/Hautakasa: /.test(ncGraveLabel(q));},gu)||'isäntä keräsi');
-  const gk=await g.evaluate(u=>{const q=graves.find(x=>x.own===u&&x.items.some(z=>z&&z.id==='nahka'));P.pos.set(q.x+1,q.y,q.z);P.vel.set(0,0,0);return q.gid;},gu);await sleep(600);   /* pomo voi kaataa vieraan aiemmin → useampi kasa: nahkakasa tunnisteella */
+  const gk=await g.evaluate(u=>{const nk=x=>x.items.reduce((a,z)=>a+(z&&z.id==='nahka'?z.n:0),0),q=graves.filter(x=>x.own===u&&nk(x)>0).sort((a,b)=>nk(b)-nk(a))[0];   /* v4.59 aiempi kaatuminen voi jättää toisenkin nahkakasan: suurin */P.pos.set(q.x+1,q.y,q.z);P.vel.set(0,0,0);return q.gid;},gu);await sleep(600);   /* pomo voi kaataa vieraan aiemmin → useampi kasa: nahkakasa tunnisteella */
   await g.evaluate(k=>{const q=graves.find(x=>x.gid===k);netGraveUse(q);},gk);
   ok('v4.51 omistaja kerää kasansa isännän kautta: tavarat takaisin, kasa pois kaikilta',await W(g,([k,n])=>invCount('nahka')>=n&&!graves.some(x=>x.gid===k),[gk,await g.evaluate(()=>__inv0)],15000)&&await W(h,k=>!graves.some(x=>x.gid===k),gk,15000)
     ||JSON.stringify([await g.evaluate(()=>[invCount('nahka'),__inv0,graves.length]),await h.evaluate(()=>graves.length)]));
@@ -544,12 +549,14 @@ try{
   ok('v4.52 vieras ulos ulottuvuudesta: isäntä purkaa sen (olennot pois), vieraan nuket pois',await W(g,()=>!P.inDun,null,10000)&&await W(h,()=>!ND.live.size&&!mobs.some(m=>m.dun&&!m.dead),null,15000)&&await W(g,()=>!mobs.some(m=>m.dun&&!m.dead),null,15000)
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],mobs.filter(m=>m.dun&&!m.dead).length]),await g.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
   /* alttari: vieraan sirpaleet isännän kautta → Kalmanvartija nousee kaikille */
+  await CALM();
   await g.evaluate(()=>{const L=LOC.circle;P.pos.set(L.x+3,terrainH(L.x+3,L.z+2)+.1,L.z+2);P.vel.set(0,0,0);invAdd('kruunusirpale',3);nwValSend(true);ND.req=null;window.__mc0=(window.__mc||[]).length;});
   await W(h,gid=>{const g0=NET.conns.get(gid),T=NMOB.tg.get(gid),L=LOC.circle;return g0.val&&g0.val.kruunusirpale>=3&&dist2(T.pos.x,T.pos.z,L.x,L.z)<12*12;},gid,10000);
   await g.evaluate(()=>useAltar());
   ok('v4.52 alttari vieraana: sirpaleet isännän kautta, Kalmanvartija nousee (nukke vieraalla), sirpaleet pois vieraalta',await W(h,()=>!!boss&&boss.type==='vartija'&&!boss.dead,null,15000)&&await W(g,()=>!invCount('kruunusirpale')&&__mc.slice(__mc0).some(t=>/Sirpaleet hehkuvat/.test(t))&&!!boss&&boss.nBoss,null,15000)
     ||JSON.stringify([await h.evaluate(()=>[!!boss,flags.altarSt]),await g.evaluate(()=>[invCount('kruunusirpale'),__mc.slice(-3),!!boss])]));
   await h.evaluate(()=>{if(boss){mobRemove(boss);boss=null;}});await g.evaluate(()=>{P.hp=maxHp();});
+  await CALM();
   // chat (v4.45): avautuu näppäimellä, viesti kulkee molempiin suuntiin, ilmoitus 10 s liittymisen jälkeen
   ok('chat: ilmoitus 10 s liittymisen jälkeen (näppäin mainittu)',await g.evaluate(()=>new Promise(res=>{const t0=Date.now(),chk=()=>{const m=(window.__mc||[]).find(t=>/^Chat auki: paina Enter/.test(t));if(m)return res(m.length<=90&&CHAT_TIP_T===10||m);if(Date.now()-t0>15000)return res('ei ilmoitusta');setTimeout(chk,250);};chk();})));
   await g.waitForFunction('!ldBusy()',null,{timeout:60000});   /* latausruudun aikana peli ohittaa näppäimet (tarkoituksella) */
@@ -567,6 +574,7 @@ try{
   await h.evaluate(()=>{netRename('Päällikkö');});await sleep(900);
   ok('isännän nimen vaihto näkyy vieraalle',await g.evaluate(hid=>NET.hostName==='Päällikkö'&&NP.get(hid).tag.userData.name==='Päällikkö'&&NETC.lines.some(x=>x.sys&&x.m==='Isäntä on nyt Päällikkö.'),hid)||'isännän nimi');
   // v4.46 tauko: vain isäntä pysäyttää, kaikilla pysähtyy; vieraan valikko ei pysäytä
+  await CALM();
   ok('vieraan valikko ei pysäytä peliä (Käynnissä-tila pakotettu); v4.58 "Pyydä taukoa" lähettää pyynnön, napissa palaute',await g.evaluate(()=>{pauseGame();const b=$('#bRun');const t0=$('#bRunT').textContent;b.click();
     const r=state==='paused'&&pauseRun===true&&!b.hidden&&b.disabled&&b.classList.contains('netAsk')&&b.classList.contains('sent')&&t0==='Pyydä taukoa'&&$('#bRunT').textContent==='Taukopyyntö lähetetty';$('#bResume').click();return r||JSON.stringify([state,pauseRun,b.hidden,b.disabled,t0,$('#bRunT').textContent]);}));
   ok('v4.58 isännälle ilmoitus taukopyynnöstä (Pidä tauko / Ei nyt, chat-rivi)',await W(h,n=>{const e=$('#pqAsk');return !!e&&!e.hidden&&$('#pqAskN').textContent===n&&NETC.lines.some(x=>x.sys&&x.m===n+' pyytää taukoa.');},await g.evaluate(()=>NET.name),8000)

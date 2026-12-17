@@ -112,6 +112,11 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   4. **Latausnäyttö kahdesti** liittyessä (sivun lataus + yhdistäminen, "lataus valmis" kahdesti) → sama latausnäyttö jatkuu (`ldActive`/`ldShowOnce`, `__ldNet`).
   5. **Taukopyyntö tietokoneella:** hiiri on lukittu → **P** = Pidä tauko, **Enter** = Ei nyt (merkit ilmoituksessa); puhelimella napautus (testattu).
   6. **Kodin lämpö vieraalla** tarkistettu: isännän talo suojaa, isännän soihtu lämmittää, isännän avaama ovi huomataan (kukin laskee oman hahmonsa).
+  7. **Matala FPS (käyttäjä: isäntä 5 FPS vs vieras 5 FPS):** uusi lyhyt testi `tools/netfps.mjs` (n. 6 min, kaksi asetelmaa, rAF-jarru 200 ms/ruutu):
+     aika, liike molempiin suuntiin, puun kaato + samat tukit, tukin hajoaminen, poiminta, taistelu, chat, tauko/jatko, uni, yhteys. **Löytyi:** alle 10 FPS:n
+     isäntä hidasti koko maailman (kello, olennot) kaikilta puolinopeuteen, koska ruudun maailma-askel oli rajattu 0,1 s:iin → moninpelissä `WSTEP_MAX_NET` 0,25 s
+     (osa-askelin, yksinpeli ennallaan; KORJAUKSET 237). Lisäksi aikaleiman kello edellisen ruudun lopusta (`NETW.hsLag`) → vieraan ero isännän ollessa 5 FPS
+     noin 0,3–0,7 s (ennen ~2 s), vieraan ollessa 5 FPS 0,05 s. Kaikki rivit OK molemmissa asetelmissa.
 - **Versio 4.58 (m0.15) – QR-koodin viimeistely ja kartan nuoli (käyttäjä 17.12.):**
   QR teemana pyöristetyistä neliöistä, ruskea muste "leimattuna" pergamenttiin (musteen kuviointi, painauma, paperin syy, kuluneet reunat vain hiljaisella alueella).
   Napautus vaihtaa perinteiseen mustavalkoiseen 1,5 × (136 → 204 px) **ilman näkymän uudelleenpiirtoa** (ennen kortit liikahtivat): ristihäivytys + kasvu 0,45 s,
@@ -1177,6 +1182,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - networld.js `NW_TK`/`NW_T_*` (tahti `NW_T_WIN` 24 s ikkunasta `tc.hist`), `nwHs`, `nwTkApply`, `nwClockG` (netWorldTick), `nwTimeSet`, `nwAsleep`, env-viestissä `T`/`j`/`lk`/`hs`, `NETW.tc`. KORJAUKSET 234.
 - audio.js `plSnd` `o.loc`, netpvp.js `netSndOut` `NET.rx`/`o.tx`, net.js `NET.rx` maailman käsittelyssä. KORJAUKSET 235.
 - main.js `ldActive`/`ldShowOnce`, `window.__ldNet`; net.js `netGuestResume`. KORJAUKSET 236. net.js `netPauseAskKey` (input.js), index.html `#pqKy`/`#pqKn`.
+- main.js `WSTEP_MAX_NET` 0,25 / `wstepMax()` (frame, 4 kohtaa), networld.js `NETW.hsLag` (`nwEnvTick` → `nwHs`). KORJAUKSET 237. Testi `tools/netfps.mjs`.
 
 ### v4.58 = m0.15 (QR-koodin ulkoasu ja animaatio, kartan nuoli, 17.12.)
 - netqr.js: `qrSvg(t,0)` = `.qrT` (pyöristetyt moduulit .92/.26, `qrFinderD` evenodd, suodattimet paperi/syy/muste), `qrSvg(t,1)` = `.qrB` terävä; `netQrHtml` molemmat päällekkäin,

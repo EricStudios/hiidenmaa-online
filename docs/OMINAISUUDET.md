@@ -560,7 +560,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   "Taukopyyntö lähetetty" / "Isäntä piti tauon"; uusi pyyntö aikaisintaan 15 s päästä. Vain isäntä pysäyttää pelin.
   v4.59: tietokoneella **P** = Pidä tauko, **Enter** = Ei nyt (merkit ilmoituksessa); puhelimella napautus.
 - **Aika moninpelissä (v4.59):** kello käy kaikilla samaan tahtiin; isäntä lähettää aikaleiman 4 s välein, vieras kiriää eron liukuen (ei valon hyppyjä,
-  myös selaimen 5–10 s jumin jälkeen). Iso ero tasataan heti vain unessa tai keskiyön tienoilla.
+  myös selaimen 5–10 s jumin jälkeen). Iso ero tasataan heti vain unessa tai keskiyön tienoilla. Maailma kulkee reaaliajassa, vaikka isännän kone pyörisi
+  hitaasti (testattu 5 FPS): ruudun maailma-askel moninpelissä enintään 0,25 s (osa-askelin), yksinpelissä 0,1 s.
 - **Äänet muille (v4.59):** pelaajan omat äänet (toiminnot −30 %, suun äänet kuten kirous −51 %) kuuluvat muille samoina tiedostoina; maailman tapahtumat
   (puu kaatuu, tömähdys, kivi hajoaa) soivat jokaisella kerran. Liityttäessä yksi latausnäyttö ja yksi "lataus valmis" -ääni.
 - **Tukit ja puut moninpelissä (v4.58):** tukit ovat kaikilla täsmälleen isännän mukaiset; kaatuva puu vahingoittaa jokaista alle jäävää pelaajaa.

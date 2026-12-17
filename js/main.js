@@ -512,6 +512,10 @@ addEventListener('beforeunload',ptSave);addEventListener('pagehide',ptSave);docu
 /* v3.22 käyttäjä: grafiikkataso ei saa muuttaa ajoitusta. Ennen dt rajattiin 0,05 s:iin → alle 20 FPS:llä peliaika (iskut, kestävyys, paluut) hidastui.
    Nyt ruutu saa olla 0,1 s asti ja se ajetaan enintään 0,05 s:n osa-askelina (fysiikka pysyy vakaana), joten tahti on sama kaikilla tasoilla. */
 const WSTEP_MAX=.1;
+/* v4.59 käyttäjä (testi 5 FPS): moninpelissä ruudun maailma-askel enintään WSTEP_MAX_NET (osa-askelin WSPD_STEP) – ennen alle 10 FPS:n isäntä
+   hidasti koko maailman (kello, olennot) kaikilta puolinopeuteen. Yksinpeli ennallaan (WSTEP_MAX). */
+const WSTEP_MAX_NET=.25;
+function wstepMax(){return typeof NET!=='undefined'&&NET.mode!=='off'?WSTEP_MAX_NET:WSTEP_MAX;}
 function worldStep(dt){const k=worldSpd();if(k===1){const n=Math.max(1,Math.ceil(dt/WSPD_STEP-1e-6));for(let i=0;i<n;i++)update(dt/n);return;}const tot=dt*k,n=Math.min(WSPD_MAX,Math.max(1,Math.ceil(tot/WSPD_STEP)));for(let i=0;i<n;i++)update(tot/n);}
 /* v3.25 käyttäjä: virtuaaliosoitin oli raskailla asetuksilla hidas – se päivittyy vain, kun selain ehtii piirtää ruudun. Paneelin ollessa auki 3D-tausta piirretään
    enintään 30 kertaa sekunnissa (UI3D_GAP) ja osoitinta liikutettaessa enintään 15 (UI3D_GAP_MOVE, 0,2 s viimeisestä liikkeestä). Maailma päivittyy normaalisti. */
@@ -525,9 +529,9 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
-    if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(WSTEP_MAX,raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
+    if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof tutTick==='function')tutTick(dt);   // v2.71 opastus ja kertavinkit
-    if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(WSTEP_MAX,raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
+    if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(wstepMax(),raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
     else if(state==='menu'&&MENU_V2_OFF)menuCamOld(dt);
     else if(state==='menu'){uwOverlayOff();   /* v2.18: vedenalainen sävy ja hukkumisreunat eivät jää valikon päälle (KORJAUKSET 47: ei omaksi if-riviksi ketjun keskelle) */
       if(SET.menuBg==='3d'){mbgShow(false);menuCam(Math.min(.25,raw));}else{mbgFrame(now);skip3d=true;}}   // v1.25: kuvat = ei 3D-piirtoa valikossa   // v1.25: kuvat = ei 3D-piirtoa valikossa
@@ -537,8 +541,8 @@ function frame(now){
       /* v4.49 käyttäjä: pysäytetyn pelin valikko kevyeksi – maailma ei liiku, joten 3D piirretään enintään PAUSE3D_GAP välein (kangas pitää edellisen kuvan);
          läpinäkyvä valikko (silmä) ja asetusmuutokset piirtyvät heti (pause3dDirty, applyGfx) */
       if(!pause3dDirty&&!(MENU_EL&&MENU_EL.classList.contains('seeThru'))&&now-pause3dT<PAUSE3D_GAP)skip3d=true;else{pause3dT=now;pause3dDirty=false;}}
-    else if(state==='dead'||state==='win'){if(!(state==='win'&&typeof netEndStep==='function'&&netEndStep(Math.min(WSTEP_MAX,raw)))){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}}   // v4.53 moninpeli: voittoruudun aikana maailma jatkuu muille
-    else if(state==='end'){if(typeof netEndStep==='function')netEndStep(Math.min(WSTEP_MAX,raw));if(endSkip3d())skip3d=true;}   // v4.53 lopputekstien aikana maailma jatkuu muille (netend.js)   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
+    else if(state==='dead'||state==='win'){if(!(state==='win'&&typeof netEndStep==='function'&&netEndStep(Math.min(wstepMax(),raw)))){updateMobs(dt*.5);updateEnvironment(dt);updateEffects(dt);}}   // v4.53 moninpeli: voittoruudun aikana maailma jatkuu muille
+    else if(state==='end'){if(typeof netEndStep==='function')netEndStep(Math.min(wstepMax(),raw));if(endSkip3d())skip3d=true;}   // v4.53 lopputekstien aikana maailma jatkuu muille (netend.js)   // v3.61 lopputekstit: maailma pysähtynyt, peittävän ruudun takana ei piirretä
   }catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe pelisilmukassa: '+(err&&err.message||err));}}   // v1.26 näkyviin
   // v1.38: piirtovirhe näkyy tarkkana (ennen try-lohkon ulkopuolella → selain näytti vain "Script error.", KORJAUKSET 28)
   /* v1.76: valikon partikkelit/animaatiot vain kun valikko näkyy (pelissä ei kuormaa). Valikon avautuessa partikkelikerros häivytetään
