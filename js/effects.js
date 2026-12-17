@@ -250,7 +250,7 @@ function bossDeathAnim(m,dt){const f=m.f,g=f.g,t=m.deadT,r=Math.max(.9,m.def.r),
     ord.forEach((q,i)=>q.dropT=BD.drop0+i*gap);for(const q of D.parts)if(q.tor)q.dropT=BD.drop0+ord.length*gap+.3;
     D.bm=new THREE.MeshBasicMaterial({color:0xfffaf0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
     D.beams=ord.slice().sort((a,b)=>b.size-a.size).slice(0,10).map(q=>{const b=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,1,6,1,true),D.bm);scene.add(b);return {b,q};});
-    if(D.loot&&!D.lootDone){D.lootDone=1;D.loot.forEach(([id,c],i)=>{const a=i/D.loot.length*TAU+Math.random()*.4,d=spawnDrop(id,c,D.cx,ty,D.cz);
+    if(D.loot&&!D.lootDone){D.lootDone=1;D.loot.forEach(([id,c,o],i)=>{const a=i/D.loot.length*TAU+Math.random()*.4,d=spawnDrop(id,c,D.cx,ty,D.cz);if(o&&typeof nbLootRsv==='function')nbLootRsv(d,o);
       d.hold=BD.loot-t+i*.12;if(ENDG.god&&m.type==='vartija')d.endL=1;d.hy=ty+.1+Math.random()*.5;d.vx=Math.cos(a)*.9;d.vz=Math.sin(a)*.9;d.vy=0;d.ph=Math.random()*TAU;beaconAdd(d,new THREE.Color(col).lerp(_whC,.35).getHex());});}   // v1.93 majakkasäde
     burst(D.cx,ty,D.cz,0xffffff,30,8);shake(.55);}
   if(t>=BD.brk+.45&&!D.ech&&D.parts){D.ech=1;creSnd(m,'death',{rev:2.6,v:.4,p:.9,pri:1.4,add:1,key:'kaiku'});}   // jälkikaiku
@@ -308,7 +308,7 @@ function bossDeathEnd(m){const D=m.da;if(!D||!D.boss)return;
   for(const L of D.lights||[])dropLightSrc(L);D.lights=[];D.lightsOff=1;
   for(const M of D.mounds){scene.remove(M.gr);M.gr.traverse(o=>{if(o.geometry)o.geometry.dispose();});}D.mounds=[];
   if(D.mm){for(const k in D.mm)D.mm[k].dispose();D.mm=null;}
-  if(D.loot&&!D.lootDone){D.lootDone=1;for(const [id,c] of D.loot){const d=spawnDrop(id,c,P.pos.x,P.pos.y+1,P.pos.z);if(ENDG.god&&m.type==='vartija')d.endL=1;beaconAdd(d,bossCol(m));}}   // pomo poistui ennen repeämistä → saalis pelaajan luo
+  if(D.loot&&!D.lootDone){D.lootDone=1;for(const [id,c,o] of D.loot){const d=spawnDrop(id,c,P.pos.x,P.pos.y+1,P.pos.z);if(o&&typeof nbLootRsv==='function')nbLootRsv(d,o);if(ENDG.god&&m.type==='vartija')d.endL=1;beaconAdd(d,bossCol(m));}}   // pomo poistui ennen repeämistä → saalis pelaajan luo
   BOSS_GLOW=0;updateLights();}
 /* v2.14 SYNTYANIMAATIO (BORN_T 2,5 s): olento häivytetään näkyviin makuuasennossa (0–0,8 s) ja nousee luonnollisesti.
    Nelijalkaiset (makeAnimal): makaa jalat rungon alle taitettuina → etujalat suoristuvat (etupää nousee) → takajalat → pään ravistus.

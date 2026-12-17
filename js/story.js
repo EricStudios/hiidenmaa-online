@@ -304,7 +304,7 @@ function expectedUnique(id){const rb=fo('rb'),rl=fo('rl'),rs=fo('rs');
   if(id==='luuavain')return rb.portal1&&!rl.portal2&&!rs.portal2?1:0;
   if(id==='aarniavain')return rb.portal2&&!rl.portal3&&!rs.portal3?1:0;
   if(id==='kruunusirpale'){if(flags.boss||boss||flags.altarSt)return 0;let pend=rb.portal3?0:1;const sc=flags.sirpC;pend+=sc?sc.filter(i=>!fo('rc')['portal3:'+i]).length:2;return Math.max(0,3-pend);}
-  if(id==='sydan')return Math.max(0,(flags.boss?1:0)-countAll('hiidenmiekka'));
+  if(id==='sydan')return Math.max(0,(flags.boss?Math.max(1,flags.sydN|0):0)-countAll('hiidenmiekka'));   /* v4.57 moninpelissä sydän jokaiselle (flags.sydN) */
   return 0;}
 let censusT=20;
 function valuableCensus(dt){censusT-=dt;if(censusT>0||state!=='play')return;censusT=15;if(typeof netGuest==='function'&&netGuest())return;   /* v4.47 moninpeli: vain isäntä palauttaa (vieras ei näe isännän reppua) */

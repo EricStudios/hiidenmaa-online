@@ -16,8 +16,10 @@ const NB_HP_K=[1,1,1.5,2.3],NB_HP_ADD=.8,NB_HP_DT=1;
 function nbHpK(n){return n<NB_HP_K.length?NB_HP_K[Math.max(0,n)]:NB_HP_K[NB_HP_K.length-1]+NB_HP_ADD*(n-NB_HP_K.length+1);}
 function nbHpN(){if(typeof NET==='undefined'||NET.mode!=='host')return 1;let n=1;for(const g of NET.conns.values())if(g.joined)n++;return n;}
 function nbHpScale(m){if(typeof NET==='undefined'||NET.mode!=='host'||!m||m.doll||m.dead)return;const a=m.def.ai;if(a!=='boss'&&a!=='rboss')return;
-  const n=nbHpN();if((m.nbHpN||1)===n)return;if(m.hpB==null)m.hpB=m.maxHp;const f=m.maxHp>0?clamp(m.hp/m.maxHp,0,1):1;
-  m.maxHp=Math.max(1,Math.round(m.hpB*nbHpK(n)));m.hp=Math.max(m.hp>0?1:0,Math.round(m.maxHp*f));m.nbHpN=n;}
+  const n=nbHpN();if(m.hpB==null||m.nbHpM!==m.maxHp)m.hpB=m.maxHp/nbHpK(m.nbHpN||1);   /* v4.57 joku muu (herätetyn kierroksen cycScale) muutti terveyttä → uusi pohja, kerroin säilyy */
+  if((m.nbHpN||1)===n&&m.nbHpM===m.maxHp)return;const f=m.maxHp>0?clamp(m.hp/m.maxHp,0,1):1;
+  m.maxHp=Math.max(1,Math.round(m.hpB*nbHpK(n)));m.hp=Math.max(m.hp>0?1:0,Math.round(m.maxHp*f));m.nbHpN=n;m.nbHpM=m.maxHp;}
+function nbHpNow(){if(typeof NB!=='undefined')NB.hpT=0;}   /* v4.57 liittyminen/lähtö: terveys heti oikeaan (net.js) */
 function nbHpTick(){const t=performance.now();if(t<NB.hpT)return;NB.hpT=t+NB_HP_DT*1000;for(const m of mobs)if(m.def.ai==='boss'||m.def.ai==='rboss')nbHpScale(m);
   if(typeof netMercyCheck==='function')netMercyCheck();}
 
@@ -165,3 +167,27 @@ function nbFxShow(l){for(const e of l){if(!e||typeof e!=='object')continue;const
 const nbCol=(c,d)=>typeof c==='number'&&c>=0&&c<=0xffffff?c:d;
 function nbShake(x,z,v){const d=Math.hypot(P.pos.x-x,P.pos.z-z);if(d<40)shake(v*(1-d/40));if(typeof rumble==='function')rumble('slam',rumbleK(x,z,6,30));}
 function nbReset(){NB.q.length=0;NB.dolls=0;NB.zig.clear();}
+
+/* ---------------- v4.57 POMON SAALIS JA NIUKAT ARVOESINEET PELAAJAMÄÄRÄN MUKAAN (käyttäjä 17.12.) ----------------
+   PÄÄTÖS: yksinpelissä yhdelle pelaajalle mitoitetut saaliit kerrotaan moninpelissä pelaajamäärällä, jotta jokainen saa omansa:
+   - Pomon saalis (actions.js killMob): jokaiselle pelissä olevalle pelaajalle oma arvottu erä (esim. vartijan sydän ja ulottuvuuspomon hiidenkivi
+     kullekin). Erä on varattu omistajalleen NB_RSV_T s (muut eivät voi poimia; viesti kertoo kenen ja kauanko), sen jälkeen kenen tahansa.
+   - Niukat arvoesineet arkuissa (ui.js openFound, NB_SCARCE: hiidenkivi) × pelaajamäärä avaushetkellä.
+   - Avaimet ja sinetti (etenemisen lukot) pysyvät yksittäisinä: portti aukeaa kaikille yhteisesti, joten useampi avain ei auttaisi ketään.
+   - Varaus kulkee pudonneen esineen tietueessa (networld.js nwDropRec kohta 17: [omistaja, nimi, jäljellä s]); isäntä tarkistaa vieraan poiminnan. */
+const NB_RSV_T=120,NB_SCARCE=['hiidenkivi'];
+function nbPlayerN(){if(typeof NET==='undefined'||NET.mode==='off')return 1;if(NET.mode==='host')return nbHpN();return Math.max(1,NET.names.size);}
+function nbLootOwners(m){if(typeof NET==='undefined'||NET.mode!=='host')return null;const L=[{u:'h',n:String(NET.name||'Isäntä')}];
+  for(const g of NET.conns.values())if(g.joined)L.push({u:g.uid||'x'+g.id,n:String(g.name||'Vieras')});if(L.length<2)return null;
+  if(m&&m.type==='vartija'&&!m.devSpawn)flags.sydN=Math.max(flags.sydN|0,L.length);return L;}   /* story.js expectedUnique: sydän jokaiselle */
+function nbLootRsv(d,o){if(!d||!o||!o.u)return;d.rs=String(o.u).slice(0,40);d.rsN=String(o.n||'').slice(0,20);d.rsT=performance.now()+NB_RSV_T*1000;}
+function nbRsvLive(d){if(!d||!d.rs)return false;if(performance.now()>=d.rsT){d.rs=null;return false;}return true;}
+function nbRsvRec(d){if(!nbRsvLive(d))return 0;return [d.rs,d.rsN||'',Math.max(1,Math.round((d.rsT-performance.now())/1000))];}
+function nbRsvSet(d,r){if(!d||!Array.isArray(r)||typeof r[0]!=='string')return;const s=clamp(+r[2]||0,0,NB_RSV_T);if(!(s>0))return;
+  d.rs=r[0].slice(0,40);d.rsN=String(r[1]||'').slice(0,20);d.rsT=performance.now()+s*1000;}
+function nbRsvMe(){return NET.mode==='host'?'h':typeof ncUid==='function'?ncUid():'';}
+function nbRsvOther(d,u){return nbRsvLive(d)&&d.rs!==u;}
+/* oma poiminta (state.js): toisen varaama → ei poimita, viesti 4 s välein */
+function nbRsvBlock(d){if(typeof NET==='undefined'||NET.mode==='off'){d.rs=null;return false;}if(!nbRsvOther(d,nbRsvMe()))return false;
+  const t=performance.now();if(!(NB.rsMsg>t)){NB.rsMsg=t+4000;msg(`Varattu pelaajalle ${d.rsN||'toinen pelaaja'} – vapautuu ${Math.ceil((d.rsT-t)/1000)} s kuluttua`,'warn');}return true;}
+function nbScarceMul(loot){const n=nbPlayerN();if(n<2||!Array.isArray(loot))return loot;return loot.map(e=>NB_SCARCE.includes(e[0])?[e[0],e[1]*n]:e);}

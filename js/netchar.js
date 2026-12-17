@@ -102,7 +102,15 @@ function ncShareIds(m){if(NET.mode!=='host')return 0;const by=m.hitBy||NET.id,l=
 /* ---------------- hautakasat ---------------- */
 const ncGrav=k=>NCH.gm.get(k)||null;
 function ncMine(g){if(!g.own)return NET.mode!=='guest';return NET.mode==='host'?g.own==='h':g.own===ncUid();}
-function ncGraveLabel(g){if(!ncOn()||ncMine(g))return '';return `Hautakasa: ${g.on||'toinen pelaaja'} (vain hän voi kerätä)`;}
+function ncGraveLabel(g){if(!ncOn()||ncMine(g))return '';return g.free?`Hautakasa: ${g.on||'toinen pelaaja'} (hylätty – kuka tahansa voi kerätä)`:`Hautakasa: ${g.on||'toinen pelaaja'} (vain hän voi kerätä)`;}
+/* v4.57 HYLÄTTY HAUTAKASA (ideajono, PÄÄTÖS): toisen pelaajan kasa vapautuu kaikille, kun omistaja ei ole pelissä ja kasa on ollut olemassa
+   NCH_GRAVE_FREE s isännän peliaikaa (ennen tavarat jäivät jumiin, jos omistaja ei palannut). Omistajan palatessa kasa on taas vain hänen.
+   Isäntä päättää (g.free → {t:'gvf'}); isännän oma kasa ('h') ei vapaudu, koska isäntä on aina pelissä. */
+const NCH_GRAVE_FREE=3600;
+function ncGraveFreeNow(g){if(typeof NET==='undefined'||NET.mode!=='host'||!g||!g.own||g.own==='h')return false;
+  for(const c of NET.conns.values())if(c.joined&&(c.uid||'x'+c.id)===g.own)return false;if(g.gt==null)g.gt=playTime;return playTime-g.gt>=NCH_GRAVE_FREE;}
+function ncGraveFreeTick(){let ch=false;for(const g of graves){const f=ncGraveFreeNow(g);if(!!g.free!==f){g.free=f;ch=true;if(f&&typeof chatAdd==='function')chatAdd('',`Hautakasa (${g.on||'pelaaja'}) on hylätty – kuka tahansa voi nyt kerätä sen.`,true);}}
+  if(ch)nwAll({t:'gvf',l:graves.filter(g=>g.gid).map(g=>[g.gid,g.free?1:0])});}
 /* oma kuolema (player.js playerDie): isäntä merkitsee omakseen, vieras lähettää isännälle */
 function netGraveMine(g){if(!ncOn()||!g)return;g.on=NET.name;
   if(NET.mode==='host'){g.own='h';return;}
@@ -110,12 +118,12 @@ function netGraveMine(g){if(!ncOn()||!g)return;g.on=NET.name;
   netSend(NET.r,{t:'gvq',c:g.cid,x:nwR(g.x),y:nwR(g.y),z:nwR(g.z),dim:g.dim||'world',items:g.items});}
 /* E hautakasaan (actions.js interact): true = käsitelty täällä */
 function netGraveUse(g){if(!ncOn())return false;
-  if(!ncMine(g)){msg(`Vain ${g.on||'kasan omistaja'} voi kerätä tämän hautakasan.`,'warn');return true;}
-  if(NET.mode==='host')return false;   /* oma kasa: kuten yksinpelissä (vain omistaja → ei kilpailua) */
+  if(!ncMine(g)&&!g.free){msg(`Vain ${g.on||'kasan omistaja'} voi kerätä tämän hautakasan.`,'warn');return true;}
+  if(NET.mode==='host')return false;   /* oma (tai hylätty, v4.57) kasa: kuten yksinpelissä */
   if(!g.gid){msg('Hautakasa on vielä matkalla isännälle – odota hetki.','warn');return true;}
   if(!fitsAll(g.items.filter(Boolean))){msg('Reppuun ei mahdu kaikkea – tee tilaa.','warn');return true;}
   if(NCH.gt&&performance.now()-NCH.gt.at<4000)return true;NCH.gt={k:g.gid,at:performance.now()};netSend(NET.r,{t:'gvt',k:g.gid});return true;}
-function ncGraveRec(g){return [g.gid,nwR(g.x),nwR(g.y),nwR(g.z),g.dim||'world',g.own||'',g.on||'',g.items,g.cp?g.c||0:0,g.cp||''];}
+function ncGraveRec(g){return [g.gid,nwR(g.x),nwR(g.y),nwR(g.z),g.dim||'world',g.own||'',g.on||'',g.items,g.cp?g.c||0:0,g.cp||'',g.free?1:0];}
 /* isäntä: tunnisteet ja muutokset (uusi, tyhjeni, poistui) tapahtumina */
 function ncHostGraves(){const add=[],chg=[],seen=new Set();
   for(const g of graves){if(!g.own){g.own='h';g.on=g.on||NET.name;}   /* yksinpelissä syntynyt kasa = maailman pelaajan (isäntä) */
@@ -156,25 +164,26 @@ function netCharData(pid,d){const g=NET.conns.get(pid);switch(d.t){
   case 'chs':{if(!g||!g.uid||!d.d||typeof d.d!=='object'||d.d.v!==NCH_V)return true;let s='';try{s=JSON.stringify(d.d);}catch(e){return true;}if(s.length>300000)return true;   /* v4.53 varmuuskopio */
     const o=JSON.parse(s);o.wid=flags.wid||'';const r=NCH.keep.get(g.uid)||{uid:g.uid};Object.assign(r,{name:g.name,d:o,at:+o.at||Date.now(),gone:0});NCH.keep.set(g.uid,r);return true;}
   case 'gvq':{if(!g||typeof d.c!=='number'||!nwFin(d.x,d.y,d.z))return true;const items=nwItems(d.items).filter(Boolean);if(!items.length)return true;
-    makeGrave({x:d.x,y:d.y,z:d.z,items,dim:typeof d.dim==='string'?d.dim:'world',own:g.uid||'x'+pid,on:g.name});const gr=graves[graves.length-1];gr.c=d.c;gr.cp=pid;ncHostGraves();return true;}
+    makeGrave({x:d.x,y:d.y,z:d.z,items,dim:typeof d.dim==='string'?d.dim:'world',own:g.uid||'x'+pid,on:g.name});const gr=graves[graves.length-1];gr.c=d.c;gr.cp=pid;gr.gt=playTime;ncHostGraves();return true;}
   case 'gvt':{const gr=ncGrav(d.k),gp=typeof nwGuestPos==='function'?nwGuestPos(pid):null;let why='';
-    if(!gr||!graves.includes(gr))why='Hautakasaa ei enää ole.';else if(!g||gr.own!==(g.uid||'x'+pid))why=`Vain ${gr.on||'kasan omistaja'} voi kerätä tämän hautakasan.`;
+    if(!gr||!graves.includes(gr))why='Hautakasaa ei enää ole.';else if(!g||gr.own!==(g.uid||'x'+pid)&&!ncGraveFreeNow(gr))why=`Vain ${gr.on||'kasan omistaja'} voi kerätä tämän hautakasan.`;
     else if(!gp||dist2(gp.x,gp.z,gr.x,gr.z)>NCH_GRAVE_R*NCH_GRAVE_R)why='Liian kaukana.';
     if(why){nwTo(pid,{t:'gvn',k:d.k,why});return true;}
     const items=gr.items.filter(Boolean);gr.items.length=0;graveVanish(gr);ncHostGraves();nwTo(pid,{t:'gvk',k:d.k,items});return true;}
   }return false;}
-const NCH_GT=new Set(['pi','pis','gv+','gv-','gvi','gvk','gvn']);
+const NCH_GT=new Set(['pi','pis','gv+','gv-','gvi','gvk','gvn','gvf']);
 function netCharDataG(d){if(!NCH_GT.has(d.t))return false;
   if(d.t!=='pi'&&d.t!=='pis'&&!(started&&NETW.ready&&NCH.base)){if(NCH.buf.length<NCH_BUF)NCH.buf.push(d);return true;}   /* maailma latautuu vielä */
   const L=Array.isArray(d.l)?d.l:[];
   switch(d.t){
   case 'pi':if(typeof d.id==='string'&&d.id!==NET.id)ncPiApply(d.id,d.i);break;
   case 'pis':for(const e of L)if(Array.isArray(e)&&typeof e[0]==='string'&&e[0]!==NET.id)ncPiApply(e[0],e[1]);break;
-  case 'gv+':for(const r of L){if(!Array.isArray(r))continue;const [k,x,y,z,dim,own,on,items,c,cp]=r;if(!k||NCH.gm.has(k)||!nwFin(x,y,z))continue;
+  case 'gv+':for(const r of L){if(!Array.isArray(r))continue;const [k,x,y,z,dim,own,on,items,c,cp,fr]=r;if(!k||NCH.gm.has(k)||!nwFin(x,y,z))continue;
       let g=null;if(cp===NET.id&&c)g=NCH.gq.get(c)||null;
       if(g){NCH.gq.delete(c);if(!graves.includes(g))continue;}   /* oma kasa perillä */
       else{makeGrave({x,y,z,items:nwItems(items),dim:typeof dim==='string'?dim:'world',own:String(own||''),on:netCleanName(on)});g=graves[graves.length-1];}
-      g.gid=k;g.own=String(own||'');g.on=netCleanName(on)||g.on;NCH.gm.set(k,g);}break;
+      g.gid=k;g.own=String(own||'');g.on=netCleanName(on)||g.on;g.free=!!fr;NCH.gm.set(k,g);}break;
+  case 'gvf':for(const e of L){if(!Array.isArray(e))continue;const g=ncGrav(e[0]);if(g)g.free=!!e[1];}break;   /* v4.57 hylätty kasa */
   case 'gvi':for(const [k,items] of L){const g=ncGrav(k);if(g)g.items=nwItems(items);}break;
   case 'gv-':for(const k of L){const g=ncGrav(k);NCH.gm.delete(k);if(!g||!graves.includes(g))continue;
       if(g.mesh&&g.mesh.visible&&dist2(g.x,g.z,P.pos.x,P.pos.z)<60*60)graveVanish(g);else removeGrave(g);}break;

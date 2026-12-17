@@ -96,7 +96,26 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **PÄÄTÖS (kalakirja, käyttäjän kysymys):** ei omistajaa – kirja näyttää aina lukijan oman saaliin, tiedot ovat pelaajassa, uuden voi tehdä; kanteen lukijan nimi.
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
-  jos se toimii hienosti.
+  jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.57 (m0.14) – vaihe 8: tilannekatsaus, QR ja liittymislinkki, reiluus pelaajamäärän mukaan (ajastettu ajo 17.12.):**
+  **PR 15:n testivirheet:** kolme oli testin omia (virveli vie molemmat kädet → pakki riisui vavan; vieras rakensi laatan yli `NW_BUILD_R` 16 m päähän),
+  ulottuvuuspomon kaato satunnainen (yksi isku voi jäädä `NM_HIT_RATE`-rajaan → testi lyö uudelleen), onkirivi 3 → 6 uusintaa. Peliä ei tarvinnut muuttaa.
+  **PÄÄTÖS (QR, käyttäjä: "haluan jos toimii hienosti"):** oma kooderi `js/netqr.js` (tavutila, M, versiot 1–10), luettu oikeaksi QR-lukijalla kaikissa
+  versioissa sekä kuvakaappauksesta teeman väreissä ja mustavalkoisena; isäntäkortin oikeassa reunassa, napautus = mustavalkoinen, palaa teemaan näkymään palatessa.
+  **PÄÄTÖS (linkki):** `?liity=KOODI` (+ oma yhteyspalvelin mukaan); nimellä liitytään heti, ilman nimeä koodi kenttään ja nimen pyyntö; parametri pois osoitteesta heti.
+  Puhelimella "Kopioi liittymislinkki" = jakovalikko. **Lopputekstit:** "Suurimmat kiitokset: Sinulle" aina, ei pelaajan nimeä.
+  **PÄÄTÖS (pomon saalis, käyttäjä):** moninpelissä jokaiselle pelissä olevalle oma arvottu erä, varattu omistajalleen `NB_RSV_T` 120 s (sitten kaikille);
+  niukat arvoesineet arkuissa (`NB_SCARCE` hiidenkivi) × pelaajamäärä avaushetkellä; vartijan sydän jokaiselle (`flags.sydN`, census). **Avaimet ja sinetti
+  pysyvät yksittäisinä** – portti aukeaa yhteisesti, joten useampi avain ei auttaisi. **Pomon terveys:** liittyminen päivittää heti (`nbHpNow`); korjattu:
+  kierroksen `cycScale` säilyy pelaajamäärän muuttuessa (`m.nbHpM`, ennen pohja jäi vanhaksi). **Uusiutuminen:** ulottuvuuden/Hautakummun olennot uusiutuvat
+  myös, kun siellä on vain vieras (`ndAreaLive`/`ndAreaNear`). **Ideajono:** karttamerkki (oikea klikkaus / pitkä painallus, 120 s, suunta chatissa),
+  chat-mykistys pelaajariviltä (istunnon ajan), hylätty hautakasa vapautuu kaikille (omistaja poissa + 1 h peliaikaa, `NCH_GRAVE_FREE`),
+  isäntä tallentaa 6–20 s vieraan arkku-/poiminta-/purkusiirron jälkeen (`nwSaveSoon`). **PÄÄTÖS (antoikkuna):** ei tehdä – pudotus maahan + varaus riittää,
+  ja suora siirto pelaajalta toiselle vaatisi kaksivaiheisen kirjanpidon (kopioriski). **Tarkistettu, ei muutoksia:** ylipaino (hidastus omalla koneella,
+  muut näkevät hitaamman liikkeen), lisävahingot (raaka vahinko < `NM_DMG_MAX` 250), ohjeet/vinkit (uni, tauko, armo jo moninpelille), pomomusiikki vieraalla
+  (pomopalkin nukke), mobiili (linkki, chat, valikot, QR). **Mittaus 3 pelaajaa, 24–36 olentoa:** isäntä lähettää 6–8 kt/s (olentojen tila ~75 %), vieras 0,1–0,2 kt/s;
+  verkkokoodi 0,3–0,6 ms/ruutu hitaassa testiympäristössä → optimointia ei tarvita nyt.
+  Ideajono (online): kauppa-/antoikkuna (ei nyt, ks. päätös), QR myös vieraalle ("kutsu kaveri"), isännän näkymä hylätyistä kasoista.
 - **Versio 4.46 (m0.03) – moninpelin hallinta** (käyttäjä 15.12., ennen vaihetta 2): **PÄÄTÖS:** vieras putoaa pelistä → peli jäätyy ja häipyy päävalikkoon
   ILMAN sivun uudelleenlatausta + ilmoitus "Yhteys katkesi. Syy: …" (ennen puhelimessa "napauta pelataksesi"). Isännän muistissa oleva maailma → seuraava
   maailma avautuu uudelleenlatauksella (`NET.dirty`). Isäntä: Uusi koodi (vanha lakkaa toimimasta, pelissä olevat jatkavat) ja Lukitse. Viimeisin koodi muistiin.
@@ -1106,6 +1125,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.57 = m0.14 (Online vaihe 8: QR, liittymislinkki, saalis pelaajittain, karttamerkki, 17.12.)
+- Uusi `js/netqr.js` (`index.html` netmenu.js:n jälkeen): `QR_ECM`/`QR_AL`, `qrMake`/`qrPen`/`qrSvg`, `netJoinUrl`, `netLiityGrab`/`netLiityTick` (400 ms), `netQrHtml`/`netQrBind`, `NETQ.bw`
+  (main.js `setMenuView` nollaa); css `.netRoom.hasQr`/`.netQr`. netmenu.js nappi `#bNetLink`, pelaajarivi "(sinä, isäntä)", mykistys `data-mute`.
+- ending.js: `enFin` aina "Sinulle". netboss.js: `nbHpScale` pohja `m.nbHpM`, `nbHpNow` (net.js liittyminen), `NB_RSV_T` 120, `NB_SCARCE`, `nbPlayerN`, `nbLootOwners`,
+  `nbLootRsv`/`nbRsvRec`/`nbRsvSet`/`nbRsvBlock`/`nbRsvOther`, `nbScarceMul`; actions.js `killMob` erä per omistaja, effects.js loot `[id,c,o]`, state.js `updateDrops`,
+  networld.js tietue kohta 17 + 'take'-tarkistus, ui.js `openFound`, story.js `expectedUnique('sydan')` `flags.sydN`.
+- netdun.js `ndAreaDim`/`ndAreaLive`/`ndAreaNear` (dungeons.js `mobRespawnTick`). netcoop.js `NCO_PIN_*`, `ncoPin*` ({t:'pin'}), `#mapPinHint`, `ncoMuted`/`ncoMuteToggle`,
+  hautakasojen tarkistus 5 s. netchar.js `NCH_GRAVE_FREE` 3600, `ncGraveFreeNow`/`ncGraveFreeTick` ({t:'gvf'}, tietue kohta 10, `g.gt`). networld.js `NW_SAVE_EV`/`nwSaveSoon`/`nwSaveTick`.
+- Testit: nettest.mjs 7 uutta riviä + korjatut v4.56-rivit, tarkistus v4.57; pikatestit (QR-luku opencv:llä, linkki, puhelin, saalis, mittaus) scratchpadissa.
 
 ### v4.56 = m0.13 (Online: väistely, näkyvyys, rakentaminen, laatta, kalakirja, 17.12.)
 - netboss.js: `NB_ZIG_A` 100°, `NB_ZIG_N` 2, `NB_ZIG_T` 5 s, `NB_ZIG_DT` 0,2 s, `NB_ZIG_V` 1,2 m/s, `NB_NOLEAD_P` 0,3, `NB_LINE_LEAD` 0,45 s, `NB_LINE_HP` 0,1;

@@ -663,9 +663,9 @@ function mobRespQueue(area,i,type){if(MOB_RESP_NO.has(type)||MOBDEF[type]&&(MOBD
   const Q=fo('mq'),q=Q[area]||(Q[area]={L:[],t:null});if(!q.L.includes(i))q.L.push(i);if(q.t==null)q.t=playTime+MOB_RESP_T;}
 function mobRespawnTick(){const Q=flags.mq;if(!Q)return;
   for(const area in Q){const q=Q[area];if(!q.L.length){q.t=null;continue;}if(q.t==null)q.t=playTime+MOB_RESP_T;if(playTime<q.t)continue;
-    const i=q.L[0],here=P.inDun&&(area==='barrow'?!P.realm:P.realm===area);let s=null;
+    const i=q.L[0],here=P.inDun&&(area==='barrow'?!P.realm:P.realm===area)||typeof ndAreaLive==='function'&&ndAreaLive(area);let s=null;   /* v4.57 moninpeli: myös vieraan lataama tila */
     if(area==='barrow')s=dunSpawns[i];else{const R=BUILT[area];s=R&&R.mobs[i];}
-    if(here&&s&&dist2(s.x,s.z,P.pos.x,P.pos.z)<MOB_RESP_NEAR*MOB_RESP_NEAR){q.t=playTime+30;continue;}
+    if(here&&s&&(typeof ndAreaNear==='function'?ndAreaNear(area,s.x,s.z,MOB_RESP_NEAR):dist2(s.x,s.z,P.pos.x,P.pos.z)<MOB_RESP_NEAR*MOB_RESP_NEAR)){q.t=playTime+30;continue;}
     q.L.shift();q.t=q.L.length?playTime+MOB_RESP_T:null;
     if(area==='barrow'){delete dunKilled[i];if(here&&s&&!mobs.some(m=>m.dunIdx===i&&!m.dead)){const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true});m.dunIdx=i;}}
     else{const dk=fo('rm')[area];if(dk)delete dk[i];if(here&&s&&!mobs.some(m=>m.rmIdx===i&&m.realm===area&&!m.dead)){const m=realmize(spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true}),area);m.rmIdx=i;}}}}

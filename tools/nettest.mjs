@@ -440,10 +440,11 @@ try{
   const bxp=await g.evaluate(()=>[P.kills,flags.xp|0]);
   const rbk=await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');m.act=null;m.atkCd=99;m.hp=4;return m.nid;});
   await W(g,k=>NMOB.dolls.has(k)&&NMOB.dolls.get(k).hp<=5,rbk,10000);
-  await g.evaluate(k=>{const m=NMOB.dolls.get(k);damageMob(m,60,'slash',m.pos.x-P.pos.x,m.pos.z-P.pos.z,1);},rbk);
+  for(let i=0;i<6;i++){await g.evaluate(k=>{const m=NMOB.dolls.get(k);if(m&&!m.dead)damageMob(m,60,'slash',m.pos.x-P.pos.x,m.pos.z-P.pos.z,1);},rbk);   /* isännän lyöntitahti (NM_HIT_RATE) voi hylätä yksittäisen iskun */
+    if(await W(h,()=>fo('rb').portal1===1,null,1500))break;}
   ok('v4.52 vieras kaataa ulottuvuuspomon: avain maahan (ei isännän reppuun), kaatunut kaikilla, XP vieraalle, voittoviesti',await W(h,()=>fo('rb').portal1===1,null,15000)&&await h.evaluate(()=>!invCount('luuavain'))
     &&await W(g,()=>fo('rb').portal1===1&&[...NETW.dm.values()].some(d=>d.id==='luuavain'),null,15000)&&await W(g,x=>P.kills>x[0]&&(flags.xp|0)>x[1],bxp,15000)&&await g.evaluate(()=>__bfx.includes('msg'))
-    ||JSON.stringify([await h.evaluate(()=>[fo('rb'),invCount('luuavain'),drops.filter(d=>d.id==='luuavain').length]),await g.evaluate(x=>[fo('rb'),P.kills,x,flags.xp,__bfx],bxp)]));
+    ||JSON.stringify([await h.evaluate(([k,gid])=>{const m=NMOB.ids.get(k),T=NMOB.tg.get(gid);return [fo('rb'),invCount('luuavain'),drops.filter(d=>d.id==='luuavain').length,m?[m.hp,m.maxHp,m.state,m.dead,!!mobs.includes(m),T&&+Math.hypot(m.pos.x-T.pos.x,m.pos.z-T.pos.z).toFixed(2),m.def.r,T&&T.dead]:'ei olentoa'];},[rbk,gid]),await g.evaluate(x=>[fo('rb'),P.kills,x,flags.xp,__bfx,P.inDun,P.realm],bxp)]));
   /* Kalmanpesä: vieraan iskut isännän kautta */
   const hasSpw=await h.evaluate(()=>!!BUILT.portal1.spw);
   if(hasSpw){const sx0=await g.evaluate(()=>{const S=BUILT.portal1.spw;P.pos.set(S.x+1.6,DUN.y+.05,S.z);P.vel.set(0,0,0);return flags.xp|0;});await sleep(800);
@@ -791,11 +792,10 @@ try{
       return Math.abs(a1-ex)<1e-6&&Math.abs(a-ex2)<1e-6||JSON.stringify([a1,ex,a,ex2]);}
     finally{window.spikeLineAt=sl;Math.random=R;T.vel.copy(v0);NB.zig.delete(gid);mobRemove(m);if(boss===m)boss=null;}},gid7));
   const lure0=await g6.evaluate(()=>Object.keys(TK_LURE)[0]);
-  await g6.evaluate(u=>{invAdd('kuparivapa',1);const s=inv.find(q=>q&&q.id==='kuparivapa');s.rig={line:'pellavasiima',lw:1,hook:'pienikoukku',reel:'kuparikela',float:null,lure:u,bait:0};const w=equipped('weapon');if(w&&w!==s)toggleEquip(w);if(!s.eq)toggleEquip(s);updateGear();
-    invAdd('kalapakki',1);const k=inv.find(q=>q&&q.id==='kalapakki');k.lv=2;const o=equipped('offhand');if(o&&o!==k)toggleEquip(o);if(!k.eq)toggleEquip(k);updateGear();},lure0);
-  ok('v4.56 vapa muille: virvelin kela, siima ja viehe näkyvät (sama rakenne kuin omalla), virveli vasemmassa kädessä; kalapakki tasonsa näköisenä',await W(h6,([gid,u])=>{const o=NP.get(gid);if(!o||!o.held||!o.rig||o.rig.reel!=='kuparikela'||o.rig.lure!==u||o.held.parent!==o.f.handL)return false;
+  await g6.evaluate(u=>{invAdd('kuparivapa',1);const s=inv.find(q=>q&&q.id==='kuparivapa');s.rig={line:'pellavasiima',lw:1,hook:'pienikoukku',reel:'kuparikela',float:null,lure:u,bait:0};const w=equipped('weapon');if(w&&w!==s)toggleEquip(w);if(!s.eq)toggleEquip(s);updateGear();},lure0);   /* virveli vie molemmat kädet → pakki testataan erikseen */
+  ok('v4.56 vapa muille: virvelin kela, siima ja viehe näkyvät (sama rakenne kuin omalla), virveli vasemmassa kädessä',await W(h6,([gid,u])=>{const o=NP.get(gid);if(!o||!o.held||!o.rig||o.rig.reel!=='kuparikela'||o.rig.lure!==u||o.held.parent!==o.f.handL)return false;
       const g=makeHeld('kuparivapa');tkDressRod(g,{id:'kuparivapa',rig:{line:'pellavasiima',lw:1,hook:'pienikoukku',reel:'kuparikela',float:null,lure:u,bait:0}});const c=x=>{let n=0;x.traverse(q=>{if(q.isMesh&&q.visible)n++;});return n;};
-      const i=NCH.pi.get(gid);return c(g)===c(o.held)&&c(o.held)>c(makeHeld('kuparivapa'))&&!!i&&i.pk===2&&o.offK==='kalapakki#2'&&npBobKey(o)==='l'+u;},[gid7,lure0],15000)
+      const i=NCH.pi.get(gid);return c(g)===c(o.held)&&c(o.held)>c(makeHeld('kuparivapa'))&&npBobKey(o)==='l'+u;},[gid7,lure0],15000)
     ||JSON.stringify(await h6.evaluate(gid=>{const o=NP.get(gid);return [o&&o.heldKey,o&&o.rig,o&&o.offK,NCH.pi.get(gid)];},gid7)));
   await g6.evaluate(()=>{tkDangle('hauki',2.5,true);});
   ok('v4.56 saatu kala roikkuu toisen vavassa muille (laji ja koko), ja katoaa kun otetaan',await W(h6,gid=>{const o=NP.get(gid);return !!o&&!!o.fdD&&o.fdK==='hauki#2.5'&&o.fdD.piv.visible;},gid7,15000)
@@ -803,6 +803,9 @@ try{
     ||JSON.stringify(await h6.evaluate(gid=>{const o=NP.get(gid);return [o.fdK,!!o.fdD];},gid7)));
   ok('v4.56 kala kädessä painonsa kokoisena myös muille',await h6.evaluate(gid=>{const o=NP.get(gid),sz=x=>{const g=npHeldMesh(o,'hauki',x);const b=new THREE.Box3().setFromObject(g),v=new THREE.Vector3();b.getSize(v);return Math.max(v.x,v.y,v.z);};
     const a=sz('3'),b=sz('0.3'),c=makeHeld('hauki',3);const v=new THREE.Vector3();new THREE.Box3().setFromObject(c).getSize(v);return a>b*1.5&&Math.abs(Math.max(v.x,v.y,v.z)-a)<1e-6||JSON.stringify([a,b]);},gid7));
+  await g6.evaluate(()=>{invAdd('kalapakki',1);const k=inv.find(q=>q&&q.id==='kalapakki');k.lv=2;const o=equipped('offhand');if(o&&o!==k)toggleEquip(o);if(!k.eq)toggleEquip(k);updateGear();});
+  ok('v4.56 kalapakki muille tasonsa näköisenä (pakki toiseen käteen riisuu virvelin kuten yksinpelissä)',await W(h6,gid=>{const o=NP.get(gid),i=NCH.pi.get(gid);return !!o&&!!i&&i.pk===2&&o.offK==='kalapakki#2';},gid7,15000)
+    ||JSON.stringify(await h6.evaluate(gid=>{const o=NP.get(gid);return [o&&o.offK,NCH.pi.get(gid)];},gid7)));
   await g6.evaluate(()=>{for(const id of ['kuparivapa','kalapakki']){const s=inv.find(q=>q&&q.id===id);if(s&&s.eq)toggleEquip(s);}updateGear();});
   ok('v4.56 kalakirja moninpelissä: kannessa lukijan nimi ja selitys (oma saalis, uuden voi tehdä)',await g6.evaluate(()=>{const h=fbPages()[0];return /Lukija: <b>/.test(h)&&/oman saaliin/.test(h)&&RECIPES.some(r=>r.id==='kalakirja');}));
   /* rakentaminen: isännän ja vieraan rakentamat osat samat kaikilla (laji, paikka, kierto, asento, malli), sankarin laatta rakentajan nimellä */
@@ -810,14 +813,15 @@ try{
     return [f((d,k)=>d.cat&&/seina/.test(k)&&!d.stone),f(d=>d.roof),f((d,k)=>bt(k)==='ovi'),f(d=>d.stone),f(d=>d.fine),'sankarinlaatta',f(d=>d.poses)].filter(Boolean);});
   const gpos=await g6.evaluate(()=>[P.pos.x,P.pos.z]);
   await h6.evaluate(([L,gx,gz])=>{window.__b0=new Set(pieces);window.__bh=[];L.forEach((t,i)=>{const x=gx+8+i*3.1,z=gz+30,p=addPiece(t,x,terrainH(x,z)+.37*i,z,i%8,undefined,undefined,PIECES[t].poses?1:0);window.__bh.push(p);});},[bset,...gpos]);
-  await g6.evaluate(L=>{L.forEach((t,i)=>{const x=P.pos.x-6-i*3.1,z=P.pos.z+5;netBuildG(t,x,terrainH(x,z)+.21*i,z,(i+3)%8,PIECES[t].poses?1:0);});},bset);
+  await g6.evaluate(L=>{L.forEach((t,i)=>{const x=P.pos.x-4-(i%4)*2.8,z=P.pos.z+4+(i>>2)*4;netBuildG(t,x,terrainH(x,z)+.21*i,z,(i+3)%8,PIECES[t].poses?1:0);});},bset);   /* rakennusetäisyys NW_BUILD_R 16 m */
   const psig=p=>p.evaluate(()=>{const c=x=>{let n=0;x.traverse(q=>{if(q.isMesh)n++;});return n;};const v=new THREE.Vector3();return pieces.filter(q=>q.nid).map(q=>{q.mesh.updateMatrixWorld(true);new THREE.Box3().setFromObject(q.mesh).getSize(v);
     return [q.nid,q.t,+q.x.toFixed(3),+q.y.toFixed(3),+q.z.toFixed(3),q.rot,q.f||0,c(q.mesh),+v.x.toFixed(2),+v.y.toFixed(2),+v.z.toFixed(2),q.t==='sankarinlaatta'?q.data.hn:''].join(',');}).sort();});
   await W(h6,n=>pieces.filter(q=>q.nid).length>=n,0,5000);await sleep(2500);
   ok('v4.56 rakentaminen: isännän ja vieraan rakentamat osat täsmälleen samat molemmilla (laji, paikka, kierto, asento, mallin osat ja koko)',await (async()=>{for(let k=0;k<20;k++){const a=await psig(h6),b=await psig(g6);
       if(a.length>=bset.length*2&&JSON.stringify(a)===JSON.stringify(b))return true;await sleep(500);}const a=await psig(h6),b=await psig(g6);return JSON.stringify([bset,a.filter(x=>!b.includes(x)).slice(0,4),b.filter(x=>!a.includes(x)).slice(0,4)]);})());
   ok('v4.56 sankarin laatta rakentajan nimellä kaikille (ennen jokainen näki oman nimensä)',await h6.evaluate(()=>{const L=pieces.filter(q=>q.t==='sankarinlaatta');return L.length>=2&&L.some(q=>q.data.hn===NET.name&&q.data.hu===ncUid())&&L.some(q=>q.data.hn==='Matti')||JSON.stringify(L.map(q=>q.data));})
-    &&await W(g6,hn=>{const L=pieces.filter(q=>q.t==='sankarinlaatta');return L.some(q=>q.data.hn===hn)&&L.some(q=>q.data.hn==='Matti'&&q.data.hu===ncUid());},await h6.evaluate(()=>NET.name),10000));
+    &&await W(g6,hn=>{const L=pieces.filter(q=>q.t==='sankarinlaatta');return L.some(q=>q.data.hn===hn)&&L.some(q=>q.data.hn==='Matti'&&q.data.hu===ncUid());},await h6.evaluate(()=>NET.name),10000)
+    ||JSON.stringify([await h6.evaluate(()=>[NET.name,ncUid(),[...NET.conns.values()].map(g=>[g.name,g.uid]),pieces.filter(q=>q.t==='sankarinlaatta').map(q=>[q.nid,q.data])]),await g6.evaluate(()=>[NET.name,ncUid(),pieces.filter(q=>q.t==='sankarinlaatta').map(q=>[q.nid,q.data])])]));
   await h6.evaluate(()=>{for(const p of [...pieces])if(!window.__b0.has(p))removePiece(p);});
   /* kylmä ja lämmin: sama sääntö kaikilla – isännän nuotio lämmittää vierasta, sammuessa vieras kylmenee */
   await h6.evaluate(gid=>{const T=NMOB.tg.get(gid),x=T.pos.x+1.5,z=T.pos.z;window.__fire=addPiece('nuotio',x,terrainH(x,z),z,0);window.__fire.data.fuel=60;window.__fire.data.burn=1;dayT=.92;weather.cur='selkea';weather.until=playTime+999;NETW.envT=0;},gid7);
@@ -826,6 +830,32 @@ try{
     &&await h6.evaluate(()=>{const p=window.__fire;p.data.fuel=0;p.data.burn=0;p.data.ember=0;return true;})&&await W(g6,()=>P.cold&&!fireCache,null,15000)
     ||JSON.stringify(await g6.evaluate(()=>[isNight(),P.cold,fireCache,shelterCache,P.wetT])));
   await h6.evaluate(()=>{removePiece(window.__fire);dayT=.4;NETW.envT=0;});
+  /* ---------- v4.57 vaihe 8 ---------- */
+  ok('v4.57 karttamerkki: vieraan merkki isännälle (väri, suunta chatissa), isännän merkki vieraalle',await g6.evaluate(()=>{NCO.pinT=0;return ncoPinPlace(P.pos.x+40,P.pos.z-30);})
+    &&await W(h6,gid=>{const p=NCO.pins&&NCO.pins.get(gid);return !!p&&NETC.lines.some(l=>l.sys&&/merkitsi paikan kartalle: .+, noin \d+ m\./.test(l.m));},gid7,10000)
+    &&await h6.evaluate(()=>{NCO.pinT=0;return ncoPinPlace(P.pos.x-20,P.pos.z+10);})&&await W(g6,hid=>!!(NCO.pins&&NCO.pins.get(hid)),hid6,10000)
+    ||JSON.stringify([await h6.evaluate(()=>[...(NCO.pins||new Map()).keys()]),await g6.evaluate(()=>[...(NCO.pins||new Map()).keys()])]));
+  await h6.evaluate(gid=>{ncoMuteToggle(gid);},gid7);await g6.evaluate(()=>{NETC.lastSend=0;netChatSend('mykistystesti');});await sleep(2000);
+  ok('v4.57 mykistys: mykistetyn viesti ei näy isännälle, poiston jälkeen näkyy',await h6.evaluate(()=>!NETC.lines.some(l=>/mykistystesti/.test(l.m)))
+    &&await (async()=>{await h6.evaluate(gid=>ncoMuteToggle(gid),gid7);await sleep(1600);await g6.evaluate(()=>netChatSend('mykistys pois'));return await W(h6,()=>NETC.lines.some(l=>/mykistys pois/.test(l.m)),null,8000);})()
+    ||JSON.stringify(await h6.evaluate(()=>NETC.lines.slice(-4).map(l=>l.m))));
+  {const gu=await g6.evaluate(()=>ncUid());
+  ok('v4.57 pomon saalis jokaiselle pelaajalle omana (varaus): vieras ei poimi isännän erää, oman poimii heti',await h6.evaluate(gu=>{const m=spawnMob('jaajattari',P.pos.x+40,P.pos.z+40);m.devSpawn=true;killMob(m);const L=m.bossLoot||[];
+      return L.some(e=>e[2]&&e[2].u==='h')&&L.some(e=>e[2]&&e[2].u===gu)||JSON.stringify(L);},gu)
+    &&await h6.evaluate(([gid,gu])=>{const T=NMOB.tg.get(gid);const a=spawnDrop('hiidenkivi',1,T.pos.x+.3,T.pos.y+1,T.pos.z);nbLootRsv(a,{u:'h',n:'Isäntä'});window.__ra=a;const b=spawnDrop('kupari',3,T.pos.x-.3,T.pos.y+1,T.pos.z);nbLootRsv(b,{u:gu,n:'Matti'});return true;},[gid7,gu])
+    &&await W(g6,()=>invCount('kupari')>=3,null,12000)&&await (async()=>{await sleep(2500);return await h6.evaluate(()=>drops.includes(__ra)&&__ra.n===1);})()
+    ||JSON.stringify([await g6.evaluate(()=>[invCount('kupari'),invCount('hiidenkivi'),drops.filter(d=>d.rs).map(d=>[d.id,d.rs])]),await h6.evaluate(()=>!!window.__ra&&drops.includes(__ra))]));
+  await h6.evaluate(()=>{if(window.__ra&&drops.includes(__ra))removeDrop(__ra);});}
+  ok('v4.57 arkun hiidenkivi kerrotaan pelaajamäärällä (avaushetkellä); avaimet pysyvät yksittäisinä',await h6.evaluate(()=>{const n=nbPlayerN(),L=nbScarceMul([['hiidenkivi',1],['jaaavain',1],['kupari',2]]);return n>=2&&L[0][1]===n&&L[1][1]===1&&L[2][1]===2||JSON.stringify([n,L]);}));
+  ok('v4.57 hylätty hautakasa: omistaja poissa + tunti → kuka tahansa kerää (vieras), ilmoitus kaikille',await h6.evaluate(()=>{makeGrave({x:P.pos.x+3,y:P.pos.y,z:P.pos.z+3,items:[{id:'kivi',n:4}],dim:'world',own:'poissaoleva',on:'Kalle'});const g=graves[graves.length-1];g.gt=playTime-NCH_GRAVE_FREE-1;ncHostGraves();ncGraveFreeTick();return g.free===true;})
+    &&await W(g6,()=>graves.some(g=>g.on==='Kalle'&&g.free),null,10000)&&await g6.evaluate(()=>{const g=graves.find(q=>q.on==='Kalle');P.pos.set(g.x+.8,g.y,g.z);P.vel.set(0,0,0);return /hylätty/.test(ncGraveLabel(g));})
+    &&await (async()=>{await sleep(800);await g6.evaluate(()=>{const g=graves.find(q=>q.on==='Kalle');netGraveUse(g);});return await W(g6,()=>invCount('kivi')>=4&&!graves.some(q=>q.on==='Kalle'),null,10000);})()
+    ||JSON.stringify([await h6.evaluate(()=>graves.map(g=>[g.on,g.own,!!g.free])),await g6.evaluate(()=>[graves.map(g=>[g.on,!!g.free]),invCount('kivi')])]));
+  ok('v4.57 pomon terveys: liittyjän mukaan ja herätetyn kierroksen kerroin säilyy',await h6.evaluate(()=>{const m=spawnMob('jaajattari',P.pos.x+60,P.pos.z+60);m.devSpawn=true;const b=MOBDEF.jaajattari.hp,n=nbHpN(),a=m.maxHp;m.maxHp=Math.round(m.maxHp*1.4);m.hp=m.maxHp;nbHpScale(m);
+      const c=m.maxHp;m.nbHpN=1;nbHpScale(m);const d=m.maxHp;mobRemove(m);if(boss===m)boss=null;return a===Math.round(b*nbHpK(n))&&Math.abs(d-b*1.4*nbHpK(n))<=2&&c===Math.round(a*1.4)||JSON.stringify([b,n,a,c,d]);}));
+  ok('v4.57 QR-koodi ja liittymislinkki isännän Moninpeli-näkymässä, napautus mustavalkoiseksi, palaa teemaan',await h6.evaluate(()=>{pauseGame();setMenuView('main');setMenuView('net');const q=document.querySelector('#netQr svg'),l=document.querySelector('#bNetLink');
+      const u=netJoinUrl(NET.code);const r=!!q&&!!l&&new RegExp('[?&]liity='+NET.code+'$').test(u)&&/fill="#2b1a0e"/.test(q.outerHTML);document.querySelector('#netQr').click();const bw=/fill="#000"/.test(document.querySelector('#netQr svg').outerHTML);
+      setMenuView('main');setMenuView('net');const back=NETQ.bw===0;setMenuView('main');document.getElementById('bResume').click();return r&&bw&&back||JSON.stringify([!!q,!!l,u,bw,back]);}));
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);
   await g6.waitForFunction('state==="menu"&&!started&&$("#netFade").hidden&&!$("#keyDlg").hidden',null,{timeout:20000}).catch(()=>{});

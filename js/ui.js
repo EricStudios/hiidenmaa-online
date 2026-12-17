@@ -578,7 +578,8 @@ const POTIONS=['parannusjuoma','elpymisjuoma','sisujuoma'];   // v2.00: arkkuun 
 function openFound(key,title,loot){if(typeof netFoundOpen==='function'&&netFoundOpen(key,title,loot))return;   /* v4.47 moninpeli: arkku varataan (networld.js) */if(loot&&!fo('fc')[key]){loot=wlLoot(key,loot).slice();const m=/^portal3:(\d+)$/.exec(key);if(m&&(flags.sirpC||[]).includes(+m[1]))loot.unshift(['kruunusirpale',1]);
     const hk=/^(portal[12]):(\d+)$/.exec(key);if(hk&&flags.hkC&&flags.hkC[hk[1]]===+hk[2])loot.unshift(['hiidenkivi',1]);   // v2.62 HK_PLAN
     const xa=flags.xadd&&flags.xadd[key];if(xa){for(const e of xa)loot.unshift([e[0],e[1]]);delete flags.xadd[key];}   // v2.62 hukatut arvoesineet ulottuvuuden arkkuun
-    if(title!=='Tynnyri'&&title!=='Hylätty säkki')for(const id of POTIONS)if(Math.random()<.1&&loot.length<8)loot.push([id,1]);}
+    if(title!=='Tynnyri'&&title!=='Hylätty säkki')for(const id of POTIONS)if(Math.random()<.1&&loot.length<8)loot.push([id,1]);
+    if(typeof nbScarceMul==='function')loot=nbScarceMul(loot);}   /* v4.57 moninpeli: niukat arvoesineet (hiidenkivi) × pelaajat */
   const items=foundItems(key,loot);if(openPanel)closePanels(true);togglePanel('chest');curChest={found:true,title,data:{items}};sfx('pickup');plSnd('kaytto','arkku_auki');renderChest();}
 const foundEmpty=key=>{const it=fo('fc')[key];return !!it&&!it.some(Boolean);};
 function renderChest(){{const el=$('#chest');if(el&&curChest)el.dataset.st=curChest.grave?'hauta':curChest.pakki?'pakki':curChest.found?'loyto':PIECES[curChest.t]&&PIECES[curChest.t].stone?'kivi':(curChest.t||'');}   /* v3.06 teemoitettu tausta avauspaikan mukaan */if(!curChest)return;const items=curChest.data.items;$('#chestTitle').textContent=curChest.found?curChest.title:PIECES[curChest.t].n+(curChest.data.lv?` (taso ${curChest.data.lv+1})`:'');
