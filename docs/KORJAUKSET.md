@@ -1625,3 +1625,11 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** boot.js `portCheck` (kutsutaan `fitCheck`:stä): `rHraw()>rWraw()` → `#portHint`. Anturi (`deviceorientation`, 2,5 s tuore) ohittaa kääntölukituksen tapauksessa.
   **Ilmoitus lisätään `documentElement`iin, ei bodyyn** – body on pystyssä kierretty 90°. `#fitHint` ei näy samaan aikaan (`!PORT.on`).
 
+## 246. Puhelimen ONLINE-intro piirsi violetin viivan (→ korjattu v4.63)
+- **Syy:** iOS WebKit ei leikkaa `background-clip:text`-kirjainta oikein 3D-käännön (rotateX + perspective) ja animoidun blur/drop-shadow-suotimen aikana.
+- **Ratkaisu:** puhelimella (`html.mob`/`html.mobB`) sisääntulo `olInM` (vain 2D transform + opacity), ei suotimia eikä will-changea. **Älä lisää gradienttitekstille 3D-käännöstä tai animoitua suodinta puhelimella.**
+
+## 247. Toisen pelaajan pää jäi kuoleman jälkeen yläviistoon (→ korjattu v4.63)
+- **Syy:** `npDeathStep` kääntää pään −0,3 rad; `npAnim` ei aseta päätä, eikä `npDeathEnd` palauttanut sitä.
+- **Ratkaisu:** `npLife` (netplayers.js) asettaa pään joka ruutu perusasentoon (kyykyssä −0,12) pehmeästi. **Uusi nuken asento → palauta se `npLife`ssa tai `npDeathEnd`issä.**
+

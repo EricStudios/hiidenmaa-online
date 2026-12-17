@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.62';
+:root{--css-v:'4.63';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1721,3 +1721,11 @@ html.olHi .mTitle .mBetaT.olOn .olGl{display:block;position:absolute;top:50%;wid
 #menu .netTcMine{display:flex;flex-direction:column;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,220,160,.15)}
 html.mob #nchrDlg .ncrBox{padding:10px 12px;max-height:calc(var(--vh,1vh)*92)}html.mob #nchrDlg .akHead b{font-size:17px}
 html.mob #nchrDlg .ncrBtns .btn{font-size:12px;padding:7px 9px}html.mob #nchrDlg .netCode{font-size:20px}
+/* v4.63 käyttäjä (puhelin): ONLINE-intro piirsi kirjainten eteen violetin viivan. iOS WebKit ei leikkaa background-clip:text -kirjainta oikein
+   3D-käännön (rotateX + perspective) ja animoidun blur/drop-shadow-suotimen aikana. Puhelimella sisääntulo ilman 3D:tä ja suotimia
+   (vain transform 2D + opacity), koristeviivoilla ei suodinta eikä will-changea. KORJAUKSET 246. */
+:is(html.mob,html.mobB) .mTitle .mBetaT.olOn{perspective:none}
+:is(html.mob,html.mobB) .mTitle .mBetaT.olOn .olL,:is(html.mob,html.mobB).olHi .mTitle .mBetaT.olOn .olL{filter:none;will-change:auto;
+  animation:olInM 1s cubic-bezier(.2,.9,.25,1.1) calc(.3s + var(--i)*.12s) both,olShine 8s ease-in-out calc(1.8s + var(--i)*.14s) infinite;text-shadow:none}
+:is(html.mob,html.mobB) .mTitle .mBetaT.olOn::before,:is(html.mob,html.mobB) .mTitle .mBetaT.olOn::after{filter:none;will-change:auto}
+@keyframes olInM{0%{opacity:0;transform:translateY(12px) scale(1.5)}50%{opacity:1}100%{opacity:1;transform:none}}

@@ -544,6 +544,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Nimikyltti (v4.52):** toisen pelaajan nimi ja terveys (v4.55: ei tasoa) näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
   muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä. **v4.55 kylläisyys:** terveyspalkin alla ohut oranssi palkki, kun sen
   pelaajan kylläisyys on alle puolen; kun se nousee yli puolen, palkki häipyy 2 sekunnissa.
+- **Nimikyltti (v4.63):** terveyspalkki aina saman pituinen; vain nimen laatikko venyy. **Elävä seisonta (High+ ja Ultra):** muiden hengitys, AFK-eleet ja F-tarkastelu näkyvät.
 - **Muut näkevät (v4.56):** vavan osat (kela, siima, koho tai viehe, mato), heitetyn kohon tai vieheen oikeanlaisena, koukussa roikkuvan saaliin, kädessä olevan
   kalan oikean kokoisena, virvelin vasemmassa kädessä ja kalapakin tasonsa näköisenä (lisäksi aiemmin: selkäesineet, panssarin koristelu, kilpi, käsiesineet).
 - **Sankarin laatta moninpelissä (v4.56):** näyttää rakentajan nimen, tason ja nimikkeen kaikille (ennen jokainen näki oman nimensä); taso päivittyy.
@@ -615,6 +616,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   **Moninpelissä varmuuskopion saa vain isäntä**; vieras vain, jos isäntä antaa Pelaajat-valikossa varmuuskopio-oikeuden.
 - **Poissa (v4.62, moninpeli):** kun vieraan välilehti on taustalla tai puhelin lukossa (tai 6 s ilman viestejä), isäntä laskee hänen vahinkonsa (olennot, nuolet, PvP,
   kaatuva puu) ja kaatumisen – muut näkevät ne heti. Hahmo seisoo paikallaan, nimikyltissä "· poissa", pelaajalistassa Poissa. Palatessa terveys vähenee tai pelaaja kaatuu.
+- **Poissa (v4.63):** yli 20 s poissa → isäntä katkaisee yhteyden; hahmo ja paikka säilyvät (Yhdistä uudelleen jatkaa samasta). Poissa olevaa voi lyödä: hahmo tönäistään, kipu- ja kuolinäänet kuuluvat. "poissa" tummanpunaisena.
+- **Paluu (v4.63):** puhelimen kyykky- ja juoksukytkin sekä valittu pikapaikka säilyvät (palaa valmiiksi kyykyssä).
 - **Paluu peliin (v4.62):** jatketaan samasta paikasta (Hautakummusta/ulottuvuudesta sisäänkäynnin edestä). Kaatuneena lähtenyt herää sängystä tai aloituspaikalta,
   hautakasa jää kaatumispaikalle. Poissa olevan pelaajan hautakasa ei näy muille.
 - **Pelaajat ja hahmot (v4.61, moninpeli):** isäntä tallentaa kaikkien pelaajien hahmot maailmaan (enintään 40, 60 s välein + lähtiessä) – isännän kopio ratkaisee liittyessä.

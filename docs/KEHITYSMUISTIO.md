@@ -97,6 +97,19 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.63 (m0.20) – poissa 20 s katkaisu, tönäisy ja äänet poissa olevalle, elävä seisonta muille (High+), tilat paluussa (käyttäjä 17.12.):**
+  1. **Poissa yli `NAW_DROP` 20 s → isäntä katkaisee yhteyden** (`{t:'bye',why:'away'}`, chat "… oli poissa yli 20 s – yhteys katkaistiin."). Hahmo, paikka ja poissaolon
+     tulos jäävät isännälle (`NAW.pend`, `nawCopyPos` päivittää hahmokopion paikan) → Yhdistä uudelleen jatkaa samasta kohdasta. Nimikyltin "· poissa" tummanpunaisena `NP_AW_COL`.
+  2. **Osuma poissa olevaan tönäisee** (`nawKb`: `NAW_KB0` 0,6 m + iskun oma tönäisy / 4,5, enintään `NAW_KB_MAX` 4 m, seinät ja maa) – paikka muille heti, palatessa
+     vieras siirtyy siihen (`awr.p`). Kaatumissuunta iskun suunnasta. **Kipu- ja kuolinäänet** soittaa jokainen kone itse hahmon kohdalla (netpvp.js `npAwSnd`);
+     palatessa vieraan oma kipu/kuolema ei lähde muille uudelleen (`NAW.qT` 4 s, `netSndOut`).
+  3. **Muiden pää** jäi kuoleman jälkeen −0,3 rad (yläviistoon) – nyt pää palautuu aina perusasentoon (`npLife`). KORJAUKSET 247.
+  4. **Elävä seisonta muille (High+ ja Ultra, `npLifeOn`):** hengitys, AFK-eleet (pää katselee, paino jalalta toiselle, venyttely, rapsutus paljaalla kädellä) ja F-tarkastelu
+     (käsi IK:lla, käden suunta, pää seuraa; heitot/pyöritykset pois) piirretään omalla koneella. Lähettäjä: AFK-lippu 262144 (`NP_AFK_F`) ja tila kohta 15 `netInspX` [animaatio, suunta, R×3].
+  5. **Nimikyltin terveyspalkki aina `NP_BAR_W` 150 px** (ei nimen mukaan); nimen laatikko venyy pitkälle nimelle.
+  6. **Puhelimen ONLINE-intro** ilman 3D-kääntöä ja suotimia (`olInM`) – iOS piirsi violetin viivan. KORJAUKSET 246.
+  7. **Paluussa tilat ennallaan:** puhelimen kyykky- ja juoksukytkin (valmiiksi kyykyssä) ja valittu pikapaikka hahmon tietoihin `st` (`ncStNow`/`ncStApply`).
+  Testit (nopeat): kahden selaimen pikatesti (tönäisy, äänet, 20 s katkaisu, hahmokopion paikka, AFK/tarkastelu nukelle, pää, palkki, tilat) + puhelinemulaation kuva.
 - **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
   1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
      ja yli `NP_SNAP_D` 8 m siirrossa ei liu'uteta (netplayers.js `npTick`). KORJAUKSET 242.
@@ -1210,6 +1223,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
+- netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;
+  netplayers.js `NP_AW_COL`, `NP_BAR_W`, `NPL`/`npLifeOn`/`npLife`/`npInsp`/`netInspX`, `NP_AFK_F`; net.js tila kohta 15 + lippu 262144; netchar.js `st`/`ncStNow`/`ncStApply`;
+  css `olInM` (puhelin).
 
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,

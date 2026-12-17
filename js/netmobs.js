@@ -71,7 +71,7 @@ function netProjHitG(p,pos){if(NET.mode!=='host'||!NMOB.tg.size||p.owner==='play
     T.hq.push({d:nwR(p.dmg),x:nwR(pos.x-p.v.x),z:nwR(pos.z-p.v.z),c:rk?'murskaus':'nuoli',sz:1});return true;}}
   return false;}
 function nmAfterMobs(){if(NET.mode!=='host')return;for(const T of NMOB.tg.values()){if(!T.hq.length&&!T.kbx&&!T.kbz&&!T.vy)continue;
-  if(typeof nawAway==='function'&&nawAway(T.id)){for(const h of T.hq)if(h&&!h.ig)nawHit(T.id,+h.d||0,{k:h.b?'boss':'mob',n:h.n,ty:h.ty,c:h.c,x:+h.x,z:+h.z});T.hq=[];T.kbx=T.kbz=T.vy=0;continue;}   /* v4.62 poissa: isäntä laskee (netcoop.js) */
+  if(typeof nawAway==='function'&&nawAway(T.id)){let kb=Math.hypot(T.kbx||0,T.kbz||0);for(const h of T.hq)if(h&&!h.ig){nawHit(T.id,+h.d||0,{k:h.b?'boss':'mob',n:h.n,ty:h.ty,c:h.c,x:+h.x,z:+h.z,kb});kb=0;}T.hq=[];T.kbx=T.kbz=T.vy=0;continue;}   /* v4.62 poissa: isäntä laskee (netcoop.js) */
   const o={t:'hurt',l:T.hq};if(T.kbx||T.kbz||T.vy)o.kb=[nwR(T.kbx),nwR(T.kbz),nwR(T.vy)];T.hq=[];T.kbx=T.kbz=T.vy=0;nwTo(T.id,o);}}
 function netMsgG(T,t,c){if(T&&T.id)nwTo(T.id,{t:'mmsg',m:String(t).slice(0,90),c:c||''});}
 /* tappo: vieraan tappama → tilastot vieraalle 'mk'-viestissä (isäntä ei kirjaa niitä itselleen) */

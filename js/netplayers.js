@@ -9,12 +9,15 @@ const NP=new Map(),NP_DELAY=100,NP_BUF=24,NP_TAG_Y=2.42;
 const NP_TAG_W=.92,NP_TAG_S=.9,NP_TAG_FADE=1,NP_TAG_IN=.15,NP_AIM_R=.55,NP_AIM_MAX=70,NP_AIM_H=[.1,.5,.9,1.3,1.7],NP_LOS_T=.25;
 /* v4.50 hp 0–1 (tai null): terveyspalkki nimen alla kuten olennoilla (netpvp.js npTagHp). v4.55 käyttäjä: toisten tasoa ei näytetä – vain nimi ja terveys
    (v4.51:n "· taso N" pois kyltistä, pelaajalistasta ja valikosta) */
+const NP_AW_COL='#b3261e',NP_BAR_W=150;   /* v4.63 käyttäjä: terveyspalkki aina saman pituinen (ei nimen mukaan); nimen laatikko venyy */
 function npTag(name,hp,aw){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font="700 30px 'Alegreya Sans',sans-serif";
-  const t0=name||'Pelaaja',t=aw?t0+' · poissa':t0;   /* v4.62 välilehti taustalla / puhelin lukossa */const w=Math.min(248,g.measureText(t).width+28)*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
-  if(g.roundRect)g.roundRect(x0,10,w,44,12);else g.rect(x0,10,w,44);g.fill();g.fillStyle='#f3e6d8';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,33,w-10);
-  if(hp!=null){const bw=Math.min(200,w-16)*NP_TAG_W,bx0=(256-bw)/2;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx0,50,bw,7);g.fillStyle=hp>.5?'#7fbf4a':hp>.25?'#d8b23a':'#d0452f';g.fillRect(bx0+1,51,Math.max(0,(bw-2)*hp),5);}
+  const t0=name||'Pelaaja',t=aw?t0+' · poissa':t0;   /* v4.62 välilehti taustalla / puhelin lukossa */const w=Math.min(248,Math.max(g.measureText(t).width+28,NP_BAR_W+16))*NP_TAG_W;g.fillStyle='rgba(12,9,6,.62)';g.beginPath();const x0=(256-w)/2;
+  if(g.roundRect)g.roundRect(x0,10,w,44,12);else g.rect(x0,10,w,44);g.fill();g.textBaseline='middle';if(aw){const a=t0+' ',bb='· poissa',wa=g.measureText(a).width,wb=g.measureText(bb).width,sc=Math.min(1,(w-10)/(wa+wb));   /* v4.63 "poissa" tummanpunaisella */
+    g.save();g.translate(128-(wa+wb)*sc/2,33);g.scale(sc,1);g.textAlign='left';g.fillStyle='#f3e6d8';g.fillText(a,0,0);g.fillStyle=NP_AW_COL;g.fillText(bb,wa,0);g.restore();}
+  else{g.fillStyle='#f3e6d8';g.textAlign='center';g.fillText(t,128,33,w-10);}
+  if(hp!=null){const bw=NP_BAR_W*NP_TAG_W,bx0=(256-bw)/2;g.fillStyle='rgba(0,0,0,.7)';g.fillRect(bx0,50,bw,7);g.fillStyle=hp>.5?'#7fbf4a':hp>.25?'#d8b23a':'#d0452f';g.fillRect(bx0+1,51,Math.max(0,(bw-2)*hp),5);}
   const tx=new THREE.CanvasTexture(c);const m=new THREE.SpriteMaterial({map:tx,depthTest:false,depthWrite:false,transparent:true});const s=new THREE.Sprite(m);
-  s.scale.set(2.2*NP_TAG_S,.55*NP_TAG_S,1);m.opacity=0;s.visible=false;s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t0;s.userData.bw=Math.min(200,w-16)*NP_TAG_W;return s;}
+  s.scale.set(2.2*NP_TAG_S,.55*NP_TAG_S,1);m.opacity=0;s.visible=false;s.position.y=NP_TAG_Y;s.renderOrder=999;s.userData.name=t0;s.userData.bw=NP_BAR_W*NP_TAG_W;return s;}
 /* v4.55 käyttäjä: ohut oranssi kylläisyyspalkki terveyspalkin alla – näkyy vasta, kun kylläisyys on alle puolen (NP_HU_SHOW), ja häipyy NP_HU_FADE s,
    kun se nousee yli. Kylläisyys tulee sijaintiviestin kohdassa 11 (net.js netMyState, 5 %:n portain); piirretään uudelleen vain arvon muuttuessa. */
 const NP_HU_SHOW=.5,NP_HU_FADE=2,NP_HU_IN=.3,NP_HU_Y=-.224,NP_HU_H=.032;
@@ -33,7 +36,7 @@ function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.d
 function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
   /* v4.47 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
   const L=o.buf[o.buf.length-1];if(L&&now-L.t>2000/NET_HZ)o.buf.push(Object.assign({},L,{t:now-1000/NET_HZ}));
-  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null,sh:isFinite(s[14])?clamp(+s[14],0,2):0});if(o.buf.length>NP_BUF)o.buf.shift();}
+  o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null,sh:isFinite(s[14])?clamp(+s[14],0,2):0,ins:Array.isArray(s[15])&&s[15].length===5&&s[15].every(v=>isFinite(v))?s[15]:null});if(o.buf.length>NP_BUF)o.buf.shift();}
 function npRemove(id){const o=NP.get(id);if(!o)return;NP.delete(id);if(o.huS){o.huS.material.map.dispose();o.huS.material.dispose();}npDeathEnd(o,true);if(typeof npFxOff==='function')npFxOff(o);scene.remove(o.f.g);npDisposeTag(o.tag);}
 function npClear(){for(const id of [...NP.keys()])npRemove(id);}
 const NP_SNAP_D=8;
@@ -49,7 +52,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
     {const hk=st.h+(st.hx?'#'+st.hx:'');if(hk!==o.heldKey){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;o.heldKey=hk;o.rig=null;if(st.h&&ITEMS[st.h]){try{o.held=npHeldMesh(o,st.h,st.hx);(ITEMS[st.h].cat==='bow'||(o.rig&&o.rig.reel)?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}}   /* v4.56 vavan osat, kalan koko, virveli vasemmassa kädessä */
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=smat(armorCloth(aid));for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
-    npAnim(o,st.f,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
+    npAnim(o,st.f,dt);npLife(o,st,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */
@@ -63,6 +66,43 @@ function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&1
   o.at=(fl&512)&&!dead?(o.at||0)+dt:0;if(o.at>0){const k=Math.min(1,o.at/.5);F.armR.rotation.x=k<.45?-2.6*k/.45:lerp(-2.6,.35,(k-.45)/.55);}
   if((fl&1024)&&!dead)F.armL.rotation.x=-1.25;
   F.rig.position.y=ry;F.rig.rotation.x=rx;if(!dead)F.g.rotation.z=0;}
+/* ---------- v4.63 käyttäjä: ELÄVÄ SEISONTA MUILLEKIN (High+ ja Ultra). Oma kone piirtää toisen pelaajan hengityksen (4,2 s rytmi),
+   AFK-eleet (pää katselee, paino jalalta toiselle, venyttely, paljaalla kädellä rapsutus) ja F-tarkastelun samoilla käyrillä kuin player.js/inspect.js.
+   Lähettäjä kertoo vain AFK-lipun (NP_AFK_F) ja tarkastelun [animaatio, suunta, 3 kerrointa] (net.js tila kohta 15 netInspX) – liike lasketaan täällä.
+   Vain näkymä (grafiikka-asetus ei vaikuta peliin). Pää palautuu aina perusasentoon (ennen jäi kuoleman jälkeen yläviistoon). ---------- */
+const NP_AFK_F=262144,NP_LIFE_T=1;
+const NPL={t:-9,on:false},_nlA=new THREE.Vector3(),_nlX=new THREE.Vector3(),_nlY=new THREE.Vector3(),_nlZ=new THREE.Vector3(),_nlB=new THREE.Vector3(),_nlM=new THREE.Matrix4(),_nlQ=new THREE.Quaternion(),_nlQ2=new THREE.Quaternion(),_nlQ3=new THREE.Quaternion();
+function npLifeOn(){const n=performance.now()/1000;if(n-NPL.t>NP_LIFE_T){NPL.t=n;const i=typeof presetIdx==='function'?presetIdx():-1;NPL.on=i>=6||i<0&&+SET.renderDist>=400;}return NPL.on;}
+function netInspX(){const I=P.insp;if(!I||!I.a||typeof INSP_ANIMS==='undefined')return 0;const i=INSP_ANIMS.indexOf(I.a);return i<0?0:[i,I.S<0?-1:1,+I.R[0].toFixed(2),+I.R[1].toFixed(2),+I.R[2].toFixed(2)];}
+function npLife(o,st,dt){const F=o.f,fl=st.f;if(fl&16)return;if(o.eR0===undefined)o.eR0=F.elbowR.rotation.x;
+  F.elbowR.rotation.x=o.eR0;F.armR.rotation.y=0;F.armL.rotation.y=0;if(o.hq){F.hand.quaternion.identity();o.hq=false;}   /* edellisen ruudun IK pois (npAnim asettaa vain x-kulmat) */
+  const on=npLifeOn(),still=on&&!(fl&(1|2|4|8|512|1024|16384|32768|65536|131072))&&o.spd<.3;
+  o.lI=lerp(o.lI||0,still?1:0,kExp(3,dt));const afk=still&&!!(fl&NP_AFK_F)&&!o.ins;o.lA=lerp(o.lA||0,afk?1:0,kExp(afk?.9:2.6,dt));if(o.lA<.002)o.lA=0;
+  o.brPh=(o.brPh??Math.random()*TAU)+dt*TAU/4.2;o.aP=o.lA>.01?(o.aP||0)+dt:0;
+  let hx=fl&2?-.12:0,hy=0,zL=0,zR=0;
+  if(o.lI>.003){const b=Math.sin(o.brPh)*o.lI,aK=o.lA,aP=o.aP,sw2=Math.sin(aP*.45);
+    F.rig.position.y+=b*.006-aK*.022;F.rig.rotation.x+=b*.012;F.rig.rotation.z=aK*sw2*.03;hx+=-b*.015+aK*Math.sin(aP*.37)*.09;hy=aK*(Math.sin(aP*.55)*.6+Math.sin(aP*1.3)*.12);zL=b*.035;zR=-b*.035;
+    if(aK>0){const s2=Math.sin(aP*.7)*.1*aK;F.armL.rotation.x+=s2-.06*aK;F.armR.rotation.x-=s2+.06*aK;zL+=.09*aK;zR-=.09*aK;
+      const bL=aK*(.07+.07*sw2),bR=aK*(.07-.07*sw2);F.kneeL.rotation.x+=bL;F.kneeR.rotation.x+=bR;F.legL.rotation.x-=bL*.5;F.legR.rotation.x-=bR*.5;
+      const seg=Math.floor(aP/5.5),u=aP-seg*5.5-1.1,env=sstep(0,.8,u)*(1-sstep(2.6,3.4,u))*aK,gs=['sway','scratch','sway','stretch'][seg%4];
+      if(env>0&&gs==='scratch'&&!st.h){F.armR.rotation.x=lerp(F.armR.rotation.x,-2.75,env);zR=lerp(zR,-.55,env);F.elbowR.rotation.x=lerp(o.eR0,-2.25+Math.sin(aP*11)*.12*sstep(.7,1,u)*(1-sstep(2.3,2.6,u)),env);}
+      if(env>0&&gs==='stretch'){zL+=1.25*env;zR-=1.25*env;F.armL.rotation.x=lerp(F.armL.rotation.x,-.15,env);F.armR.rotation.x=lerp(F.armR.rotation.x,-.15,env);}}}
+  else F.rig.rotation.z=0;
+  F.armL.rotation.z=zL;F.armR.rotation.z=zR;const hk=kExp(6,dt);F.head.rotation.x=lerp(F.head.rotation.x,hx,hk);F.head.rotation.y=lerp(F.head.rotation.y,hy,hk);F.head.rotation.z=0;
+  npInsp(o,st,dt,on&&!(fl&(4|8|512|1024|16384|32768|65536|131072)));}
+/* F-tarkastelu nukelle: käsi IK:lla, käden suunta ja pää seuraa (kuten inspect.js inspectPose; heitot ja pyöritykset jäävät pois – esine pysyy kädessä) */
+function npInsp(o,st,dt,on){if(typeof INSP_ANIMS==='undefined')return;const F=o.f,a=on?st.ins:null,key=a?a.join(','):'';
+  if(key!==o.inK){o.inK=key;const A=a&&INSP_ANIMS[a[0]|0];o.ins=A?{a:A,t:0,S:a[1]<0?-1:1,R:[clamp(+a[2],.5,2),clamp(+a[3],.5,2),clamp(+a[4],.5,2)]}:null;}
+  const I=o.ins;if(I){I.t+=dt;if(I.t>=I.a.dur)o.ins=null;}
+  o.inU=clamp((o.inU||0)+(o.ins?dt/INSP_IN:-dt/INSP_OUT),0,1);const k=_ism(o.inU);
+  if(o.ins){try{o.inP=o.ins.a.f(o.ins.t,o.ins.S,o.ins.R);}catch(e){o.ins=null;}}if(k<=0||!o.inP){if(!o.ins)o.inP=null;return;}
+  const pz=o.inP;F.g.updateMatrixWorld(true);armIK(F.armR,F.elbowR,F.g.localToWorld(_nlA.set(pz.p[0],pz.p[1],pz.p[2])),k,_poleR);
+  _nlZ.set(pz.d[0],pz.d[1],pz.d[2]).normalize();_nlY.set(0,1,0);if(Math.abs(_nlZ.y)>.95)_nlY.set(0,0,-1);_nlX.crossVectors(_nlY,_nlZ).normalize();_nlY.crossVectors(_nlZ,_nlX).normalize();
+  _nlM.makeBasis(_nlX,_nlY,_nlZ);_nlQ.setFromRotationMatrix(_nlM);_nlQ.multiply(_nlQ2.setFromAxisAngle(_nlB.set(0,0,1),pz.s||0));
+  F.armR.updateMatrixWorld(true);F.g.getWorldQuaternion(_nlQ3);_nlQ.premultiply(_nlQ3);F.hand.parent.getWorldQuaternion(_nlQ2);_nlQ.premultiply(_nlQ2.invert());F.hand.quaternion.identity().slerp(_nlQ,k);o.hq=true;
+  const c=pz.fly?pz.fly.p:[pz.p[0]+_nlZ.x*.2,pz.p[1]+_nlZ.y*.2,pz.p[2]+_nlZ.z*.2];
+  const yaw=clamp(Math.atan2(c[0],c[2]-.06),-.75,.75),pit=clamp(Math.atan2(1.62-c[1],Math.hypot(c[0],c[2]-.06))*.85+.12,-.55,.7);
+  F.head.rotation.y=_ie(F.head.rotation.y,yaw,k);F.head.rotation.x=_ie(F.head.rotation.x,pit,k);}
 /* ---------- v4.52 käyttäjä: toisen pelaajan kuolema = sama pehmeä kaatuminen kuin omalla (effects.js updatePlayerDeath) ----------
    Kuollut lähettää kaatumisen suunnan, sivukallistuksen, alkuvauhdin ja lajin (net.js netDeathSpec); heiluriliike, pomppu, maan kallistus, raajat,
    verilammikko, vedessä vajoaminen, tuhkakasa ja tyhjyyteen putoaminen lasketaan samoin vakioin. Herätessä ruumis jää maahan (corpses) ja maatuu. */
