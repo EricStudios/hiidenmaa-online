@@ -43,7 +43,7 @@ vaatisi kaksivaiheisen kirjanpidon (kopioriski).
 käyttäjän päätös: onko moninpeli "valmis" (ks. Vaihe 8 › Valmis / puuttuu).
 
 **Tilanne 17.12. (v4.63 m0.20):** käyttäjän pyynnöt v4.59–v4.63 tehty (roskakori, aika, poissa-tila, varmuuskopiot, hahmorekisteri, pystyasennon ilmoitus,
-elävä seisonta, pomomusiikki ja salamat yhtä aikaa, tilat paluussa, palavan olennon valo). Käyttäjä testaa itse; laajat testit (tarkistus, nettest, full157) vain pyynnöstä.
+elävä seisonta, pomomusiikki ja salamat yhtä aikaa, tilat paluussa, palavan olennon valo, chat 20 viestiä + rulla, pomot: terveys ≥ 2 pelaajaa, +15 % nopeus, ryntäys kohteeseen ja sen jälkeen lähin). Käyttäjä testaa itse; laajat testit (tarkistus, nettest, full157) vain pyynnöstä.
 Avoimina yllä olevat (QR vieraalle, hylättyjen kasojen näkymä, valmis-päätös).
 
 ## Maailmalistat ja valikko (PÄÄTÖS 15.12.2026, käyttäjän toive + yleinen käytäntö)

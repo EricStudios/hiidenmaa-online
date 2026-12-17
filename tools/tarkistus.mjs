@@ -2424,6 +2424,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const [f,k] of [[nawTick,'NAW_DROP'],[nawHit,'nawKb'],[nawGone,'nawCopyPos'],[netPfxShow,'npAwSnd'],[netSndOut,'NAW.qT'],[npTick,'npLife'],[netMyState,'netInspX'],[netMyState,'262144'],[ncData,'ncStNow'],[ncAfterLoad,'ncStApply'],[netHostDrop,'awDrop']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
     if(npTag('A',1).userData.bw!==npTag('Hyvin Pitkä Pelaajan Nimi',1).userData.bw)e.push('palkin pituus nimen mukaan');
     if(!NET_BYE.away)e.push('NET_BYE.away');
+    for(const f of ['nbMpWorld','nbRealN','nbSpdSet','nbAfterCharge','nbChargeStep','nbChargeHold'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    if(NB_HP_MIN_N!==2||NB_SPD_K!==1.15||NB_CH_FULL_P!==.8)e.push('pomovakiot');
+    for(const [f,k] of [[moveMob,'m.nbSpd'],[bossAI,'nbAfterCharge'],[bossAI,'nbChargeStep'],[realmBossAI,'nbAfterCharge'],[realmBossAI,'nbChargeStep'],[nbHpN,'NB_HP_MIN_N'],[nbPlayerN,'nbRealN'],[bossChargePose,'a.ex']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
+    if(NET.mode==='off'&&curList!=='mp'&&nbHpN()!==1)e.push('yksinpelin pomo skaalautuu');
     if(CHAT_KEEP!==20||typeof chatWheel!=='function'||typeof chatExitKey!=='function')e.push('chat: 20 viestiä / rulla / poistumisnäppäimet');
     for(const f of ['nbMuTick','nbMusCtx','nbMuIn','nwBoltAnchor'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawn,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)'],[chatTick,'chatLost'],[chatRender,'bot']])if(!String(f).includes(k))e.push(f.name+' ei '+k);

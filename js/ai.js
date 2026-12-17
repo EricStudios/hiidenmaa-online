@@ -429,7 +429,7 @@ function shoreDir(m){const back=m.yaw+Math.PI;let best=back,bs=-1e9;for(let i=0;
     const h1=terrainH(m.pos.x+sx*1.5,m.pos.z+sz*1.5),h3=terrainH(m.pos.x+sx*3,m.pos.z+sz*3);if(h1<-.6)continue;const sc=Math.min(h1,h3)*.5-Math.abs(Math.atan2(Math.sin(a-back),Math.cos(a-back)));if(sc>bs){bs=sc;best=a;}}return best;}
 const MOB_DOWN_K=25,MOB_LAG_MAX=.25,MOB_SINK_MAX=.12;   // v3.84 maaston seuraus (moveMob)
 function moveMob(m,tx,tz,spd,dt){
-  spd*=MOB_SPD;
+  spd*=MOB_SPD;if(m.nbSpd)spd*=m.nbSpd;   /* v4.63 moninpelin pomo +15 % (netboss.js nbSpdSet) */
   // v0.83: Aarnimetsässä hirviöt ovat vihaisia ja liikkuvat 20 % nopeammin (biomi tarkistetaan sekunnin välein)
   if(!m.dun&&(m.bioT=(m.bioT||0)-dt)<=0){m.bioT=1;m.aarni=biomeHere(m.pos.x,m.pos.z)==='aarni';}
   if(m.aarni&&(m.def.ai==='hostile'||m.angry))spd*=1.2;
@@ -544,9 +544,9 @@ function bossAI(m,dt,dx,dz,dist){
       if(a.t>1.6+((a.nl||1)-1)*G)m.act=null;}
     else if(a.k==='rain'){f.armL.rotation.x=f.armR.rotation.x=-3*Math.min(1,a.t/.9);if(a.t>=.9&&!a.hit){a.hit=1;sfx('roar',.8,.7);bossRoar(m,{p:.85,v:.8});if(typeof nbFx==='function')nbFx(m,{k:'roar',p:.85,v:.8});shake(.3);rockRain(m);}if(a.t>1.7)m.act=null;}
     else if(a.k==='charge'){bossChargePose(m,a);if(!a.s1){a.s1=1;tgSnd(m,'ryntays_lataus');}if(a.t>=.6&&!a.s2){a.s2=1;tgSnd(m,'ryntays');}   /* v2.17 ryntäyksen äänet */const CT=a.tg&&!a.tg.dead?a.tg:TP;   /* v4.50 ryntäys kauempaan pelaajaan (netboss.js nbFar) */
-      if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(CT.pos.x-m.pos.x,CT.pos.z-m.pos.z),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);a.hs=a.hs||new Set();
+      if(a.t<.6){m.yaw=lerpAngle(m.yaw,Math.atan2(CT.pos.x-m.pos.x,CT.pos.z-m.pos.z),dt*6);}else{moveMob(m,Math.sin(m.yaw),Math.cos(m.yaw),15*spd,dt);if(typeof nbChargeStep==='function')nbChargeStep(m,a,CT,dt);a.hs=a.hs||new Set();
         for(const T of bossTgts(m,8)){if(a.hs.has(T)||Math.hypot(T.pos.x-m.pos.x,T.pos.z-m.pos.z)>=2.8)continue;a.hs.add(T);a.hit=1;
-          if(T===P){const tp=TP;TP=P;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);TP=tp;P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{netHurtG(T,m,VT.charge*HURT_K,m.pos.x,m.pos.z);T.kbx+=Math.sin(m.yaw)*10;T.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);}}   // v1.90: etukeno + silmät
+          if(T===P){const tp=TP;TP=P;mobHurtP(m,VT.charge,m.pos.x,m.pos.z);TP=tp;P.vel.x+=Math.sin(m.yaw)*10;P.vel.z+=Math.cos(m.yaw)*10;}else{netHurtG(T,m,VT.charge*HURT_K,m.pos.x,m.pos.z);T.kbx+=Math.sin(m.yaw)*10;T.kbz+=Math.cos(m.yaw)*10;}}}if(a.t>1.6){m.act=null;bossChargeReset(m);if(typeof nbAfterCharge==='function')nbAfterCharge(m);}}   // v1.90: etukeno + silmät
     else if(a.k==='throw'){f.armR.rotation.x=-2.8*Math.min(1,a.t/.8);if(a.t>=.8&&!a.hit){a.hit=1;const hp=new V3();f.hand.getWorldPosition(hp);
         const TL=typeof nbThrowTgts==='function'?nbThrowTgts(m,a,TP):[TP],thr=(from,to)=>{throwRock(from,to,VT.rock);if(typeof nbFx==='function')nbFx(m,{k:'rock',f:[from.x,from.y,from.z].map(nwRf),to:[to.x,to.y,to.z].map(nwRf)});};   /* v4.55 yksi arvottu (kauempi hieman todennäköisemmin) tai 5 % kaikkiin; viimeisessä vaiheessa lisäennakko nbLead */
         for(const T of TL){const lk=.6+(typeof nbLead==='function'?nbLead(m,T):0),tg=new V3(T.pos.x+T.vel.x*lk,T.pos.y,T.pos.z+T.vel.z*lk);if(a.three){const bx=tg.x-hp.x,bz=tg.z-hp.z;for(const da of [-.24,0,.24]){const c=Math.cos(da),sn=Math.sin(da);thr(hp,new V3(hp.x+bx*c-bz*sn,tg.y,hp.z+bx*sn+bz*c));}}else thr(hp,tg);}}if(a.t>1.3)m.act=null;}

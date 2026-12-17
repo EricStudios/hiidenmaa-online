@@ -122,6 +122,11 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   13. **Chat (käyttäjä 17.12.):** historia enintään `CHAT_KEEP` 20 viestiä (vanhin pois ensin); tietokoneella hiiren rulla vierittää historiaa chatin ollessa auki
      (`chatWheel`, ei pikapaikan vaihtoa/zoomia; ylös vieritetty kohta pysyy uuden viestin tullessa). Ei jää jumiin: kentässä Esc/Tab sulkee; kentän ulkopuolella
      Esc, P, Tab ja valikkonäppäimet (`CHAT_EXIT`, `chatExitKey`) sulkevat; samoin paneelin avaus, valikko ja fokuksen katoaminen yli 1,5 s (`chatLost`).
+  14. **Pomot moninpelissä (käyttäjä 17.12.):** terveys vähintään kahden pelaajan mukaan moninpelimaailmassa (`NB_HP_MIN_N` 2, `nbMpWorld`; saaliit todellisesta
+     määrästä `nbRealN`), nopeus +15 % (`NB_SPD_K` → `m.nbSpd`, ai.js `moveMob`), ryntäyksen jälkeen kohde lähin (`nbAfterCharge`, ai.js + dungeons.js), ryntäys
+     80 % kohteeseen asti (`nbChargeStep`: `NB_CH_FULL_P` .8, `NB_CH_OVER` 2 m, a.t pidetään `NB_CH_HOLD` 1,4:ssä enintään `NB_CH_EX_MAX` 2,5 s; nukelle `ax` →
+     `nbChargeHold`; effects.js jalat `a.ex`). Tarkistettu: terveys MP > SP, kesken liittyvä näkee pomon (nukke, terveys, palkki, musiikki) ja hänen iskunsa osuvat.
+     Yksinpeli ennallaan.
 - **Versio 4.62 (m0.19) – poissa oleva pelaaja, ruumis, paluu samaan paikkaan, hautakasojen näkyvyys (käyttäjä 17.12.):**
   1. **Ruumis puoliväliin:** herätessä muiden koneilla hahmon paikka liukui kuolinpaikasta syntymäpaikkaan, ja ruumis kopioitiin liukuman kohdalta. Nyt kuollut/elossa-vaihdossa
      ja yli `NP_SNAP_D` 8 m siirrossa ei liu'uteta (netplayers.js `npTick`). KORJAUKSET 242.
@@ -1241,6 +1246,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   netplayers.js `NP_AW_COL`, `NP_BAR_W`, `NPL`/`npLifeOn`/`npLife`/`npInsp`/`netInspX`, `NP_AFK_F`; net.js tila kohta 15 + lippu 262144; netchar.js `st`/`ncStNow`/`ncStApply`;
   css `olInM` (puhelin); netcoop.js `NBMU`/`NB_MU_R`/`nbMuList`/`nbMuTick`/`nbMuIn`/`nbMusCtx` ({t:'bmu'}); networld.js `nwBoltAnchor`, `NETW.bR[4]`; render.js `strikeBolt` 3. parametri.
   netchat.js `CHAT_KEEP` 20, `chatWheel`, `chatExitKey`/`CHAT_EXIT`, `chatLost`/`CHAT_LOST_T`.
+  netboss.js `NB_HP_MIN_N`/`nbMpWorld`/`nbRealN`, `NB_SPD_K`/`nbSpdSet`, `nbAfterCharge`, `NB_CH_*`/`nbChargeStep`/`nbChargeHold` (ryntäys kohteeseen).
 
 ### v4.62 = m0.19 (poissa-tila, ruumis, paluu, hautakasat, oletus-merkki, 17.12.)
 - netplayers.js `NP_SNAP_D`, `npTag(nimi,hp,aw)`; netcoop.js `NAW`/`NAW_SIL`/`NAW_INV`/`NAW_HOLD_T`, `nawOn`/`nawOff`/`nawHit`/`nawTree`/`nawStateIn`/`nawResult`/`nawNp`/`nawTick`/`nawGone`/`nawJoin`/`nawAway`,

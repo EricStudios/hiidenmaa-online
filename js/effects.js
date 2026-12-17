@@ -181,7 +181,7 @@ function bossWakeRoar(m){if(m.woke)return;m.woke=1;if(!creSnd(m,'aggro'))sfx('ro
    0–0,6 s valmistautuu: kyyristyy, kädet taakse, SILMÄT KIRKASTUVAT · 0,6–1,45 s etukeno 0,45 rad, polvet koukussa, jalat juoksevat ·
    loppu palautuu. bossChargeReset nollaa asennon myös, jos ryntäys keskeytyy (vaihe vaihtuu, pomo kuolee). */
 function bossChargePose(m,a){const f=m.f;if(f.g.rotation.order!=='YXZ')f.g.rotation.order='YXZ';m.chPose=1;
-  const wk=sstep(0,.5,a.t),run=sstep(.55,.75,a.t)*(1-sstep(1.4,1.6,a.t)),ph=a.t*15,cr=wk*(1-run);
+  const wk=sstep(0,.5,a.t),run=sstep(.55,.75,a.t)*(1-sstep(1.4,1.6,a.t)),ph=(a.t+(a.ex||0))*15,cr=wk*(1-run);
   f.g.rotation.x=.16*cr+.45*run;
   if(f.head)f.head.rotation.x=-.18*cr-.38*run;
   if(f.armL){const ax=.55*cr+(.95+Math.sin(ph)*.25)*run;f.armL.rotation.set(ax,0,.18);f.armR.rotation.set(ax,0,-.18);}   // kädet taakse

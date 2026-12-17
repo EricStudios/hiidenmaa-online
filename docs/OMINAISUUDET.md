@@ -484,6 +484,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Vajoaa vasta, kun kaikki ovat yli 90 m päässä. Ulottuvuuspomot: sama ryntäyssääntö; Kalmaherran tulilinjoja +1 jokaista lisäpelaajaa kohden, 1,05 s välein, kukin lähintä kohti.
 - **Pomon terveys pelaajamäärän mukaan (v4.55, käyttäjä 16.12.):** 1 pelaaja 1×, 2 pelaajaa 1,5×, 3 pelaajaa 2,3× (4+: +0,8 / pelaaja; herätetyn kierroksen kertoimen
   päälle). Pelaajia = isäntä ja liittyneet vieraat; kun joku liittyy tai lähtee kesken taistelun, terveys skaalautuu 1 s:ssa ja osuus (%) säilyy.
+- **Pomot moninpelimaailmassa (v4.63, käyttäjä 17.12.):** terveys aina vähintään kahden pelaajan mukaan (1,5×), vaikka isäntä pelaisi yksin (yksinpelissä 1×).
+  Pomot liikkuvat 15 % nopeammin (kävely ja ryntäys). Ryntäyksen jälkeen kohde on aina lähin pelaaja. Ryntäys ulottuu 80 % kerroista kohteeseen asti
+  (2 m ohi, jatkoa enintään 2,5 s, este pysäyttää); muuten sama pituus kuin ennen. Saaliit lasketaan todellisesta pelaajamäärästä.
+  Kesken pomotaistelun liittyvä näkee pomon, sen terveyden, pomopalkin ja pomomusiikin heti, ja terveys kasvaa liittyjän mukaan (osuus säilyy).
 - **Armosääntö moninpelissä (v4.55, käyttäjä 16.12.):** pomo lakkaa palauttamasta terveyttään, kun **jokainen** paikalla oleva pelaaja on kaatunut sille 2 kertaa
   (yksinpelissä 3, Kalmanvartija 5). Kuolinruudussa oma laskuri ("X kaatoi sinut (1/2). Kun jokainen pelaaja on kaatunut sille 2 kertaa, se ei enää palauta
   terveyttään."), ja kun ehto täyttyy, kaikille ilmoitus "X on uupunut – se ei enää palauta terveyttään." Uupuminen on pysyvä kuten yksinpelissä.
