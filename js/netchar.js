@@ -224,14 +224,14 @@ function ncTick(dt){if(!ncOn())return;NCH.t-=dt;if(NCH.t>0)return;NCH.t=NCH_TICK
 const NCHR_MAX=40,NCHR_TC_T=24*3600*1000,NCHR_EX_T=60;
 let NCHR={};
 function nchrClean(r){if(!r||typeof r!=='object'||!r.d||typeof r.d!=='object')return null;
-  return {n:netCleanName(r.n)||'Pelaaja',l:r.l|0,at:+r.at||0,d:r.d,ex:typeof r.ex==='string'?r.ex:'',tc:r.tc&&typeof r.tc.c==='string'?{c:netCleanCode(r.tc.c),t:+r.tc.t||0}:null,bk:r.bk?1:0};}
+  return {n:netCleanName(r.n)||'Pelaaja',l:r.l|0,at:+r.at||0,d:r.d,ex:typeof r.ex==='string'?r.ex:'',tc:r.tc&&typeof r.tc.c==='string'?{c:netCleanCode(r.tc.c),t:+r.tc.t||0}:null,bk:r.bk?1:0,lk:r.lk&&typeof r.lk==='object'?{s:r.lk.s|0,c:+r.lk.c|0}:null,an:r.an===0?0:1};}
 function nchrIn(x){NCHR={};if(!x||typeof x!=='object')return;for(const u in x){const r=nchrClean(x[u]);if(ncUidClean(u)&&r)NCHR[u]=r;}}
 function nchrOut(){return Object.keys(NCHR).length?NCHR:null;}
 function nchrLvl(x){let L=1;while(L<LVL_MAX&&x>=needXp(L)){x-=needXp(L);L++;}return L;}
 function nchrN(){return Object.keys(NCHR).length;}
 function nchrTrim(){const k=Object.keys(NCHR);if(k.length<=NCHR_MAX)return;k.sort((a,b)=>(NCHR[a].at||0)-(NCHR[b].at||0));for(const u of k.slice(0,k.length-NCHR_MAX))if(!ncConnUid(u))delete NCHR[u];}
 function nchrPut(g,o,ex){if(NET.mode!=='host'||!g||!g.uid)return;const R=NCHR[g.uid]||(NCHR[g.uid]={tc:null,bk:0,ex:''});
-  R.n=g.name;R.at=+o.at||Date.now();R.d=o;const pi=NCH.pi.get(g.id);if(pi)R.l=pi.l|0;else if(o.pf)R.l=nchrLvl(o.pf.xp|0);if(ex)R.ex=ex;nchrTrim();}
+  R.n=g.name;if(g.lk){R.lk={s:g.lk.s,c:g.lk.c};R.an=g.lk.g?1:0;}   /* v4.65 isäntä muistaa ulkonäön; an = arvottu nimi */R.at=+o.at||Date.now();R.d=o;const pi=NCH.pi.get(g.id);if(pi)R.l=pi.l|0;else if(o.pf)R.l=nchrLvl(o.pf.xp|0);if(ex)R.ex=ex;nchrTrim();}
 const nchrFmt=c=>{c=netCleanCode(c);return c.length===6?c.slice(0,3)+'-'+c.slice(3):c;};
 function nchrTcFind(c){c=netCleanCode(c);if(c.length!==NET_CODE_N)return '';const now=Date.now();for(const u in NCHR){const t=NCHR[u].tc;if(t&&t.c===c&&t.t>now)return u;}return '';}
 function nchrTcNew(u,R){R=R||NCHR[u];if(!R)return null;let c='';for(let i=0;i<20;i++){c=netCode();if(!nchrTcFind(c))break;}R.tc={c,t:Date.now()+NCHR_TC_T};if(R===NCHR[u]&&typeof nwSaveSoon==='function')nwSaveSoon();return R.tc;}

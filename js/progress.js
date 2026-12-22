@@ -220,7 +220,7 @@ function renderProg(){const li=lvlInfo(),el=$('#progP');
   <div class="cols"><div><h3>Saavutukset ${done}/${ACH.length}</h3>${ACH.map(a=>{const ok=!!flags.ach[a.id],[c,m]=a.pr();return `<div class="ach ${ok?'ok':''}"><b>${ok?'✔ ':''}${a.n}</b><span>${a.d} ${ok?'':`(${Math.min(c,m)}/${m})`}</span><em>${bonText(a.b)}</em></div>`;}).join('')}</div>
   <div><h3>Tavoitteet</h3>${GOALS.map((g,i)=>`<div class="ach ${i<flags.goal?'ok':i===flags.goal?'cur':'fut'}"><b>${i<flags.goal?'✔ ':i===flags.goal?'▶ ':''}${g.t}</b>${i===flags.goal?`<span>${g.d}</span>`:''}</div>`).join('')}
   ${oddRows()}
-  <h3 style="margin-top:12px">Taso avaa</h3>${lvlUnlockRows()}</div></div>`;}
+  <h3 style="margin-top:12px">Taso avaa</h3>${lvlUnlockRows()}</div></div>`;if(typeof catHeads==='function')catHeads(el.querySelector('#progBody'));}
 // v2.70 tasoittain: palkinto + aukeavat reseptit
 function lvlUnlockRows(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
   o.push(`<div class="ach ${L>=i?'ok':'fut'}"><b>${L>=i?'✔ ':''}Taso ${i}</b><span>${[rw,...rs].filter(Boolean).join(' · ')}</span></div>`);}

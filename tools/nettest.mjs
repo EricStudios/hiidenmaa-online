@@ -844,14 +844,14 @@ try{
   ok('v4.55 vieraan pomokaatuminen menee isännälle (bd) ja kirjautuu hänen tunnisteelleen',await g6.evaluate(()=>{const k=netBossDeath({type:'vartija',def:MOBDEF.vartija});return !!k&&k.c===1&&k.mp===1;})
     &&await W(h6,u=>flags.bossDP&&flags.bossDP.vartija&&flags.bossDP.vartija[u]===1,uid7,10000)||JSON.stringify(await h6.evaluate(()=>flags.bossDP)));
   await h6.evaluate(()=>{delete flags.bossDP;});await g6.evaluate(()=>{delete flags.bdMine;});
-  ok('v4.55 synnytys ryhmässä: rajat summa −30 % (eläimet) / −50 % (viholliset), satunnainen tahti, ei kenenkään viereen',await h6.evaluate(()=>{const L=netSpawnTargets(),pre=new Set(mobs),e=[];TP=P;let G;try{G=netSpawnGroup(L,2.5);}finally{TP=P;}
-    if(G.n!==3||Math.abs(G.kA-2.1)>1e-9||G.kH!==1.5||!(G.st>2.5*3/2.1*.59&&G.st<2.5*3/2.1*1.41))e.push('ryhmä '+JSON.stringify(G));
+  ok('v4.55 synnytys ryhmässä: rajat +10 % / lisäpelaaja (v4.65), satunnainen tahti, ei kenenkään viereen',await h6.evaluate(()=>{const L=netSpawnTargets(),pre=new Set(mobs),e=[];TP=P;let G;try{G=netSpawnGroup(L,2.5);}finally{TP=P;}
+    if(G.n!==3||Math.abs(G.kA-1.2)>1e-9||G.kH!==G.kA||!(G.st>2.5*3/1.2*.59&&G.st<2.5*3/1.2*1.41))e.push('ryhmä '+JSON.stringify(G));
     {const T=L.find(t=>t!==P);TP=P;try{if(netSpawnSafe({x:T.pos.x+10,z:T.pos.z,near:1},L))e.push('turva lähellä');if(!netSpawnSafe({x:P.pos.x+300,z:P.pos.z+300},L))e.push('turva kaukana');}finally{TP=P;}}
     for(const m of [...mobs])if(!m.dun&&m!==boss&&!m.guard&&!m.dead)mobRemove(m);const pre2=new Set(mobs);
     for(let i=0;i<500;i++)for(const T of L){if(T===P)spawnT=0;else T.spT=0;TP=T;try{spawnFor(.01,L);}finally{TP=P;}}
     const nw=mobs.filter(m=>!pre2.has(m)&&!m.dun);let minD=1e9;for(const m of nw)for(const T of L)minD=Math.min(minD,Math.hypot(m.pos.x-T.pos.x,m.pos.z-T.pos.z));
     const cap=isNight()?(P.zone==='aarni'?22:18):10,foe=nw.filter(m=>m.def.ai==='hostile').length;
-    if(!(nw.length>cap))e.push('ei enemmän kuin yksin '+nw.length+'/'+cap);if(nw.length>cap*2.1+6)e.push('liikaa '+nw.length);if(foe>cap*1.5+2)e.push('vihollisia '+foe);if(minD<15.9)e.push('liian lähellä '+minD.toFixed(1));
+    if(!(nw.length>=cap*.7))e.push('liian vähän '+nw.length+'/'+cap);if(nw.length>cap*1.2+8)e.push('liikaa '+nw.length);if(foe>cap*1.2+4)e.push('vihollisia '+foe);if(minD<15.9)e.push('liian lähellä '+minD.toFixed(1));
     for(const m of nw)mobRemove(m);return e.length?e.join(', '):true;}));
   /* PvP vieraalta toiselle vieraalle isännän kautta */
   await sp3(g6,-1.2,0);await sp3(g3,-2.5,0);await sleep(1200);

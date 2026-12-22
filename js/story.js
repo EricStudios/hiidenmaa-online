@@ -205,7 +205,7 @@ function campPileVis(c,hp){const L=c.pileLogs,n=Math.ceil(L.length*hp/CAMP_PILE_
 function campPileHit(w,fx,fz){const F=fo('campX');for(const c of CAMPS){const pl=c.pile;if(!pl||!pl.col)continue;const dx=pl.x-P.pos.x,dz=pl.z-P.pos.z,d=Math.hypot(dx,dz)-.55;
     if(d>w.range+.3||Math.abs(pl.y-P.pos.y)>2||(dx*fx+dz*fz)/Math.max(.01,Math.hypot(dx,dz))<.3)continue;
     if(typeof netFlagTouch==='function')netFlagTouch('campX');   /* v4.47 moninpeli: halkopino isännälle (puut tulevat yhteisinä pudotuksina) */
-    const key='pile:'+c.k;let hp=F[key]??CAMP_PILE_HP;hp=Math.max(0,hp-(5+w.chop*4)*(1+.25*((w.q||1)-1)));F[key]=hp;campPileVis(c,hp);shake(.06);
+    const key='pile:'+c.k;let hp=F[key]??CAMP_PILE_HP;hp=Math.max(0,hp-chopDmg(w));F[key]=hp;campPileVis(c,hp);shake(.06);
     burst(pl.x,pl.y+.5,pl.z,0x8a5a32,6,3);sfx(hp<=0?'logBreak':'chopLog');plSnd('osumat',hp<=0?'tukki_hajoaa':'osuma_puu',{pos:{x:pl.x,y:pl.y+.4,z:pl.z}});
     if(hp<=0){const go=()=>{for(let j=0;j<CAMP_PILE_WOOD;j++)spawnDrop('puu',1,pl.x+(Math.random()-.5)*.8,pl.y+.6,pl.z+(Math.random()-.5)*.8);burst(pl.x,pl.y+.4,pl.z,0x6b4527,14,4);msg(`Halkopino hajosi: ${CAMP_PILE_WOOD} puuta.`,'loot');};
       if(!(typeof netClaim==='function'&&netClaim('pdone',c.k,go)))go();}   /* v4.47 moninpeli: puut vain kerran */

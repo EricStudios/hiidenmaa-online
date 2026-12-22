@@ -27,7 +27,7 @@ function chatAdd(name,m,sys){m=chatClean(m);if(!m)return;NETC.lines.push({n:netC
 /* v4.46 käyttäjä: viesti tulee tai lähtee → sama ääni kuin ilmoituksissa (ui.js msgSnd: iSnd ilmoitukset/ilmoitus, asetus Ilmoitusäänet) */
 function chatSnd(){const t=performance.now()/1000;if(t-NETC.sndT<CHAT_SND_GAP||(typeof SET!=='undefined'&&SET.notifSnd===false)||typeof iSnd!=='function')return;NETC.sndT=t;try{iSnd('ilmoitukset','ilmoitus');}catch(e){}}
 function chatRender(){const e=chatEl();if(!e)return;const mob=typeof MOB!=='undefined'&&MOB.on,L=NETC.open?NETC.lines:NETC.lines.slice(-(mob?CHAT_SHOW_MOB:CHAT_SHOW)),now=performance.now()/1000,ls=NETC.list,bot=!NETC.open||ls.scrollHeight-ls.scrollTop-ls.clientHeight<8,st0=ls.scrollTop;ls.textContent='';
-  for(const l of L){const d=document.createElement('div');d.className='ncL'+(l.sys?' sys':'')+(l.me?' me':'');d.dataset.t=l.t;if(!l.sys){const b=document.createElement('b');b.textContent=l.n+': ';d.appendChild(b);}d.appendChild(document.createTextNode(l.m));
+  for(const l of L){const d=document.createElement('div');d.className='ncL'+(l.sys?' sys':'')+(l.me?' me':'');d.dataset.t=l.t;if(!l.sys){const b=document.createElement('b');b.textContent=l.n+': ';if(typeof lkByName==='function'){const q=lkByName(l.n);if(q){b.style.color=q.g?PCOL_GREY:q.c;if(q.g)b.className='anon';}}d.appendChild(b);}d.appendChild(document.createTextNode(l.m));
     if(!NETC.open&&now-l.t>CHAT_FADE)d.classList.add('gone');NETC.list.appendChild(d);}
   ls.scrollTop=bot?ls.scrollHeight:st0;e.hidden=!netOn()&&!NETC.lines.length;if(mob)chatMobPos(e);}
 /* v4.46 käyttäjä: mobiilissa chat vasempaan reunaan vasemman yläkulman HUD-laatikoiden (tavoite, paino) alle – ei päällekkäin, joystickin yläpuolelle */

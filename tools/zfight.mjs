@@ -17,6 +17,8 @@ const R=await p.evaluate(([only,raw,extra])=>{if(raw)window.zfightFix=()=>0;cons
     /* haarniskat koristeineen: pelaajahahmo + varuste, vain parit joissa haarniskan osa */
     if(typeof buildArmor==='function'&&typeof makePlayer==='function'){const ids=Object.keys(ITEMS).filter(k=>ITEMS[k].cat==='armor'||ITEMS[k].slot);for(const id of ids)for(const orn of [0,1,2,3]){let f=null;try{f=makePlayer();const before=new Set();f.g.traverse(o=>before.add(o));buildArmor(f,id,orn);
       for(const x of zfightScan(f.g))if(!before.has(x.a)||!before.has(x.b))out.push({kind:'haarniska',id:id+' koriste '+orn,area:+x.area.toFixed(5),dd:+x.dd.toFixed(4),a:d(x.a),b:d(x.b)});}catch(e){out.push({kind:'haarniska',id,err:String(e).slice(0,120)});break;}}}}
+  if(!only&&typeof SKINS!=='undefined')for(let k=0;k<SKINS.length;k++){sc('hahmo',SKINS[k].n,makePlayer(k).g);   /* v4.65 pelaajan ulkonäöt ja haarniskat niiden päällä */
+    if(k)for(const id of Object.keys(ITEMS).filter(q=>ITEMS[q].cat==='armor'))for(const orn of [0,3]){const f=makePlayer(k);buildArmor(f,id,orn);sc('hahmo+haarniska',SKINS[k].n+' '+id+' '+orn,f.g);}}
   if(!only&&extra){for(const t of Object.keys(MOBDEF)){let f=null;try{f=MOBDEF[t].fig();zfightFix(f.g,'m|'+t);}catch(e){}if(f&&f.g)sc('olento',t,f.g);}
     /* maailman paikat: scenen ryhmät (ei rakennuksia, maastoa eikä instansseja) */
     let n=0;for(const o of scene.children){if(!o.isGroup||pieceRoots.includes(o))continue;let tri=0,inst=false;o.traverse(m=>{if(m.isInstancedMesh)inst=true;if(m.isMesh&&m.geometry.attributes.position)tri+=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3;});

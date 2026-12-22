@@ -13,7 +13,8 @@ const SEEDS={kuusenkapy:{t:'kuusi'},mannynkapy:{t:'manty'},koivunsiemen:{t:'koiv
 const SEED_OF={kuusi:'kuusenkapy',manty:'mannynkapy',koivu:'koivunsiemen',aarnipuu:'aarnisiemen'},SEED_RZ={kuusi:'pihkakapy',manty:'pihkamannynkapy'},CROP_SEED={marjat:'puolukanvarpu',sieni:'sienirihma',villikaura:'kauransiemen'};
 const SEED_P=.05,SEED_RZ_P=.7,SAP_GROW=.3,FIELD_GROW=.6,BED_GROW=.7,GROUND_YIELD=2,SAP_MAX=80,SAP_GAP_T=2.6,SAP_GAP_C=.9,FIELD_SEED_P=.4;
 const FIELD_YIELD=9,BED_SLOTS=4,FARM_PIECES=new Set(['pelto','kohopenkki']);   // v3.07 käyttäjä: viljelylaatikko ja kohopenkki 9 + siemen takaisin; maassa 2 + siemen
-const FARM={ref:null,mesh:new Map(),cd:0};
+const FARM={ref:null,mesh:new Map(),cd:0,lock:0,aim:null,aimT:0};
+const PLANT_LOCK=1;   // v4.65 istutuksen jälkeen kuokka ei muokkaa maata 1 s:iin (ei vahingossa samaan kohtaan)
 // puun kaatuessa (pelaaja): siemen 5 %, pihkapuu 70 % pihkasiemen
 function seedDrop(n,rz,x,z){if(!n||n.isLog||n.dun)return null;let id=null;
   if(rz&&SEED_RZ[n.type]){if(Math.random()<SEED_RZ_P)id=SEED_RZ[n.type];}
@@ -28,18 +29,21 @@ function farmW(p){return p.t==='kohopenkki'?BED_W:FIELD_W;}
 // kylvöpaikat: viljelylaatikko = p.data itse, kohopenkki = p.data.s[0..3]
 function farmSlots(p){if(p.t!=='kohopenkki')return [p.data];const d=p.data;if(!Array.isArray(d.s))d.s=[];while(d.s.length<BED_SLOTS)d.s.push({c:null,g:0});return d.s;}
 function seedUse(o){o.n--;if(o.n<=0){inv[inv.indexOf(o)]=null;}invDirty=true;updateGear();}
-// kuokka + kyykky + siemen toisessa kädessä: istuta katsottuun kohtaan
+/* kuokka + kyykky + siemen toisessa kädessä: istuta juuri katsottuun kohtaan (aimGround, building.js). plantCheck kertoo syyn, miksi kohta ei käy
+   (tyhjä = käy); sama tarkistus värjää tähtäysrenkaan (farmAimTick). */
+function plantCheck(o,c){if(P.inDun)return 'Täällä ei voi istuttaa.';if(!c)return 'Katso maata lähempänä.';const S=SEEDS[o.id];
+  if(c.p&&FARM_PIECES.has(c.p.t))return S.crop?(farmSlots(c.p).some(x=>!x.c)?'':'Täynnä.'):'Puun siemen istutetaan maahan.';
+  const h=terrainH(c.x,c.z);if(c.p&&c.y>h+.25)return 'Rakennus on tiellä.';if(h<=water.position.y+.15)return 'Veteen ei voi istuttaa.';if(Math.abs(h-P.pos.y)>3)return 'Kohta on liian kaukana.';
+  const tree=NODE[S.t].kind==='tree',gap=tree?SAP_GAP_T:SAP_GAP_C,pr=tree?.9:.3;gridQuery(c.x,c.z,pr,_fmB);
+  for(const b of _fmB){if(b.t!=='b'||!b.owner||!b.owner.t||b.minY>h+2.5||b.maxY<h-.5)continue;const qx=clamp(c.x,b.minX,b.maxX),qz=clamp(c.z,b.minZ,b.maxZ);if(dist2(qx,qz,c.x,c.z)<pr*pr)return 'Rakennus on tiellä.';}
+  if(nodesNear(c.x,c.z,gap,_fmN).length||sapList().some(s=>dist2(s.x,s.z,c.x,c.z)<gap*gap))return tree?'Liian ahdasta – taimi tarvitsee tilaa (noin 2,5 m).':'Liian ahdasta.';
+  if(sapList().length>=SAP_MAX)return `Taimia voi olla kerralla enintään ${SAP_MAX}.`;return '';}
+const _fmB=[];
 function plantTry(){if(P.dead||state!=='play'||playTime<FARM.cd)return true;FARM.cd=playTime+.5;const o=seedHeld();if(!o)return false;const S=SEEDS[o.id];
-  if(P.inDun){msg('Täällä ei voi istuttaa.','warn');return true;}
-  const c=camRayPoint(6);if(dist2(c.x,c.z,P.pos.x,P.pos.z)>7*7){msg('Kohta on liian kaukana.','warn');return true;}
-  const f=fieldAt(c.x,c.z);if(f){if(typeof netTouch==='function')netTouch(f);fieldSow(f,o);return true;}   /* v4.47 netTouch: kylvö isännälle */
-  const h=terrainH(c.x,c.z);if(h<=water.position.y+.15){msg('Veteen ei voi istuttaa.','warn');return true;}
-  if(Math.abs(h-P.pos.y)>3){msg('Kohta on liian kaukana.','warn');return true;}
-  const tree=NODE[S.t].kind==='tree',gap=tree?SAP_GAP_T:SAP_GAP_C;
-  for(const p of pieces)if(dist2(p.x,p.z,c.x,c.z)<(tree?2.2:1.1)**2){msg('Rakennus on tiellä.','warn');return true;}
-  if(nodesNear(c.x,c.z,gap,_fmN).length||sapList().some(s=>dist2(s.x,s.z,c.x,c.z)<gap*gap)){msg(tree?'Liian ahdasta – taimi tarvitsee tilaa (noin 2,5 m).':'Liian ahdasta.','warn');return true;}
-  if(sapList().length>=SAP_MAX){msg(`Taimia voi olla kerralla enintään ${SAP_MAX}.`,'warn');return true;}
+  const c=aimGround(),f=c&&c.p&&FARM_PIECES.has(c.p.t)?c.p:null;if(f){if(typeof netTouch==='function')netTouch(f);if(fieldSow(f,o,c))FARM.lock=playTime+PLANT_LOCK;return true;}   /* v4.47 netTouch: kylvö isännälle */
+  const bad=plantCheck(o,c);if(bad){msg(bad,'warn');return true;}const h=terrainH(c.x,c.z);
   if(P.stam<4){msg('Liian uupunut.','warn');return true;}
+  FARM.lock=playTime+PLANT_LOCK;
   P.stam-=4;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
   const s={t:S.t,x:+c.x.toFixed(2),z:+c.z.toFixed(2),rz:S.rz?1:0,d:dayN};sapList().push(s);if(typeof netFlagTouch==='function')netFlagTouch('sap');seedUse(o);sapMesh(s);
   sfx('build');burst(c.x,h+.15,c.z,0x6b5a3a,8,2.5);plSnd('kaytto','poiminta',{v:.5});bump('planted');if(s.rz)oddEv('rzplant');
@@ -114,7 +118,7 @@ function careConsider(consider){if(P.inDun||!careMode())return;
 function treeCareName(n){return ({kuusi:'kuusi',manty:'mänty',koivu:'koivu',aarnipuu:'aarnipuu'}[n.type]||'puu')+` (vaihe ${(n.gst|0)+1}/${n.gmx+1})`;}
 function careInteract(t){if(typeof netFlagTouch==='function'){netFlagTouch('care');netFlagTouch('sap');}   /* v4.47 moninpeli: muutos isännälle */if(t.s){if(careApply(t.s,sapName(t.s),true)){sapMeshDrop(t.s);sapMesh(t.s);}return;}if(t.n)careApply(careOf(t.n),treeCareName(t.n),true);}
 // viljelylohko katseen kohdalta (kohopenkki: 4 lohkoa)
-function fieldSlotAt(p){const S=farmSlots(p);if(S.length===1)return 0;const c=camRayPoint(6),a=-(p.rot||0)*Math.PI/4,dx=c.x-p.x,dz=c.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
+function fieldSlotAt(p){const S=farmSlots(p);if(S.length===1)return 0;const c=aimGround()||{x:p.x,z:p.z},a=-(p.rot||0)*Math.PI/4,dx=c.x-p.x,dz=c.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);
   let si=(lx>0?1:0)+(lz>0?2:0);if(!S[si].c){const k=S.findIndex(q=>q.c&&!q.g);if(k>=0)si=k;}return si;}
 function fieldCareLabel(p){if(!careMode())return null;const S=farmSlots(p),si=fieldSlotAt(p),q=S[si];if(!q.c)return `Lohko tyhjä – kylvä ensin, sitten ${careMode()==='w'?'kastele':'lisää mato'}`;if(q.g)return null;
   return careLabel(q,`${ITEMS[q.c].n}${S.length>1?` (lohko ${si+1})`:''}`,false);}
@@ -132,8 +136,10 @@ function careDeco(g,c,W,y,seed,ox=0,oz=0){if(!c||!(c.w||c.pw||c.pm))return;const
 /* ---------------- VILJELYLAATIKKO JA KOHOPENKKI (FIELD_W, BED_W pieces.js) ---------------- */
 function farmName(p){return p.t==='kohopenkki'?'Kohopenkki':'Viljelylaatikko';}
 function farmPct(p){return Math.round((p.t==='kohopenkki'?BED_GROW:FIELD_GROW)*100);}
-function fieldSow(p,o){const S=o&&SEEDS[o.id];if(!S)return false;if(!S.crop){msg(`Puun siemen istutetaan maahan, ei ${p.t==='kohopenkki'?'kohopenkkiin':'viljelylaatikkoon'}.`,'warn');return false;}
-  const q=farmSlots(p).find(x=>!x.c);if(!q){msg(farmSlots(p).some(x=>x.g)?`${farmName(p)} on valmis – korjaa sato ensin (E).`:`${farmName(p)} on täynnä – kasvaa vielä.`,'warn');return false;}
+/* v4.65 kohopenkissä katsottu lohko (jos vapaa), muuten ensimmäinen vapaa */
+function bedSlotAt(p,c){if(!c||p.t!=='kohopenkki')return -1;const a=-(p.rot||0)*Math.PI/4,dx=c.x-p.x,dz=c.z-p.z,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);return (lx>0?1:0)+(lz>0?2:0);}
+function fieldSow(p,o,c){const S=o&&SEEDS[o.id];if(!S)return false;if(!S.crop){msg(`Puun siemen istutetaan maahan, ei ${p.t==='kohopenkki'?'kohopenkkiin':'viljelylaatikkoon'}.`,'warn');return false;}
+  const SL=farmSlots(p),at=SL[bedSlotAt(p,c)],q=at&&!at.c?at:SL.find(x=>!x.c);if(!q){msg(farmSlots(p).some(x=>x.g)?`${farmName(p)} on valmis – korjaa sato ensin (E).`:`${farmName(p)} on täynnä – kasvaa vielä.`,'warn');return false;}
   q.c=S.t;q.g=0;seedUse(o);fieldVis(p);sfx('build');burst(p.x,p.y+.3,p.z,0x5a4430,10,2);bump('planted');msg(`Kylvit: ${sapName({t:S.t})} (${farmName(p).toLowerCase()}). Kasvaa nukkuessa (${farmPct(p)} % / yö).`,'loot');return true;}
 function fieldLabel(p){const cl=fieldCareLabel(p);if(cl)return cl;const S=farmSlots(p),o=seedHeld(),free=S.filter(x=>!x.c).length,ready=S.filter(x=>x.g).length,grow=S.filter(x=>x.c&&!x.g).length;
   if(ready)return `Korjaa sato: ${[...new Set(S.filter(x=>x.g).map(x=>ITEMS[x.c].n))].join(', ')} (${ready * FIELD_YIELD} + siemen${ready>1?'et':''})`;
@@ -142,7 +148,7 @@ function fieldLabel(p){const cl=fieldCareLabel(p);if(cl)return cl;const S=farmSl
   return `${farmName(p)} – pidä siementä (varpu, rihmasto, kaura) toisessa kädessä ja paina E`;}
 function fieldInteract(p){if(fieldCare(p))return;const S=farmSlots(p),ready=S.filter(x=>x.g&&x.c);
   if(ready.length){for(const q of ready){giveOrDrop(q.c,FIELD_YIELD,p.x,p.y+.6,p.z);giveOrDrop(CROP_SEED[q.c],1,p.x,p.y+.6,p.z);q.c=null;q.g=0;bump('harvest');}fieldVis(p);sfx('pickup');plSnd('kaytto','poiminta',PL_PICK());return;}
-  const o=seedHeld();if(S.some(x=>!x.c)){if(!o){msg('Pidä siementä toisessa kädessä.','warn');return;}fieldSow(p,o);return;}
+  const o=seedHeld();if(S.some(x=>!x.c)){if(!o){msg('Pidä siementä toisessa kädessä.','warn');return;}{const c=aimGround();if(fieldSow(p,o,c&&c.p===p?c:null))FARM.lock=playTime+PLANT_LOCK;}return;}
   msg(`Kasvaa vielä – nuku yön yli (${farmPct(p)} % / yö).`);}
 // kasvit: oras (pieni) tai valmis (kasvin oma malli pienennettynä); kohopenkissä 4 lohkoa × 4 kasvia
 function fieldVis(p){const g=p.mesh&&p.mesh.userData.crop;if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry&&o.userData.own)o.geometry.dispose();}
@@ -153,3 +159,15 @@ function fieldVis(p){const g=p.mesh&&p.mesh.userData.crop;if(!g)return;while(g.c
       if(geo){m=new THREE.Mesh(geo,vcMat);m.scale.setScalar(q.c==='sieni'?.9:.75);m.rotation.y=i*1.7+si;}
       else{m=new THREE.Mesh(new THREE.ConeGeometry(.06,.16,4),mat(q.c==='sieni'?0xd8c8a8:0x6aa040));m.userData.own=1;m.position.y=.08;}
       m.position.x=x;m.position.z=z;m.userData.piece=p;g.add(m);}});}
+
+/* ---------------- v4.65 TÄHTÄYSRENGAS (kuokka, lapio, istutus) ----------------
+   Istutustilassa pieni rengas katsotussa kohdassa: vihreä = käy, punainen = ei käy. Kuokalla ja lapiolla haalea rengas näyttää muokattavan alueen.
+   Rengas seuraa maastoa; tarkistus 8 kertaa sekunnissa. */
+const AIMR_N=40;
+function farmAimTick(dt){const w=typeof curWeapon==='function'&&state==='play'&&!P.dead&&!P.inDun&&!openPanel?curWeapon():null,on=!!(w&&w.cat==='shovel'&&!(P.inWater&&P.swim));
+  if(!on){if(FARM.aim)FARM.aim.visible=false;return;}
+  if(!FARM.aim){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(AIMR_N*3),3));FARM.aim=new THREE.LineLoop(g,new THREE.LineBasicMaterial({transparent:true,opacity:.6,depthWrite:false}));FARM.aim.frustumCulled=false;FARM.aim.renderOrder=4;FARM.aim.visible=false;scene.add(FARM.aim);}
+  if((FARM.aimT-=dt)>0)return;FARM.aimT=.05;const c=aimGround(),pl=plantMode(),A=FARM.aim;if(!c||(c.p&&!pl)){A.visible=false;return;}   /* rakennuksen kohdalla ei rengasta */
+  const o=pl?seedHeld():null,R=pl?(c.p&&FARM_PIECES.has(c.p.t)?.45:NODE[SEEDS[o.id].t].kind==='tree'?.5:.3):TERRA_R('dig')*.62,a=A.geometry.attributes.position.array,flat=pl&&c.p?c.y+.04:null;
+  for(let i=0;i<AIMR_N;i++){const t=i/AIMR_N*TAU,x=c.x+Math.cos(t)*R,z=c.z+Math.sin(t)*R;a[i*3]=x;a[i*3+1]=flat??terrainH(x,z)+.06;a[i*3+2]=z;}
+  A.geometry.attributes.position.needsUpdate=true;{const bad=!pl&&terraCheck(w.id==='kuokka'?'raise':'dig',c);A.material.color.setHex(pl?(plantCheck(o,c)?0xe0563a:0x8fe06a):bad?0xe0563a:0xe8dcb8);}A.material.opacity=pl?.95:playTime<FARM.lock?.12:.42;A.visible=true;}

@@ -194,7 +194,7 @@ const TFINE={F:0,want:0,N:0,tex:null,data:null,row:0,done:false,busy:false,base:
 // v2.65 tarkan maanmuokkauksen maski: karkeaa maastoa ei piirretä lohkoissa, joilla on oma tarkka laikku (FT_IDX); laikkujen materiaali ilman maskia
 /* v2.88 FT_SEAM: laikkuryhmän ulkoreunalla karkea maasto jää piirtoon FT_SEAM m:n kaistalta (päällekkäin laikun reunan kanssa, sama korkeus) –
    ennen kahden verkon yhteiseen reunaan jäi pikselin aukkoja, joista taivas/sumu näkyi kellertävänä pisteviivana muokatun alueen ympärillä. */
-const FT_SEAM=.04;
+const FT_SEAM=.04,FT_SEAM_PX=1.6;   /* v4.65: kaista vähintään FT_SEAM_PX pikseliä kaikilla etäisyyksillä. Ennen reunapikseli poistui kokonaan, vaikka vain osa siitä oli laikun puolella → taivas näkyi läpi (sinertävä katkoviiva, KORJAUKSET 250) */
 const FTM=(function(){const d=new Uint8Array(FT_CN*FT_CN*4),t=new THREE.DataTexture(d,FT_CN,FT_CN,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return {d,t,u:{value:t}};})();
 /* v3.61 KALMANUMMEN PARANTUMINEN (ending.js moorHealSet): nummen maski tMoor (kärkiruudukko HN × HN, reuna sumennettu 2 × säde 3) ja uHeal 0–1 →
    nummen maa vaalenee ja muuttuu tummanvihreäksi varjostimessa (kärkivärit ja tallennus ennallaan; flags.moorHeal pysyvä). */
@@ -205,7 +205,7 @@ const HEAL_U=(function(){const N=HN,mi=GRASS_BIOMES.indexOf('moor');let a=new Fl
   return {uHeal:{value:0},tMoor:{value:t},uGreyR:{value:-1e4},uAltar:{value:new THREE.Vector2(LOC.circle.x,LOC.circle.z)}};})();   // v3.89 uGreyR: harmaa aalto alttarilta (cycle.js)
 function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vTW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTW=position.xz;');
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;float ee=${(FT_SEAM/(GS*FT_CS)).toFixed(5)};if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;vec2 fw=fwidth(cc)*${FT_SEAM_PX.toFixed(1)};float ee=clamp(max(fw.x,fw.y),${(FT_SEAM/(GS*FT_CS)).toFixed(5)},.12);if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
     if(cf.x<ee&&texture2D(tFtMask,(ci+vec2(-.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.x>1.-ee&&texture2D(tFtMask,(ci+vec2(1.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;
     if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}')
     .replace('#include <color_fragment>',`#ifdef USE_COLOR

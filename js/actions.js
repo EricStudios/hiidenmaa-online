@@ -24,19 +24,32 @@ function onPrimary(){
 //  kuokka vasen: nostaa maata 0,3 m (keskellä eniten, enint. +3 m alkuperäisestä) ja palauttaa maan biomin perusvärin (multa pois)
 //  kuokka oikea: palauttaa maan alkuperäisen värin ja kasvillisuuden (ruoho, mudAt), ei korkeutta (v2.78)
 //  lapio vasen: kaivaa kuoppaa 0,3 m (enint. −3 m), väri biomin perusväri; lapio oikea: ruskea polku (tasoittaa jalkojen korkeudelle + multa)
+const TERRA_R=m=>m==='path'?3.2:2.6,TERRA_SND={dig:'lapio_kaivaa',path:'lapio_polku',raise:'kuokka_nostaa',restore:'kuokka_tasoittaa'};
+/* v4.65 käyttäjä: maanmuokkaus oikein eri tilanteissa. Palauttaa syyn ('' = käy): rakennus katseen alla, syvä vesi, kallio, pohja tai katto vastassa. */
+function terraCheck(mode,c){if(c.p||terraBoxD(terraBoxes(c.x,c.z,1),c.x,c.z)<=0)return 'rakennus';const h=terrainH(c.x,c.z),w=typeof water!=='undefined'?water.position.y:0;const k=soilAt(c.x,c.z),b=groundH0(c.x,c.z);if(b<w-1.2)return 'vesi';
+  if(mode==='dig'&&h<=b-SOIL_D[k]+.03)return k==='kallio'?'kallio':'pohja';if(mode==='raise'&&h>=b+2.97)return 'katto';return '';}
+const TERRA_NO={rakennus:'Rakennus on tiellä.',vesi:'Vesi on liian syvää maanmuokkaukseen.',kallio:'Kallioon lapio ei uppoa. Maata voi kyllä nostaa sen päälle.',pohja:'Syvemmälle ei pääse, vastassa on kova pohja.',katto:'Korkeammaksi maata ei voi kasata.'};
+let terraMsgT=-9;
+function terraNo(mode,c,why){const rock=why==='kallio'||why==='pohja';shovelCd=playTime+.6;if(rock){P.stam-=3;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;const y=terrainH(c.x,c.z);plSnd('maa','lapio_kallio',{pos:{x:c.x,y:y+.1,z:c.z}});burst(c.x,y+.12,c.z,SOIL_C.kallio,5,2.5);if(typeof rumble==='function')rumble('work');}
+  if(playTime-terraMsgT>2.5){terraMsgT=playTime;msg(TERRA_NO[why],'warn');}}
+/* onnistuneen käytön ääni ja irtoava maa maalajin värisenä */
+function terraFx(mode,c){const k=soilAt(c.x,c.z),y=terrainH(c.x,c.z);sfx('build');plSnd('maa',TERRA_SND[mode],{pos:{x:c.x,y:y+.1,z:c.z}});burst(c.x,y+.2,c.z,SOIL_C[k==='kallio'?'sora':k],mode==='restore'?5:9,mode==='dig'?3.4:2.6);}
+/* maassa olevat esineet seuraavat kaivettua tai nostettua maata (ennen jäivät ilmaan) */
+function terraDrops(x,z,R){for(const d of drops){const q=d.mesh&&d.mesh.position;if(!q||(d.dim||'world')!=='world'||dist2(q.x,q.z,x,z)>(R+.5)**2)continue;d.rest=false;d.vy=0;const y=terrainH(q.x,q.z)+.25;if(q.y<y)q.y=y;}}
 let shovelCd=0;const _sh=[];const WORM_P=.02;   // v3.06 maanmuokkaus: kastemato 2 %
 function terraTool(mode){
   if(P.dead||P.inDun||state!=='play'||playTime<shovelCd)return;
   if(P.stam<6){if(playTime-lastStamMsgT>1.2){msg('Liian uupunut.','warn');lastStamMsgT=playTime;}return;}
-  const c=camRayPoint(6);if(dist2(c.x,c.z,P.pos.x,P.pos.z)>7*7)return;
-  const R=mode==='path'?3.2:2.6;for(const p of pieces)if(dist2(p.x,p.z,c.x,c.z)<(R+G*.6)**2){msg('Rakennus on tiellä.','warn');shovelCd=playTime+.8;return;}
+  if(typeof FARM!=='undefined'&&playTime<FARM.lock)return;   /* v4.65 istutuksen jälkeen 1 s ei maanmuokkausta (farm.js) */
+  const c=aimGround();if(!c)return;
+  const R=TERRA_R(mode),no=terraCheck(mode,c);if(no){terraNo(mode,c,no);return;}
   P.stam-=6;P.stamDelay=1;shovelCd=playTime+.45;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
   const h0=P.pos.y;
-  if(typeof netTerraG==='function'&&netTerraG(mode,c.x,c.z,R,h0)){sfx('build');burst(c.x,terrainH(c.x,c.z)+.2,c.z,mode==='path'?0x7a5a38:0x6b5a3a,8,3);return;}   /* v4.47 vieras: isäntä muokkaa, kaikki toistavat saman */
+  if(typeof netTerraG==='function'&&netTerraG(mode,c.x,c.z,R,h0)){terraFx(mode,c);return;}   /* v4.47 vieras: isäntä muokkaa, kaikki toistavat saman */
   if(!ftTool(mode,c.x,c.z,R,h0)){msg('Maailman reunalla maata ei voi muokata.','warn');return;}   // v2.65 tarkka 1 m verkko (4× kärkiä)
-  terraFlush();mudFlush();for(const n of nodesNear(c.x,c.z,R+3,_sh))syncNodeY(n);if(typeof netTerraEv==='function')netTerraEv(mode,c.x,c.z,R,h0);
+  terraFlush();mudFlush();for(const n of nodesNear(c.x,c.z,R+3,_sh))syncNodeY(n);terraDrops(c.x,c.z,R);if(typeof netTerraEv==='function')netTerraEv(mode,c.x,c.z,R,h0);
   if(Math.random()<WORM_P){spawnDrop('mato',1,c.x,terrainH(c.x,c.z)+.3,c.z);msg('Maasta kiemurteli kastemato – hyvää syöttiä!','loot');}   // v3.06 syötti 2 %
-  sfx('build');burst(c.x,terrainH(c.x,c.z)+.2,c.z,mode==='path'?0x7a5a38:0x6b5a3a,8,3);}
+  terraFx(mode,c);}
 function useTool(alt){const w=curWeapon();if(w.cat!=='shovel')return;if(!alt&&plantMode()){plantTry();return;}if(!alt&&w.id==='kuokka'&&!P.crouch&&seedHeld()){plantHint();return;}   /* v3.07 käyttäjä: muistutus kyykystä, ei maanmuokkausta siemen kädessä */   /* v3.06 kuokka + kyykky + siemen toisessa kädessä = istutus (farm.js) */terraTool(w.id==='kuokka'?(alt?'restore':'raise'):(alt?'path':'dig'));}
 /* v2.01: jousi laukeaa vasta, kun vetoa on kestänyt vähintään BOW_MIN_T (v2.03: 0,4 s); lyhyempi veto peruuntuu (nuoli ei kulu), ilmoitus enintään 4 s välein. */
 const BOW_MIN_T=.4;   // v2.03: 0,7 → 0,4 s
@@ -103,7 +116,8 @@ function doMeleeHit(w){
     if(n.hp<=0)rockBreak(n,true);}
 }
 /* v4.47 vahinko ja kaatuminen omina funktioinaan: sama sääntö omalle lyönnille ja moninpelissä vieraan lyönnille (isäntä, networld.js). own = oma lyönti (laskurit). */
-function chopDmg(w){return (5+w.chop*4)*(1+.25*((w.q||1)-1));}
+const CHOP_HIT=1.29;   /* v4.65 hitaampi isku, vastaavasti enemmän puuta kerralla: kaato kestää saman ajan */
+function chopDmg(w){return CHOP_HIT*(5+w.chop*4)*(1+.25*((w.q||1)-1));}
 function pickDmg(w){return (9+w.pick*3)*(1+.25*((w.q||1)-1));}
 const LOG_DROP_MAX=3;
 function logBreak(n){removeLog(n);const c=Math.max(1,dropScale(n.dropId,Math.round(rint(rng,3,4)*n.s))),k=Math.min(c,LOG_DROP_MAX);for(let j=0;j<k;j++){const t=(j+.5)/k;spawnDrop(n.dropId,Math.floor(c/k)+(j<c%k?1:0),n.ax+(n.bx-n.ax)*t,n.y+.8,n.az+(n.bz-n.az)*t);}   /* v4.58 käyttäjä: sama määrä puuta enintään LOG_DROP_MAX pinona (vähemmän kappaleita = ei piikkiä, vähemmän verkkoviestejä) */burst(n.x,n.y+.4,n.z,0x6b4527,12,4);}
@@ -391,13 +405,14 @@ function showLore(t,txt){const el=$('#msgs');const d=document.createElement('div
 
 /* ---------------- DUNGEON TRAVEL ---------------- */
 // v2.62 Hautakummun ylimys kantaa Kalmon sinettiä vyöllään (hehkuu himmeästi), kunnes se on pudonnut kerran (flags.sinetti).
-function sinettiCarry(m){m.sinetti=1;const T=m.f&&m.f.torso;if(!T)return;const s=sinettiMesh(.9);s.position.set(.13,-.4,.21);s.rotation.y=.25;s.traverse(o=>{o.castShadow=false;});T.add(s);m.sinMesh=s;}
+const BARROW_HP_K=1.3;   /* v4.65 sinettiä kantava Hautakummun ylimys +30 % terveyttä */
+function sinettiCarry(m,hp){m.sinetti=1;if(hp)m.hp=m.maxHp=Math.round(m.maxHp*BARROW_HP_K);const T=m.f&&m.f.torso;if(!T)return;const s=sinettiMesh(.9);s.position.set(.13,-.4,.21);s.rotation.y=.25;s.traverse(o=>{o.castShadow=false;});T.add(s);m.sinMesh=s;}
 const dunKilled={};
 function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacity=1;setTimeout(()=>{cb();setTimeout(()=>{if(hold)f.style.transition='opacity 1.1s';f.style.opacity=0;},hold||120);},380);}   /* v3.89 hold = musta ruutu pysyy (ms), sitten hidas häivytys (nukkuminen 2 s) */
 function enterDungeon(){fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
   if(!(typeof netDunMobs==='function'&&netDunMobs()))dunSpawnAll();   /* v4.52 moninpeli: isäntä lataa, kun joku on sisällä; vieraalla nuket (netdun.js) */
   msg('Hautakumpu. Ilma on kylmää ja seisovaa.');});}
-function dunSpawnAll(){dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m);cycScale(m);}});}
+function dunSpawnAll(){dunSpawns.forEach((s,i)=>{if(dunKilled[i])return;if(mobs.some(m=>m.dunIdx===i))return;const m=spawnMob(s.type,s.x,s.z,{y:DUN.y,dun:true,noBorn:1});m.dunIdx=i;if(s.type==='ylimys'&&!flags.sinetti){sinettiCarry(m,1);cycScale(m);}});}
 /* v4.15 käyttäjä: ulos tullessa ei kiven sisään – Hautakummun keskimmäiselle kiviportaalle (landmarks.js portaat ex+1,2+i·1,1), maailmaan aina
    kantavan pinnan päälle ja kivistä irti (safeSpot, KORJAUKSET 166) */
 const BARROW_EXIT_DX=12.8;

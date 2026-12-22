@@ -17,7 +17,13 @@ function pvNow(){return performance.now()/1000;}   // v4.51 suoja oikean kellon 
 function pvProt(){return pvNow()<NETPV.protU;}
 /* lisäliput ja kohon paikka sijaintiviestiin (net.js netMyState) */
 function pvFlags(){return (P.burnT>0?4096:0)|(pvProt()?8192:0)|(P.drawing&&P.bowDraw>.1?16384:0)|(P.sit?32768:0)|(P.carve?65536:0);}
-function pvFishEnd(){if(typeof FS==='undefined'||!FS.bob||!FS.bob.visible||!FS.bob.parent)return 0;const p=FS.bob.position;return [+p.x.toFixed(2),+p.y.toFixed(2),+p.z.toFixed(2)];}
+/* v4.65 käyttäjä: kalastus näkyy muille oikein – [x,y,z,vaihe,kireys,laji,kg] (poses.js NF_*). Väsytyksessä kala (ennen siima katosi, koska koho on silloin piilossa),
+   kellunnassa paikka ilman aaltoja (ei viestiä joka ruudussa), saalis kädessä: siima piirtyy roikkuvan kalan mukana (netDangle). */
+function pvFishEnd(){if(typeof FS==='undefined'||FS.st==='idle'||FS.st==='hang'||FS.st==='unhook'||P.dead)return 0;const r=v=>+v.toFixed(2),st=FS.st;
+  if(st==='charge')return [r(P.pos.x),r(P.pos.y),r(P.pos.z),NF_CH,+clamp(fpChargeK(),0,1).toFixed(1)];if(!FS.bob||!FS.bob.parent||!FS.E)return 0;
+  if(st==='pull'||st==='hooked'){const p=FS.fm?FS.fm.position:FS.E;return [r(p.x),r(p.y),r(p.z),NF_PULL,+clamp(FS.T||0,0,1.2).toFixed(1),FISH_B[FS.sp]?FS.sp:'',+(+FS.kg||0).toFixed(1)];}
+  if(st==='wait'||st==='bite')return [r(FS.E.x),+(water.position.y-(st==='bite'&&FS.dip>0?Math.min(.3,Math.round(FS.dip*4)*.05):0)).toFixed(2),r(FS.E.z),NF_FLOAT,0];
+  const p=FS.bob.position,rl=(st==='spin'||st==='retr')&&FS.spin&&typeof virvReeling==='function'&&virvReeling();return [r(p.x),r(p.y),r(p.z),st==='fly'?NF_FLY:st==='land'?NF_LAND:rl?NF_REEL:NF_SPIN,0];}
 function netPvpTick(){if(NETPV.mode!==NET.mode){NETPV.mode=NET.mode;NETPV.on=false;}if(!pvOn()){NETPV.on=false;NETPV.q.length=0;return;}
   if(!NETPV.on){NETPV.on=true;NETPV.protU=pvNow()+PV_PROT_T;}   /* peliin tullessa */
   if(P.dead)NETPV.wasDead=true;else if(NETPV.wasDead){NETPV.wasDead=false;NETPV.protU=pvNow()+PV_PROT_T;}   /* herätessä */
@@ -124,26 +130,26 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   else if(!lit&&o.L)npLightOff(o);if(o.L){o.L.x=g.position.x;o.L.y=g.position.y+1.6;o.L.z=g.position.z;}
   /* asennot muiden päälle (npAnim asetti perusliikkeen) */
   if(!dead){if(o.eatT>0){o.eatT-=dt;F.armR.rotation.x=-2.1+Math.sin(o.eatT*14)*.12;}
+    npFishPose(o,st,dt);   /* v4.65 vavan pito, heitto ja väsytys (poses.js) */
     if(fl&16384){F.armL.rotation.x=-1.55;F.armR.rotation.x=-1.45;}
     if(fl&65536)F.armR.rotation.x=-1.2+Math.sin(playTime*9)*.35;
     if(fl&32768){o.sitW=1;const h=st.sh>0?st.sh:.35;F.legL.rotation.x=F.legR.rotation.x=-1.42;F.kneeL.rotation.x=F.kneeR.rotation.x=1.42;F.legL.rotation.z=.08;F.legR.rotation.z=-.08;F.rig.position.y=h+.05-.8;F.rig.rotation.x=-.03;F.armL.rotation.x=F.armR.rotation.x=-.5;F.armL.rotation.z=.1;F.armR.rotation.z=-.1;}   /* v4.58 sama kuin omalla (player.js sitHold/asento): istuimen korkeus tilasta (kohta 14) */
     else if(o.sitW){o.sitW=0;F.legL.rotation.z=F.legR.rotation.z=0;F.armL.rotation.z=F.armR.rotation.z=0;}}
   if(o.hf>0)o.hf-=dt;
   /* onkisiima ja koho */
-  const fe=!dead&&Array.isArray(st.e)&&st.e.length===3&&nwFin(+st.e[0],+st.e[1],+st.e[2])?st.e:null;
+  const fe=!dead&&Array.isArray(st.e)&&st.e.length>=5&&st.e[3]!==NF_CH&&nwFin(+st.e[0],+st.e[1],+st.e[2])?st.e:null;
   const bk=fe?npBobKey(o):'';if(fe&&o.fl3&&bk!==o.fbK)npFishOff(o);   /* v4.56 vapa vaihtui kesken */
-  if(fe&&!o.fl3){if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
+  if(fe&&!o.fl3){if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(NPF_N*3),3));
     o.fl3=new THREE.Line(lg,PV_LINE_MAT);o.fl3.frustumCulled=false;scene.add(o.fl3);const b=npBobMesh(o);scene.add(b);o.fb=b;o.fbK=bk;}
   else if(!fe&&o.fl3)npFishOff(o);
   npDangle(o,!dead&&Array.isArray(st.fd)&&FISH_DEF[st.fd[0]]?st.fd:null,dt);   /* v4.56 saatu kala roikkuu siimassa */
-  if(o.fl3){const tip=_pvTip;if(o.held&&o.held.userData.tip){o.held.updateMatrixWorld(true);o.held.userData.tip.getWorldPosition(tip);}else F.hand.getWorldPosition(tip);
-    const a=o.fl3.geometry.attributes.position.array;a[0]=tip.x;a[1]=tip.y;a[2]=tip.z;a[3]=+fe[0];a[4]=+fe[1];a[5]=+fe[2];o.fl3.geometry.attributes.position.needsUpdate=true;o.fb.position.set(+fe[0],+fe[1]+.03,+fe[2]);}
+  if(o.fl3)npLineTick(o,fe,dt);   /* v4.65 poses.js */
   /* kuolema: kaatuminen ja verilammikko netplayers.js npDeathStep (v4.52) */
   /* terveys nimen alla kuten olennoilla (5 %:n portain) */
   const hp=dead?1:clamp(+st.hp||1,0,1);if(hp!==o.hpS){o.hpS=hp;npTagHp(o,hp);}}
 const _pvTip=new THREE.Vector3();
 function npLightOff(o){if(!o.L)return;const i=lightSources.indexOf(o.L);if(i>=0)lightSources.splice(i,1);o.L=null;updateLights();}
-function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fb=null;}o.fbK='';}
+function npFishOff(o){if(o.fl3){scene.remove(o.fl3);o.fl3.geometry.dispose();o.fl3=null;}if(o.fb){scene.remove(o.fb);o.fb.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fb=null;}o.fbK='';o.fbOn=0;npFightOff(o);}
 /* v4.56 heitetty koho tai viehe vavan osien mukaan kuten omalla (tackle.js tkBobDress): virveli + viehe → viehe, muuten koho oman värisenä */
 function npBobKey(o){const r=o.rig;return r?(r.reel&&r.lure?'l'+r.lure:'f'+(r.float||'puukoho')):'f';}
 function npBobMesh(o){const r=o.rig;try{if(r&&r.reel&&r.lure&&TK_LURE[r.lure])return tkLureMesh(TK_LURE[r.lure],.7);return tkFloatMesh(TK_FLOAT[r&&r.float]||TK_FLOAT.puukoho,1);}catch(e){return new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat(0xd83a2a));}}
@@ -152,11 +158,11 @@ const _pvTip2=new THREE.Vector3();
 function npDangle(o,fd,dt){const k=fd?fd[0]+'#'+fd[1]:'';if(k!==(o.fdK||'')){npDangleOff(o);o.fdK=k;
     if(fd&&typeof tkFishMesh==='function'){const kg=clamp(+fd[1]||.4,.02,99),L=Math.min(.95,.16+Math.cbrt(kg)*.24),piv=new THREE.Group(),f=tkFishMesh(fd[0],L);f.position.y=-.04-L*.5;piv.add(f);
       const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));if(!PV_LINE_MAT)PV_LINE_MAT=new THREE.LineBasicMaterial({color:0xe8e8e0,transparent:true,opacity:.75});
-      const ln=new THREE.Line(lg,PV_LINE_MAT);ln.frustumCulled=false;scene.add(piv,ln);o.fdD={piv,fish:f,ln,t:0,sw:0,sv:2.5,ph:Math.random()*6};}}
+      const ln=new THREE.Line(lg,PV_LINE_MAT);ln.frustumCulled=false;scene.add(piv,ln);{const b=npBobMesh(o),lu=!!(o.rig&&o.rig.reel&&o.rig.lure);b.position.y=lu?.02:.17;piv.add(b);}o.fdD={piv,fish:f,ln,t:0,sw:0,sv:2.5,ph:Math.random()*6};}}
   const D=o.fdD;if(!D)return;const tip=o.held&&o.held.userData.tip;if(!tip||!o.f.g.visible){D.piv.visible=D.ln.visible=false;return;}D.piv.visible=D.ln.visible=true;
   o.held.updateMatrixWorld(true);tip.getWorldPosition(_pvTip2);D.t+=dt;const kk=Math.max(.22,1-D.t/3);D.sv+=(-D.sw*9-D.sv*.6)*dt+(Math.random()-.5)*kk*14*dt;D.sw+=D.sv*dt;
   D.piv.position.set(_pvTip2.x,_pvTip2.y-.35,_pvTip2.z);D.piv.rotation.set(D.sw*.35,o.f.g.rotation.y,D.sw);D.fish.rotation.y=Math.sin(D.t*18+D.ph)*.55*kk;const tl=D.fish.userData.tail;if(tl)tl.rotation.x=Math.sin(D.t*22+D.ph)*.7*kk;
   const a=D.ln.geometry.attributes.position;a.setXYZ(0,_pvTip2.x,_pvTip2.y,_pvTip2.z);a.setXYZ(1,D.piv.position.x,D.piv.position.y-.06,D.piv.position.z);a.needsUpdate=true;}
 function npDangleOff(o){if(o.fdD){scene.remove(o.fdD.piv,o.fdD.ln);o.fdD.piv.traverse(q=>{if(q.geometry)q.geometry.dispose();});o.fdD.ln.geometry.dispose();o.fdD=null;}o.fdK='';}
 function npFxOff(o){npLightOff(o);npFishOff(o);npDangleOff(o);if(o.fire){o.f.g.remove(o.fire);o.fire=null;}}
-function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null,o.aw);o.f.g.add(o.tag);}
+function npTagHp(o,hp){const old=o.tag,n=old.userData.name;o.f.g.remove(old);npDisposeTag(old);o.tag=npTag(n,hp<.999?hp:null,o.aw,npLk(o.id));o.f.g.add(o.tag);}

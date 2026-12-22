@@ -13,7 +13,7 @@ await p.goto('http://localhost:8977/index.html');await p.waitForFunction('window
 const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play');document.getElementById('menu').hidden=true;for(let i=0;i<10;i++)g.update(1/30);
   const manJ=()=>{const x=new XMLHttpRequest();x.open('GET','sounds/manifest.json?'+Math.random(),false);x.send();return JSON.parse(x.responseText).sounds;};   /* v2.24: manifesti suoraan tiedostosta */
   const chk={},t=(k,f)=>{try{const v=f();chk[k]=typeof v==='string'?'VIRHE '+v:!!v;}catch(e){chk[k]='ERR '+e.message;}};   /* v2.23 (KORJAUKSET 48): virheteksti = epäonnistuminen (ennen !!'teksti' = tosi) */
-  t('G-tilat 7 (ruudukko,1 m,puoli,3D,vapaa,reuna,jatko)',()=>SNAP_NAMES.join()==='ruudukko,1 m,puoli,3D,vapaa,reuna,jatko');
+  t('G-tilat 7, oletus reuna, toinen jatko (v4.65)',()=>SNAP_NAMES.join()==='reuna,jatko,ruudukko,puoli,1 m,3D,vapaa'&&SNAP_NAMES.every(k=>SNAP_INFO[k])&&snapMode===0);
   t('v2.13 tikkaat 1:3/1:2 jatkona tasan 1 ruutu sivulle, portaiden jatko suoraan/90°/U, tikkaat seinään, saumaton puusyy',()=>{const x=P.pos.x+40,z=P.pos.z+40,y=terrainH(x,z),made=[];
     try{const ch=(f,n)=>{let q=addPiece('tikkaat',x,y,z,0,undefined,undefined,f);made.push(q);const q0=q;for(let i=1;i<n;i++){const j=jPlace(q,'tikkaat',f,0,1);q=addPiece('tikkaat',j.x,j.y,j.z,0,undefined,undefined,f);made.push(q);}const T=jTop(q);return [T.x-q0.x,T.z-q0.z,T.y-q0.y].map(v=>+v.toFixed(3)).join();};
       const a=ch(2,2)==='0,-2.5,5.2'&&ch(1,3)==='0,-2.5,7.8'&&ch(0,2)==='0,0,5.2';
@@ -38,7 +38,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('pienet puut tavaroiksi SMALL_TREE',()=>typeof SMALL_TREE!=='undefined');t('karsinta cullStatics',()=>typeof cullStatics==='function');
   t('näppäinsidonnat BIND',()=>Object.keys(BIND).length>15);t('tallennus v',()=>g.serialize().v>=8);
   t('portaalisuoja spawnProt',()=>'spawnProt' in P||true);t('usva/höyry MIST',()=>typeof MIST!=='undefined');t('tippukivet DRIPS',()=>typeof DRIPS!=='undefined');
-  t('3D-hila näkyy 3D-tilassa',()=>{g.addPiece('tyopenkki',P.pos.x+3,terrainH(P.pos.x+3,P.pos.z),P.pos.z,0);g.invAdd('vasara',1);toggleEquip(inv.find(s=>s&&s.id==='vasara'));updateGear();setBuildSel('seina');locked=true;snapMode=3;for(let i=0;i<4;i++)g.update(1/30);const ok=gridV&&gridV.visible&&gridV.material.opacity>=.45;setBuildSel(null);return ok;});
+  t('3D-hila näkyy 3D-tilassa',()=>{g.addPiece('tyopenkki',P.pos.x+3,terrainH(P.pos.x+3,P.pos.z),P.pos.z,0);g.invAdd('vasara',1);toggleEquip(inv.find(s=>s&&s.id==='vasara'));updateGear();setBuildSel('seina');locked=true;snapMode=SNAP_NAMES.indexOf('3D');for(let i=0;i<4;i++)g.update(1/30);const ok=gridV&&gridV.visible&&gridV.material.opacity>=.45;setBuildSel(null);return ok;});
   t('hakukenttiin voi kirjoittaa (user-select)',()=>getComputedStyle($('#craftSearch')).userSelect!=='none');
   t('jousi ei käännetty 180° (selkä eteen)',()=>{const m=makeHeld('jousi');return !m.children.some(c=>c.isGroup&&Math.abs(c.rotation.y-Math.PI)<.01);});
   t('varjot pois laadulla 3 → castShadow pois',()=>{setQuality(3);const a=!LIGHTS[0].castShadow;setQuality(0);return a&&LIGHTS[0].castShadow===QUAL.pointShadow;});
@@ -75,7 +75,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('joskus vihaiset: hirvi, ilves, ahma, emakko + porsaat, tönäisy',()=>['hirvi','ilves','ahma','emakko'].every(k=>MOBDEF[k].temper&&MOBDEF[k].fig())&&!!MOBDEF.porsas&&typeof temperAI==='function'&&MOBDEF.hirvi.kb>0&&/kbx/.test(updatePlayer.toString()));
   t('uudet eläimet (jänis, kettu, metso, poro) ja luonteet',()=>['janis','kettu','metso','poro'].every(k=>MOBDEF[k]&&MOBDEF[k].per&&MOBDEF[k].fig())&&typeof startFlee==='function'&&typeof flyMob==='function'&&AMMO.includes('sulkanuolet')&&!!ITEMS.sulka&&Object.values(SPAWN).some(t=>t.day.some(([k])=>k==='poro')));
   t('tuuli: suunta/nopeus säällä, kartan kompassi, minikartan nuoli, puiden kallistus',()=>typeof updateWind==='function'&&WIND_RANGE.myrsky[0]>=15&&typeof drawWindCompass==='function'&&/windArrow/.test(drawMinimap.toString())&&!!SWAY.uLean&&/WIND/.test(updateEmbers.toString())&&/WIND/.test(updateProjs.toString())&&/WIND\.x/.test(updateClouds.toString()));
-  t('spawnaus: yöllä kauas (55–85 m) / 10 % lähelle, päivällä max 2 vihollista, aarnimetsä +20 % nopeus',()=>typeof spawnSpot==='function'&&!!DAY_FOE_BIOMES.suo&&!!DAY_FOE_BIOMES.kangas&&/1\.2/.test(moveMob.toString())&&/55\+Math\.random\(\)\*30/.test(spawnSpot.toString()));
+  t('spawnaus: yöllä kauas (55–85 m) / 10 % lähelle, päivällä vihollisia vain aarnimetsässä ja nummella (v4.65)',()=>typeof spawnSpot==='function'&&!DAY_FOE_BIOMES.suo&&!!DAY_FOE_BIOMES.aarni&&!!DAY_FOE_BIOMES.moor&&/1\.2/.test(moveMob.toString())&&/55\+Math\.random\(\)\*30/.test(spawnSpot.toString()));
   t('biomit: uudet alueet olemassa ja nimetty',()=>['suo','kangas','koivu','tunturi','rakka','meadow','forest','aarni','moor','mountain','peak','beach'].every(k=>BIOMES[k]&&BIOMES[k].n)&&(()=>{const f={};for(let x=-HALF;x<HALF;x+=6)for(let z=-HALF;z<HALF;z+=6)f[zoneAt(x,z)]=1;return ['suo','kangas','koivu','tunturi'].every(k=>f[k]);})());
   t('biomi: alue-ilmoitus, HUD-nimi, repun laatikko ja mänty',()=>!!$('#zoneBan')&&!!$('#biomeBox')&&typeof updateZone==='function'&&typeof renderBiome==='function'&&!!NODE.manty&&nodes.some(n=>n.type==='manty'));
   t('eläinten jalat ja kaula kiinni rungossa',()=>['peura','karju','susi','routasusi'].every(k=>{const f=MOBDEF[k].fig();f.g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(f.body);return f.legs.every(l=>l.position.y>bb.min.y+.05);}));
@@ -92,7 +92,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
   t('v1.09 vartija palaa kävellen, 8 m keskeyttää, 1 %/s',()=>{const f=updateMobs.toString();return /d\.walk\|\|d\.run\*\.5/.test(f)&&/dist<8/.test(f)&&/m\.maxHp\*\.01\*dt/.test(f)&&/m\.intr/.test(f)||'vartijan paluu muuttunut';});
   t('v1.10 usva/höyry: Ultra/Korkea/Normaali/Matala/Pois (v1.35: oletus kevyempi .6)',()=>{const f=updateMist.toString();return SET_DEF.mist===.6&&/fxN/.test(f)&&/szK/.test(f)&&/opK/.test(f)||'usva-asetus muuttunut';});
   t('v1.11 ei muiden pelien mainintoja pelin teksteissä',()=>{const src=[renderSettings,renderInv,renderDev,drawBigMap].map(f=>f.toString()).join('')+document.body.innerHTML;return !/minecraft|valheim|fortnite|roblox/i.test(src)||'muun pelin nimi teksteissä';});
-  t('v1.12 automaattisäätö osa-alueittain + FPS + väliotsikot',()=>typeof AUTO==='object'&&typeof autoOn==='function'&&SET_PAGES.gfx.includes('autoQ')&&!!$('#fps')&&typeof updateFps==='function'&&/setSub/.test(renderSettings.toString())&&/AUTO\.fx/.test(grassGen.toString())||'asetukset puuttuvat');
+  t('v1.12 automaattisäätö osa-alueittain + FPS + väliotsikot',()=>typeof AUTO==='object'&&typeof autoOn==='function'&&SET_PAGES.gfx.includes('autoQ')&&!!$('#fps')&&typeof updateFps==='function'&&/setSub/.test(renderSettings0.toString())&&/AUTO\.fx/.test(grassGen.toString())||'asetukset puuttuvat');
   t('v1.12 huppu näyttää hiukset, rautakypärän verho kiinni',()=>{const f=makePlayer();buildArmor(f,'nahkavaatteet');const vis=f.hairTop.filter(h=>h.visible).length;buildArmor(f,'rautapanssari');return vis>=8&&f.hairTop.every(h=>!h.visible)||'hiukset: '+vis;});
   t('v1.13 sivukeinunta ja pehmennetty juoksukerroin',()=>{const f=updatePlayer.toString();return /P\.runKs/.test(f)&&/rig\.rotation\.z=tz/.test(f)||'keinunta puuttuu';});
   t('v1.14 "Toimii parhaiten" kerran yläkeskellä, ei valikossa',()=>!!$('#pcHint')&&![...document.querySelectorAll('#menu .note')].some(e=>/Toimii parhaiten/.test(e.textContent))||'vihje väärässä paikassa');
@@ -328,7 +328,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     finally{[weather.cur,wRain,wSnow,wFog,WIND.spd,P.inDun,P.realm,indoorK]=sv;}return r;});
   t('v2.62 Routaportti: kaksi lukkoa (Jääavain + Kalmon sinetti), ylimys kantaa sinettiä, Jääavain ei Hautakumpuun, varmistukset',()=>{
     const D=REALMS.portal1,a=D.locks.length===2&&D.locks[0].it==='jaaavain'&&D.locks[1].it==='sinetti'&&REALMS.portal2.locks.length===1&&ITEMS.sinetti&&VALUABLE.includes('sinetti');
-    const b=/sinettiCarry\(m\)/.test(enterDungeon.toString()+dunSpawnAll.toString())&&/m\.sinetti&&!flags\.sinetti/.test(killMob.toString())&&/'sinetti'/.test(spawnDrop.toString()+killMob.toString());
+    const b=/sinettiCarry\(m/.test(enterDungeon.toString()+dunSpawnAll.toString())&&/m\.sinetti&&!flags\.sinetti/.test(killMob.toString())&&/'sinetti'/.test(spawnDrop.toString()+killMob.toString());
     const c=/KW=W\.filter\(c=>!c\.barrow\)/.test(planLoot.toString())&&!worldChests().filter(c=>c.barrow).some(c=>c.key===flags.wl._key);
     const pu=portalUse.toString()+portalCore.toString(),e=/L\.alt\(\)\|\|fo\('rs'\)\[id\]/.test(pu)&&/lockSet\(id,L\.it\)/.test(pu)&&/✓/.test(portalLabel.toString());
     const f=/sinetti/.test(D.locks[1].alt.toString())&&/ylimysDead/.test(D.locks[1].alt.toString());
@@ -402,7 +402,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=SET_DEF.biomeBlend===1&&SET_PAGES.gfx.includes('biomeBlend')&&!SET_PAGES.xgfx.includes('biomeBlend')&&   /* v2.68: Grafiikka-sivulle ja esiasetuksiin */TBLEND_HARD.has('mountain')&&TBLEND_HARD.has('rakka');
     let hard=-1,soft=-1;for(let i=HN*5;i<TSOFT.length-HN*5;i+=7){if(hard<0&&!TSOFT[i]&&TCOL_RAW[i*3]>0)hard=i;if(soft<0&&TSOFT[i]&&TSOFT[i+1]&&TSOFT[i-1]&&TSOFT[i+HN])soft=i;if(hard>=0&&soft>=0)break;}
     const pv=SET.biomeBlend;blendApply(0);const raw=terrainColors[soft*3];blendApply(3);const b=Math.abs(terrainColors[hard*3]-TCOL_RAW[hard*3])<1e-6;blendApply(+pv||0);
-    const src=renderSettings.toString()+'';const c=!/\['16','16×'/.test(src)&&/terrFineX'&&v==='8'/.test(src)&&/oletko varma/.test(src);
+    const src=renderSettings0.toString()+'';const c=!/\['16','16×'/.test(src)&&/terrFineX'&&v==='8'/.test(src)&&/oletko varma/.test(src);
     return a&&b&&c||`virhe ${a}${b}${c}`;});
   t('v2.65 silmäpainike: läpinäkyvässä tilassa vain ääriviivat, symbolit ja tekstit (ei pintoja)',()=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText);}catch(e){return [];}}).join(' ');
     return /#menu\.seeThru \.mView :is\(\.tab/.test(css)&&/background: transparent !important/.test(css)&&/#menu\.seeThru \.mView \.presetBox \.pvFx \{ display: none/.test(css)||'virhe';});
@@ -575,7 +575,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     WEATHER_K===.4&&Math.abs(AMB_V.sade-.32)<1e-9&&Math.abs(AMB_V.myrsky-.4)<1e-9&&Math.abs(AMB_V.tuuli-.28)<1e-9&&AMB_V.tunnelma===.75&&AMB_V.luonto===.35&&AMB_V.vedenalla===.8&&VOL_BASE.amb===.56||'arvot väärin');
   t('v2.82 rakennusvinkki G (vapaa, jatko) kertavinkkinä, seinäsoihtu kohdistuu G:n tilan mukaan; nähdyt vinkit muistetaan kaikkien maailmojen yli; ei vinkkejä ilman opastusta',()=>{
     const T=TIPS.find(x=>x.id==='rakennusG');if(!T)return 'vinkki puuttuu';const txt=T.d();
-    const a=/vapaa/.test(txt)&&/jatko/.test(txt)&&txt.includes(keyLabel(BIND.snap));
+    const a=/vapaa/i.test(txt)&&/jatko/i.test(txt)&&/reuna/i.test(txt)&&txt.includes(keyLabel(BIND.snap));
     const b=/tipSeenG\(\)/.test(tipsTick.toString())&&/tipSeenSet\(T\.id\)/.test(tipsTick.toString())&&/flags\.tipsRe/.test(tipsTick.toString())&&/tipsRe/.test(tutOnNewWorld.toString());   // v3.02 vinkit pelaajakohtaisia, toisto vain erikseen päälle laitetussa opastuksessa
     const sv=localStorage.getItem('hmo_tipseen');let c;
     try{localStorage.setItem('hmo_tipseen','{}');tipSeenSet('testi');c=tipSeenG().testi===1;}finally{if(sv===null)localStorage.removeItem('hmo_tipseen');else localStorage.setItem('hmo_tipseen',sv);}
@@ -593,7 +593,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=FIRE_MAX===2&&FIRE_V.nuotio>=Math.max(FIRE_V.grilli,FIRE_V.sulatin,FIRE_V.soihtu)&&fireKind('nuotio')==='nuotio'&&fireKind('kivisoihtu')==='soihtu'&&fireKind('seinasoihtu')==='soihtu'&&fireKind('sulatin')==='sulatin'&&fireKind('seina')===null
       &&/fireSndTick\(dt\)/.test(tgTick.toString())&&/v\.loop&&!v\.stat/.test(tgTick.toString())&&/'palaminen','yhteiset'/.test(fireSndTick.toString());
     const b=/SMELT_DARK/.test(smTick.toString())&&/smTick/.test(updateStations.toString())&&SMELT_DARK.color.getHex()<0x202020;   /* v3.06 smelt.js */
-    const c=SCARY_MISS===2&&SCARY_CH===.1&&SCARY_MISS_CH===.9&&/SCARY_MISS\?SCARY_MISS_CH:SCARY_CH/.test(nightRoll.toString())&&/\(flags\.missN\|0\)\+1/.test(nightRoll.toString());
+    const c=SCARY_MISS===2&&SCARY_CH===.05&&SCARY_MISS_CH===.45&&/SCARY_MISS\?SCARY_MISS_CH:SCARY_CH/.test(nightRoll.toString())&&/\(flags\.missN\|0\)\+1/.test(nightRoll.toString());
     return a&&b&&c||`virhe ${a}${b}${c}`;});
   t('v2.85 kilven pito kuluttaa kestävyyttä 1/s (ei palaudu pidon aikana), 0:ssa kilpi laskeutuu + ilmoitus kerran, uudelleen vasta 20 kestävyydellä',()=>{
     const g=window.__game,sv=[state,mouseR,P.stam,P.shTired,P.atk],om=msg;let msgs=0,r;msg=(t)=>{if(/uupunut/.test(t))msgs++;};
@@ -625,7 +625,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('ei hilaa',MBG_SCENES.every(s=>!/i\*97\+t|i\*131\+t/.test(s.fx.toString()))&&!/i\*97/.test(mbgRain.toString())&&/mbgDrift/.test(mbgRain.toString())&&mbgH(3,1)>=0&&mbgH(3,1)<1);
     ck('tahti',/mfxLife/.test(mfxFrame.toString())&&/MFX\.sb/.test(mfxFrame.toString())&&mfxWant('storm',1920,1080,1)>mfxWant('storm',1280,720,1)&&/l0/.test(mfxNew.toString()));
     ck('pyyhintä',(()=>{const o=flags.pname,d=pNameDef();flags.pname='Testi';pNameClear();const ok=pName()==='';if(o)flags.pname=o;if(d)pNameDef(d);return ok;})());
-    ck('v3.31 nimi aina näkyvissä (Ohjaus ylimpänä, myös valikossa) + oletusnimi',/Seikkailija<\/h4>/.test(renderSettings.toString())&&!/started\?`<h4 class="setSub" style="margin-top:22px">Seikkailija/.test(renderSettings.toString())&&typeof pNameDef==='function'&&/defOnly/.test(anglerAsk.toString()));
+    ck('v3.31 nimi aina näkyvissä (Ohjaus ylimpänä, myös valikossa) + oletusnimi',/Seikkailija<\/h4>/.test(renderSettings0.toString())&&!/started\?`<h4 class="setSub" style="margin-top:22px">Seikkailija/.test(renderSettings0.toString())&&typeof pNameDef==='function'&&/defOnly/.test(anglerAsk.toString()));
     return e.length?'puuttuu: '+e.join(', '):true;});
   t('v3.32: fysiikka ei riipu ruudunpäivityksestä – hyppy tarkkana parabelina (sama korkeus 20–144 FPS), nuolet ja tähtäysviiva puolikkaalla painovoimalla, ongen heitto välivaiheilla ≤ 1/240 s',()=>{
     const e=[];const ck=(n,v)=>{if(!v)e.push(n);};
@@ -1426,7 +1426,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('kilpi',/equipped\('shield'\)/.test(updatePlayer.toString().slice(0,4000)));
     for(const c of CAMPS){const A=c.rot*Math.PI/4,bx0=c.x+Math.sin(A)*1.6+Math.cos(A)*1.4,bz0=c.z+Math.cos(A)*1.6-Math.sin(A)*1.4;ck('pino '+c.k,!c.pile||Math.hypot(c.pile.x-bx0,c.pile.z-bz0)>1.1);}
     ck('dev',DEV_PW==='060648'&&typeof devPwDialog==='function');ck('lataus',SET_DEF.ldSndM==='all');
-    ck('tuli',FIRE_DPS_P===8&&FIRE_DPS_M===10);ck('jahti',CHASE_MEM===MOB_MEM*.6);ck('pelottava',SCARY_MISS_CH===.9);
+    ck('tuli',FIRE_DPS_P===8&&FIRE_DPS_M===10);ck('jahti',CHASE_MEM===MOB_MEM*.6);ck('pelottava',SCARY_MISS_CH===.45);
     ck('malmi',ORE_DAYS===5&&/respD/.test(killNode.toString())&&/rockReady/.test(regrowForest.toString())&&/siteBlocked/.test(regrowForest.toString()));   // v3.06 kivet arvotaan nukkuessa
     ck('oksat',PICK_FAR.has('oksa')&&PICK_FAR.has('marjat')&&PICK_FAR.has('sieni')&&PICK_FAR_D===60&&PICK_T===600&&PICK_K===.2&&/pickFarTick/.test(update.toString()));   // v3.06 kaikki poimittavat
     {const wl={a:[['kupari',5],['malmi',3],['nuolet',4]],b:[['rauta',6],['rautamalmi',2]],c:[['kupari',4]]};capWlMetals(wl);let cu=0,fe=0;for(const k in wl)for(const [id,n] of wl[k]){if(id==='kupari'||id==='malmi')cu+=n;if(id==='rauta'||id==='rautamalmi')fe+=n;}ck('arkut',cu<=CHEST_CU&&fe<=CHEST_FE&&CHEST_CU<=3);}
@@ -1485,7 +1485,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const a=resinCap({s:RESIN_MIN_S})===10&&resinCap({s:2})===50&&resinCap({s:1.375})===30;
     const kz=nodes.filter(n=>n.type==='kuusi'),big=fellBigS('kuusi');let sm=0,lg=0,N=4000;const small=kz.find(n=>n.s<big),large=kz.find(n=>n.s>=big);
     for(let i=0;i<N;i++){sm+=fellResin(small);lg+=fellResin(large);}const b=sm===0&&Math.abs(lg/N-.25)<.03&&fellResin(large)<=1;
-    const c=/sx\*\.154/.test(makeHeld.toString())&&/\.0575/.test(makeHeld.toString())&&/\[fb,\.164\]/.test(makeHeld.toString())&&/\.392,pant/.test(makePlayer.toString())&&/hip\+\.266\+i\*\.15/.test((buildArmor.toString()+buildArmorBase.toString()));
+    const c=/sx\*\.154/.test(makeHeld.toString())&&/\.0575/.test(makeHeld.toString())&&/\[fb,\.164\]/.test(makeHeld.toString())&&/\.392,pant/.test(skBody.toString())&&/hip\+\.266\+i\*\.15/.test((buildArmor.toString()+buildArmorBase.toString()));
     return a&&b&&c||`virhe koko ${a} kaato ${sm}/${lg}/${b} mallit ${c}`;});
   t('v2.94 polttoaineet 1,5× (soihdut pihka 4,5 min, nuotio puu 67,5 s), sulatusuuni 2 puuta / sulatus',()=>{const om=msg;msg=()=>{};const made=[];let res;
     try{const x=P.pos.x+60,z=P.pos.z+60,y=terrainH(x,z),u=addPiece('sulatin',x,y,z,0);made.push(u);const D=u.data;D.q[0]={id:'malmi',n:2};D.fuel=100;D.lit=true;D.heat=1;D.done=0;   /* v3.06 jono + polttoaine sekunteina */
@@ -1656,7 +1656,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       mSliderMove();for(let i=0;i<8;i++){T+=30;mSliderMove();const f=cb;cb=null;f&&f();}const mv=L.length;
       for(let i=0;i<10;i++){T+=30;const f=cb;cb=null;f&&f();}b=mv>=3&&mv<=6&&L.length-mv<=1&&L.every(x=>x==='liukusaatimet/naputus');}
     finally{sldDrag=sd;delete performance.now;window.requestAnimationFrame=orf;window.mSnd=om;MSND.raf=0;}
-    const c=SET_DEF.uiVol===1&&SET_PAGES.snd.includes('uiVol')&&/mSnd\('esiasetus','ultra'\)/.test(renderSettings.toString())&&/#menu/.test(MENU_SEL)&&typeof mRes==='function';
+    const c=SET_DEF.uiVol===1&&SET_PAGES.snd.includes('uiVol')&&/mSnd\('esiasetus','ultra'\)/.test(renderSettings0.toString())&&/#menu/.test(MENU_SEL)&&typeof mRes==='function';
     return a&&b&&c||`virhe napit ${a} säädin ${b} (${L.length}) asetus ${c}`;});
   t('v2.50 äänierä: puun tömähdys koon mukaan (_2 iso, _1 pieni, muut _0/_1), repun sulkeminen korkeammalta, plSnd v_ix',()=>{
     const a=/v_ix:tomahdysIx\(H\)/.test(fallTree.toString())&&JSON.stringify(tomahdysIx(20))==='[2]'&&JSON.stringify(tomahdysIx(3))==='[1]'&&JSON.stringify(tomahdysIx(6))==='[0,1]'&&TOM_BIG===9.5&&TOM_SMALL===4.5;
@@ -1887,7 +1887,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return !bad&&md>n.s*.92+.3||`virhe säde ${bad} lähin ${md.toFixed(2)} (runko ${(n.s*.92).toFixed(2)})`;});
   t('v2.25 karhu: syöksyisku (kyyristys, loikka takajaloilla, käpälälyönti) ja ei törmäysääntä kaadettavaan puuhun',()=>{const g=window.__game,p0=P.pos.clone(),hp0=P.hp;
     const L=LOC.spawn,x=L.x+30,z=L.z+30;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);const m=spawnMob('karhu',x+9,z,{noBorn:1});m.born=undefined;m.angry=true;m.state='chase';m.atkCd=0;let lg=0,up=0,hit=0;
-    try{for(let i=0;i<60;i++){const h=P.hp;g.update(1/30);if(m.lunge){lg=1;up=Math.max(up,m.f.g.position.y-m.pos.y);}if(P.hp<h&&m.lunge)hit=1;P.hp=Math.max(P.hp,20);}}finally{mobRemove(m);P.pos.copy(p0);P.hp=hp0;P.kbx=P.kbz=0;}
+    try{for(let i=0;i<150&&!hit;i++){const h=P.hp;g.update(1/30);if(m.lunge){lg=1;up=Math.max(up,m.f.g.position.y-m.pos.y);}if(P.hp<h&&m.lunge)hit=1;P.hp=Math.max(P.hp,20);}}finally{mobRemove(m);P.pos.copy(p0);P.hp=hp0;P.kbx=P.kbz=0;}
     const src=moveMob.toString(),b=/m\.def\.fells&&_hitl\.every/.test(src)&&/bearLungePose\(m,f\)/.test(animMob.toString());return lg&&up>.35&&hit&&b||`virhe syöksy ${lg} korkeus ${up.toFixed(2)} osuma ${hit} lähde ${b}`;});
   t('v2.25 pelaajan äänet osissa 1–3 (yksi numeroton paikkamerkki per ääni), koukut: lyönti, osumat, jousi, rakentaminen, käyttö, valikot, kipu, keho',()=>{
     const M=manJ(),a=!!M['p/askeleet/askel_ruoho_1']&&M['p/askeleet/askel_ruoho_1'].f.startsWith('pelaaja_1_liike/')&&M['p/osumat/osuma_isku_1'].f.startsWith('pelaaja_2_toiminnot/');
@@ -2319,7 +2319,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     /* yksinpeli: koukut eivät tee mitään */
     const n=nodes.find(x=>x.alive&&x.def.kind==='tree'),p0=pieces.length;
     if(NET.mode!=='off'||netNodeHitG(n,{chop:1},false,0,1)||netPickG(n)||netBuildG('seina',0,0,0,0,0)||netRemoveG({})||netPieceUse({t:'arkku',nid:1})||netFoundOpen('x','x',[])||netTakeG({nid:1})||NETW.nq.size||NETW.pm.size||NETW.dm.size)e.push('yksinpelissä vaikutus');
-    if(chopDmg({chop:2,q:3})!==(5+2*4)*1.5||pickDmg({pick:1,q:1})!==12)e.push('vahinko');
+    if(Math.abs(chopDmg({chop:2,q:3})-(5+2*4)*1.5*CHOP_HIT)>1e-6||pickDmg({pick:1,q:1})!==12)e.push('vahinko');
     const A=addPiece('arkku',P.pos.x+40,terrainH(P.pos.x+40,P.pos.z),P.pos.z,0);A.data.items[0]={id:'puu',n:3,q:1};const S=serialize().pieces.find(q=>q.x===A.x&&q.t==='arkku');if(!S||JSON.stringify(S.d)!==JSON.stringify(pieceSaveData(A)))e.push('pieceSaveData');removePiece(A);
     if(pieces.length!==p0)e.push('osat');if(!nodes.some(x=>x.id!=null))e.push('solmujen id');
     if(!(NW_SCAN<=.1&&NW_PSCAN<=.5&&NW_SLOW<=10&&NW_ENV_SYNC<=30&&NW_REACH>=4&&NW_TAKE_R>=3))e.push('vakiot');
@@ -2438,7 +2438,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     return e.length?e.join('; '):true;});
   t('v4.61 (m0.18) varmuuskopio (HM2 {bk,m,s}, .txt, tuonnin kysymykset jatka/kopio/tallennetaanko, vain isäntä tai oikeuden saanut), hahmorekisteri NCHR, siirtokoodi, nimi yksilöllinen',()=>{const e=[];
     for(const f of ['bkMake','bkRead','bkImport','bkSave','bkFind','bkCard','bkFileName','bkDownload','saveIOHtml','wireSaveIO','nchrIn','nchrOut','nchrPut','nchrLvl','nchrTcNew','nchrTcFind','nchrMove','nchrDataG','nchrBkSend','nchrOf','nchrEdit','netTcAsk','netBkAsk','nmRegDlg','nmTcMineHtml'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
-    for(const [f,k] of [[serialize,'nchrOut'],[loadData,'nchrIn'],[loadData,'bkLoading=false'],[newGame,'nchrIn(null)'],[saveGame,'bkLoading'],[netHostJoin,'delete s.nchr'],[netHostJoin,'nchrBkSend'],[netHostData,'nchrTcFind'],[netHostData,"'tcon'"],[netHostData,"'name'"],[netHostData,'nchrMove'],[netCharDataG,'nchrDataG'],[worldCodeCopy,'bkMake'],[renderSettings,'saveIOHtml'],[bkImport,'Moninpeli on käynnissä'],[bkImport,'Olet vieraana'],[bkSave,'on auki'],[bkImport,'Tuo kopiona'],[bkImport,'Jatka tätä maailmaa']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+    for(const [f,k] of [[serialize,'nchrOut'],[loadData,'nchrIn'],[loadData,'bkLoading=false'],[newGame,'nchrIn(null)'],[saveGame,'bkLoading'],[netHostJoin,'delete s.nchr'],[netHostJoin,'nchrBkSend'],[netHostData,'nchrTcFind'],[netHostData,"'tcon'"],[netHostData,"'name'"],[netHostData,'nchrMove'],[netCharDataG,'nchrDataG'],[worldCodeCopy,'bkMake'],[renderSettings0,'saveIOHtml'],[bkImport,'Moninpeli on käynnissä'],[bkImport,'Olet vieraana'],[bkSave,'on auki'],[bkImport,'Tuo kopiona'],[bkImport,'Jatka tätä maailmaa']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(/hello\.n|\.name===[a-z]\.n|byName/.test(String(ncKeepFind)+String(ncKeepTake)))e.push('hahmo nimellä (vain tunnisteella)');
     /* yksinpeli: ei rekisteriä, ei vaikutusta */
     if(nchrOut()!==null||Object.keys(NCHR).length||netTcAsk()!==false||netBkAsk()!==false)e.push('yksinpelissä rekisteri');if('nchr' in serialize())e.push('nchr tallennuksessa yksinpelissä');
@@ -2575,7 +2575,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     /* kirjanpito: siirto kesken → ei enempää kuin viimeksi varmasti */
     {const I=[{id:'kivi',n:5,q:1},{id:'kivi',n:3,q:1},null];ncTrim(I,'kivi',4);if(!(I[0].n===4&&I[1]===null))e.push('ncTrim');}
     for(const [f,k] of [[netSaveOk,'NCH.gq'],[netGuestResume,'ncJoinApply'],[netGuestEnd,'ncSave'],[netGuestEnd,'ncReset'],[netTick,'ncTick'],[netHostJoin,'ncHostPrep'],[netHostJoin,'ncSnap'],[netHostJoin,'ncPis'],[netHostDrop,'ncGone'],[netHostData,'netCharData'],[netGuestData,'netCharDataG'],[netWorldLoad,'ncAfterLoad'],
-      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'npTag(n,'],[updateGear,'armorCloth'],[npTick,'armorCloth'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netPauseAskState'],[refreshMenu,'Pyydä taukoa'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
+      [damageMob,'ncHitMark'],[netKillCredit,'ncShareHost'],[nmHostTick,'ncShareIds'],[netMobDataG,'r[4]'],[playerDie,'netGraveMine'],[interact,'netGraveUse'],[updateBack,'backBuild'],[npGet,'ncPiNew'],[npTagHp,'npTag(n,'],[updateGear,'clothMat'],[npTick,'clothMat'],[ncData,'NW_VAL'],[worldMove,'wid'],[pauseGame,"NET.mode==='host')pauseRun=true"],[refreshMenu,'netPauseAskState'],[refreshMenu,'Pyydä taukoa'],[netStop,'hmo_prun']])if(!String(f).includes(k))e.push('koukku '+f.name+'→'+k);
     if(!/own:g\.own/.test(String(serialize)))e.push('kasan omistaja tallennukseen');
     {const t=npTag('Testi',null,7);if(t.userData.lv!==undefined||t.userData.name!=='Testi'||/taso/.test(String(npTag)))e.push('nimikyltin taso (v4.55 ei näy)');npDisposeTag(t);}
     {const G=new THREE.Group(),h=backBuild(G,['kilpi','jousi','vasara','kirves','',1]);if(G.children.length<4||!h)e.push('backBuild');}

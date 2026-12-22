@@ -201,7 +201,7 @@ function cullStatics(){const cx=camera.position.x,cz=camera.position.z,f=scene.f
        osat). Nyt sama etäisyysraja kuin maailmassa + DUN_ST_PAD (sumu peittää; tarkistus 0,5 s välein). */
     const vis=o.userData.mg?false:c.dun?(P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r+DUN_ST_PAD)*(f+c.r+DUN_ST_PAD)):(!P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r)*(f+c.r));if(o.visible!==vis)o.visible=vis;}}
 let statDim='';   // v4.18 tila vaihtui (maailma/luolasto/ulottuvuus) → rakenteiden näkyvyys heti
-function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();
+function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();if(FT_P.length)ftLodTick();
   const ie=typeof introEdgeOn==='function'&&introEdgeOn(),cx=ie?P.pos.x:camera.position.x,cz=ie?P.pos.z:camera.position.z,f=ie?1e4:scene.fog.far;   // v3.10 intron pilvimatto: raja pelaajan ympäriltä
   const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
   for(const im of CHUNK_IMS){const R=Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;
@@ -350,39 +350,74 @@ function resetMud(){for(let i=0;i<MUD.length;i++)if(MUD[i]>0)mudSet(i,0);mudFlus
    alue (+1 m) koskee sitä; alkuarvot = karkean verkon interpolointi (ei näkyvää muutosta). Yhteiset reunakärjet päivitetään kaikkiin laikkuihin,
    joten saumoja ei synny; uloimmat reunat jäävät työkalun säteen ulkopuolelle (= karkea interpolointi). Karkeat kärjet samoissa kohdissa
    päivitetään myös (vesi, ruoho, kartta, vanha tallennus). Karkeaa maastoa ei piirretä laikkujen kohdalla (render.js FTM-maski). */
-const FT_MAT=(function(){const m=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});m.onBeforeCompile=terrHook(false);m.customProgramCacheKey=()=>'terrFine';return m;})();
+/* v4.65 käyttäjä: MAALAJIT. Kalliota ei voi kaivaa alaspäin, mutta sen päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois.
+   Laji luetaan alkuperäisestä maastosta (ei muutu muokatessa), joten tulos on sama kaikilla pelaajilla. SOIL_D = suurin kaivuusyvyys (m). */
+const SOIL_D={multa:3,hiekka:2,turve:2,lumi:.6,sora:1,kallio:0},SOIL_C={multa:0x6b4e30,hiekka:0xc9b683,turve:0x3a2c1e,lumi:0xe4eaee,sora:0x7d776c,kallio:0x8f8d86};
+function soilAt(x,z){const g=(a,b)=>ftTri(q=>HGT0[q],clamp((a+HALF)/GS,0,GN-.001),clamp((b+HALF)/GS,0,GN-.001)),h=g(x,z),sl=Math.hypot(g(x+1,z)-g(x-1,z),g(x,z+1)-g(x,z-1))/2,b=biomeAt(x,z,h);
+  if(b==='rakka'||sl>1.05)return 'kallio';if(h>35)return 'lumi';if(b==='mountain')return sl>.6?'kallio':'sora';if(b==='beach'||b==='sea')return 'hiekka';if(b==='suo')return 'turve';if(b==='tunturi')return sl>.75?'kallio':'sora';return 'multa';}
+/* alkuperäinen korkeus (tarkan verkon tarkkuudella) */
+function groundH0(x,z){return ftTri(q=>HGT0[q],clamp((x+HALF)/GS,0,GN-.001),clamp((z+HALF)/GS,0,GN-.001));}
+/* rakennusten suoja: maa ei liiku osan alla eikä aivan seinän vieressä (ennen koko työkalu esti 4 m säteellä) */
+function terraBoxes(cx,cz,R){const o=[];for(const p of pieces){if(dist2(p.x,p.z,cx,cz)>(R+5)**2)continue;const b=unionBox(worldBoxes(p.t,p.x,p.y,p.z,p.rot||0,p.f||0));if(b.minY>terrainH(p.x,p.z)+1.4)continue;if(b.minX-R>cx||b.maxX+R<cx||b.minZ-R>cz||b.maxZ+R<cz)continue;o.push(b);}return o;}
+function terraBoxD(B,x,z){let d=9;for(const b of B)d=Math.min(d,Math.hypot(Math.max(b.minX-x,0,x-b.maxX),Math.max(b.minZ-z,0,z-b.maxZ)));return d;}
+const FT_MAT=(function(){const m=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});const base=terrHook(false);
+  /* v4.65 helma (aSk 1) varjostetaan reunakärjen normaalilla kuten maa, ei omalla pystypinnallaan (muuten tumma viiva) */
+  /* v4.65 käyttäjä: ruskea värjäys hienommaksi. Polku (aMud) piirretään pikseleittäin: aaltoileva reuna, kostea tumma syrjä, kulunut vaalea keskiura, pikkukivet ja
+     maalajin sävy (rannalla hiekkaisempi, lumessa harmaa). aCut = paljas maa kuopan tai kasan jyrkällä reunalla. Ennen väri vaihtui 1 m kolmioittain. */
+  m.onBeforeCompile=sh=>{base(sh);sh.fragmentShader='varying float vMud,vCut;\n'+sh.fragmentShader.replace('  diffuseColor.rgb*=tcol;',`  {float ma=max(vMud,vCut*.8);if(ma>.01){float n1=tfN(vTW*.8),n2=tfN(vTW*3.1+9.),n3=tfN(vTW*10.+3.);
+    float ed=smoothstep(.15,.36,ma+(n1-.5)*.14+(n2-.5)*.15),L=dot(tcol,vec3(.3333));vec3 so=mix(vec3(.225,.16,.105),vec3(.335,.245,.16),n1*.5+n2*.5);
+    so=mix(so,mix(vec3(L),tcol,.35)*.72,.12+.45*smoothstep(.5,.85,L));so*=.88+.24*n3;so*=1.+.2*smoothstep(.65,1.,vMud)*(1.-vCut);
+    so=mix(so,vec3(.41,.385,.34)*(.8+.4*n1),smoothstep(.84,.9,tfN(vTW*6.3+31.))*.55);tcol=mix(tcol,so,ed);tcol*=1.-ed*(1.-ed)*.5;}}
+  diffuseColor.rgb*=tcol;`);
+    sh.vertexShader='attribute float aSk,aMud,aCut;varying float vSk,vMud,vCut;varying vec3 vSkN;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvSk=aSk;vMud=aMud;vCut=aCut;vSkN=normalMatrix*normal;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n#if defined(USE_SHADOWMAP)\nworldPosition.y+=aSk*'+FT_SKIRT.toFixed(2)+';\n#endif');   /* varjo reunakärjen korkeudelta */
+    sh.fragmentShader='varying float vSk;varying vec3 vSkN;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\nif(vSk>0.){normal=normalize(vSkN);geometryNormal=normal;}');};
+  m.customProgramCacheKey=()=>'terrFine3';return m;})();
 const FT_HS=GS/FT_S;   // tarkan verkon väli (1 m)
 function ftTri(get,gx,gz){const ix=Math.min(GN-1,gx|0),iz=Math.min(GN-1,gz|0),fx=gx-ix,fz=gz-iz,i=iz*HN+ix;const a=get(i),b=get(i+1),c=get(i+HN),d=get(i+HN+1);
   return fx+fz<1?a+(b-a)*fx+(c-a)*fz:d+(c-d)*(1-fx)+(b-d)*(1-fz);}
 const ftOk=(cx,cz)=>cx>=0&&cz>=0&&(cx+1)*FT_CS<=GN&&(cz+1)*FT_CS<=GN;
-function ftColors(p){const col=p.mesh.geometry.attributes.color.array;for(let k=0;k<p.h.length;k++){const m=p.mud[k],j=((k*2654435761+p.cx*977+p.cz*131)>>>0)%100/100*.16+.92;
-  for(let q=0;q<3;q++)col[k*3+q]=lerp(p.c0[k*3+q],MUDC[q]*j,m);}p.mesh.geometry.attributes.color.needsUpdate=true;}
-function ftGeo(p){const g=p.mesh.geometry,pos=g.attributes.position.array;for(let k=0;k<p.h.length;k++)pos[k*3+1]=p.h[k];g.attributes.position.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();}
+function ftColors(p){const A=p.mesh.geometry.attributes,col=A.color.array,mu=A.aMud.array,cu=A.aCut.array,N=FT_NV,H=p.h;col.set(p.c0);mu.set(p.mud);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,dh=Math.abs(H[k]-p.h0[k]);if(dh<.2){cu[k]=0;continue;}const a=i?k-1:k,b=i<N-1?k+1:k,c=j?k-N:k,d=j<N-1?k+N:k,sl=Math.hypot((H[b]-H[a])/(b-a),(H[d]-H[c])/((d-c)/N))/FT_HS;cu[k]=sstep(.2,.7,dh)*sstep(.55,1.05,sl);}
+  for(let q=0,n=H.length,M=FT_SK.length;q<M*2;q++){mu[n+q]=mu[FT_SK[q%M]];cu[n+q]=cu[FT_SK[q%M]];}A.aMud.needsUpdate=A.aCut.needsUpdate=true;
+  for(let q=0,n=p.h.length,M=FT_SK.length;q<M*2;q++){const k=FT_SK[q%M]*3,t=(n+q)*3;col[t]=col[k];col[t+1]=col[k+1];col[t+2]=col[k+2];}p.mesh.geometry.attributes.color.needsUpdate=true;}
+/* v4.65 käyttäjä: muokatun alueen ympärillä näkyi ohut sinertävä viiva. Laikun 1 m reunakärjet ja karkean maaston 2–8 m reunat eivät osu aina samaan
+   pikseliin, joten raosta näkyi vesi. Nyt laikulla on helma: reunakärjistä FT_SKIRT m alaspäin menevä kaistale samalla värillä.
+   FT_LOD = kolmiojaot etäisyyden mukaan (1, 2 ja 4 m; ftLodTick), kaikilla laikuilla yhteiset puskurit. Pystynormaalit korkeuseroista (halvempi). */
+const FT_SKIRT=1.2,FT_LOD_R=[45,95],FT_SK=(()=>{const N=FT_NV,o=[];for(let i=0;i<N;i++)o.push(i);for(let j=1;j<N;j++)o.push(j*N+N-1);for(let i=N-2;i>=0;i--)o.push((N-1)*N+i);for(let j=N-2;j>=0;j--)o.push(j*N);return o;})();
+const FT_LOD=[1,2,4].map(st=>{const N=FT_NV,n=N*N,I=[];for(let j=0;j<N-1;j+=st)for(let i=0;i<N-1;i+=st){const a=j*N+i,b=a+N*st,c=a+st,d=b+st;I.push(a,b,c,c,b,d);}
+  for(let q=0;q+st<FT_SK.length;q+=st){const M=FT_SK.length,a=n+q,b=n+q+st,A=a+M,B=b+M;I.push(a,b,A,b,B,A,a,A,b,b,A,B);}return new THREE.BufferAttribute(new Uint16Array(I),1);});
+const FT_SKA=(()=>{const n=FT_NV*FT_NV,M=FT_SK.length,a=new Float32Array(n+M*2);a.fill(.01,n,n+M);a.fill(1,n+M);return new THREE.BufferAttribute(a,1);})();
+function ftLodTick(){const cx=camera.position.x,cz=camera.position.z,S=FT_CS*GS;for(const p of FT_P){const dx=Math.max(0,Math.abs(-HALF+(p.cx+.5)*S-cx)-S/2),dz=Math.max(0,Math.abs(-HALF+(p.cz+.5)*S-cz)-S/2),d=Math.hypot(dx,dz),l=!SET.terrLod||d<FT_LOD_R[0]?0:d<FT_LOD_R[1]?1:2;if(p.lod!==l){p.lod=l;p.mesh.geometry.setIndex(FT_LOD[l]);}}}
+function ftGeo(p){const g=p.mesh.geometry,pos=g.attributes.position.array,nr=g.attributes.normal.array,N=FT_NV,H=p.h,n=H.length;for(let k=0;k<n;k++)pos[k*3+1]=H[k];
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,i0=i?k-1:k,i1=i<N-1?k+1:k,j0=j?k-N:k,j1=j<N-1?k+N:k,nx=(H[i0]-H[i1])/((i1-i0)*FT_HS),nz=(H[j0]-H[j1])/((j1-j0)/N*FT_HS),l=1/Math.hypot(nx,1,nz);nr[k*3]=nx*l;nr[k*3+1]=l;nr[k*3+2]=nz*l;}
+  for(let q=0,M=FT_SK.length;q<M*2;q++){const k=FT_SK[q%M]*3,t=(n+q)*3;pos[t+1]=pos[k+1]-(q<M?.012:FT_SKIRT);nr[t]=nr[k];nr[t+1]=nr[k+1];nr[t+2]=nr[k+2];}
+  g.attributes.position.needsUpdate=true;g.attributes.normal.needsUpdate=true;g.computeBoundingSphere();}
 function ftEnsure(cx,cz){if(!ftOk(cx,cz))return null;const pi=FT_IDX[cz*FT_CN+cx];if(pi)return FT_P[pi-1];
   const N=FT_NV,n=N*N,p={cx,cz,h:new Float32Array(n),h0:new Float32Array(n),mud:new Float32Array(n),c0:new Float32Array(n*3),mesh:null},pos=new Float32Array(n*3);
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,gx=cx*FT_CS+i/FT_S,gz=cz*FT_CS+j/FT_S;
     p.h[k]=ftTri(q=>HGT[q],gx,gz);p.h0[k]=ftTri(q=>HGT0[q],gx,gz);p.mud[k]=ftTri(q=>MUD[q],gx,gz);for(let c=0;c<3;c++)p.c0[k*3+c]=ftTri(q=>TCOL0[q*3+c],gx,gz);
     pos[k*3]=-HALF+gx*GS;pos[k*3+1]=p.h[k];pos[k*3+2]=-HALF+gz*GS;}
-  const idx=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+N,c=a+1,d=b+1;idx.push(a,b,c,c,b,d);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setIndex(idx);
+  const M=FT_SK.length,nA=n+M*2,pA=new Float32Array(nA*3);pA.set(pos);for(let q=0;q<M*2;q++){const k=FT_SK[q%M]*3,t=(n+q)*3;pA[t]=pos[k];pA[t+2]=pos[k+2];}   /* helman yläreuna (0…M) ja alareuna (M…2M) */
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pA,3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(nA*3),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(nA*3),3));g.setAttribute('aSk',FT_SKA);g.setAttribute('aMud',new THREE.BufferAttribute(new Float32Array(nA),1));g.setAttribute('aCut',new THREE.BufferAttribute(new Float32Array(nA),1));g.setIndex(FT_LOD[0]);
   p.mesh=new THREE.Mesh(g,FT_MAT);p.mesh.receiveShadow=true;scene.add(p.mesh);ftColors(p);ftGeo(p);
   FT_P.push(p);FT_IDX[cz*FT_CN+cx]=FT_P.length;FT_ANY=true;FTM.d[(cz*FT_CN+cx)*4]=255;FTM.t.needsUpdate=true;return p;}
 // tarkan pisteen (GX, GZ = koko kartan 1 m indeksit) laikut: 1–4 (reunoilla jaettu)
 function ftAt(GX,GZ,out){out.length=0;const S=FT_CS*FT_S,cx=Math.floor(GX/S),cz=Math.floor(GZ/S);
   for(const ax of (GX%S===0?[cx,cx-1]:[cx]))for(const az of (GZ%S===0?[cz,cz-1]:[cz])){if(ax<0||az<0||ax>=FT_CN||az>=FT_CN)continue;const pi=FT_IDX[az*FT_CN+ax];if(pi)out.push(FT_P[pi-1]);}return out;}
-const _ftA=[];
+const _ftA=[];let FT_CHG=0;   /* v4.65 viimeisen käytön suurin muutos (0 = mitään ei tapahtunut) */
 // työkalu tarkalla verkolla; palauttaa false, jos alue ulottuu kartan reunalohkoon (silloin ei muokata)
 function ftTool(mode,cx0,cz0,R,h0){const m=1,S=FT_CS*FT_S,c0x=Math.floor((cx0-R-m+HALF)/GS/FT_CS),c1x=Math.floor((cx0+R+m+HALF)/GS/FT_CS),c0z=Math.floor((cz0-R-m+HALF)/GS/FT_CS),c1z=Math.floor((cz0+R+m+HALF)/GS/FT_CS);
   for(let cz=c0z;cz<=c1z;cz++)for(let cx=c0x;cx<=c1x;cx++)if(!ftOk(cx,cz))return false;
   for(let cz=c0z;cz<=c1z;cz++)for(let cx=c0x;cx<=c1x;cx++)ftEnsure(cx,cz);
+  const BX=terraBoxes(cx0,cz0,R);FT_CHG=0;
   const dirty=new Set(),G0x=Math.ceil((cx0-R+HALF)/FT_HS),G1x=Math.floor((cx0+R+HALF)/FT_HS),G0z=Math.ceil((cz0-R+HALF)/FT_HS),G1z=Math.floor((cz0+R+HALF)/FT_HS);
   for(let GZ=G0z;GZ<=G1z;GZ++)for(let GX=G0x;GX<=G1x;GX++){const x=-HALF+GX*FT_HS,z=-HALF+GZ*FT_HS,d=Math.hypot(x-cx0,z-cz0);if(d>=R)continue;
-    const L=ftAt(GX,GZ,_ftA);if(!L.length)continue;const p=L[0],k=(GZ-p.cz*S)*FT_NV+(GX-p.cx*S);let h=p.h[k],md=p.mud[k];const b0=p.h0[k];
-    if(mode==='path'){const w=sstep(R,R*.4,d),dh=clamp((h0-h)*w,-.4,.4);if(Math.abs(dh)>.002)h+=dh;if(d<R*.65)md+=.4*sstep(R*.65,R*.2,d);}
-    else if(mode==='raise'){const w=sstep(R,R*.25,d);if(Math.hypot(x-P.pos.x,z-P.pos.z)>.9)h=Math.min(b0+3,h+.3*w);md-=w;}
-    else if(mode==='dig'){const w=sstep(R,R*.25,d);h=Math.max(b0-3,h-.3*w);md-=w;}
+    const L=ftAt(GX,GZ,_ftA);if(!L.length)continue;const p=L[0],k=(GZ-p.cz*S)*FT_NV+(GX-p.cx*S);let h=p.h[k],md=p.mud[k];const b0=p.h0[k],hv=h,mv=md,bw=BX.length?sstep(.1,1,terraBoxD(BX,x,z)):1,lo=Math.min(h,b0-SOIL_D[soilAt(x,z)]);   /* bw = rakennuksen suoja, lo = maalajin pohja */
+    if(mode==='path'){const w=sstep(R,R*.4,d)*bw,dh=clamp((h0-h)*w,-.4,.4);if(Math.abs(dh)>.002)h=Math.max(lo,h+dh);if(d<R*.65)md+=.4*sstep(R*.65,R*.2,d);}
+    else if(mode==='raise'){const w=sstep(R,R*.25,d);h=Math.max(h,Math.min(b0+3,h+.3*w*bw));md-=w;}   /* v4.65 ei enää pelaajan paikan mukaan: tulos sama kaikilla */
+    else if(mode==='dig'){const w=sstep(R,R*.25,d);h=Math.max(lo,h-.3*w*bw);md-=w;}
     else if(mode==='restore'){md-=2*sstep(R,R*.5,d);}   // v2.78 kuokan oikea: väri ja kasvillisuus takaisin kerralla (lähes koko säteeltä)
-    md=clamp(md,0,1);if(md<.01)md=0;if(Math.abs(h-b0)<.005)h=b0;
+    md=clamp(md,0,1);if(md<.01)md=0;if(Math.abs(h-b0)<.005)h=b0;FT_CHG=Math.max(FT_CHG,Math.abs(h-hv),Math.abs(md-mv));
     for(const q of L){const kk=(GZ-q.cz*S)*FT_NV+(GX-q.cx*S);q.h[kk]=h;q.mud[kk]=md;dirty.add(q);}
     if(!(GX%FT_S)&&!(GZ%FT_S)){const ck=(GZ/FT_S)*HN+GX/FT_S;terraSetVertex(ck,h);mudSet(ck,md);}}   // karkea kärki samassa kohdassa
   for(const q of dirty){ftGeo(q);ftColors(q);}return true;}
@@ -561,6 +596,12 @@ function grassFree(g){if(!g)return;scene.remove(g);if(g.isGrassGroup){for(const 
    kerrallaan (updateGrass), vanha ruoho näkyy kunnes uusi vaihdetaan valmiina. rebuildGrass() tekee kaiken heti (asetukset, testit). */
 const GRASS_BUDGET=3,GB={gen:null};
 function rebuildGrass(){GB.gen=null;const g=grassGen(0);while(!g.next().done){}}
+/* v4.65 käyttäjä: ruohoa ei kasva siihen, mihin on rakennettu (ei läpi lattian). Jokainen korsi tarkistetaan: rakennusosan laatikko GRASS_PAD m varalla,
+   jos osan pohja on alle GRASS_CLR m maasta. Ruudut, joissa ei ole osia, ohitetaan heti (GBC, 4 m ruudut). */
+const GRASS_PAD=.16,GRASS_CLR=1.5,GBC=new Set(),gbKey=(x,z)=>Math.floor(x/4)*4096+Math.floor(z/4);
+function grassCells(cx,cz,R){GBC.clear();for(const p of pieces){if(Math.abs(p.x-cx)>R+4||Math.abs(p.z-cz)>R+4)continue;for(const [a,b] of [[-2,-2],[2,-2],[-2,2],[2,2],[0,0]])GBC.add(gbKey(p.x+a,p.z+b));}}
+const _gbL=[];function grassBuilt(x,z,y){if(!GBC.size||!GBC.has(gbKey(x,z)))return false;gridQuery(x,z,GRASS_PAD,_gbL);
+  for(const c of _gbL){if(c.t!=='b'||!c.owner||!c.owner.t)continue;if(x>c.minX-GRASS_PAD&&x<c.maxX+GRASS_PAD&&z>c.minZ-GRASS_PAD&&z<c.maxZ+GRASS_PAD&&c.minY<y+GRASS_CLR&&c.maxY>y-.4)return true;}return false;}
 function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grassDirty=false;if(AUTO.fx>=2)lv=0;else if(AUTO.fx>=1&&lv>=2)lv=1;   /* v1.12 automaattisäätö */
   const freeOld=()=>{for(const g0 of [grassIM,tallIM,...weedIMs])grassFree(g0);grassIM=null;tallIM=null;weedIMs=[];weedIM=null;};if(!lv||P.inDun){freeOld();return;}
   const tall=!!SET.tallGrass&&!(AUTO.fx>=1),weed=!!SET.weeds&&!(AUTO.fx>=1);let tn=0,TI=null;const WN0=[0,0,0];let WIs=null;
@@ -568,21 +609,21 @@ function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grass
   const im=new THREE.InstancedMesh(GRASS_GEO,GRASS_MAT,N);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;const TN=tall?Math.ceil(N/3)+8:0;
   if(tall){TI=new THREE.InstancedMesh(TALL_GEO,GRASS_MAT,TN);TI.castShadow=false;TI.receiveShadow=true;TI.frustumCulled=false;}
   const WN=weed?Math.ceil(N/2)+8:0;if(weed)WIs=WEED_GEOS.map(g=>{const m=new THREE.InstancedMesh(g,WEED_MAT,WN);m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;return m;});
-  let n=0;const i0=Math.floor((cx-R)/C),i1=Math.ceil((cx+R)/C),j0=Math.floor((cz-R)/C),j1=Math.ceil((cz+R)/C);
+  grassCells(cx,cz,R);let n=0;const i0=Math.floor((cx-R)/C),i1=Math.ceil((cx+R)/C),j0=Math.floor((cz-R)/C),j1=Math.ceil((cz+R)/C);
   for(let j=j0;j<=j1&&n<N-6;j++){if(budget&&performance.now()-gT>budget){yield 0;gT=performance.now();}for(let i=i0;i<=i1&&n<N-6;i++){const ox=(i+grassHash(i,j))*C,oz=(j+grassHash(j+7919,i-104729))*C;if((ox-cx)**2+(oz-cz)**2>R*R)continue;
     const gi=Math.round((ox+HALF)/GS),gj=Math.round((oz+HALF)/GS);if(gi<0||gj<0||gi>=HN||gj>=HN)continue;const k=gj*HN+gi,bi=TBIOME[k];if(bi===255)continue;const D=GRASS_DEF[bi];
     const pv=vnoise(ox*.06+13,oz*.06-7)*.7+vnoise(ox*.23,oz*.23)*.3,patch=sstep(.38,.64,pv);if(patch<=0||grassHash(i*3+1,j*5+2)>D[0]*patch*.82||mudAt(ox,oz)>.22)continue;   /* v3.06 käyttäjä: vähemmän kasoissa – enemmän pienempiä, harvempia ryhmiä */
     const nt=2+Math.floor(grassHash(i+11,j-13)*3);
     if(weed&&WEED_K[bi]&&grassHash(i*17+3,j*7-11)<WEED_K[bi]*.55*patch*UD){const mx=WEED_MIX[bi]||WEED_MIX[0],hr=grassHash(i+71,j-29),ty=hr<mx[0]?0:hr<mx[0]+mx[1]?1:2,WI=WIs[ty],Hm=WEED_H[bi]||1.2,m=(ty===2?1:2)+Math.floor(grassHash(i+5,j+41)*3);   // v3.06/v3.07 rikkaruohot
-      for(let t=0;t<m&&WN0[ty]<WN;t++){const a=grassHash(i*3+t,j*13-t)*TAU,d=Math.sqrt(grassHash(i+t*7,j-t*3))*.9,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35||mudAt(x,z)>.22)continue;
+      for(let t=0;t<m&&WN0[ty]<WN;t++){const a=grassHash(i*3+t,j*13-t)*TAU,d=Math.sqrt(grassHash(i+t*7,j-t*3))*.9,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35||mudAt(x,z)>.22||grassBuilt(x,z,y))continue;
         if(t===0&&(pointBlocked(x,y+.3,z)||siteBlockedG(x,z)))break;const q=grassHash(i+61+t,j+5),hgt=(ty===2?.3:.35)+(Hm*(ty===2?.55:1)-.35)*Math.pow(q,1.25)*(.6+.4*grassHash(t+2,i)),wd=.6+grassHash(i+t,j*3+t)*.7;
         _grQ.setFromAxisAngle(_up,grassHash(i-13+t,j+23)*TAU);_grS.set(wd*(.7+hgt*.3),hgt,wd*(.7+hgt*.3));_grP.set(x,y-.04,z);_grM.compose(_grP,_grQ,_grS);WI.setMatrixAt(WN0[ty],_grM);
         _grC.setHex(WEED_COL[ty][0]).lerp(_grC2.setHex(WEED_COL[ty][1]),grassHash(i+19,j-9+t)*.7);WI.setColorAt(WN0[ty],_grC);WN0[ty]++;}}
     if(tall&&TALL_K[bi]&&tn<TN-4&&grassHash(i*13+5,j*11-3)<TALL_K[bi]*.42*patch*UD){const m=2+Math.floor(grassHash(i+3,j+29)*3);   // v3.02 korkea kasa
-      for(let t=0;t<m&&tn<TN;t++){const a=grassHash(i*5+t,j*9-t)*TAU,d=Math.sqrt(grassHash(i+t*3,j-t))*.6,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35||mudAt(x,z)>.22)continue;
+      for(let t=0;t<m&&tn<TN;t++){const a=grassHash(i*5+t,j*9-t)*TAU,d=Math.sqrt(grassHash(i+t*3,j-t))*.6,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35||mudAt(x,z)>.22||grassBuilt(x,z,y))continue;
         if(t===0&&(pointBlocked(x,y+.3,z)||siteBlockedG(x,z)))break;const s=(.8+grassHash(i+51+t,j+3)*.45)*D[1];_grQ.setFromAxisAngle(_up,grassHash(i-9+t,j+19)*TAU);_grS.set(s,s*(.9+grassHash(t,j)*.35),s);_grP.set(x,y-.04,z);_grM.compose(_grP,_grQ,_grS);TI.setMatrixAt(tn,_grM);
         _grC.setHex(D[3]).lerp(_grC2.setHex(D[2]),grassHash(i+97,j-7+t)*.5);TI.setColorAt(tn,_grC);tn++;}}
-    for(let t=0;t<nt;t++){const a=grassHash(i*7+t,j*3-t)*TAU,d=Math.sqrt(grassHash(i-t,j+t*5))*1.05,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35)continue;
+    for(let t=0;t<nt;t++){const a=grassHash(i*7+t,j*3-t)*TAU,d=Math.sqrt(grassHash(i-t,j+t*5))*1.05,x=ox+Math.cos(a)*d,z=oz+Math.sin(a)*d,y=terrainH(x,z);if(y<.35||grassBuilt(x,z,y))continue;
       if(t===0&&(Math.abs(terrainH(x+.8,z)-y)>.9||pointBlocked(x,y+.3,z)||siteBlockedG(x,z)))break;
       const s=(.55+grassHash(i+31+t,j+17)*.6)*D[1]*(t===0?1:.75+grassHash(t,i)*.35);_grQ.setFromAxisAngle(_up,grassHash(i-5+t,j+9)*TAU);_grS.set(s,s,s);_grP.set(x,y-.03,z);_grM.compose(_grP,_grQ,_grS);im.setMatrixAt(n,_grM);
       _grC.setHex(D[3]).lerp(_grC2.setHex(D[2]),grassHash(i+77,j-3+t)*.45);im.setColorAt(n,_grC);n++;}}}

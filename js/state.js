@@ -18,7 +18,7 @@ const EXN=Math.ceil(HALF/2); // tutkimusruudukko 4 m ruuduin
 const explored=new Uint8Array(EXN*EXN);
 let state='menu';
 
-const fig=makePlayer();
+const fig=makePlayer(LOOK.s);   /* v4.65 oma ulkoasu (skins.js, look.js) */
 scene.add(fig.g);let heldMesh=null,heldId=null,offMesh=null,offId=null,armorId=null,heldKey=null,offKey=null;   // v3.14 avain = id + vavan osat / pakin taso (tackle.js)
 // Repussa olevat mutta käyttämättömät aseet, kilvet ja työkalut näkyvät pelaajan selässä (kilpi keskellä, jousi vinossa, työkalut varret ylöspäin).
 /* v3.24 käyttäjä: vasara vyöllä 20 % pienempi (s), kiinni vartalossa ilman rakoa (selän pinta x 0,17:ssä z −0,086, mitattu säteellä; pään puolipaksuus 0,056 + 1 cm)
@@ -99,7 +99,7 @@ function updateGear(){if(P.gearLock)return;updateBack();
   const okey=oid==='kalapakki'?oid+'#'+(o.lv||0)+'#'+(typeof pakkiSig==='function'?pakkiSig(o.box):''):oid;   // v3.14 pakin ulkoasu tason mukaan
   if(okey!==offKey){if(offMesh)fig.handL.remove(offMesh);offMesh=null;offId=oid;offKey=okey;if(oid){offMesh=ITEMS[oid].cat==='shield'?makeShield(oid):oid==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld(o):makeHeld(oid);fig.handL.add(offMesh);}}
   const a=equipped('armor'),aid=a?a.id+(a.orn?'#'+a.orn:''):null;   // v3.88 koristelu osaksi avainta
-  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const cm=smat(armorCloth(a&&a.id));for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
+  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const cm=clothMat(a&&a.id,fig.skin);for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
 }
 
 /* ---------------- INVENTORY ---------------- */

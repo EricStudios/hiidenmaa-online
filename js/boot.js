@@ -431,7 +431,9 @@ window.__BJV='4.64';
   function gateHide(){var g=BS.gate;if(!g)return;BS.gate=null;g.classList.add('out');setTimeout(function(){if(g.parentNode)g.parentNode.removeChild(g);},650);if(BS.onGate)BS.onGate();}
   if(sndLocked||gate){addEventListener('mousedown',unlock,true);addEventListener('keydown',unlock,true);addEventListener('touchstart',unlock,{capture:true,passive:true});
     if(MB.on)addEventListener('touchend',unlock,{capture:true,passive:true});
-    var hs=gate?gateShow:hintShow;if(document.body)hs();else document.addEventListener('DOMContentLoaded',hs);}
+    /* v4.65 käyttäjä: latausnäytöissä (maailman käynnistys, liittyminen) ei enää äänimerkkiä – äänet avautuvat ensimmäisestä painalluksesta joka tapauksessa.
+       Merkki näkyy vain sivun ensimmäisellä avauksella, koska selain estää äänen ennen ensimmäistä painallusta. */
+    var hs=gate?gateShow:pend?function(){}:hintShow;if(document.body)hs();else document.addEventListener('DOMContentLoaded',hs);}
   /* puhelimella äänet voivat lukittua uudelleen (iPhone: puhelu, sovelluksen vaihto) → jokainen sormen nosto avaa ne ja yrittää odottavaa musiikkia */
   if(MB.on)addEventListener('touchend',function(){var ac=BS.ac;if(!ac||!BS.unlocked)return;if(ac.state!=='running')ac.resume().then(muTry).catch(function(){});else muTry();},{capture:true,passive:true});
   window.__boot0={sndLocked:sndLocked,BS:BS,SND_DELAY:SND_DELAY,SND_HINT_MIN:SND_HINT_MIN};

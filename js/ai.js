@@ -32,7 +32,7 @@ function siegeTarget(m){let door=null,dd=1e9,wall=null,wd=1e9;
     if(b==='ovi'){if(p.data.open)continue;if(d<dd){dd=d;door=p;}}else if(SIEGE_WALLS.has(b)&&d<wd){wd=d;wall=p;}}
   if(door&&(!wall||door.hp<wall.hp))return door;return wall||door;}
 function packAlert(m){if(m.def.stalk)return;for(const o of mobs){if(o===m||o.dead||o.type!==m.type||!!o.dun!==!!m.dun||o.def.stalk)continue;if(dist2(o.pos.x,o.pos.z,m.pos.x,m.pos.z)>20*20)continue;
-    o.seenT=playTime;o.lastPX=TP.pos.x;o.lastPZ=TP.pos.z;if(o.def.ai==='neutral')o.angry=true;else if(o.def.ai!=='hostile')continue;if(o.state!=='chase'){o.state='chase';o.forgetT=0;}}}
+    o.seenT=Math.max(o.seenT??-99,m.seenT??playTime);o.alertT=playTime;o.lastPX=TP.pos.x;o.lastPZ=TP.pos.z;   /* v4.65 lauma saa hälyttäjän havainnon, ei uutta (muuten piiritys ei loppuisi) */if(o.def.ai==='neutral')o.angry=true;else if(o.def.ai!=='hostile')continue;if(o.state!=='chase'){o.state='chase';o.forgetT=0;}}}
 /* v4.48 Online vaihe 3: TP = kohdepelaaja, jota juuri päivittyvä olento seuraa. Yksinpelissä aina P (sama olio → täsmälleen ennallaan).
    Moninpelin isännällä netMobTgt valitsee lähimmän pelaajan samasta tilasta (netmobs.js; vieraan kohde = sijaintiproksi, jolla samat kentät kuin P:llä:
    pos, vel, crouch, running, dead, spawnProt, inTent, inDun, uncrouchT, zone, hp). Mob-tekoäly lukee pelaajan tiedot aina TP:stä, ei P:stä.
@@ -45,13 +45,12 @@ function tpUnseen(){return TP===P?devOn('unseen'):!!TP.unseen;}   /* v4.49 DEV N
 function tpMsg(t,c){if(TP===P)msg(t,c);else if(typeof netMsgG==='function')netMsgG(TP,t,c);}
 function updateMobs(dt){
   if(typeof netMobDolls==='function'&&netMobDolls(dt))return;   /* v4.48 vieras: isännän olennot nukkeina (netmobs.js) */
-  refreshFire(dt);
+  refreshFire(dt);mobDespawnTick(dt);   /* v4.65 poistuminen (mobrules.js) */
   const mpT=typeof netMobTgt==='function';
   for(let i=mobs.length-1;i>=0;i--){const m=mobs[i];HURT_K=m.def.ai==='boss'||m.def.ai==='rboss'?1.2:m.guard?1.8:1;
     if(m.dead){if(m.dunFogHid){m.dunFogHid=0;m.f.g.visible=true;}   /* v4.18 sumurajaus pois kuolinanimaatiolta */if(m.born!==undefined)bornEnd(m);if(m.fireFx||m.fireLight)stopBurn(m);m.deadT+=dt;if(mobDeathAnim(m,dt))mobRemove(m);continue;}   // v1.37 (kohta 23b): lössähtäminen / tuhka, < 10 s
     TP=mpT?netMobTgt(m):P;
     const d=m.def,dx=TP.pos.x-m.pos.x,dz=TP.pos.z-m.pos.z,dist=Math.hypot(dx,dz),dl=TP===P?dist:Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z);   /* dl = etäisyys omaan näkymään */
-    if(!m.dun&&m!==boss&&dist>120){mobRemove(m);continue;}
     // Piirtoetäisyyden ulkopuolella (sumun takana) mobia ei piirretä eikä animoida
     if(m!==boss&&!m.dun){const far=dl>scene.fog.far+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
     /* v4.18 SUORITUSKYKY: ulottuvuuden olennot (64–160 osaa kukin) piirrettiin 100+ m päästä, vaikka sumu peittää kaiken fog.far-rajalla (28–40 m) –
@@ -80,11 +79,12 @@ function updateMobs(dt){
     if(d.ai==='boss'){bossAI(m,dt,dx,dz,dist);continue;}
     if(d.ai==='rboss'){realmBossAI(m,dt,dx,dz,dist);continue;}
     const night=isNight()&&!TP.inDun;
-    const hostile=d.ai==='hostile'||(d.ai==='neutral'&&m.angry);
+    const calm=dayCalm(m);if(!TP.dead)dayCalmTick(m);   /* v4.65 sudet rauhallisia päivällä (mobrules.js) */
+    const hostile=d.ai==='hostile'&&!calm||(d.ai==='neutral'&&m.angry);
     const aggroR=(d.aggro||12)*(night?1.35:1)*(TP.crouch?.5:1);
     // Näköyhteys (välimuistissa, tarkistus ~5 kertaa sekunnissa): ilman sitä ei aloiteta eikä jatketa jahtia.
     // v2.98 teltassa (TP.inTent) olennot eivät näe pelaajaa kuin aivan vierestä (TENT_SEE), kuten seinien takaa
-    m.losT=(m.losT||0)-dt;if(m.losT<=0){m.losT=.2+Math.random()*.1;m.los=dist<45&&!tpUnseen()&&!(TP.inTent&&dist>TENT_SEE)&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true);if(m.los&&m.state==='chase'){m.seenT=playTime;m.lastPX=TP.pos.x;m.lastPZ=TP.pos.z;}}   // v2.08: suljettu ovi estää näkemisen (lasi ei)
+    m.losT=(m.losT||0)-dt;if(m.losT<=0){m.losT=.2+Math.random()*.1;m.los=dist<45&&!tpUnseen()&&!(TP.inTent&&dist>TENT_SEE)&&mobSees(m);   /* v4.65 ikkunat ja raot umpinaisia */if(m.los&&m.state==='chase'){m.seenT=playTime;m.lastPX=TP.pos.x;m.lastPZ=TP.pos.z;}}   // v2.08: suljettu ovi estää näkemisen (lasi ei)
     // v2.15 DEV Näkymätön: olennot eivät näe eivätkä kuule pelaajaa; jahti ja suuttumus loppuvat, ellei pelaaja ole lyönyt alle 10 s sitten
     if(tpUnseen()&&playTime-(m.pHit??-99)>10){m.los=false;if(m.state==='chase'){m.state='idle';m.siege=null;m.thru=0;m.seenT=-99;m.wind=0;}m.angry=false;if(playTime-m.lastHit<10)m.lastHit=-99;}
     m.noLos=m.state==='chase'&&!m.los?(m.noLos||0)+dt:0;
@@ -120,6 +120,7 @@ function updateMobs(dt){
     if(d.temper){if(temperAI(m,dt,dx,dz,dist,hurt,night))continue;}
     else if(m.mom&&!m.mom.dead&&m.state!=='flee'&&dist2(m.pos.x,m.pos.z,m.mom.pos.x,m.mom.pos.z)>16){m.wander={x:m.mom.pos.x+(Math.random()-.5)*3,z:m.mom.pos.z+(Math.random()-.5)*3};m.t=1.5;}  // porsas seuraa emoa
     else if(m.orphan&&m.state!=='flee'){const L=mobs.find(o=>o.orphan===m.orphan&&!o.dead);if(L&&L!==m&&dist2(m.pos.x,m.pos.z,L.pos.x,L.pos.z)>9){m.wander={x:L.pos.x+(Math.random()-.5)*2.5,z:L.pos.z+(Math.random()-.5)*2.5};m.t=1.5;}}   // v2.14: orvot pysyvät laumana (seuraavat ensimmäistä)
+    if(calm&&dayWolfLook(m,dt,dx,dz,dist))continue;
     if(d.ai==='flee'){// säikähdysetäisyys: kävely 7 m, juoksu 16 m, ase kädessä ×1.4. Vahingoitettu pelkää 10 s.
       // Kyykyssä (v0.70): paikallaan ei huomata lainkaan; hiipiessä vain 1,5 m (eläin katsoo pelaajaa kohti) tai 0,9 m (selin), jotta
       // hiiviskelyisku ylettyy (aseen ulottuma ~2,3 m). Ennen kyykky = 3,5 m ja alle 4 m aina → eläin pakeni ennen kuin ylettyi lyömään.
@@ -143,17 +144,18 @@ function updateMobs(dt){
     if(m.state==='flee'){// pakosuunta pois pelaajasta satunnaisella poikkeamalla, vaihtuu 1.2–3 s välein
       const zig=d.per&&d.per.zig;m.fleeT=(m.fleeT||0)-dt;if(m.fleeT<=0){m.fleeT=zig?.35+Math.random()*.35:1.2+Math.random()*1.8;m.fleeA=(m.herdA??Math.atan2(-dx,-dz))+(Math.random()-.5)*(zig?2.2:hurt?1.6:.8);m.herdA=null;}
       tx=Math.sin(m.fleeA);tz=Math.cos(m.fleeA);spd=d.run;}
+    else if(m.state==='chase'&&m.siege&&!siegeSees(m)){siegeGiveUp(m);}   /* v4.65 ei näköhavaintoa 2 s:iin → seinän hakkaus loppuu */
     else if(m.state==='chase'){
       // v1.90: pelaaja tulee ihan lähelle (alle 3,2 m) → jousikalmo keskeyttää vedon heti ja hakkaa miekalla (tavallinen lähihyökkäys)
       if(m.archer&&dist<=3.2&&m.aimT>0){m.aimT=0;m.atkCd=Math.min(m.atkCd,.25);}
       const ar=m.archer&&dist>3.2&&dist<22&&m.wind<=0?archerAI(m,dt,dx,dz,dist):null;   // v1.42 jousikalmo
       if(ar){if(ar.aim){tx=0;tz=0;}else{tx=dx;tz=dz;}spd=ar.spd;}else{
-      if(!m.siege&&!m.thru&&!m.los&&m.noLos>1&&dist<30&&m.wind<=0&&(m.sgT=(m.sgT||0)-dt)<=0){m.sgT=.5;m.siege=siegeTarget(m);if(m.siege)packAlert(m);}   // v2.08: ei näe (talossa) → piiritys (haku 0,5 s välein)
+      if(!m.siege&&!m.thru&&!m.los&&m.noLos>1&&dist<30&&m.wind<=0&&siegeSees(m)&&(m.sgT=(m.sgT||0)-dt)<=0){m.sgT=.5;m.siege=siegeTarget(m);if(m.siege)packAlert(m);}   // v2.08: ei näe (talossa) → piiritys (haku 0,5 s välein)
       if(m.lunge){}   // v2.25 karhun syöksy (bearLunge alla)
       else if(m.wind>0){m.wind-=dt;if(m.wind<=0){tgSnd(m,'huitaisu');if(mobReach(m,dist)<d.range+.25&&!TP.dead&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){const f=(Math.sin(m.yaw)*dx+Math.cos(m.yaw)*dz)/(dist||1);if(f>.5){mobHurtP(m,d.dmg,m.pos.x,m.pos.z);if(d.kb&&!TP.dead){TP.kbx=dx/(dist||1)*d.kb;TP.kbz=dz/(dist||1)*d.kb;TP.vy=Math.max(TP.vy,d.kb*.25);}}}m.atkCd=d.cd;}}
       else if(d.mobile&&m.f.animal&&m.atkCd<=0&&dist>d.range*.85&&dist<d.range+3.2*lungeK(m)&&playTime-(m.lgT??-9)>4&&!m.siege&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){m.lunge={t:0};m.lgT=playTime;}
       else if(mobReach(m,dist)<d.range+.2&&m.atkCd<=0&&losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)){m.wind=MOB_WIND;m.nAk=(m.nAk|0)+1;}   /* v4.48 iskulaskuri (vieraan nukke näyttää iskun) */
-      else if(!m.siege&&m.atkCd<=0&&mobReach(m,dist)<d.range+1&&!losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true))m.siege=siegeTarget(m);
+      else if(!m.siege&&m.atkCd<=0&&mobReach(m,dist)<d.range+1&&!losClear(m.pos.x,mobEyeY(m),m.pos.z,TP.pos.x,TP.pos.y+1.3,TP.pos.z,true)&&siegeSees(m))m.siege=siegeTarget(m);
       else if(dist>d.range*.8){tx=dx;tz=dz;spd=d.run;}
       // Piiritys: jos seinät estävät tien, mobi menee lähimmälle ovelle tai ikkunalle ja hajottaa sen (2× vahinko).
       if(m.siege&&!pieces.includes(m.siege)){m.breach={x:m.siege.x,z:m.siege.z};m.siege=null;m.thru=1;}   // v2.08: murtokohta muistiin (sisään ja ulos sitä kautta)
@@ -161,7 +163,7 @@ function updateMobs(dt){
       // vaiheet: 1 = 1,8 m aukon ulkopuolelle (kiertää kulman), 2 = aukkoon, 3 = 1,5 m sisäpuolelle
       if(m.thru&&!m.siege&&m.breach){if(m.los&&m.thru>=2)m.thru=0;else{const lx=(m.lastPX??TP.pos.x)-m.breach.x,lz=(m.lastPZ??TP.pos.z)-m.breach.z,ll=Math.hypot(lx,lz)||1,o=m.thru===1?-1.8:m.thru===2?0:1.5,gx=m.breach.x+lx/ll*o,gz=m.breach.z+lz/ll*o;
         if(Math.hypot(gx-m.pos.x,gz-m.pos.z)<.8)m.thru=m.thru>=3?0:m.thru+1;else if(m.wind<=0){tx=gx-m.pos.x;tz=gz-m.pos.z;spd=d.run;}}}
-      if(!m.siege&&m.stuck>(m.thru?1.5:.5)&&m.wind<=0){m.siege=siegeTarget(m);if(m.siege)m.thru=0;}
+      if(!m.siege&&m.stuck>(m.thru?1.5:.5)&&m.wind<=0&&siegeSees(m)){m.siege=siegeTarget(m);if(m.siege)m.thru=0;}
       if(m.siege&&m.wind<=0){const sx=m.siege.x-m.pos.x,sz=m.siege.z-m.pos.z,sd=Math.hypot(sx,sz);
         if(sd<1.9){tx=sx;tz=sz;spd=0;if(m.atkCd<=0){damagePiece(m.siege,d.dmg*2,'mob');m.atkCd=d.cd;m.anim=.4;m.wind=0;}}else{tx=sx;tz=sz;spd=d.run;}}
       if(m.wind>0){spd=dist>d.range*.8?d.run:0;tx=dx;tz=dz;}   // v1.33 (kohta 14): kaikki lyövät liikkeestä, ei pysähtymistä
@@ -219,10 +221,10 @@ const SCARY_SPD=6.6,MOUNT_ZONES={mountain:1,tunturi:1,rakka:1};
 function nightId(){return dayT>.5?dayN:dayN-1;}
 /* v2.84 (käyttäjä) PELOTTAVAT ELÄINVARIANTIT: flags.missN = peräkkäiset yöt ilman unta sängyssä. Jos pelaaja ei ole nukkunut SCARY_MISS 2 yöhön,
    pelottava tulee varmasti seuraavana yönä (laskuri nollautuu, kun se tulee); muuten öisin SCARY_CH 10 % (ennen vuorilla 20 %, valvottu yö 100 %). */
-const SCARY_MISS=2,SCARY_CH=.1,SCARY_MISS_CH=.9;   // v2.99 valvotun jakson jälkeen 90 % (ennen varmasti)
+const SCARY_MISS=2,SCARY_CH=.05,SCARY_MISS_CH=.45;   // v4.65 käyttäjä: tuplasti harvemmin (ennen 10 % / 90 %)
 function nightRoll(){if(typeof netNightRoll==='function'&&netNightRoll())return;   /* v4.54 moninpeli: uni ja mörkö pelaajittain (netend.js) */
-  if(!isNight()){if(flags.nCur!=null){flags.missN=flags.sleptN===flags.nCur?0:Math.min(9,(flags.missN|0)+1);flags.nCur=null;}return;}
-  const n=nightId();if(flags.nCur!==n){flags.nCur=n;flags.nRollAt=.15+Math.random()*.6;flags.nRolled=0;}
+  if(!isNight()){if(flags.nCur!=null){tiredAdd('h',flags.sleptN===flags.nCur);flags.missN=flags.sleptN===flags.nCur?0:Math.min(9,(flags.missN|0)+1);flags.nCur=null;}return;}
+  const n=nightId();if(flags.nCur!==n){flags.nCur=n;flags.nRollAt=.15+Math.random()*.6;flags.nRolled=0;tiredNote(P);}
   if(flags.nRolled||P.dead||P.inDun)return;const into=dayT>.5?(dayT-.79)/.42:(dayT+.21)/.42;if(into<flags.nRollAt)return;
   flags.nRolled=1;const ch=(flags.missN|0)>=SCARY_MISS?SCARY_MISS_CH:SCARY_CH;if(Math.random()>=ch)return;
   if(spawnScary(true))flags.missN=0;}
@@ -279,7 +281,7 @@ function famStep(m,dt,dist){const F=m.fam,sow=F.sow;
   if(F.k==='root'&&!moving)headDown(m);   // v2.24: tonkiessa kärsä maahan asti
   animMob(m,dt);if(!moving||F.k==='nuzzle'&&m===sow)m.f.head.rotation.x+=hd;if(hop)m.f.g.position.y+=hop;return true;}
 // v2.16: olennon isku osuu pelaajaan → osumaääni (purema/kynsi/isku), vain jos vahinko meni läpi (ei torjuttu)
-function mobHurtP(m,dmg,x,z){if(TP!==P&&typeof netHurtG==='function'){netHurtG(TP,m,dmg*HURT_K,x,z);return;}   /* v4.48 kohde on vieras → hurt-viesti (netmobs.js) */const h=P.hp;P.lastMob={n:m.def.n,type:m.type,boss:m.def.ai==='boss'||m.def.ai==='rboss',t:playTime};hurtPlayer(dmg,x,z);   /* v2.73 kuolinsyy */if(P.hp<h||P.dead)tgHit(TG_HIT[m.type]||'isku',P.pos.x,P.pos.y+1.1,P.pos.z,clamp(tgSize(m),.85,1.15));}   // v2.22: osumat/-kansion kategoria
+function mobHurtP(m,dmg,x,z){dmg*=easyK(m)*tiredK(TP);   /* v4.65 kolme ensimmäistä yötä ja valvominen (mobrules.js) */if(TP!==P&&typeof netHurtG==='function'){netHurtG(TP,m,dmg*HURT_K,x,z);return;}   /* v4.48 kohde on vieras → hurt-viesti (netmobs.js) */const h=P.hp;P.lastMob={n:m.def.n,type:m.type,boss:m.def.ai==='boss'||m.def.ai==='rboss',t:playTime};hurtPlayer(dmg,x,z);   /* v2.73 kuolinsyy */if(P.hp<h||P.dead)tgHit(TG_HIT[m.type]||'isku',P.pos.x,P.pos.y+1.1,P.pos.z,clamp(tgSize(m),.85,1.15));}   // v2.22: osumat/-kansion kategoria
 /* v2.16 SYÖMINEN (TG_EAT, audio.js): rauhallinen eläin (ei vihainen, pelaaja yli 12 m, ei osumaa 10 s:iin) pysähtyy 20–50 s välein (55 %) syömään 3–6 s:
    pää alhaalla nyökkien, syömisääni lajin tavan mukaan (laidun, tonkiminen, rouskutus, nakerrus) – v2.23 silmukkana syömisen ajan. Pelaaja lähelle tai osuma keskeyttää. */
 function eatPlan(m,dt,dist){if(m.state!=='idle'||m.angry||m.fam||m.drink||m.born!==undefined||(dist<12&&!tpUnseen())||playTime-m.lastHit<10)return;
@@ -429,11 +431,13 @@ function shoreDir(m){const back=m.yaw+Math.PI;let best=back,bs=-1e9;for(let i=0;
     const h1=terrainH(m.pos.x+sx*1.5,m.pos.z+sz*1.5),h3=terrainH(m.pos.x+sx*3,m.pos.z+sz*3);if(h1<-.6)continue;const sc=Math.min(h1,h3)*.5-Math.abs(Math.atan2(Math.sin(a-back),Math.cos(a-back)));if(sc>bs){bs=sc;best=a;}}return best;}
 const MOB_DOWN_K=25,MOB_LAG_MAX=.25,MOB_SINK_MAX=.12;   // v3.84 maaston seuraus (moveMob)
 function moveMob(m,tx,tz,spd,dt){
+  const cv=spd===m.def.run?chaseV(m):undefined;   /* v4.65 jahtinopeus = pelaajan kävely (mobrules.js), muut kuten ennen */
   spd*=MOB_SPD;if(m.nbSpd)spd*=m.nbSpd;   /* v4.63 moninpelin pomo +15 % (netboss.js nbSpdSet) */
   // v0.83: Aarnimetsässä hirviöt ovat vihaisia ja liikkuvat 20 % nopeammin (biomi tarkistetaan sekunnin välein)
   if(!m.dun&&(m.bioT=(m.bioT||0)-dt)<=0){m.bioT=1;m.aarni=biomeHere(m.pos.x,m.pos.z)==='aarni';}
   if(m.aarni&&(m.def.ai==='hostile'||m.angry))spd*=1.2;
   if(m.def.stride)spd*=1.1;   // v0.92 harppovat hirviöt 10 % nopeampia
+  if(cv!==undefined)spd=cv;if(spd>0&&!m.lunge)spd*=easyK(m);/* loikan nopeus on mitoitettu matkan mukaan – ei hidasteta, muuten se jää aina vajaaksi */
   const l=Math.hypot(tx,tz);
   if(l>.01){const ty=Math.atan2(tx,tz);m.yaw=lerpAngle(m.yaw,ty,kExp(8,dt));}
   let vx=0,vz=0;if(l>.01&&spd>0){const sx=Math.sin(m.yaw),sz=Math.cos(m.yaw),uk=m.dun||m.fly?1:uphillK(m.pos.x,m.pos.z,sx,sz);vx=sx*spd*uk;vz=sz*spd*uk;}   // v2.20: ylämäki hidastaa (90° = puolet)
@@ -612,22 +616,22 @@ const SPAWN={
   meadow:{day:[['peura',.4],['karju',.25],['janis',.22],['emakko',.13]],night:[['susi',.4],['hiisi',.22],['peura',.2],['kettu',.18]]},
   forest:{day:[['hiisi',.34],['peura',.16],['karju',.14],['metso',.12],['hirvi',.08],['ilves',.06],['emakko',.08],['karhu',.04]],night:[['hiisi',.4],['susi',.34],['kettu',.1],['ilves',.08],['peura',.04],['karhu',.04]]},
   moor:{day:[['kalmo',.9],['karju',.1]],night:[['kalmo',.7],['susi',.3]]},
-  mountain:{day:[['susi',.4],['peura',.3],['poro',.3]],night:[['susi',1]]},
+  mountain:{day:[['susi',.12],['peura',.44],['poro',.44]],night:[['susi',1]]},
   beach:{day:[['karju',.5],['peura',.5]],night:[['susi',.6],['hiisi',.4]]},
-  aarni:{day:[['hiisi',.46],['susi',.28],['peura',.18],['karhu',.08]],night:[['susi',.5],['hiisi',.5]]},
+  aarni:{day:[['hiisi',.46],['susi',.1],['peura',.4],['janis',.2],['karhu',.06]],night:[['susi',.5],['hiisi',.5]]},
   // v0.82 uudet biomit (kohta 2 säätää päivä/yö-jakauman)
   koivu:{day:[['peura',.38],['janis',.26],['karju',.12],['metso',.1],['hirvi',.14]],night:[['susi',.35],['hiisi',.2],['peura',.25],['kettu',.2]]},
   suo:{day:[['karju',.3],['hiisi',.4],['hirvi',.3]],night:[['hiisi',.4],['susi',.3],['hirvi',.08],['suonakki',.22]]},   /* v1.97: Suonäkki syntyy myös tavallisesti öisin suolla (aiemmin vain yön pelottavana, jolloin sitä ei käytännössä tavannut) */
   kangas:{day:[['metso',.32],['peura',.22],['poro',.18],['karju',.16],['ilves',.12]],night:[['susi',.55],['hiisi',.22],['kettu',.13],['ilves',.1]]},
-  tunturi:{day:[['poro',.46],['janis',.12],['susi',.18],['ahma',.16],['karhu',.08]],night:[['susi',.75],['kettu',.1],['ahma',.15]]},
-  rakka:{day:[['poro',.4],['susi',.25],['janis',.15],['ahma',.1],['ilves',.1]],night:[['susi',.8],['ilves',.2]]},
+  tunturi:{day:[['poro',.46],['janis',.2],['susi',.08],['ahma',.16],['karhu',.08]],night:[['susi',.75],['kettu',.1],['ahma',.15]]},
+  rakka:{day:[['poro',.5],['susi',.1],['janis',.2],['ahma',.1],['ilves',.1]],night:[['susi',.8],['ilves',.2]]},
 };
 // v0.83 spawnaus (päivityslista kohta 2):
 // - YÖ: suurin osa (90 %) syntyy 55–85 m päähän ja vaeltaa omia reittejään (huomaa pelaajan tavallisesti); 10 % syntyy 20–30 m päähän,
 //   mieluiten puun tai kiven taakse (pelaajasta katsottuna), muuten avoimelle paikalle. Aarnimetsä vetää vihollisia: muualla ehdokas
 //   hyväksytään 55 %:n todennäköisyydellä, aarnimetsässä aina; pelaajan ollessa aarnimetsässä tahti 1,5 s ja raja 18.
 // - PÄIVÄ: eläimet kuten ennen; vihollisia enintään 2 (aarnimetsässä 3) ja vain tiheässä metsässä, suolla, kankaalla, nummella ja aarnimetsässä.
-const DAY_FOE_BIOMES={forest:1,suo:1,kangas:1,moor:1,aarni:1};
+// v4.65: päivän viholliset vain Aarnimetsässä ja Kalmannummella, harvoin (DAY_FOE_* mobrules.js).
 const _spN=[];
 function spawnSpot(night){
   if(night&&Math.random()<.1){// lähelle: puun/kiven taakse
@@ -646,14 +650,13 @@ function spawnFor(dt,L){const own=TP===P;let st=(own?spawnT:TP.spT||0)-dt;if(own
   const night=isNight(),inA=TP.zone==='aarni';st=night?(inA?1.2:1.9):2.5;if(own)spawnT=st;else TP.spT=st;   // v1.33: yöllä enemmän (tahti 2,5 → 1,9 s, raja 14 → 18)
   const G=L&&typeof netSpawnGroup==='function'?netSpawnGroup(L,st):null;if(G){if(own)spawnT=G.st;else TP.spT=G.st;}   /* v4.55 moninpeli: ryhmän rajat ja satunnainen tahti (netmobs.js) */
   const alive=mobs.filter(m=>!m.dun&&!m.dead&&m!==boss&&!m.guard&&(!L||dist2(m.pos.x,m.pos.z,TP.pos.x,TP.pos.z)<NM_CAP_R*NM_CAP_R));const cap=night?(inA?22:18):10;
-  if(alive.length>=(G?cap*G.kA:cap))return;
-  const dayFoes=alive.filter(m=>m.def.ai==='hostile').length,foeFull=G&&G.n>1&&dayFoes>=cap*G.kH;
+  if(alive.length>=mobCapFor(cap,G,L)||L&&mobTotal()>=MOB_MAX_ALL)return;
+  const dayFoes=alive.filter(m=>foeType(m.type,night)).length,dayTry=!night&&Math.random()<DAY_FOE_P,foeFull=G&&G.n>1&&dayFoes>=cap*G.kH;
   for(let tries=0;tries<6;tries++){const sp=spawnSpot(night);if(G&&!netSpawnSafe(sp,L))continue;const x=sp.x,z=sp.z;const h=terrainH(x,z);if(h<.5)continue;
     const b=biomeAt(x,z,h);const tbl=SPAWN[b];if(!tbl)continue;
     if(night&&b!=='aarni'&&!sp.near&&Math.random()>.55)continue;
     let list=night?tbl.night:tbl.day;if(foeFull)list=list.filter(([t])=>MOBDEF[t].ai!=='hostile');
-    if(!night){const foeOk=DAY_FOE_BIOMES[b]&&dayFoes<(b==='aarni'?3:2);if(!foeOk)list=list.filter(([t])=>MOBDEF[t].ai!=='hostile');
-      else if(b==='aarni'||b==='forest'||b==='suo')list=list.map(([t,p])=>[t,MOBDEF[t].ai==='hostile'?p*1.4:p]);}
+    if(!night){const foeOk=dayTry&&DAY_FOE_BIOMES[b]&&dayFoes<Math.round(DAY_FOE_CAP[b]*(G?G.kH:1));list=list.filter(([t])=>foeType(t,false)===!!foeOk);}   /* v4.65 */
     if(!list.length)continue;const tot=list.reduce((a,[,p])=>a+p,0);
     let r=Math.random()*tot,type=list[0][0];for(const [t,p] of list){if(r<p){type=t;break;}r-=p;}
     if(nearBase(x,z)||nearSite(x,z,50)||moorFightBlock(type,x,z))continue;

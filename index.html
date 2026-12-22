@@ -99,6 +99,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   'js/items.js?v=4.64',
   'js/audio.js?v=4.64',
   'js/models.js?v=4.64',
+  'js/skins.js?v=4.64',
   'js/bossmodels.js?v=4.64',
   'js/resources.js?v=4.64',
   'js/landmarks.js?v=4.64',
@@ -123,9 +124,12 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   'js/building.js?v=4.64',
   'js/environment.js?v=4.64',
   'js/forestrays.js?v=4.64',
+  'js/poses.js?v=4.64',
   'js/player.js?v=4.64',
+  'js/mobrules.js?v=4.64',
   'js/ai.js?v=4.64',
   'js/camera.js?v=4.64',
+  'js/caticons.js?v=4.64',
   'js/ui.js?v=4.64',
   'js/buildinfo.js?v=4.64',
   'js/progress.js?v=4.64',
@@ -133,7 +137,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   'js/save.js?v=4.64',
   'js/menubg.js?v=4.64',
   'js/ending.js?v=4.64','js/cycle.js?v=4.64',
-  'js/net.js?v=4.64','js/netchat.js?v=4.64','js/netplayers.js?v=4.64','js/networld.js?v=4.64','js/netmobs.js?v=4.64','js/netdev.js?v=4.64','js/netpvp.js?v=4.64','js/netboss.js?v=4.64','js/netchar.js?v=4.64','js/netdun.js?v=4.64','js/netend.js?v=4.64','js/netcoop.js?v=4.64','js/netmenu.js?v=4.64b','js/netqr.js?v=4.64',
+  'js/net.js?v=4.64','js/netchat.js?v=4.64','js/netplayers.js?v=4.64','js/networld.js?v=4.64','js/netmobs.js?v=4.64','js/netdev.js?v=4.64','js/netpvp.js?v=4.64','js/netboss.js?v=4.64','js/netchar.js?v=4.64','js/netdun.js?v=4.64','js/netend.js?v=4.64','js/netcoop.js?v=4.64','js/netmenu.js?v=4.64b','js/netqr.js?v=4.64','js/look.js?v=4.64',
   'js/mobile.js?v=4.64',
   'js/main.js?v=4.64'];</script>
 <script src="js/boot.js?v=4.64c"></script>
@@ -199,7 +203,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
   <h2>Rakenna</h2>
   <input id="buildSearch" class="search" type="search" placeholder="Hae rakennusosaa…" autocomplete="off" spellcheck="false">
   <div id="buildTabs"></div>
-  <p class="note" style="margin:0 0 10px">Rakentaminen vaatii työpenkin 20 metrin säteellä (paitsi työpenkki ja nuotio). <span class="kb">R</span> kääntää, <span class="kb">Shift+R</span> vaihtaa asentoa, <span class="kb">G</span> sivuttaiskohdistus, <span class="kb">H</span> pystykohdistus (<span class="kb">Q</span>/<span class="kb">Z</span> nostaa/laskee), <span class="kb">X</span> purkaa.</p>
+  <p class="note" style="margin:0 0 10px">Rakentaminen vaatii työpenkin 20 metrin säteellä (paitsi työpenkki ja nuotio). <span class="kb">R</span> kääntää, <span class="kb">Shift+R</span> vaihtaa asentoa, <span class="kb">G</span> vaihtaa kohdistusta (reuna = osa kiinnittyy katsomaasi osaan, jatko = portaat ja katto jatkuvat, vapaa = juuri tähtäämääsi kohtaan), <span class="kb">H</span> pystykohdistus (<span class="kb">Q</span>/<span class="kb">Z</span> nostaa/laskee), <span class="kb">X</span> purkaa.</p>
   <p class="note keep" id="bMobTip">Pidä sormea kortilla: esikatselu ja tiedot. Napautus valitsee osan.</p>
   <div class="cards" id="buildCards"></div>
 </div>
@@ -277,6 +281,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
       <button class="mbtn" id="bSave" hidden data-rune="ᛟ"><span class="bLbl">Tallenna nyt</span><small class="bh">Tallentuu myös automaattisesti 2 min välein</small></button>
       <button class="mbtn" id="bWorlds" data-rune="ᛗ"><span>Yksinpeli</span><small id="bWorldsS">Pelaa, nimeä tai aloita uusi maailma</small></button>
       <button class="mbtn" id="bNet" data-rune="ᛞ"><span>Moninpeli</span><small id="bNetS">Pelaa kavereiden kanssa: isännöi tai liity koodilla</small></button>
+      <button class="mbtn" id="bLook" data-rune="ᛘ"><span>Hahmo</span><small id="bLookS">Nimi, ulkonäkö ja väri</small></button>
       <button class="mbtn" id="bMenuToggle" data-rune="ᛊ">Asetukset<small class="bh">Näppäimet, grafiikka, ohjaus, ääni ja tallennus</small></button>
     </div>
     <div id="saveMsg" class="note"></div>

@@ -22,7 +22,7 @@ function fpV0(D){if(_fpV0[D])return _fpV0[D];let lo=1,hi=90;const th=35*Math.PI/
 const _fpT=new THREE.Vector3();
 // v3.29 optimointi: kärki lasketaan kerran ruudussa (updateMatrixWorld rekursiivisesti vain kerran); Low/Medium-ulkoasu FISH_LQ (settings.js applyGfx → fishLQSet)
 let FISH_LQ=false;const _fpTC={t:-1,v:new THREE.Vector3()};
-function fishLQSet(pi){FISH_LQ=pi>=0&&pi<=4;}
+function fishLQSet(lq){FISH_LQ=!!lq;}   /* v4.65 oma asetus SET.fishHQ */
 function fpTip(out){out=out||_fpT;if(_fpTC.t===playTime&&_fpTC.h===(typeof heldMesh!=='undefined'?heldMesh:null)&&_fpTC.px===P.pos.x&&_fpTC.pz===P.pos.z&&playTime>0)return out.copy(_fpTC.v);fpTip0(out);_fpTC.t=playTime;_fpTC.h=typeof heldMesh!=='undefined'?heldMesh:null;_fpTC.px=P.pos.x;_fpTC.pz=P.pos.z;_fpTC.v.copy(out);return out;}   // v3.34: avaimena myös pelaajan paikka (siirron jälkeen ei vanhaa kärkeä – KORJAUKSET 106)
 function fpTip0(out){if(typeof heldMesh!=='undefined'&&heldMesh&&heldMesh.userData.tip){heldMesh.updateMatrixWorld(true);heldMesh.userData.tip.getWorldPosition(out);}
   else if(typeof heldMesh!=='undefined'&&heldMesh){heldMesh.updateMatrixWorld(true);out.set(0,0,ROD_LEN-.1);heldMesh.localToWorld(out);}else out.set(P.pos.x,P.pos.y+1.6,P.pos.z);

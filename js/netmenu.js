@@ -25,7 +25,7 @@ function netMenuRender(){const el=$('#netView');if(!el)return;
   if($('#menu').dataset.view!=='net'&&el.childElementCount)return;   /* piirretään, kun näkymä avataan */
   const guest=NET.mode==='guest',host=NET.mode==='host',mm=listMeta('mp'),used=mm.filter(Boolean).length,free=mm.findIndex(x=>!x),sp=slotMeta(),lw=started?-1:lastWorld(mm);let h='';
   h+=`<div class="note netSt"${NET.st?'':' hidden'}>${esc(NET.st)}</div>`;
-  h+=`<div class="netBox netTop${host&&typeof NETQ!=='undefined'&&NETQ.bw?' qrBig':''}"><div class="netSec netMe"><span class="netLbl">Nimesi</span><input id="netName" class="search" maxlength="${NET_NAME_MAX}" placeholder="Seikkailija" value="${esc(netCleanName(pNameDef()))}"><span class="note">Näkyy muille pelaajille ja chatissa.</span></div>`;
+  h+=`<div class="netBox netTop${host&&typeof NETQ!=='undefined'&&NETQ.bw?' qrBig':''}"><div class="netSec netMe"><span class="netLbl">Nimesi</span><input id="netName" class="search" maxlength="${NET_NAME_MAX}" placeholder="Kirjoita nimesi" value="${esc(netCleanName(pNameDef()))}">${typeof lookCardHtml==='function'?lookCardHtml('bNetLook'):''}<span class="note">Nimi, hahmo ja väri näkyvät muille heti.</span></div>`;
   if(host)h+=`<div class="netSec netRoom${NET.locked?' locked':''}${typeof netQrHtml==='function'?' hasQr'+(NETQ.bw?' qrBig':''):''}">${typeof netQrHtml==='function'?netQrHtml():''}<span class="netLbl">${NET.locked?'Pelisi on lukittu':'Pelisi on auki'} · ${esc((mm[curSlot]||{}).name||'')}</span>`
     +`<div class="netCodeRow"><b class="netCode" id="netCode" title="Maailman liittymiskoodi">${NET.code}</b><button class="btn" id="bNetCopy">Kopioi koodi</button>${typeof netQrHtml==='function'?'<button class="btn" id="bNetLink" title="Linkki avaa pelin ja liittää kaverisi suoraan">Kopioi liittymislinkki</button>':''}`
     +`<button class="btn" id="bNetNewCode"${NET.busy?' disabled':''} title="Vanha koodi lakkaa toimimasta. Pelissä olevat jatkavat.">Uusi koodi</button><button class="btn${NET.locked?' pri':''}" id="bNetLock">${NET.locked?'Avaa lukko':'Lukitse'}</button><button class="btn" id="bNetStop">Sulje moninpeli</button></div>${nmPlayers()}<div class="netCodeRow"><button class="btn" id="bNetReg" title="Hahmot, siirtokoodit ja varmuuskopio-oikeudet">Pelaajat ja oikeudet</button></div>`
@@ -47,10 +47,10 @@ function netMenuRender(){const el=$('#netView');if(!el)return;
   h+=`<details class="netAdv"${MADV.mp?' open':''} data-adv="mp"><summary>Lisäasetukset</summary>${!guest&&free>=0&&DEV?madvSeed('netNewSeed'):''}<label>Yhteyspalvelin <input id="netHostIn" class="search" placeholder="tyhjä = PeerJS-pilvi (oletus)" value="${esc((()=>{try{return localStorage.getItem('hmo_nethost')||'';}catch(e){return '';}})())}"></label>
     <span class="note">Selaimet yhdistetään suoraan toisiinsa. Palvelin vain auttaa niitä löytämään toisensa. Muuta vain, jos oletus lakkaa toimimasta.</span></details>`;
   const sc=nmScroller(el),st=sc?sc.scrollTop:0;el.innerHTML=h;if(sc&&sc.scrollTop!==st)sc.scrollTop=st;   /* v4.58 vieritys pysyy uudelleenpiirrossa (kortit eivät hyppää) */
-  nmBind(el);madvBind(el);if(typeof netQrBind==='function')netQrBind(el);}   /* v4.57 QR ja liittymislinkki */
+  nmBind(el);madvBind(el);if(typeof catHeads==='function')catHeads(el);if(typeof netQrBind==='function')netQrBind(el);}   /* v4.57 QR ja liittymislinkki */
 function nmScroller(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowY;if((o==='auto'||o==='scroll')&&e.scrollHeight>e.clientHeight)return e;}return null;}
-function nmBind(el){const q=s=>el.querySelector(s);
-  {const n=q('#netName');nmInp(n,()=>n.blur());if(n)n.onchange=()=>{const v=netCleanName(n.value);if(!v)return;pNameDef(v);if(netOn()){netRename(v);netStatus(`Nimesi on nyt ${v}.`);}};}   /* v4.46 nimen vaihto myös kesken pelin */
+function nmBind(el){const q=s=>el.querySelector(s);{const b=q('#bNetLook');if(b)b.onclick=lookOpen;}   /* v4.65 hahmon muokkaus */
+  {const n=q('#netName');nmInp(n,()=>n.blur());if(n)n.onchange=()=>{const v=netCleanName(n.value);if(!v)return;pNameDef(v);if(typeof lookFace==='function')lookFace();if(netOn()){netRename(v);netStatus(`Nimesi on nyt ${v}.`);}};}   /* v4.46 nimen vaihto myös kesken pelin */
   {const c=q('#netJoinC'),b=q('#bNetJoin');if(c){nmInp(c,()=>b.click());c.oninput=()=>{const v=netCleanCode(c.value);if(v!==c.value)c.value=v;};}
     const tci=q('#netTcC');if(tci){nmInp(tci,()=>b.click());tci.oninput=()=>{const v=netCleanCode(tci.value),f=v.length>3?v.slice(0,3)+'-'+v.slice(3):v;if(f!==tci.value)tci.value=f;};}
     {const dt=q('details.netTcIn');if(dt)dt.ontoggle=()=>{NETM.tcOpen=dt.open;};}
@@ -127,7 +127,7 @@ function nmLeave(why,own){let f=$('#netFade');if(!f){f=document.createElement('d
     try{if(window.__mus&&window.__mus.menu)window.__mus.menu();}catch(e){}
     f.classList.remove('on');setTimeout(()=>{f.hidden=true;NET.ending=false;NET.kicked=false;if(!own)keyDialog(kk?'Poistettu pelistä.':'Yhteys katkesi.',NET.reCode?[['Yhdistä uudelleen',nmRejoin],['OK',null]]:[['OK',null]],'Syy: '+(why||'tuntematon.'));},NM_OUT*1000);},(NM_FADE+NM_HOLD)*1000);}
 /* v4.53 vaihe 6: yhteyden palautus – sama koodi uudelleen (netJoin lataa sivun ja liittyy; oma hahmo palaa netchar.js:n pidosta tai omasta selaimesta) */
-function nmRejoin(){const c=NET.reCode;if(!c||NET.busy||NET.mode!=='off')return;if(!nmNeedName())return;setMenuView('net');
+function nmRejoin(){const c=NET.reCode;if(!c||NET.busy||NET.mode!=='off')return;setMenuView('net');
   netJoin(c,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();});netMenuRender();}
 /* v4.51 käyttäjä: Lisäasetukset-laatikko sekä yksin- että moninpelin maailmalistaan (DEV-seed ja tarvittaessa muut harvoin tarvittavat asetukset).
    Auki/kiinni-tila säilyy valikon uudelleenpiirrossa (MADV). Yksinpelissä laatikko näkyy vain, kun siinä on jotain. */

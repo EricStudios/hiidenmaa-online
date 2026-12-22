@@ -217,8 +217,8 @@ function tkPakkiCarry(o,from){if(invCount('kalapakki')){msg('Vain yksi pakki ker
   const s={id:'kalapakki',n:1,q:1,box:o.box,lv:o.lv||0};inv[i]=s;for(const x of inv)if(x&&x!==s&&x.eq&&equipGroup(ITEMS[x.id].cat)==='offhand')x.eq=false;{const w=equipped('weapon');if(w&&(ITEMS[w.id].cat==='bow'||virvHeld(w)))w.eq=false;}s.eq=true;
   if(from==='ground'){const L=pakkiList(),j=L.indexOf(o);if(j>=0)L.splice(j,1);const e=PKW.list.find(e=>e.o===o);if(e){scene.remove(e.m);const k=interactables.indexOf(e.it);if(k>=0)interactables.splice(k,1);PKW.list.splice(PKW.list.indexOf(e),1);}}
   invDirty=true;updateGear();sfx('pickup');msg('Nostit kalastuspakin vasempaan käteen.');return true;}
-// laske pakki maahan (pisteeseen) – vain maastoon, ei vedeen tai rakennusten päälle
-function tkPakkiPlace(s,x,z){const y=terrainH(x,z);if(y<water.position.y+.05){msg('Pakkia ei voi laskea veteen.','warn');return false;}
+// laske pakki katsottuun pintaan: maa, kivi tai minkä tahansa kerroksen lattia (v4.65), ei veteen
+function tkPakkiPlace(s,x,z,fy){const y=groundAt(x,z,.12,fy??P.pos.y);if(y<water.position.y+.05){msg('Pakkia ei voi laskea veteen.','warn');return false;}
   const o=pakkiNorm({x,y,z,ry:camYaw+Math.PI,box:s.box||[],lv:s.lv||0});if(!(typeof netClaim==='function'&&netClaim('pkput',o.x+','+o.z,()=>{},o))){pakkiList().push(o);tkPakkiSpawn(o);}   /* v4.47 moninpeli: isäntä lisää */const i=inv.indexOf(s);if(i>=0)inv[i]=null;s.eq=false;invDirty=true;updateGear();tkSnd('pakki_kiinni')||plSnd('kaytto','poiminta',{v:.5,p:.8});return true;}
 function tkPakkiDrop(s){if(P.inDun)return false;const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);return tkPakkiPlace(s,P.pos.x+fx*.9,P.pos.z+fz*.9);}
 function tkPakkiFilter(){const o=curChest&&curChest.pakki;if(!o)return;let bad=0;o.box.forEach((b,i)=>{if(b&&!tkPakkiOk(b.id)){const j=inv.indexOf(null);if(j>=0){inv[j]=b;o.box[i]=null;bad++;}}});
@@ -239,9 +239,8 @@ function tkPrimary(w){if(P.inDun||state!=='play')return false;const t=lookTarget
   if(t&&t.kind==='piece'&&t.p.t==='kalapoyta'){if(typeof netPieceTx==='function'&&netPieceTx(t.p,()=>{const lo=lookTarget;lookTarget=t;try{tkPrimary(w);}finally{lookTarget=lo;}}))return true;   /* v4.47 moninpeli: tapahtuma (ei kahta pakkia) */const d=t.p.data;if(d.pk&&!hold){if(tkPakkiCarry(d.pk,'table')){d.pk=null;tkTableVis(t.p);}return true;}
     if(hold&&!d.pk){d.pk=pakkiNorm({box:o.box||[],lv:o.lv||0});const i=inv.indexOf(o);if(i>=0)inv[i]=null;o.eq=false;invDirty=true;updateGear();tkTableVis(t.p);tkSnd('pakki_kiinni');msg('Pakki pöydällä.');return true;}}
   if(!hold||FS.st!=='idle'||(w.id&&w.cat!=='rod'))return false;   // vasara, lapio ym. toimivat normaalisti
-  const {o:ro,d}=camRay(),tt=marchTerrain(ro,d,14);if(tt!=null){const x=ro.x+d.x*tt,z=ro.z+d.z*tt,y=terrainH(x,z);
-    if(dist2(x,z,P.pos.x,P.pos.z)<3.6*3.6&&Math.abs(y-P.pos.y)<1.4&&y>water.position.y+.05){tkPakkiPlace(o,x,z);msg('Laskit kalastuspakin maahan.');return true;}}
-  if(w.id===null){msg('Katso maata edessäsi.','warn');return true;}return false;}
+  const c=aimGround(3.6);if(c&&(!c.p||c.ny>.7)&&c.y>water.position.y+.05&&Math.abs(c.y-P.pos.y)<1.6){if(tkPakkiPlace(o,c.x,c.z,c.y))msg(c.p?'Laskit kalastuspakin lattialle.':'Laskit kalastuspakin maahan.');return true;}
+  if(w.id===null){msg('Katso maata tai lattiaa edessäsi.','warn');return true;}return false;}
 /* ---------------- KALASTAJAN PÖYTÄ ---------------- */
 function tkTableMesh(g){const W=MAT.wood,dk=mat(0x4a3420),top=bx(1.8,.08,.8,W,0,.86,0);g.add(top);
   for(const [x,z] of [[-.8,-.32],[.8,-.32],[-.8,.32],[.8,.32]])g.add(bx(.08,.82,.08,dk,x,.41,z));g.add(bx(1.6,.05,.05,dk,0,.25,-.32),bx(1.6,.05,.05,dk,0,.25,.32));
@@ -315,7 +314,7 @@ function tkRender(){const el=document.getElementById('tkBody');if(!el||!tkCur)re
 function tkGut(){let fil=0,per=0;for(const id of Object.keys(FISH_DEF)){const n=invCount(id);if(!n)continue;const k=FISH_DEF[id].k;invRemove(id,n);fil+=n*(k>=2?3:k>1?2:1);per+=n;}
   if(!per)return;giveOrDrop('kalafilee',fil,P.pos.x,P.pos.y+1,P.pos.z);giveOrDrop('perkeet',per,P.pos.x,P.pos.y+1,P.pos.z);tkSnd('perkaus')||sfx('craft');msg(`Perkasit ${per} kalaa: ${fil} fileetä ja ${per} perkeet.`,'loot');bump('gut');}
 // v3.27 pakin koristeet ajan tasalle, kun sisältö muuttuu (maassa ja pöydällä; kädessä updateGear-avain)
-function tkDecoSync(){for(const e of PKW.list){const sg=pakkiSig(e.o.box);if(sg!==e.o._sig){scene.remove(e.m);const m=tkPakkiMesh(e.o.lv,false,e.o.box);m.position.copy(e.m.position);m.rotation.y=e.m.rotation.y;scene.add(m);e.m=m;e.o._sig=sg;}}
+function tkDecoSync(){for(const e of PKW.list){{const g=groundAt(e.o.x,e.o.z,.12,e.o.y);if(g<e.o.y-.08){e.o.y=g;e.m.position.y=g;e.it.y=g+.3;}}   /* v4.65 lattia purettu alta → putoaa */const sg=pakkiSig(e.o.box);if(sg!==e.o._sig){scene.remove(e.m);const m=tkPakkiMesh(e.o.lv,false,e.o.box);m.position.copy(e.m.position);m.rotation.y=e.m.rotation.y;scene.add(m);e.m=m;e.o._sig=sg;}}
   for(const p of pieces)if(p.t==='kalapoyta'&&p.data.pk&&pakkiSig(p.data.pk.box)!==p.data.pk._sig)tkTableVis(p);
   {const o=equipped('offhand');if(o&&o.id==='kalapakki'&&offKey&&offKey.split('#')[2]!==pakkiSig(o.box))updateGear();}}
 /* ---------------- HUD ---------------- */

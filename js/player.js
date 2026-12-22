@@ -238,6 +238,7 @@ function updatePlayer(dt){
     else offMesh.quaternion.identity();}
   // vyöllä roikkuva vasara heiluu askelten tahdissa ja kallistuu hieman taakse juostessa
   if(backHang){const hv2=Math.hypot(P.vel.x,P.vel.z);backHang.rotation.x=.05+Math.min(.22,hv2*.022)+Math.sin(P.walkPh*2)*.05*Math.min(1,hv2/4);/* > 0 = varren alapää taaksepäin, ei vartalon sisään */backHang.rotation.z=Math.sin(P.walkPh)*.06*Math.min(1,hv2/4);}
+  swimPoseMe(dt);   // v4.65 uinti (poses.js)
   limbCapture();   // v2.88 raajojen paikat (seuraavan ruudun törmäykseen)
   fig.g.visible=camDist>1.8;
   // torch light

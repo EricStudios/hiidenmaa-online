@@ -585,7 +585,10 @@ function nearPiece(t,x,z,r){for(const p of pieces)if(p.t===t&&dist2(p.x,p.z,x,z)
    materiaaleittain muutamaksi meshiksi (sama geometria, materiaali ja varjot → ulkoasu sama). Alle BM_NEAR m päässä yhdistäminen puretaan,
    joten lähellä kaikki toimii kuten ennen (osumat, purku, korjaus, ovet). Alkuperäiset meshit vain piilotetaan (säteen osumat toimivat
    piilotettuihinkin). Ei yhdistetä: tulet, säiliöt, ovet, lasit, hehkuvat ja renkaalliset osat. Vaurio tai osien muutos solussa → purku. */
-const BM_CELL=24,BM_FAR=70,BM_NEAR=60,BMC=new Map();
+/* v4.65 käyttäjä ("optimoi rakennuksia … eri presettien mukaan"): yhdistämisetäisyys esiasetuksen mukaan (SET.bldLod 30 / 45 / 70 m, oma kytkin Grafiikka-sivulla).
+   Kevyillä tasoilla kaukaa jäävät pois myös alle parin pikselin pikkuosat (naulat, tapit: bmTiny). Lähellä mikään ei muutu. */
+const BM_CELL=24,BMC=new Map();
+const bmFar=()=>clamp(+SET.bldLod||70,30,70),bmNear=()=>bmFar()-10,bmTiny=()=>{const f=bmFar();return f<=30?.045:f<=45?.03:0;};
 function bmOk(p){if(p._bmOk!==undefined)return p._bmOk;let ok=!isFirePiece(p.t)&&!PIECES[p.t].store&&!p.ring&&p.t!=='pelto'&&p.t!=='kohopenkki'&&p.t!=='kalanaulakko'&&p.t!=='palkintotaulu'&&p.t!=='savustin'&&p.t!=='kalapoyta';   /* v3.06 pellon kasvit vaihtuvat */
   if(ok)p.mesh.traverse(o=>{const u=o.userData;if(u.flame||u.food||u.leaf||u.glass||u.glow||u.lid)ok=false;if(o.isMesh&&(Array.isArray(o.material)||o.material.transparent))ok=false;});return p._bmOk=ok;}
 const _bmN3=new THREE.Matrix3(),_bmV=new THREE.Vector3();
@@ -599,11 +602,12 @@ function bmBuild(e){let n=0;const gs=e.list.map(o=>{const g=o.geometry.index?o.g
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));
   if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));bg.computeBoundingSphere();
   const m=new THREE.Mesh(bg,e.m);m.castShadow=e.cast;m.receiveShadow=e.recv;m.matrixAutoUpdate=false;m.userData.bmerged=1;return m;}
-function bmMerge(key,list,cx,cz){const G=new Map(),hid=[];
+function bmMerge(key,list,cx,cz){const G=new Map(),hid=[],tiny=bmTiny();
   for(const p of list){p.mesh.updateMatrixWorld(true);p.mesh.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;for(let q=o;q&&q!==p.mesh;q=q.parent)if(!q.visible)return;
+    if(tiny){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<tiny){hid.push(o);return;}}
     const m=o.material,uv=!!(m.map&&o.geometry.attributes.uv),col=!!(m.vertexColors&&o.geometry.attributes.color),k=m.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+(uv?1:0)+(col?1:0);
     let e=G.get(k);if(!e){e={m,cast:o.castShadow,recv:o.receiveShadow,uv,col,list:[]};G.set(k,e);}e.list.push(o);});}
-  const meshes=[];for(const e of G.values()){if(e.list.length<2)continue;const m=bmBuild(e);scene.add(m);meshes.push(m);for(const o of e.list){o.visible=false;hid.push(o);}}
+  const meshes=[];for(const o of hid)o.visible=false;for(const e of G.values()){if(e.list.length<2)continue;const m=bmBuild(e);scene.add(m);meshes.push(m);for(const o of e.list){o.visible=false;hid.push(o);}}
   BMC.set(key,{x:cx,z:cz,meshes,hid,pcs:list.slice(),dmg:list.map(p=>p.dmgLv)});}
 function bmUnmerge(key){const c=BMC.get(key);if(!c)return;for(const m of c.meshes){scene.remove(m);m.geometry.dispose();}for(const o of c.hid)o.visible=true;BMC.delete(key);}
 function bmUnmergeAll(){for(const k of [...BMC.keys()])bmUnmerge(k);}
@@ -612,7 +616,7 @@ function bmTick(){bmDirty=false;if(!SET.mergeSt||typeof pieces==='undefined'){if
   _bmCells.clear();for(const p of pieces){if(!p.mesh||!bmOk(p))continue;const k=Math.floor(p.x/BM_CELL)+','+Math.floor(p.z/BM_CELL);let a=_bmCells.get(k);if(!a)_bmCells.set(k,a=[]);a.push(p);}
   const px=P.pos.x,pz=P.pos.z,fv=scene.fog.far+25+BM_CELL;
   for(const [k,c] of [...BMC]){const cur=_bmCells.get(k)||[],same=cur.length===c.pcs.length&&cur.every((p,i)=>p===c.pcs[i]&&p.dmgLv===c.dmg[i]&&p.mesh.parent);
-    if(!same||dist2(px,pz,c.x,c.z)<BM_NEAR*BM_NEAR){bmUnmerge(k);continue;}const v=!P.inDun&&dist2(px,pz,c.x,c.z)<fv*fv;for(const m of c.meshes)m.visible=v;}
+    if(!same||dist2(px,pz,c.x,c.z)<bmNear()**2){bmUnmerge(k);continue;}const v=!P.inDun&&dist2(px,pz,c.x,c.z)<fv*fv;for(const m of c.meshes)m.visible=v;}
   /* yksi uusi solu kerrallaan (ei nykäisyä isoista tukikohdista) */
   for(const [k,list] of _bmCells){if(BMC.has(k)||list.length<2)continue;const [ix,iz]=k.split(',').map(Number),cx=(ix+.5)*BM_CELL,cz=(iz+.5)*BM_CELL;
-    if(dist2(px,pz,cx,cz)>BM_FAR*BM_FAR){bmMerge(k,list,cx,cz);const c=BMC.get(k),v=!P.inDun&&dist2(px,pz,cx,cz)<fv*fv;for(const m of c.meshes)m.visible=v;break;}}}
+    if(dist2(px,pz,cx,cz)>bmFar()**2){bmMerge(k,list,cx,cz);const c=BMC.get(k),v=!P.inDun&&dist2(px,pz,cx,cz)<fv*fv;for(const m of c.meshes)m.visible=v;break;}}}
