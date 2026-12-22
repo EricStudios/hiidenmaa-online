@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.63';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.64';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -599,7 +599,7 @@ function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!sav
    taustalle jäänyt välilehti voidaan tappaa ilman pagehidea). Ei uudelleenlatauksessa (reloading: polku tallentaa itse), ei Poistu-napin jälkeen,
    ei kuolleena (kuten Poistu-napin painallus), ei poistettuun maailmaan (tallennusavain puuttuu) – KORJAUKSET 170. Väli vähintään UNLOAD_SAVE_GAP s. */
 const UNLOAD_SAVE_GAP=5;let unloadSaveT=-1e9;
-function unloadSave(){if(!started||reloading||QUIT.closing||P.dead)return false;const n=performance.now();if(n-unloadSaveT<UNLOAD_SAVE_GAP*1000)return false;
+function unloadSave(){if(!started||reloading||QUIT.closing)return false;   /* v4.64 myös kuolleena (serialize → herätyspaikka) */const n=performance.now();if(n-unloadSaveT<UNLOAD_SAVE_GAP*1000)return false;
   let has=false;try{has=curSlot>=0&&localStorage.getItem(listKey(curList,curSlot))!==null;}catch(e){}if(!has)return false;   /* poistettu maailma (deleteSlot): slotMeta() palauttaisi rivin, joten katsotaan itse tallennus */unloadSaveT=n;let ok=false;try{ok=!!saveGame(true);if(ok)saveT=0;}catch(e){}return ok;}
 addEventListener('pagehide',unloadSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)unloadSave();});
 /* v3.02 käyttäjä: ei varmistusikkunaa – nappia pidetään pohjassa QUIT_HOLD (1 s); painalluksen alussa peli tallentuu heti (jos käynnissä),

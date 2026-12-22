@@ -3,7 +3,7 @@
    vasta sitten latausnäyttö ja pelin skriptit. Ennen jakso pyöri pelin latauksen päällä, jolloin häivytykset pätkivät. Pelin skriptit
    esiladataan taustalla (<link rel=preload>) ja ajetaan yksi kerrallaan pienellä tauolla, jotta riimut ehtivät syttyä näkyvästi.
    Välilyönti, Enter tai napsautus ohittaa koko jakson (ja testin) ja vie suoraan latausnäyttöön. */
-window.__BJV='4.63';
+window.__BJV='4.64';
 (function(){
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
@@ -120,7 +120,10 @@ window.__BJV='4.63';
         de.appendChild(el);}
       if(el)el.classList.toggle('on',on);if(on&&FIT.on)fitHint(false);
       if(on)try{if(typeof state!=='undefined'&&state==='play'&&typeof pauseGame==='function')pauseGame();}catch(e){}}
-    function portCheck(){portHint(portWant());}ROT.portCheck=portCheck;
+    /* v4.64 käyttäjä 17.12.: ilmoitus vasta, kun pystyasento on jatkunut PORT_DELAY ms (ei välähdä käännettäessä); vaakaan → heti pois */
+    var PORT_DELAY=3000;
+    function portCheck(){var w=portWant(),n=performance.now();if(!w){PORT.since=0;portHint(false);return;}if(PORT.on)return;
+      if(!PORT.since)PORT.since=n;var left=PORT_DELAY-(n-PORT.since);if(left>0){if(!PORT.tm)PORT.tm=setTimeout(function(){PORT.tm=0;portCheck();},left+30);return;}portHint(true);}ROT.portCheck=portCheck;
     function fitBurst(){FIT.t0=performance.now();FIT_BURST.forEach(function(ms){setTimeout(fitCheck,ms);});}
     ROT.fitCheck=fitCheck;fitCheck();fitBurst();setInterval(fitCheck,FIT_POLL);
     addEventListener('orientationchange',fitBurst);addEventListener('pageshow',fitBurst);addEventListener('load',fitBurst);

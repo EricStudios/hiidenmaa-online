@@ -97,6 +97,14 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.64 (m0.21) – kyykky/kilpi/uni muille kuten omalla, herätyspaikka heti kuollessa, pystyilmoituksen viive (käyttäjä 17.12.):**
+  1. **Kyykky, kilpi ja uni muille kuten omalla (käyttäjä 17.12.):** netplayers.js `npAnim`: kyykky pehmeästi `o.cK` (kExp 9; reidet −1, polvet 1,8, lantio −0,3,
+     runko 0,1, kyykkyaskeleet, kädet sivuilla `o.zA` → npLife), torjunta `o.bK` (kExp 10; vasen −1,05/−0,8, kyynärpää −1,2, kilpi eteen `npShieldFace`),
+     kyynärpäiden luonnollinen koukku kuten player.js. Mitattu nivel nivelestä (oma vs. nukke, ero < 0,2 rad): seisoo, kyykky, kilpi, kyykky+kilpi, sängyssä.
+  2. **Herätyspaikka heti kuollessa (käyttäjä 17.12.):** `respawnPos` (player.js) = oma sänky tai aloituspiste; kuolinruudun tullessa tallennus heti
+     (`saveGame` / vieras `ncSave(true)`), `serP` (save.js) tallentaa kuolleen herätyspaikkaan herätyksen arvoin, `unloadSave` myös kuolleena → sivun sulkeminen
+     kuolinruudussa ei palauta kuolinpaikkaa eikä kuolemaa edeltävää tilaa (tavarat hautakasassa). Vieras: `dead` hahmon tiedoissa → ncAfterLoad (ennallaan).
+  3. **Pystyasennon ilmoitus vasta 3 s:n jälkeen** (boot.js `PORT_DELAY` 3000, `PORT.since`/`PORT.tm`); vaakaan → heti pois.
 - **Versio 4.63 (m0.20) – poissa 20 s katkaisu, tönäisy ja äänet poissa olevalle, elävä seisonta muille (High+), tilat paluussa (käyttäjä 17.12.):**
   1. **Poissa yli `NAW_DROP` 20 s → isäntä katkaisee yhteyden** (`{t:'bye',why:'away'}`, chat "… oli poissa yli 20 s – yhteys katkaistiin."). Hahmo, paikka ja poissaolon
      tulos jäävät isännälle (`NAW.pend`, `nawCopyPos` päivittää hahmokopion paikan) → Yhdistä uudelleen jatkaa samasta kohdasta. Nimikyltin "· poissa" tummanpunaisena `NP_AW_COL`.
@@ -1244,6 +1252,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.64 = m0.21 (muiden asennot, herätyspaikka heti kuollessa, pystyilmoitus 3 s, 17.12.)
+- netplayers.js `o.cK`/`o.bK`/`o.zA`/`npShieldFace`; player.js `respawnPos`, save.js `serP` (kuollut → herätyspaikka); boot.js `PORT_DELAY` 3 s.
+  main.js `unloadSave` tallentaa myös kuolleena.
 
 ### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
 - netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;

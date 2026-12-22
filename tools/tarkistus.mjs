@@ -756,9 +756,9 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
       const sg=window.saveGame,st=started,cs=curSlot,dd=P.dead,qc=QUIT.closing,rl=reloading,ut=unloadSaveT;let n=0;window.saveGame=()=>{n++;return true;};
       try{started=true;QUIT.closing=false;reloading=false;P.dead=false;setCurSlot(0);const k=slotKey(0),had=localStorage.getItem(k);if(had===null)localStorage.setItem(k,'{}');
         const o=[];unloadSaveT=-1e9;o.push(unloadSave()===true);o.push(unloadSave()===false);unloadSaveT=-1e9;reloading=true;o.push(unloadSave()===false);reloading=false;
-        QUIT.closing=true;o.push(unloadSave()===false);QUIT.closing=false;P.dead=true;o.push(unloadSave()===false);P.dead=false;
+        QUIT.closing=true;o.push(unloadSave()===false);QUIT.closing=false;P.dead=true;unloadSaveT=-1e9;o.push(unloadSave()===true);P.dead=false;unloadSaveT=-1e9;   /* v4.64 kuolleena tallentuu herätyspaikkaan */
         const v=localStorage.getItem(k);localStorage.removeItem(k);o.push(unloadSave()===false);if(had!==null)localStorage.setItem(k,v);else localStorage.removeItem(k);
-        return o.every(x=>x)&&n===1||'suojaukset '+o.join(',')+' n='+n;}
+        return o.every(x=>x)&&n===2||'suojaukset '+o.join(',')+' n='+n;}
       finally{window.saveGame=sg;started=st;setCurSlot(cs);P.dead=dd;QUIT.closing=qc;reloading=rl;unloadSaveT=ut;}})()===true);
     ck('v4.22 rullavalinta: vasen syö/juo/pukee, niitty/koivikko tummempi, lopputekstit +10 %, palaminen näkyy palkissa, mobiilin rakennusesikatselu, valopylväät, osoitin ja HUD',(()=>{
       if(typeof wheelClick!=='function'||typeof wheelHand!=='function')return 'wheelClick';const so=SET.wheelHotbar,hs=hotSel,s0=inv[0],s1=inv[1],s2=inv[2],ph=P.hunger;
@@ -2427,12 +2427,14 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     for(const f of ['nbMpWorld','nbRealN','nbSpdSet','nbAfterCharge','nbChargeStep','nbChargeHold'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     for(const f of ['wakeTick','wakeWant','poolRelease'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
     for(const [f,k] of [[npDeathEnd,'poolRelease'],[corpseRemove,'poolRelease'],[updateSplats,'foT'],[endPlayerDeath,'poolRelease']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
+    for(const f of ['respawnPos','serP','npShieldFace'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
+    for(const [f,k] of [[respawn,'respawnPos'],[serP,'P.dead'],[npAnim,'o.cK'],[npAnim,'npShieldFace'],[npLife,'o.zA'],[playerDie,'saveGame(true)']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
     if(NB_HP_MIN_N!==2||NB_SPD_K!==1.15||NB_CH_FULL_P!==.8)e.push('pomovakiot');
     for(const [f,k] of [[moveMob,'m.nbSpd'],[bossAI,'nbAfterCharge'],[bossAI,'nbChargeStep'],[realmBossAI,'nbAfterCharge'],[realmBossAI,'nbChargeStep'],[nbHpN,'NB_HP_MIN_N'],[nbPlayerN,'nbRealN'],[bossChargePose,'a.ex']])if(!String(f).includes(k))e.push(f.name+' ≠ '+k);
     if(NET.mode==='off'&&curList!=='mp'&&nbHpN()!==1)e.push('yksinpelin pomo skaalautuu');
     if(CHAT_KEEP!==20||typeof chatWheel!=='function'||typeof chatExitKey!=='function')e.push('chat: 20 viestiä / rulla / poistumisnäppäimet');
     for(const f of ['nbMuTick','nbMusCtx','nbMuIn','nwBoltAnchor'])if(typeof window[f]!=='function')e.push('puuttuu '+f);
-    for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawn,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)'],[chatTick,'chatLost'],[chatRender,'bot']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
+    for(const [f,k] of [[musicCtx,'nbMusCtx'],[netBolt,'nwBoltAnchor'],[strikeBolt,'at.r'],[netCoopTick,'nbMuTick'],[respawnPos,'P.spawn'],[mobRemove,'stopBurn'],[netHostDrop,'netFishFall'],[ncStNow,'P.sit'],[ncStApply,'sitStart'],[igniteMob,'mobs.includes(m)'],[chatTick,'chatLost'],[chatRender,'bot']])if(!String(f).includes(k))e.push(f.name+' ei '+k);
     return e.length?e.join('; '):true;});
   t('v4.61 (m0.18) varmuuskopio (HM2 {bk,m,s}, .txt, tuonnin kysymykset jatka/kopio/tallennetaanko, vain isäntä tai oikeuden saanut), hahmorekisteri NCHR, siirtokoodi, nimi yksilöllinen',()=>{const e=[];
     for(const f of ['bkMake','bkRead','bkImport','bkSave','bkFind','bkCard','bkFileName','bkDownload','saveIOHtml','wireSaveIO','nchrIn','nchrOut','nchrPut','nchrLvl','nchrTcNew','nchrTcFind','nchrMove','nchrDataG','nchrBkSend','nchrOf','nchrEdit','netTcAsk','netBkAsk','nmRegDlg','nmTcMineHtml'])if(typeof window[f]!=='function')e.push('puuttuu '+f);

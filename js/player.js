@@ -447,7 +447,7 @@ function playerDie(){if((state==='paused'&&!pauseRun)||state==='intro'){P.hp=Mat
   if(typeof netDeathNote==='function')netDeathNote(cause);   /* v4.58 moninpeli: kaatuminen ja syy muiden chattiin (netpvp.js) */
   const bk=P.bossKill,bTip=bk&&bk.mp&&typeof ncoMercyTxt==='function'?ncoMercyTxt(bk):bk&&bk.c>=BOSS_TIP_MIN?(bk.c>=bk.mn?`<b>${bk.n} on voittanut sinut ${bk.c} kertaa.</b> Se ei enää palauta terveyttään – jatka siitä, mihin jäit!`:`<b>${bk.n} kaatoi sinut (${bk.c}/${bk.mn}).</b> Jos kaadut sille ${bk.mn} kertaa, se ei enää palauta terveyttään.`):'';
   P.bossKill=null;P.deathCause=null;P.voidDeath=false;
-  closeAllForDeath();setTimeout(()=>{closeAllForDeath();if(!P.dead)return;state='dead';releaseLock();deathScreen(cause,bTip,items.length>0);$('#deadS').hidden=false;$('#hud').hidden=true;},wd?3800:cause.k==='void'?1700:3200);   // v2.18 vedessä vajoaminen; v2.73 kaatuminen ja kamera ehtivät näkyä
+  closeAllForDeath();setTimeout(()=>{closeAllForDeath();if(!P.dead)return;state='dead';releaseLock();try{if(typeof NET!=='undefined'&&NET.mode==='guest'){if(typeof ncSave==='function')ncSave(true);}else saveGame(true);}catch(e){}   /* v4.64 heti kuollessa tallennus herätyspaikkaan */deathScreen(cause,bTip,items.length>0);$('#deadS').hidden=false;$('#hud').hidden=true;},wd?3800:cause.k==='void'?1700:3200);   // v2.18 vedessä vajoaminen; v2.73 kaatuminen ja kamera ehtivät näkyä
 }
 /* v2.73 KUOLINSYY: tyhjyys, tuli, kaatuva puu, putoaminen, viimeksi osunut olento (≤ 4 s, mobHurtP) tai lähin vihamielinen ≤ 12 m (pomojen iskut,
    ammukset), hukkuminen, nälkä, muu. */
@@ -527,13 +527,16 @@ function closeAllForDeath(){if(openPanel)closePanels(false,true);if(state==='pau
 function respawn(){if(!P.dead||state!=='dead')return;if(typeof deathDimReset==='function')deathDimReset();endPlayerDeath();gearUnlock();   /* v3.08 ruumis kloonataan ensin varusteineen */for(const g of graves)if(g.hid){g.hid=false;if(g.mesh)g.mesh.visible=true;}P.lifeStart=playTime;P.voidT=0;P.lastMob=null;   /* v2.73 */
   $('#deadS').hidden=true;$('#hud').hidden=false;P.dead=false;P.kbx=P.kbz=0;P.underT=P.drownT=0;P.swim=P.subm=false;P.hp=maxHp()*.6;P.stam=maxStam();P.hunger=Math.max(P.hunger,40);P.buffs={};P.wetT=0;
   if(P.inDun){P.inDun=false;P.realm=null;for(const m of [...mobs])if(m.dun)mobRemove(m);}
-  const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);
-  if(bed)P.pos.set(bed.x+1.3,groundAt(bed.x+1.3,bed.z,.3,bed.y+2),bed.z);else P.pos.set(LOC.spawn.x,terrainH(LOC.spawn.x,LOC.spawn.z),LOC.spawn.z);
+  {const q=respawnPos();P.pos.set(q.x,q.y,q.z);}
   /* v1.78: herätessä läheiset viholliset (≤ 35 m) katoavat savuna, jottei pelaaja kuole heti uudelleen. Pomot, vartijat ja
      ulottuvuuksien viholliset jäävät; eläimet jäävät, paitsi suuttunut neutraali. v4.48 moninpelin vieras: isäntä siivoaa (netRespawnG → respawnClear). */
   if(!(typeof netRespawnG==='function'&&netRespawnG(P.pos.x,P.pos.z)))respawnClear(P.pos.x,P.pos.z);
   fig.g.rotation.x=0;P.vy=0;state='play';requestLock();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&!bk.mp&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
 }
+/* v4.64 käyttäjä 17.12.: herätyspaikka (oma sänky tai aloituspiste) yhdestä paikasta. Sääntö voimaan heti kuollessa: kuolinruudun aikana tallennus
+   kirjoittaa pelaajan tähän paikkaan herätyksen arvoin (save.js serialize, DEATH_SAVE), joten sivun sulkeminen kuolleena ei palauta kuolinpaikkaa eikä kuolemaa edeltävää tallennusta. */
+function respawnPos(){const bed=pieces.find(p=>p.t==='sanky'&&P.spawn&&p.x===P.spawn.x&&p.z===P.spawn.z);
+  return bed?{x:bed.x+1.3,y:groundAt(bed.x+1.3,bed.z,.3,bed.y+2),z:bed.z}:{x:LOC.spawn.x,y:terrainH(LOC.spawn.x,LOC.spawn.z),z:LOC.spawn.z};}
 /* v4.48 herätyksen siivous omana funktionaan: moninpelissä isäntä siivoaa myös vieraan heräämispaikan (netmobs.js 'rsp') */
 function respawnClear(x,z){let n=0;for(const m of [...mobs]){if(m.dead||m.dun||m.guard||m===boss)continue;const ai=m.def.ai;if(ai==='boss'||ai==='rboss'||ai==='flee'||(ai==='neutral'&&!m.angry))continue;   // suuttunut neutraali (esim. karhu) katoaa myös
     if(dist2(m.pos.x,m.pos.z,x,z)<35*35){if(typeof smokePuff==='function')for(let k=0;k<3;k++)smokePuff(m.pos.x,m.pos.y+.6+k*.4,m.pos.z,1.2,.35);mobRemove(m);n++;}}
