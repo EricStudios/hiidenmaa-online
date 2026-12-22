@@ -247,6 +247,7 @@ function hurtPlayer(dmg,fx,fz){if((state==='paused'&&!pauseRun)||state==='intro'
   dmg*=HURT_K*cycDmgK();   // v3.89 herätetyt pomot iskevät kovempaa (cycle.js)
   if(P.dead||P.invul>0||P.spawnProt>0||godOn())return;
   let d=dmg;const dx=fx-P.pos.x,dz=fz-P.pos.z,l=Math.hypot(dx,dz)||1;
+  if(typeof oddNote==='function'&&!P.blocking)oddNote('hit');
   if(P.blocking){const facing=(Math.sin(P.yaw)*dx+Math.cos(P.yaw)*dz)/l;let sh=equipped('shield');if(sh&&!shieldOk(sh))sh=null;const blk=sh?ITEMS[sh.id].block*(1+.1*((sh.q||1)-1)):.3;
     if(facing>.2){const cost=d*(sh?SHIELD_COST[sh.id]||.9:.9);if(P.stam>=cost){P.stam-=cost;P.stamDelay=1;d*=1-Math.min(.95,blk);sfx('block');plSnd('lyonnit','torjunta');if(sh)shieldWear(sh);burst(P.pos.x+dx/l*.7,P.pos.y+1.2,P.pos.z+dz/l*.7,0xffe08a,6,3);}else{P.stam=0;P.stagger=1.2;msg('Torjunta murtui!','warn');}}}
   const a=equipped('armor');if(a)d*=20/(20+ITEMS[a.id].arm*armorK(a));   // v3.88 armorK: laatu + koristelu

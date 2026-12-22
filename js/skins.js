@@ -51,7 +51,7 @@ function skPouch(X,leather,dk,x,z,ry){const {B}=X,h=SK_HIP,G=new THREE.Group();G
   q(.13,.13,.055,leather,0,-.01,0);q(.136,.05,.07,dk,0,.05,.002);q(.03,.03,.02,skF(0xb08d57),0,.03,-.034);q(.02,.05,.012,dk,-.045,.075,.026);q(.02,.05,.012,dk,.045,.075,.026);}
 /* v4.65 käyttäjä: hahmon erottaa myös haarniska päällä → oma vyöhuivi, käsinauhat ja kuvio (rooli 'a' = vain haarniskan kanssa, haarniskan ulkopinnan päällä).
    k: 1 pitkä vyöliina ja riimulaatta, 2 kaksi lyhyttä nahkaliuskaa, 3 raidallinen liina, 4 sivusolmu, 5 kaulahuivi ja viisto liina */
-function skAcc(X,c1,c2,k){const {S,C,B}=X,h=SK_HIP,a=skF(c1),b=skF(c2),r=TAU;C('rig',.283,.283,.045,a,0,h+.053,0,1.2,.75,12,'a');for(const A of ['elbowL','elbowR'])C(A,.0785,.0765,.035,a,0,-.0775,0,1,1,9,'a');
+function skAcc(X,c1,c2,k){const {S,C,B}=X,h=SK_HIP,a=skF(c1),b=skF(c2),r=TAU;C('rig',.283,.283,.05,a,0,h+.0665,0,1.2,.75,12,'a');for(const A of ['elbowL','elbowR'])C(A,.0785,.0765,.035,a,0,-.0775,0,1,1,9,'a');
   if(k===1){B('rig',.15,.4,.014,a,0,h-.13,.236,-.05,0,0,'a');B('rig',.157,.03,.024,b,0,h-.31,.2455,-.05,0,0,'a');B('rig',.05,.06,.02,b,0,h-.02,.236,-.05,0,0,'a');}
   if(k===2)for(const sd of [-1,1]){B('rig',.07,.3,.014,a,sd*.055,h-.09,.234,-.05,0,sd*.1,'a');S('rig',sd*.07,h-.22,.246,.018,b,1,1,.6,6,'a');}
   if(k===3){B('rig',.2,.3,.014,a,0,h-.09,.234,-.05,0,0,'a');for(const x of [-.05,.05])B('rig',.022,.306,.024,b,x,h-.09,.2345,-.05,0,0,'a');}

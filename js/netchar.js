@@ -19,7 +19,7 @@
      vanha laite ei saa enää vanhaa hahmoaan – ei kopioita). Arvoesineet palaavat pelaajalle (NCH.kv), pidon aikana ne lasketaan pidetyiksi (netValHeld). */
 const NCH_KEEP_T=600,NCH_BK_T=5;   /* v4.53 katkenneen vieraan pito 10 min, varmuuskopio isännälle */
 const NCH_V=1,NCH_TICK=.5,NCH_FULL=15,NCH_SHARE_T=30,NCH_BOSS_R=60,NCH_GRAVE_R=6,NCH_GSCAN=.5,NCH_BUF=200;
-const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead','bdMine'];   /* v4.55 bdMine = omat pomokuolemat (armosääntö moninpelissä, netcoop.js) */
+const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','odd','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead','bdMine'];   /* v4.55 bdMine = omat pomokuolemat (armosääntö moninpelissä, netcoop.js) */
 const ncPf0=()=>({xp:0,cnt:{},ach:{},first:{},goal:0,gv:4,xpv:1,qv:2,tut:1,disc:{},runes:{},bio:{meadow:1},seen:{}});   /* uusi hahmo (tut 1: ei opastusta, joka pysäyttäisi) */
 const NCH={uid:'',wid:'',base:null,sig:'',t:0,full:NCH_FULL,fresh:false,dead:false,gv:null,gq:new Map(),gc:0,gm:new Map(),gn:0,gsT:0,gt:null,pi:new Map(),my:'',buf:[],keep:new Map(),bkT:0,bkS:'',kv:null};
 const ncOn=()=>typeof NET!=='undefined'&&NET.mode!=='off';

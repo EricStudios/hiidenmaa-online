@@ -531,6 +531,7 @@ function frame(now){
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
+    if(typeof oddHintTick==='function')oddHintTick(dt);
     if(typeof tutTick==='function')tutTick(dt);   // v2.71 opastus ja kertavinkit
     if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(wstepMax(),raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
     else if(state==='menu'&&MENU_V2_OFF)menuCamOld(dt);

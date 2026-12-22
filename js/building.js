@@ -272,7 +272,7 @@ function placeBuild(){
   if(!buildSel){togglePanel('build');return;}
   if(P.inDun&&(!P.realm||buildSel!=='tyopenkki')){msg(P.realm?'Ulottuvuuksissa ei voi rakentaa – vain työpenkin voi asettaa.':'Hautakummussa ei voi rakentaa.','warn');return;}   // v1.99
   if(!ghostPos||!ghost||!ghost.visible){if(P.inDun)msg('Tähtää lattiaan – työpenkki asetetaan vapaalle lattialle.','warn');return;}
-  if(!ghostOk){msg(lastInvalid||'Ei voi rakentaa tähän.','warn');return;}
+  if(!ghostOk){if(typeof oddNote==='function')oddNote('bad');msg(lastInvalid||'Ei voi rakentaa tähän.','warn');return;}
   const def=PIECES[buildSel];if(def.lvl&&playerLevel()<def.lvl){msg(`${def.n} aukeaa tasolla ${def.lvl}.`,'warn');return;}   // v3.02 rakennusosan tasovaatimus
   payReq(def.req);
   if(!(typeof netBuildG==='function'&&netBuildG(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,poseOf(buildSel))))addPiece(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,undefined,undefined,poseOf(buildSel));   /* v4.47 vieras: isäntä rakentaa (networld.js) */bump('built');xpFirst('b_'+buildSel,4);sfx('build');plSnd('rakentaminen','asetus',{pos:{x:ghostPos.x,y:ghostPos.y,z:ghostPos.z}});burst(ghostPos.x,ghostPos.y+.5,ghostPos.z,0x8a5a32,6,2);
