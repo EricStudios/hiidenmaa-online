@@ -1256,6 +1256,9 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ### v4.64 = m0.21 (muiden asennot, herätyspaikka heti kuollessa, pystyilmoitus 3 s, 17.12.)
 - netplayers.js `o.cK`/`o.bK`/`o.zA`/`npShieldFace`; player.js `respawnPos`, save.js `serP` (kuollut → herätyspaikka); boot.js `PORT_DELAY` 3 s.
   main.js `unloadSave` tallentaa myös kuolleena.
+- **Iso testi v4.64 (22.12., jäädytetty kopio):** tarkistus 471 OK, full157 kaikki 6 karttaa 0 virhettä, zfight OK, bktest 36 OK, pomot/chat/lammikot OK, nettest 221/222, netfps 21/22.
+  Kaksi satunnaista testikohtaa (eivät toistuneet: DEV pois 12/12, netfps uusinta KAIKKI OK). seedtest: kartta 1 seed 777777 rune3 varapaikalla kuten ennen.
+  Aja nettest yksin ja muuttumattomasta kopiosta (`git worktree`): rinnakkainen kuorma tai muokkaus kesken ajon → vieras kuolee luonnon olennolle ja loput kohdat kaatuvat ketjuna.
 
 ### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
 - netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;
