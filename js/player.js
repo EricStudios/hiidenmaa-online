@@ -156,7 +156,7 @@ function updatePlayer(dt){
    // v1.53: kävelyssä ei sivukeinuntaa, juoksussa ±2,6° (ennen ±4,4°); osa juoksun kallistuksesta eteenpäin askeltahdissa (|sin| · 2°)
    {const on=P.onGround&&!P.swim?Math.min(1,hv/4)*(1-K):0,tz=Math.sin(P.walkPh)*on*(.012*(1-runK)+.045*runK)+aK*sway2*.03;fig.rig.rotation.z=tz;   /* v1.68: kävelyssä pieni ±0,7° keinunta, AFK painonsiirto */fig.rig.rotation.x+=Math.abs(Math.sin(P.walkPh))*on*.035*runK;}}
   // Kädet: lasketaan tavoitekulmat ja siirrytään niihin pehmeästi (ei äkillisiä hyppyjä).
-  /* online 2.01 käyttäjä: kävelyssä kädet heiluvat vähemmän ja suoraan eteen–taakse; juoksu ennallaan */
+  /* v4.70 käyttäjä: kävelyssä kädet heiluvat vähemmän ja suoraan eteen–taakse; juoksu ennallaan */
   const aAmp=ARM_WALK+(.945-ARM_WALK)*runK;let tRx=sw*aAmp,tRz=0,tLx=-sw*aAmp,tLz=0,tSh=.35,rate=14,grip=false,eRo=null,eLo=null;
   if(runK>.3&&!P.atk&&!P.blocking&&!P.drawing){eRo=-1.15*runK;eLo=-1.15*runK;}   // juostessa kyynärpäät koukussa
   if(hv>.05&&!P.sit&&!(P.drawK>.01||P.blockK>.01)){const k=lerp(ARM_OUT_W,1,runK)*Math.min(1,hv/4)*(1-(SWS.k||0));tLz+=armOut(fig.armL.rotation.x,k);tRz-=armOut(fig.armR.rotation.x,k);}

@@ -48,7 +48,7 @@ function makeSarc(){const g=new THREE.Group(),B=(G,m,...a)=>{const o=bx(...a.sli
   lid.add(packG('sarc|l',()=>{const G=new THREE.Group();B(G,_chS,1.2,.1,2.3,0,-.049,0);B(G,_chS2,.86,.08,1.94,0,.04,0);B(G,_saRune,.08,.03,1.3,0,.09,0,false);B(G,_saRune,.34,.034,.08,0,.091,.36,false);return G;}));
   g.userData.lid=lid;return g;}
 function openLid(g,k=1){const l=g&&g.userData&&g.userData.lid;if(l)l.rotation.x=-1.95*k;}
-/* ---------- online 2.01 LÖYTÖARKKUJEN KANNET (käyttäjä: kerran avattu jää auki kaikille; sisällä jotain = raollaan, tyhjä = kokonaan auki) ----------
+/* ---------- v4.70 LÖYTÖARKKUJEN KANNET (käyttäjä: kerran avattu jää auki kaikille; sisällä jotain = raollaan, tyhjä = kokonaan auki) ----------
    Kannen asento luetaan suoraan sisällöstä flags.fc[avain], joka kulkee tallennuksessa ja moninpelissä muutenkin → ei omaa tilaa eikä viestejä.
    Vaihe s: 0 kiinni, 1 raollaan (sisällä jotain), 2 kokonaan auki (tyhjä tai oma ikkuna auki). Uusi löytöarkku → lidReg(avain, malli, laji).
    LID_POSE[laji] = asennot vaiheissa 0, 1, 2: [x, y, kierto x, kierto z] suhteessa kannen lepopaikkaan. */

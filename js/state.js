@@ -79,7 +79,7 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
   return hang;}
 /* v4.67 käyttäjä: selkätavarat kiinni selässä eri tilanteissakin – oma hahmo (player.js) ja muut (netplayers.js) samalla tavalla. v = vauhti, ph = askelvaihe, S = uinnin tila (poses.js).
    Juostessa vasaran varsi jää taakse ja kyynärpäät kiertävät kilven ja aseen; uidessa tavarat liukuvat hieman alas ja irti niskasta, jotta taakse kallistuva pää mahtuu. */
-/* online 2.01 juoksussa taaksepäin heilahtava käsi kiertää selässä olevan kilven ja aseen (ARM_OUT rad, b = heilahdus taakse); kävellessä samaa liikettä vain vähän (ARM_OUT_W).
+/* v4.70 juoksussa taaksepäin heilahtava käsi kiertää selässä olevan kilven ja aseen (ARM_OUT rad, b = heilahdus taakse); kävellessä samaa liikettä vain vähän (ARM_OUT_W).
    Oma hahmo: tavoitekulmiin (player.js armOut), muut: lisäys joka ruutu nollatun kulman päälle. Ennen lisäys kertyi ruudusta toiseen (KORJAUKSET 270). */
 const ARM_OUT=1.29,ARM_OUT_W=.16,armOut=(rx,k)=>ARM_OUT*clamp(rx/.45,0,1)*k;
 function backLive(F,G,hang,v,ph,sk,arms){const w=Math.min(1,v/4)*(1-sk);

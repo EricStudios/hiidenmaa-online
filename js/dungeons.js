@@ -124,7 +124,7 @@ function buildBarrel(add,cols,its,x,y,z,key,li){
   for(const yy of [.22,.78]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.415,.415,.06,10),ir);b.position.y=yy;g.add(b);}
   const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.06,10),mat(0x5a3a20));lid.position.y=1.02;g.add(lid);add(g);
   {const bc=addCircle(x,z,.44,y,y+1.05,'static');bc.ground=1;cols.push(bc);}   // v2.63 tynnyrin päällä voi seistä
-  g.userData.lid=lid;lidReg(key,g,'tynnyri');   /* online 2.01 kansi sisällön mukaan (landmarks.js) */
+  g.userData.lid=lid;lidReg(key,g,'tynnyri');   /* v4.70 kansi sisällön mukaan (landmarks.js) */
   const it={x,y:y+.8,z,r:2.2,label:()=>foundEmpty(key)?'Tynnyri (tyhjä)':'Avaa tynnyri',use:()=>{const first=!fo('rc')[key];
     openFound(key,'Tynnyri',first?BARREL_LOOT[li%BARREL_LOOT.length]:null);if(first){fo('rc')[key]=1;burst(x,y+1,z,0x8a5a32,8,2);}}};
   interactables.push(it);its.push(it);}
@@ -206,7 +206,7 @@ function ensureRealm(id){
   L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms',a=chestFace(g,c.ix,c.iz),q=Math.abs(Math.sin(a))>.5;   // v4.39 etupuoli avoimeen suuntaan (q = käännetty 90°)
     let b;if(sarc){b=makeSarc();b.position.set(p.x,y0+.4,p.z);}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
     const hl=sarc?1.1:.33,hw=.5,hx=q?hl:hw,hz=q?hw:hl;R.cols.push(addBox(p.x-hx,y0,p.z-hz,p.x+hx,y0+.7,p.z+hz,'static'));
-    lidReg(key,b,sarc?'kirstu':'arkku');   /* online 2.01 kansi sisällön mukaan, myös muilla pelaajilla (landmarks.js) */
+    lidReg(key,b,sarc?'kirstu':'arkku');   /* v4.70 kansi sisällön mukaan, myös muilla pelaajilla (landmarks.js) */
     const it={x:p.x,y:y0+.8,z:p.z,r:2.6,label:()=>(sarc?'Hautakirstu':'Arkku')+(foundEmpty(key)?' (tyhjä)':'')+' – avaa',use:()=>{const first=!fo('rc')[key];
       openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;burst(p.x,y0+1,p.z,D.glow,12,3);}}};
     interactables.push(it);R.its.push(it);});

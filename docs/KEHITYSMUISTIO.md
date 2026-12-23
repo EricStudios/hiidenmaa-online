@@ -1253,7 +1253,11 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
-### Versio 2.01 = m0.28 (23.12.)
+### v4.70 = m0.28 (23.12., iso versio 2.0)
+- **PÄÄTÖS: KOLME VERSIOLUKUA** (käyttäjä: "Ei sitä 2.0 versiota muuteta vaan sitä joka oli ennen 1.0 merkintää"): **iso versio 2.0** (`window.HVB`, vain käyttäjän pyynnöstä), **juokseva versio 4.70 …**
+  (`window.HV`, jatkuu 4.69:stä ja nousee joka erässä) ja **moninpelin versio m0.28 …** (`window.HVM`, joka erässä). Päävalikossa ja aloitusnäytöllä vain iso versio, kaikki kolme asetusten
+  alareunassa (`#setVer`). Nosto `sh tools/bump.sh 4.70 4.71 m0.28 m0.29`. Uusiin merkintöihin taas v4.xx; "online 2.0" = m0.27.
+- **Päävalikon riimut** (käyttäjä) tarkasti logon keskelle: leveys ja paikka logon leveydestä (`--lgW`), ennen tekstipalstan keskellä (5 px sivussa).
 - **Kävelyn kädet** (käyttäjä: "kädet ei niin heilu, aikalailla enemmän suoraan eteen–taakse, juoksussa nykyinen hyvä", "voi olla pientä tuonsuuntaista liikettä"): heilahdus 0,46 → 0,31 rad
   (`ARM_WALK` .42), sivulle enintään ~8° (`ARM_OUT_W` .16). Juoksu sama kuin 2.0:ssa (`ARM_OUT` 1.29). Sama liike muilla pelaajilla (`o.rK`). Syy muutokseen: KORJAUKSET 270.
 - **Löytöarkut jäävät auki** (käyttäjä): kerran avattu ei enää sulkeudu. Sisällä jotain = kansi raollaan ja tavaraa näkyvissä, tyhjä = kokonaan auki. Näkyy kaikille ja säilyy latauksessa.
@@ -1263,7 +1267,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 
 ### Versio 2.0 = m0.27 (23.12., seuraa versiota 4.69)
 - **PÄÄTÖS (käyttäjä: "muuta pelin versioksi 2.0"):** Hiidenmaa Onlinen versio on 2.0 kaikkialla (valikko, aloitusnäyttö, `window.HV`, `?v=`, versiotarkistus, moninpelin versiovertailu). Vertailut ovat vain yhtäsuuruuksia, joten pienempi numero ei haittaa.
-  Seuraavat erät 2.01, 2.02 … (`sh tools/bump.sh 2.0 2.01 m0.27 m0.28`). Koodin ja dokumenttien vanhat merkinnät v0.x–v4.69 ovat historiaa: **uusissa merkinnöissä kirjoita "online 2.01"**, koska v2.01–v2.99 on jo käytetty yksinpelin historiassa.
+  (Korvattu v4.70: juokseva versio jatkuu 4.xx:nä, ks. yllä.)
 - **Hahmon keho** (käyttäjä: "rinta menee sisäänpäin", "selkä kulmikkaampi, levenee kolmiomaisesti", "naisella isompi rinta", "pidä yksinkertainen teema"): etupuoli ja selkä omina muotoina
   (`skRows` 8 riviä, `skFrontZ`/`skBackZ`), miehillä V-selkä, naisilla isompi rinta. **PÄÄTÖS: litteät kulmikkaat pinnat kuten kasvoissa – ei pehmeää varjostusta**, kolmioita enintään vanhan verran (288). KORJAUKSET 264.
 - **Nauhat ja koristeet** (käyttäjä: "oikeassa päällekkäisyysjärjestyksessä… eikö jää kesken"): kaikki hihnat, henkselit, reunukset ja haarniskan koristenauhat yhdellä apurilla `skBand` – kulkee kehon pintaa pitkin olan yli ja ympäri; `lift` = kerros

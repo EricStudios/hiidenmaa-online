@@ -65,7 +65,7 @@ function lookThumb(i){const k=i;if(LKT.has(k))return LKT.get(k);const W=200,H=14
 
 /* ---------------- MUOKKAA HAHMOA ---------------- */
 const LKD={on:false,r:null,sc:null,cam:null,f:null,ry:0,vy:0,sp:null,drag:0,raf:0,last:0,t:0,sk:-1};
-/* online 2.01 käyttäjä: hahmon vaihtuessa rauhallinen pyörähdys (pehmeä alku ja loppu), joka päättyy aina kasvot katsojaan; sen jälkeen hahmo pysyy etupuoli edessä.
+/* v4.70 käyttäjä: hahmon vaihtuessa rauhallinen pyörähdys (pehmeä alku ja loppu), joka päättyy aina kasvot katsojaan; sen jälkeen hahmo pysyy etupuoli edessä.
    Vetämällä voi yhä kääntää itse. */
 function lookSpin(){const r=((LKD.ry%TAU)+TAU)%TAU;let d=TAU-r;if(d<Math.PI*1.2)d+=TAU;LKD.ry=r;LKD.vy=0;LKD.sp={a:r,d,t:0,T:1.05+d*.12};}
 function lookOpen(){let d=$('#lookDlg');if(!d){d=document.createElement('div');d.id='lookDlg';$('#menu').appendChild(d);   /* sama pohja, otsikko ja napit kuin muissa valikoissa */
