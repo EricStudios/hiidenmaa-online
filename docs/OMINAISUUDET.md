@@ -24,6 +24,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
 - **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
 - **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (Extra-grafiikan alin osio, vain käsin).
+- **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
+- **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
+- **v4.69 Työkalut ja aseet** (js/held.js): yhteinen tyyli, mitat ja arvot ennallaan.
 
 ## 1. Maailma
 - **v2.69 seed:** jokaisella maailmalla oma seed (näkyy maailmalistassa). Seed määrää porttien, raunioiden, arkkukivien, riimukivien (paitsi rannan

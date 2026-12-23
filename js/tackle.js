@@ -147,7 +147,7 @@ function tkBobDress(){const b=FS.bob;if(!b)return;const r=FS.slot&&FS.slot.rig?F
   const F=TK_FLOAT[r.float]||TK_FLOAT.puukoho;if(b.children[0])b.children[0].material=tkMat('bt'+F.col,F.col,F.glow?{emissive:F.col,emissiveIntensity:1.1}:{});}
 /* ---------------- 3D-KALA KOUKUSSA (sätkii 3 s noston jälkeen) ---------------- */
 const TKD=[];
-function tkFishMesh(sp,len){const f=FISH_DEF[sp],S=FISH_SHAPE[sp]||{l:14,h:6},g=new THREE.Group(),L=len,H=L*S.h/S.l*(S.eel?1.2:1),T=S.flat?H*.16:H*.46;   // y = pituus (pää +), x = selkä (+) / vatsa (−), z = kylki
+function tkFishMesh(sp,len){const f=FISH_DEF[sp],S=FISH_SHAPE[sp]||{l:14,h:6},g=Object.assign(new THREE.Group(),{userData:{mgC:'esineet',mgM:'kala'}}),L=len,H=L*S.h/S.l*(S.eel?1.2:1),T=S.flat?H*.16:H*.46;   // y = pituus (pää +), x = selkä (+) / vatsa (−), z = kylki
   const lq=typeof FISH_LQ!=='undefined'&&FISH_LQ,geo=new THREE.SphereGeometry(.5,lq?12:20,lq?8:14),   /* v3.29 Low/Medium kevyempi */p=geo.attributes.position,col=new Float32Array(p.count*3),c1=new THREE.Color(f.c),c2=new THREE.Color(f.c2),cc=new THREE.Color(),dk=new THREE.Color(0x14120c),wh=new THREE.Color(0xffffff),r=mulberry32(sp.length*977+sp.charCodeAt(0));
   const spots=[];for(let i=0;i<16;i++)spots.push([r()-.5,r()*.45-.05,.035+r()*.04]);
   for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const t=y+.5,tp=S.eel?.85+.15*Math.min(1,t*3):t<.5?.4+.6*Math.pow(t/.5,.7):1;x*=tp;z*=tp;

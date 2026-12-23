@@ -308,7 +308,7 @@ function heroPlaqueDraw(cv,p){const D=p&&p.data&&p.data.hn?p.data:null,mine=!D||
 function heroPlaqueRefresh(pruneOnly){for(let i=HERO_PLAQ.length-1;i>=0;i--){const h=HERO_PLAQ[i];let o=h.m;while(o.parent)o=o.parent;if(o!==scene){HERO_PLAQ.splice(i,1);continue;}   /* poistetut ja esikatselut pois */
   if(!pruneOnly){heroPlaqueDraw(h.cv,h.m.userData.piece);h.tx.needsUpdate=true;}}}
 function buildPieceMesh(t,f=0){
-  const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);
+  const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);g.userData.mgC='rak';
   if(def.dim){g.add(bxw(def.dim[0]+.02,def.dim[1],.2,W,0,def.dim[1]/2,0));}
   else if(def.col){g.add(bxw(def.col[0],def.col[1],def.col[0],W,0,def.col[1]/2,0));}
   else switch(t){

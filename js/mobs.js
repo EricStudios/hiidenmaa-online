@@ -152,7 +152,7 @@ function mobEyeY(m){return m.pos.y+(m.type==='vartija'?4:(m.def.eye||1.2));}
 const HIISI_KNIFE=.2;
 function spawnMob(type,x,z,opts={}){
   const def=MOBDEF[type],f=def.fig();const y=opts.y??terrainH(x,z);if(typeof zfightFix==='function')zfightFix(f.g,'m|'+type);   // v3.98 päällekkäiset pinnat (zfight.js; välimuisti tyypin ja osien määrän mukaan)
-  f.g.position.set(x,y,z);scene.add(f.g);if(typeof creLoad==='function')creLoad(type);   // v1.84 olentojen äänet ladataan laiskasti
+  f.g.userData.mgC='olennot';f.g.userData.mgM=type;f.g.position.set(x,y,z);scene.add(f.g);if(typeof creLoad==='function')creLoad(type);   // v1.84 olentojen äänet ladataan laiskasti
   const mats=[],cl=new Map();f.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){let c=cl.get(m.material);if(!c){c=m.material.clone();cl.set(m.material,c);mats.push(c);}m.material=c;}});
   /* v2.91 puukkohiisi (20 % sammalhiisistä): isku +50 %, hieman nopeampi tahti, mutta ulottuu vain aivan lähelle (range 0,9);
      nuija vaihtuu puukkoon kädessä; puukko ei putoa kuollessa. Oma def-kopio (prototyyppinä alkuperäinen). */
@@ -172,4 +172,4 @@ function spawnMob(type,x,z,opts={}){
 const BOSS_MERCY={vartija:5};   // v2.55: Kalmanvartija lakkaa paranemasta vasta 5. kuolemasta (muut 3)
 function bossMercyN(type){return BOSS_MERCY[type]||3;}
 function bossTired(type){return ((flags.bossDeaths||{})[type]||0)>=bossMercyN(type);}   // v1.81
-function mobRemove(m){scene.remove(m.f.g);if((m.fireLight||m.fireFx)&&typeof stopBurn==='function')stopBurn(m);   /* v4.63 palava olento poistuu (alueelta lähtiessä) → valo pois */if(m.da){if(m.da.flames)scene.remove(m.da.flames);if(m.da.pile)scene.remove(m.da.pile);if(m.da.boss)bossDeathEnd(m);}if(m.rz)bossRiseFxEnd(m);   /* v1.89–90: pomon irronneet osat, valot, kummut ja herätyksen halkeama pois */mobs.splice(mobs.indexOf(m),1);if(m===boss)boss=null;}
+function mobRemove(m){scene.remove(m.f.g);if(typeof megaForget==='function')megaForget(m.mats);if((m.fireLight||m.fireFx)&&typeof stopBurn==='function')stopBurn(m);   /* v4.63 palava olento poistuu (alueelta lähtiessä) → valo pois */if(m.da){if(m.da.flames)scene.remove(m.da.flames);if(m.da.pile)scene.remove(m.da.pile);if(m.da.boss)bossDeathEnd(m);}if(m.rz)bossRiseFxEnd(m);   /* v1.89–90: pomon irronneet osat, valot, kummut ja herätyksen halkeama pois */mobs.splice(mobs.indexOf(m),1);if(m===boss)boss=null;}

@@ -1253,6 +1253,19 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.69 = m0.26 (työkalut uusiksi, tekstuurit joka paikkaan, tekstuurien etäisyys, osatesti, 23.12.)
+- Käyttäjä: "kirves ja jotkin muut työkalut tee samanhenkiset kaikista, jotkut erottuu joukosta yksinkertaisina… mutta älä muokkaa pelin yleiskuvaa" → uusi `js/held.js`: 4 kirvestä, 3 hakkua, 3 miekkaa, keihäs, lapio, kuokka, vasara ja puukko
+  samalla tyylillä (kaareva terä vaalealla teroituksella, holkki, nahkaote, varren nuppi). Mitat, otteet, kuvakkeet ja arvot ennallaan. 2 piirtokutsua / työkalu, 156–298 kolmiota (`HELD_TRI` 320). Jousi ja onki saivat nahkaotteen.
+- Käyttäjä: "textuurit erikseen kaikkiin paikkoihin" → Mega-tekstuurit joka pinnalle: 16 kuviota (`MG_LN`; uudet turkki, nahka, iho, jää, luu, neule, suomut, olki). Mega-osiossa "Missä tekstuurit näkyvät": 7 nappia (`SET.megaWhere`, `MG_WHERE`: maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat).
+  Kuviot lasketaan taustasäikeissä (`mgTexStart`, `MGT`), joten peli ei pysähdy niiden ajaksi.
+- Käyttäjä: "lisäasetus optimointiin, tekstuurien piirto tai LOD… huomattavana, muuttuu presetin mukana" → Grafiikka-sivulla oma otsikko **Tekstuurit**: "Tekstuurien tarkkuus ja etäisyys" (`SET.texLod` 0–4, `TEX_LOD` surftex.js: 14 / 28 / 60 / 120 m / rajaton).
+  Esiasetukset 0,0,1,2,2,3,3,4. Kauempana kuvio häipyy ja varjostin ohittaa sen laskun. Kertasiirto `SET._v` 14.
+- **PÄÄTÖS (käyttäjä): BETA-grafiikat eivät mene päälle esiasetuksista** – `applyPreset` ja `xgfxAll` kulkevat `megaKeep`in läpi (tarkistusrivi v4.69 + osatesti).
+- **Uusi iso testi `tools/osatesti.mjs`** (käyttäjä: "osa-alueista, joista ei ole paljon tehty varmistusta"): esineet, kalastus, työpisteet, rakennus, asetukset, valikot, mobiili, eteneminen, aika, tallennus, mega, muisti. Osat voi ajaa rinnakkain. Löysi ja korjattu:
+  ruostunut avain kaatoi pelin pudotettaessa, toisella kerralla päälle laitettu Mega jätti pintoja piirtämättä (KORJAUKSET 261–262), vioittunut paikka tallennuksessa → aloituspiste.
+- Muisti: olentojen omat materiaalit poistuvat Mega-listasta (`megaForget`). Kuviosauma: jaksollinen kohina (KORJAUKSET 263).
+- **Aja `tarkistus.mjs` yksin:** kolmen raskaan ajon rinnalla 7 riviä (jousi, onki, tarkastelu) epäonnistui pelkän kuorman takia ja meni yksin läpi.
+
 ### v4.68 = m0.25 (kilpi kiinni selkään, moninpelin vakaus, 23.12.)
 - Käyttäjä: "Miksi näyttää olevan vielä rako kilpi ja muu ja kehon välillä… jos joku iso esine on kilven takana, laita se kilven päälle eli ulkopuolelle". Järjestys nyt keho → kilpi → pitkä esine tai jousi kilven päällä.
   Kilpi sovitettu mitattuun selkään jokaisella haarniskalla (`ARMOR_BACK.sh` = [kallistus, etäisyys], `SH_BACK` keskikohta), hihna ei kulje kilven alla. Keskimääräinen rako n. 6 cm → 2 cm (jäljellä vain selän oma kaarevuus). KORJAUKSET 260.

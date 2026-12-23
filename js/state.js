@@ -101,7 +101,7 @@ function backPose(id){const d=ITEMS[id],q=.7071;
   if(d.chop||id==='nuija'||d.pick||id==='kuokka')return{d:[-q,q,0],y:[q,q,0],sa:d.pick?-.015:-.05};   // terä ja piikit selän tasossa, pää ylhäällä
   if(id==='keihas')return{d:[.55,.835,0],y:[-.835,.55,0],dy:.1,sy:1.25};   // kärki vasemman olan yli, varren pää pussin ulkopuolella
   if(/miekka/.test(id))return{d:[q,-q,0],y:[0,0,1],sa:.085};   // kahva olan takana, terä alas, lappeellaan
-  return{d:[-q,q,0],y:[q,q,0],sy:id==='lapio'?1.35:1.25,sa:id==='lapio'?-.06:0};}   // lapio ja muut: terä ylhäällä litteänä
+  return{d:[-q,q,0],y:[q,q,0],sy:id==='lapio'?1.3:1.25,sa:id==='lapio'?-.08:0};}   // lapio ja muut: terä ylhäällä litteänä
 /* v3.08 käyttäjä: kuollessa hahmo kaatuu panssari ja selkätavarat päällään (P.gearLock: ulkoasu ei päivity), käsissä olleet esineet lentävät viereen
    satunnaiseen asentoon (vain ulkoasu – esineet ovat hautakasassa). Palautus respawnissa (gearUnlock). */
 const THROWN=[];
@@ -199,7 +199,7 @@ function armorDropMesh(id){const d=ITEMS[id],c=new THREE.Color(d.c),met=/rauta|k
     const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.04),gl);gem.position.set(0,.13,.17);g.add(gem);}
   if(fur){const f=new THREE.Mesh(new THREE.TorusGeometry(.15,.06,8,18),dm(0x4a3426,{roughness:1}));f.rotation.x=Math.PI/2;f.scale.set(1,.8,1);f.position.y=.26;g.add(f);}
   return g;}
-function keyMesh(id){const C={jaaavain:[0x9fd8ff,0x3d7fa8],luuavain:[0xe6e0cf,0x8a8070],aarniavain:[0x7aff9a,0x2f8f4a]}[id],g=new THREE.Group(),M=dm(C[0],{metalness:id==='luuavain'?0:.5,roughness:.35,emissive:C[0],emissiveIntensity:.25});
+function keyMesh(id){const C={jaaavain:[0x9fd8ff,0x3d7fa8],luuavain:[0xe6e0cf,0x8a8070],aarniavain:[0x7aff9a,0x2f8f4a]}[id]||[0x9a5a3a,0x4a2a14],g=new THREE.Group(),M=dm(C[0],{metalness:id==='luuavain'?0:.5,roughness:.35,emissive:C[0],emissiveIntensity:id==='ruostavain'?0:.25});
   const bow=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,8,18),M);bow.position.y=.2;g.add(bow);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.32,8),M);sh.position.y=-.03;g.add(sh);
   for(const [y,w] of [[-.16,.08],[-.09,.06]]){const t=new THREE.Mesh(new THREE.BoxGeometry(w,.035,.03),dm(C[1],{metalness:.4}));t.position.set(w/2,y,0);g.add(t);}return g;}
 // v2.62 Kalmon sinetti: luinen kiekko, violetti hehku, kallon merkki (maassa ja ylimyksen vyöllä)
@@ -232,7 +232,7 @@ function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
   // pitkät aseet ja työkalut makaavat hieman kallellaan (ei pystyssä maan läpi)
   if(DROP3D_CAT.has(d.cat)&&d.cat!=='shield'&&d.cat!=='armor'&&d.cat!=='bow'&&sz.y>=sz.x&&sz.y>=sz.z)inner.rotation.x=Math.PI/2;   // pystyyn osoittava pisin sivu → makaamaan
   if(d.cat==='weapon'||d.cat==='hammer'||d.cat==='shovel')inner.rotation.z=.25;
-  const g=new THREE.Group();g.add(inner);const bb=new THREE.Box3().setFromObject(g);g.userData.lift=Math.max(.2,-bb.min.y+.06);g.userData.m3d=1;return g;}
+  const g=new THREE.Group();g.userData.mgC='esineet';g.add(inner);const bb=new THREE.Box3().setFromObject(g);g.userData.lift=Math.max(.2,-bb.min.y+.06);g.userData.m3d=1;return g;}
 function dropMesh(id){{const m=dropModel(id);if(m)return m;}if(!(typeof SET!=='undefined'&&SET.drop3d!==false)||typeof THREE.CanvasTexture!=='function'){const me=new THREE.Mesh(dropGeo,mat(new THREE.Color(ITEMS[id].c).getHex()));me.castShadow=true;return me;}
   icon(id);let M=_icoMat[id];if(!M){const tx=new THREE.CanvasTexture(ICONC[id]);tx.anisotropy=2;
     M=_icoMat[id]=new THREE.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.75});}

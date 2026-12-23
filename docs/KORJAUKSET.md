@@ -1690,3 +1690,14 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** pitkä esine oli kilven alla, hihna kulki kilven ja kehon välissä ja kilpi nojasi kiinteällä kallistuksella vyötaskuun: rako 4–8 cm (keihäällä enemmän).
 - **Ratkaisu:** järjestys keho → kilpi → pitkä esine tai jousi kilven päällä kohoumapallon vieressä (`BACK_OFF`, `BACK_OFF_B`, `sy`). Kilven etäisyys ja kallistus mitattu jokaiselle haarniskalle (`ARMOR_BACK.sh`), kilven kohdalta hihna pois (`SH_BACK`).
 - Uusi haarniska → mittaa selkä säteillä ja lisää `sh:[kallistus,etäisyys]`; tarkistusrivi v4.68 mittaa raon.
+
+## 261. Toisella päällekytkennällä pinnat jäivät piirtymättä (→ korjattu v4.69)
+- **Oire:** Mega-tekstuurit pois ja takaisin → maasto katosi tai kuviot puuttuivat; konsolissa `GL 1282`, "Two textures of different types use the same sampler location".
+- **Syy:** three.js r128 muistaa materiaalin vanhat varjostimet, mutta ei kutsu `onBeforeCompile`a uudelleen → uudet uniformit (`tMg`) jäivät ilman arvoa ja kaksi eri tyyppistä tekstuuria osui samaan paikkaan.
+- **Ratkaisu:** `matHook`in lisäys ja poisto kutsuvat `m.dispose()` (surftex.js). **Kun `onBeforeCompile` vaihtuu, `needsUpdate` ei riitä – vapauta materiaali.** Testi: `osatesti.mjs mega` (`gl.getError`).
+
+## 262. Ruostunut avain kaatoi pelin pudotettaessa (→ korjattu v4.69)
+- **Syy:** `keyMesh` tunsi vain kolme avainta; onkiminen lisäsi neljännen. **Ratkaisu:** oletusväri. Uusi avain → väri `keyMesh`iin. Testi: `osatesti.mjs esineet` käy läpi jokaisen esineen.
+
+## 263. Kuvion reunassa näkyi sauma (→ korjattu v4.69)
+- **Syy:** solukohinan satunnaissiirto otettiin eri ruudusta kuin jakso → reunat eivät jatkuneet. **Ratkaisu:** siirretty näyte saman jakson läpi `at(cx+31,cy+17,p,p)` (mega.js).

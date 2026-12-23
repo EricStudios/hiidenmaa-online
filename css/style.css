@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.68';
+:root{--css-v:'4.69';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1781,4 +1781,8 @@ html.mob .lkSkins{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-widt
 .xBeta .ultraOpts .uo{background:rgba(70,70,70,.5);border-color:rgba(200,200,200,.4);color:#dddbd4}
 .xBeta .ultraOpts .uo:hover{background:rgba(110,110,110,.6)}
 .xBeta .ultraOpts .uo.sel{background:#7c7a75;color:#fff;border-color:#d8d6cf;box-shadow:none}
+.mgWh{flex-basis:100%;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.mgWh .uo{font:600 12.5px var(--font-b);padding:5px 10px;border-radius:14px;border:1px solid rgba(200,200,200,.4);background:rgba(70,70,70,.5);color:#dddbd4;cursor:pointer}
+.mgWh .uo:hover{background:rgba(110,110,110,.6)}
+.mgWh .uo.sel{background:#7c7a75;color:#fff;border-color:#d8d6cf}
 .xBeta .ultraOpts .uo:disabled{opacity:.45;cursor:default}
