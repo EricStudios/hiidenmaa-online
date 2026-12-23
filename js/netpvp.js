@@ -101,7 +101,7 @@ function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
     if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
       floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;npAwSnd(o,d>=20?'kipu_kova':'kipu');}
     else if(e.k==='e'){o.eatT=1.4;}   /* ääni tulee nyt toimintaäänenä (v4.52 k 's') */
-    else if(e.k==='s')npSnd(p,e);}}
+    else if(e.k==='s')npSnd(p,e,o.f.rig.userData.fem);}}
 /* ---------- v4.52 käyttäjä: toisen pelaajan toimintaäänet kuuluvat (−30 %, NP_SND_K) ja suun äänet (huuto, kipu, hengästys …) vielä −30 % päälle (NP_VOICE_K);
    ääni sijoitetaan hahmoon (tai lähettäjän antamaan paikkaan), joten etäisyys vaimentaa kuten muutkin maailman äänet. Lähettäjä: audio.js plSnd → netSndOut. ---------- */
 const NP_SND_K=.7,NP_VOICE_K=.7,NP_SND_RATE=10,NP_SND_R=70,NP_SND_SKIP=new Set(['valikot']),NP_SND_RX=/^[a-z0-9_]{1,24}$/;
@@ -111,11 +111,11 @@ function netSndOut(g,ev,o){if(g==='kipu'&&typeof NAW!=='undefined'&&NAW.qT>perfo
   const e={k:'s',g,ev:String(ev)};if(o.v!=null&&o.v!==1)e.v=+(+o.v||0).toFixed(2);if(o.p&&o.p!==1)e.p=+(+o.p).toFixed(2);if(o.until)e.u=+(+o.until).toFixed(2);if(o.lp)e.lp=Math.round(+o.lp);if(o.big)e.b=+(+o.big).toFixed(2);if(o.over)e.o=1;
   if(o.pos&&isFinite(o.pos.x)&&isFinite(o.pos.z))e.q=[nwR(o.pos.x),nwR(o.pos.y??P.pos.y),nwR(o.pos.z)];netFxEv(e);}
 /* v4.63 käyttäjä: poissa olevan pelaajan (välilehti taustalla) kipu- ja kuolinäänet tuottaa jokainen kone itse hahmon kohdalla – hänen oma koneensa ei ehdi lähettää niitä */
-function npAwSnd(o,ev){if(!o||!o.aw||!o.f.g.visible)return;const p=o.f.g.position;npSnd(p,ev==='kuolema'?{g:'kipu',ev,o:1}:{g:'kipu',ev});}
-function npSnd(p,e){if(typeof plSnd!=='function'||!NP_SND_RX.test(String(e.g))||!NP_SND_RX.test(String(e.ev))||NP_SND_SKIP.has(e.g))return;
+function npAwSnd(o,ev){if(!o||!o.aw||!o.f.g.visible)return;const p=o.f.g.position;npSnd(p,ev==='kuolema'?{g:'kipu',ev,o:1}:{g:'kipu',ev},o.f.rig.userData.fem);}
+function npSnd(p,e,fem){if(typeof plSnd!=='function'||!NP_SND_RX.test(String(e.g))||!NP_SND_RX.test(String(e.ev))||NP_SND_SKIP.has(e.g))return;
   const q=Array.isArray(e.q)&&e.q.length===3&&nwFin(+e.q[0],+e.q[1],+e.q[2])&&Math.hypot(+e.q[0]-p.x,+e.q[2]-p.z)<40?{x:+e.q[0],y:+e.q[1],z:+e.q[2]}:{x:p.x,y:p.y+1.2,z:p.z};
   if(Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>NP_SND_R)return;const mo=typeof plMouth==='function'&&plMouth(e.g,e.ev);
-  const o={pos:q,net:1,v:clamp(e.v==null?1:+e.v||0,0,3)*NP_SND_K*(mo?NP_VOICE_K:1)};if(e.p)o.p=clamp(+e.p||1,.25,4);if(e.u)o.until=clamp(+e.u||0,.05,30);if(e.lp)o.lp=clamp(+e.lp||0,100,22000);if(e.b)o.big=clamp(+e.b||0,0,3);if(e.o)o.over=1;
+  const o={pos:q,net:1,fem:!!fem,v:clamp(e.v==null?1:+e.v||0,0,3)*NP_SND_K*(mo?NP_VOICE_K:1)};if(e.p)o.p=clamp(+e.p||1,.25,4);if(e.u)o.until=clamp(+e.u||0,.05,30);if(e.lp)o.lp=clamp(+e.lp||0,100,22000);if(e.b)o.big=clamp(+e.b||0,0,3);if(e.o)o.over=1;
   try{plSnd(e.g,e.ev,o);}catch(er){}}
 
 /* ---------------- muiden hahmojen tehosteet (netplayers.js npTick) ---------------- */

@@ -1253,6 +1253,27 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### Versio 2.0 = m0.27 (23.12., seuraa versiota 4.69)
+- **PÄÄTÖS (käyttäjä: "muuta pelin versioksi 2.0"):** Hiidenmaa Onlinen versio on 2.0 kaikkialla (valikko, aloitusnäyttö, `window.HV`, `?v=`, versiotarkistus, moninpelin versiovertailu). Vertailut ovat vain yhtäsuuruuksia, joten pienempi numero ei haittaa.
+  Seuraavat erät 2.01, 2.02 … (`sh tools/bump.sh 2.0 2.01 m0.27 m0.28`). Koodin ja dokumenttien vanhat merkinnät v0.x–v4.69 ovat historiaa: **uusissa merkinnöissä kirjoita "online 2.01"**, koska v2.01–v2.99 on jo käytetty yksinpelin historiassa.
+- **Hahmon keho** (käyttäjä: "rinta menee sisäänpäin", "selkä kulmikkaampi, levenee kolmiomaisesti", "naisella isompi rinta", "pidä yksinkertainen teema"): etupuoli ja selkä omina muotoina
+  (`skRows` 8 riviä, `skFrontZ`/`skBackZ`), miehillä V-selkä, naisilla isompi rinta. **PÄÄTÖS: litteät kulmikkaat pinnat kuten kasvoissa – ei pehmeää varjostusta**, kolmioita enintään vanhan verran (288). KORJAUKSET 264.
+- **Nauhat ja koristeet** (käyttäjä: "oikeassa päällekkäisyysjärjestyksessä… eikö jää kesken"): kaikki hihnat, henkselit, reunukset ja haarniskan koristenauhat yhdellä apurilla `skBand` – kulkee kehon pintaa pitkin olan yli ja ympäri; `lift` = kerros
+  (asu < panssari < koriste < selkähihna). Rautahaarniskan niskasuoja suorempi ja hieman pidempi.
+- **Viitta** (käyttäjä): kun haarniskassa on viitta (karhu tai kultakoriste), selkä on oletuksena tyhjä. Repussa haarniskan kohdalla nappi "Viitan päällä: ei mitään / vain kilpi / kilpi ja ase" (`CAPE_BK`, paikan kenttä `s.bk`), esineet viitan päälle, ei läpi. Muut näkevät saman.
+- **Naishahmon suuäänet** (käyttäjä: "kuulostaa liikaa mieheltä… manipuloi naisen ääneksi", "vielä tuplasti tai triplasti korkeammat"): `tools/naisaani.py` muuntaa käyttäjän omat suuäänet (41 kpl) naisen ääniksi: korkeus 2–3-kertaiseksi matalissa äänissä (mmm 138 → 299 Hz,
+  vihainen 99 → 328, kirous 175 → 459, kipu 235 → 501), valmiiksi korkeissa huudoissa vain hieman, ja sointi (formantit × 1,22) erikseen; rintasointi pois, kesto ennallaan. Tiedostot `sounds/naishahmo/`, manifestin `fw`/`fh`. **Aja aina `process_sounds.py`:n jälkeen.**
+  Tavoitteet `GOAL` (Hz) työkalussa. Peli: `plFemBuf`/`plFemLoad` (ladataan vain, kun naishahmo on pelissä), varalla nopeutus `PL_FEM_P` 1,52. Sama ääni itselle ja muille.
+- **Hytinä ja palaminen rajattu uudelleen** (käyttäjä: "hytinä 3/5 on oudon lyhyt"): työkalu leikkasi pätkät väärästä kohdasta (KORJAUKSET 269). Hytinä 5 kokonaista värinää 1,0–2,3 s, palaminen 5 huutoa (ennen 3, joista 2 lähes äänettömiä).
+- **Välkkyvät pintaparit pois** (kupari- ja hiidenpanssarin pohjakuori .0115, Kilpiveikon liivin reuna, Palmikon liivin reuna): uusi kuori tai nauha vähintään 2–3 mm seuraavasta pinnasta, tarkistus `EXTRA=1 tools/zfight.mjs`.
+- **Testit lopullisella koodilla:** tarkistus, zfight, megatest, osatesti, full157 (kartat 0 ja 3), seedtest, bktest, nettest ja netfps kaikki OK.
+- **Pääukon kengät** (käyttäjä: "liikaa viivoja"): kolme vaaleaa nyöriä → yksi tumma nahkahihna.
+- **Shader-efektit BETA** (käyttäjä: "blurraantuu muualta hieman paitsi siitä mihin katsoo… ja kaikkea muitakin"): `js/shaderfx.js`, 10 riviä Extra-grafiikan BETA-osiossa (tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi ja pisarat, sävyt, tyylit, terävöitys, rakeisuus).
+  Kaikki häipyvät päälle ja pois pehmeästi; oletus pois, vain käsin, ei esiasetuksista. Pienet napit "Kaikki päälle / Kaikki pois" (`betaAll`/`betaAsk`), kaksi varmistusta.
+- **Työliikkeet** (käyttäjä: "lisää istutukselle ja maanmuokkauksille animaatiot", "animaatiot näkyy kaikilla pelaajilla oikein"): `js/workpose.js` – lapion kaivuu ja polku, kuokan nosto ja palautus, istutus/mato (polvillaan, multa taputetaan), kastelu (vesi valuu kulhosta). Ajoitus ja säännöt ennallaan.
+  Muiden hahmot käyttävät samaa koodia; laji, lyönnin puoli, vuorobitti ja keihään korkeus tilan lipuissa (bitit 19–26). Muiden lyönnit (kirves ja hakku kahdella kädellä, miekka, nuija, keihäs, nyrkki) samoilla käyrillä kuin omalla.
+- **Hakkuun korjaus:** ensimmäisessä iskussa kirves käväisi kehon ja pään läpi (12–17 cm, 0,05 s) → nosto alkaa lepoasennosta kaarena (KORJAUKSET 265). Mitattu: kaikki lyönnit, työliikkeet, juoksu, jousi ja 14 tarkastelua mies- ja naishahmolla.
+
 ### v4.69 = m0.26 (työkalut uusiksi, tekstuurit joka paikkaan, tekstuurien etäisyys, osatesti, 23.12.)
 - Käyttäjä: "kirves ja jotkin muut työkalut tee samanhenkiset kaikista, jotkut erottuu joukosta yksinkertaisina… mutta älä muokkaa pelin yleiskuvaa" → uusi `js/held.js`: 4 kirvestä, 3 hakkua, 3 miekkaa, keihäs, lapio, kuokka, vasara ja puukko
   samalla tyylillä (kaareva terä vaalealla teroituksella, holkki, nahkaote, varren nuppi). Mitat, otteet, kuvakkeet ja arvot ennallaan. 2 piirtokutsua / työkalu, 156–298 kolmiota (`HELD_TRI` 320). Jousi ja onki saivat nahkaotteen.

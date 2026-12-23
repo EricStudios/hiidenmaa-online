@@ -40,12 +40,13 @@ function plantCheck(o,c){if(P.inDun)return 'Täällä ei voi istuttaa.';if(!c)re
   if(sapList().length>=SAP_MAX)return `Taimia voi olla kerralla enintään ${SAP_MAX}.`;return '';}
 const _fmB=[];
 function plantTry(){if(P.dead||state!=='play'||playTime<FARM.cd)return true;FARM.cd=playTime+.5;const o=seedHeld();if(!o)return false;const S=SEEDS[o.id];
-  const c=aimGround(),f=c&&c.p&&FARM_PIECES.has(c.p.t)?c.p:null;if(f){if(typeof netTouch==='function')netTouch(f);if(fieldSow(f,o,c))FARM.lock=playTime+PLANT_LOCK;return true;}   /* v4.47 netTouch: kylvö isännälle */
+  const c=aimGround(),f=c&&c.p&&FARM_PIECES.has(c.p.t)?c.p:null;if(f){if(typeof netTouch==='function')netTouch(f);if(fieldSow(f,o,c)){FARM.lock=playTime+PLANT_LOCK;P.yaw=camYaw+Math.PI;workStart('plant',{x:c.x,z:c.z,y:f.y+.3});}return true;}   /* v4.47 netTouch: kylvö isännälle */
   const bad=plantCheck(o,c);if(bad){msg(bad,'warn');return true;}const h=terrainH(c.x,c.z);
   if(P.stam<4){msg('Liian uupunut.','warn');return true;}
   FARM.lock=playTime+PLANT_LOCK;
-  P.stam-=4;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
+  P.stam-=4;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;workStart('plant',{x:c.x,z:c.z,y:h});
   const s={t:S.t,x:+c.x.toFixed(2),z:+c.z.toFixed(2),rz:S.rz?1:0,d:dayN};sapList().push(s);if(typeof netFlagTouch==='function')netFlagTouch('sap');seedUse(o);sapMesh(s);
+  {const g=FARM.mesh.get(s);if(g){g.scale.setScalar(.01);fx.push({obj:new THREE.Object3D(),t:0,update:f=>{g.scale.setScalar(Math.max(.01,sstep(.35,.95,f.t)));return f.t>1;}});}}   /* taimi nousee mullasta käden alta */
   sfx('build');burst(c.x,h+.15,c.z,0x6b5a3a,8,2.5);plSnd('kaytto','poiminta',{v:.5});bump('planted');if(s.rz)oddEv('rzplant');
   msg(`Istutit: ${sapName(s)}. Se kasvaa nukkuessa (30 % / yö).`,'loot');return true;}
 const _fmN=[];
@@ -102,12 +103,12 @@ function careLabel(c,what,ground){const m=careMode();if(!m)return null;
   return `Laita mato multaan: ${what} (+5 %)`;}
 function careApply(c,what,ground){const m=careMode();if(!m)return false;
   if(m==='w'){if(c.w){msg(`${what} on jo kasteltu – vesi riittää tähän kasvuun.`,'warn');return true;}
-    const w=equipped('weapon');w.id='kulho';invDirty=true;updateGear();c.w=1;c.wc=(c.wc|0)+1;plSnd('kaytto','vesi_kaato',{v:.7});bump('watered');
+    const w=equipped('weapon');w.id='kulho';invDirty=true;updateGear();P.yaw=camYaw+Math.PI;workStart('water');c.w=1;c.wc=(c.wc|0)+1;plSnd('kaytto','vesi_kaato',{v:.7});bump('watered');
     if(c.wc>=CARE_W_PERM&&!c.pw){c.pw=1;msg(`Kastelit ${CARE_W_PERM}. kerran – multa on nyt pysyvästi kostean rehevää (+5 %).`,'loot');}
     else msg(`Kastelit: ${what}. Seuraava kasvu +5 %${c.pw?'':` (${c.wc}/${CARE_W_PERM} pysyvään)`}.`,'loot');return true;}
   if(c.m){msg(`${what}: mato on jo mullassa tätä kasvua varten.`,'warn');return true;}
   if(ground&&!P.crouch){msg(`Kyyristy (${keyLabel(BIND.crouch)}), niin voit laittaa madon multaan.`,'warn');return true;}
-  const o=equipped('offhand');seedUse(o);c.m=1;c.mc=(c.mc|0)+1;plSnd('kaytto','poiminta',{v:.45});bump('wormed');
+  const o=equipped('offhand');seedUse(o);P.yaw=camYaw+Math.PI;workStart('plant',ground?null:{x:P.pos.x,z:P.pos.z,y:P.pos.y+.35});c.m=1;c.mc=(c.mc|0)+1;plSnd('kaytto','poiminta',{v:.45});bump('wormed');
   if(c.mc>=CARE_M_PERM&&!c.pm){c.pm=1;msg(`Toinen mato – matoja elää nyt pysyvästi tässä mullassa (+5 %).`,'loot');}
   else msg(`Mato kaivautui multaan: ${what}. Seuraava kasvu +5 %${c.pm?'':` (${c.mc}/${CARE_M_PERM} pysyvään)`}.`,'loot');return true;}
 const _cmN=[];

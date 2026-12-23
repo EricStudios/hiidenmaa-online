@@ -92,8 +92,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)try{ncSave(
 /* ---------------- taso ja varusteet muille ---------------- */
 function ncLv(id){if(typeof NET!=='undefined'&&id===NET.id)return typeof lvlInfo==='function'?lvlInfo().L:0;const i=NCH.pi.get(id);return i?i.l|0:0;}
 function ncPiMine(){const pk=offId==='kalapakki'&&typeof offKey==='string'?(+offKey.split('#')[1]||0):0;return {l:lvlInfo().L,g:[offId||'',...backSpec],pk};}   /* v4.56 pk = kalapakin taso (ulkoasu) */   /* offId = näkyvä toisen käden esine (state.js updateGear) */
-function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArray(i.g)?i.g.slice(0,7):[],it=v=>typeof v==='string'&&ITEMS[v]?v:'';
-  return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0],pk:clamp(i.pk|0,0,3)};}
+function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArray(i.g)?i.g.slice(0,8):[],it=v=>typeof v==='string'&&ITEMS[v]?v:'';
+  return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0,g[7]===1||g[7]===2?g[7]:0],pk:clamp(i.pk|0,0,3)};}
 function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=typeof NP!=='undefined'&&NP.get(id);if(o)ncPiNew(o);if(typeof netMenuRender==='function'&&$('#menu')&&!$('#menu').hidden)netMenuRender();}
 /* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
 function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;

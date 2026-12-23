@@ -26,6 +26,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (Extra-grafiikan alin osio, vain käsin).
 - **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
 - **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
+- **Online 2.0 Hahmot:** rinta edessä, selkä omana muotonaan (miehillä V-selkä, naisilla isompi rinta), kulmikas tyyli kuten kasvoissa. Osumat, pituus ja nopeus ennallaan. Naishahmolla on omat, naisen ääneksi muunnetut suuäänet (kipu, kuolema, kirous, hengästys, hytinä, syöminen…), samat itselle ja muille.
+- **Online 2.0 Viitta:** viitallisen haarniskan kanssa selkä on oletuksena tyhjä; repun haarniskakohdasta valitaan vain kilpi tai kilpi ja ase.
+- **Online 2.0 Työliikkeet:** kaivuulla, polulla, kuokalla, istutuksella, madolla ja kastelulla on omat animaatiot, jotka näkyvät myös muille. Kesto ja säännöt ennallaan.
+- **Online 2.0 Shader-efektit (BETA, Extra-grafiikka):** tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi, sävyt, tyylit, terävöitys ja rakeisuus. Vain käsin, oletus pois. Pienet napit kaikille BETA-asetuksille, kaksi varmistusta.
 - **v4.69 Työkalut ja aseet** (js/held.js): yhteinen tyyli, mitat ja arvot ennallaan.
 
 ## 1. Maailma

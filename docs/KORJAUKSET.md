@@ -1701,3 +1701,28 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 263. Kuvion reunassa näkyi sauma (→ korjattu v4.69)
 - **Syy:** solukohinan satunnaissiirto otettiin eri ruudusta kuin jakso → reunat eivät jatkuneet. **Ratkaisu:** siirretty näyte saman jakson läpi `at(cx+31,cy+17,p,p)` (mega.js).
+
+## 264. Hahmon rinta näytti selältä, sahalaitaa kainalossa (→ korjattu online 2.0)
+- **Syy:** vartalon rivi oli sama edessä ja takana, ja syvyys pieneni jo rinnan alta ylöspäin. Kainalossa rivien leveys hyppäsi, jolloin kulmikas varjostus teki kolmioista tummia piikkejä.
+- **Ratkaisu:** etu- ja takapuolelle omat syvyydet (`skRows`, `skFrontZ`/`skBackZ`), 8 riviä, samat pystylinjat joka rivillä ja lävistäjät peilikuvina. Pinta pysyy litteänä ja kulmikkaana (käyttäjä hylkäsi pehmeän varjostuksen).
+- Uusi osa rinnan päälle: `skFollow` asettaa sen pinnalle. Uusi nauha tai hihna: `skBand`/`skB` (ei suoria laatikoita – ne jäivät kesken tai upposivat).
+
+## 265. Kirves ja hakku kävivät kehon ja pään läpi ensimmäisessä iskussa (→ korjattu online 2.0)
+- **Syy:** kun edellistä iskua ei ollut, nosto alkoi suoraan avainasennosta: käsi ja varsi hyppäsivät perille 0,05 sekunnissa kehon läpi. Jatkuvassa hakkuussa vikaa ei ollut.
+- **Ratkaisu:** `P._chS` täytetään lepoasennosta (`chopRestLive`, `first`), ja varsi kiertää etukautta kaarena (player.js). Uusi kahden käden liike → aloita aina kädessä olevasta asennosta.
+
+## 266. Muiden pelaajien pää kiertyi taakse, liike toistui kahdesti (→ korjattu online 2.0)
+- **Syy 1:** `head.rotation.x -= …` pehmennetyn arvon päälle joka ruudulla → kallistus kertyi. **Ratkaisu:** `wpSave`/`wpRestore` tallentaa ja palauttaa myös pään; kaikki lisäasennot niiden väliin.
+- **Syy 2:** tilan lippu on päällä vielä viiveen verran liikkeen loputtua → sama liike alkoi alusta. **Ratkaisu:** liike alkaa vain, kun vuorobitti (`TURN_BIT`) tai lyönnin puoli (`SIDE_BIT`) vaihtuu.
+- **Syy 3:** alle 5 FPS:n laitteella lyhyt liike alkoi ja loppui kahden ruudun välissä eikä näkynyt. **Ratkaisu:** liikkeen alku poimitaan tilaviestistä sen saapuessa (`npWorkEv` npStatessa), ja lähettäjä pitää lipun ainakin yhdessä viestissä (`P.workS`).
+- Testi: oma ja nukke rinnakkain samasta tilavirrasta (tarkistusrivi "online 2.0 työliikkeet") ja oikean yhteyden yli (nettest "online 2.0 animaatiot").
+
+## 267. Giga-grafiikan vaakaraidat maassa ja efektien rae (→ korjattu online 2.0)
+- **Syy:** varjostuksen näytepiste osui puolikkaan tarkkuuden pikselien väliin → raidat. Tarkennuksen sumennus kiersi näytteitä satunnaisesti → rae. **Ratkaisu:** näyte kohdistetaan pikselin keskelle (`pos()` mega.js); sumennuksessa kiinteä kierre + tasoituskierros `dof2` (shaderfx.js).
+
+## 268. Nauhan pinta näkyi vain reunasta (→ korjattu online 2.0)
+- **Syy:** `skBand`-kolmioiden kiertosuunta oli väärä, joten pinta oli sisäänpäin. **Ratkaisu:** järjestys vaihdettu. Uusi oma geometria → katso edestä ja takaa ennen jatkoa.
+
+## 269. Äänipätkä alkoi väärästä kohdasta (hytinä 3/5 lyhyt, palaminen äänetön) (→ korjattu online 2.0)
+- **Syy:** ffmpegin `-ss` tiedoston jälkeen leikkaa vasta suodinten jälkeen. `silenceremove` oli jo poistanut alun hiljaisuuden, joten kaikki kohdat siirtyivät sen verran (0,5–1 s).
+- **Ratkaisu:** `-ss` ja `-t` ennen `-i`:tä (process_sounds.py). Merkki viasta: pätkän vahvistus yli +20 dB. Muut vanhat pätkät (askeleet, kaiverrus, kalan pomppu) ovat ennallaan, koska käyttäjä on hyväksynyt ne; uudelleen käsiteltäessä kohdat muuttuvat.

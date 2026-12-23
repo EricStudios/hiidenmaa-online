@@ -30,7 +30,7 @@ function terraCheck(mode,c){if(c.p||terraBoxD(terraBoxes(c.x,c.z,1),c.x,c.z)<=0)
   if(mode==='dig'&&h<=b-SOIL_D[k]+.03)return k==='kallio'?'kallio':'pohja';if(mode==='raise'&&h>=b+2.97)return 'katto';return '';}
 const TERRA_NO={rakennus:'Rakennus on tiellä.',vesi:'Vesi on liian syvää maanmuokkaukseen.',kallio:'Kallioon lapio ei uppoa. Maata voi kyllä nostaa sen päälle.',pohja:'Syvemmälle ei pääse, vastassa on kova pohja.',katto:'Korkeammaksi maata ei voi kasata.'};
 let terraMsgT=-9;
-function terraNo(mode,c,why){const rock=why==='kallio'||why==='pohja';shovelCd=playTime+.6;if(rock){P.stam-=3;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;const y=terrainH(c.x,c.z);plSnd('maa','lapio_kallio',{pos:{x:c.x,y:y+.1,z:c.z}});burst(c.x,y+.12,c.z,SOIL_C.kallio,5,2.5);if(typeof rumble==='function')rumble('work');}
+function terraNo(mode,c,why){const rock=why==='kallio'||why==='pohja';shovelCd=playTime+.6;if(rock){P.stam-=3;P.stamDelay=1;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;workStart(mode);const y=terrainH(c.x,c.z);plSnd('maa','lapio_kallio',{pos:{x:c.x,y:y+.1,z:c.z}});burst(c.x,y+.12,c.z,SOIL_C.kallio,5,2.5);if(typeof rumble==='function')rumble('work');}
   if(playTime-terraMsgT>2.5){terraMsgT=playTime;msg(TERRA_NO[why],'warn');}}
 /* onnistuneen käytön ääni ja irtoava maa maalajin värisenä */
 function terraFx(mode,c){const k=soilAt(c.x,c.z),y=terrainH(c.x,c.z);sfx('build');plSnd('maa',TERRA_SND[mode],{pos:{x:c.x,y:y+.1,z:c.z}});burst(c.x,y+.2,c.z,SOIL_C[k==='kallio'?'sora':k],mode==='restore'?5:9,mode==='dig'?3.4:2.6);}
@@ -43,7 +43,7 @@ function terraTool(mode){
   if(typeof FARM!=='undefined'&&playTime<FARM.lock)return;   /* v4.65 istutuksen jälkeen 1 s ei maanmuokkausta (farm.js) */
   const c=aimGround();if(!c)return;
   const R=TERRA_R(mode),no=terraCheck(mode,c);if(no){terraNo(mode,c,no);return;}
-  P.stam-=6;P.stamDelay=1;shovelCd=playTime+.45;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;
+  P.stam-=6;P.stamDelay=1;shovelCd=playTime+.45;P.atk={t:0,dur:.45,hitAt:.2,done:true,w:{},offBusy:true};P.yaw=camYaw+Math.PI;workStart(mode);
   const h0=P.pos.y;
   if(typeof netTerraG==='function'&&netTerraG(mode,c.x,c.z,R,h0)){terraFx(mode,c);return;}   /* v4.47 vieras: isäntä muokkaa, kaikki toistavat saman */
   if(!ftTool(mode,c.x,c.z,R,h0)){msg('Maailman reunalla maata ei voi muokata.','warn');return;}   // v2.65 tarkka 1 m verkko (4× kärkiä)

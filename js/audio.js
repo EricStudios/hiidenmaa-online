@@ -493,6 +493,14 @@ const PL_HUMAN_K={keho:.8,f_ihmettely:.8};
 /* v4.04 käyttäjä: PELAAJAN SUUN ÄÄNET omalla säätimellä (Asetukset › Äänet ja musiikki › Pelaajan suun äänet, SET.voiceVol, volK('voice')):
    kipu ja kuolema, mokat (kirous, tuhahdus), F-ihmettely ja keho-ryhmästä hengitys/huokaukset. Sydän ja vatsan kurina eivät ole suun ääniä (Pelaaja-säädin). */
 const PL_MOUTH_G=new Set(['kipu','moka','f_ihmettely']),PL_MOUTH_KEHO=new Set(['hengastys','haukkoo_henkea','hytina','mahakipu','pahoinvointi','kylla','lammin','levannyt']);
+/* online 2.0 käyttäjä: naishahmon KAIKKI suun äänet korkeammalta, itselle ja muille samat (myös syöminen ja juominen). Samat tiedostot, toistonopeus × PL_FEM_P (käyttäjä 23.12.: "tuplasti tai triplasti korkeampi" kuin ensimmäinen 1,26 → korotus kaksinkertaiseksi 1,52).
+   o.fem = kuka ääntelee: oma hahmo tai toisen pelaajan ulkoasu (netpvp.js npSnd). Uusi suun ääni → PL_MOUTH_* (tai PL_MOUTH_E, jos ei kuulu Huudot-säätimeen). */
+const PL_FEM_P=1.52,PL_MOUTH_E=new Set(['syominen','juominen']);
+const plFem=()=>typeof fig!=='undefined'&&!!fig.rig.userData.fem;
+const plVoiceP=(g,ev,fem)=>fem&&(plMouth(g,ev)||g==='kaytto'&&PL_MOUTH_E.has(ev))?PL_FEM_P:1;
+/* naisen ääneksi muunnettu tiedosto (tools/naisaani.py, manifestin fw): korkeus ja sointi erikseen, kesto ennallaan. Ladataan vasta, kun naishahmo ääntelee tai on pelissä; siihen asti nopeutus PL_FEM_P */
+function plFemBuf(n){const e=CRE.man&&CRE.man[n],k=n+'#f';if(!e||!e.fw)return null;if(CRE.buf[k])return CRE.buf[k];const a=audio();if(a&&!CRE.load[k])CRE.load[k]=fetch(`sounds/${e.fw}?h=${e.fh}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(B=>{CRE.buf[k]=B;}).catch(()=>{});return null;}
+function plFemLoad(){if(PLV.femL||!CRE.ok)return;let f=plFem();if(!f&&typeof NP!=='undefined')for(const o of NP.values())if(o.f.rig.userData.fem){f=true;break;}if(!f)return;PLV.femL=1;for(const n in CRE.man)if(CRE.man[n].fw)plFemBuf(n);}
 function plMouth(g,ev){return PL_MOUTH_G.has(g)||(g==='keho'&&PL_MOUTH_KEHO.has(ev));}
 function plVolApply(){if(PLV.gain)PLV.gain.gain.value=volK('pl');if(PLV.gainV)PLV.gainV.gain.value=volK('voice');}   // säädin vaikuttaa heti myös soiviin silmukoihin (hengästys)
 /* v3.86 käyttäjä: puuttuvan pelaajaäänen tilalle toinen (kaikkia paikkamerkkejä ei korvata): heitot = lyönnin huitaisu, kelaus = veivaus (lyhyt pätkä),
@@ -512,7 +520,7 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   const key=g+'/'+ev;let pick=L;if(o.v_ix){const w=L.filter(n=>o.v_ix.includes(+n.slice(n.lastIndexOf('_')+1)));if(w.length)pick=w;}   /* v2.50 o.v_ix: sallitut versionumerot (puuttuessa kaikki) */
   if(pick.length>1&&PLV.last[key])pick=pick.filter(x=>x!==PLV.last[key]);const name=pick[Math.random()*pick.length|0];PLV.last[key]=name;
   const GK=o.over?(mo?'gainVD':'gainD'):mo?'gainV':'gain';if(!PLV[GK]){PLV[GK]=a.createGain();if(o.over)PLV[GK].connect((window.__acSfx||window.__acOut)(a));else PLV[GK].connect(sndBus(a));}   /* v4.16 o.over: kuolinhuuto ohi kuoleman häivytyksen */PLV[GK].gain.value=vol;
-  const B=CRE.buf[name],q=o.pos||P.pos,src=a.createBufferSource();src.buffer=B;src.playbackRate.value=(o.p||1)*(o.loop?1:1+(Math.random()*2-1)*(o.pj??.05));   /* v2.56 o.pj: oma sävelvaihtelu */
+  const vf=plVoiceP(g,ev,o.net?!!o.fem:!o.loc&&plFem()),Bf=vf!==1?plFemBuf(name):null,B=Bf||CRE.buf[name],q=o.pos||P.pos,src=a.createBufferSource();src.buffer=B;src.playbackRate.value=(o.p||1)*(Bf?1:vf)*(o.loop?1:1+(Math.random()*2-1)*(o.pj??.05));   /* v2.56 o.pj: oma sävelvaihtelu */
   if(o.loop){src.loop=true;if(!PL_WHOLE.has(ev)){const lp=tgLoopPts(B);src.loopStart=lp[0];src.loopEnd=lp[1];}}   /* v2.76 PL_WHOLE: koko tiedosto silmukkana (käyttäjän saumaton tiedosto) */
   const gn=a.createGain();gn.gain.value=o.loop?0:(o.v??1)*(1+(Math.random()*2-1)*(o.vj??.05));   /* v2.26: voimakkuus ±5 % joka kerta (o.vj: oma vaihtelu) */if(o.loop)gn.gain.linearRampToValueAtTime(o.v??1,a.currentTime+.4);let pn;if(o.pos){pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=4*SND_DIST_K*(o.rk||1);pn.maxDistance=60*SND_DIST_K*(o.rk||1);pn.rolloffFactor=1;}
   else{pn=a.createGain();const ref=4*SND_DIST_K*(o.rk||1),d=camera.position.distanceTo(_plMonoV.set(P.pos.x,P.pos.y+1.2,P.pos.z));pn.gain.value=d<=ref?1:ref/d;}   /* v3.13 käyttäjä: pelaajasta lähtevät äänet MONO (ei 3D-panorointia olkakameran takia), sama voimakkuus kuin ennen; o.pos = 3D */   /* v2.67 o.rk: kuuluvuuskerroin */
@@ -521,7 +529,7 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   let sd=null;{const rw=Math.max(plRevAmt(),o.pos&&!P.inDun&&fd>FAR_SND.R0?.06+FAR_SND.REV*fk:0);if(rw>0){const R=creRevOn(a);sd=a.createGain();sd.gain.value=rw;pn.connect(sd);sd.connect(R.inp);}}   // v2.99 kaiku paikan mukaan (plRevAmt); v4.09 + kaukana ulkona
   if(o.big&&o.pos&&!o.loop)farEcho(a,pn,fd,o.big,PLV[GK],B.duration/src.playbackRate.value);   // v4.09 ison iskun kaiku kaukaa
   if(!o.loop&&!o.net&&g!=='askeleet'&&g!=='vesi'&&g!=='keho')plActT=performance.now()/1000;   // v2.67 pelaajan toimintaääni (ilmoitusääni ei päälle)
-  const v={src,sd,g:gn,loop:!!o.loop};if(o.net)PLV.nv.push(v);else if(!o.loop)PLV.v.push(v);src.onended=()=>{v.done=1;try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
+  const v={src,sd,g:gn,loop:!!o.loop,fw:!!Bf};if(o.net)PLV.nv.push(v);else if(!o.loop)PLV.v.push(v);src.onended=()=>{v.done=1;try{pn.disconnect();}catch(e){}if(sd)try{sd.disconnect();}catch(e){}};
   /* v2.29 o.until: soi enintään näin monta sekuntia ja häivyttää 0,1 s (puun narina loppuu maahan osuessa); o.fit: harvoin (25 %) aloitus keskeltä
      0–4 s, jos ääntä riittää koko ajaksi (+0,3 s) – vaihtelua pitkään ääneen */
   let off=0;if(o.until&&o.fit&&Math.random()<.25){const room=B.duration/src.playbackRate.value-o.until-.3;if(room>.5)off=Math.random()*Math.min(4,room);}
@@ -529,14 +537,14 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   return o.loop?v:B.duration;}
 // v2.25 silmukka (sydämen syke): plLoop(avain, ryhmä, ääni, päällä, voimakkuus, sävel) – käynnistää, säätää tai häivyttää pois (0,4 s)
 function plLoop(k,g,ev,on,v,p,f){const L=PLV.loops[k];if(!on||!actx){if(L){const fo=f||.6;try{L.g.gain.cancelScheduledValues(actx.currentTime);L.g.gain.setTargetAtTime(0,actx.currentTime,fo/4);L.src.stop(actx.currentTime+fo+.2);}catch(e){}delete PLV.loops[k];}return;}   /* v2.67 f: häivytys ulos (s) */
-  if(L){L.g.gain.setTargetAtTime(v*(PL_HUMAN_K[g]||1),actx.currentTime,.3);L.src.playbackRate.setTargetAtTime(p,actx.currentTime,.4);return;}
+  if(L){L.g.gain.setTargetAtTime(v*(PL_HUMAN_K[g]||1),actx.currentTime,.3);L.src.playbackRate.setTargetAtTime(p*(L.fw?1:plVoiceP(g,ev,plFem())),actx.currentTime,.4);return;}
   if(playTime<(PLV.lpRetry[k]||0))return;const r=plSnd(g,ev,{loop:1,v,p});if(r&&r.src)PLV.loops[k]=r;else PLV.lpRetry[k]=playTime+1;}
 // alusta pelaajan jalkojen alla (sama jako kuin olentojen tgSurface)
 function plSurface(){if(P.inDun)return P.realm==='portal1'?'jaa':P.realm==='portal3'?'ruoho':'kivi';
   const x=P.pos.x,z=P.pos.z,th=terrainH(x,z);
   if(P.pos.y>th+.15){gridQuery(x,z,.4,_cl);for(const c of _cl){if(c.t!=='b'||c.off)continue;if(x>=c.minX-.4&&x<=c.maxX+.4&&z>=c.minZ-.4&&z<=c.maxZ+.4&&Math.abs(c.maxY-P.pos.y)<.35){const o=c.owner;return o&&o.t&&PIECES[o.t]?(PIECES[o.t].stone?'kivi':'puu'):'kivi';}}}
   const b=biomeAt(x,z,th);return b==='beach'?'hiekka':b==='mountain'||b==='rakka'?'kivi':b==='peak'?'lumi':b==='suo'?'suo':b==='aarni'?'pusikko':'ruoho';}
-function plTick(dt){plBody(dt);if(state!=='play'||P.dead||P.flying){PLV.ph=null;return;}if(!CRE.ok){creInit();return;}plLoad();
+function plTick(dt){plBody(dt);if(state!=='play'||P.dead||P.flying){PLV.ph=null;return;}if(!CRE.ok){creInit();return;}plLoad();plFemLoad();
   const hv=Math.hypot(P.vel.x,P.vel.z),wy=water.position.y,dep=P.inDun?0:wy-terrainH(P.pos.x,P.pos.z),inW=!P.inDun&&(P.swim||(dep>.3&&P.pos.y<wy-.15));
   if(inW&&!PLV.wet){PLV.wet=1;if(playTime-(PLV.splT??-9)>.6){PLV.splT=playTime;const hard=Math.min(PLV.vy0,P.vy)<-6;plSnd('vesi','loiskahdus',{v:hard?1:.55,p:hard?.9:1.08});}}
   else if(!inW&&dep<.15)PLV.wet=0;
