@@ -1777,3 +1777,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 281. Uuden tiedoston nimi oli jo käytössä → koko tiedosto jäi pois (v4.72)
 - **Syy:** `const _rp` oli jo toisessa tiedostossa; yhteisessä nimiavaruudessa toinen määrittely hylkää koko tiedoston, ja `typeof`-ehdot piilottivat puutteen.
 - **Ratkaisu:** tiedoston omat apunimet omalla etuliitteellä (`_mr…`, `_mf…`). **Sääntö:** uuden tiedoston jälkeen katso konsolista "already been declared".
+
+## 282. Hyvin hidas lataus: isäntä pudotti liittyvän pelaajan (→ korjattu v4.72)
+- **Oire:** liittymislinkki palautti joskus valikkoon hitaalla koneella (nettest, kolme peliä samalla koneella: lataus 17–68 s).
+- **Syy:** armonaika 50 s + katkosvahti 10 s oli lyhyempi kuin hitain lataus, vaikka yhteys oli kunnossa.
+- **Ratkaisu:** `NET_LOAD_GRACE` 150 s, ja vieras kertoo latauksen päättyneen `{t:'rdy'}` (netGuestTick, latausruutu poissa) → tavallinen 10 s vahti alkaa heti. Oikea katkos latauksen aikana huomataan yhä yhteyden sulkeutumisesta.

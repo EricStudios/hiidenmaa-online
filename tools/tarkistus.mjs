@@ -2635,7 +2635,7 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     if(!MOB_BY.chat||MOB_BY.chat[3]!=='x'||!MOB_ICO.chat)e.push('mobiilinappi');if(CHAT_TIP_T!==10||CHAT_FADE!==10||CHAT_MAX!==100)e.push('vakiot');
     if(chatOpen()||NETC.open)e.push('yksinpelissä aukesi');if(!/chatTipLater\(\)/.test(String(netGuestResume)))e.push('ilmoitus vieraalle');
     if(!/textContent/.test(String(chatRender))||/innerHTML/.test(String(chatRender)))e.push('teksti ei textContent');
-    if(!/NET_LOAD_GRACE/.test(String(netHostJoin))||!/gap>2000/.test(String(netTick))||typeof netWatch!=='function'||/netGuestEnd/.test(String(netGuestTick)))e.push('katkosvahti');
+    if(NET_LOAD_GRACE<120||!/'rdy'/.test(String(netHostData))||!/ldActive/.test(String(netGuestTick)))e.push('latauksen armonaika');if(!/NET_LOAD_GRACE/.test(String(netHostJoin))||!/gap>2000/.test(String(netTick))||typeof netWatch!=='function'||/netGuestEnd/.test(String(netGuestTick)))e.push('katkosvahti');
     return e.length?'virhe '+e.join(', '):true;});
   t('v4.44 käyttäjä: eeppinen animoitu ONLINE päävalikossa (kirjaimet, kiilto, hehku, kipinät) ja moninpelin versio m0.xx (HVM)',()=>{const e=$('.mTitle .mBetaT'),L=e.querySelectorAll('.olL'),cs=L.length?getComputedStyle(L[0]):null;
     if(!e.classList.contains('olOn')||e.textContent!=='ONLINE'||L.length!==6||e.querySelectorAll('.olSp').length<6)return 'kirjaimet';if(!cs||!/olIn/.test(cs.animationName)||!/olShine/.test(cs.animationName)||!/olGlow/.test(cs.animationName))return 'animaatiot '+(cs&&cs.animationName);

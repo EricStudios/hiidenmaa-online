@@ -1262,6 +1262,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Uusi `js/megafx.js`: sirut ja pisarat `mfxShard`, pehmeä savu ja kipinät `mfxSoft`, elävä tuli `mfxFlame`, pyöreä lumi, ruohon sävy; Giga: peilikuva vedessä `mgReflRender` (WATER_U `uRef*`), valonsäteet `gigaRays` (pass `ray`, `MG_RAY_K` 1,5).
   Mega-tasolla 2+ vedessä realistinen pinta (aallot ennallaan) ja metsän valopylväät 1,35 ×.
 - **Reiluus mitattu:** luolan kirkkaus 10 / 10 ja yön maan kirkkaus 38 / 39 (Giga / ilman). Oma satunnaislähde `_mfR` – pelin `Math.random` ei muutu.
+- Latauksen armonaika 50 → 150 s ja vieraan `rdy`-viesti (KORJAUKSET 282). Maan uuden kuvion piirtohinta mitattu: ei muutosta.
 - `tools/nettest.mjs`: katkaisuloki `MON` (kuka putosi, miksi, sivujen jumit) kolmen pelaajan osassa.
 
 ### v4.71 = m0.29 (23.12., iso versio 2.0)

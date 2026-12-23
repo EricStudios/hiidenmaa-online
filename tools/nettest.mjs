@@ -1001,8 +1001,9 @@ try{
   if(full)ok('v4.57 liittymislinkki: avaus liittää suoraan (ohitettu: peli täynnä)',true);
   else{const L=await page('linkki',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','2');localStorage.setItem('hmo_pname','Linkki');}});
     await L.goto(await h6.evaluate(()=>netJoinUrl(NET.code)));let j=false;
-    for(let i=0;i<120&&!j;i++){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
-    ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st]).catch(e=>String(e))));
+    const t0L=Date.now();while(!j&&Date.now()-t0L<240000){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
+    ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st,(document.getElementById('keyDlgN')||{}).textContent]).catch(e=>String(e)))+' isäntä '+JSON.stringify(await h6.evaluate(()=>(window.__mon||[]).slice(-6))));
+    ok('v4.72 ladannut vieras ilmoittaa valmiista (rdy): latauksen armonaika päättyy heti',!j||await W(h6,()=>[...NET.conns.values()].filter(x=>x.joined).every(x=>x.last<=performance.now()),null,15000)||'armonaika jäi');
     await L.context().close();await sleep(1500);}}
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);
