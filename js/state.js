@@ -321,7 +321,7 @@ function updateFx(dt){updateEmbers(dt);if(typeof smokeColTick==='function')smoke
 // muuttuu suoraan tavaroiksi (puu ym.) maahan osuessaan. Lähellä kaatuva puu tärähdyttää ruutua.
 const SMALL_TREE=.8,BRANCH_C={koivu:0x4f4237};
 function fallDur(n){return (1+.3*n.s)*(n.type==='aarnipuu'?2:1);}   // v2.29: kaatumisen kesto (s) – narina loppuu tähän
-function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(NGEO_FALL[n.type]||NGEO[n.type],vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
+function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(typeof mgFall==='function'&&mgFall(n.type)||NGEO_FALL[n.type]||NGEO[n.type],vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
   const a=dir??Math.atan2(n.x-P.pos.x,n.z-P.pos.z);n._fa=a;   /* v4.47 kaatumissuunta moninpelin vieraille (networld.js) */
   const H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
   const bm=mat(BRANCH_C[n.type]||TRUNK_C[n.type]||0x5a3a22),lc=LEAF_C[n.type],lm=lc?mat(lc):null,nb=big?7:n.type==='koivu'?6:5;

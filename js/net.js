@@ -252,7 +252,7 @@ function netChatSend(m){m=chatClean(m);if(!m)return;if(NET.mode==='host'){chatAd
 /* v4.46 käyttäjä: nimen vaihto kesken pelin (Moninpeli-valikon Nimesi-kenttä). Isäntä hyväksyy ja kertoo kaikille {t:'name',id,n}; chatiin rivi. */
 function netRename(n){n=netCleanName(n);if(!n||!netOn())return;if(typeof lkPush==='function')lkPush();if(n===NET.name)return;
   if(NET.mode==='host'){const o=NET.name;NET.name=n;netNameSet(NET.id,o,n);netSess();}else{netSend(NET.r,{t:'name',n});}}
-function netNameSet(id,o,n){NET.names.set(id,n);if(id===NET.id)NET.name=n;for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'name',id,n});
+function netNameSet(id,o,n){NET.names.set(id,n);for(const g of NET.conns.values())if(g.id===id&&g.uid&&typeof NCHR!=='undefined'&&NCHR[g.uid])NCHR[g.uid].n=n;   /* v4.65 rekisteri muistaa uuden nimen heti */if(id===NET.id)NET.name=n;for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'name',id,n});
   if(o&&o!==n)chatAdd('',`${o} on nyt ${n}.`,true);if(typeof netMenuRender==='function')netMenuRender();}
 /* v4.47 vaihe 2: vieras muuttaa maailmaa isännän kautta (networld.js); vaiheen 5 toiminnot estetään tällä */
 function netGuestBlock(t){if(NET.mode!=='guest')return false;const n=performance.now();if(n-NET.blkT>2500){NET.blkT=n;msg(t||'Tämä ei vielä toimi vieraana moninpelissä.','warn');}return true;}

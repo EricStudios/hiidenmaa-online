@@ -139,7 +139,7 @@ function mergeParts(parts){
   for(const p of parts){let g=p.g.index?p.g.toNonIndexed():p.g.clone();g.applyMatrix4(p.m);const pa=g.attributes.position.array,na=g.attributes.normal.array;
     for(let i=0;i<pa.length;i++){pos.push(pa[i]);nor.push(na[i]);}
     const n=pa.length/3;for(let i=0;i<n;i++){const j=hash2(i,pos.length)*.12-.06;col.push(clamp(p.c.r+j,0,1),clamp(p.c.g+j,0,1),clamp(p.c.b+j,0,1));}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();return g;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();if(parts.length<400)g.userData.mgP=parts;   /* v4.65 Mega-mallit (mega.js) parantavat osat yksitellen */return g;
 }
 const vcMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
 

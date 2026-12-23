@@ -595,13 +595,14 @@ const bmFar=()=>clamp(+SET.bldLod||70,30,70),bmNear=()=>bmFar()-10,bmTiny=()=>{c
 function bmOk(p){if(p._bmOk!==undefined)return p._bmOk;let ok=!isFirePiece(p.t)&&!PIECES[p.t].store&&!p.ring&&p.t!=='pelto'&&p.t!=='kohopenkki'&&p.t!=='kalanaulakko'&&p.t!=='palkintotaulu'&&p.t!=='savustin'&&p.t!=='kalapoyta';   /* v3.06 pellon kasvit vaihtuvat */
   if(ok)p.mesh.traverse(o=>{const u=o.userData;if(u.flame||u.food||u.leaf||u.glass||u.glow||u.lid)ok=false;if(o.isMesh&&(Array.isArray(o.material)||o.material.transparent))ok=false;});return p._bmOk=ok;}
 const _bmN3=new THREE.Matrix3(),_bmV=new THREE.Vector3();
-function bmBuild(e){let n=0;const gs=e.list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g;});
+const bmGeo=o=>typeof mgBase==='function'?mgBase(o.geometry):o.geometry;   /* v4.65 kaukana aina kevyt alkuperäinen geometria (mega.js) */
+function bmBuild(e){let n=0;const gs=e.list.map(o=>{const b=bmGeo(o),g=b.index?b.toNonIndexed():b;n+=g.attributes.position.count;return g;});
   const P3=new Float32Array(n*3),N3=new Float32Array(n*3),U2=e.uv?new Float32Array(n*2):null,C3=e.col?new Float32Array(n*3):null;let off=0;
   e.list.forEach((o,i)=>{const g=gs[i],pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ca=g.attributes.color;_bmN3.getNormalMatrix(o.matrixWorld);
     for(let j=0;j<pa.count;j++){const k=(off+j)*3;_bmV.fromBufferAttribute(pa,j).applyMatrix4(o.matrixWorld);P3[k]=_bmV.x;P3[k+1]=_bmV.y;P3[k+2]=_bmV.z;
       if(na){_bmV.fromBufferAttribute(na,j).applyMatrix3(_bmN3).normalize();N3[k]=_bmV.x;N3[k+1]=_bmV.y;N3[k+2]=_bmV.z;}
       if(U2&&ua){U2[(off+j)*2]=ua.getX(j);U2[(off+j)*2+1]=ua.getY(j);}if(C3&&ca){C3[k]=ca.getX(j);C3[k+1]=ca.getY(j);C3[k+2]=ca.getZ(j);}}
-    off+=pa.count;if(g!==o.geometry)g.dispose();});
+    off+=pa.count;if(g!==bmGeo(e.list[i]))g.dispose();});
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));
   if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));bg.computeBoundingSphere();
   const m=new THREE.Mesh(bg,e.m);m.castShadow=e.cast;m.receiveShadow=e.recv;m.matrixAutoUpdate=false;m.userData.bmerged=1;return m;}

@@ -1771,3 +1771,14 @@ html.mob #lookDlg{left:calc(12px + var(--sal,0px)/var(--mobK,1));right:calc(12px
 html.mob .lkMain{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);grid-template-rows:1fr;padding:0 14px 6px 6px}html.mob .lkSide{justify-content:flex-start;gap:6px;padding:8px 2px;touch-action:pan-y}html.mob #lookDlg .mvHead{padding:8px 18px 6px}html.mob #lookDlg .mvHead h2{font-size:20px}
 html.mob .lkSkins{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:none}html.mob .lkSk{font-size:10.5px;padding-bottom:5px}html.mob .lkSk img{height:clamp(62px,calc(var(--vh,1vh)*24),110px)}html.mob .lkSide .netLbl{margin-top:4px}
 .cIco+.note{margin-left:8px}
+
+/* v4.65 Mega-grafiikka (BETA): harmaa osio Extra-grafiikan alimpana */
+.xBetaBox{margin-top:18px;padding-top:2px;border-top:1px solid rgba(200,200,200,.18)}
+.xBetaBox .setSub{color:#b4b2ac}
+.betaT{font:700 10px/1 var(--font-b);letter-spacing:.08em;color:#cfcdc6;background:rgba(150,150,150,.22);border:1px solid rgba(200,200,200,.35);border-radius:4px;padding:2px 5px;margin-left:6px;vertical-align:middle}
+.setRow.ultraRow.xBeta,.setRow.ultraRow.xBeta.on{background:rgba(150,150,150,.09);border:1px dashed rgba(200,200,200,.32)}
+.setRow.ultraRow.xBeta.on{border-style:solid;border-color:rgba(220,220,220,.55)}
+.xBeta .ultraOpts .uo{background:rgba(70,70,70,.5);border-color:rgba(200,200,200,.4);color:#dddbd4}
+.xBeta .ultraOpts .uo:hover{background:rgba(110,110,110,.6)}
+.xBeta .ultraOpts .uo.sel{background:#7c7a75;color:#fff;border-color:#d8d6cf;box-shadow:none}
+.xBeta .ultraOpts .uo:disabled{opacity:.45;cursor:default}
