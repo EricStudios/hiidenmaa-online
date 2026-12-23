@@ -1733,3 +1733,52 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 271. Avattu arkku oli latauksen jälkeen kiinni (→ korjattu v4.70)
 - **Syy:** kannen asento asetettiin vain avaushetkellä; `RUIN_CH` oli tyhjä eikä kohteiden arkkuja palautettu ollenkaan. **Ratkaisu:** asento lasketaan aina sisällöstä (`lidStage`), ei tapahtumasta.
+
+## 272. Intron kamera kääntyi oudosti ennen hahmoa (→ korjattu v4.71)
+- **Syy:** yläkameran suunta arvottiin, ja syöksy oli suora viiva + asentojen `slerp`. Slerp kahden alaspäin katsovan asennon välillä kallistaa horisonttia, ja käännös saattoi olla puoli kierrosta.
+- **Ratkaisu:** reitti pallokoordinaateissa hahmon ympäri ja `lookAt` (`introPos`). Kameran siirtymä kahden katselukulman välillä → aina suunta ja korkeuskulma erikseen, ei `slerp`iä.
+
+## 273. Pilvissä keltaisia pisteitä puhelimella (→ korjattu v4.71)
+- **Syy (todennäköinen):** pilvien sävy oli `(t, t, t·1,02…1,03)` → sininen yli 1:n. Osa näytönohjaimista ei leikkaa ylitystä, vaan arvo pyörähtää nollan puolelle → kirkkain kohta keltainen. Tietokoneella ei näy.
+- **Ratkaisu:** sävy jaetaan niin, ettei mikään kanava ylitä 1:tä (`t·.97, t·.97, t`), ja tekstuuri `cloudTexClean` (sininen ≥ punainen ja vihreä). **Sääntö:** materiaalin väri aina 0…1.
+
+## 274. Koivun runko tunnistetaan sävyerosta, ei tarkasta väristä (v4.71)
+- `mergeParts` arpoo osan kirkkautta (sama lisä joka kanavaan) → `distance(color, vakio)` ei osu. Vertaa kanavien eroja (r−g, r−b).
+
+## 275. Giga-grafiikassa puut, kivet ja rakennukset katosivat (→ korjattu v4.71)
+- **Syy:** varjostimen koodi kootaan palasista (`mgInj`), ja `#endif` jäi samalle riville seuraavan palan `}`-merkin kanssa → `#endif}` ei käänny → kaikki sen lajin kohteet jäävät piirtämättä. Maa, ruoho ja hahmo näkyivät, joten vika näytti hitaalta piirrolta.
+- **Ratkaisu:** rivinvaihto `#endif`in jälkeen. **Sääntö:** esikääntäjän rivi (`#if`, `#else`, `#endif`) aina kokonaan omalle rivilleen, myös ehdollisen palan lopussa. Vahti: `tarkistus.mjs` lukee koodin, `megatest.mjs` kääntää jokaisen Giga-varjostimen.
+- `renderer.info.programs[..].diagnostics` ei riitä vahdiksi, jos kohdetta ei ole vielä piirretty → tarkista `LINK_STATUS` piirron jälkeen.
+
+## 276. Häikäisy tuli myöhässä tai väärään aikaan (→ korjattu v4.71)
+- **Syy:** laukaisu luki näkyvyyden arvoista, jotka liukuvat pehmeästi piirtoa varten (`RAYS.occ`, `occP`), ja metsästä tultaessa odotettiin pimeyseron huippua. Ruudun ulkopuolella oleva aurinko tulkittiin näkyväksi → välähdys puun takana olevaan aurinkoon käännyttäessä.
+- **Ratkaisu:** tapahtuman hetki kovista arvoista (`glareShade`, `RAYS.occN`, `RAYS.pixH`), pehmeys vain piirrossa (`glareEnv`). **Sääntö:** älä laukaise tapahtumaa pehmennetystä luvusta.
+
+## 277. Edellisen yön nukkujat jäivät listalle 2 sekunniksi (→ korjattu v4.71)
+- **Syy:** isäntä poisti vieraan `NEND.beds`-listalta vasta, kun sijaintiviestin lippu oli poissa ja sänkyyn menosta oli yli 2 s. Heti perään tuleva yö laski vanhan nukkujan mukaan ja kului, vaikka yksi oli hereillä. Pelissä öiden väli on minuutteja, joten vika näkyi vain testissä.
+- **Ratkaisu:** `nsSleepRun` tyhjentää listan, kun maailman yö kuluu. Todennettu neljällä peräkkäisellä yöllä kolmella pelaajalla.
+
+## 278. Liittyvän pelaajan yhteys katkesi latauksen lopussa hitaalla koneella (→ korjattu v4.71)
+- **Oire:** kolmen pelaajan testissä kolmas jäi silloin tällöin sänkyyn eikä saanut uutta päivää: isäntä oli jo pudottanut hänet.
+- **Syy:** `ldPrewarm` käänsi kaikki varjostimet yhdellä kutsulla. Hitaalla koneella peli jumittui 15 s, latauksen armonaika (`NET_LOAD_GRACE`) oli jo kulunut ja isäntä katkaisi 10 s hiljaisuuden jälkeen.
+- **Ratkaisu:** `ldCompile` kääntää materiaali kerrallaan (`LD_CP_MS` 90 ms / pala, välissä viestit ja ruudut), pelaaja suojassa latauksen ajan. Pisin jumi testissä 17,9 → 5,2 s. **Sääntö:** ei yli sekunnin työtä yhdessä palassa, kun moninpeli on päällä.
+
+## 279. Maan ja pintojen kuvio näkyi ruudukkona (→ korjattu v4.72)
+- **Oire (käyttäjän kuva):** ylhäältä nurmessa ja hiekassa näkyi 2 m ruudukko; pinnat näyttivät toistolta ja heikkolaatuisilta.
+- **Syy:** sama 2 m kuvio toistui maailman koordinaateissa, eikä mikään rikkonut saumattoman kuvion rytmiä.
+- **Ratkaisu:** `TILE_GLSL` (surftex.js): kuvio luetaan kahdesta kohdasta eri koossa (maassa myös eri kulmassa, `tlR`), sekoitus epäsäännöllisellä kohinalla `tlK`, ja maassa kuvio laimenee kauempana `tlF`. Megassa sama kaikilla pinnoilla (`mgS`).
+  Suunnallista kuviota (puu, karvat) ei kierretä, vain siirretään. **Sääntö:** uusi toistuva kuvio luetaan aina `mgS`:llä tai `tlK`-sekoituksella.
+
+## 280. Epäonnistunut Mega-malli jäi huomaamatta ja jarrutti muita (→ korjattu v4.72)
+- **Oire:** malmikivi ja sen vieressä olevat puolukkamättäät jäivät karkeiksi Mega-malleissa.
+- **Syy:** r128:n `BufferGeometry`ssä ei ole `applyQuaternion`-funktiota → mallin rakentaja kaatui, `mgGeo` palautti `null` (vain konsolivirhe) ja `mgChunks` yritti samaa joka ruudussa käyttäen koko ruudun kiintiön.
+- **Ratkaisu:** `applyMatrix4(makeRotationFromQuaternion)`, epäonnistunut ruutu merkitään tehdyksi, ja tarkistusrivi v4.72 vaatii mallin jokaiselle `NGEO`-lajille.
+
+## 281. Uuden tiedoston nimi oli jo käytössä → koko tiedosto jäi pois (v4.72)
+- **Syy:** `const _rp` oli jo toisessa tiedostossa; yhteisessä nimiavaruudessa toinen määrittely hylkää koko tiedoston, ja `typeof`-ehdot piilottivat puutteen.
+- **Ratkaisu:** tiedoston omat apunimet omalla etuliitteellä (`_mr…`, `_mf…`). **Sääntö:** uuden tiedoston jälkeen katso konsolista "already been declared".
+
+## 282. Hyvin hidas lataus: isäntä pudotti liittyvän pelaajan (→ korjattu v4.72)
+- **Oire:** liittymislinkki palautti joskus valikkoon hitaalla koneella (nettest, kolme peliä samalla koneella: lataus 17–68 s).
+- **Syy:** armonaika 50 s + katkosvahti 10 s oli lyhyempi kuin hitain lataus, vaikka yhteys oli kunnossa.
+- **Ratkaisu:** `NET_LOAD_GRACE` 150 s, ja vieras kertoo latauksen päättyneen `{t:'rdy'}` (netGuestTick, latausruutu poissa) → tavallinen 10 s vahti alkaa heti. Oikea katkos latauksen aikana huomataan yhä yhteyden sulkeutumisesta.

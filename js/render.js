@@ -272,7 +272,7 @@ const WV={a:.07,K:[.2856,.4833,.8976],S:[1.674,2.177,2.967],D:[[.8,.6],[-.45,.89
 function waveAt(x,z){const dep=water.position.y-terrainH(x,z),a=WV.a*sstep(.2,7,dep);if(a<.001)return 0;let h=0;
   for(let i=0;i<3;i++){const D=WV.D[i];h+=WV.W[i]*Math.sin((D[0]*x+D[1]*z)*WV.K[i]+WV.ph[i]);}return a*h;}
 const WATER_U=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uDep:{value:WATER_DEP},uPh:{value:new THREE.Vector3()},uAmp:{value:.07},uFar:{value:260},
-  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
+  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},   /* v4.72 Giga: peilikuva vedessä (megafx.js) */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
   uShal:{value:new THREE.Color(0x2f8f8c)},uDeep:{value:new THREE.Color(0x06222e)},uFoam:{value:0},uCap:{value:0},uT:{value:0},uSmooth:{value:0},uW:{value:new THREE.Vector3(.62,.38,0)}});
 const WATER_GLSL=`uniform sampler2D uDep;uniform vec3 uPh,uW;uniform float uAmp;
   const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
@@ -295,7 +295,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth;varying vec3 vW;varying vec2 vG;varying float vH;
+    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK;uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
       #include <fog_pars_fragment>
       float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -326,6 +326,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec3 body=mix(uShal,uDeep,clamp(dk+(1.-exp(-path*.08))*.35,0.,1.))*lit;
         alpha=clamp(mix(alpha,.995,dk),0.,.995);
         vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 sky=mix(uSkyHor,uSkyTop,pow(clamp(R.y,0.,1.),.55));
+        if(uRefK>0.){vec4 rq=uRefM*vec4(vW.x,0.,vW.z,1.);vec2 ru=rq.xy/rq.w*.5+.5+N.xz*vec2(.35,.5)*(.25+.75*nv);vec2 re=min(ru,1.-ru);sky=mix(sky,texture2D(uRef,clamp(ru,.002,.998)).rgb,uRefK*smoothstep(-.02,.04,min(re.x,re.y)));fres=mix(fres,.05+.95*pow(1.-nv,3.6),uRefK);}
         float sr=max(dot(R,normalize(uSun)),0.);vec3 spec=uSunC*(pow(sr,260.)*2.5+pow(sr,40.)*.18)*step(0.,uSun.y);
         #ifdef LOWPOLY
         body*=.82+.3*max(dot(N,normalize(uSun)),0.)*step(0.,uSun.y);spec*=.35;fres*=.6;
@@ -351,7 +352,7 @@ const water=(function(){WATER_MATS.low=waterMat(true);const w=new THREE.Mesh(wat
    lyhyin aalto (λ 7 m) pois, koska harva verkko ei toista sitä (WV.W ja uW samat → waveAt vastaa pintaa). */
 function waterApply(){const hq=!!SET.waterHQ,mode=SET.waterMega?'mega':hq?'hq':'low';
   if(water.geometry.userData.mode!==mode){const og=water.geometry;water.geometry=waterGeo(mode);og.dispose();}
-  const k=hq?'hq':'low';if(!WATER_MATS[k])WATER_MATS[k]=waterMat(!hq);if(water.material!==WATER_MATS[k])water.material=WATER_MATS[k];
+  const k=hq||typeof megaLvl==='function'&&megaLvl()>=2?'hq':'low';   /* v4.72 Mega: realistinen pinta, aallot (waveAt) ennallaan */if(!WATER_MATS[k])WATER_MATS[k]=waterMat(k==='low');if(water.material!==WATER_MATS[k])water.material=WATER_MATS[k];
   WV.W=hq?[.55,.3,.15]:[.62,.38,0];WATER_U.uW.value.set(WV.W[0],WV.W[1],WV.W[2]);WATER_U.uSmooth.value=SET.waterSmooth?1:0;}   // v2.63
 /* Merenpohja maastoverkon ulkopuolella (maailman raja on nyt kauempana kuin maasto ±HALF). */
 const seaFloor=new THREE.Mesh(new THREE.PlaneGeometry(2800,2800).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x4a5048}));seaFloor.position.y=SEA_FLOOR-2;scene.add(seaFloor);
@@ -659,18 +660,21 @@ function flareHaloDraw(g,sx,sy,dx,dy,M,k,nx,ny,S){S=S||flareHaS||FLARE_HALO_BASE
       seuraa hitaasti (GLARE_AD_R); kun Ds − D > GLARE_AD_TH valoisaan tultaessa, välähdys (koko ruutu, ilman aurinkoa).
    Tarkennus (käyttäjä: "auringon ympärille; iso alue, kun tulee rakennuksesta tai teltasta pimeästä; jo valoisassa aurinko objektin takaa
    = tosi pieni"): hehku auringon ympärillä (myös sopeutumisvälähdyksessä, jos aurinko ruudulla), alue kasvaa voimakkuuden mukaan.
+   v4.71 käyttäjä: 1,5 × vahvempi ja täsmälleen oikeaan aikaan. Ennen näkyvyys luettiin hitaista liu'uista (RAYS.occ 3/s, occP 6/s) ja metsästä tultaessa odotettiin eron huippua → välähdys tuli myöhässä,
+   ja puun taakse kääntyessä väärään aikaan. Nyt: onko kamera suorassa auringossa (glareShade, GLARE_SH_T välein) × maaston kova peitto RAYS.occN × kiekon kova peitto pixH – ilman liukuja;
+   sopeutumisvälähdys heti, kun kynnys ylittyy suorassa auringossa (vähintään GLARE_MIN voimalla, KORJAUKSET 276).
    Kesto GLARE_RISE + GLARE_FALL s (≈ 1,3 s), voimakkuus × satunnainen GLARE_RND (ei aina yhtä voimakas). Samat säännöt kaikilla alustoilla;
    näkyy, kun säteet tai linssiheijastus on päällä (kuten muutkin auringon ruututehosteet). */
-const GLARE_RISE=.16,GLARE_FALL=1.15,GLARE_CD=4.5,GLARE_RND=[.35,1],GLARE_SUN_A=.5,GLARE_VEIL=.15,GLARE_AD_VEIL=.2,GLARE_ON=[1.05,.55],
-  GLARE_SV_R=.9,GLARE_SUN_TH=.3,GLARE_DK_R=11,GLARE_DK_N=[3,14],GLARE_AD_R=[.35,.3],GLARE_AD_TH=.35,GLARE_DK_T=.1,
-  GLARE_LIT=.18,GLARE_TENT=.85,GLARE_AREA=[.55,1.35];   /* v4.32 tarkennus: valoisaan tottuneena auringon välähdys × GLARE_LIT (pimeään tottuneena 1); teltta pimeä; alue × GLARE_AREA voimakkuuden mukaan */
+const GLARE_RISE=.1,GLARE_FALL=1.15,GLARE_CD=3.5,GLARE_RND=[.45,1],GLARE_SUN_A=.75,GLARE_VEIL=.225,GLARE_AD_VEIL=.3,GLARE_ON=[1.05,.55],
+  GLARE_SV_R=.9,GLARE_SUN_TH=.3,GLARE_DK_R=11,GLARE_DK_N=[3,14],GLARE_AD_R=[.35,.3],GLARE_AD_TH=.35,GLARE_DK_T=.1,GLARE_SH_T=.034,GLARE_MIN=.55,
+  GLARE_LIT=.25,GLARE_TENT=.85,GLARE_AREA=[.55,1.35];   /* v4.32 tarkennus: valoisaan tottuneena auringon välähdys × GLARE_LIT (pimeään tottuneena 1); teltta pimeä; alue × GLARE_AREA voimakkuuden mukaan */
 /* v4.33 käyttäjä ("kun tulee pimeästä, auringon ympärille blur-ympyrä, joka laajenee nopeasti – melkein heti – ja menee nopeasti piiloon,
    mutta fadella"): hehkuympyrän säde kasvaa GLARE_GROW s:ssa GLARE_R0 → 1 (hidastuen loppua kohti), sopeutumisvälähdys syttyy GLARE_AD_RISE s:ssa
    ja häipyy GLARE_AD_FALL s:ssa (pehmeä loppu). Auringon oma välähdys ennallaan (GLARE_RISE/FALL). */
 const GLARE_GROW=.12,GLARE_R0=.3,GLARE_AD_RISE=.05,GLARE_AD_FALL=.9;
 /* v4.34 käyttäjä ("kirkastuminen kun tulee puiden varjosta aurinkoon: heti oikealla hetkellä ja luontevasti"): pimeyteen lasketaan myös
    oma varjo – kamera latvuksen tai esteen varjossa auringon suunnassa (glareShade, × GLARE_SH_W), tarkistus GLARE_DK_T s välein. Kun astutaan
-   suoraan auringonvaloon (varjo 1 → 0) ja silmä on tottunut hämärään (ero > GLARE_AD_TH), välähdys syttyy samassa näytteessä – ei odoteta
+   suoraan auringonvaloon (varjo 1 → 0) ja silmä on tottunut hämärään (ero > GLARE_AD_TH), välähdys syttyy samassa ruudussa – ei odoteta
    eron huippua. Lyhyt käynti varjossa ei laukaise (sopeutuminen Ds kasvaa hitaasti GLARE_AD_R). */
 const GLARE_SH_W=.62,GLARE_SH_R=18,_glS=new THREE.Vector3(),_glSC=new THREE.Vector3();
 function glareShade(){if(!sunDisc.visible||P.inDun)return 0;const c=camera.position,S=_glS.copy(sunDisc.position).sub(c).normalize();if(S.y<=.05)return 0;
@@ -678,32 +682,30 @@ function glareShade(){if(!sunDisc.visible||P.inDun)return 0;const c=camera.posit
     for(const n of _glArr){const C=FR_CROWN[n.type];if(!C||!C[1]||n.isLog||!n.alive)continue;_glSC.set(n.x-c.x,n.y+C[0]*n.s-c.y,n.z-c.z);const tt=_glSC.dot(S);if(tt<=0)continue;
       if(_glSC.lengthSq()-tt*tt<(C[1]*n.s)*(C[1]*n.s))return 1;}}
   if(typeof pointBlocked==='function')for(const r of [1.5,3,6,10,16])if(pointBlocked(c.x+S.x*r,c.y+S.y*r,c.z+S.z*r))return 1;return 0;}
-const GLARE={el:null,on:false,t:-1,amp:0,sun:0,sv:0,svS:-1,cd:0,D:0,Ds:-1,gp:0,dkT:0,key:'',kind:'',sh:0,shP:0};
+const GLARE={el:null,on:false,t:-1,amp:0,sun:0,sv:0,svS:-1,cd:0,D:0,Ds:-1,dkT:0,key:'',kind:'',sh:0,shT:0,big:0};
 const _glV=new THREE.Vector3(),_glArr=[];
 function glareEnv(t,kind){const ri=kind==='adapt'?GLARE_AD_RISE:GLARE_RISE,fa=kind==='adapt'?GLARE_AD_FALL:GLARE_FALL;return t<0?0:t<ri?sstep(0,ri,t):Math.pow(Math.max(0,1-(t-ri)/fa),1.7);}
 function glareDur(kind){return kind==='adapt'?GLARE_AD_RISE+GLARE_AD_FALL:GLARE_RISE+GLARE_FALL;}
 function glareGrow(t){const u=clamp(t/GLARE_GROW,0,1);return lerp(GLARE_R0,1,1-Math.pow(1-u,3));}
 function glareDark(){if(P.inDun)return 1;let nd=0;if(typeof nodesNear==='function'){nodesNear(P.pos.x,P.pos.z,GLARE_DK_R,_glArr);
     for(const n of _glArr)if(n.alive&&!n.isLog&&(n.s||1)>=.7&&typeof FR_TREE!=='undefined'&&FR_TREE[n.type]&&Math.hypot(n.x-P.pos.x,n.z-P.pos.z)<GLARE_DK_R)nd+=n.type==='aarnipuu'?2:1;}
-  GLARE.shP=GLARE.sh;GLARE.sh=glareShade();return Math.max(sstep(GLARE_DK_N[0],GLARE_DK_N[1],nd),GLARE.sh*GLARE_SH_W,typeof aarniK==='number'?aarniK:0,(typeof indoorK==='number'?indoorK:0)*.9,P.inTent?GLARE_TENT:0);}
+  return Math.max(sstep(GLARE_DK_N[0],GLARE_DK_N[1],nd),GLARE.sh*GLARE_SH_W,typeof aarniK==='number'?aarniK:0,(typeof indoorK==='number'?indoorK:0)*.9,P.inTent?GLARE_TENT:0);}
 function glareFire(amp,sun,kind){GLARE.t=0;GLARE.amp=clamp(amp,0,1)*(GLARE_RND[0]+(GLARE_RND[1]-GLARE_RND[0])*Math.random());GLARE.sun=sun;GLARE.kind=kind;GLARE.cd=GLARE_CD;}
 function glareTick(dt){const G=GLARE;dt=Math.min(.1,dt||0);
   if(!G.el){G.el=document.createElement('div');G.el.id='glareFx';$('#game').appendChild(G.el);}
   const live=state==='play'&&(SET.shafts!==false||SET.flare===true),uw=typeof CAM_UW==='number'&&CAM_UW>0,see=live&&!uw&&!P.inDun&&sunDisc.visible;
   /* aurinko: näkyvyys ruudulla */
-  let sv=0,px=50,py=50;if(see){_glV.copy(sunDisc.position).project(camera);if(_glV.z<1){const e=Math.max(Math.abs(_glV.x),Math.abs(_glV.y));
-      sv=(RAYS.kb||0)*RAYS.occ*RAYS.occP*sstep(GLARE_ON[0],GLARE_ON[1],e);px=(_glV.x*.5+.5)*100;py=(-_glV.y*.5+.5)*100;}}
+  let sv=0,px=50,py=50;if(!see)G.sh=0;else if((G.shT-=dt)<=0){G.shT=GLARE_SH_T;G.sh=glareShade();}if(see){_glV.copy(sunDisc.position).project(camera);if(_glV.z<1){const e=Math.max(Math.abs(_glV.x),Math.abs(_glV.y));
+      sv=G.sh?0:(RAYS.kb||0)*(RAYS.occN??1)*RAYS.pixH*sstep(GLARE_ON[0],GLARE_ON[1],e);px=(_glV.x*.5+.5)*100;py=(-_glV.y*.5+.5)*100;}}
   const day=see?(RAYS.kb||0):0;
-  if(!live){G.svS=-1;G.Ds=-1;G.t=-1;G.gp=0;}
+  if(!live){G.svS=-1;G.Ds=-1;G.t=-1;}
   else{G.cd=Math.max(0,G.cd-dt);
     if(!see)G.svS=-1;else{if(G.svS<0)G.svS=sv;
-      if(sv-G.svS>GLARE_SUN_TH&&G.cd<=0){glareFire(sstep(GLARE_SUN_TH,GLARE_SUN_TH+.45,sv-G.svS)*lerp(GLARE_LIT,1,clamp(G.Ds,0,1)),1,'sun');G.svS=sv;}
+      if(sv-G.svS>GLARE_SUN_TH&&G.cd<=0){glareFire(sstep(GLARE_SUN_TH,GLARE_SUN_TH+.45,sv-G.svS)*lerp(GLARE_LIT,1,clamp(G.Ds*1.6,0,1)),1,'sun');G.svS=sv;}
       G.svS=lerp(G.svS,sv,kExp(GLARE_SV_R,dt));}
     /* sopeutuminen seurataan myös luolastossa ja veden alla (ulos tultaessa välähdys), laukaisu vain näkyvissä */
-    /* laukaisu, kun ero on suurimmillaan (näyte ei enää kasva tai ollaan jo valoisassa) – ei heti kynnyksen ylittyessä (heikko välähdys) */
     if((G.dkT-=dt)<=0){G.dkT=GLARE_DK_T;G.D=glareDark();if(G.Ds<0)G.Ds=G.D;const gap=G.Ds-G.D;
-      if(see&&day>.2&&gap>GLARE_AD_TH){if(gap<=G.gp||G.D<.05||G.shP&&!G.sh){if(G.cd<=0)glareFire(sstep(GLARE_AD_TH,GLARE_AD_TH+.4,Math.max(gap,G.gp))*Math.min(1,day*1.4),1,'adapt');G.Ds=G.D;G.gp=0;}else G.gp=gap;}
-      else G.gp=0;}
+      if(see&&day>.2&&gap>GLARE_AD_TH&&!G.sh&&G.cd<=0){glareFire(lerp(GLARE_MIN,1,sstep(GLARE_AD_TH,GLARE_AD_TH+.4,gap))*Math.min(1,day*1.4),1,'adapt');G.Ds=G.D;}}
     G.Ds=lerp(G.Ds,G.D,kExp(G.D>G.Ds?GLARE_AD_R[0]:GLARE_AD_R[1],dt));}
   G.sv=sv;
   /* piirto */

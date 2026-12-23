@@ -33,7 +33,8 @@ function heldKit(q){const M=new Map(),V=(x,y,z)=>new THREE.Vector3(x,y,z),a=V(),
       const T=(A,B,C)=>s>0?tri(k,A,B,C):tri(k,A,C,B);for(let i=0;i<inn.length-1;i++){const a0=inn[i],a1=inn[i+1],o0=out[i],o1=out[i+1];T(P(a0,-h),P(a1,-h),P(o1,0));T(P(a0,-h),P(o1,0),P(o0,0));T(P(a1,h),P(a0,h),P(o1,0));T(P(a0,h),P(o0,0),P(o1,0));}
       const e=inn.length-1;T(P(inn[0],h),P(inn[0],-h),P(out[0],0));T(P(inn[e],-h),P(inn[e],h),P(out[e],0));},
     /* harjallinen terä: leikkaukset [z, y, puolileveys, puolipaksuus], viimeinen leveys 0 = kärki; e = terän reunan materiaali */
-    blade(k,e,sec,f=.34){const o=sec.map(([z,y,w,t])=>({z,y,w,t,i:w*(1-f)}));for(let i=0;i<o.length-1;i++){const A=o[i],B=o[i+1];for(const sx of [-1,1])for(const sy of [-1,1]){const R=(q,X,Y)=>[sx*X,q.y+sy*Y,q.z],fl=sx*sy>0;
+    /* fl90 (v4.71 käyttäjä): terän leveys x-suuntaan, samaan tasoon väistimen kanssa (miekat); ennen terä oli 90° väärin */
+    blade(k,e,sec,f=.34,fl90){const turn=p=>[p[1],p[0],p[2]],quad=fl90?(m,A,B,C,D)=>K.quad(m,turn(D),turn(C),turn(B),turn(A)):K.quad,tri=fl90?(m,A,B,C)=>K.tri(m,turn(C),turn(B),turn(A)):K.tri,o=sec.map(([z,y,w,t])=>({z,y,w,t,i:w*(1-f)}));for(let i=0;i<o.length-1;i++){const A=o[i],B=o[i+1];for(const sx of [-1,1])for(const sy of [-1,1]){const R=(q,X,Y)=>[sx*X,q.y+sy*Y,q.z],fl=sx*sy>0;
           const Q=(m,p0,p1,p2,p3)=>{if(fl)quad(m,p0,p1,p2,p3);else quad(m,p3,p2,p1,p0);},tA=A.t*(1-A.i/(A.w||1)*.45),tB=B.t*(1-B.i/(B.w||1)*.45);
           Q(k,R(A,A.t,0),R(A,tA,A.i),R(B,tB,B.i),R(B,B.t,0));Q(e,R(A,tA,A.i),R(A,0,A.w),R(B,0,B.w),R(B,tB,B.i));}}
       const A=o[0];for(const sx of [-1,1])for(const sy of [-1,1]){const p0=[0,A.y,A.z],p1=[sx*A.t,A.y,A.z],p2=[0,A.y+sy*A.w,A.z];if(sx*sy>0)tri(k,p0,p2,p1);else tri(k,p0,p1,p2);}},
@@ -61,7 +62,7 @@ function heldPick(K,id){const [m,e]=HELD_MET[id],R=.45,A=.98,n=K.q?14:8,P=[];K.s
   if(id==='hakku'){K.box('sock',.09,.1,.09,0,0,.715);K.lash(.715,.1);}else{K.box('sock',.096,.12,.11,0,0,.715);K.rivets(.715,0,.05);}K.rod('strap',.6,.63,.038,.038,8);}
 function heldSword(K,id){const [m,e]=HELD_MET[id],L=id==='miekka'?.85:1,hi=id==='hiidenmiekka',g=hi?'sock':'brass';K.rod('lea',-.015,.142,.027,.029,8);for(const z of [.03,.095])K.rod('strap',z-.005,z+.005,.0335,.0335,8,0,0,3);
   K.rod(g,-.03,-.012,.036,.036,8);K.ball(g,0,0,-.045,.036,.7,8,4);K.box(g,.2,.052,.042,0,0,.163);for(const s of [-1,1]){K.box(g,.075,.046,.036,s*.127,0,.173,0,0,s*-.3);}
-  K.blade(m,e,[[.183,0,.05,.017],[.18+L*.55,0,.047,.0155],[.18+L-.15,0,.041,.013],[.18+L,0,0,0]],.36);if(hi)for(const [i,z] of [.34,.5,.66].entries())K.box('hiisiE',.036,.026,.05,0,0,z,i%2?.6:-.6);}
+  K.blade(m,e,[[.183,0,.05,.017],[.18+L*.55,0,.047,.0155],[.18+L-.15,0,.041,.013],[.18+L,0,0,0]],.36,1);if(hi)for(const [i,z] of [.34,.5,.66].entries())K.box('hiisiE',.026,.036,.05,0,0,z,0,0,i%2?.6:-.6);}
 const HELD={
   kirves:heldAxe,piikivikirves:heldAxe,kuparikirves:heldAxe,rautakirves:heldAxe,hakku:heldPick,kuparihakku:heldPick,rautahakku:heldPick,miekka:heldSword,rautamiekka:heldSword,hiidenmiekka:heldSword,
   /* lehden muotoinen keihäänkärki putkessa, sidos ja nahkaote keskellä */

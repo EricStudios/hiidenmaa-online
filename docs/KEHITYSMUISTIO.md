@@ -1253,6 +1253,45 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.73 = m0.31 (23.12., iso versio 2.0) – veden peilikuva omaksi asetukseksi
+- **Käyttäjä:** veden peilikuva erilliseksi lisäasetukseksi Giga-valikon alle. `SET.gigaRefl` (oletus pois, `MEGA_X`), rivi `gigaSubHTML` Giga-rivin alla vain Gigan ollessa päällä, `gigaReflSet`; pois = `mgReflRender` ei piirrä ja puskuri vapautuu.
+  "Kaikki BETA-asetukset päälle" kytkee myös tämän. Uusi Gigan lisäasetus → sama rivilaatikko.
+
+### v4.72 = m0.30 (23.12., iso versio 2.0) – realistinen Mega
+- **Käyttäjä:** kuvassa maan kuvio toistuu ja näyttää huonolta → satunnaisuutta ja tasausta kaikkiin kuvioihin; realistiset värit (ei niin vihreä), heijastukset, olennot, esineet, pudonneet esineet, hiukkaset, vaihtelevat kivet
+  ja malmit muotoineen, valonsäteet. **PÄÄTÖS:** muutokset koskevat vain Mega-asetuksia (poikkeus: toiston poisto myös tavallisen pelin maasta); nopeudesta ei tarvitse Megassa välittää.
+- `TILE_GLSL` (surftex.js, KORJAUKSET 279); `mgInj` uusiksi: `mgS`, luonnolliset värit `mgGrass`/`MG_GRASS`, lika koloihin, ruoste, turkin vatsa vaaleampi, taivaan heijastus `uMgTop`/`uMgHor`/`uMgGnd` karheuden mukaan.
+- 22 kuviota (uudet 16 kerroskivi, 17 graniitti, 18 lohkokivi, 19 malmi, 20 karike, 21 sora). Kivet: `MG_RK` = varjostin valitsee neljästä kivilajista ja muuttaa muotoa paikan mukaan (vain ulospäin, törmäys ennallaan);
+  malmi `MG_ORE` (kupari suippoina kiteinä, rauta kuutioina) + suonet kiven pinnassa. Rauniot: oma kivilaji 40 m ruuduittain (`MG_STONES`).
+- Uusi `js/megafx.js`: sirut ja pisarat `mfxShard`, pehmeä savu ja kipinät `mfxSoft`, elävä tuli `mfxFlame`, pyöreä lumi, ruohon sävy; Giga: peilikuva vedessä `mgReflRender` (WATER_U `uRef*`), valonsäteet `gigaRays` (pass `ray`, `MG_RAY_K` 1,5).
+  Mega-tasolla 2+ vedessä realistinen pinta (aallot ennallaan) ja metsän valopylväät 1,35 ×.
+- **Reiluus mitattu:** luolan kirkkaus 10 / 10 ja yön maan kirkkaus 38 / 39 (Giga / ilman). Oma satunnaislähde `_mfR` – pelin `Math.random` ei muutu.
+- Latauksen armonaika 50 → 150 s ja vieraan `rdy`-viesti (KORJAUKSET 282). Maan uuden kuvion piirtohinta mitattu: ei muutosta.
+- Testien ajoitus korjattu: nettestin susirivi asettaa yön (päivällä sudet ovat rauhallisia), `rdy`-rivi odottaa latausruudun loppuun, tarkistuksen pomorivi odottaa kaikkien osien putoamisen (n. 1 % ajoista osat olivat vielä ilmassa, sama vanhassa versiossa). Taukopyyntö nollaa isännän väliajan ennen pyyntöä, ja kellon kiririvi käyttää viiden mittauksen mediaania (testikone 1–2 FPS).
+- `tools/nettest.mjs`: katkaisuloki `MON` (kuka putosi, miksi, sivujen jumit) kolmen pelaajan osassa.
+
+### v4.71 = m0.29 (23.12., iso versio 2.0)
+- **Uuden maailman ilmakamera** (käyttäjä: "se kameran pyöräys ennen kun tulee hahmon luo kääntyy oudosti, ei tunnu smoothille"): syöksy kulkee kaarevaa reittiä hahmon ympäri (`introPos`: suunta,
+  korkeuskulma ja etäisyys kukin pehmeästi), katse pysyy hahmossa ja horisontti suorassa. Yläkameran alkusuunta lasketaan niin, että hidas kierto päättyy hahmon taakse (`INTRO_SWOOP` .5 rad; ennen arvottu).
+  Syöksy 2,6 → 3 s (`INTRO_DIVE`). Mitattu: kallistus 10° → 0°, kääntyminen enintään 47 → 35°/s, puut ja maasto vapaana kaikilla 6 kartalla. Usvakerrokset samalle reitille. KORJAUKSET 272.
+- **Miekat:** terä käännetty 90° samaan tasoon väistimen kanssa (`blade(…,fl90)`, held.js; oli väärin jo ennen v4.69:ää). Keihäs, puukko, kirveet ja lapio tarkistettu, ennallaan.
+- **Koivu:** mustat palkit pois, tuohen kuvio tekstuurina (`BIRCH`, `birchInj`: juovat, oksanarvet, tummuva tyvi) pystyssä olevaan ja kaatuvaan puuhun (`barkMat`) sekä tukkiin; kolmioita 24 vähemmän.
+- **Juoksu:** käsien liike 20 % hillitympi eteen–taakse ja sivulle (`ARM_RUN` .756, `ARM_OUT_R` .8), muilla pelaajilla sama; ei osu selän varusteisiin (mitattu).
+- **Puhelimen keltaiset pisteet intron pilvissä:** sävyn sininen kanava ei enää ylitä 1:tä, kuvio pikselitaulukkona (`cloudTexClean`). KORJAUKSET 273. Todennus oikealla puhelimella on käyttäjällä.
+- **Aloituslogo** häipyy sisään 4 s tasaisesti (ennen 2,8 s); vaiheet 9,4 s ensikäynnillä ja 7,3 s palaavalla.
+- **Tarkennus katseeseen (BETA):** terävä vain katsottu kohta, ei erillistä terävää aluetta pelaajan jalkojen kohdalla; lähipuoli 0,6 ×. Voimakkuuksia nyt 4 (Hento, Kevyt, Keski, Vahva): 1,4 / 2,4 / 3,8 / 6 px (ennen 6 / 10 / 15),
+  tarkennus siirtyy rauhallisemmin (`uKf` 6 → 2,6 /s) ja sumeus kasvaa loivemmin.
+- **Giga-grafiikka: kadonneet puut, kivet ja rakennukset** (käyttäjä): varjostimen koodiin jäi rivi `#endif}` → ei kääntynyt millään laitteella. Ei siis puhelimen hitaudesta. KORJAUKSET 275, vahti `tarkistus.mjs` + `megatest.mjs`.
+- **Giga puhelimella** (`mgPh`): kaikki tarkentuu lähimmästä kauimpaan vähän kerrallaan (enintään 2 uutta materiaalia ja 1 puuruutu ruudussa), tavallinen malli näkyy uuteen asti; tarkin puumalli 14 m (muut 26 m), kuvapuskurit enint. 1 440 pistettä leveät.
+- **Mega/Giga: tarkempi versio kaikille malleille** (käyttäjä): yleinen tarkennus `mgGen` niille, joilla ei ollut omaa sääntöä: hahmon keho ja haarniskat, pomojen veistetyt osat, karhu ja muut olennot, kalat, vinot rakennusosat, arkku, ahjo,
+  roskakori. Särmikäs kappale → viistetyt reunat `mgBevel`, kaareva → pyöristävä nelijako `mgCurve` (terävät särmät säilyvät, ei rakoja). Kolmiot Megassa: hahmo 5 848 → 23 236, rakennusosat 25 → 84 t., olennot 122 → 439 t. Osuma-alueet ennallaan.
+- **Häikäisy aurinkoon** (käyttäjä, tavallinen peli): 1,5 × vahvempi (`GLARE_SUN_A` .75, hunnut .225 / .3) ja heti oikeaan aikaan: syttyy 16–33 ms:ssa varjosta astuttaessa (ennen liukujen takia jopa sekunnin myöhässä), ei puun takana olevasta
+  auringosta. Jäähdytys 4,5 → 3,5 s. KORJAUKSET 276.
+- **Moninpelin lataus:** varjostimet käännetään paloina `ldCompile` (KORJAUKSET 278: hidas liittyjä putosi latauksen lopussa) ja yön nukkujat pois listalta heti aamulla (277).
+- **Miekka selässä** lappeellaan myös käännetyn terän kanssa (`backPose`).
+- **DEV: Kaikki optimointi pois** (`SET.noOpt`, `NOPT`, Extra-grafiikan alin rivi, vain DEV + yksinpeli): Ultra + piirto joka etäisyydeltä, ei kaukomalleja eikä yhdistämistä, varjot 350 m, ruoho 120 m
+  täydellä tiheydellä, pienet kohteet 160 m. Omat asetukset tallessa (`NOPT.base`), moninpelissä menee itsestään pois. Näkymän ulkopuolista ei piirretä (ei näy). Testissä kolmioita 0,78 → 1,64 milj., piirtokutsuja 184 → 1 091.
+
 ### v4.70 = m0.28 (23.12., iso versio 2.0)
 - **PÄÄTÖS: KOLME VERSIOLUKUA** (käyttäjä: "Ei sitä 2.0 versiota muuteta vaan sitä joka oli ennen 1.0 merkintää"): **iso versio 2.0** (`window.HVB`, vain käyttäjän pyynnöstä), **juokseva versio 4.70 …**
   (`window.HV`, jatkuu 4.69:stä ja nousee joka erässä) ja **moninpelin versio m0.28 …** (`window.HVM`, joka erässä). Päävalikossa ja aloitusnäytöllä vain iso versio, kaikki kolme asetusten

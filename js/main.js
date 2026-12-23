@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.70';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.73';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -226,7 +226,7 @@ function ldShowOnce(note){if(ldActive()){window.__ldBusy=Date.now();if(window.__
 function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
   const cont=ldActive();window.__ldNet=0;ldShowOnce('Maailma herää…');if(window.__ldSet&&!cont)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
-    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
+    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();});};requestAnimationFrame(tick);},90);}
 $('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
@@ -248,8 +248,8 @@ refreshMenu();scrollHints($("#menu"));
 
 /* v1.43 (lista 4, kohta 11): uuden maailman intro ~6 s. 4 s korkealla pilvien yläpuolella (175 m, hidas kierto pelaajan ympäri),
    "Hiidenmaa" ja kartan nimi animoituna; sitten 2 s nopea syöksy (easeInOut) tavalliseen kameraan. Ohitus millä tahansa näppäimellä tai napsautuksella. */
-const _iP=new THREE.Vector3(),_iQ=new THREE.Quaternion(),_iH=new THREE.Vector3(),_iHQ=new THREE.Quaternion();
-function startIntro(hold){if(P.inDun)return;intro={t:0,a0:Math.random()*TAU,hold:!!hold};state='intro';$('#hud').hidden=true;const el=$('#introT');if(!el)return;$('#introMap').textContent='Kartta · '+MAP.name;
+const _iP=new THREE.Vector3(),_iQ=new THREE.Quaternion();
+function startIntro(hold){if(P.inDun)return;intro={t:0,a0:null,hold:!!hold};state='intro';$('#hud').hidden=true;const el=$('#introT');if(!el)return;$('#introMap').textContent='Kartta · '+MAP.name;
   el.hidden=false;el.classList.remove('on','out');{const sk=el.querySelector('.skip');if(sk){const ok=introSeen();sk.textContent=ok?(typeof MOB!=='undefined'&&MOB.on?'Napauta ohittaaksesi':'Ohita: napsauta hiirellä'):'';sk.hidden=!ok;}}   /* v3.20 ensimmäistä introa ei voi ohittaa */if(hold){el.classList.add('out');return;}introSndStart();void el.offsetWidth;el.classList.add('on');}
 /* v2.52 INTRON ÄÄNET (menu_2_efektit/uusi_maailma): tuuli + linnut silmukoina ja pilvien wuush intron alkaessa (pilvet aukeavat), kameran
    syöksyn ääni t = 4 s. Luonnollinen loppu → silmukat hiipuvat INTRO_FADE s; ohitus → kaikki hiipuu INTRO_SKIP_FADE s. */
@@ -260,9 +260,10 @@ function endIntro(nat){if(!intro)return;if(nat){try{localStorage.setItem(INTRO_S
   if(state==='intro'){state='play';$('#hud').hidden=false;}if(typeof tutMaybeStart==='function')tutMaybeStart();}   // v2.71 opastus alkulennon jälkeen
 function introCam(dt){if(!intro)return;if(!intro.hold)intro.t+=Math.min(dt,.05);const t=intro.t,px=P.pos.x,py=P.pos.y,pz=P.pos.z;
   _iP.copy(camera.position);_iQ.copy(camera.quaternion);   // tavallinen kolmannen persoonan kamera (updateCamera juuri laski)
-  const a=intro.a0+t*.11;_iH.set(px+Math.cos(a)*80,175,pz+Math.sin(a)*80);camera.position.copy(_iH);camera.lookAt(px,py,pz);_iHQ.copy(camera.quaternion);
-  let k=0;if(t>4){const u=Math.min(1,(t-4)/INTRO_DIVE);k=introEase(u);}   /* v3.13 käyttäjä: syöksy 2,6 s, pehmeä alku ja pitkä, sulava hidastus lopussa */
-  camera.position.lerpVectors(_iH,_iP,k);camera.quaternion.copy(_iHQ).slerp(_iQ,k);
+  if(intro.a0===null)intro.a0=Math.PI/2-camYaw-INTRO_SWOOP-4*INTRO_ROT;   /* v4.71 yläkamera alkaa niin, että hidas kierto päättyy hahmon taakse (ennen arvottu suunta → outo loppukäännös) */
+  let k=0;if(t>4){const u=Math.min(1,(t-4)/INTRO_DIVE);k=introEase(u);}   /* v3.13 käyttäjä: pehmeä alku ja pitkä, sulava hidastus lopussa */
+  if(k>=1){camera.position.copy(_iP);camera.quaternion.copy(_iQ);}else{const w=introPos(t,px,py,pz,camera.position);
+    _iL.set(0,0,-1).applyQuaternion(_iQ).multiplyScalar(_iP.distanceTo(_iC)).add(_iP);_iL.set(lerp(px,_iL.x,w),lerp(py,_iL.y,w),lerp(pz,_iL.z,w));camera.lookAt(_iL);}   /* katse aina hahmoon päin, horisontti suorassa */
   if(k<1){const nf=scene.fog.near,ff=scene.fog.far,E=introEdge(px,py,pz,k);scene.fog.near=lerp(E.n,nf,k);scene.fog.far=lerp(E.f,ff,k);updateChunkVis();}   // v3.10 piirtorajan sumennus (matalat esiasetukset)
   if(t>=4.3&&$('#introT').classList.contains('on')){$('#introT').classList.remove('on');$('#introT').classList.add('out');}
   if(t>=4+INTRO_DIVE-1&&!intro.dsc){intro.dsc=1;   /* v2.99 syöksyääni 1 s ennen paikalleen asettumista (ennen 2 s) */const h=mSnd('uusi_maailma','kamera_laskeutuu');if(h)ISND.one.push(h);}   // v2.52 syöksyn ääni
@@ -275,7 +276,16 @@ function introCam(dt){if(!intro)return;if(!intro.hold)intro.t+=Math.min(dt,.05);
 /* v3.13 käyttäjä: SYÖKSY JA USVAKERROKSET. Syöksy INTRO_DIVE s: k = (1−u)·u³ + u·(1 − (1−u)⁵) → alku pehmeä, loppu hidastuu sulavasti (nopeus 0 molemmissa päissä).
    Kamera laskeutuu MIST_LAYERS-korkeuksilla olevien ohuiden usvakerrosten läpi (pilvipallot kameran reitin varrella, häivytys lähellä kameraa ettei rajaa näy);
    kaikilla esiasetuksilla, kevyt (MIST_N palloa / kerros). Poistetaan endIntro:ssa. */
-const INTRO_DIVE=2.6,MIST_LAYERS=[78,46,24],MIST_N=12,IMIST={L:null};
+const INTRO_DIVE=3,INTRO_ROT=.11,INTRO_SWOOP=.5,MIST_LAYERS=[78,46,24],MIST_N=12,IMIST={L:null};
+/* v4.71 käyttäjä: "kameran pyöräys ennen kuin tulee hahmon luo kääntyy oudosti, ei tunnu smoothille". SYÖKSYN REITTI hahmon ympärillä pallokoordinaateissa:
+   suunta (Hermite: jatkaa yläkameran kiertoa samalla nopeudella ja pysähtyy hahmon taakse, INTRO_SWOOP rad), korkeuskulma ja etäisyys kukin pehmeästi (nopeus 0 lopussa).
+   Ennen: suora viiva + asentojen slerp arvotusta suunnasta → jopa puolen kierroksen käännös ja 10° kallistus (KORJAUKSET 272). Palauttaa katseen painon 0…1. */
+const _iC=new THREE.Vector3(),_iL=new THREE.Vector3();
+function introPos(t,px,py,pz,out){const a4=intro.a0+4*INTRO_ROT;_iC.set(px,py+1.6,pz);
+  if(t<=4){const a=intro.a0+t*INTRO_ROT;out.set(px+Math.cos(a)*80,175,pz+Math.sin(a)*80);return 0;}
+  const u=Math.min(1,(t-4)/INTRO_DIVE),w=sstep5(Math.pow(u,1.3)),h1=Math.hypot(_iP.x-px,_iP.z-pz),y0=175-_iC.y,y1=_iP.y-_iC.y,d=lerpAngle(0,Math.atan2(_iP.z-pz,_iP.x-px)-a4,1),v=INTRO_ROT*INTRO_DIVE;
+  const a=a4+v*u*(1-u)*(1-u)+d*u*u*(3-2*u),R=lerp(Math.hypot(80,y0),Math.hypot(h1,y1),introEase(u)),f=lerp(Math.atan2(y0,80),Math.atan2(y1,h1),w);
+  out.set(px+Math.cos(a)*Math.cos(f)*R,_iC.y+Math.sin(f)*R,pz+Math.sin(a)*Math.cos(f)*R);return w;}
 function introEase(u){return (1-u)*u*u*u+u*(1-Math.pow(1-u,5));}
 /* v3.20 käyttäjä: usva näkyy koko intron ajan (ennen ilmestyi tyhjästä syöksyn alkaessa). Kerrokset lasketaan syöksyn reitille (yläkameran paikka t = 4 s ennustetaan),
    pallot tulevat hiljaa sivulta (MIST_IN s, hidastuen kuin ohi lipuva pilvi) ja jatkavat lipumista samaan suuntaan; ilmestyvät häivyttäen (MIST_FADE s). Lähellä kameraa
@@ -285,10 +295,10 @@ function introEase(u){return (1-u)*u*u*u+u*(1-Math.pow(1-u,5));}
    joten ohituksessakin se on lähellä ruudun keskiosaa. Pallo 20 % pidempi liikkeen suunnassa (MIST_LONG). */
 const MIST_IN=4.4,MIST_FADE=1.6,MIST_OUT_K=.82,MIST_VD=[1.1,2],MIST_APP=[32,55],MIST_TAU=1.7,MIST_LONG=1.2;
 function introMistTick(t,k,px,py,pz){if(!intro||intro.hold||SET.introPlain||k>=1){return;}const C=camera.position;
-  if(!IMIST.L){IMIST.L=[];const r=mulberry32(SEED*13+5),tex=introPuffTex(1),a4=intro.a0+4*.11,hx=px+Math.cos(a4)*80,hz=pz+Math.sin(a4)*80,
-      dx=hx-_iP.x,dz=hz-_iP.z,dl=Math.hypot(dx,dz)||1,sd=r()<.5?1:-1,wx=-dz/dl*sd,wz=dx/dl*sd;IMIST.w=[wx,wz];   // tuulen suunta: kohtisuoraan syöksyn reittiä vasten
-    for(const h of MIST_LAYERS){let u=0,tc=4+INTRO_DIVE;for(let j=1;j<=60;j++){const q=introEase(j/60);if(lerp(175,_iP.y,q)-py<=h){u=q;tc=4+j/60*INTRO_DIVE;break;}}   // tc = hetki, jolloin kamera ohittaa kerroksen
-      const ox=lerp(hx,_iP.x,u),oz=lerp(hz,_iP.z,u);
+  if(!IMIST.L){IMIST.L=[];const r=mulberry32(SEED*13+5),tex=introPuffTex(1),a4=intro.a0+4*INTRO_ROT,hx=px+Math.cos(a4)*80,hz=pz+Math.sin(a4)*80,
+      dx=hx-_iP.x,dz=hz-_iP.z,dl=Math.hypot(dx,dz)||1,sd=r()<.5?1:-1,V=new THREE.Vector3(),wx=-dz/dl*sd,wz=dx/dl*sd;IMIST.w=[wx,wz];   // tuulen suunta: kohtisuoraan syöksyn reittiä vasten
+    for(const h of MIST_LAYERS){let u=0,tc=4+INTRO_DIVE;for(let j=1;j<=60;j++){u=j/60;introPos(4+u*INTRO_DIVE,px,py,pz,V);if(V.y-py<=h){tc=4+u*INTRO_DIVE;break;}}   // tc = hetki, jolloin kamera ohittaa kerroksen
+      const ox=V.x,oz=V.z;
       for(let i=0;i<MIST_N;i++){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,fog:false,opacity:0}));m.renderOrder=6;const a=r()*TAU,d=Math.sqrt(r())*28,sz=26+r()*30;
         const tx=ox+Math.cos(a)*d,tz=oz+Math.sin(a)*d,vd=MIST_VD[0]+r()*(MIST_VD[1]-MIST_VD[0]),A=(MIST_APP[0]+r()*(MIST_APP[1]-MIST_APP[0]))/MIST_TAU;
         m.userData={o:.2+r()*.1,tx,ty:py+h+(r()-.5)*5,tz,vd,A,tc:tc+(r()-.5)*.6,fd:r()*.6};m.scale.set(sz*1.6*MIST_LONG,sz,1);scene.add(m);IMIST.L.push(m);}}}
@@ -316,6 +326,13 @@ function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
   if(typeof dropMesh==='function')for(const id of ['puu','kivi','tervaspuu','oksa','pihka','liha'])if(ITEMS[id]){try{const m=dropMesh(id);m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}catch(e){}}
   if(typeof pGeo!=='undefined'){const m=new THREE.Mesh(pGeo,mat(0x6b4527));m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}
   return W;}
+/* v4.71 KORJAUKSET 278: varjostimet käännetään latausruudussa materiaali kerrallaan (enintään LD_CP_MS / pala, välissä viestit ja ruudut). Ennen kaikki yhdellä kertaa → hidas kone jumittui
+   yli 10 s ja isäntä katkaisi liittyvän pelaajan yhteyden. renderer.compile saa kerralla yhden kohteen (traverse), valot luetaan koko maailmasta. Lopuksi done() → ldPrewarm löytää kaiken valmiina. */
+const LD_CP_MS=90;
+function ldCompile(done){if(SET.oldLoad){done();return;}let W=[],L=[];try{W=ldWarmSprites();const S=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m.uuid+(o.isInstancedMesh?'i':'');if(!S.has(k)){S.add(k);L.push(o);break;}}});}catch(e){console.warn('ldCompile',e);}
+  const fin=()=>{done();for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}},step=()=>{const t0=performance.now();if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);
+    try{while(L.length&&performance.now()-t0<LD_CP_MS){const o=L.pop();scene.traverse=cb=>cb(o);try{renderer.compile(scene,camera);}finally{delete scene.traverse;}}}catch(e){console.warn('ldCompile',e);L.length=0;}
+    if(L.length)setTimeout(step,0);else fin();};step();}
 function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   try{const dsc=intro&&intro.dsc,it=intro&&intro.t;
     update(1/60);statT=0;updateChunkVis();if(typeof terrLodTick==='function')terrLodTick();if(typeof shpTick==='function')shpTick();   // pelikamera (update laski sen) ja normaali sumu
@@ -325,7 +342,7 @@ function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   return LD_PREWARM.ms=Math.round(performance.now()-t0);}
 function worldLoad(build){if(window.__ldShow)window.__ldShow('Saari nousee merestä…');if(window.__ldSet)window.__ldSet(.08);
   introVeil(true);
-  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else{ldPrewarm();introReady();}};requestAnimationFrame(tick);},90);}
+  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();introReady();});};requestAnimationFrame(tick);},90);}
 function introReady(){window.__ldAfter=introRelease;if(window.__ldDone)window.__ldDone();else introRelease();}
 function introRelease(){if(typeof keysClear==='function')keysClear();if(!intro){introVeil(false);return;}intro.hold=false;intro.t=0;introSndStart();const el=$('#introT');if(el){el.classList.remove('out');void el.offsetWidth;el.classList.add('on');}
   if(SET.intro2d)introVeil(false);else{introVeil(false,true);introCloudsMake();}}   /* v3.13 asetus Käytä 2D-pilviä; käyttäjä: sivuille vetäytyvät 3D-pilvet kaikilla esiasetuksilla (ennen vain Medium+, muilla CSS-verho) */
@@ -370,7 +387,12 @@ function introPuffTex(i){const T=introPuffTex.T||(introPuffTex.T=[]);if(T[i])ret
   const n=10+(r()*8|0);for(let k=0;k<n;k++){const a=r()*TAU,d=r()*58,x=128+Math.cos(a)*d*1.25,y=140+Math.sin(a)*d*.55-r()*18,rad=34+r()*40,gr=g.createRadialGradient(x,y,0,x,y,rad);
     gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.55,'rgba(250,251,253,.85)');gr.addColorStop(1,'rgba(245,247,250,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);}
   g.globalCompositeOperation='source-atop';const sh=g.createLinearGradient(0,60,0,220);sh.addColorStop(0,'rgba(255,255,255,0)');sh.addColorStop(.55,'rgba(205,212,224,.35)');sh.addColorStop(1,'rgba(150,160,178,.6)');
-  g.fillStyle=sh;g.fillRect(0,0,256,256);return T[i]=new THREE.CanvasTexture(c);}
+  g.fillStyle=sh;g.fillRect(0,0,256,256);return T[i]=cloudTexClean(c);}
+/* v4.71 käyttäjä: puhelimella pilvissä keltaisia pisteitä. Sävyn sininen meni yli 1:n (1,02–1,03) → osa näytönohjaimista pyörähtää yli ja pilven kirkkain kohta muuttuu keltaiseksi.
+   Nyt mikään kanava ei ylitä 1:tä, ja kuvio on suora pikselitaulukko (ei selaimen esikerrottua alfaa), jossa sininen on aina vähintään punaisen ja vihreän verran (KORJAUKSET 273). */
+function cloudTexClean(c){const w=c.width,h=c.height,d=c.getContext('2d').getImageData(0,0,w,h).data,o=new Uint8Array(d.length);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=((h-1-y)*w+x)*4,j=(y*w+x)*4,a=d[i+3];
+    if(a<12){o[j]=o[j+1]=236;o[j+2]=242;}else{const g=Math.min(d[i],d[i+1]);o[j]=o[j+1]=g;o[j+2]=Math.max(g,d[i+2]);}o[j+3]=a;}
+  const t=new THREE.DataTexture(o,w,h,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t;}
 function introCarpet(a,px,py,pz,R,k=0){const hc=camera.position.y-py,lo=IC_CLEAR_H;   /* v3.20 käyttäjä: pilvet pois vasta kun kamera on alhaalla */if(a<=.01||hc<lo){if(IE.g)IE.g.visible=false;return;}
   const Rr=Math.round(Math.max(R,85));if(IE.g&&IE.R!==Rr)introCarpetClear();
   if(!IE.g){IE.g=new THREE.Group();IE.P=[];IE.R=Rr;const r=mulberry32(SEED*31+7);
@@ -383,13 +405,13 @@ function introCarpet(a,px,py,pz,R,k=0){const hc=camera.position.y-py,lo=IC_CLEAR
   const s=IE.s,cx=IE.cx,cz=IE.cz,t=.62+.38*lightK,out=1+k*1.2,fa=a*.9*(hc<IC_H?sstep(0,1,(hc-lo)/(IC_H-30-lo)):1);   /* v3.13 peittävyys −10 %, häipyy vasta reilusti pilvikerroksen alla */
   for(const p of IE.P){const an=p.ang+IE.t*(.006+p.sp),rr=(p.rr+Math.sin(IE.t*.35+p.ph)*6)*out,x=cx+Math.cos(an)*rr*s,z=cz+Math.sin(an)*rr*s;
     p.m.position.set(x,py+IC_H+p.y,z);const b=1+.06*Math.sin(IE.t*.5+p.ph);p.m.scale.set(p.sz*s*1.5*b,p.sz*s*b,1);
-    const edge=clamp((p.rr-Rr)/(p.sz*.55+18),0,1);p.m.material.opacity=fa*(.25+.75*edge);p.m.material.color.setRGB(t*p.sh,t*p.sh,t*p.sh*1.03);}}
+    const edge=clamp((p.rr-Rr)/(p.sz*.55+18),0,1);p.m.material.opacity=fa*(.25+.75*edge);p.m.material.color.setRGB(t*p.sh*.97,t*p.sh*.97,t*p.sh);}}
 function introCarpetClear(){if(!IE.g)return;scene.remove(IE.g);for(const p of IE.P)p.m.material.dispose();IE.g=null;IE.P=[];}
 function introCloudTex(){if(introCloudTex.t)return introCloudTex.t;const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
   for(let i=0;i<26;i++){const r=28+Math.random()*34,x=r+8+Math.random()*(240-2*r-16),y=r+30+Math.random()*(200-2*r-30),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.6,'rgba(245,248,255,.5)');gr.addColorStop(1,'rgba(240,244,250,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);}
-  return introCloudTex.t=new THREE.CanvasTexture(c);}
+  return introCloudTex.t=cloudTexClean(c);}
 function introCloudsMake(){introCloudsClear();const tex=introCloudTex(),L=[];const tint=.55+.45*lightK;
-  for(let i=0;i<22;i++){const side=i%2?1:-1,m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,fog:false,color:new THREE.Color(tint,tint,tint*1.02)}));
+  for(let i=0;i<22;i++){const side=i%2?1:-1,m=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false,fog:false,color:new THREE.Color(tint*.98,tint*.98,tint)}));
     m.renderOrder=999;const sc=5+Math.random()*4;m.scale.set(sc*1.5,sc,1);scene.add(m);L.push({m,side,lx:side*(.3+Math.random()*3.2),ly:(Math.random()-.5)*5,lz:-(5+Math.random()*4),sp:.7+Math.random()*.6});}
   IC={L,t:0};}
 const _icV=new THREE.Vector3();
@@ -528,6 +550,7 @@ const PAUSE3D_GAP=200;let pause3dT=0,pause3dDirty=true;   /* v4.49 ms; pysäytet
 function frame(now){
   requestAnimationFrame(frame);
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
+  if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus

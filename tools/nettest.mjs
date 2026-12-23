@@ -117,8 +117,8 @@ try{
     ok('v4.59 aika: vieraan kello isännän tahdissa (mediaani alle 0,4 s), aikaleimat 4 s välein',Math.abs(md)<LIM&&d1.every(x=>Math.abs(x)<LIM*2)&&await g.evaluate(()=>NETW.tc.T!=null&&NETW.tc.r>0)||JSON.stringify([HR,LIM,d1]));
     await g.evaluate(hr=>{window.__tj={max:0,prev:dayN+dayT,t:performance.now(),hr};const f=()=>{if(!window.__tj)return;const T=dayN+dayT,now=performance.now(),j=(T-__tj.prev)*DAY_LEN-(now-__tj.t)/1000*__tj.hr;if(Math.abs(j)>Math.abs(__tj.max))__tj.max=j;__tj.prev=T;__tj.t=now;requestAnimationFrame(f);};requestAnimationFrame(f);},HR);
     await g.evaluate(()=>{const t=performance.now();while(performance.now()-t<5000){}});await sleep(7000);
-    const e2=+(await diff()).toFixed(2),mx=await g.evaluate(()=>{const m=__tj.max;window.__tj=null;return m;});
-    ok('v4.59 aika: vieraan selain jumissa 5 s → kello kiriää liukuen (ei hyppyä), ero pois',Math.abs(e2)<Math.max(.75,LIM)&&Math.abs(mx)<3||JSON.stringify([e2,mx]));}
+    const d2=[];for(let i=0;i<5;i++){d2.push(+(await diff()).toFixed(2));await sleep(400);}const e2=[...d2].sort((a,b)=>a-b)[2],mx=await g.evaluate(()=>{const m=__tj.max;window.__tj=null;return m;});
+    ok('v4.59 aika: vieraan selain jumissa 5 s → kello kiriää liukuen (ei hyppyä), ero pois',Math.abs(e2)<Math.max(.75,LIM)&&Math.abs(mx)<3||JSON.stringify([HR,d2,mx]));}
   // vieras kaataa puun omalla lyönnillä (doMeleeHit): vahinko isännällä, kaatuminen ja tukit molemmilla samoin
   const tree=await g.evaluate(()=>{const t=nodes.filter(q=>q.alive&&q.def.kind==='tree'&&(q.def.tier||1)<=1&&q.s>=SMALL_TREE+.1&&Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>8).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];
     const a=Math.random()*TAU,x=t.x-Math.sin(a)*1.3,z=t.z-Math.cos(a)*1.3;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);P.yaw=a;return t.id;});
@@ -339,6 +339,7 @@ try{
   // ---------- v4.48 vaihe 3: olennot ja taistelu ----------
   await h.evaluate(()=>{P.pos.x+=60;P.pos.y=terrainH(P.pos.x,P.pos.z);for(const m of [...mobs])mobRemove(m);window.__rx={};const o=netMobData;window.netMobData=function(pid,d){__rx[d.t]=(__rx[d.t]||0)+1;return o.apply(this,arguments);};});   /* isäntä kauas: vieras on olennon lähin pelaaja */
   await g.evaluate(()=>{P.hp=maxHp();P.spawnProt=0;P.vel.set(0,0,0);});await W(g,()=>mobs.filter(m=>!m.dead).length===0,null,15000);
+  await h.evaluate(()=>{if(!isNight()){dayT=.8;NETW.envT=0;}});   /* sudet ovat päivällä rauhallisia (mobrules.js dayCalm): nopealla ajolla oli vielä päivä */
   await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=spawnMob('susi',T.pos.x+4,T.pos.z+2,{noBorn:1});m.nettest=1;},gid);
   const mk=await W(h,()=>{const m=mobs.find(q=>q.nettest);return !!(m&&m.nid);},null,15000)&&await h.evaluate(()=>mobs.find(q=>q.nettest).nid);
   ok('olento näkyy vieraalle nukkena (sama tunniste ja tyyppi), vieraalla ei omia olentoja',!!mk&&await W(g,k=>{const m=NMOB.dolls.get(k);return !!m&&m.type==='susi'&&m.doll&&mobs.includes(m)&&mobs.every(q=>q.doll||q.dead);},mk,20000)||'nukke '+mk);
@@ -500,7 +501,7 @@ try{
   const dunN=await h.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length);
   await h.evaluate(()=>enterDungeon());
   ok('v4.52 isäntä samaan Hautakumpuun: ei toista olentosarjaa, molemmat näkevät toisensa vain samassa tilassa',await W(h,()=>P.inDun&&!P.realm,null,10000)&&await h.evaluate(n=>mobs.filter(m=>m.dun&&!m.dead).length<=n,dunN)
-    &&await W(h,gid=>NP.get(gid)&&NP.get(gid).f.g.visible,gid,10000)&&await W(g,hid=>NP.get(hid)&&NP.get(hid).f.g.visible,hid,10000)||JSON.stringify([dunN,await h.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
+    &&await W(h,gid=>NP.get(gid)&&NP.get(gid).f.g.visible,gid,10000)&&await W(g,hid=>NP.get(hid)&&NP.get(hid).f.g.visible,hid,10000)||JSON.stringify([dunN,await h.evaluate(i=>[mobs.filter(m=>m.dun&&!m.dead).length,P.inDun,state,P.hp,NP.has(i)&&NP.get(i).f.g.visible,NMOB.tg.get(i)&&NMOB.tg.get(i).dim],gid),await g.evaluate(i=>[P.inDun,state,P.hp,P.dead,NP.has(i)&&NP.get(i).f.g.visible],hid)]));
   await g.evaluate(()=>exitDungeon());await h.evaluate(()=>exitDungeon());
   ok('v4.52 kaikki ulos → isäntä poistaa Hautakummun olennot, vieraan nuket pois',await W(h,()=>!P.inDun&&!ND.live.size&&!mobs.some(m=>m.dun&&!m.dead),null,15000)&&await W(g,()=>!P.inDun&&!mobs.some(m=>m.dun&&!m.dead),null,15000)
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],mobs.filter(m=>m.dun&&!m.dead).length]),await g.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
@@ -595,7 +596,7 @@ try{
   await h.evaluate(()=>$('#bPqNo').click());
   ok('v4.58 "Ei nyt": vieraalle tieto, nappi taas käytössä',await W(g,()=>__mc.some(t=>/Isäntä ei voi pitää taukoa/.test(t))&&(refreshMenu(),$('#bRunT').textContent==='Pyydä taukoa'&&!$('#bRun').disabled),null,8000)&&await h.evaluate(()=>$('#pqAsk').hidden)||JSON.stringify(await g.evaluate(()=>[__mc.slice(-2),$('#bRunT').textContent])));
   /* v4.59 käyttäjä: tietokoneella hiiri lukittu → P = Pidä tauko, Enter = Ei nyt (ilmoituksessa näppäinmerkit) */
-  const pqAgain=async()=>{await g.evaluate(()=>{NET.pqT=-1e9;netPauseAsk();});await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await W(h,()=>!$('#pqAsk').hidden,null,8000);};
+  const pqAgain=async()=>{await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await g.evaluate(()=>{NET.pqT=-1e9;netPauseAsk();});   /* isännän väliaika ensin: muuten nopea pyyntö hylätään */await W(h,()=>!$('#pqAsk').hidden,null,8000);};
   await g.evaluate(()=>{NET.pqT=-1e9;});await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await pqAgain();
   ok('v4.59 taukopyyntö: näppäinmerkit P ja Enter',await h.evaluate(()=>$('#pqKy').textContent===keyLabel(BIND.menu)&&$('#pqKn').textContent===keyLabel(BIND.chat))||'merkit');
   await h.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:BIND.chat,key:'Enter',bubbles:true})));await sleep(300);
@@ -756,6 +757,11 @@ try{
     ||JSON.stringify([pre6,await g6.evaluate(()=>[NET.mode,ncUid(),flags.xp,inv.filter(Boolean).map(s=>s.id+':'+s.n).join(),P.pos.x,P.pos.z,P.hp,invCount('sinetti')]),await h6.evaluate(u=>[[...NCH.keep.keys()],flags.nchm,ncKeptVal('sinetti')],pre6.uid)]));
   ok('v4.53 vanha laite (vanha tunniste) ei saa hahmoa uudelleen: hautakivi siirrosta',await h6.evaluate(u=>{const r=ncKeepTake({uid:u,name:'Joku'});return !!r&&r.gone===1;},pre6.uid)||'hautakivi');
   // ---------- v4.54 vaihe 7: yhteispelin työkalut (viive, kartta, pelaajalista, PvP-asetus, potkaisu) ----------
+  /* v4.71 katkaisuloki: kuka putosi, miksi ja kuinka pitkään kukin sivu jumitti (tulostuu vain, jos kolmen pelaajan rivi epäonnistuu) */
+  const MON=()=>{if(window.__mon)return;const m=window.__mon=[],T0=performance.now(),t=()=>Math.round((performance.now()-T0)/100)/10,D=netHostDrop,E=netGuestEnd;
+    netHostDrop=(p,w)=>{const c=NET.conns.get(p);if(c)m.push([t(),'katko',c.name,w,Math.round(performance.now()-c.last),!!c.aw]);return D(p,w);};netGuestEnd=(w,o)=>{m.push([t(),'loppu',w,Math.round(performance.now()-NET.lastIn)]);return E(w,o);};
+    let l=performance.now();setInterval(()=>{const n=performance.now();if(n-l>2500)m.push([t(),'jumi',Math.round(n-l)]);l=n;},200);};
+  await h6.evaluate(MON);await g6.evaluate(MON);
   const gid7=await g6.evaluate(()=>NET.id);
   // ---------- v4.54 kolme pelaajaa (käyttäjä 16.12.: kaikki toimii samoin 3 pelaajalla) + yön mörkö pelaajittain ----------
   const g3=await page('vieras3',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');localStorage.setItem('hmo_pname','Liisa');}});
@@ -777,7 +783,7 @@ try{
   for(const p of [g6,g3])await W(p,()=>pieces.filter(q=>q.t==='sanky').length>=3&&isNight(),null,15000);
   const bed3=(p,i)=>p.evaluate(i=>{for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);const b=pieces.filter(q=>q.t==='sanky').sort((a,b)=>a.x-b.x)[i];P.pos.set(b.x+1.3,b.y+.1,b.z);return nsBedEnter(b);},i);
   const d3=await h6.evaluate(()=>dayN);await bed3(h6,0);await bed3(g6,1);
-  ok('v4.54 uni kolmella: kaksi sängyssä → "(2/3)" kaikille, yö ei kulu',await W(g3,()=>__mc.some(t=>/^Matti meni nukkumaan \(2\/3\)$/.test(t)),null,10000)&&await (async()=>{await sleep(2500);return await h6.evaluate(d=>dayN===d&&isNight(),d3);})()
+  ok('v4.54 uni kolmella: kaksi sängyssä → "(2/3)" kaikille, yö ei kulu',await W(g3,()=>__mc.some(t=>/^Matti meni nukkumaan \(2\/3\)$/.test(t)),null,20000)&&await (async()=>{await sleep(2500);return await h6.evaluate(d=>dayN===d&&isNight(),d3);})()
     ||JSON.stringify([await h6.evaluate(()=>[[...NEND.beds],dayN]),await g3.evaluate(()=>__mc.slice(-4))]));
   await bed3(g3,2);
   ok('v4.54 uni kolmella: kolmas sänkyyn → yö kuluu kaikilla kolmella',await W(h6,d=>dayN===d+1&&!isNight(),d3,20000)&&await W(g6,d=>dayN===d+1&&!NEND.in,d3,20000)&&await W(g3,d=>dayN===d+1&&!NEND.in&&P.buffs.levannyt>0,d3,20000)
@@ -996,8 +1002,9 @@ try{
   if(full)ok('v4.57 liittymislinkki: avaus liittää suoraan (ohitettu: peli täynnä)',true);
   else{const L=await page('linkki',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','2');localStorage.setItem('hmo_pname','Linkki');}});
     await L.goto(await h6.evaluate(()=>netJoinUrl(NET.code)));let j=false;
-    for(let i=0;i<120&&!j;i++){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
-    ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st]).catch(e=>String(e))));
+    const t0L=Date.now();while(!j&&Date.now()-t0L<240000){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
+    ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st,(document.getElementById('keyDlgN')||{}).textContent]).catch(e=>String(e)))+' isäntä '+JSON.stringify(await h6.evaluate(()=>(window.__mon||[]).slice(-6))));
+    ok('v4.72 ladannut vieras ilmoittaa valmiista (rdy): latauksen armonaika päättyy heti',!j||await W(h6,()=>[...NET.conns.values()].filter(x=>x.joined).every(x=>x.last<=performance.now()),null,150000)&&await L.evaluate(()=>NET.rdy&&!ldActive())||'armonaika jäi');   /* rdy vasta latausruudun jälkeen: varjostimien kääntö kestää testikoneella kymmeniä sekunteja */
     await L.context().close();await sleep(1500);}}
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);

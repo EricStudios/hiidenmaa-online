@@ -26,18 +26,25 @@ function surfTexMake(){if(SURF.tex)return SURF.tex;const S=64,D=new Uint8Array(S
   for(let i=0;i<260;i++)dab(A[2],q()*S|0,q()*S|0,2+q()*3|0,1+q()*3|0,.2+q()*.6);
   for(let c=0;c<3;c++){let m=0;for(const v of A[c])m+=v;m=.5-m/(S*S);for(let i=0;i<S*S;i++)D[i*4+c]=Math.round(clamp(A[c][i]+m,0,1)*255);}for(let i=0;i<S*S;i++)D[i*4+3]=255;
   const t=new THREE.DataTexture(D,S,S,THREE.RGBAFormat,THREE.UnsignedByteType);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;SURF.u.tSurf.value=t;return SURF.tex=t;}
+/* v4.72 käyttäjän kuva: ylhäältä maassa ja hiekassa näkyi 2 m ruudukko (kuvio toistuu). Maahan kaksi näytettä eri kulmassa ja koossa, sekoitus epäsäännöllisen kohinan mukaan (tlK), ja kuvio
+   laimenee kauempana (tlF). Käytössä sekä kevyissä (surfInj) että Mega-tekstuureissa (mega.js mgInj). KORJAUKSET 279 */
+const TILE_GLSL=`float tlH(vec2 p){p=fract(p*vec2(.1031,.1137));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x*7.13);}
+  float tlN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tlH(i),tlH(i+vec2(1.,0.)),f.x),mix(tlH(i+vec2(0.,1.)),tlH(i+1.),f.x),f.y);}
+  float tlK(vec2 p){return smoothstep(.36,.64,tlN(p*.31)*.6+tlN(p*.83+7.)*.4);}
+  vec2 tlR(vec2 p){return vec2(p.x*.7986-p.y*.6018,p.x*.6018+p.y*.7986)*.713+vec2(.37,.61);}
+  float tlF(float d){return mix(1.,.2,smoothstep(12.,45.,d));}`;
 const surfInj=terr=>sh=>{for(const k in SURF.u)sh.uniforms[k]=SURF.u[k];
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSfP,vSfN;').replace('#include <begin_vertex>',`#include <begin_vertex>
   vSfP=position;vSfN=abs(normal);
   #ifdef USE_INSTANCING
   vSfP=position*length(instanceMatrix[0].xyz)+fract(instanceMatrix[3].xyz*.37)*5.;
   #endif`);
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tSurf;uniform float uTexD,uTexB;varying vec3 vSfP,vSfN;').replace('#include <alphamap_fragment>',terr?`float sfD=1.-smoothstep(uTexD*.6,uTexD,length(vViewPosition));if(sfD>.004){vec3 sfT=mix(vec3(.5),texture2D(tSurf,vSfP.xz*.42,uTexB).rgb,sfD);vec3 sfC=diffuseColor.rgb;float sfG=step(max(sfC.r,sfC.b),sfC.g);diffuseColor.rgb*=1.+((sfG>.5?sfT.b:sfT.r)-.5)*${SURF.A[3].toFixed(2)};}
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tSurf;uniform float uTexD,uTexB;varying vec3 vSfP,vSfN;'+(terr?'\n'+TILE_GLSL:'')).replace('#include <alphamap_fragment>',terr?`float sfD=1.-smoothstep(uTexD*.6,uTexD,length(vViewPosition));if(sfD>.004){vec2 sfQ=vSfP.xz*.42;vec3 sfT=mix(vec3(.5),mix(texture2D(tSurf,sfQ,uTexB).rgb,texture2D(tSurf,tlR(sfQ),uTexB).rgb,tlK(vSfP.xz)),sfD*tlF(length(vViewPosition)));vec3 sfC=diffuseColor.rgb;float sfG=step(max(sfC.r,sfC.b),sfC.g);diffuseColor.rgb*=1.+((sfG>.5?sfT.b:sfT.r)-.5)*${SURF.A[3].toFixed(2)};}
   #include <alphamap_fragment>`:`float sfD=1.-smoothstep(uTexD*.6,uTexD,length(vViewPosition));if(sfD>.004){vec2 sfU=vSfN.y>max(vSfN.x,vSfN.z)?vSfP.xz:(vSfN.x>vSfN.z?vSfP.zy:vSfP.xy);vec3 sfT=mix(vec3(.5),texture2D(tSurf,sfU*.8,uTexB).rgb,sfD),sfC=diffuseColor.rgb;float sfM=max(sfC.r,max(sfC.g,sfC.b)),sfL=min(sfC.r,min(sfC.g,sfC.b));
    float sfK=sfC.g>max(sfC.r,sfC.b)*1.04?(sfT.b-.5)*${SURF.A[2].toFixed(2)}:sfM-sfL<sfM*.2?(sfT.r-.5)*${SURF.A[0].toFixed(2)}:(sfT.g-.5)*${SURF.A[1].toFixed(2)};diffuseColor.rgb*=1.+sfK;}
   #include <alphamap_fragment>`);};
 const SURF_INJ=surfInj(false),SURF_INJ_T=surfInj(true);
-const surfMats=()=>[[vcMat,0],[treeMat,0],[terrainMesh.material,1],[FT_MAT,1]];
+const surfMats=()=>[[vcMat,0],[treeMat,0],[barkMat,0],[terrainMesh.material,1],[FT_MAT,1]];
 /* applyGfx: Mega-tekstuurit (mega.js) korvaavat tämän */
 function surfApply(){texLodApply();const mega=typeof megaLvl==='function'&&megaLvl()>=2,on=!!SET.surfTex&&!mega;SURF.on=on;if(mega)return;
   if(on)surfTexMake();for(const [m,t] of surfMats())if(on){const q=MATH.get(m);if(!q||q.tag!=='sfs')matHook(m,t?'sfT':'sf',t?SURF_INJ_T:SURF_INJ);}else{const q=MATH.get(m);if(q&&/^sf/.test(q.tag))matUnhook(m);}}

@@ -62,7 +62,7 @@ function nsHostTick(){nsRestTick();for(const id of [...NEND.beds]){if(id===NET.i
 function nsGo(){NEND.go=true;for(const id of NEND.beds)NEND.slept.add(nsUid(id));const dn=dayN+1;nwAll({t:'slg',dn});nsSleepRun(dn);}
 /* unen suoritus kaikilla: sängyssä olleille häivytys ja oma lepo (sleepAt-säännöt), isännälle maailman yö */
 function nsSleepRun(dn){const me=NEND.in,host=NET.mode==='host';
-  const world=()=>{if(host){flags.sleptN=nightId();dayT=.23;dayN=dn;for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);
+  const world=()=>{if(host){flags.sleptN=nightId();dayT=.23;dayN=dn;NEND.beds.clear();NEND.bt.clear();   /* v4.71 edellisen yön nukkujat pois heti (KORJAUKSET 277) */for(const m of [...mobs])if(m.def.ai==='hostile'&&!m.dun)mobRemove(m);
       const gr=regrowForest(),ts=nodes.filter(n=>n.planted&&n.alive&&n.gst!=null).map(n=>[n.id,nwR(n.s),n.gst|0]),gw=gr.planted+gr.revived?1:0;NEND.gw=gw;
       try{saveGame(true);}catch(e){console.error(e);}nwAll({t:'sld',dn,gw,ts});}
     else{flags.sleptN=nightId();dayT=.23;dayN=dn;}};

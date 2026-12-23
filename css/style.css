@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.70';
+:root{--css-v:'4.73';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -676,7 +676,7 @@ button:focus,select:focus{outline:none}
 #splash .ppPanel .pRow{display:flex;justify-content:space-between;font:700 13px var(--font-b);color:#b8a888}#splash .ppPanel #ppF{color:#ffb35a}
 #splash .ppPanel .pRec{font:700 18px var(--font-b);color:#f2e6cc}
 /* v1.63: HIIDENMAA-otsikko: vain häivytys sisään (1,6 s) ja ulos (1,3 s) – ei pyyhkäisyvarjoa, skaalausta eikä vaiheen omaa häivytystä
-   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (v3.61: 8,2 s ensikäynnillä, 6,1 s palaavalla). */
+   (ennen otsikko "paljastui monta kertaa"). Kesto --td asetetaan boot.js:ssä (v4.71: 9,4 s ensikäynnillä, 7,3 s palaavalla). */
 #splash .spTitle{transition:none}
 #splash .spShade{display:none}
 #splash #spLogo{transform:translateZ(0);backface-visibility:hidden;transition:none;opacity:0}   /* v3.61 oma kerros: häivytys ei nyi */
@@ -691,7 +691,7 @@ button:focus,select:focus{outline:none}
    (0,5 s ruudun mustana), musta savu (8 pehmeää läiskää) väistyy ulospäin ja reunojen varjo (.spVig) avautuu keskeltä; lopussa varjo
    tummenee reunoilta ensin, savu valuu takaisin keskelle ja lopuksi täysi musta. Vain opacity/transform → kevyt. */
 #splash .spStudio{z-index:2}
-#splash .spTitle.on #spLogo{animation:spLogoIn 2.8s cubic-bezier(.37,0,.25,1) var(--tw,1500ms) both,spLogoOut 2.4s cubic-bezier(.45,0,.55,1) calc(var(--td,8200ms) - 2.5s) forwards}   /* v3.61 käyttäjä: pehmeä sisään ja ulos, näkyvissä 1 s ja häivytys 1 s pidempään */
+#splash .spTitle.on #spLogo{animation:spLogoIn 4s cubic-bezier(.4,0,.6,1) var(--tw,1500ms) both,spLogoOut 2.4s cubic-bezier(.45,0,.55,1) calc(var(--td,8200ms) - 2.5s) forwards}   /* v3.61 käyttäjä: pehmeä sisään ja ulos, näkyvissä 1 s ja häivytys 1 s pidempään; v4.71 sisään 4 s tasaisesti (ennen 2,8 s, nousi liian äkkiä) */
 #splash .spTitle .spFull,#splash .spTitle .spVig{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity}
 #splash .spTitle .spFull{background:#000}
 #splash .spTitle .spVig{background:radial-gradient(ellipse 62% 58% at 50% 50%,transparent 18%,rgba(0,0,0,.75) 55%,#000 82%)}

@@ -177,7 +177,7 @@ function resinVisDrop(id){const v=RES.vis.get(+id);if(v){resinVisFree(v);RES.vis
 function resinVisFree(v){scene.remove(v.g);v.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material.userData.own)o.material.dispose();}});}
 function resinVisTick(){if(P.inDun){if(RES.vis.size)resinClearVis();return;}
   const want=new Set();
-  for(const n of nodesNear(P.pos.x,P.pos.z,RESIN_VIS_R,_resNl)){if(!resinKind(n))continue;const e=resinState(n);if(!isResinTree(n)&&!(e&&(e.b||!e.done)))continue;want.add(n.id);
+  for(const n of nodesNear(P.pos.x,P.pos.z,NOPT.on?NOPT_SMALL_R:RESIN_VIS_R,_resNl)){if(!resinKind(n))continue;const e=resinState(n);if(!isResinTree(n)&&!(e&&(e.b||!e.done)))continue;want.add(n.id);
     const key=resinVisKey(n,e),v=RES.vis.get(n.id);if(v&&v.key===key)continue;if(v)resinVisFree(v);RES.vis.set(n.id,resinBuild(n,e,key));}
   for(const [id,v] of RES.vis)if(!want.has(id)){resinVisFree(v);RES.vis.delete(id);}}
 function resinVisKey(n,e){return e?[n.s.toFixed(2),Math.floor((e.c||0)*24),e.b?1:0,Math.floor((e.fade||0)*10),Math.min(10,Math.floor((e.acc||0)/eCap(e)*10)),e.done?1:0,n.x.toFixed(2),n.z.toFixed(2)].join('|'):'h|'+n.x.toFixed(2)+'|'+n.z.toFixed(2);}

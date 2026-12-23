@@ -5,7 +5,7 @@
    eikä kuvan keskikohta (tähtäin) siirry (vääristymät häipyvät keskeltä, cen). HUD ja valikot ovat sivun omia osia, joten ne pysyvät aina terävinä.
    Ketju: kohtaus → tila 1×1 (tarkennus ja silmän kirkkaus, liukuu) → syväterävyys → liikesumennus → taidetyyli → yhdistely (vesi, reunat, hehku, silmä, sävy, rae) → ruutu. */
 const FX_ROWS=[
- ['fxDof','Tarkennus katseeseen',[[0,'Pois'],[1,'Hieman'],[2,'Keski'],[3,'Vahva']],'kuten silmä: katsomasi kohta on terävä, lähempi ja kaukaisempi sumenee. Oma hahmo pysyy terävänä'],
+ ['fxDof','Tarkennus katseeseen',[[0,'Pois'],[1,'Hento'],[2,'Kevyt'],[3,'Keski'],[4,'Vahva']],'kuten silmä: vain katsomasi kohta on terävä, lähempi ja kaukaisempi sumenee kevyesti. Voimakkuus = sumennuksen määrä'],
  ['fxEdge','Näkökentän reunat',[[0,'Pois'],[1,'Hieman'],[2,'Vahva']],'kuvan reunat pehmenevät ja tummuvat hieman'],
  ['fxEye','Silmien sopeutuminen',[[0,'Pois'],[1,'Päällä']],'kirkkaaseen tullessa häikäisee hetken, pimeään tullessa on hetken hämärämpää'],
  ['fxMb','Liikesumennus',[[0,'Pois'],[1,'Hieman'],[2,'Vahva']],'maisema sumenee, kun kamera kääntyy nopeasti'],
@@ -30,8 +30,8 @@ function fxMats(){if(FX.M)return FX.M;gigaMats();const T=()=>({value:null}),N=(v
    st:mk(`varying vec2 vU;uniform sampler2D tC,tS;${Z}${L}${P}uniform float uPl,uKf,uKl,uKq,uAs;void main(){bool A=gl_FragCoord.x<1.;vec4 o=texture2D(tS,vec2(A?.25:.75,.5));if(!A){float l=0.;for(int i=0;i<64;i++){vec2 u=vec2(fract(float(i)*.618034+.13),(float(i)+.5)/64.);l+=min(lum(texture2D(tC,u).rgb),1.);}l/=64.;gl_FragColor=vec4(pk(mix(up(o.rg),l,uKq)),pk(mix(up(o.ba),l,uKl)));return;}
      float s=0.,w=0.;for(int i=0;i<9;i++){float a=float(i)*2.4,r=float(i)*.0026;float z=zAt(vec2(.5)+vec2(cos(a)/uAs,sin(a))*r);if(z<uPl+.7)continue;float k=1./(1.+float(i)*.35);s+=k/z;w+=k;}
      float f=w>0.?clamp(s/w,.0,.99):up(o.rg);gl_FragColor=vec4(pk(mix(up(o.rg),f,uKf)),0.,1.);}`,{tC:T(),tS:T(),tD:T(),uN:N(.1),uF:N(100),uPl:N(3),uKf:N(1),uKl:N(1),uKq:N(1),uAs:N(1)}),
-   /* syväterävyys: sumennus kasvaa 1/z-erosta kuten linssissä, tarkennuksen ympärillä terävä alue. Näyte lasketaan mukaan vain, jos se on itse sumea tai takana → terävä kohde ei vuoda taustaan */
-   dof:mk(`varying vec2 vU;uniform sampler2D tC,tS;${Z}${R}${P}uniform float uPl,uA,uAs;uniform vec2 uPx;float f;float coc(float z){float a=abs(1./z-f)/(f+.045),k=smoothstep(.16,1.,a)*(1./z<f?1.:1.25);k*=smoothstep(.25,1.3,abs(z-uPl));return clamp(k,0.,1.)*uA;}
+   /* syväterävyys: sumennus kasvaa 1/z-erosta kuten linssissä, tarkennuksen ympärillä terävä alue. v4.71 käyttäjä: terävä vain katsottu kohta – ei erillistä terävää aluetta pelaajan etäisyydellä (maa jalkojen alla), lähipuoli sumenee vain 0,6 × (oma hahmo jää selväksi). Näyte lasketaan mukaan vain, jos se on itse sumea tai takana → terävä kohde ei vuoda taustaan */
+   dof:mk(`varying vec2 vU;uniform sampler2D tC,tS;${Z}${R}${P}uniform float uPl,uA,uAs;uniform vec2 uPx;float f;float coc(float z){float a=abs(1./z-f)/(f+.045),k=smoothstep(.25,1.7,a)*(1./z<f?1.:.6);return clamp(k,0.,1.)*uA;}
      void main(){f=up(texture2D(tS,vec2(.25,.5)).rg);float z=zAt(vU),c=coc(z);vec4 m=texture2D(tC,vU);vec3 s=m.rgb;float w=1.;
      for(int i=0;i<40;i++){float t=(float(i)+.5)/40.,g=float(i)*2.39996,r=sqrt(t)*uA;vec2 u=vU+vec2(cos(g),sin(g))*r*uPx;float q=zAt(u),k=coc(q);k=q>z-.35?min(k,c):k;k=smoothstep(r-1.2,r+.4,k)*step(.35,max(c,k));s+=texture2D(tC,u).rgb*k;w+=k;}gl_FragColor=vec4(s/w,c/max(uA,.01));}`,{tC:T(),tS:T(),tD:T(),uN:N(.1),uF:N(100),uPl:N(3),uA:N(6),uAs:N(1),uPx:V()}),
    /* tasoitus: 8 näytettä kolmasosan säteellä, painona sumeus → pehmeä pinta ilman kuviota, terävät kohdat eivät muutu */
@@ -82,9 +82,9 @@ function fxFail(e){console.error(e);if(++FX.err>2){SET.fx=false;saveSet();fxFree
 function fxPost(D,bl){const M=fxMats(),R=FX.rt,w=FX.w,h=FX.h,now=performance.now(),dt=clamp((now-FX.t0)/1000,.001,.1),n=camera.near,f=camera.far,as=w/h,px=h/1080,first=!FX.has;FX.t0=now;
   const pl=Math.hypot(camera.position.x-P.pos.x,camera.position.y-P.pos.y-1.2,camera.position.z-P.pos.z),Zs=m=>{const u=m.uniforms;u.tD.value=D;u.uN.value=n;u.uF.value=f;if(u.uPl)u.uPl.value=pl;if(u.uPx)u.uPx.value.set(1/w,1/h);if(u.uAs)u.uAs.value=as;return u;};
   let cur=R.a,oth=R.b;const go=m=>{m.uniforms.tC.value=cur.texture;gigaPass(m,oth);const c=cur;cur=oth;oth=c;};
-  if(fxV('fxDof')||fxV('fxEye')||(FX.k.fxDof||0)>.05||(FX.k.fxEye||0)>.003){const u=Zs(M.st),s0=FX.st?R.t1:R.t0,s1=FX.st?R.t0:R.t1;u.tC.value=cur.texture;u.tS.value=s0.texture;u.uKf.value=first?1:kExp(6,dt);u.uKq.value=first?1:kExp(4,dt);u.uKl.value=first?1:kExp(.9,dt);gigaPass(M.st,s1);FX.st^=1;M.dof.uniforms.tS.value=M.end.uniforms.tS.value=s1.texture;}
+  if(fxV('fxDof')||fxV('fxEye')||(FX.k.fxDof||0)>.05||(FX.k.fxEye||0)>.003){const u=Zs(M.st),s0=FX.st?R.t1:R.t0,s1=FX.st?R.t0:R.t1;u.tC.value=cur.texture;u.tS.value=s0.texture;u.uKf.value=first?1:kExp(2.6,dt);u.uKq.value=first?1:kExp(4,dt);u.uKl.value=first?1:kExp(.9,dt);gigaPass(M.st,s1);FX.st^=1;M.dof.uniforms.tS.value=M.end.uniforms.tS.value=s1.texture;}
   const uw=typeof CAM_UW==='number'&&!P.inDun?CAM_UW:0;
-  FX.uw=lerp(FX.uw,uw>0?1:0,kExp(5,dt));const A=fxA('fxDof',[0,6,10,15],dt)*(1-FX.uw)*px;
+  FX.uw=lerp(FX.uw,uw>0?1:0,kExp(5,dt));const A=fxA('fxDof',[0,1.4,2.4,3.8,6],dt)*(1-FX.uw)*px;
   if(A>.4){const u=Zs(M.dof);u.uA.value=A;go(M.dof);const q=M.dof2.uniforms;q.uPx.value.set(1/w,1/h);q.uA.value=A;go(M.dof2);}
   camera.updateMatrixWorld();FX.vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
   if(fxV('fxMb')){const mv=FX.pc.distanceTo(camera.position);if(!first&&FX.run&&mv<3){FX.iv.copy(FX.vp).invert();const u=Zs(M.mb);u.uK.value=fxA('fxMb',[0,.55,1.1],dt)*Math.min(1.5,1/60/dt);go(M.mb);}FX.run=true;}else FX.run=false;
