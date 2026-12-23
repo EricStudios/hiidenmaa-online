@@ -62,7 +62,10 @@ function skHem(X,m,len,r,trim){for(const L of ['legL','legR']){X.C(L,r*.86,r,len
 
 const SKINS=[
 {id:'eramies',n:'Erämies',d:'Kihara tukka ja parta, karhea nahkanuttu',cloth:0x8a6a46,b(X){const o={skin:0xe2b48c,leather:0x5e4026,fur:0xa18a68,cloth:0x8a6a46,pant:0x5a4632,boot:0x3f2d1c},hm=smat(0x4a2e1a);
-  skBody(X,o);X.S('rig',.22,SK_HIP+.08,.1,.06,skF(o.leather),1,1.2,.8,6);skPouch(X,skF(o.leather),skF(0x4a3220),-.165,-.15,.42);skHead(X,o);skCurls(X,hm);skBeard(X,hm);skUnder(X,hm);skTuft(X,hm);}},
+  skBody(X,o);X.S('rig',.22,SK_HIP+.08,.1,.06,skF(o.leather),1,1.2,.8,6);skPouch(X,skF(o.leather),skF(0x4a3220),-.165,-.15,.42);
+  /* v4.66 käyttäjä: jalat hienosta ehdotuksesta (docs/ehdotukset/eramies_hieno.js): nutun helma reisillä koristereunoin ja saappaiden nyörit */
+  const tr=skF(0xc0a06a);skHem(X,skF(0x7e603f),.2,.116,tr);for(const k of ['kneeL','kneeR'])for(let i=0;i<3;i++)X.C(k,.0745,.0745,.012,tr,0,-.25-i*.05,0,1,1,8,'w');
+  skHead(X,o);skCurls(X,hm);skBeard(X,hm);skUnder(X,hm);skTuft(X,hm);}},
 {id:'harmaaparta',n:'Harmaaparta',d:'Saaren vanhin: pitkä parta, siniharmaa kaapu ja riimuriipus',cloth:0x56687a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xd9a884,leather:0x4a3524,fur:0xb9b2a4,cloth:0x56687a,pant:0x4a4a4c,boot:0x33291f,wrap:0x8d877b,nose:.044,brow:0x918c82,browH:.024,browA:-.05};
   skBody(X,o);skHead(X,o);const g=smat(0xa09b90),g2=smat(0x8d887e);
   /* kalju päälaki, tukka sivuilla ja niskassa */

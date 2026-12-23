@@ -1253,6 +1253,13 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.66 = m0.23 (pääukon jalat, 23.12.)
+- Käyttäjä: "Päivitä päähahmoa vain suunnitelmasi jalat siihen" → Erämies (js/skins.js) sai hienosta ehdotuksesta VAIN jalat: nutun helma reisillä koristereunoin (`skHem`, piilossa haarniskan kanssa)
+  ja saappaiden nyörit (rooli `w`: piilossa metallihaarniskan alla). Pää, vartalo ja kädet ennallaan. Kuva: `docs/ehdotukset/paahahmo_jalat.jpg`.
+- **Ehdotus, EI vielä pelissä:** sileämmät hiukset kaikille kuudelle ("palloja enemmän keskelle, ettei niin kuhmuinen"): `docs/ehdotukset/hiukset_sileat.js` (`skSoft(X)` ulkoasun `b(X)`:n jälkeen `skinGeo`:ssa).
+  Hius- ja partapallot 1,4–1,55 × suuremmiksi ja syvemmälle, uloin kohta naapurien keskipintaan; letit limittyvät; kasvot vapaina; huivi ennallaan. Kolmioita ja osia yhtä monta kuin nyt.
+  Kuvat `hiukset_ehdotus_*.jpg`. Käyttöönotossa tarkista: hupun hiukset (`hoodHair` laskee pallon koosta), kuparikypärän niskatukka, `tools/zfight.mjs`.
+
 ### v4.65 = m0.22 (iso kehityserä, 22.–23.12.)
 Käyttäjän iso tilaus. Päätökset: 5 uutta ulkoasua (3 miestä, 2 naista) + Erämies, päivän viholliset vain Aarnimetsässä ja Kalmannummella, +10 % olentoja lisäpelaajaa kohden, 8 pelaajaväriä.
 - **Olennot (mobrules.js):** sudet rauhallisia päivällä (jahti loppuu 15 s viimeisestä osumasta), hiisi/kalmo/susi/karju/emakko/ahma jahtaavat kävelyvauhtia 4,6 m/s, ilves 5,2, hirvi ja karhu 5,6.

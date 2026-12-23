@@ -7,6 +7,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 ---
 
 ## 0. Uusinta (v4.65) – korvaa alla olevat vanhemmat arvot
+
+- **v4.66 Erämiehen jalat:** nutun helma reisillä koristereunoin (piilossa haarniskan kanssa) ja nyöritetyt saappaat (nyörit piilossa metallihaarniskan alla).
 - **Päivän viholliset (mobrules.js):** vain Kalmannummella (enint. 2) ja Aarnimetsässä (enint. 1), harvoin. Sudet rauhallisia päivällä, ellei niitä satuta.
 - **Jahtinopeus:** hiisi, kalmo, susi, routasusi, karju, emakko, ahma 4,6 m/s (= pelaajan kävely); ilves 5,2; hirvi ja karhu 5,6; muut `MOBDEF.run`.
 - **Näkö:** linja päähän ja vyötäröön, ikkunat ja 24 cm raot umpinaisia. Seinän hakkaus loppuu 2 s näköhavainnon jälkeen.
