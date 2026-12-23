@@ -51,6 +51,8 @@ SPLIT_EV = {'hytina': dict(k=8, gap=.9, seg_max=2.5), 'kipu_tuli': dict(k=8, gap
 # v3.05 käsin mitatut pätkät (alku s, pituus s): iskutunnistus osui kaiverruksen hiljaisiin väleihin → vedot 0,05 s ikkunoilla (> −45 dB) mitattuina
 SEG_FIX = {'kala_pomppii': [(.81, .34), (1.41, .3), (1.95, .3), (3.03, .5), (5.05, .4), (6.03, .3), (6.89, .3), (7.75, .3), (9.23, .32)],   # v3.86 selkeät tömähdykset (> −20 dB; hiljaiset kohinaiset pois)
            'jarru_nykii': [(1.65, 1.35), (3.8, 1.6), (6.7, .75), (8.0, .7), (8.55, 1.1), (10.7, .85), (15.25, 1.1), (17.7, 1.05), (22.8, .75), (24.9, 1.1), (30.7, 1.1), (37.2, .7), (38.4, .75)],   # v3.86 jarrun luisto eri nopeuksilla/voimilla: purskeet 50 ms verhokäyrästä
+           'hytina': [(1.0, 1.4), (4.85, 1.65), (6.62, 1.65), (11.78, 2.5), (15.12, 1.65)],   # online 2.0 käyttäjä: "3/5 oudon lyhyt" – pätkä alkoi kesken värinän (6,98 s, 1,0 s); nyt kokonaiset värinät hiljaisuudesta hiljaisuuteen
+           'kipu_tuli': [(.55, .55), (3.32, .6), (6.5, .55), (8.5, .5), (9.35, .49)],   # online 2.0: kaksi kolmesta pätkästä osui hiljaisuuteen (−40 dB) → viisi oikeaa huutoa
            'kaiverrus': [(.75, 1.0), (2.95, 1.1), (5.05, 1.0), (7.8, 1.3), (11.25, 1.3), (14.8, 1.3), (18.15, 1.3), (20.7, 1.3), (23.35, 1.3), (26.05, 1.3)]}   # lyhyet (< 0,6 s) pois: LUFS-mittaus vaatii pidemmän pätkän
 PEAK_EV = {'heinasirkat': -9.0, 'kala_pomppii': -12.0}   # v3.86 kalan tömähdykset alle 0,4 s: LUFS ei mittaa → huipun mukaan   # v2.86 huippu dBFS (tasainen taso kaikille pätkille)
 CHUNK_EV = {'puiden_humina': dict(n=6, ln=22.0), 'pata_kiehuu': dict(n=6, ln=5.0)}   # v3.05 padan kiehuminen 6 × 5 s (tasainen ääni)   # v2.86 pitkästä humina-nauhoituksesta tasavälein n pätkää (ln s) – peli soittaa hiljaa reiluin häivytyksin
@@ -411,7 +413,8 @@ def process(ff, src, dst, fmt, ai='hostile', kind='idle', prof=None, big=False, 
     trim = f"silenceremove=start_periods=1:start_threshold={'-38dB' if seg and kind in SPLIT_EV else '-48dB'}:start_silence={0.003 if quick else 0.02}"
     inp = (['-f', fmt] if fmt and fmt != 'mp4' else []) + ['-i', src]
     if seg:   # v2.23: pätkä pitkästä raa'asta (askeleet)
-        inp = inp + ['-ss', f'{seg[0]:.3f}', '-t', f'{seg[1]:.3f}']
+        # online 2.0: leikkaus syötteeseen (ennen -i). Lähdön -ss leikkasi vasta suodinten jälkeen: silenceremove oli jo poistanut alun hiljaisuuden → kohta siirtyi sen verran (KORJAUKSET 269)
+        inp = ['-ss', f'{seg[0]:.3f}', '-t', f'{seg[1]:.3f}'] + inp
     if mode == 'act':
         loop = True
     with tempfile.TemporaryDirectory() as td:

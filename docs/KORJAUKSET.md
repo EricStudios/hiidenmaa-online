@@ -1722,3 +1722,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 268. Nauhan pinta näkyi vain reunasta (→ korjattu online 2.0)
 - **Syy:** `skBand`-kolmioiden kiertosuunta oli väärä, joten pinta oli sisäänpäin. **Ratkaisu:** järjestys vaihdettu. Uusi oma geometria → katso edestä ja takaa ennen jatkoa.
+
+## 269. Äänipätkä alkoi väärästä kohdasta (hytinä 3/5 lyhyt, palaminen äänetön) (→ korjattu online 2.0)
+- **Syy:** ffmpegin `-ss` tiedoston jälkeen leikkaa vasta suodinten jälkeen. `silenceremove` oli jo poistanut alun hiljaisuuden, joten kaikki kohdat siirtyivät sen verran (0,5–1 s).
+- **Ratkaisu:** `-ss` ja `-t` ennen `-i`:tä (process_sounds.py). Merkki viasta: pätkän vahvistus yli +20 dB. Muut vanhat pätkät (askeleet, kaiverrus, kalan pomppu) ovat ennallaan, koska käyttäjä on hyväksynyt ne; uudelleen käsiteltäessä kohdat muuttuvat.

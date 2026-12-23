@@ -1,7 +1,7 @@
 ﻿Nro,Ryhmä,Ääni (tiedostonimi),Tila,Tiedostot nyt,Milloin soi,Hakusanat (englanniksi)
 1,🩸 Kipu ja kuolema,kipu,✅ valmis (1),kipu,saat osuman (tavallinen),"male hurt grunt, pain"
 2,🩸 Kipu ja kuolema,kipu_kova,✅ valmis (2),"kipu_kova, kipu_kova_1",kova osuma (yli 20 % terveydestä),male heavy pain scream
-3,🩸 Kipu ja kuolema,kipu_tuli,✅ valmis (1),kipu_tuli (+2 pätkää),"palat (toistuu noin 1,6 s välein)",burning pain scream
+3,🩸 Kipu ja kuolema,kipu_tuli,✅ valmis (1),kipu_tuli (+4 pätkää),"palat (toistuu noin 1,6 s välein)",burning pain scream
 4,🩸 Kipu ja kuolema,kipu_hukkuminen,✅ valmis (1),kipu_hukkuminen,hukkut veden alla (toistuu),"drowning gurgle, underwater choke"
 5,🩸 Kipu ja kuolema,kipu_nalka,✅ valmis (1),kipu_nalka,nälkä vie terveyttä (toistuu harvoin),"weak groan, starving"
 6,🩸 Kipu ja kuolema,kipu_putoaminen,✅ valmis (1),kipu_putoaminen,putoat korkealta,"fall damage grunt, landing pain"

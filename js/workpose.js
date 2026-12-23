@@ -46,11 +46,11 @@ function workPose(F,held,S,W,dt,still){const K=W&&WORK_K[W.m],k=K?W.t/K.D:1,on=!
 
 /* ---------- OMA HAHMO ---------- */
 const WPS={};
-function workStart(m,c){if(!WORK_K[m])return;const y=c?clamp((c.y??terrainH(c.x,c.z))-P.pos.y,0,1):0;if(m==='plant'&&y>.2)m='planthi';const o=P.work;P.workN=(P.workN|0)^1;if(P.insp&&typeof inspectStop==='function')inspectStop();P.workS=WORK_N.indexOf(m)<<WORK_BIT|(P.workN?TURN_BIT:0);P.work={m,t:o&&o.m===m&&o.t>.3?.06:0,y};}   /* pohjassa pidetty nappi: seuraava liike jatkuu edellisestä */
+function workStart(m,c){if(!WORK_K[m])return;const y=c?clamp((c.y??terrainH(c.x,c.z))-P.pos.y,0,1):0;if(m==='plant'&&y>.2)m='planthi';const o=P.work;P.workN=(P.workN|0)^1;if(P.insp&&typeof inspectStop==='function')inspectStop();P.workS=WORK_N.indexOf(m)<<WORK_BIT|(P.workN?TURN_BIT:0);P.workST=performance.now();P.work={m,t:o&&o.m===m&&o.t>.3?.06:0,y};}   /* pohjassa pidetty nappi: seuraava liike jatkuu edellisestä */
 function workPoseMe(dt){const W=P.work;if(W){W.t+=dt;const hv=Math.hypot(P.vel.x,P.vel.z);if(W.t>=WORK_K[W.m].D||P.dead||P.swim||P.sit||P.flying||(P.atk&&P.atk.w&&P.atk.w.dmg)||P.insp||(WORK_K[W.m].hand&&hv>1.4))P.work=null;}
   WPS.off=!!offMesh;workPose(fig,heldMesh,WPS,P.work,dt,P.onGround&&!P.swim&&!P.sit&&Math.hypot(P.vel.x,P.vel.z)<.7);}
 /* liike lähtee ainakin yhdessä tilaviestissä, vaikka se ehtisi loppua saman hitaan ruudun aikana (P.workS) */
-const workFlags=()=>{const s=P.workS|0;P.workS=0;return (P.work?WORK_N.indexOf(P.work.m)<<WORK_BIT|(P.workN?TURN_BIT:0):s)|(P.atk&&P.atk.side>0?SIDE_BIT:0)|(P.atk&&P.atk.aimP!=null?Math.round((clamp(P.atk.aimP,-.8,.8)+.8)/1.6*7)<<AIM_BIT:0);};
+const workFlags=()=>{const s=performance.now()-(P.workST||0)<3000?P.workS|0:0;P.workS=0;return (P.work?WORK_N.indexOf(P.work.m)<<WORK_BIT|(P.workN?TURN_BIT:0):s)|(P.atk&&P.atk.side>0?SIDE_BIT:0)|(P.atk&&P.atk.aimP!=null?Math.round((clamp(P.atk.aimP,-.8,.8)+.8)/1.6*7)<<AIM_BIT:0);};
 
 /* ---------- MUUT PELAAJAT ---------- */
 /* liikkeen alku poimitaan jo tilaviestistä (npState): hitaalla laitteella (alle 5 FPS) koko liike mahtuu kahden ruudun väliin ja jäisi muuten näkymättä. Alkaa NP_DELAY myöhemmin kuten muu liike */
