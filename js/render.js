@@ -88,6 +88,16 @@ const TEX={
   thatchFringe:canvasTex((g,s)=>{g.fillStyle='#a8873f';g.fillRect(0,s/2,s,s/2);for(let x=0;x<s;x+=2){const len=6+texR()*(s/2-6)|0;g.fillStyle=texR()<.5?'#c3a252':'#8a6b2c';g.fillRect(x,s/2-len,2,len+2);}for(let i=0;i<70;i++){g.fillStyle=texR()<.5?'#c3a252':'#8a6b2c';g.fillRect(texR()*s|0,s/2+texR()*s/2|0,1,3+texR()*6|0);}}),
 };
 TEX.thatchFringe.repeat.set(5,1);
+/* v4.65 (käyttäjä: "parempi tekstuuri roskakoriin ja arkkuihin hautakummussa"): board = vaakalaudat ilman tiilimäisiä saumoja (4 lautaa), hewn = hakattu kivi
+   (pilkkuja, halkeamia, sammalta – ei tiilikuviota). Oma satunnaissiemen, joten vanhat tekstuurit eivät muutu. */
+{const q=mulberry32(4651);
+TEX.board=canvasTex((g,s)=>{const C=['#80532f','#8a5a33','#764b2a','#84562f'];for(let k=0;k<4;k++){const y=k*16;g.fillStyle=C[k];g.fillRect(0,y,s,16);
+    for(let i=0;i<26;i++){g.fillStyle=q()<.5?'rgba(168,114,66,.55)':'rgba(66,40,20,.42)';g.fillRect(q()*s-20|0,y+2+(q()*13|0),14+q()*40|0,1);}
+    const kx=8+q()*48|0,ky=y+5+q()*6|0;g.fillStyle='#4e2f18';g.fillRect(kx,ky,3,2);g.fillStyle='rgba(60,36,18,.6)';g.fillRect(kx-2,ky-1,7,1);g.fillRect(kx-2,ky+2,7,1);
+    g.fillStyle='#4a2d17';g.fillRect(0,y,s,1);g.fillStyle='rgba(190,136,84,.5)';g.fillRect(0,y+1,s,1);}});
+TEX.hewn=canvasTex((g,s)=>{g.fillStyle='#807e79';g.fillRect(0,0,s,s);for(let i=0;i<420;i++){const v=104+q()*48|0;g.fillStyle=`rgba(${v},${v-2},${v-5},.4)`;g.fillRect(q()*s|0,q()*s|0,1+q()*4|0,1+q()*2|0);}
+    for(let c=0;c<3;c++){let x=q()*s,y=q()*s;g.fillStyle='rgba(62,60,56,.7)';for(let i=0;i<14;i++){g.fillRect(x|0,y|0,2,2);x+=q()*2.4-.6;y+=1+q()*.8;}}
+    for(let i=0;i<26;i++){g.fillStyle='rgba(96,104,78,.3)';g.fillRect(q()*s|0,q()*s|0,2+q()*3|0,1);}});}
 const matCache={};
 function mat(c,o){const k=c+JSON.stringify(o||{});if(!o&&matCache[k])return matCache[k];const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.92,metalness:0,flatShading:true},o||{}));if(!o)matCache[k]=m;return m;}
 const MAT={
@@ -103,6 +113,16 @@ const MAT={
   ghostOk:new THREE.MeshBasicMaterial({color:0x7fe07a,transparent:true,opacity:.42,depthWrite:false}),
   ghostBad:new THREE.MeshBasicMaterial({color:0xe05a4a,transparent:true,opacity:.42,depthWrite:false}),
 };
+/* v4.65 low poly -liekki soihtuihin ja tulimaljoihin: viisikulmainen kartio kuten nuotiossa (ennen kuutio). Keskipiste ja mitat kuten bx:ssä. */
+const FLG=new Map();
+function flameM(w,h,m,x=0,y=0,z=0){const k=w+'|'+h;let g=FLG.get(k);if(!g){g=new THREE.ConeGeometry(w*.62,h*1.25,5);FLG.set(k,g);}const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o;}
+/* v4.65 osien pakkaus: rakenna ryhmä pienistä osista kerran ja yhdistä samaa materiaalia olevat (välimuistissa avaimella) → muutama piirtokutsu / esine */
+const PKG=new Map();
+function packG(key,build){let L=PKG.get(key);if(!L){const G=build();if(typeof zfightFix==='function')zfightFix(G,'pk|'+key);G.updateMatrixWorld(true);const M=new Map(),v=new THREE.Vector3(),n3=new THREE.Matrix3();
+    G.traverse(o=>{if(!o.isMesh)return;let e=M.get(o.material);if(!e)M.set(o.material,e={P:[],N:[],U:[]});const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv;n3.getNormalMatrix(o.matrixWorld);
+      for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);e.P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();e.N.push(v.x,v.y,v.z);e.U.push(u?u.getX(i):0,u?u.getY(i):0);}});
+    L=[...M].map(([m,e])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(e.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(e.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(e.U,2));return [m,g];});PKG.set(key,L);}
+  const R=new THREE.Group();for(const [m,g] of L){const o=new THREE.Mesh(g,m);o.castShadow=!m.isMeshBasicMaterial;o.receiveShadow=true;R.add(o);}return R;}
 function bx(w,h,d,m,x=0,y=0,z=0,shadow=true){const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=shadow;me.receiveShadow=true;return me;}
 
 // Laatikko, jonka tekstuuri-UV skaalataan mittoihin: lankkukuvio on kaikissa puuosissa yhtä harva kuin seinässä

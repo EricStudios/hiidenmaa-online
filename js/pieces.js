@@ -377,8 +377,9 @@ function buildPieceMesh(t,f=0){
       const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;g.add(l1,l2);
       const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,5),MAT.flame);f.position.y=.38;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.32,5),MAT.flame2);f2.position.y=.34;g.add(f2);g.userData.flame=[f,f2];
       potModel(g);break;}
-    case 'sulatin':g.add(bx(1.4,1.1,1.4,MAT.stone,0,.55,0),bx(1.1,1,1.1,MAT.stone,0,1.6,0),bx(.6,.6,.6,MAT.stone,0,2.4,0));{const glow=bx(.5,.4,.05,MAT.flame,0,.5,.71,false);g.add(glow);g.userData.glow=glow;}break;
-    case 'ahjo':g.add(bx(1,.8,.7,MAT.stone,-.3,.4,0),bx(.7,.25,.35,mat(0x3a3a3a,{metalness:.6,roughness:.4}),.45,.95,0),bx(.3,.6,.3,mat(0x3a3a3a),.45,.5,0));{const coal=bx(.6,.06,.4,MAT.flame,-.3,.82,0,false);g.add(coal);}break;
+    case 'sulatin':g.add(bx(1.4,1.1,1.4,MAT.stone,0,.55,0),bx(1.1,1,1.1,MAT.stone,0,1.6,0),bx(.6,.6,.6,MAT.stone,0,2.4,0));{g.add(bx(.7,.1,.1,_chIron,0,.76,.72));const glow=bx(.5,.4,.05,MAT.flame,0,.5,.71,false);g.add(glow);g.userData.glow=glow;}break;
+    case 'ahjo':g.add(packG('ahjo',()=>{const G=new THREE.Group(),ir=mat(0x3a3c40,{metalness:.6,roughness:.4});   /* v4.65 hiilipesä kivikehällä ja alasin pölkyllä, vain laatikoita */
+        G.add(bx(1,.8,.7,MAT.stone,-.3,.4,0),bx(.72,.06,.44,mat(0x241a14),-.3,.81,0,false),bx(.5,.05,.26,MAT.flame,-.3,.84,0,false),bx(.34,.5,.34,_chW,.58,.25,0),bx(.2,.2,.18,ir,.58,.6,0),bx(.62,.2,.26,ir,.6,.79,0));return G;}));break;
     case 'teltta':{// v0.99 kangasteltta: A-runko, kaksi kaltevaa kangaslapetta, umpinainen takapääty, edestä avoin, harjasalko ja kiilat
       const cl=mat(0xb8a27a),cl2=mat(0x9a8462),pole=MAT.wood,H=TENT.H,Wd=TENT.W,L=TENT.L,sl=Math.hypot(Wd/2,H),ang=Math.atan2(H,Wd/2);
       for(const sd of [-1,1]){const f=bx(sl,.05,L,sd<0?cl:cl2,sd*Wd/4,H/2,0);f.rotation.z=sd*(Math.PI/2-ang)*-1+sd*0;f.rotation.z=-sd*ang;g.add(f);}
@@ -488,15 +489,17 @@ function buildPieceMesh(t,f=0){
       for(const sd of [-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),gd);s.position.set(sd*.44,.3,.06);g.add(s);}break;}
     case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
     case 'arkku':g.add(makeChest(def.stone?'kivi':'wood',1,.7,.65));break;
-    case 'roskakori':{const st=mat(0x7a5634,{roughness:.95}),st2=mat(0x6a4a2c,{roughness:.95}),ir=mat(0x3a3a3a,{metalness:.6,roughness:.5}),N=10,R=.3;   /* v4.59 avoin puusaavi: laudat, pohja, kaksi rautavannetta, sisällä tumma */
-      for(let i=0;i<N;i++){const a=i/N*TAU,b=bxw(.19,.8,.045,i%2?st:st2,Math.sin(a)*R,.4,Math.cos(a)*R);b.rotation.y=a;g.add(b);}
-      g.add(bx(.56,.05,.56,st2,0,.05,0),bx(.5,.02,.5,mat(0x2a2018),0,.62,0,false));
-      for(const y of [.16,.66]){const r=new THREE.Mesh(new THREE.CylinderGeometry(R+.035,R+.035,.05,N*2,1,true),ir);r.position.y=y;g.add(DET(r));}break;}   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
+    case 'roskakori':g.add(packG('roskakori',()=>{const G=new THREE.Group(),N=9;   /* v4.65 lautasaavi puunsyillä, kaksi vannetta, sisällä vähän roskaa – yksinkertainen malli */
+        for(let i=0;i<N;i++){const a=i/N*TAU,b=bx(.226,.78,.045,_chW,0,.39,.285),u=b.geometry.attributes.uv,o=(i%4)*.25;for(let k=0;k<u.count;k++){const x=u.getX(k),y=u.getY(k);u.setXY(k,y+i*.37,o+.02+x*.21);}
+          const q=new THREE.Group();q.add(b);q.rotation.y=a;G.add(q);}
+        for(const y of [.14,.62]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.338,.338,.055,N,1,true),_chIron);c.rotation.y=Math.PI/N;c.position.y=y;G.add(c);}
+        G.add(bx(.46,.05,.46,mat(0x2a2018),0,.55,0,false));const s=bx(.2,.14,.18,mat(0x8d7a58),-.08,.62,.05,false);s.rotation.y=.5;const l=bx(.035,.34,.035,_chW,.12,.7,-.04);l.rotation.set(.25,.4,-.4);G.add(s,l);
+        return G;}));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
     case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);
       for(const y of[.18,.82]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.07,12),mat(0x3a3a3a));r.position.y=y;g.add(DET(r));}break;}
-    case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */const fa=bx(.2,.25,.2,MAT.flame,0,1.7,0,false),fb=bx(.1,.12,.1,MAT.flame2,0,1.84,0,false);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
+    case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */g.add(bx(def.stone?.24:.17,.1,def.stone?.24:.17,mat(0x2a1a10),0,1.6,0));const fa=flameM(.21,.3,MAT.flame,0,1.76,0),fb=flameM(.12,.19,MAT.flame2,0,1.75,.03);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
     case 'seinasoihtu':{const ir=mat(0x3a3a3a,{metalness:.6,roughness:.5});g.add(bx(.22,.34,.04,ir,0,0,.02),bx(.06,.06,.3,ir,0,-.05,.17),bx(.16,.05,.16,ir,0,.02,.3));
-      const st=bx(.08,.55,.08,MAT.wood,0,.22,.32);st.rotation.x=.22;g.add(st);const fa=bx(.2,.25,.2,MAT.flame,0,.58,.4,false),fb=bx(.1,.12,.1,MAT.flame2,0,.72,.41,false);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
+      const st=bx(.08,.55,.08,MAT.wood,0,.22,.32);st.rotation.x=.22;g.add(st);const fa=flameM(.2,.28,MAT.flame,0,.61,.4),fb=flameM(.11,.17,MAT.flame2,0,.6,.44);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
   }
   if(isFirePiece(t))coalBed(g);   // v3.02 hiilos
   g.traverse(m=>{if(m.isMesh){m.castShadow=m.castShadow!==false;m.receiveShadow=true;}});

@@ -10,9 +10,9 @@
 const SK_HIP=.8,SKIN_GEO=new Map();
 const skF=(c,o)=>smat(c,Object.assign({flatShading:true},o||{}));
 /* piirtoapu: nivelen nimi ensin; palauttaa meshin (kierto jälkikäteen) */
-function skCtx(){const J={},L=[],put=(j,me,role)=>{(J[j]||(J[j]=new THREE.Group())).add(me);me.userData.j=j;me.userData.r=role||'';L.push(me);return me;},_g=new THREE.Group();
+function skCtx(i){const J={},L=[],put=(j,me,role)=>{(J[j]||(J[j]=new THREE.Group())).add(me);me.userData.j=j;me.userData.r=role||'';L.push(me);return me;},_g=new THREE.Group();
   return {L,J,
-    S:(j,x,y,z,r,m,sx=1,sy=1,sz=1,seg=8,role)=>put(j,rnd(_g,x,y,z,r,m,sx,sy,sz,seg),role),
+    S:(j,x,y,z,r,m,sx=1,sy=1,sz=1,seg=8,role)=>put(j,rnd(_g,x,y,z,r,m,sx,sy,sz,i&&seg===8&&r<.056?6:seg),role),   /* pienet pallot kevyempinä: hahmo ei raskaampi kuin Erämies */
     C:(j,rt,rb,h,m,x,y,z,sx=1,sz=1,seg=8,role)=>put(j,tube(_g,rt,rb,h,m,x,y,z,sx,sz,seg),role),
     B:(j,w,h,d,m,x,y,z,rx=0,ry=0,rz=0,role)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return put(j,me,role);},
     T:(j,r,t,m,x,y,z,rx=0,ry=0,rz=0,arc=TAU,role)=>{const me=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,14,arc),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return put(j,me,role);}};}
@@ -40,7 +40,7 @@ function skBeard(X,m){for(const [x,y,z,r] of [[-.12,.2,.12,.055],[-.075,.14,.16,
 /* v4.65 käyttäjä: pitkä parta ja letit näkyvät myös haarniskan kanssa. Oma muoto (rooli 'm'), joka laskeutuu kauluksen ja rintapanssarin PÄÄLLÄ
    (z ≥ .27), joten mikään ei työnny läpi. pts = [x,y,z,säde]. skTuft (rooli 'n') = parran kärki umpikypärän alta. */
 const skOver=(X,pts,m,m2)=>pts.forEach(([x,y,z,r],i)=>X.S('head',x,y,z,r,i%2?m2:m,1,.95,.95,8,'m'));
-const skTuft=(X,m)=>{for(const [x,y,z,r] of [[-.075,.055,.175,.045],[0,.045,.205,.05],[.075,.055,.175,.045],[-.035,0,.2,.045],[.035,0,.2,.045],[0,-.04,.215,.035]])X.S('head',x,y,z,r,m,1,1,1,8,'n');};
+const skTuft=(X,m)=>{for(const [x,y,z,r] of [[-.075,.055,.175,.045],[0,.045,.205,.05],[.075,.055,.175,.045],[-.035,0,.2,.045],[.035,0,.2,.045],[0,-.04,.215,.035]])X.S('head',x,y-.004,z+.006,r,m,1,1,1,8,'n');};
 /* hiukset hupun alla (otsaraja näkyy; nahka- ja karhuhaarniska) */
 const skUnder=(X,m)=>X.S('head',0,.305,-.035,.211,m,.95,1.08,1.02,12,'u');
 /* sileä, taakse kammattu tukka: otsaraja kaarena, kallo ja niska */
@@ -124,7 +124,7 @@ const LOOK={s:0,c:-1,set:0};try{const q=JSON.parse(localStorage.getItem('hmo_loo
 function lookSave(){try{localStorage.setItem('hmo_look',JSON.stringify(LOOK));}catch(e){}}
 const skN=i=>SKINS[i|0]?i|0:0;
 /* valmis osalista ulkoasulle: yhdistetyt geometriat (nivel, materiaali, rooli) + hiusten lähdeosat */
-function skinGeo(i){i=skN(i);let G=SKIN_GEO.get(i);if(G)return G;const X=skCtx();SKINS[i].b(X);const M=new Map(),hair=[];
+function skinGeo(i){i=skN(i);let G=SKIN_GEO.get(i);if(G)return G;const X=skCtx(i);SKINS[i].b(X);const M=new Map(),hair=[];
   for(const me of X.L){const u=me.userData;if(u.r==='h'){hair.push(me);continue;}me.updateMatrix();me.matrixWorld.copy(me.matrix);const k=u.j+'|'+u.r+'|'+me.material.uuid;let e=M.get(k);if(!e)M.set(k,e={j:u.j,r:u.r,m:me.material,cast:true,recv:false,list:[]});e.list.push(me);}
   G={parts:[...M.values()].map(e=>({j:e.j,r:e.r,m:e.m,geo:bmBuild(e).geometry})),hair,hm:new Map()};for(const h of hair){h.updateMatrix();h.matrixWorld.copy(h.matrix);if(h.parent)h.parent.remove(h);}SKIN_GEO.set(i,G);return G;}
 /* rakentaa (tai vaihtaa) ulkoasun hahmon niveliin. f.skin = järjestysnumero */

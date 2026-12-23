@@ -31,9 +31,9 @@ function buildRaycast(){
 }
 // Kohdistustilat (vaihto G): ruudukko (G = 2,5 m), 1 m ruudukko, puoliruudukko, 3D (vaaka- ja pystyruudukko), vapaa, reunajatko.
 // Ruudukkotiloissa kaikki osat kohdistuvat: lattiat ruutujen keskelle, seinät reunoille, pylväät kulmiin, muut ruudun keskelle.
-// v4.65 käyttäjä: oletus reuna, toisena jatko; järjestys yleisimmästä harvinaisimpaan. SNAP_INFO = selitys G-palkissa (#snapBar).
+// v4.65 käyttäjä: oletus reuna, toisena jatko; järjestys yleisimmästä harvinaisimpaan. SNAP_INFO = selitys rakennusrivissä (snapRowHtml).
 const SNAP_NAMES=['reuna','jatko','ruudukko','puoli','1 m','3D','vapaa'];   // v2.13 jatko: tikkaat/portaat alemman jatkoksi laajalta (muut osat kuten ruudukko)
-const SNAP_INFO={reuna:['Osa tarttuu katsomasi osan reunaan, päätyyn tai päälle. Tyhjällä maalla ruudukkoon.','talot, lattiat, seinät – lähes kaikki'],
+const SNAP_INFO={reuna:['Osa tarttuu katsomaasi osaan. Tyhjällä maalla ruudukkoon.','talot, lattiat, seinät – lähes kaikki'],
   jatko:['Portaat, tikkaat ja katot jatkuvat edellisestä osasta itsestään.','portaikot, tikkaat, pitkät katot'],ruudukko:['Osat ruutujen keskelle ja reunoille.','suorat, tasakokoiset talot'],
   puoli:['Kuten ruudukko, mutta puolen ruudun askelin.','kalusteet, väliseinät'],'1 m':['Tasan metrin askelin.','aidat, polut, pylväsrivit'],
   '3D':['Myös korkeus portaittain. Nosta ja laske haamua.','ylemmät kerrokset, tornit'],vapaa:['Ei kohdistusta: osa menee juuri tähtäämääsi kohtaan.','koristeet, luonnollinen asettelu']};
@@ -43,12 +43,11 @@ const VNAMES=['auto','pysty','3D'],VSTEP=WH/4;let vMode=0,buildLift=0;
 function cycleVMode(){vMode=(vMode+1)%3;buildLift=0;msg(`Pystykohdistus: ${VNAMES[vMode]}${vMode?' (Q nostaa, Z laskee)':''}`);}
 function liftBuild(d){if(!vMode&&SNAP_NAMES[snapMode]!=='3D')return;buildLift=clamp(buildLift+d,-8,12);}
 function cycleSnap(d=1){snapMode=(snapMode+d+SNAP_NAMES.length)%SNAP_NAMES.length;snapBarShow();}
-/* v4.65 G-palkki: kaikki tilat rivissä, valittu korostettuna, selitys ja mihin se sopii. Häipyy itsestään SNAP_BAR_T s:ssa. */
-const SNAP_BAR_T=4.5;let snapBarT=null;
-function snapBarShow(t=SNAP_BAR_T){let e=document.getElementById('snapBar');if(!e){e=document.createElement('div');e.id='snapBar';document.getElementById('hud').appendChild(e);}
-  const n=SNAP_NAMES[snapMode],I=SNAP_INFO[n],mob=typeof MOB!=='undefined'&&MOB.on,kb=k=>mob?'':`<span class="kb">${keyLabel(BIND[k])}</span>`;
-  e.innerHTML=`<div class="sbR">${kb('snap')}${SNAP_NAMES.map((x,i)=>`<i class="${i===snapMode?'on':''}">${x}</i>`).join('')}</div><div class="sbT">${I[0]}${n==='3D'&&!mob?` ${kb('up')} ylös ${kb('down')} alas.`:''}</div><div class="sbS">Sopii: ${I[1]}</div>`;
-  e.classList.add('on');clearTimeout(snapBarT);snapBarT=setTimeout(()=>e.classList.remove('on'),t*1000);}
+/* v4.65 käyttäjä: "ei häiritse eikä tule muiden juttujen päälle" – ei omaa ikkunaa: rakennusrivi (#buildhint, ui.js) vaihtaa sisältönsä SNAP_UI_T s ajaksi
+   tilalistaksi ja yhden rivin selitykseksi, sitten palaa ennalleen. */
+const SNAP_UI_T=3.2;let snapUiT=-99;
+function snapBarShow(){snapUiT=playTime;}
+function snapRowHtml(){if(!(playTime-snapUiT<SNAP_UI_T))return '';const n=SNAP_NAMES[snapMode];return `<span class="sbR"><span class="kb">G</span>${SNAP_NAMES.map((x,i)=>i===snapMode?`<b>${x}</b>`:x).join(' · ')}</span><span class="sbT">${SNAP_INFO[n][0]}</span>`;}
 // Läpinäkyvä ruudukko haamun ympärillä (ruudukko- ja puolitilassa).
 function updateGrid(on,cx,y,cz){const mode=SNAP_NAMES[snapMode],m1=mode==='1 m',m3=mode==='3D',div=m1?25:mode==='puoli'?20:10;
   // 3D-tilassa näkyvä 3D-hila haamun ympärillä (v0.69 selkeämmäksi): pystytolpat jokaisessa ruudukon kulmassa (7 × 7, kaksi kerrosta korkeita)

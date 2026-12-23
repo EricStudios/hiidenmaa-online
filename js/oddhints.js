@@ -34,4 +34,4 @@ function oddHintTick(dt){if(!flags)return;{const x=P.pos.x,z=P.pos.z;if(dt>1e-4&
   if(ODD.gap>0){ODD.gap-=dt;return;}
   ODD.ck+=dt;if(ODD.ck<.15)return;const st=ODD.ck;ODD.ck=0;const S=flags.odd||(flags.odd={});
   for(const H of ODDH){if(S[H.id])continue;let ok=false;try{ok=!!H.c();}catch(e){}const T=ODD.T[H.id]=ok?(ODD.T[H.id]||0)+st:0;if(!ok||T<H.t)continue;
-    S[H.id]=1;ODD.T[H.id]=0;ODD.cur=H;ODD.t=ODD_SHOW;const el=oddEl();el.firstChild.innerHTML=ODD_ICO[H.i];el.lastChild.innerHTML=H.d();if(typeof mobFix==='function')mobFix(el.lastChild);el.classList.add('on');return;}}
+    S[H.id]=1;ODD.T[H.id]=0;ODD.cur=H;ODD.t=ODD_SHOW;const el=oddEl();el.firstChild.innerHTML=ODD_ICO[H.i];el.lastChild.innerHTML=H.d();if(typeof mobFix==='function')mobFix(el.lastChild);el.classList.toggle('hi',!$('#buildhint').hidden);el.classList.add('on');return;}}
