@@ -42,7 +42,7 @@ vaatisi kaksivaiheisen kirjanpidon (kopioriski).
 **Uudet avoimet (v4.57):** QR myös vieraalle ("kutsu kaveri"); isännälle näkymä hylätyistä hautakasoista; kun kaikki on testattu oikeilla laitteilla,
 käyttäjän päätös: onko moninpeli "valmis" (ks. Vaihe 8 › Valmis / puuttuu).
 
-**Tilanne 23.12. (v4.65 m0.22):** hahmon mukautus (`lk`-viestit, look.js), nimettömät liittyjät, muiden uinti, kalastus ja F-tarkastelu (poses.js, ei uusia jatkuvia viestejä), valvominen ja
+**Tilanne 23.12. (v4.65 m0.22):** hahmon mukautus (`look`-viestit, look.js), nimettömät liittyjät, muiden uinti, kalastus ja F-tarkastelu (poses.js, ei uusia jatkuvia viestejä), valvominen ja
 olentomäärät pelaajittain (isäntä laskee). Neljän pelaajan testi OK, isännän lähetys paikallaan noin 3 kt/s yhdelle vieraalle. Grafiikka-asetukset (myös Mega-grafiikka) eivät vaikuta sääntöihin eivätkä verkkoon.
 
 **Tilanne 17.12. (v4.64 m0.21):** käyttäjän pyynnöt v4.59–v4.64 tehty (roskakori, aika, poissa-tila, varmuuskopiot, hahmorekisteri, pystyasennon ilmoitus,

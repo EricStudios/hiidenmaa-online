@@ -1,7 +1,7 @@
 'use strict';
 /* Hiidenmaa Online – look.js (v4.65): oman hahmon muokkaus ja sen näkyminen muille (käyttäjä: ulkoasu, väri ja nimi; muuttuu heti myös pelissä, isäntä ja selain muistavat).
    - Valikko lookOpen(): iso pyörivä esikatselu, nimi, 6 ulkoasua kortteina, 8 väriä. Kaikki tulee voimaan heti, ei erillistä tallennusta. Toimii myös yksinpelissä.
-   - Verkko: vieras kertoo toiveensa hello-viestissä ja {t:'lk',s,c,g,set}, isäntä jakaa vapaat värit (lkAssign) ja lähettää kaikille listan {t:'lk',l:[[id,ulkoasu,väri,nimetön]]}.
+   - Verkko: vieras kertoo toiveensa hello-viestissä ja {t:'look',s,c,g,set}, isäntä jakaa vapaat värit (lkAssign) ja lähettää kaikille listan {t:'look',l:[[id,ulkoasu,väri,nimetön]]}.
      Vain näkymä: ulkoasu ei vaikuta törmäyksiin, osumiin eikä nopeuteen (reilu kaikille).
    - Nimetön pelaaja (linkki tai QR ilman nimeä): arvottu "Nimetön kettu", näkyy harmaana. Selain pitää saman arvotun nimen, kunnes oma nimi annetaan. */
 const NLK={m:new Map(),id:'',sent:''},LK_ANON=['kettu','jänis','orava','mäyrä','näätä','saukko','majava','siili','hiiri','kurki','korppi','varis','metso','joutsen','lokki','ahven','hauki','kiiski','peura','ilves'];
@@ -22,14 +22,14 @@ function lkHello(d,pid,uid){const L=lkClean(d.lk),R=typeof NCHR!=='undefined'&&u
   if(L.g){if(R&&R.n&&R.an===0&&!lkUsed(R.n,pid,uid)){d.name=R.n;L.g=0;}else{let n=netCleanName(d.name)||lkRandName();for(let i=0;i<60&&lkUsed(n,pid,uid);i++)n=i<40?lkRandName():lkRandName()+' '+(i-38);d.name=n;}}d.lk=L;}
 function lkJoin(g){lkSync();const w=g.lk||lkClean(null);NLK.m.set(g.id,{s:w.s,c:lkAssign(w.c,g.id),g:w.g,w:w.c});}
 function lkData(g,d){lkSync();const w=lkClean(d),o=NLK.m.get(g.id),mem=typeof NCHR!=='undefined'&&NCHR[g.uid];g.lk=w;NLK.m.set(g.id,{s:w.s,c:o&&o.w===w.c&&w.c<0?o.c:lkAssign(w.c,g.id),g:w.g,w:w.c});if(mem){mem.lk={s:w.s,c:w.c};mem.an=w.g;}lkSend();}
-function lkSend(){if(NET.mode!=='host')return;lkSync();const l=[...NLK.m].filter(([id])=>id===NET.id||NET.conns.has(id)).map(([id,q])=>[id,q.s,q.c,q.g]);for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'lk',l});lkApply();}
+function lkSend(){if(NET.mode!=='host')return;lkSync();const l=[...NLK.m].filter(([id])=>id===NET.id||NET.conns.has(id)).map(([id,q])=>[id,q.s,q.c,q.g]);for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'look',l});lkApply();}
 function lkGone(id){NLK.m.delete(id);}
 /* ---------------- vieras ---------------- */
 function lkDataG(d){if(!Array.isArray(d.l))return;NLK.id=NET.id;const M=new Map();for(const e of d.l.slice(0,NET_MAX*2)){if(!Array.isArray(e))continue;const q=lkClean({s:e[1],c:e[2],g:e[3]});M.set(String(e[0]),{s:q.s,c:Math.max(0,q.c),g:q.g});}NLK.m=M;
   const me=M.get(NET.id);if(me){if(!me.g&&!lkNamed()&&netCleanName(NET.name)&&!/^Nimetön /.test(NET.name)){pNameDef(NET.name);}   /* isäntä muisti oman nimen */
     if(!LOOK.set&&me.s!==LOOK.s){LOOK.s=me.s;lookSave();lookMeApply();}}lkApply();}
 /* oma muutos: isäntä jakaa heti, vieras kertoo isännälle */
-function lkPush(){if(!netOn())return;if(NET.mode==='host'){lkSync();const w=lkMine(),o=NLK.m.get(NET.id);NLK.m.set(NET.id,{s:w.s,c:w.c<0&&o?o.c:lkAssign(w.c,NET.id),g:w.g,w:w.c});lkSend();}else netSend(NET.r,Object.assign({t:'lk'},lkMine()));}
+function lkPush(){if(!netOn())return;if(NET.mode==='host'){lkSync();const w=lkMine(),o=NLK.m.get(NET.id);NLK.m.set(NET.id,{s:w.s,c:w.c<0&&o?o.c:lkAssign(w.c,NET.id),g:w.g,w:w.c});lkSend();}else netSend(NET.r,Object.assign({t:'look'},lkMine()));}
 /* ---------------- lukijat ---------------- */
 function lkOf(id){if(typeof NET==='undefined'||NET.mode==='off')return null;const q=NLK.m.get(id);return q||(id===NET.id?{s:LOOK.s,c:Math.max(0,LOOK.c),g:lkNamed()?0:1}:null);}
 function lkCol(id){const q=lkOf(id);return PCOL[q?q.c:Math.max(0,typeof ncoIds==='function'?ncoIds().indexOf(id):0)%PCOL.length][1];}

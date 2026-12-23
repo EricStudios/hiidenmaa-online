@@ -1667,3 +1667,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 255. Materiaalin varjostinmuutos katoaa (huomio v4.65)
 - **Syy:** kaksi ominaisuutta asettaa saman materiaalin `onBeforeCompile`n; oletusavain on funktion teksti, joten kaksi eri käärettä samalla tekstillä saa saman ohjelman.
 - **Ratkaisu:** aina `matHook(m,tunniste,lisäys)` (surftex.js): alkuperäinen ajetaan ensin ja tunniste menee `customProgramCacheKey`iin. Testeissä `matSrc(m)`.
+
+## 256. Vieras ei saa arkkuja auki: "Isäntä ei vastannut" (→ korjattu v4.65)
+- **Syy:** uusi ulkoasuviesti käytti nimeä `lk`, joka oli jo rakennusosien varausviesti (networld.js). net.js käsitteli sen ensin, joten varaus ei koskaan mennyt perille.
+- **Ratkaisu:** ulkoasu on `{t:'look'}`. tarkistus.mjs v4.65 vertaa net.js:n käsittelemiä viestinimiä muiden tiedostojen nimiin. **Uusi viesti → tarkista ensin `grep "'nimi'" js/net*.js`.**

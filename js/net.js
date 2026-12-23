@@ -116,7 +116,7 @@ function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')retu
   if(d.t==='name'&&g&&g.joined){const n=netCleanName(d.n),t=performance.now()/1000;if(!n||n===g.name||t-(g.nameT||-9)<2)return;
     {const nn=n.toLowerCase();if(nn===String(NET.name||'').toLowerCase()||[...NET.conns.values()].some(o=>o.joined&&o.id!==pid&&String(o.name).toLowerCase()===nn)){netSend(g.r,{t:'name',id:pid,n:g.name,x:1});return;}}   /* v4.61 nimi varattu → takaisin */g.nameT=t;netNameSet(pid,g.name,n);g.name=n;return;}   /* v4.46 nimen vaihto kesken pelin */
   if(d.t==='bye'){netHostDrop(pid,'left');return;}
-  if(d.t==='lk'){if(g&&g.joined&&typeof lkData==='function')lkData(g,d);return;}   /* v4.65 pelaaja vaihtoi ulkonäköä */
+  if(d.t==='look'){if(g&&g.joined&&typeof lkData==='function')lkData(g,d);return;}   /* v4.65 pelaaja vaihtoi ulkonäköä */
   if(g&&g.joined&&typeof netPvpData==='function'&&netPvpData(pid,d))return;   /* v4.50 PvP ja tehosteet (netpvp.js) */
   if(g&&g.joined&&typeof netDevData==='function'&&netDevData(pid,d))return;   /* v4.49 vieraan DEV-pyynnöt (netdev.js) */
   if(g&&g.joined&&typeof netCharData==='function'&&netCharData(pid,d))return;
@@ -210,7 +210,7 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(NET.mode==='guest'&&typeof netDunDataG==='function'&&netDunDataG(d))return;
   if(NET.mode==='guest'&&typeof netCoopDataG==='function'&&netCoopDataG(d))return;   /* v4.54 vaihe 7: viive, PvP-asetus, potkaisu (netcoop.js) */
   if(NET.mode==='guest'&&typeof netEndDataG==='function'&&netEndDataG(d))return;   /* v4.53 vaihe 6: uni, loppujakso, kierros (netend.js) */   /* v4.52 luolasto ja ulottuvuudet (netdun.js) */   /* v4.51 pelaajakohtainen tila: tasot, varusteet, hautakasat (netchar.js) */
-  if(d.t==='lk'){if(typeof lkDataG==='function')lkDataG(d);return;}   /* v4.65 kaikkien ulkonäkö */
+  if(d.t==='look'){if(typeof lkDataG==='function')lkDataG(d);return;}   /* v4.65 kaikkien ulkonäkö */
   if(d.t==='snap0'){NET.snap={n:d.n,got:0,p:new Array(d.n)};return;}
   if(d.t==='ps'&&Array.isArray(d.l)){if(NET.mode!=='guest')return;if(started&&performance.now()-NET.lastOut>NET_KEEP*1000)netGuestSend();   /* v4.45 vieraan välilehti taustalla */for(const e of d.l)if(Array.isArray(e)&&e[0]!==NET.id&&typeof npState==='function')npState(e[0],e.slice(1),NET.names.get(e[0])||'');return;}
   if(d.t==='list'&&Array.isArray(d.l)){for(const [id,n] of d.l)if(id!==NET.id)NET.names.set(id,netCleanName(n));return;}
