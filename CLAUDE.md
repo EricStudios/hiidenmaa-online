@@ -191,7 +191,7 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
 - Käyttäjä työskentelee yleensä pilvisessiossa. Kun erä on valmis ja testattu: commit, push ja
   pull request `main`-haaraan. Kerro käyttäjälle lyhyesti mitä muuttui ja muistuta yhdistämään PR
   (Merge), jos et voi tehdä sitä itse.
-- **v4.44 moninpelin versio `mX.XX`** näkyy versionumeron perässä (`index.html` `.mMv`, "versio 4.44 m0.01"): nosta joka erässä `sh tools/bump.sh 4.44 4.45 m0.01 m0.02` (käyttäjä 15.12.). Päivitä valikon versionumero (`index.html`, "Selviytymispeli · versio X"; v3.86 logon alla `.mVer`; merkintä "1.0" `.mBetaT` (v4.42, ennen "BETA 1.0") muuttuu vain käyttäjän pyynnöstä), `window.HV` (käynnistysvahti), versiotarkistuksen merkit
+- **v4.44 moninpelin versio `mX.XX`** näkyy versionumeron perässä (`index.html` `.mMv`, "versio 4.44 m0.01"): nosta joka erässä `sh tools/bump.sh 2.0 2.01 m0.27 m0.28`. **Versio on 2.0 (käyttäjä 23.12., v4.69:n jälkeen)**; koodimerkinnöissä kirjoita "online 2.01", koska v2.xx on yksinpelin historiaa. Päivitä valikon versionumero (`index.html`, "Selviytymispeli · versio X"; v3.86 logon alla `.mVer`; merkintä "1.0" `.mBetaT` (v4.42, ennen "BETA 1.0") muuttuu vain käyttäjän pyynnöstä), `window.HV` (käynnistysvahti), versiotarkistuksen merkit
   (`window.__JSV` core.js, `window.__JSV2` main.js, `--css-v` style.css, `window.__BJV` boot.js; KORJAUKSET 31) ja versioloki samalla.
 - **Välimuisti:** nosta samalla `index.html`:n kaikkien `<script src>`- ja `css`-linkkien `?v=X`, muuten
   raw.githack/selain voi näyttää vanhoja JS-tiedostoja. Anna testilinkki myös commit-SHA:lla.

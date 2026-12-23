@@ -1253,6 +1253,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### Versio 2.0 = m0.27 (23.12., seuraa versiota 4.69)
+- **PÄÄTÖS (käyttäjä: "muuta pelin versioksi 2.0"):** Hiidenmaa Onlinen versio on 2.0 kaikkialla (valikko, aloitusnäyttö, `window.HV`, `?v=`, versiotarkistus, moninpelin versiovertailu). Vertailut ovat vain yhtäsuuruuksia, joten pienempi numero ei haittaa.
+  Seuraavat erät 2.01, 2.02 … (`sh tools/bump.sh 2.0 2.01 m0.27 m0.28`). Koodin ja dokumenttien vanhat merkinnät v0.x–v4.69 ovat historiaa: **uusissa merkinnöissä kirjoita "online 2.01"**, koska v2.01–v2.99 on jo käytetty yksinpelin historiassa.
+
 ### v4.69 = m0.26 (työkalut uusiksi, tekstuurit joka paikkaan, tekstuurien etäisyys, osatesti, 23.12.)
 - Käyttäjä: "kirves ja jotkin muut työkalut tee samanhenkiset kaikista, jotkut erottuu joukosta yksinkertaisina… mutta älä muokkaa pelin yleiskuvaa" → uusi `js/held.js`: 4 kirvestä, 3 hakkua, 3 miekkaa, keihäs, lapio, kuokka, vasara ja puukko
   samalla tyylillä (kaareva terä vaalealla teroituksella, holkki, nahkaote, varren nuppi). Mitat, otteet, kuvakkeet ja arvot ennallaan. 2 piirtokutsua / työkalu, 156–298 kolmiota (`HELD_TRI` 320). Jousi ja onki saivat nahkaotteen.
