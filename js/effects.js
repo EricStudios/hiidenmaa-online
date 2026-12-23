@@ -113,7 +113,7 @@ function smokeColTick(dt){
     s.position.x+=(WIND.x*wk+Math.sin(q.t*.7+q.ph)*.18)*dt;s.position.z+=(WIND.z*wk+Math.cos(q.t*.6+q.ph)*.18)*dt;s.position.y+=q.vy*(1-.45*k)*dt;
     const sc=q.sz+k*6.5;s.scale.set(sc,sc,1);s.material.opacity=q.a*sstep(0,.05,k)*Math.pow(1-k,1.15);}}
 function smokePuff(x,y,z,size=1,dark=.25){if(puffs.length>48*PF||Math.random()>PF)return;const c=new THREE.Color().setScalar(dark+Math.random()*.12);
-  const m=new THREE.Mesh(_pfGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.0,depthWrite:false}));m.position.set(x,y,z);m.scale.setScalar(.2*size);scene.add(m);
+  const m=new THREE.Mesh(_pfGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.0,depthWrite:false}));if(typeof mfxSoft==='function'&&mfxOnQ())mfxSoft(m.material);m.position.set(x,y,z);m.scale.setScalar(.2*size);scene.add(m);
   puffs.push({m,t:0,life:2.2+Math.random()*1.4,size,vx:(Math.random()-.5)*.4+WIND.x*WIND.spd*.04,vz:(Math.random()-.5)*.4+WIND.z*WIND.spd*.04,vy:.9+Math.random()*.6});}
 function updatePuffs(dt){for(let i=puffs.length-1;i>=0;i--){const p=puffs[i];p.t+=dt;const k=p.t/p.life;
   p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(p.size*.6*(.25+k*.9));p.m.material.opacity=.3*Math.min(1,p.t*4)*(1-k)*(1-k*.3);p.m.rotation.y+=dt*.4;

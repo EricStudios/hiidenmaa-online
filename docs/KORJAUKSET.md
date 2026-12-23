@@ -1762,3 +1762,18 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** kolmen pelaajan testissä kolmas jäi silloin tällöin sänkyyn eikä saanut uutta päivää: isäntä oli jo pudottanut hänet.
 - **Syy:** `ldPrewarm` käänsi kaikki varjostimet yhdellä kutsulla. Hitaalla koneella peli jumittui 15 s, latauksen armonaika (`NET_LOAD_GRACE`) oli jo kulunut ja isäntä katkaisi 10 s hiljaisuuden jälkeen.
 - **Ratkaisu:** `ldCompile` kääntää materiaali kerrallaan (`LD_CP_MS` 90 ms / pala, välissä viestit ja ruudut), pelaaja suojassa latauksen ajan. Pisin jumi testissä 17,9 → 5,2 s. **Sääntö:** ei yli sekunnin työtä yhdessä palassa, kun moninpeli on päällä.
+
+## 279. Maan ja pintojen kuvio näkyi ruudukkona (→ korjattu v4.72)
+- **Oire (käyttäjän kuva):** ylhäältä nurmessa ja hiekassa näkyi 2 m ruudukko; pinnat näyttivät toistolta ja heikkolaatuisilta.
+- **Syy:** sama 2 m kuvio toistui maailman koordinaateissa, eikä mikään rikkonut saumattoman kuvion rytmiä.
+- **Ratkaisu:** `TILE_GLSL` (surftex.js): kuvio luetaan kahdesta kohdasta eri koossa (maassa myös eri kulmassa, `tlR`), sekoitus epäsäännöllisellä kohinalla `tlK`, ja maassa kuvio laimenee kauempana `tlF`. Megassa sama kaikilla pinnoilla (`mgS`).
+  Suunnallista kuviota (puu, karvat) ei kierretä, vain siirretään. **Sääntö:** uusi toistuva kuvio luetaan aina `mgS`:llä tai `tlK`-sekoituksella.
+
+## 280. Epäonnistunut Mega-malli jäi huomaamatta ja jarrutti muita (→ korjattu v4.72)
+- **Oire:** malmikivi ja sen vieressä olevat puolukkamättäät jäivät karkeiksi Mega-malleissa.
+- **Syy:** r128:n `BufferGeometry`ssä ei ole `applyQuaternion`-funktiota → mallin rakentaja kaatui, `mgGeo` palautti `null` (vain konsolivirhe) ja `mgChunks` yritti samaa joka ruudussa käyttäen koko ruudun kiintiön.
+- **Ratkaisu:** `applyMatrix4(makeRotationFromQuaternion)`, epäonnistunut ruutu merkitään tehdyksi, ja tarkistusrivi v4.72 vaatii mallin jokaiselle `NGEO`-lajille.
+
+## 281. Uuden tiedoston nimi oli jo käytössä → koko tiedosto jäi pois (v4.72)
+- **Syy:** `const _rp` oli jo toisessa tiedostossa; yhteisessä nimiavaruudessa toinen määrittely hylkää koko tiedoston, ja `typeof`-ehdot piilottivat puutteen.
+- **Ratkaisu:** tiedoston omat apunimet omalla etuliitteellä (`_mr…`, `_mf…`). **Sääntö:** uuden tiedoston jälkeen katso konsolista "already been declared".

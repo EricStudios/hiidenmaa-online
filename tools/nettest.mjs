@@ -756,6 +756,11 @@ try{
     ||JSON.stringify([pre6,await g6.evaluate(()=>[NET.mode,ncUid(),flags.xp,inv.filter(Boolean).map(s=>s.id+':'+s.n).join(),P.pos.x,P.pos.z,P.hp,invCount('sinetti')]),await h6.evaluate(u=>[[...NCH.keep.keys()],flags.nchm,ncKeptVal('sinetti')],pre6.uid)]));
   ok('v4.53 vanha laite (vanha tunniste) ei saa hahmoa uudelleen: hautakivi siirrosta',await h6.evaluate(u=>{const r=ncKeepTake({uid:u,name:'Joku'});return !!r&&r.gone===1;},pre6.uid)||'hautakivi');
   // ---------- v4.54 vaihe 7: yhteispelin työkalut (viive, kartta, pelaajalista, PvP-asetus, potkaisu) ----------
+  /* v4.71 katkaisuloki: kuka putosi, miksi ja kuinka pitkään kukin sivu jumitti (tulostuu vain, jos kolmen pelaajan rivi epäonnistuu) */
+  const MON=()=>{if(window.__mon)return;const m=window.__mon=[],T0=performance.now(),t=()=>Math.round((performance.now()-T0)/100)/10,D=netHostDrop,E=netGuestEnd;
+    netHostDrop=(p,w)=>{const c=NET.conns.get(p);if(c)m.push([t(),'katko',c.name,w,Math.round(performance.now()-c.last),!!c.aw]);return D(p,w);};netGuestEnd=(w,o)=>{m.push([t(),'loppu',w,Math.round(performance.now()-NET.lastIn)]);return E(w,o);};
+    let l=performance.now();setInterval(()=>{const n=performance.now();if(n-l>2500)m.push([t(),'jumi',Math.round(n-l)]);l=n;},200);};
+  await h6.evaluate(MON);await g6.evaluate(MON);
   const gid7=await g6.evaluate(()=>NET.id);
   // ---------- v4.54 kolme pelaajaa (käyttäjä 16.12.: kaikki toimii samoin 3 pelaajalla) + yön mörkö pelaajittain ----------
   const g3=await page('vieras3',null,()=>{if(!sessionStorage.getItem('_i')){sessionStorage.setItem('_i','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');localStorage.setItem('hmo_pname','Liisa');}});

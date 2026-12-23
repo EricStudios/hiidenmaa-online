@@ -272,7 +272,7 @@ const WV={a:.07,K:[.2856,.4833,.8976],S:[1.674,2.177,2.967],D:[[.8,.6],[-.45,.89
 function waveAt(x,z){const dep=water.position.y-terrainH(x,z),a=WV.a*sstep(.2,7,dep);if(a<.001)return 0;let h=0;
   for(let i=0;i<3;i++){const D=WV.D[i];h+=WV.W[i]*Math.sin((D[0]*x+D[1]*z)*WV.K[i]+WV.ph[i]);}return a*h;}
 const WATER_U=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uDep:{value:WATER_DEP},uPh:{value:new THREE.Vector3()},uAmp:{value:.07},uFar:{value:260},
-  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
+  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},   /* v4.72 Giga: peilikuva vedessä (megafx.js) */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
   uShal:{value:new THREE.Color(0x2f8f8c)},uDeep:{value:new THREE.Color(0x06222e)},uFoam:{value:0},uCap:{value:0},uT:{value:0},uSmooth:{value:0},uW:{value:new THREE.Vector3(.62,.38,0)}});
 const WATER_GLSL=`uniform sampler2D uDep;uniform vec3 uPh,uW;uniform float uAmp;
   const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
@@ -295,7 +295,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth;varying vec3 vW;varying vec2 vG;varying float vH;
+    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK;uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
       #include <fog_pars_fragment>
       float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -326,6 +326,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec3 body=mix(uShal,uDeep,clamp(dk+(1.-exp(-path*.08))*.35,0.,1.))*lit;
         alpha=clamp(mix(alpha,.995,dk),0.,.995);
         vec3 R=reflect(-V,N);R.y=abs(R.y);vec3 sky=mix(uSkyHor,uSkyTop,pow(clamp(R.y,0.,1.),.55));
+        if(uRefK>0.){vec4 rq=uRefM*vec4(vW.x,0.,vW.z,1.);vec2 ru=rq.xy/rq.w*.5+.5+N.xz*vec2(.35,.5)*(.25+.75*nv);vec2 re=min(ru,1.-ru);sky=mix(sky,texture2D(uRef,clamp(ru,.002,.998)).rgb,uRefK*smoothstep(-.02,.04,min(re.x,re.y)));fres=mix(fres,.05+.95*pow(1.-nv,3.6),uRefK);}
         float sr=max(dot(R,normalize(uSun)),0.);vec3 spec=uSunC*(pow(sr,260.)*2.5+pow(sr,40.)*.18)*step(0.,uSun.y);
         #ifdef LOWPOLY
         body*=.82+.3*max(dot(N,normalize(uSun)),0.)*step(0.,uSun.y);spec*=.35;fres*=.6;
@@ -351,7 +352,7 @@ const water=(function(){WATER_MATS.low=waterMat(true);const w=new THREE.Mesh(wat
    lyhyin aalto (λ 7 m) pois, koska harva verkko ei toista sitä (WV.W ja uW samat → waveAt vastaa pintaa). */
 function waterApply(){const hq=!!SET.waterHQ,mode=SET.waterMega?'mega':hq?'hq':'low';
   if(water.geometry.userData.mode!==mode){const og=water.geometry;water.geometry=waterGeo(mode);og.dispose();}
-  const k=hq?'hq':'low';if(!WATER_MATS[k])WATER_MATS[k]=waterMat(!hq);if(water.material!==WATER_MATS[k])water.material=WATER_MATS[k];
+  const k=hq||typeof megaLvl==='function'&&megaLvl()>=2?'hq':'low';   /* v4.72 Mega: realistinen pinta, aallot (waveAt) ennallaan */if(!WATER_MATS[k])WATER_MATS[k]=waterMat(k==='low');if(water.material!==WATER_MATS[k])water.material=WATER_MATS[k];
   WV.W=hq?[.55,.3,.15]:[.62,.38,0];WATER_U.uW.value.set(WV.W[0],WV.W[1],WV.W[2]);WATER_U.uSmooth.value=SET.waterSmooth?1:0;}   // v2.63
 /* Merenpohja maastoverkon ulkopuolella (maailman raja on nyt kauempana kuin maasto ±HALF). */
 const seaFloor=new THREE.Mesh(new THREE.PlaneGeometry(2800,2800).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x4a5048}));seaFloor.position.y=SEA_FLOOR-2;scene.add(seaFloor);

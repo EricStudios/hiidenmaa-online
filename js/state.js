@@ -326,11 +326,11 @@ const _tmpV=new V3(),_tmpV2=new V3();
 
 /* ---------------- PARTICLES & FX ---------------- */
 const parts=[];const pGeo=new THREE.BoxGeometry(.12,.12,.12);
-function burst(x,y,z,color,n=8,sp=3){n=Math.round(n*PF);for(let i=0;i<n;i++){if(parts.length>90){const o=parts.shift();scene.remove(o.m);}const m=new THREE.Mesh(pGeo,mat(color));m.position.set(x,y,z);scene.add(m);parts.push({m,vx:(Math.random()-.5)*sp,vy:Math.random()*sp,vz:(Math.random()-.5)*sp,t:.6+Math.random()*.4});}}
+function burst(x,y,z,color,n=8,sp=3){n=Math.round(n*PF);for(let i=0;i<n;i++){if(parts.length>90){const o=parts.shift();scene.remove(o.m);}const mg=typeof mfxShard==='function'?mfxShard(color):null,m=new THREE.Mesh(mg||pGeo,mat(color));m.position.set(x,y,z);if(mg)mfxTurn(m);   /* v4.72 Mega: sirut ja pisarat */scene.add(m);parts.push({m,vx:(Math.random()-.5)*sp,vy:Math.random()*sp,vz:(Math.random()-.5)*sp,t:.6+Math.random()*.4});}}
 // Kipinät ja savu: kevyet, nousevat hiukkaset tulille ja soihduille (ei painovoimaa). kind: 'spark' | 'smoke'.
 const embers=[],emPool=[],emGeo=new THREE.SphereGeometry(1,5,4);
 function emitEmber(x,y,z,kind){if(embers.length>70*PF||Math.random()>PF)return;const sp=kind==='spark',stm=kind==='steam',c=sp?(Math.random()<.5?0xffb43a:0xff7a1a):stm?0xe4e8ec:0x6a6560;   // v3.02 steam: padan höyry
-  let mt=emPool.pop();if(!mt)mt=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,fog:false});mt.color.setHex(c);mt.opacity=sp?1:.35;const m=new THREE.Mesh(emGeo,mt);m.position.set(x,y,z);m.scale.setScalar(.001);scene.add(m);
+  const mg=typeof mfxSoft==='function'&&mfxOnQ();let mt=emPool.pop();if(mt&&!!mt.userData.mg!==mg){mt.dispose();mt=null;}if(!mt){mt=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,fog:false});if(mg)mfxSoft(mt);}mt.color.setHex(c);mt.opacity=sp?1:.35;const m=new THREE.Mesh(emGeo,mt);m.position.set(x,y,z);m.scale.setScalar(.001);scene.add(m);
   embers.push({m,sp,t:0,life:sp?.5+Math.random()*.8:1.1+Math.random()*.9,vx:(Math.random()-.5)*(sp?.8:.3),vy:sp?.9+Math.random()*1.3:.5+Math.random()*.4,vz:(Math.random()-.5)*(sp?.8:.3),r:sp?.018+Math.random()*.014:.07});}
 function updateEmbers(dt){for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.t+=dt;const k=e.t/e.life;if(k>=1){scene.remove(e.m);emPool.push(e.m.material);embers.splice(i,1);continue;}
   const wk=(e.sp?.18:.32)*WIND.spd*Math.min(1,e.t*1.5); // v0.84: savu ja kipinät ajautuvat tuulen mukana (savu enemmän)
@@ -340,7 +340,7 @@ function updateEmbers(dt){for(let i=embers.length-1;i>=0;i--){const e=embers[i];
 function flick(u,dt){u.t-=dt;if(u.t<=0){u.t=.04+Math.random()*.16;u.target=.82+Math.random()*.28;if(Math.random()<.04)u.target=.55+Math.random()*.15;}u.cur+=(u.target-u.cur)*kExp(14,dt);return 1+(u.cur-1)*.4;}
 const fx=[];
 function updateFx(dt){updateEmbers(dt);if(typeof smokeColTick==='function')smokeColTick(dt);   /* v3.24 sammuneen tulen savupatsas */
-  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.vy-=12*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(Math.max(.01,p.t));if(p.t<=0){scene.remove(p.m);parts.splice(i,1);}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t-=dt;p.vy-=12*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;p.m.scale.setScalar(Math.max(.01,p.t));if(p.m.userData.spin){p.m.rotation.x+=p.m.userData.spin*dt;p.m.rotation.z+=p.m.userData.spin*.7*dt;}if(p.t<=0){scene.remove(p.m);parts.splice(i,1);}}
   for(let i=fx.length-1;i>=0;i--){const f=fx[i];f.t+=dt;if(f.update(f,dt)){scene.remove(f.obj);fx.splice(i,1);}}
 }
 // Kaatuva puu: isompi puu kaatuu hitaammin ja alku on hidas (k^2.6). Rungon sivuilla on oksia (kuusi: neulasoksat, koivu: tummat

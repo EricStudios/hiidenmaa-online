@@ -1707,6 +1707,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Käynnissä-tila:** päävalikon takana maailma on aito – nälkä, viholliset ja vahinko toimivat, pelaaja voi kuolla (valikko sulkeutuu).
 - **DEV: Kaikki optimointi pois (v4.71):** Extra-grafiikan alin rivi, näkyy vain DEV-tilassa ja toimii vain yksinpelissä: ulkonäön kevennykset pois, kaikki piirretään joka etäisyydeltä. Pelin säännöt eivät muutu.
 - **Tarkennus katseeseen (BETA):** terävä vain katsottu kohta, kevyt sumennus muualla. Voimakkuus: Hento, Kevyt, Keski tai Vahva.
+- **Ei toistuvaa kuviota (v4.72):** maan ja hiekan kuvio ei enää näy ruudukkona, tavallisessakaan pelissä.
+- **Mega-tekstuurit (v4.72):** 22 kuviota ilman toistoa, luonnolliset värit (kuivaa ruohoa, multaa, soraa ja kariketta laikkuina), taivaan heijastus joka pinnassa karheuden mukaan, metalli kiiltää ja ruostuu, turkki, luu, iho ja
+  kangas omilla pinnoillaan, pudonneet esineet mukana. Kivissä neljä kivilajia ja jokaisella oma muoto, malmeissa kiiltävät kiteet ja suonet. Tuli lepattaa, savu on pehmeää, kuutioiden tilalla sirpaleita ja pisaroita, vesi realistinen.
+- **Giga-grafiikka (v4.72):** lisäksi valonsäteet puiden ja kukkuloiden välistä sekä maiseman peilikuva vedessä. Mikään näistä ei muuta törmäyksiä, osumia, määriä eikä pimeyttä.
 - **Mega-mallit (v4.71):** kaikilla malleilla on tarkempi versio, myös hahmolla, haarniskoilla, pomoilla, kaloilla ja kaikilla rakennusosilla. Säännöt ja osuma-alueet eivät muutu.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.

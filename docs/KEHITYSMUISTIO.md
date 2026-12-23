@@ -1253,6 +1253,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.72 = m0.30 (23.12., iso versio 2.0) – realistinen Mega
+- **Käyttäjä:** kuvassa maan kuvio toistuu ja näyttää huonolta → satunnaisuutta ja tasausta kaikkiin kuvioihin; realistiset värit (ei niin vihreä), heijastukset, olennot, esineet, pudonneet esineet, hiukkaset, vaihtelevat kivet
+  ja malmit muotoineen, valonsäteet. **PÄÄTÖS:** muutokset koskevat vain Mega-asetuksia (poikkeus: toiston poisto myös tavallisen pelin maasta); nopeudesta ei tarvitse Megassa välittää.
+- `TILE_GLSL` (surftex.js, KORJAUKSET 279); `mgInj` uusiksi: `mgS`, luonnolliset värit `mgGrass`/`MG_GRASS`, lika koloihin, ruoste, turkin vatsa vaaleampi, taivaan heijastus `uMgTop`/`uMgHor`/`uMgGnd` karheuden mukaan.
+- 22 kuviota (uudet 16 kerroskivi, 17 graniitti, 18 lohkokivi, 19 malmi, 20 karike, 21 sora). Kivet: `MG_RK` = varjostin valitsee neljästä kivilajista ja muuttaa muotoa paikan mukaan (vain ulospäin, törmäys ennallaan);
+  malmi `MG_ORE` (kupari suippoina kiteinä, rauta kuutioina) + suonet kiven pinnassa. Rauniot: oma kivilaji 40 m ruuduittain (`MG_STONES`).
+- Uusi `js/megafx.js`: sirut ja pisarat `mfxShard`, pehmeä savu ja kipinät `mfxSoft`, elävä tuli `mfxFlame`, pyöreä lumi, ruohon sävy; Giga: peilikuva vedessä `mgReflRender` (WATER_U `uRef*`), valonsäteet `gigaRays` (pass `ray`, `MG_RAY_K` 1,5).
+  Mega-tasolla 2+ vedessä realistinen pinta (aallot ennallaan) ja metsän valopylväät 1,35 ×.
+- **Reiluus mitattu:** luolan kirkkaus 10 / 10 ja yön maan kirkkaus 38 / 39 (Giga / ilman). Oma satunnaislähde `_mfR` – pelin `Math.random` ei muutu.
+- `tools/nettest.mjs`: katkaisuloki `MON` (kuka putosi, miksi, sivujen jumit) kolmen pelaajan osassa.
+
 ### v4.71 = m0.29 (23.12., iso versio 2.0)
 - **Uuden maailman ilmakamera** (käyttäjä: "se kameran pyöräys ennen kun tulee hahmon luo kääntyy oudosti, ei tunnu smoothille"): syöksy kulkee kaarevaa reittiä hahmon ympäri (`introPos`: suunta,
   korkeuskulma ja etäisyys kukin pehmeästi), katse pysyy hahmossa ja horisontti suorassa. Yläkameran alkusuunta lasketaan niin, että hidas kierto päättyy hahmon taakse (`INTRO_SWOOP` .5 rad; ennen arvottu).
