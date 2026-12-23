@@ -1263,6 +1263,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   Mega-tasolla 2+ vedessä realistinen pinta (aallot ennallaan) ja metsän valopylväät 1,35 ×.
 - **Reiluus mitattu:** luolan kirkkaus 10 / 10 ja yön maan kirkkaus 38 / 39 (Giga / ilman). Oma satunnaislähde `_mfR` – pelin `Math.random` ei muutu.
 - Latauksen armonaika 50 → 150 s ja vieraan `rdy`-viesti (KORJAUKSET 282). Maan uuden kuvion piirtohinta mitattu: ei muutosta.
+- Testien ajoitus korjattu: nettestin susirivi asettaa yön (päivällä sudet ovat rauhallisia), `rdy`-rivi odottaa latausruudun loppuun, tarkistuksen pomorivi odottaa kaikkien osien putoamisen (n. 1 % ajoista osat olivat vielä ilmassa, sama vanhassa versiossa).
 - `tools/nettest.mjs`: katkaisuloki `MON` (kuka putosi, miksi, sivujen jumit) kolmen pelaajan osassa.
 
 ### v4.71 = m0.29 (23.12., iso versio 2.0)

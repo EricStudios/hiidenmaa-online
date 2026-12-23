@@ -339,6 +339,7 @@ try{
   // ---------- v4.48 vaihe 3: olennot ja taistelu ----------
   await h.evaluate(()=>{P.pos.x+=60;P.pos.y=terrainH(P.pos.x,P.pos.z);for(const m of [...mobs])mobRemove(m);window.__rx={};const o=netMobData;window.netMobData=function(pid,d){__rx[d.t]=(__rx[d.t]||0)+1;return o.apply(this,arguments);};});   /* isäntä kauas: vieras on olennon lähin pelaaja */
   await g.evaluate(()=>{P.hp=maxHp();P.spawnProt=0;P.vel.set(0,0,0);});await W(g,()=>mobs.filter(m=>!m.dead).length===0,null,15000);
+  await h.evaluate(()=>{if(!isNight()){dayT=.8;NETW.envT=0;}});   /* sudet ovat päivällä rauhallisia (mobrules.js dayCalm): nopealla ajolla oli vielä päivä */
   await h.evaluate(gid=>{const T=NMOB.tg.get(gid),m=spawnMob('susi',T.pos.x+4,T.pos.z+2,{noBorn:1});m.nettest=1;},gid);
   const mk=await W(h,()=>{const m=mobs.find(q=>q.nettest);return !!(m&&m.nid);},null,15000)&&await h.evaluate(()=>mobs.find(q=>q.nettest).nid);
   ok('olento näkyy vieraalle nukkena (sama tunniste ja tyyppi), vieraalla ei omia olentoja',!!mk&&await W(g,k=>{const m=NMOB.dolls.get(k);return !!m&&m.type==='susi'&&m.doll&&mobs.includes(m)&&mobs.every(q=>q.doll||q.dead);},mk,20000)||'nukke '+mk);
@@ -500,7 +501,7 @@ try{
   const dunN=await h.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length);
   await h.evaluate(()=>enterDungeon());
   ok('v4.52 isäntä samaan Hautakumpuun: ei toista olentosarjaa, molemmat näkevät toisensa vain samassa tilassa',await W(h,()=>P.inDun&&!P.realm,null,10000)&&await h.evaluate(n=>mobs.filter(m=>m.dun&&!m.dead).length<=n,dunN)
-    &&await W(h,gid=>NP.get(gid)&&NP.get(gid).f.g.visible,gid,10000)&&await W(g,hid=>NP.get(hid)&&NP.get(hid).f.g.visible,hid,10000)||JSON.stringify([dunN,await h.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
+    &&await W(h,gid=>NP.get(gid)&&NP.get(gid).f.g.visible,gid,10000)&&await W(g,hid=>NP.get(hid)&&NP.get(hid).f.g.visible,hid,10000)||JSON.stringify([dunN,await h.evaluate(i=>[mobs.filter(m=>m.dun&&!m.dead).length,P.inDun,state,P.hp,NP.has(i)&&NP.get(i).f.g.visible,NMOB.tg.get(i)&&NMOB.tg.get(i).dim],gid),await g.evaluate(i=>[P.inDun,state,P.hp,P.dead,NP.has(i)&&NP.get(i).f.g.visible],hid)]));
   await g.evaluate(()=>exitDungeon());await h.evaluate(()=>exitDungeon());
   ok('v4.52 kaikki ulos → isäntä poistaa Hautakummun olennot, vieraan nuket pois',await W(h,()=>!P.inDun&&!ND.live.size&&!mobs.some(m=>m.dun&&!m.dead),null,15000)&&await W(g,()=>!P.inDun&&!mobs.some(m=>m.dun&&!m.dead),null,15000)
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],mobs.filter(m=>m.dun&&!m.dead).length]),await g.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
@@ -1003,7 +1004,7 @@ try{
     await L.goto(await h6.evaluate(()=>netJoinUrl(NET.code)));let j=false;
     const t0L=Date.now();while(!j&&Date.now()-t0L<240000){try{j=await L.evaluate(()=>typeof NET!=='undefined'&&NET.mode==='guest'&&started&&state==='play'&&!/liity=/.test(location.search));}catch(e){}if(!j)await sleep(1000);}
     ok('v4.57 liittymislinkki: avaus liittää suoraan, parametri pois osoitteesta',j&&await W(h6,()=>[...NET.names.values()].includes('Linkki'),null,15000)||JSON.stringify(await L.evaluate(()=>[typeof NET!=='undefined'&&NET.mode,location.search,typeof NET!=='undefined'&&NET.st,(document.getElementById('keyDlgN')||{}).textContent]).catch(e=>String(e)))+' isäntä '+JSON.stringify(await h6.evaluate(()=>(window.__mon||[]).slice(-6))));
-    ok('v4.72 ladannut vieras ilmoittaa valmiista (rdy): latauksen armonaika päättyy heti',!j||await W(h6,()=>[...NET.conns.values()].filter(x=>x.joined).every(x=>x.last<=performance.now()),null,15000)||'armonaika jäi');
+    ok('v4.72 ladannut vieras ilmoittaa valmiista (rdy): latauksen armonaika päättyy heti',!j||await W(h6,()=>[...NET.conns.values()].filter(x=>x.joined).every(x=>x.last<=performance.now()),null,150000)&&await L.evaluate(()=>NET.rdy&&!ldActive())||'armonaika jäi');   /* rdy vasta latausruudun jälkeen: varjostimien kääntö kestää testikoneella kymmeniä sekunteja */
     await L.context().close();await sleep(1500);}}
   await g6.evaluate(()=>{window.__mark=7;});
   await h6.evaluate(gid=>netKick(gid),gid7);

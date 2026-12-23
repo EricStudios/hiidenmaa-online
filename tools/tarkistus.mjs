@@ -1978,8 +1978,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const D=m.da;if(!(paleAt1>.05))ok='ei kalpene heti';else if(nl<3||!(lmax>20)||!(gmax>.9))ok='valot eivät pinoudu';else if(!D.parts||D.parts.length<3)ok='ei repeä osiin';
     else{const T=D.parts.find(q=>q.tor),o=D.parts.find(q=>!q.tor);if(!T||T.off.length()>0||!(o.off.length()>.3))ok='vartalo ei keskellä / osat eivät irtoa';}
     const ld=drops.slice(d0).find(d=>d.id==='rauta');if(ok===true&&(!ld||!(ld.hold>2)))ok='saalis ei leiju';
-    for(let i=0;i<30*4;i++)st();if(ok===true&&(D.lights.length||BOSS_GLOW>0))ok='valo ei katoa';
-    if(ok===true&&!(D.landed>0&&D.landed<D.parts.length+1))ok='osat eivät putoa yksitellen';
+    for(let i=0;i<30*4;i++)st();if(ok===true&&(D.lights.length||BOSS_GLOW>0))ok='valo ei katoa';for(let i=0;i<30*6&&!(D.landed>=D.parts?.length);i++)st();   /* osien lento on satunnainen: noin 1 % ajoista ei yksikään ollut vielä maassa */
+    if(ok===true&&!(D.landed>=D.parts.length&&D.lastLand>D.firstLand))ok='osat eivät putoa yksitellen';
     let done=false;for(let i=0;i<30*30&&!done;i++)done=st();if(ok===true&&!done)ok='ei pääty';
     if(ok===true&&!(m.deadT>18))ok='maatuminen liian lyhyt';if(lightSources.some(s=>s.pri===4)||BOSS_GLOW)ok='valo jäi';
     if(ld)removeDrop(ld);mobRemove(m);return ok;});
