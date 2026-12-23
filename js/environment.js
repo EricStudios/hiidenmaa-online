@@ -125,7 +125,7 @@ function shadowSnap(){const sc=sun.shadow.camera,tx=(sc.right-sc.left)/sun.shado
   const t=sun.target.position;
   _ssF.subVectors(t,sun.position).normalize();_ssR.set(0,1,0).cross(_ssF);if(_ssR.lengthSq()<1e-6)_ssR.set(1,0,0);_ssR.normalize();_ssU.crossVectors(_ssF,_ssR);
   const a=t.dot(_ssR),b=t.dot(_ssU);_ssD.copy(_ssR).multiplyScalar(Math.round(a/tx)*tx-a).addScaledVector(_ssU,Math.round(b/tx)*tx-b);sun.position.add(_ssD);t.add(_ssD);}
-function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.copy(camera.position);skyDome.visible=!P.inDun;horizonBand.position.copy(camera.position);horizonBand.visible=!P.inDun&&!(typeof CAM_UW==="number"&&CAM_UW>0);horizonTick();
+function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.copy(camera.position);skyDome.visible=!P.inDun;horizonBand.position.copy(camera.position);horizonBand.visible=!P.inDun&&!NOPT.on&&   /* v4.71 rengas on mitoitettu tavalliselle piirtoetäisyydelle */!(typeof CAM_UW==="number"&&CAM_UW>0);horizonTick();
   SKY_U.uHor.value.copy(scene.background);_sky.copy(scene.background).multiplyScalar(.62);_sky.b=Math.min(1,_sky.b*1.25+.03*light);SKY_U.uTop.value.copy(_sky);
   SKY_U.uSun.value.set(sd.x,sd.y,sd.z);SKY_U.uSunC.value.copy(cSun);SKY_U.uGlow.value=sunK*(1-Math.min(1,wDark*1.4))*(1-aarniK*.7)*(1-moorK*.5);   /* v2.63 nummi kuten Aarnimetsä (miedommin) */
   const clear=(1-sstep(.35,.7,wCloud))*(1-Math.min(1,wDark*3))*sstep(.05,.25,el)*sstep(.85,.45,el)*sunK*(1-indoorK)*(1-aarniK)*(1-moorK*.8);
@@ -134,8 +134,8 @@ function updateSky(light,sd0,el,sunK){const sd=_skyS.copy(sd0);skyDome.position.
      päiväkohtainen vahvuus raysDay() */
   /* v2.44 pilvimatto himmentää; v2.47 linssiheijastus omalla päiväkertoimella flareDay (0,9–1,1) – ei säteiden 0,3–1 vaihtelua */
   {const kb=(1-sstep(.35,.75,wCloud))*(1-Math.min(1,wDark*3))*sstep(-.04,.35,el)*sunK*(1-indoorK)*(1-aarniK*.7)*(1-moorK*.6),dk=1-deckRnd*.9;RAYS.k=kb*raysDay()*dk;RAYS.kf=kb*flareDay()*dk;RAYS.kb=kb*dk;}   /* v4.32 RAYS.kb = selkeä päivä ilman päiväkerrointa (häikäisy glareTick) */
-  {let o=1;if(RAYS.k>.01){const s=_skyS.copy(sd0).normalize(),cp=camera.position,dm=Math.min(300,scene.fog?scene.fog.far:300);for(let d=6;d<=dm;d*=1.32){   /* v4.33 vain piirretty maasto peittää (KORJAUKSET 178) */const x=cp.x+s.x*d,z=cp.z+s.z*d;if(terrainH(x,z)>cp.y+s.y*d){o=0;break;}}}
-   const rdt=RAYS.dt||.016;RAYS.occ=lerp(RAYS.occ,o,Math.min(1,rdt*3));RAYS.occP=Math.min(lerp(RAYS.occP,RAYS.pix,kExp(RAYS.pix<RAYS.occP?RAYS_SOFT_OUT:RAYS_IN,rdt)),RAYS.pixH);}   /* v4.33 kova este (pixH) heti, pilvi/usva pehmeästi */   /* v2.38: maasto rauhallisesti, este kiekon edessä lähes heti (22/s) */
+  {let o=1;if(RAYS.kb>.01){const s=_skyS.copy(sd0).normalize(),cp=camera.position,dm=Math.min(300,scene.fog?scene.fog.far:300);for(let d=6;d<=dm;d*=1.32){   /* v4.33 vain piirretty maasto peittää (KORJAUKSET 178) */const x=cp.x+s.x*d,z=cp.z+s.z*d;if(terrainH(x,z)>cp.y+s.y*d){o=0;break;}}}
+   const rdt=RAYS.dt||.016;RAYS.occN=o;RAYS.occ=lerp(RAYS.occ,o,Math.min(1,rdt*3));RAYS.occP=Math.min(lerp(RAYS.occP,RAYS.pix,kExp(RAYS.pix<RAYS.occP?RAYS_SOFT_OUT:RAYS_IN,rdt)),RAYS.pixH);}   /* v4.33 kova este (pixH) heti, pilvi/usva pehmeästi */   /* v2.38: maasto rauhallisesti, este kiekon edessä lähes heti (22/s) */
   sunGlow.visible=!P.inDun&&el>-.08;if(sunGlow.visible){sunGlow.position.copy(sunDisc.position);sunGlow.material.opacity=(1-deckRnd*.8)*SUN_GLOW_K*(.55+.25*sstep(.3,0,el))*sunK*(1-Math.min(1,wDark*1.6))*(1-sstep(.4,.9,wCloud)*.6);}}
 // v0.84 TUULI (päivityslista kohta 4). WIND.a = suunta johon tuuli puhaltaa (rad, atan2(x,z)), WIND.x/z = yksikkövektori, WIND.spd m/s.
 // Suunta pysyy 2–6 min, sitten kääntyy 40–90 s:ssa uuteen arvottuun suuntaan (enintään ±120°), lisäksi ±8° hidas huojunta.

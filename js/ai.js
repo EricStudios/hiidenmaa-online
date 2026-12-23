@@ -52,7 +52,7 @@ function updateMobs(dt){
     TP=mpT?netMobTgt(m):P;
     const d=m.def,dx=TP.pos.x-m.pos.x,dz=TP.pos.z-m.pos.z,dist=Math.hypot(dx,dz),dl=TP===P?dist:Math.hypot(P.pos.x-m.pos.x,P.pos.z-m.pos.z);   /* dl = etäisyys omaan näkymään */
     // Piirtoetäisyyden ulkopuolella (sumun takana) mobia ei piirretä eikä animoida
-    if(m!==boss&&!m.dun){const far=dl>scene.fog.far+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
+    if(m!==boss&&!m.dun){const far=dl>farVis()+8;if(far!==!m.f.g.visible){m.f.g.visible=!far;}if(far){m.f.g.position.copy(m.pos);}}
     /* v4.18 SUORITUSKYKY: ulottuvuuden olennot (64–160 osaa kukin) piirrettiin 100+ m päästä, vaikka sumu peittää kaiken fog.far-rajalla (28–40 m) –
        yli puolet ulottuvuuden piirtokutsuista. Sama raja kuin maailmassa (+DUN_FOG_PAD). Pomot (rboss) pois: niiden näkyvyys on herätyksen hallinnassa. */
     else if(m.dun&&P.inDun&&d.ai!=='rboss'&&m.born===undefined){const far=dl>scene.fog.far+DUN_FOG_PAD;if(far===m.f.g.visible){m.f.g.visible=!far;if(far)m.dunFogHid=1;else m.dunFogHid=0;}}
@@ -692,7 +692,7 @@ function smeltDone(p){plSnd('rakentaminen','sulatin_valmis',{pos:{x:p.x,y:p.y+1,
 function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   // v4.59 roskakorin tyhjennys (trash.js)
   for(const p of pieces){
     // piirtoetäisyys: kaukana (sumun takana) olevia rakennuksia ei piirretä
-    {const far=dist2(p.x,p.z,P.pos.x,P.pos.z)>(scene.fog.far+25)**2;if(far===p.mesh.visible)p.mesh.visible=!far;}
+    {const far=dist2(p.x,p.z,P.pos.x,P.pos.z)>(farVis()+25)**2;if(far===p.mesh.visible)p.mesh.visible=!far;}
     if(isFirePiece(p.t)){const f=p.mesh.userData.flame,d=p.data;fireRainTick(p,dt);const lit=fireLit(p);f[0].visible=f[1].visible=lit;
       if(p._lit===true&&!lit&&typeof fireOutSmoke==='function')fireOutSmoke(p.x,p.y,p.z);p._lit=lit;   // v3.24 käyttäjä: liekit sammuivat → savupatsas 10–20 s
       if(lit){const u=p.fl||(p.fl={cur:1,target:1,t:Math.random()*.2}),s=flick(u,dt);f[0].scale.set(.9+s*.12,.7+s*.45,.9+s*.12);f[1].scale.set(1,.8+s*.35,1);d.burn+=dt;

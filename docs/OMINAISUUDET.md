@@ -1705,7 +1705,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Kortti: tuplaklikkaus = pelaa (tai jatka), pidä pohjassa 1 s = maailman tallennuskoodi leikepöydälle.
 - **Pelaajan omat äänet** (askeleet, keho, toiminnot) kuuluvat monona keskeltä; ympäristön ja olentojen äänet 3D.
 - **Käynnissä-tila:** päävalikon takana maailma on aito – nälkä, viholliset ja vahinko toimivat, pelaaja voi kuolla (valikko sulkeutuu).
-- **Intro:** pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.
+- **DEV: Kaikki optimointi pois (v4.71):** Extra-grafiikan alin rivi, näkyy vain DEV-tilassa ja toimii vain yksinpelissä: ulkonäön kevennykset pois, kaikki piirretään joka etäisyydeltä. Pelin säännöt eivät muutu.
+- **Tarkennus katseeseen (BETA):** terävä vain katsottu kohta, kevyt sumennus muualla. Voimakkuus: Hento, Kevyt, Keski tai Vahva.
+- **Mega-mallit (v4.71):** kaikilla malleilla on tarkempi versio, myös hahmolla, haarniskoilla, pomoilla, kaloilla ja kaikilla rakennusosilla. Säännöt ja osuma-alueet eivät muutu.
+- **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
+- **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.
+- **Intro (v4.71):** kamera kaartaa pehmeästi hahmon taakse horisontti suorassa (3 s). Pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.
   Grafiikka › Intro: *Käytä 2D-pilviä intron alussa*, *Intron usva ja pilvikerrokset pois* (oletus pois, eivät kuulu esiasetuksiin).
 - **Suolammet** syntyvät nyt oikein (ruutana, suonsilmä, suutari); isoista soisista järvistä saa myös suokaloja. Kalastuksen tilastot: `docs/testit/KALASTUS_SIMULAATIO.md`.
 

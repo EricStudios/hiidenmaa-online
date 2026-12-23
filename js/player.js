@@ -157,9 +157,9 @@ function updatePlayer(dt){
    {const on=P.onGround&&!P.swim?Math.min(1,hv/4)*(1-K):0,tz=Math.sin(P.walkPh)*on*(.012*(1-runK)+.045*runK)+aK*sway2*.03;fig.rig.rotation.z=tz;   /* v1.68: kävelyssä pieni ±0,7° keinunta, AFK painonsiirto */fig.rig.rotation.x+=Math.abs(Math.sin(P.walkPh))*on*.035*runK;}}
   // Kädet: lasketaan tavoitekulmat ja siirrytään niihin pehmeästi (ei äkillisiä hyppyjä).
   /* v4.70 käyttäjä: kävelyssä kädet heiluvat vähemmän ja suoraan eteen–taakse; juoksu ennallaan */
-  const aAmp=ARM_WALK+(.945-ARM_WALK)*runK;let tRx=sw*aAmp,tRz=0,tLx=-sw*aAmp,tLz=0,tSh=.35,rate=14,grip=false,eRo=null,eLo=null;
+  const aAmp=ARM_WALK+(ARM_RUN-ARM_WALK)*runK;let tRx=sw*aAmp,tRz=0,tLx=-sw*aAmp,tLz=0,tSh=.35,rate=14,grip=false,eRo=null,eLo=null;
   if(runK>.3&&!P.atk&&!P.blocking&&!P.drawing){eRo=-1.15*runK;eLo=-1.15*runK;}   // juostessa kyynärpäät koukussa
-  if(hv>.05&&!P.sit&&!(P.drawK>.01||P.blockK>.01)){const k=lerp(ARM_OUT_W,1,runK)*Math.min(1,hv/4)*(1-(SWS.k||0));tLz+=armOut(fig.armL.rotation.x,k);tRz-=armOut(fig.armR.rotation.x,k);}
+  if(hv>.05&&!P.sit&&!(P.drawK>.01||P.blockK>.01)){const k=lerp(ARM_OUT_W,ARM_OUT_R,runK)*Math.min(1,hv/4)*(1-(SWS.k||0));tLz+=armOut(fig.armL.rotation.x,k);tRz-=armOut(fig.armR.rotation.x,k);}
   /* v1.69: hengitys avaa kädet ULOSPÄIN (vasen +z, oikea −z; v1.68:ssa merkit väärin → kädet painuivat vartaloon ja armClear tärisytti).
      AFK-eleet 5,5 s jaksoissa: heilunta → pään rapsutus (oikea käsi) → heilunta → kädet levälleen. Jokaisella eleellä pehmeä sisään/ulos-
      käyrä (sstep), ja kaikki kerrotaan afkK:lla, joten liikkeelle lähtiessä kädet palaavat sulavasti. */
@@ -267,7 +267,7 @@ function updatePlayer(dt){
 }
 // Isku: nosto ylävasemmalle, isku alaoikealle (osuma iskun lopussa). Palautus lepoon, tai jos
 // lyöntinappi on pohjassa, suoraan seuraavan iskun nostoasentoon (käsi pysyy aseessa).
-let armSh=.35;const ARM_WALK=.42;   /* käsien heilahdus kävellessä (rad × sw); juoksussa .945 */
+let armSh=.35;const ARM_WALK=.42,ARM_RUN=.756;   /* käsien heilahdus (rad × sw) kävellessä ja juostessa (v4.71 käyttäjä: juoksu 20 % hillitympi, ennen .945) */
 // Avainasennot W (nosto), H (osuma), E (loppuliike), lepo REST. Nosto 55 % osumaan asti, isku nopeasti, loppuliike ja palautus pehmeästi.
 const CHOP={WL:[-1.0,.35,-.7],WR:[-1.0,-.3,-.7],HL:[-1.0,-.25,-.25],HR:[-.95,.25,-.25],EL:[-.78,-.15,-.4],ER:[-.75,.28,-.4]};
 const REST=[-.2,0,-.3],L3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];

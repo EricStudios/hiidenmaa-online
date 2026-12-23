@@ -50,7 +50,44 @@ function mgFacet(Ctor,r,d,k,nz,seed=0){const lo=new Ctor(r,0),lp=lo.attributes.p
     const f=3.1/r,o=seed*3.7,l=lerp(t,r,k)*(1+nz*(mgN3(_mgA.x*r*f*.5+o,_mgA.y*r*f*.5,_mgA.z*r*f*.5)*1.1+mgN3(_mgA.x*r*f*1.4,_mgA.y*r*f*1.4+o,_mgA.z*r*f*1.4)*.5));p.setXYZ(i,_mgA.x*l,_mgA.y*l,_mgA.z*l);}
   return mgSmooth(g);}
 const mgSeg=(s,r)=>r<.02?Math.max(s,8):r<.06?Math.max(s,12):r<.3?Math.max(s,20):Math.max(s,28);
-function mgRefine(g){const q=MG_FWD.get(g);if(q!==undefined)return q;let r=null;try{r=mgRefine0(g);}catch(e){r=null;}if(r===g)r=null;MG_FWD.set(g,r);if(r){MG_BACK.set(r,g);if(g.parameters)r.parameters=g.parameters;}   /* mallikoodi lukee mitat parameters-kentästä (models.js hiukset) */return r;}
+/* v4.71 käyttäjä: Mega- ja Giga-grafiikassa KAIKILLE malleille tarkempi versio. Yleinen tarkennus geometrialle, jolle ei ole omaa sääntöä (hahmon keho, pomojen veistetyt osat, kalat, yhdistetyt
+   osat, vinot palat). Yhtenäinen kappale kerrallaan:
+     särmikäs kappale (laatikko, kiila, kolmio) → viistetyt reunat ja kulmat (mgBevel); kaareva pinta → jokainen kolmio neljäksi ja uudet kärjet kaarelle (mgCurve, terävä särmä pysyy terävänä)
+   Ei jaeta: jatkuvasti muuttuvat ja läpikuultavat pinnat (mgSkip), yli MG_GEN_T kolmiota, yli 14 m kohteet (maisema). */
+const MG_GEN_T=2600,MG_CR=.62,_mgN=()=>new THREE.Vector3();
+function mgGen(g){const p0=g.attributes.position;if(!p0||p0.isInterleavedBufferAttribute||p0.usage===THREE.DynamicDrawUsage||g.morphAttributes.position||g.drawRange.start||isFinite(g.drawRange.count))return null;
+  const nt=(g.index?g.index.count:p0.count)/3;if(nt<4||nt>MG_GEN_T)return null;if(!g.boundingSphere)g.computeBoundingSphere();if(!(g.boundingSphere.radius<14))return null;
+  const I=g.index?g.index.array:null,ix=i=>I?I[i]:i,nm=Object.keys(g.attributes).filter(k=>k!=='position'&&k!=='normal'&&!g.attributes[k].isInterleavedBufferAttribute),AT=nm.map(k=>g.attributes[k]),out={P:[],N:[],A:nm.map(()=>[])};
+  const W=new Map(),pos=[],cid=new Int32Array(nt*3);for(let i=0;i<nt*3;i++){const j=ix(i),x=p0.getX(j),y=p0.getY(j),z=p0.getZ(j),k=Math.round(x*4e3)+','+Math.round(y*4e3)+','+Math.round(z*4e3);let w=W.get(k);if(w===undefined){W.set(k,w=pos.length);pos.push(new THREE.Vector3(x,y,z));}cid[i]=w;}
+  const par=pos.map((_,i)=>i),fnd=a=>{while(par[a]!==a)a=par[a]=par[par[a]];return a;},FN=[],FA=[];
+  for(let t=0;t<nt;t++){const a=cid[t*3],b=cid[t*3+1],c=cid[t*3+2],n=_mgN().subVectors(pos[b],pos[a]).cross(_mgA.subVectors(pos[c],pos[a])),l=n.length();FA.push(l);FN.push(l>1e-10&&a!==b&&b!==c&&a!==c?n.divideScalar(l):null);par[fnd(a)]=fnd(b);par[fnd(b)]=fnd(c);}
+  const G=new Map();for(let t=0;t<nt;t++){if(!FN[t])continue;const r=fnd(cid[t*3]);let L=G.get(r);if(!L)G.set(r,L=[]);L.push(t);}
+  /* kärki ulos: paikka, normaali, lähdekulmat i ja j (muut tiedot niiden keskiarvona) */
+  const put=(v,n,i,j)=>{out.P.push(v.x,v.y,v.z);out.N.push(n.x,n.y,n.z);const a=ix(i),b=ix(j);AT.forEach((A,k)=>{const s=A.itemSize,q=A.array;for(let c=0;c<s;c++)out.A[k].push((q[a*s+c]+q[b*s+c])/2);});};
+  let done=0;for(const T of G.values()){const m={cid,pos,FN,FA,put},ED=new Map(),ek=(a,b)=>a<b?a*1e6+b:b*1e6+a;for(const t of T)for(let k=0;k<3;k++){const e=ek(cid[t*3+k],cid[t*3+(k+1)%3]);let L=ED.get(e);if(!L)ED.set(e,L=[]);L.push(t);}
+    let sm=0,open=0;for(const L of ED.values()){if(L.length!==2)open++;else{const d=FN[L[0]].dot(FN[L[1]]);if(d>MG_CR&&d<.9995)sm++;}}
+    const L=[out.P.length,out.N.length,...out.A.map(a=>a.length)];if(!sm&&!open&&T.length<=80&&mgBevel(m,T,ED,ek)){done++;continue;}out.P.length=L[0];out.N.length=L[1];out.A.forEach((a,k)=>a.length=L[k+2]);
+    if(sm){mgCurve(m,T,ED,ek);done++;}else for(const t of T)for(let k=0;k<3;k++)put(pos[cid[t*3+k]],FN[t],t*3+k,t*3+k);}
+  if(!done)return null;const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.Float32BufferAttribute(out.P,3));r.setAttribute('normal',new THREE.Float32BufferAttribute(out.N,3));nm.forEach((k,i)=>{const A=AT[i];r.setAttribute(k,new THREE.BufferAttribute(new A.array.constructor(out.A[i]),A.itemSize,A.normalized));});r.boundingSphere=g.boundingSphere.clone();r.boundingSphere.radius*=1.03;
+  g.addEventListener('dispose',()=>r.dispose());return r;}
+/* kaareva pinta: terävä reuna (yli ~52°) ja avoin reuna jaetaan suoraan, muu keskikohta siirtyy päiden tangenttitasojen väliin (Phong-jako) – vierekkäiset kolmiot saavat saman kohdan, ei rakoja */
+function mgCurve(m,T,ED,ek){const {cid,pos,FN,FA,put}=m,VF=new Map();for(const t of T)for(let k=0;k<3;k++){const v=cid[t*3+k];let L=VF.get(v);if(!L)VF.set(v,L=[]);L.push(t);}
+  const nr=(v,r)=>{const n=_mgN();for(const t of VF.get(v))if(FN[t].dot(r)>MG_CR)n.addScaledVector(FN[t],FA[t]);return n.lengthSq()>1e-14?n.normalize():n.copy(r);},MD=new Map();
+  const mid=(a,b)=>{const e=ek(a,b);let q=MD.get(e);if(q)return q;q=_mgN().addVectors(pos[a],pos[b]).multiplyScalar(.5);const L=ED.get(e);if(L.length===2&&FN[L[0]].dot(FN[L[1]])>MG_CR){const r=_mgN().addVectors(FN[L[0]],FN[L[1]]).normalize(),na=nr(a,r),nb=nr(b,r),d=_mgN().addScaledVector(na,-_mgA.subVectors(q,pos[a]).dot(na)).addScaledVector(nb,-_mgA.subVectors(q,pos[b]).dot(nb)).multiplyScalar(.36),mx=pos[a].distanceTo(pos[b])*.1,l=d.length();if(l>mx)d.multiplyScalar(mx/l);q.add(d);}MD.set(e,q);return q;};
+  for(const t of T){const v=[0,1,2].map(k=>cid[t*3+k]),n=v.map(i=>nr(i,FN[t])),M=[0,1,2].map(k=>mid(v[k],v[(k+1)%3])),mn=[0,1,2].map(k=>_mgN().addVectors(n[k],n[(k+1)%3]).normalize()),c=k=>t*3+k%3;
+    for(let k=0;k<3;k++){put(pos[v[k]],n[k],c(k),c(k));put(M[k],mn[k],c(k),c(k+1));put(M[(k+2)%3],mn[(k+2)%3],c(k+2),c(k));}for(let k=0;k<3;k++)put(M[k],mn[k],c(k),c(k+1));}}
+/* särmikäs suljettu kappale: tahkot sisennetään, väliin reunakaistaleet ja kulmapalat. false = muoto ei sovi (reikä, liian pieni) */
+function mgBevel(m,T,ED,ek){const {cid,pos,FN,put}=m,gp=new Map(T.map(t=>[t,t])),fnd=a=>{while(gp.get(a)!==a)a=gp.get(a);return a;};for(const L of ED.values())if(FN[L[0]].dot(FN[L[1]])>=.9995)gp.set(fnd(L[0]),fnd(L[1]));
+  const F=new Map();let mn=1e9;for(const t of T){const r=fnd(t);let f=F.get(r);if(!f)F.set(r,f={n:FN[r],T:[],nx:new Map(),in:new Map(),c:new Map()});f.T.push(t);for(let k=0;k<3;k++){const a=cid[t*3+k],b=cid[t*3+(k+1)%3],L=ED.get(ek(a,b));f.c.set(a,t*3+k);if(fnd(L[0])!==fnd(L[1])){if(f.nx.has(a))return false;f.nx.set(a,b);mn=Math.min(mn,pos[a].distanceTo(pos[b]));}}}
+  if(mn<.012||F.size<4)return false;const e=Math.min(.022,mn*.16),V=new Map();
+  for(const f of F.values()){const pv=new Map();for(const [a,b] of f.nx)pv.set(b,a);for(const [a,b] of f.nx){const q=pv.get(a);if(q===undefined)return false;const d0=_mgN().subVectors(pos[a],pos[q]).normalize(),d1=_mgN().subVectors(pos[b],pos[a]).normalize(),i0=_mgN().crossVectors(f.n,d0),i1=_mgN().crossVectors(f.n,d1),k=1+i0.dot(i1);if(k<.12)return false;f.in.set(a,_mgN().copy(pos[a]).addScaledVector(i0.add(i1),e/k));let L=V.get(a);if(!L)V.set(a,L=[]);L.push(f);}
+    for(const t of f.T)for(let k=0;k<3;k++)if(!f.in.has(cid[t*3+k]))return false;}
+  const nm=_mgN(),tri=(L)=>{const [a,b,c]=L;nm.copy(a[1]).add(b[1]).add(c[1]);_mgA.subVectors(b[0],a[0]).cross(_mgB.subVectors(c[0],a[0]));if(_mgA.lengthSq()<1e-16)return;for(const q of _mgA.dot(nm)<0?[a,c,b]:[a,b,c])put(q[0],q[1],q[2],q[2]);};
+  for(const f of F.values()){for(const t of f.T)for(let k=0;k<3;k++){const v=cid[t*3+k];put(f.in.get(v),f.n,t*3+k,t*3+k);}
+    for(const [a,b] of f.nx){const L=ED.get(ek(a,b)),g=[...L].map(t=>F.get(fnd(t))).find(x=>x!==f);if(!g||a>b)continue;const A=[f.in.get(a),f.n,f.c.get(a)],B=[f.in.get(b),f.n,f.c.get(b)],C=[g.in.get(b),g.n,f.c.get(b)],D=[g.in.get(a),g.n,f.c.get(a)];tri([A,B,C]);tri([A,C,D]);}}
+  for(const [v,L] of V){if(L.length<3)continue;const n=_mgN();for(const f of L)n.add(f.n);if(n.lengthSq()<1e-6)continue;n.normalize();const u=Math.abs(n.y)<.9?_mgN().set(0,1,0).cross(n).normalize():_mgN().set(1,0,0).cross(n).normalize(),w=_mgN().crossVectors(n,u),Q=L.map(f=>{const q=f.in.get(v),d=_mgC.subVectors(q,pos[v]);return [q,f.n,f.c.get(v),Math.atan2(d.dot(w),d.dot(u))];}).sort((a,b)=>a[3]-b[3]);for(let i=1;i<Q.length-1;i++)tri([Q[0],Q[i],Q[i+1]]);}
+  return true;}
+function mgRefine(g){const q=MG_FWD.get(g);if(q!==undefined)return q;let r=null;try{r=mgRefine0(g);if(!r&&!MG_BACK.has(g))r=mgGen(g);}catch(e){r=null;}if(r===g)r=null;MG_FWD.set(g,r);if(r){MG_BACK.set(r,g);if(g.parameters)r.parameters=g.parameters;}   /* mallikoodi lukee mitat parameters-kentästä (models.js hiukset) */return r;}
 function mgRefine0(g){if(MG_BACK.has(g)||!g.attributes.position)return null;if(g.userData.mgHi)return g.userData.mgHi();if(g.userData.mgP)return mgMerge(g.userData.mgP);const a=g.parameters,t=g.type;if(!a||g.drawRange.start||isFinite(g.drawRange.count))return null;if(t==='BoxGeometry')return mgBox(g);
   const ang=(a.thetaLength===undefined||a.thetaLength>6.28);let lo=null,hi=null;const key=t+JSON.stringify(a);let H=MG_KEY.get(key);
   if(!H){
@@ -124,19 +161,23 @@ const MG_NG=new Map();   /* 'tyyppi|taso' → geometria */
 function mgGeo(type,lod){const k=type+'|'+lod;let g=MG_NG.get(k);if(g!==undefined)return g;const f=mgNature[type];try{if(f){const K=mgKit(977+type.length*31);K.q=lod==='mid'?.4:1;f(K,lod==='mid'?.4:1,lod==='fall');g=K.done();}else g=mgRefine(NGEO[type]);}catch(e){console.error(e);g=null;}g=g||null;MG_NG.set(k,g);return g;}
 /* kaatuva puu (state.js fallTree) */
 function mgFall(type){return megaLvl()?mgGeo(type,'fall'):null;}
+/* v4.71 käyttäjä: puhelimella Giga-grafiikan kanssa kaikki vaihtuu tarkaksi järjestyksessä: lähin ensin ja vähän kerrallaan. Tavallinen malli ja pinta näkyvät, kunnes tarkka on valmis (mikään ei katoa).
+   Tarkin puumalli MG_HI_D sijasta 14 m:n sisällä, kuvan puskurit enintään MG_PH_W pistettä leveät (muisti). Muilla laitteilla ennallaan. */
+const MG_PH_W=1440,mgPh=()=>MEGA.lvl>=3&&typeof MOB!=='undefined'&&MOB.on===true;
+const mgCamD=o=>{const e=o.matrixWorld.elements,c=camera.position;return (e[12]-c.x)**2+(e[14]-c.z)**2;};
 const MG_HI_D=26,_mgCh=new Map();   /* ruutu (InstancedMesh) → {g0,tila,geometriat} */
-function mgChunks(on){const cx=camera.position.x,cz=camera.position.z,h=CHS/2;let made=0;for(const im of CHUNK_IMS){let e=_mgCh.get(im);if(!on){if(e){im.geometry=e.g0;for(const k of ['hi','mid'])if(e[k])e[k].dispose();}continue;}if(!im.userData.on)continue;
-    const ex=Math.max(0,Math.abs(cx-im.userData.cx)-h),ez=Math.max(0,Math.abs(cz-im.userData.cz)-h),d=Math.hypot(ex,ez),L=+SET.treeLod||80,st=d<MG_HI_D?'hi':d<L?'mid':'';if(!e)_mgCh.set(im,e={g0:im.geometry,st:''});if(e.st===st)continue;
+function mgChunks(on){const cx=camera.position.x,cz=camera.position.z,h=CHS/2,ph=on&&mgPh(),HD=ph?14:MG_HI_D;let made=ph?2:0;for(const im of ph?[...CHUNK_IMS].filter(m=>m.userData.on).sort((a,b)=>Math.hypot(cx-a.userData.cx,cz-a.userData.cz)-Math.hypot(cx-b.userData.cx,cz-b.userData.cz)):CHUNK_IMS){let e=_mgCh.get(im);if(!on){if(e){im.geometry=e.g0;for(const k of ['hi','mid'])if(e[k])e[k].dispose();}continue;}if(!im.userData.on)continue;
+    const ex=Math.max(0,Math.abs(cx-im.userData.cx)-h),ez=Math.max(0,Math.abs(cz-im.userData.cz)-h),d=Math.hypot(ex,ez),L=+SET.treeLod||80,st=d<HD?'hi':d<L?'mid':'';if(!e)_mgCh.set(im,e={g0:im.geometry,st:''});if(e.st===st)continue;
     if(st&&!e[st]){if(made>=3)continue;const t=im.userData.type;if(!MG_NG.has(t+'|'+st))made+=3;else made++;const g=mgGeo(t,st);if(!g)continue;/* sama puskuri kaikille ruuduille, oma rajapallo */const c=new THREE.BufferGeometry();for(const k in g.attributes)c.setAttribute(k,g.attributes[k]);c.boundingSphere=e.g0.boundingSphere;e[st]=c;}
     im.geometry=st?e[st]:e.g0;e.st=st;}
   if(!on)_mgCh.clear();}
 function mgShadows(on){for(const t of SH_TYPES)for(const k of ['near','fire']){const im=SHP[k][t],b=mgBase(im.geometry);if(on){const g=mgGeo(t,'mid');if(g&&im.geometry!==g){if(!MG_BACK.has(g))MG_BACK.set(g,b);im.geometry=g;}}else im.geometry=im.userData.mgS0||NGEO[t];}}
 /* ---- kaikki muut kohteet: kohtaus käydään läpi vähitellen, uudet kohteet noin 0,5 s välein ---- */
-const mgSkipM=m=>!m||Array.isArray(m)||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial;
-function mgSkip(o){return !o.isMesh||o.isInstancedMesh||o===terrainMesh||o.userData.merged||o.userData.bmerged||o.userData.shp||o.userData.chunk||mgSkipM(o.material)||!o.geometry||MG_BACK.has(o.geometry);}
+const mgSkipM=m=>!m||Array.isArray(m)||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial&&(!m.isMeshBasicMaterial||m.transparent);
+function mgSkip(o){return !o.isMesh||o.isInstancedMesh||o===terrainMesh||o.userData.merged||o.userData.bmerged||o.userData.shp||o.userData.chunk||mgSkipM(o.material)||!o.geometry||MG_BACK.has(o.geometry)||o.material===FT_MAT||o.material.transparent&&o.geometry.type==='BufferGeometry';}
 function mgScan(){const lv=MEGA.lvl;scene.traverse(o=>{if(!o.isMesh)return;if(lv&&!MATH_done(o.material))MEGA.q.push(o);else if(lv>1&&o.material.isMeshStandardMaterial&&!mgTagged(o))MEGA.q.push(o);else if(lv&&!mgSkip(o)&&MG_FWD.get(o.geometry)!==null)MEGA.q.push(o);});}
 const MATH_done=m=>Array.isArray(m)||!m.isMeshStandardMaterial||MEGA.mats.has(m);
-function mgStep(ms){const t0=performance.now(),q=MEGA.q;let st=false;while(q.length&&performance.now()-t0<ms){const o=q.pop();if(!o.parent)continue;mgMat(o.material);if(!mgSkip(o)){const g=mgRefine(o.geometry);if(g){o.geometry=g;MEGA.refN++;for(let p=o.parent;p;p=p.parent)if(p===statics){st=true;break;}}}if(MEGA.lvl>1&&o.material.isMeshStandardMaterial)mgTag(o);}
+function mgStep(ms){const t0=performance.now(),q=MEGA.q,ph=mgPh();let st=false,mt=0;while(q.length&&performance.now()-t0<ms){const o=q.pop();if(!o.parent)continue;if(ph&&!MATH_done(o.material)&&++mt>2){q.push(o);break;}mgMat(o.material);if(!mgSkip(o)){const g=mgRefine(o.geometry);if(g){o.geometry=g;MEGA.refN++;for(let p=o.parent;p;p=p.parent)if(p===statics){st=true;break;}}}if(MEGA.lvl>1&&o.material.isMeshStandardMaterial)mgTag(o);}
   if(st)MEGA.stDirty=true;if(!q.length&&MEGA.stDirty){MEGA.stDirty=false;mergeN=-1;}}   /* staattiset yhdistetään uudelleen parannetuista */
 function mgRestore(){scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry){const b=MG_BACK.get(o.geometry);if(b)o.geometry=b;}});mgChunks(false);mgShadows(false);MEGA.q.length=0;mergeN=-1;if(typeof bmUnmergeAll==='function')bmUnmergeAll();}
 
@@ -230,7 +271,8 @@ function mgInj(kind,giga){const F=a=>'float['+a.length+']('+a.map(v=>v.toFixed(2
      diffuseColor.rgb*=1.+(mT.b*2.-1.)*mK*mF;mD*=mF;
      ${giga&&stat&&kind!==5?`#if defined(USE_INSTANCING)||${kind==='vc'?0:1}
        {float n=texture(tMg,vec3(mgP.xz*.11,4.)).b+texture(tMg,vec3(mgP.xy*.23,3.)).b-1.;mMs=smoothstep(.45,.95,mUp+n*1.1)*(1.-mLeaf)*.7;vec4 g=texture(tMg,vec3(mgP.xz*1.7,3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.27,.09)*(.45+g.b*1.1),mMs);mD=mix(mD,vec3(g.r-.5,0.,g.g-.5)*1.6,mMs)*mF;}
-     #endif`:''}}
+     #endif
+     `:''}}
      ${giga?'diffuseColor.rgb*=1.-.3*uMgWet*smoothstep(-.2,.6,mUp);':''}}
   #include <alphamap_fragment>`).replace('#include <metalnessmap_fragment>',`#include <metalnessmap_fragment>
      roughnessFactor=clamp(mix(roughnessFactor,mT.a,.7*mW),.12,1.);${giga?'roughnessFactor=mix(roughnessFactor,mT.a*.42+.05,uMgWet*smoothstep(.1,.8,mUp)*.85);':''}`)
@@ -284,7 +326,7 @@ function gigaRT(w,h){if(GIGA.rt&&GIGA.w===w&&GIGA.h===h)return GIGA.rt;gigaFree(
 const _gz=new THREE.Vector2(),_gs=new THREE.Vector3();
 function gigaPass(m,t){GIGA.quad.material=m;renderer.setRenderTarget(t);renderer.render(GIGA.sc,GIGA.cam);}
 /* true = kuva on piirretty (ja auringon peittoluku tehty) */
-function gigaRender(){if(!GIGA.on)return false;const M=gigaMats();renderer.getDrawingBufferSize(_gz);const w=_gz.x|0,h=_gz.y|0;if(w<8||h<8)return false;const R=gigaRT(w,h),ac=renderer.autoClear;
+function gigaRender(){if(!GIGA.on)return false;const M=gigaMats();renderer.getDrawingBufferSize(_gz);if(mgPh()&&_gz.x>MG_PH_W)_gz.multiplyScalar(MG_PH_W/_gz.x);const w=_gz.x|0,h=_gz.y|0;if(w<8||h<8)return false;const R=gigaRT(w,h),ac=renderer.autoClear;
   try{renderer.setRenderTarget(R.s);renderer.clear();renderer.render(scene,camera);const n=camera.near,f=camera.far,py=Math.tan(camera.fov*Math.PI/360)/(camera.zoom||1),px=py*camera.aspect,day=clamp(sun.intensity,0,1);
     if(sunDisc.visible&&!P.inDun){M.copy.uniforms.tC.value=R.s.texture;gigaPass(M.copy,null);try{raysPeek();}catch(e){}}   /* auringon peitto luetaan käsittelemättömästä kuvasta kuten ennen */
     for(const k of ['ao','blur','comp']){const u=M[k].uniforms;u.tD.value=R.d;u.uN.value=n;u.uF.value=f;if(u.uP)u.uP.value.set(px,py);}
@@ -310,7 +352,7 @@ function megaTryMark(on){try{if(on)localStorage.setItem(MG_TRY,'1');else localSt
 addEventListener('pagehide',()=>megaTryMark(false));   /* tavallinen sulkeminen ei ole kaatuminen */
 function megaTick(dt){if(MEGA.note&&state==='play'){MEGA.note=0;msg('Mega-grafiikka laitettiin pois: peli ei käynnistynyt sillä kunnolla.');}
   if(!MEGA.lvl)return;if(state==='play'&&MEGA.okT>=0){if(!MEGA.okT)megaTryMark(true);MEGA.okT+=dt;if(MEGA.okT>MG_TRY_T){MEGA.okT=-1;megaTryMark(false);}}
-  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();}if(MEGA.q.length)mgStep(performance.now()-MEGA.t0<4000?10:3);mgChunks(true);
+  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();if(mgPh())MEGA.q.sort((a,b)=>mgCamD(b)-mgCamD(a));}if(MEGA.q.length)mgStep(mgPh()?4:performance.now()-MEGA.t0<4000?10:3);mgChunks(true);
   if(MEGA.lvl>=2){mgTerrN();MGU.uMgT.value=playTime;MGU.uMgWet.value=lerp(MGU.uMgWet.value,P.inDun||typeof wRain==='undefined'?0:clamp(wRain,0,1),kExp(.25,dt));MGU.uMgSky.value.copy(scene.fog.color).multiplyScalar(P.inDun?.1:.42);}}
 /* kytkimet (settings.js): alempi rivi näkyy vasta, kun ylempi on päällä; ylemmän poisto laittaa alemmatkin pois */
 function megaSet(k,on){const i=MEGA_KEYS.indexOf(k);if(i<0)return;if(on&&i&&!SET[MEGA_KEYS[i-1]])return;SET[k]=!!on;if(!on)for(let j=i+1;j<3;j++)SET[MEGA_KEYS[j]]=false;MEGA.okT=0;megaTryMark(false);saveSet();applyGfx();}

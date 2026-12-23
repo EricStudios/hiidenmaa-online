@@ -57,12 +57,12 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
     {const hk=st.h+(st.hx?'#'+st.hx:'');if(hk!==o.heldKey){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;o.heldKey=hk;o.rig=null;if(st.h&&ITEMS[st.h]){try{o.held=npHeldMesh(o,st.h,st.hx);(ITEMS[st.h].cat==='bow'||(o.rig&&o.rig.reel)?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}}   /* v4.56 vavan osat, kalan koko, virveli vasemmassa kädessä */
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=clothMat(ITEMS[aid]?aid:null,F.skin);for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
-    npWorkRestore(o);npAnim(o,st.f,dt);npLife(o,st,dt);npSwing(o,st,dt);npWork(o,st,dt);npSwim(o,st,dt);if(o.bk)backLive(o.f,o.bk,o.bkH,o.spd||0,o.ph||0,(o.swS&&o.swS.k)||0,st.f&(4|16|512|1024|32768)?0:lerp(ARM_OUT_W,1,o.rK||0));if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
+    npWorkRestore(o);npAnim(o,st.f,dt);npLife(o,st,dt);npSwing(o,st,dt);npWork(o,st,dt);npSwim(o,st,dt);if(o.bk)backLive(o.f,o.bk,o.bkH,o.spd||0,o.ph||0,(o.swS&&o.swS.k)||0,st.f&(4|16|512|1024|32768)?0:lerp(ARM_OUT_W,ARM_OUT_R,o.rK||0));if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */
   o.ph+=dt*sp*(run?1.45:1.9);const m=Math.min(1,sp/3.5)*(run?.95:.6),s=Math.sin(o.ph)*m;
-  let hip=s,hipR=-s,kn=Math.max(0,-Math.sin(o.ph))*m*1.1,knR=Math.max(0,Math.sin(o.ph))*m*1.1,arm=-s*lerp(.58,.8,o.rK=lerp(o.rK||0,run?1:0,kExp(run?6:2.2,dt))),ry=0,rx=0;
+  let hip=s,hipR=-s,kn=Math.max(0,-Math.sin(o.ph))*m*1.1,knR=Math.max(0,Math.sin(o.ph))*m*1.1,arm=-s*lerp(.58,.64,o.rK=lerp(o.rK||0,run?1:0,kExp(run?6:2.2,dt))),ry=0,rx=0;
   /* v4.64 käyttäjä 17.12.: kyykky ja torjunta muille samoin kuin omalla (player.js): kyykky pehmeästi (kExp 9), isot hitaat kyykkyaskeleet, lantio .3 alas,
      kädet sivuilla (vasen koukussa); kilpi (kExp 10) vasen käsi koukussa ruumiin eteen, kilpi kääntyy eteenpäin. Kyykyssä torjunta peittää kyykkykädet. */
   const cK=o.cK=lerp(o.cK||0,cr&&!dead?1:0,kExp(9,dt)),bK=o.bK=lerp(o.bK||0,(fl&1024)&&!dead?1:0,kExp(10,dt));

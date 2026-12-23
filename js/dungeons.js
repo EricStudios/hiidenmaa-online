@@ -613,7 +613,7 @@ function updateMist(dt){
      (määrä × koko² × peitto ≈ sama), joten ne näyttävät yhtä paksuilta. Maanpinnan usva pysyy täysimääräisenä Normaalilla. */
   const dun=P.inDun,D=dun&&P.realm?REALMS[P.realm]:null,ML=SET.mist??1,hi=ML>=2,q0=AUTO_K.fx[AUTO.fx],q=q0*Math.min(1,ML),fxN=q0*(hi?1:ML>=1?.5:ML*.5),szK=hi?1:1.2,opK=hi?1:1.39;
   let ax=P.pos.x,az=P.pos.z,on=dun,col=D?D.mist:0xa8a49a;const ult=!!SET.smokeUltra;let near=1;
-  if(!dun){const R0=ult?60:SMK_R0;let bd=R0*R0;for(const k in LOC){const L=LOC[k];if(L.kind!=='portal'&&k!=='barrow')continue;   /* v3.38 käyttäjä: usva vain erityisissä paikoissa (portit, Hautakumpu) – ei tavallisilla raunioilla (talonpohjat) eikä arkkukivillä */const d2=dist2(L.x,L.z,P.pos.x,P.pos.z);if(d2<bd){bd=d2;ax=L.x;az=L.z;on=true;}}col=0xc9d6da;
+  if(!dun){const R0=NOPT.on?NOPT_SMALL_R:ult?60:SMK_R0;let bd=R0*R0;for(const k in LOC){const L=LOC[k];if(L.kind!=='portal'&&k!=='barrow')continue;   /* v3.38 käyttäjä: usva vain erityisissä paikoissa (portit, Hautakumpu) – ei tavallisilla raunioilla (talonpohjat) eikä arkkukivillä */const d2=dist2(L.x,L.z,P.pos.x,P.pos.z);if(d2<bd){bd=d2;ax=L.x;az=L.z;on=true;}}col=0xc9d6da;
     if(!ult)near=on?SMK_K*sstep(SMK_R0,SMK_R1,Math.sqrt(bd)):0;}   /* v2.43: ilmestyy lähestyttäessä, 80 % */
   const n=MIST.length*q*near;
   MIST.forEach((s,i)=>{
@@ -621,7 +621,7 @@ function updateMist(dt){
     if(s.life<=0){if(!on)return;const a=Math.random()*TAU,rr=Math.random()*(dun?15:10);s.x=ax+Math.cos(a)*rr;s.z=az+Math.sin(a)*rr;s.y=(dun?DUN.y:terrainH(s.x,s.z))+.3+Math.random()*1.1;const sp=dun?.9:.5;s.vx=(Math.random()-.5)*sp;s.vz=(Math.random()-.5)*sp;s.max=s.life=6+Math.random()*6;s.size=dun?4+Math.random()*3.5:5+Math.random()*4;s.op=dun?.17:.11;s.ph=Math.random()*6;}
     s.life-=dt;const k=s.life/s.max,f=Math.sin(Math.PI*(1-k));s.x+=(s.vx+Math.sin(playTime*.7+s.ph)*.25)*dt;s.z+=(s.vz+Math.cos(playTime*.6+s.ph)*.25)*dt;s.y+=Math.sin(playTime*.9+s.ph)*.05*dt;
     s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar(s.size*(1+.25*(1-k)));s.m.material.opacity=s.op*f;s.m.material.color.setHex(col);s.m.visible=true;});
-  for(const v of VENTS){const vd2=dist2(v.x,v.z,P.pos.x,P.pos.z),vr=ult||dun?30:SMK_R0-4;if(!!v.dun!==dun||vd2>vr*vr)continue;v.acc+=dt*v.rate*fxN*(ult||dun?1:SMK_K*sstep(vr,SMK_R1-6,Math.sqrt(vd2)));
+  for(const v of VENTS){const vd2=dist2(v.x,v.z,P.pos.x,P.pos.z),vr=NOPT.on&&!dun?60:ult||dun?30:SMK_R0-4;if(!!v.dun!==dun||vd2>vr*vr)continue;v.acc+=dt*v.rate*fxN*(ult||dun?1:SMK_K*sstep(vr,SMK_R1-6,Math.sqrt(vd2)));
     while(v.acc>=1){v.acc--;const s=STEAM.find(o=>o.life<=0);if(!s)break;s.x=v.x+(Math.random()-.5)*.5;s.y=v.y;s.z=v.z+(Math.random()-.5)*.5;s.vx=(Math.random()-.5)*.3;s.vz=(Math.random()-.5)*.3;s.vy=.9+Math.random()*.7;s.max=s.life=2.4+Math.random()*1.2;s.col=v.col;s.szK=szK;s.opK=opK;}}
   // Usvakiehkurat: pienet, nopeammin kiertelevät hattarat sisätiloissa (lattiasta noin 3,5 m korkeuteen)
   WISP.forEach((s,i)=>{if(!dun||i>=WISP.length*fxN){if(s.life>0)s.life-=dt*3;s.m.visible=s.life>0&&dun;return;}

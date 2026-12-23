@@ -48,7 +48,8 @@ function brParts(type,mode=0){const P=[],[bc,lc]=BR_COL[type];for(const [h,phi,L
   P.push(part(mode===2?new THREE.OctahedronGeometry(L*.3,0):new THREE.IcosahedronGeometry(L*.3,0),lc,x0+L*.85*c*cp,h+L*.85*s,z0-L*.85*c*sp));}return P;}
 // Runko jaettu 12 korkeussegmenttiin: huojunta (swH = max(0, y − 1,5)) ei ole lineaarinen, joten yksiosainen runko taipui eri tavalla
 // kuin sen päällä olevat mustat täplät (täplät näyttivät pysyvän paikallaan). Segmentoitu runko seuraa samaa käyrää kuin täplät.
-const koivuBase=(seg=12,spots=true)=>[part(new THREE.BoxGeometry(.32,4.6,.32,1,seg,1),0xe9e6dc,0,2.3,0),...(spots?[part(new THREE.BoxGeometry(.34,.1,.2),0x222222,0,1.4,.02),part(new THREE.BoxGeometry(.34,.08,.2),0x222222,0,2.6,-.02)]:[]),part(new THREE.IcosahedronGeometry(1.7,0),0x7aa641,0,4.7,0),part(new THREE.IcosahedronGeometry(1.2,0),0x8bb84c,.6,5.5,.3)];
+/* v4.71 käyttäjä: mustat palkit pois → tuohen kuvio tekstuurina (BIRCH), piirtyy vain rungon väriin 0xe9e6dc */
+const koivuBase=(seg=12)=>[part(new THREE.BoxGeometry(.32,4.6,.32,1,seg,1),0xe9e6dc,0,2.3,0),part(new THREE.IcosahedronGeometry(1.7,0),0x7aa641,0,4.7,0),part(new THREE.IcosahedronGeometry(1.2,0),0x8bb84c,.6,5.5,.3)];
 /* v2.41 mänty: seg = rungon korkeusjaot (huojunta lähellä), oct = latvatupsut oktaedreina (yksinkertainen varjo) */
 function mantyGeo(seg=1,oct=false){const ico=(r)=>oct?new THREE.OctahedronGeometry(r,0):new THREE.IcosahedronGeometry(r,0),a=seg>1?4:1,b=seg>1?10:1;
   return mergeParts([part(new THREE.BoxGeometry(.36,2.6,.36,1,a,1),0x6e5a4a,0,1.3,0),part(new THREE.BoxGeometry(.32,4.4,.32,1,b,1),0xa8643a,0,4.8,0),
@@ -86,14 +87,36 @@ const NGEO_FALL={koivu:mergeParts(koivuBase())};
    huojuntajaot ja ohuet oksalaatikot pois (koivu 388 → 216 kolmiota, mänty 224 → 128), aarnipuun oksankärjet 3-sivuisina.
    NGEO_SHF = yksinkertainen varjomalli (varjokameran alueella yli SET.shLod m päässä pelaajasta): koivu 108, mänty 80, kuusi 42 kolmiota. */
 const NGEO_LOW={koivu:mergeParts([...koivuBase(1),...brParts('koivu',1)]),manty:mantyGeo(1),aarnipuu:aarniGeo(3)};
-const NGEO_SHF={koivu:mergeParts([...koivuBase(1,false),...brParts('koivu',2)]),manty:mantyGeo(1,true),aarnipuu:aarniGeo(3),
+const NGEO_SHF={koivu:mergeParts([...koivuBase(1),...brParts('koivu',2)]),manty:mantyGeo(1,true),aarnipuu:aarniGeo(3),
   kuusi:mergeParts([part(new THREE.BoxGeometry(.4,2.2,.4),0x5a3a22,0,1.1,0),part(new THREE.ConeGeometry(1.7,2.5,5),0x2e5a2e,0,2.7,0),part(new THREE.ConeGeometry(1.3,2.1,5),0x356836,0,3.9,0),part(new THREE.ConeGeometry(.85,1.7,5),0x3b7440,0,5,0)])};
 const nodes=[]; const nodeIM={};
 // Puiden latvat huojuvat tuulessa (vahvemmin tuulisella säällä ja myrskyssä).
 let grassDirty=true;   // v1.00 ruoho rakennetaan uudelleen (määritelty ennen mudFlushia, ks. KORJAUKSET 1)
 const SWAY={uTime:{value:0},uWind:{value:.15},uWDir:{value:new V3(0,0,1)},uLean:{value:0}}; // uWDir/uLean: tuulen suunta ja kallistus (v0.84)
+/* v4.71 TUOHI: yksi 64 × 128 px kuvio (vaakajuovat, oksanarvet, hento pystysävy) koivun rungolle, tyvi tummuu. Yksi luku per pikseli vain koivun rungossa (kärkiväri tunnistaa);
+   sama kuvio kaatuvassa puussa (barkMat) ja tukissa (logMatOf, map). Mega-malleilla oma kaarna → BIRCH.u.uBk 0 (settings.js applyGfx). */
+const BIRCH={tex:null,W:64,H:128,u:{tBirch:{value:null},uBk:{value:1}}};
+{const W=BIRCH.W,H=BIRCH.H,D=new Uint8Array(W*H*4),q=mulberry32(4711),A=new Float32Array(W*H).fill(1),put=(x,y,v)=>{const i=((y%H)+H)%H*W+((x%W)+W)%W;if(v<A[i])A[i]=v;};
+ for(let x=0;x<W;x++){const v=.95+q()*.05;for(let y=0;y<H;y++)A[y*W+x]=v-(q()<.12?.04:0);}
+ const dash=(x,y,w,h,v)=>{for(let i=0;i<w;i++){const t=Math.abs(i/(w-1||1)*2-1),hh=h*(1-t*t*.85)*(.75+q()*.5);for(let j=0;j<Math.max(1,Math.round(hh));j++)put(x+i,y+j-(hh/2|0),t>.86?v+.35:v+q()*.08);}};
+ for(let i=0;i<34;i++)dash(q()*W|0,q()*H|0,4+q()*9|0,1,.42+q()*.25);for(let i=0;i<13;i++)dash(q()*W|0,(i+q()*.7)*H/13|0,12+q()*22|0,2+q()*2.2,.14+q()*.08);
+ for(const [x,y] of [[14,30],[46,92]])for(let i=-9;i<=9;i++){const a=Math.abs(i),y0=Math.round(a*.75);for(let j=-1;j<=(a<4?4-a:1);j++)put(x+i,y-y0+j,.13+q()*.07);}
+ for(let i=0;i<W*H;i++){const v=A[i];D[i*4]=255*v;D[i*4+1]=255*Math.min(1,v*.995);D[i*4+2]=255*Math.min(1,v*(v<.6?.94:.985));D[i*4+3]=255;}
+ for(let y=0;y<4;y++)for(let x=0;x<4;x++)for(let c=0;c<3;c++)D[(y*W+x)*4+c]=246;   /* tukin päät: tasainen kohta */
+ const t=BIRCH.tex=new THREE.DataTexture(D,W,H,THREE.RGBAFormat,THREE.UnsignedByteType);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.NearestFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=2;t.needsUpdate=true;BIRCH.u.tBirch.value=t;}
+function birchInj(sh){sh.uniforms.tBirch=BIRCH.u.tBirch;sh.uniforms.uBk=BIRCH.u.uBk;
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec4 vBi;varying vec2 vBo;').replace('#include <begin_vertex>',`#include <begin_vertex>
+  vec3 biN=abs(normal);vBi=vec4(biN.x>biN.z?position.z:position.x,position.y,biN.x>biN.z?.37:0.,color.b>.75&&abs(color.r-color.g-.0118)<.004&&abs(color.r-color.b-.051)<.006&&biN.y<.5?1.:0.);   /* mergeParts vaihtelee kirkkautta, sävyero pysyy */
+  #ifdef USE_INSTANCING
+  vBo=fract(instanceMatrix[3].xz*.37);
+  #else
+  vBo=vec2(0.);
+  #endif`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tBirch;uniform float uBk;varying vec4 vBi;varying vec2 vBo;').replace('#include <color_fragment>',`#include <color_fragment>
+  if(vBi.w>.99&&uBk>.5){vec3 biT=texture2D(tBirch,vec2(vBi.x*2.6+vBi.z+vBo.x,vBi.y*.72+vBi.z+vBo.y)).rgb;float biB=1.-smoothstep(.1,1.,vBi.y+(biT.g-.8)*.5);diffuseColor.rgb*=biT*mix(1.,.3,biB*.85);}`);}
+const barkMat=vcMat.clone();barkMat.onBeforeCompile=sh=>birchInj(sh);   /* kaatuva koivu (state.js fallTree) */
 const treeMat=vcMat.clone();
-treeMat.onBeforeCompile=sh=>{sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;
+treeMat.onBeforeCompile=sh=>{birchInj(sh);sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;
   sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
   #ifdef USE_INSTANCING
   float swPh=instanceMatrix[3].x*.13+instanceMatrix[3].z*.11;
@@ -195,16 +218,16 @@ function makeChunkIM(type,k,cap){const cx=k%CHN,cz=(k/CHN)|0,x0=-HALF+cx*CHS,z0=
 // Staattiset kohteet (riimukivet, rauniot, portaalit, kumpu, löytöpaikat): piirtoetäisyyden (sumun) takana olevia ei piirretä.
 // Keskipiste ja säde lasketaan kerran (userData.cs). Luolaston sisätilat näkyvät vain kun pelaaja on siellä.
 let statT=0;const _sb=new THREE.Box3(),_sv=new THREE.Vector3(),DUN_ST_PAD=40;
-function cullStatics(){const cx=camera.position.x,cz=camera.position.z,f=scene.fog.far+30;
+function cullStatics(){const cx=camera.position.x,cz=camera.position.z,f=farVis()+30;
   for(const o of statics.children){let c=o.userData.cs;if(!c){if(o.isInstancedMesh){_sb.makeEmpty();for(let i=0;i<o.count;i++){o.getMatrixAt(i,_m4);_sb.expandByPoint(_sv.setFromMatrixPosition(_m4));}}else _sb.setFromObject(o);if(_sb.isEmpty()){o.userData.cs=c={x:o.position.x,z:o.position.z,r:1,dun:false};}else{_sb.getCenter(_sv);c=o.userData.cs={x:_sv.x,z:_sv.z,r:Math.min(400,_sb.getSize(_sv).length()/2),dun:_sb.min.y>DUN.y-5&&_sb.max.y<DUN.y+20&&Math.abs(_sb.min.x)>HALF+50};}}
     /* v4.18 SUORITUSKYKY: ulottuvuuksien rakenteet piirrettiin kaikki aina luolastossa (myös muiden, aiemmin käytyjen ulottuvuuksien ja oman kaukaiset
        osat). Nyt sama etäisyysraja kuin maailmassa + DUN_ST_PAD (sumu peittää; tarkistus 0,5 s välein). */
-    const vis=o.userData.mg?false:c.dun?(P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r+DUN_ST_PAD)*(f+c.r+DUN_ST_PAD)):(!P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r)*(f+c.r));if(o.visible!==vis)o.visible=vis;}}
+    const vis=o.userData.mg?false:c.dun?(P.inDun&&dist2(cx,cz,c.x,c.z)<(scene.fog.far+30+c.r+DUN_ST_PAD)**2):(!P.inDun&&dist2(cx,cz,c.x,c.z)<(f+c.r)*(f+c.r));if(o.visible!==vis)o.visible=vis;}}
 let statDim='';   // v4.18 tila vaihtui (maailma/luolasto/ulottuvuus) → rakenteiden näkyvyys heti
 function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();if(FT_P.length)ftLodTick();
   const ie=typeof introEdgeOn==='function'&&introEdgeOn(),cx=ie?P.pos.x:camera.position.x,cz=ie?P.pos.z:camera.position.z,f=ie?1e4:scene.fog.far;   // v3.10 intron pilvimatto: raja pelaajan ympäriltä
   const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
-  for(const im of CHUNK_IMS){const R=Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;
+  for(const im of CHUNK_IMS){const R=NOPT.on?1e9:Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;
     const low=im.userData.low;if(!low){im.visible=on;continue;}
     /* v2.41 LOD: koko ruutu kaukomalliin, kun sen lähin reuna on yli SET.treeLod m kamerasta (kaikki sen puut ovat vähintään niin kaukana) */
     const ex=Math.max(0,Math.abs(cx-im.userData.cx)-h),ez=Math.max(0,Math.abs(cz-im.userData.cz)-h),far=on&&lod>0&&ex*ex+ez*ez+dy2>lod*lod;
@@ -441,7 +464,7 @@ function restoreNode(n){if(n.thin){thinNode(n);return;}   // v2.92
 const logs=[];
 // Rungon kuoren väri puulajeittain (tukit ja oksat saavat alkuperäisen puun värin) ja kuoren sisäväri (lohkeamat ja kolot).
 const TRUNK_C={kuusi:0x5a3a22,koivu:0xe9e6dc,kelo:0x6d665c,manty:0xa8643a,aarnipuu:0x4a3524},LEAF_C={kuusi:0x2e5a2e,koivu:0x7aa641,kelo:0,manty:0x2f5530,aarnipuu:0x1c3a22},WOOD_IN=0xc08a52;
-const logMats={};const logMatOf=t=>logMats[t]||(logMats[t]=mat(TRUNK_C[t]||0x6b4a2e));
+const logMats={};const logMatOf=t=>logMats[t]||(logMats[t]=t==='koivu'?new THREE.MeshStandardMaterial({color:TRUNK_C[t],roughness:.92,metalness:0,flatShading:true,map:BIRCH.tex}):mat(TRUNK_C[t]||0x6b4a2e));
 function spawnLogs(n,a){
   if(typeof netLogsSkip==='function'&&netLogsSkip(n))return;   /* v4.58 moninpelin vieras: isännän tukit (netLogsNew) ovat jo paikallaan */
   const H=(TREE_H[n.type]||5)*n.s,rad=(n.type==='aarnipuu'?.55:.2)*n.s,cnt=n.s>1.3||n.type==='aarnipuu'?2:1;
@@ -452,7 +475,7 @@ function spawnLogs(n,a){
 function logAdd(n,i,key,ax,az,bx,bz,rad,a){const len=Math.hypot(bx-ax,bz-az),cx=(ax+bx)/2,cz=(az+bz)/2,y=terrainH(cx,cz);
     const geo=new THREE.CylinderGeometry(rad,rad*1.08,len,7);geo.rotateX(Math.PI/2);
     const mesh=new THREE.Mesh(geo,logMatOf(n.type));mesh.position.set(cx,y+rad*.9,cz);
-    if(n.type==='koivu')for(let k=0;k<3;k++){const st=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.01,rad*1.01,.06,7),mat(0x222222));st.rotation.x=Math.PI/2;st.position.z=(k-1)*len*.28;mesh.add(st);}mesh.rotation.y=a;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+    if(n.type==='koivu'){const u=geo.attributes.uv,nv=u.count,ns=16;for(let i=0;i<nv;i++)if(i<ns)u.setXY(i,Math.round(rad*TAU*2.6)*u.getX(i)||0,u.getY(i)*len*.72);else u.setXY(i,2/64,2/128);}   /* v4.71 tuohikuvio, päät tasaiset */mesh.rotation.y=a;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
     const lg={key,type:'tukki',def:NODE.tukki,isLog:true,x:cx,z:cz,y,ax,az,bx,bz,rad,s:n.s,hp:24*n.s*n.s,maxHp:24*n.s*n.s,alive:true,mesh,cols:[],len,a,notches:[],tier:n.def.tier||1,dropId:n.type==='aarnipuu'?'tervaspuu':'puu',src:n.type};
     for(let t=0;t<=len;t+=.9){const px=ax+(bx-ax)*t/len,pz=az+(bz-az)*t/len;lg.cols.push(addCircle(px,pz,rad,y-1,y+rad*1.8,lg));}
     lg.gk=[];const ks=new Set();for(let t=0;t<=len;t+=2){ks.add(ck(Math.floor((ax+(bx-ax)*t/len)/CELL),Math.floor((az+(bz-az)*t/len)/CELL)));}ks.add(ck(Math.floor(bx/CELL),Math.floor(bz/CELL)));
@@ -605,7 +628,7 @@ const _gbL=[];function grassBuilt(x,z,y){if(!GBC.size||!GBC.has(gbKey(x,z)))retu
 function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grassDirty=false;if(AUTO.fx>=2)lv=0;else if(AUTO.fx>=1&&lv>=2)lv=1;   /* v1.12 automaattisäätö */
   const freeOld=()=>{for(const g0 of [grassIM,tallIM,...weedIMs])grassFree(g0);grassIM=null;tallIM=null;weedIMs=[];weedIM=null;};if(!lv||P.inDun){freeOld();return;}
   const tall=!!SET.tallGrass&&!(AUTO.fx>=1),weed=!!SET.weeds&&!(AUTO.fx>=1);let tn=0,TI=null;const WN0=[0,0,0];let WIs=null;
-  const R=lv>=3?54:lv>=2?40:30,C=lv>=3?1.45*GRASS_ULTRA_C:lv>=2?1.8:2.6,UD=lv>=3?GRASS_ULTRA_D:1,cx=P.pos.x,cz=P.pos.z,N=Math.ceil(Math.PI*R*R/(C*C))*6+10;
+  const NO=NOPT.on,R=NO?NOPT_GRASS_R:lv>=3?54:lv>=2?40:30,C=lv>=3?1.45*(NO?1:GRASS_ULTRA_C):lv>=2?1.8:2.6,UD=lv>=3&&!NO?GRASS_ULTRA_D:1,cx=P.pos.x,cz=P.pos.z,N=Math.ceil(Math.PI*R*R/(C*C))*6+10;
   const im=new THREE.InstancedMesh(GRASS_GEO,GRASS_MAT,N);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;const TN=tall?Math.ceil(N/3)+8:0;
   if(tall){TI=new THREE.InstancedMesh(TALL_GEO,GRASS_MAT,TN);TI.castShadow=false;TI.receiveShadow=true;TI.frustumCulled=false;}
   const WN=weed?Math.ceil(N/2)+8:0;if(weed)WIs=WEED_GEOS.map(g=>{const m=new THREE.InstancedMesh(g,WEED_MAT,WN);m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;return m;});
@@ -629,7 +652,7 @@ function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grass
       _grC.setHex(D[3]).lerp(_grC2.setHex(D[2]),grassHash(i+77,j-3+t)*.45);im.setColorAt(n,_grC);n++;}}}
   // v1.38 (KORJAUKSET 28): ruohoton alue (kivinen vuori, kohteen ympäristö) → n = 0 eikä setColorAt-kutsua → instanceColor = null. Sama
   // GRASS_MAT on jo käännetty instanssiväreillä, joten three.js r128 kaatui piirrossa ("Script error"). Tyhjää ei lisätä näkymään.
-  freeOld();const LK=lv>=3?R*GRASS_LOD_K:1e9;   // v3.25 Ultra: kaukaiset kevyemmällä mallilla
+  freeOld();const LK=lv>=3&&!NO?R*GRASS_LOD_K:1e9;   // v3.25 Ultra: kaukaiset kevyemmällä mallilla
   if(WIs)WIs.forEach((WI,k)=>{const wn=WN0[k];if(wn){const g0=grassSplit(WI,wn,'w'+k,WEED_GEOS_LOW[k],cx,cz,LK);weedIMs.push(g0);if(!weedIM||wn>weedIM.count)weedIM=g0;}WI.dispose();});   // KORJAUKSET 28: tyhjää ei lisätä
   grassC={x:cx,z:cz};GRASS_U.uGF.value.set(R-GRASS_FADE_W-8,R-8);   /* v3.24 käyttäjä: uloin reuna (uudelleenrakennus 6 m välein) häipyy ja kasvaa näkyviin GRASS_FADE_W m:n matkalla – ei äkillistä ilmestymistä */if(TI){if(tn)tallIM=grassSplit(TI,tn,'t',TALL_GEO_LOW,cx,cz,LK);TI.dispose();}   // KORJAUKSET 28: tyhjää ei lisätä
   if(n)grassIM=grassSplit(im,n,'g',GRASS_GEO_LOW,cx,cz,LK);im.dispose();}

@@ -37,7 +37,7 @@ const surfInj=terr=>sh=>{for(const k in SURF.u)sh.uniforms[k]=SURF.u[k];
    float sfK=sfC.g>max(sfC.r,sfC.b)*1.04?(sfT.b-.5)*${SURF.A[2].toFixed(2)}:sfM-sfL<sfM*.2?(sfT.r-.5)*${SURF.A[0].toFixed(2)}:(sfT.g-.5)*${SURF.A[1].toFixed(2)};diffuseColor.rgb*=1.+sfK;}
   #include <alphamap_fragment>`);};
 const SURF_INJ=surfInj(false),SURF_INJ_T=surfInj(true);
-const surfMats=()=>[[vcMat,0],[treeMat,0],[terrainMesh.material,1],[FT_MAT,1]];
+const surfMats=()=>[[vcMat,0],[treeMat,0],[barkMat,0],[terrainMesh.material,1],[FT_MAT,1]];
 /* applyGfx: Mega-tekstuurit (mega.js) korvaavat tämän */
 function surfApply(){texLodApply();const mega=typeof megaLvl==='function'&&megaLvl()>=2,on=!!SET.surfTex&&!mega;SURF.on=on;if(mega)return;
   if(on)surfTexMake();for(const [m,t] of surfMats())if(on){const q=MATH.get(m);if(!q||q.tag!=='sfs')matHook(m,t?'sfT':'sf',t?SURF_INJ_T:SURF_INJ);}else{const q=MATH.get(m);if(q&&/^sf/.test(q.tag))matUnhook(m);}}

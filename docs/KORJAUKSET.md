@@ -1733,3 +1733,23 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 271. Avattu arkku oli latauksen jälkeen kiinni (→ korjattu v4.70)
 - **Syy:** kannen asento asetettiin vain avaushetkellä; `RUIN_CH` oli tyhjä eikä kohteiden arkkuja palautettu ollenkaan. **Ratkaisu:** asento lasketaan aina sisällöstä (`lidStage`), ei tapahtumasta.
+
+## 272. Intron kamera kääntyi oudosti ennen hahmoa (→ korjattu v4.71)
+- **Syy:** yläkameran suunta arvottiin, ja syöksy oli suora viiva + asentojen `slerp`. Slerp kahden alaspäin katsovan asennon välillä kallistaa horisonttia, ja käännös saattoi olla puoli kierrosta.
+- **Ratkaisu:** reitti pallokoordinaateissa hahmon ympäri ja `lookAt` (`introPos`). Kameran siirtymä kahden katselukulman välillä → aina suunta ja korkeuskulma erikseen, ei `slerp`iä.
+
+## 273. Pilvissä keltaisia pisteitä puhelimella (→ korjattu v4.71)
+- **Syy (todennäköinen):** pilvien sävy oli `(t, t, t·1,02…1,03)` → sininen yli 1:n. Osa näytönohjaimista ei leikkaa ylitystä, vaan arvo pyörähtää nollan puolelle → kirkkain kohta keltainen. Tietokoneella ei näy.
+- **Ratkaisu:** sävy jaetaan niin, ettei mikään kanava ylitä 1:tä (`t·.97, t·.97, t`), ja tekstuuri `cloudTexClean` (sininen ≥ punainen ja vihreä). **Sääntö:** materiaalin väri aina 0…1.
+
+## 274. Koivun runko tunnistetaan sävyerosta, ei tarkasta väristä (v4.71)
+- `mergeParts` arpoo osan kirkkautta (sama lisä joka kanavaan) → `distance(color, vakio)` ei osu. Vertaa kanavien eroja (r−g, r−b).
+
+## 275. Giga-grafiikassa puut, kivet ja rakennukset katosivat (→ korjattu v4.71)
+- **Syy:** varjostimen koodi kootaan palasista (`mgInj`), ja `#endif` jäi samalle riville seuraavan palan `}`-merkin kanssa → `#endif}` ei käänny → kaikki sen lajin kohteet jäävät piirtämättä. Maa, ruoho ja hahmo näkyivät, joten vika näytti hitaalta piirrolta.
+- **Ratkaisu:** rivinvaihto `#endif`in jälkeen. **Sääntö:** esikääntäjän rivi (`#if`, `#else`, `#endif`) aina kokonaan omalle rivilleen, myös ehdollisen palan lopussa. Vahti: `tarkistus.mjs` lukee koodin, `megatest.mjs` kääntää jokaisen Giga-varjostimen.
+- `renderer.info.programs[..].diagnostics` ei riitä vahdiksi, jos kohdetta ei ole vielä piirretty → tarkista `LINK_STATUS` piirron jälkeen.
+
+## 276. Häikäisy tuli myöhässä tai väärään aikaan (→ korjattu v4.71)
+- **Syy:** laukaisu luki näkyvyyden arvoista, jotka liukuvat pehmeästi piirtoa varten (`RAYS.occ`, `occP`), ja metsästä tultaessa odotettiin pimeyseron huippua. Ruudun ulkopuolella oleva aurinko tulkittiin näkyväksi → välähdys puun takana olevaan aurinkoon käännyttäessä.
+- **Ratkaisu:** tapahtuman hetki kovista arvoista (`glareShade`, `RAYS.occN`, `RAYS.pixH`), pehmeys vain piirrossa (`glareEnv`). **Sääntö:** älä laukaise tapahtumaa pehmennetystä luvusta.
