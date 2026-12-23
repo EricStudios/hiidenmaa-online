@@ -118,7 +118,6 @@ function loadData(s){bkLoading=false;
     for(const [id,n] of all)invAdd(id,n);setTimeout(()=>msg('Maailma kasvoi – rakennukset palautettiin reppuun.','warn'),600);}
   Object.assign(dunKilled,s.dk||{});
   if(s.explored&&!oldWorld){const b=atob(s.explored);for(let i=0;i<explored.length;i++)explored[i]=(b.charCodeAt(i>>3)>>(i&7))&1;}
-  for(let i=0;i<3;i++)if(flags.sarc[i]){sarcs[i].lid.position.x=.7;sarcs[i].lid.rotation.z=.3;}
   if(s.bossPending)invAdd(s.v>=10?'kruunusirpale':'hiidenkivi',3);
   if(!flags.wl)planLoot(true);else if(!flags.wlCap){capWlMetals(flags.wl);flags.wlCap=1;}   /* v2.99 arkkujen metallit */for(const d of s.vdrops||[])if(ITEMS[d.id])relocateValuable(d.id,d.n,d.q);   // v1.34: arvoesineiden suunnitelma ja maassa olleet arvoesineet arkkuun
   resetFog();invDirty=true;updateGear();goalShown=-1;syncAltar();ensureCamps();syncChests();
@@ -127,7 +126,7 @@ function resetWorld(){endPlayerDeath();if(P.gearLock&&typeof gearUnlock==='funct
   for(const p of [...pieces])removePiece(p);for(const m of [...mobs])mobRemove(m);for(const d of [...drops])removeDrop(d);drops=[];for(const g of [...graves])removeGrave(g);graves=[];
   clearLogs();unplantAll();resetTerra();for(const n of nodes)restoreNode(n);for(const k in dunKilled)delete dunKilled[k];resetRealms();for(const m of [...mobs])mobRemove(m);explored.fill(0);
   for(const p of projs)scene.remove(p.m);projs.length=0;
-  circleStones.forEach(r=>r.material=new THREE.MeshBasicMaterial({color:0x2a3a39}));sarcs.forEach(s=>{s.lid.position.x=0;s.lid.rotation.z=0;});
+  circleStones.forEach(r=>r.material=new THREE.MeshBasicMaterial({color:0x2a3a39}));
   $('#bossbar').hidden=true;$('#bbVig').hidden=true;BB.m=null;
 }
 function newGame(){if(typeof nchrIn==='function')nchrIn(null);

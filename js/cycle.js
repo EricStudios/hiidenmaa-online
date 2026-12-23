@@ -44,8 +44,8 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
   // tyhjät maailman arkut täyttyvät (pelaajan arkkuun jättämät tavarat säilyvät), hautakirstut ja kohteiden kannet kiinni
   for(const c of worldChests()){const it=fc[c.key];if(it&&it.some(Boolean))continue;delete fc[c.key];
     if(c.key.startsWith('ruin:'))flags.ruins[c.key.slice(5)]=0;
-    else if(c.key.startsWith('poi:')){const k=c.key.slice(4);delete fo('poi')[k];if(POI_LIDS[k])openLid(POI_LIDS[k],0);}
-    else if(c.key.startsWith('sarc:')){const i=+c.key.slice(5);flags.sarc[i]=0;const s=sarcs[i];if(s){s.lid.position.x=0;s.lid.rotation.z=0;}}}
+    else if(c.key.startsWith('poi:')){const k=c.key.slice(4);delete fo('poi')[k];}
+    else if(c.key.startsWith('sarc:')){const i=+c.key.slice(5);flags.sarc[i]=0;}}
   syncChests();planLoot(false);
   for(const k in dunKilled)delete dunKilled[k];
   delete flags.qi;questKey='';goalShown=-1;

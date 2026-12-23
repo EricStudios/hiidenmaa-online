@@ -64,7 +64,10 @@ function lookThumb(i){const k=i;if(LKT.has(k))return LKT.get(k);const W=200,H=14
   LKT.set(k,url);return url;}
 
 /* ---------------- MUOKKAA HAHMOA ---------------- */
-const LKD={on:false,r:null,sc:null,cam:null,f:null,ry:-.35,vy:0,drag:0,raf:0,last:0,t:0,sk:-1};
+const LKD={on:false,r:null,sc:null,cam:null,f:null,ry:0,vy:0,sp:null,drag:0,raf:0,last:0,t:0,sk:-1};
+/* online 2.01 käyttäjä: hahmon vaihtuessa rauhallinen pyörähdys (pehmeä alku ja loppu), joka päättyy aina kasvot katsojaan; sen jälkeen hahmo pysyy etupuoli edessä.
+   Vetämällä voi yhä kääntää itse. */
+function lookSpin(){const r=((LKD.ry%TAU)+TAU)%TAU;let d=TAU-r;if(d<Math.PI*1.2)d+=TAU;LKD.ry=r;LKD.vy=0;LKD.sp={a:r,d,t:0,T:1.05+d*.12};}
 function lookOpen(){let d=$('#lookDlg');if(!d){d=document.createElement('div');d.id='lookDlg';$('#menu').appendChild(d);   /* sama pohja, otsikko ja napit kuin muissa valikoissa */
     d.innerHTML=`<div class="mvHead"><button class="mBack" id="lkClose"><i>←</i> Takaisin</button><h2>Hahmo</h2><span class="mvRunes" aria-hidden="true">ᛗᛁᛖᛋ</span></div>
       <div class="lkMain"><div class="lkStage"><canvas id="lkCv"></canvas><div class="lkPl"><b id="lkPlN"></b></div></div>
@@ -72,9 +75,9 @@ function lookOpen(){let d=$('#lookDlg');if(!d){d=document.createElement('div');d
         <div class="netLbl">Ulkonäkö</div><div class="lkSkins" id="lkSkins"></div><div class="netLbl">Väri</div><div class="lkCols" id="lkCols"></div><p class="note" id="lkColT"></p></div></div>`;
     $('#lkClose').onclick=lookClose;
     const n=$('#lkName');n.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();n.blur();if(e.key==='Escape')lookClose();}};n.oninput=()=>{const v=n.value.replace(/[<>&"]/g,'');if(v!==n.value)n.value=v;lookPlate(v);};n.onchange=()=>{lookSetName(n.value);lookDraw();};
-    const cv=$('#lkCv'),dn=x=>{LKD.drag=1;LKD.px=x;LKD.vy=0;},mv=x=>{if(!LKD.drag)return;const q=(x-LKD.px)*.012;LKD.px=x;LKD.ry+=q;LKD.vy=q*30;},up=()=>{LKD.drag=0;};
+    const cv=$('#lkCv'),dn=x=>{LKD.sp=null;LKD.drag=1;LKD.px=x;LKD.vy=0;},mv=x=>{if(!LKD.drag)return;const q=(x-LKD.px)*.012;LKD.px=x;LKD.ry+=q;LKD.vy=q*30;},up=()=>{LKD.drag=0;};
     cv.addEventListener('mousedown',e=>dn(e.clientX));cv.addEventListener('mousemove',e=>mv(e.clientX));cv.addEventListener('mouseup',up);cv.addEventListener('mouseleave',up);cv.addEventListener('touchstart',e=>dn(e.touches[0].clientX),{passive:true});cv.addEventListener('touchmove',e=>mv(e.touches[0].clientX),{passive:true});cv.addEventListener('touchend',up);}
-  d.hidden=false;LKD.on=true;$('#lkName').value=netCleanName(pNameDef());lookDraw();LKD.last=performance.now();cancelAnimationFrame(LKD.raf);LKD.raf=requestAnimationFrame(lookFrame);}
+  d.hidden=false;LKD.on=true;LKD.ry=0;LKD.vy=0;LKD.sp=null;$('#lkName').value=netCleanName(pNameDef());lookDraw();LKD.last=performance.now();cancelAnimationFrame(LKD.raf);LKD.raf=requestAnimationFrame(lookFrame);}
 addEventListener('keydown',e=>{if(!LKD.on)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lookClose();}else if(e.target.id!=='lkName')e.stopImmediatePropagation();},true);
 function lookClose(){if(!LKD.on)return;const n=$('#lkName');if(n)lookSetName(n.value);LKD.on=false;cancelAnimationFrame(LKD.raf);$('#lookDlg').hidden=true;
   if(LKD.r){try{LKD.r.dispose();LKD.r.forceContextLoss();}catch(e){}LKD.r=null;LKD.sc=null;LKD.f=null;LKD.sk=-1;const c=$('#lkCv');if(c){const dl=$('#lookDlg');if(dl)dl.remove();}}   /* piirtopinta vapaaksi (puhelimen muisti) */
@@ -86,14 +89,14 @@ function lookDraw(){if(!LKD.on)return;const c=lookMyCol();lookPlate($('#lkName')
   const sk=$('#lkSkins'),co=$('#lkCols');sk.innerHTML=SKINS.map((q,i)=>`<button class="lkSk${i===LOOK.s?' on':''}" data-i="${i}" title="${esc(q.d)}"><img alt="" src="${lookThumb(i)}"><span>${q.n}</span></button>`).join('');
   co.innerHTML=PCOL.map((q,i)=>{const t=lookTaken(i);return `<button class="lkC${i===c?' on':''}${t?' tk':''}" data-i="${i}" style="--c:${q[1]}" title="${t?'Käytössä: '+esc(t):q[0]}" aria-label="${q[0]}"${t?' disabled':''}>${t?esc([...t][0].toUpperCase()):''}</button>`;}).join('');
   $('#lkColT').textContent='Värisi kartalla, nimikyltissä ja chatissa.';
-  sk.querySelectorAll('button').forEach(b=>b.onclick=()=>{lookSetSkin(+b.dataset.i);LKD.vy=4;lookDraw();});co.querySelectorAll('button').forEach(b=>b.onclick=()=>{lookSetCol(+b.dataset.i);lookDraw();});}
+  sk.querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=LOOK.s;lookSetSkin(+b.dataset.i);if(LOOK.s!==o)lookSpin();lookDraw();});co.querySelectorAll('button').forEach(b=>b.onclick=()=>{lookSetCol(+b.dataset.i);lookDraw();});}
 function lookFrame(now){if(!LKD.on)return;LKD.raf=requestAnimationFrame(lookFrame);const dt=Math.min(.05,(now-LKD.last)/1000);LKD.last=now;const cv=$('#lkCv');if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(!LKD.r){try{LKD.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){LKD.on=true;return;}LKD.r.outputEncoding=renderer.outputEncoding;LKD.r.toneMapping=renderer.toneMapping;LKD.r.toneMappingExposure=renderer.toneMappingExposure;LKD.r.shadowMap.enabled=true;LKD.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
     const o=lookScene(1,1,24);LKD.sc=o.sc;LKD.cam=o.cam;const L=o.sc.children[1];L.castShadow=true;L.shadow.mapSize.set(1024,1024);L.shadow.camera.left=L.shadow.camera.bottom=-1.6;L.shadow.camera.right=L.shadow.camera.top=2.2;L.shadow.bias=-.002;L.shadow.normalBias=.02;
     LKD.ped=new THREE.Group();const st=new THREE.MeshStandardMaterial({color:0x6b665d,roughness:1,flatShading:true}),top=new THREE.Mesh(new THREE.CylinderGeometry(.78,.88,.16,14),st);top.position.y=-.08;top.receiveShadow=true;LKD.ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.014,8,48),new THREE.MeshBasicMaterial({color:0xffffff}));LKD.ring.rotation.x=Math.PI/2;LKD.ring.position.y=.004;LKD.ped.add(top,LKD.ring);LKD.sc.add(LKD.ped);LKD.w=0;}
   if(LKD.w!==w||LKD.h!==h){LKD.w=w;LKD.h=h;LKD.r.setSize(w,h,false);LKD.cam.aspect=w/h;const dz=Math.max(6.9,5.2/Math.min(1,w/h));LKD.cam.position.set(0,1.6,dz);LKD.cam.lookAt(0,1.02,0);LKD.cam.updateProjectionMatrix();}
   if(LKD.sk!==LOOK.s){if(LKD.f)LKD.sc.remove(LKD.f.g);LKD.f=makePlayer(LOOK.s);LKD.f.g.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});LKD.sc.add(LKD.f.g);LKD.sk=LOOK.s;LKD.pop=0;}
-  LKD.ring.material.color.set(PCOL[lookMyCol()][1]);LKD.t+=dt;LKD.pop=Math.min(1,(LKD.pop||0)+dt/.35);if(!LKD.drag){LKD.vy=lerp(LKD.vy,.28,kExp(2,dt));LKD.ry+=LKD.vy*dt;}
+  LKD.ring.material.color.set(PCOL[lookMyCol()][1]);LKD.t+=dt;LKD.pop=Math.min(1,(LKD.pop||0)+dt/.35);if(LKD.sp){const S=LKD.sp;S.t+=dt;LKD.ry=S.a+S.d*sstep5(S.t/S.T);if(S.t>=S.T){LKD.sp=null;LKD.ry=0;}}else if(!LKD.drag){LKD.vy=lerp(LKD.vy,0,kExp(2.5,dt));LKD.ry+=LKD.vy*dt;}
   const f=LKD.f,b=Math.sin(LKD.t*TAU/4.2),k=1-Math.pow(1-LKD.pop,3);f.g.rotation.y=LKD.ry;f.g.scale.setScalar(.9+.1*k);f.rig.position.y=b*.006;f.armL.rotation.z=.1+b*.035;f.armR.rotation.z=-.1-b*.035;f.armL.rotation.x=Math.sin(LKD.t*.9)*.06;f.armR.rotation.x=-f.armL.rotation.x;f.elbowL.rotation.x=f.elbowR.rotation.x=-.16;f.head.rotation.y=Math.sin(LKD.t*.55)*.3;LKD.ped.rotation.y=LKD.ry;LKD.r.render(LKD.sc,LKD.cam);}
 
 /* ---------------- valikkojen napit ---------------- */

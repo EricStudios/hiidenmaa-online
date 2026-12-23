@@ -15,7 +15,7 @@ const SPW_HP=240; // Kalmanpesän kestävyys: murskataan hakulla (louhintateho p
 const RCH=7.6; // sisätilan kattokorkeus (pomojen pää ei osu kattoon)
 const REALM_IDS=Object.keys(REALMS);
 REALM_IDS.forEach((id,k)=>{REALMS[id].cx=DUN.x+(k+1)*230;REALMS[id].cz=DUN.z;});
-const BUILT={}, PORTALS=[], VENTS=[], FOUND_VIS={};   /* v4.52 FOUND_VIS[avain] = arkun/tynnyrin kannen avaus (moninpeli: toisen pelaajan avaama) */
+const BUILT={}, PORTALS=[], VENTS=[];
 // v1.42 (lista 4, kohdat 12–13): Kalmankammiossa arkkujen saalis 2×; Kalmankammiossa ja Aarnihaudassa 30 % mahdollisuus harvinaiseen:
 // metson sulkia, karhuntalja, sulkanuolia tai ★2-ase/-kilpi (v2.62: hiidenkivi pois – tasan 9 kätkettyä, ks. HK_PLAN).
 const RARE_LOOT=[()=>['sulka',3+(Math.random()*3|0)],()=>['karhuntalja',1],()=>['sulkanuolet',8+(Math.random()*6|0)],   /* v2.62 hiidenkivi pois */
@@ -124,14 +124,14 @@ function buildBarrel(add,cols,its,x,y,z,key,li){
   for(const yy of [.22,.78]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.415,.415,.06,10),ir);b.position.y=yy;g.add(b);}
   const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.06,10),mat(0x5a3a20));lid.position.y=1.02;g.add(lid);add(g);
   {const bc=addCircle(x,z,.44,y,y+1.05,'static');bc.ground=1;cols.push(bc);}   // v2.63 tynnyrin päällä voi seistä
-  // Kansi avataan laiskasti (label-kutsussa): tynnyreitä rakennetaan myös latauksessa ennen kuin flags on olemassa.
-  let lidOpen=false;const open=()=>{lidOpen=true;lid.position.set(.35,.6,0);lid.rotation.z=1.3;};FOUND_VIS[key]=open;   /* v4.52 netdun.js foundVis */
-  const it={x,y:y+.8,z,r:2.2,label:()=>{if(!lidOpen&&fo('rc')[key])open();return foundEmpty(key)?'Tynnyri (tyhjä)':'Avaa tynnyri';},use:()=>{const first=!fo('rc')[key];
-    openFound(key,'Tynnyri',first?BARREL_LOOT[li%BARREL_LOOT.length]:null);if(first){fo('rc')[key]=1;open();burst(x,y+1,z,0x8a5a32,8,2);}}};
+  g.userData.lid=lid;lidReg(key,g,'tynnyri');   /* online 2.01 kansi sisällön mukaan (landmarks.js) */
+  const it={x,y:y+.8,z,r:2.2,label:()=>foundEmpty(key)?'Tynnyri (tyhjä)':'Avaa tynnyri',use:()=>{const first=!fo('rc')[key];
+    openFound(key,'Tynnyri',first?BARREL_LOOT[li%BARREL_LOOT.length]:null);if(first){fo('rc')[key]=1;burst(x,y+1,z,0x8a5a32,8,2);}}};
   interactables.push(it);its.push(it);}
 
 /* ---------------- SISÄTILAN RAKENTAMINEN (laiska: vasta ensimmäisellä käynnillä) ---------------- */
 function disposeRealm(id){const R=BUILT[id];if(!R)return;
+  for(const k of [...LIDS.keys()])if(k.startsWith(id+':'))LIDS.delete(k);
   scene.remove(R.g);R.g.traverse(o=>{if(o.geometry)o.geometry.dispose();});
   for(const c of R.cols)gridRemove(c);
   for(const it of R.its){const i=interactables.indexOf(it);if(i>=0)interactables.splice(i,1);}
@@ -206,9 +206,9 @@ function ensureRealm(id){
   L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms',a=chestFace(g,c.ix,c.iz),q=Math.abs(Math.sin(a))>.5;   // v4.39 etupuoli avoimeen suuntaan (q = käännetty 90°)
     let b;if(sarc){b=makeSarc();b.position.set(p.x,y0+.4,p.z);}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
     const hl=sarc?1.1:.33,hw=.5,hx=q?hl:hw,hz=q?hw:hl;R.cols.push(addBox(p.x-hx,y0,p.z-hz,p.x+hx,y0+.7,p.z+hz,'static'));
-    const open=()=>{if(b.userData.op)return;b.userData.op=1;if(!sarc){openLid(b);return;}b.userData.lid.position.x=.5;b.userData.lid.rotation.z=.3;};if(fo('rc')[key])open();FOUND_VIS[key]=open;   /* v4.52 kansi auki muillekin (netdun.js foundVis) */
+    lidReg(key,b,sarc?'kirstu':'arkku');   /* online 2.01 kansi sisällön mukaan, myös muilla pelaajilla (landmarks.js) */
     const it={x:p.x,y:y0+.8,z:p.z,r:2.6,label:()=>(sarc?'Hautakirstu':'Arkku')+(foundEmpty(key)?' (tyhjä)':'')+' – avaa',use:()=>{const first=!fo('rc')[key];
-      openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;open();burst(p.x,y0+1,p.z,D.glow,12,3);}}};
+      openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;burst(p.x,y0+1,p.z,D.glow,12,3);}}};
     interactables.push(it);R.its.push(it);});
   const ex=R.entry.x-DC/2+.15;
   const pm=new THREE.MeshBasicMaterial({color:D.glow,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false});
