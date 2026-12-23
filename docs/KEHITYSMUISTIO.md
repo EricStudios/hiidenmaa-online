@@ -1265,6 +1265,8 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   vihainen 99 → 328, kirous 175 → 459, kipu 235 → 501), valmiiksi korkeissa huudoissa vain hieman, ja sointi (formantit × 1,22) erikseen; rintasointi pois, kesto ennallaan. Tiedostot `sounds/naishahmo/`, manifestin `fw`/`fh`. **Aja aina `process_sounds.py`:n jälkeen.**
   Tavoitteet `GOAL` (Hz) työkalussa. Peli: `plFemBuf`/`plFemLoad` (ladataan vain, kun naishahmo on pelissä), varalla nopeutus `PL_FEM_P` 1,52. Sama ääni itselle ja muille.
 - **Hytinä ja palaminen rajattu uudelleen** (käyttäjä: "hytinä 3/5 on oudon lyhyt"): työkalu leikkasi pätkät väärästä kohdasta (KORJAUKSET 269). Hytinä 5 kokonaista värinää 1,0–2,3 s, palaminen 5 huutoa (ennen 3, joista 2 lähes äänettömiä).
+- **Välkkyvät pintaparit pois** (kupari- ja hiidenpanssarin pohjakuori .0115, Kilpiveikon liivin reuna, Palmikon liivin reuna): uusi kuori tai nauha vähintään 2–3 mm seuraavasta pinnasta, tarkistus `EXTRA=1 tools/zfight.mjs`.
+- **Testit lopullisella koodilla:** tarkistus, zfight, megatest, osatesti, full157 (kartat 0 ja 3), seedtest, bktest, nettest ja netfps kaikki OK.
 - **Pääukon kengät** (käyttäjä: "liikaa viivoja"): kolme vaaleaa nyöriä → yksi tumma nahkahihna.
 - **Shader-efektit BETA** (käyttäjä: "blurraantuu muualta hieman paitsi siitä mihin katsoo… ja kaikkea muitakin"): `js/shaderfx.js`, 10 riviä Extra-grafiikan BETA-osiossa (tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi ja pisarat, sävyt, tyylit, terävöitys, rakeisuus).
   Kaikki häipyvät päälle ja pois pehmeästi; oletus pois, vain käsin, ei esiasetuksista. Pienet napit "Kaikki päälle / Kaikki pois" (`betaAll`/`betaAsk`), kaksi varmistusta.
