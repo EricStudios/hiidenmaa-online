@@ -631,6 +631,7 @@ function updateMist(dt){
   for(const s of STEAM){if(s.life<=0){s.m.visible=false;continue;}
     s.life-=dt;const k=s.life/s.max;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
     s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar((.7+(1-k)*2.8)*(s.szK||1));s.m.material.opacity=.3*(s.opK||1)*Math.sin(Math.PI*(1-k));s.m.material.color.setHex(s.col);s.m.visible=true;}
+  if(dun&&typeof GX!=='undefined'&&GX.rl){for(const L of [MIST,STEAM,WISP])for(const s of L)s.m.visible=false;SMK.m.visible=false;SMK.g.instanceCount=0;return;}   /* v4.74 käyttäjä: Gigan ulottuvuuksissa ei vaaleita liikkuvia sumuja (simulointi kulkee silti, sama satunnaisjono) */
   if(!ult)smkDraw();else if(SMK.m.visible){SMK.m.visible=false;SMK.g.instanceCount=0;}   /* v2.43: yksi piirtokutsu */
 }
 
