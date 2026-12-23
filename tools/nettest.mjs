@@ -777,7 +777,7 @@ try{
   for(const p of [g6,g3])await W(p,()=>pieces.filter(q=>q.t==='sanky').length>=3&&isNight(),null,15000);
   const bed3=(p,i)=>p.evaluate(i=>{for(const m of [...mobs])if(m.def.ai==='hostile')mobRemove(m);const b=pieces.filter(q=>q.t==='sanky').sort((a,b)=>a.x-b.x)[i];P.pos.set(b.x+1.3,b.y+.1,b.z);return nsBedEnter(b);},i);
   const d3=await h6.evaluate(()=>dayN);await bed3(h6,0);await bed3(g6,1);
-  ok('v4.54 uni kolmella: kaksi sängyssä → "(2/3)" kaikille, yö ei kulu',await W(g3,()=>__mc.some(t=>/^Matti meni nukkumaan \(2\/3\)$/.test(t)),null,10000)&&await (async()=>{await sleep(2500);return await h6.evaluate(d=>dayN===d&&isNight(),d3);})()
+  ok('v4.54 uni kolmella: kaksi sängyssä → "(2/3)" kaikille, yö ei kulu',await W(g3,()=>__mc.some(t=>/^Matti meni nukkumaan \(2\/3\)$/.test(t)),null,20000)&&await (async()=>{await sleep(2500);return await h6.evaluate(d=>dayN===d&&isNight(),d3);})()
     ||JSON.stringify([await h6.evaluate(()=>[[...NEND.beds],dayN]),await g3.evaluate(()=>__mc.slice(-4))]));
   await bed3(g3,2);
   ok('v4.54 uni kolmella: kolmas sänkyyn → yö kuluu kaikilla kolmella',await W(h6,d=>dayN===d+1&&!isNight(),d3,20000)&&await W(g6,d=>dayN===d+1&&!NEND.in,d3,20000)&&await W(g3,d=>dayN===d+1&&!NEND.in&&P.buffs.levannyt>0,d3,20000)

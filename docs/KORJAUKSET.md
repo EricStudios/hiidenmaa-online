@@ -1753,3 +1753,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 276. Häikäisy tuli myöhässä tai väärään aikaan (→ korjattu v4.71)
 - **Syy:** laukaisu luki näkyvyyden arvoista, jotka liukuvat pehmeästi piirtoa varten (`RAYS.occ`, `occP`), ja metsästä tultaessa odotettiin pimeyseron huippua. Ruudun ulkopuolella oleva aurinko tulkittiin näkyväksi → välähdys puun takana olevaan aurinkoon käännyttäessä.
 - **Ratkaisu:** tapahtuman hetki kovista arvoista (`glareShade`, `RAYS.occN`, `RAYS.pixH`), pehmeys vain piirrossa (`glareEnv`). **Sääntö:** älä laukaise tapahtumaa pehmennetystä luvusta.
+
+## 277. Edellisen yön nukkujat jäivät listalle 2 sekunniksi (→ korjattu v4.71)
+- **Syy:** isäntä poisti vieraan `NEND.beds`-listalta vasta, kun sijaintiviestin lippu oli poissa ja sänkyyn menosta oli yli 2 s. Heti perään tuleva yö laski vanhan nukkujan mukaan ja kului, vaikka yksi oli hereillä. Pelissä öiden väli on minuutteja, joten vika näkyi vain testissä.
+- **Ratkaisu:** `nsSleepRun` tyhjentää listan, kun maailman yö kuluu. Todennettu neljällä peräkkäisellä yöllä kolmella pelaajalla.
