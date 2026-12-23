@@ -226,7 +226,7 @@ function ldShowOnce(note){if(ldActive()){window.__ldBusy=Date.now();if(window.__
 function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
   const cont=ldActive();window.__ldNet=0;ldShowOnce('Maailma herää…');if(window.__ldSet&&!cont)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
-    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();}};requestAnimationFrame(tick);},90);}
+    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();});};requestAnimationFrame(tick);},90);}
 $('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
@@ -326,6 +326,13 @@ function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
   if(typeof dropMesh==='function')for(const id of ['puu','kivi','tervaspuu','oksa','pihka','liha'])if(ITEMS[id]){try{const m=dropMesh(id);m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}catch(e){}}
   if(typeof pGeo!=='undefined'){const m=new THREE.Mesh(pGeo,mat(0x6b4527));m.position.copy(camera.position).addScaledVector(fw,6);m.scale.setScalar(.001);m.userData.warm=1;scene.add(m);W.push(m);}
   return W;}
+/* v4.71 KORJAUKSET 278: varjostimet käännetään latausruudussa materiaali kerrallaan (enintään LD_CP_MS / pala, välissä viestit ja ruudut). Ennen kaikki yhdellä kertaa → hidas kone jumittui
+   yli 10 s ja isäntä katkaisi liittyvän pelaajan yhteyden. renderer.compile saa kerralla yhden kohteen (traverse), valot luetaan koko maailmasta. Lopuksi done() → ldPrewarm löytää kaiken valmiina. */
+const LD_CP_MS=90;
+function ldCompile(done){if(SET.oldLoad){done();return;}let W=[],L=[];try{W=ldWarmSprites();const S=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m.uuid+(o.isInstancedMesh?'i':'');if(!S.has(k)){S.add(k);L.push(o);break;}}});}catch(e){console.warn('ldCompile',e);}
+  const fin=()=>{done();for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}},step=()=>{const t0=performance.now();if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);
+    try{while(L.length&&performance.now()-t0<LD_CP_MS){const o=L.pop();scene.traverse=cb=>cb(o);try{renderer.compile(scene,camera);}finally{delete scene.traverse;}}}catch(e){console.warn('ldCompile',e);L.length=0;}
+    if(L.length)setTimeout(step,0);else fin();};step();}
 function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   try{const dsc=intro&&intro.dsc,it=intro&&intro.t;
     update(1/60);statT=0;updateChunkVis();if(typeof terrLodTick==='function')terrLodTick();if(typeof shpTick==='function')shpTick();   // pelikamera (update laski sen) ja normaali sumu
@@ -335,7 +342,7 @@ function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   return LD_PREWARM.ms=Math.round(performance.now()-t0);}
 function worldLoad(build){if(window.__ldShow)window.__ldShow('Saari nousee merestä…');if(window.__ldSet)window.__ldSet(.08);
   introVeil(true);
-  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else{ldPrewarm();introReady();}};requestAnimationFrame(tick);},90);}
+  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();introReady();});};requestAnimationFrame(tick);},90);}
 function introReady(){window.__ldAfter=introRelease;if(window.__ldDone)window.__ldDone();else introRelease();}
 function introRelease(){if(typeof keysClear==='function')keysClear();if(!intro){introVeil(false);return;}intro.hold=false;intro.t=0;introSndStart();const el=$('#introT');if(el){el.classList.remove('out');void el.offsetWidth;el.classList.add('on');}
   if(SET.intro2d)introVeil(false);else{introVeil(false,true);introCloudsMake();}}   /* v3.13 asetus Käytä 2D-pilviä; käyttäjä: sivuille vetäytyvät 3D-pilvet kaikilla esiasetuksilla (ennen vain Medium+, muilla CSS-verho) */

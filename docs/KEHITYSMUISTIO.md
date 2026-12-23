@@ -1270,6 +1270,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   roskakori. Särmikäs kappale → viistetyt reunat `mgBevel`, kaareva → pyöristävä nelijako `mgCurve` (terävät särmät säilyvät, ei rakoja). Kolmiot Megassa: hahmo 5 848 → 23 236, rakennusosat 25 → 84 t., olennot 122 → 439 t. Osuma-alueet ennallaan.
 - **Häikäisy aurinkoon** (käyttäjä, tavallinen peli): 1,5 × vahvempi (`GLARE_SUN_A` .75, hunnut .225 / .3) ja heti oikeaan aikaan: syttyy 16–33 ms:ssa varjosta astuttaessa (ennen liukujen takia jopa sekunnin myöhässä), ei puun takana olevasta
   auringosta. Jäähdytys 4,5 → 3,5 s. KORJAUKSET 276.
+- **Moninpelin lataus:** varjostimet käännetään paloina `ldCompile` (KORJAUKSET 278: hidas liittyjä putosi latauksen lopussa) ja yön nukkujat pois listalta heti aamulla (277).
 - **Miekka selässä** lappeellaan myös käännetyn terän kanssa (`backPose`).
 - **DEV: Kaikki optimointi pois** (`SET.noOpt`, `NOPT`, Extra-grafiikan alin rivi, vain DEV + yksinpeli): Ultra + piirto joka etäisyydeltä, ei kaukomalleja eikä yhdistämistä, varjot 350 m, ruoho 120 m
   täydellä tiheydellä, pienet kohteet 160 m. Omat asetukset tallessa (`NOPT.base`), moninpelissä menee itsestään pois. Näkymän ulkopuolista ei piirretä (ei näy). Testissä kolmioita 0,78 → 1,64 milj., piirtokutsuja 184 → 1 091.

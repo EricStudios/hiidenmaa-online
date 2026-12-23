@@ -1757,3 +1757,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 277. Edellisen yön nukkujat jäivät listalle 2 sekunniksi (→ korjattu v4.71)
 - **Syy:** isäntä poisti vieraan `NEND.beds`-listalta vasta, kun sijaintiviestin lippu oli poissa ja sänkyyn menosta oli yli 2 s. Heti perään tuleva yö laski vanhan nukkujan mukaan ja kului, vaikka yksi oli hereillä. Pelissä öiden väli on minuutteja, joten vika näkyi vain testissä.
 - **Ratkaisu:** `nsSleepRun` tyhjentää listan, kun maailman yö kuluu. Todennettu neljällä peräkkäisellä yöllä kolmella pelaajalla.
+
+## 278. Liittyvän pelaajan yhteys katkesi latauksen lopussa hitaalla koneella (→ korjattu v4.71)
+- **Oire:** kolmen pelaajan testissä kolmas jäi silloin tällöin sänkyyn eikä saanut uutta päivää: isäntä oli jo pudottanut hänet.
+- **Syy:** `ldPrewarm` käänsi kaikki varjostimet yhdellä kutsulla. Hitaalla koneella peli jumittui 15 s, latauksen armonaika (`NET_LOAD_GRACE`) oli jo kulunut ja isäntä katkaisi 10 s hiljaisuuden jälkeen.
+- **Ratkaisu:** `ldCompile` kääntää materiaali kerrallaan (`LD_CP_MS` 90 ms / pala, välissä viestit ja ruudut), pelaaja suojassa latauksen ajan. Pisin jumi testissä 17,9 → 5,2 s. **Sääntö:** ei yli sekunnin työtä yhdessä palassa, kun moninpeli on päällä.
