@@ -80,7 +80,7 @@ function nsSleepRun(dn){const me=NEND.in,host=NET.mode==='host';
 function nsUid(id){return id===NET.id?'h':(NET.conns.get(id)||{}).uid||id;}
 function nsInBed(id){return id===NET.id?NEND.in:NEND.beds.has(id);}
 function nsRestTick(){if(!isNight())return;for(const id of NEND.beds){const u=nsUid(id),t=(NEND.bsec.get(u)||0)+NS_TICK;NEND.bsec.set(u,t);if(t>=NS_REST_T)NEND.slept.add(u);}}
-function nsMiss(u){const M=flags.nmiss;return u==='h'?flags.missN|0:M&&M[u]|0;}
+function nsMiss(u){const M=flags.nmiss;return u==='h'?flags.missN|0:(M&&M[u])|0;}   /* sulut: M&&(M[u]|0) palauttaa undefined ilman taulua (KORJAUKSET 259) */
 function nsMissSet(u,v){if(u==='h'){flags.missN=v;return;}const M=flags.nmiss||(flags.nmiss={});if(v)M[u]=v;else delete M[u];}
 /* ai.js nightRoll: true = moninpeli hoitaa (isäntä ja vähintään yksi vieras) */
 function netNightRoll(){if(typeof NET==='undefined'||NET.mode!=='host'||typeof NMOB==='undefined'||!NMOB.tg.size)return false;

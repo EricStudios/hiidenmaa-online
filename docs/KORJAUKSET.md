@@ -1679,5 +1679,14 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 258. Selkäesineet menivät toistensa läpi ja sojottivat taaksepäin (→ korjattu v4.67)
 - **Syy:** jokaisella esineellä oli käsin annettu paikka; terän leveä puoli oli kohti selkää (kuokka, lapio), ja vasara oli samassa kohdassa kuin varret, kilpi ja vyöpussi.
-- **Ratkaisu:** `backBuild` mittaa esineen (`put`) ja pinoaa ne järjestyksessä; `backPose` antaa vain suunnan (y:n z-osa 0 = terä litteänä; miekalla lappeen suunta on toinen). Tarkistusrivi käy läpi kaikki yhdistelmät.
+- **Ratkaisu:** `backBuild` mittaa esineen (`put`) ja pinoaa ne järjestyksessä (v4.68: kilpi sisimpänä, KORJAUKSET 260); `backPose` antaa vain suunnan (y:n z-osa 0 = terä litteänä; miekalla lappeen suunta on toinen). Tarkistusrivi käy läpi kaikki yhdistelmät.
 - Uusi ase, kilpi tai haarniska: ei omia lukuja, vain `ARMOR_BACK` (selän ulkonema) uudelle haarniskalle.
+
+## 259. Yön arvonta kaatui isännällä, pelottava eläin jäi tulematta (→ korjattu v4.68)
+- **Syy:** `nsMiss` = `M&&M[u]|0`. `|` sitoo tiukemmin kuin `&&`, joten ilman taulua `flags.nmiss` tulos on `undefined` → `Math.max` antaa `NaN` → ehdokaslista tyhjä → virhe. Silmukan kiinniotto piilotti sen, ja nettest laski vain käsittelemättömät virheet.
+- **Ratkaisu:** `(M&&M[u])|0` (myös mobrules.js `tiredGet`). nettest.mjs hylkää nyt myös konsoliin tulostetut virheet. **Kirjoita aina sulut: `(a&&a[b])|0`.**
+
+## 260. Rako kilven ja selän välissä (→ korjattu v4.68)
+- **Syy:** pitkä esine oli kilven alla, hihna kulki kilven ja kehon välissä ja kilpi nojasi kiinteällä kallistuksella vyötaskuun: rako 4–8 cm (keihäällä enemmän).
+- **Ratkaisu:** järjestys keho → kilpi → pitkä esine tai jousi kilven päällä kohoumapallon vieressä (`BACK_OFF`, `BACK_OFF_B`, `sy`). Kilven etäisyys ja kallistus mitattu jokaiselle haarniskalle (`ARMOR_BACK.sh`), kilven kohdalta hihna pois (`SH_BACK`).
+- Uusi haarniska → mittaa selkä säteillä ja lisää `sh:[kallistus,etäisyys]`; tarkistusrivi v4.68 mittaa raon.

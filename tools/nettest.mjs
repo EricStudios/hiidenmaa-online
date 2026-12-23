@@ -18,7 +18,7 @@
 const { chromium } = await import(process.env.PW||'/opt/node22/lib/node_modules/playwright/index.mjs');
 const THREE_JS=process.env.THREE,PP=process.env.PEER_PORT||'9000',BASE='http://localhost:8977/index.html',Q=`?peerHost=127.0.0.1&peerPort=${PP}`;
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
-const R={},ok=(k,v)=>{R[k]=v===true?true:(v||'VIRHE');},errs=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const R={},ok=(k,v)=>{R[k]=v===true?true:(v||'VIRHE');if(process.env.LIVE)console.log((v===true?'. ':'!! ')+k.slice(0,90));},errs=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const cerrs=[];
 async function page(name,opts,init){const ctx=await b.newContext(Object.assign({viewport:{width:900,height:560}},opts||{}));const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+(e.stack||'').split('\n')[1]));
@@ -1026,4 +1026,5 @@ try{
   await m.context().close();
 }catch(e){errs.push('TESTI: '+e.message);}
 for(const [k,v] of Object.entries(R))console.log(v===true?'OK ':'XX ',k,v===true?'':v);
-console.log('errors',errs);if(cerrs.length)console.log('konsolivirheet',cerrs.slice(0,30));const badN=Object.values(R).filter(v=>v!==true).length+errs.length;console.log(badN?`VIRHEITÄ: ${badN}`:'KAIKKI OK');await b.close();process.exit(badN?1:0);
+console.log('errors',errs);if(cerrs.length)console.log('konsolivirheet',cerrs.slice(0,30));const badN=Object.values(R).filter(v=>v!==true).length+errs.length+cerrs.length;   /* v4.68 myös pelin sisällä kiinni otetut virheet hylkäävät (yön arvonnan virhe jäi ennen huomaamatta) */
+console.log(badN?`VIRHEITÄ: ${badN}`:'KAIKKI OK');await b.close();process.exit(badN?1:0);

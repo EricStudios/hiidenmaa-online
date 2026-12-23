@@ -35,7 +35,7 @@ function easyK(m){return !m.dun&&!m.guard&&!m.def.stalk&&m.def.ai!=='boss'&&m.de
    nukkuu yön. Ei voimassa maailman viitenä ensimmäisenä yönä. Moninpelissä pelaajittain isännällä: flags.tir[uid] ('h' = isäntä). */
 const TIRED_N=3,TIRED_K=1.2,TIRED_FREE=5;
 const nightNo=()=>dayT>.5?dayN:dayN-1;
-function tiredGet(u){const T=flags.tir;return T&&T[u]|0;}
+function tiredGet(u){const T=flags.tir;return (T&&T[u])|0;}
 function tiredAdd(u,slept){const T=flags.tir||(flags.tir={});if(slept)delete T[u];else T[u]=Math.min(9,(T[u]|0)+1);}
 function tiredOn(u){return isNight()&&nightNo()>TIRED_FREE&&tiredGet(u)>=TIRED_N;}
 function tiredUid(T){return T===P||typeof nsUid!=='function'?'h':nsUid(T.id);}

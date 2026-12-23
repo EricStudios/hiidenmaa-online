@@ -1253,6 +1253,14 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.68 = m0.25 (kilpi kiinni selkään, moninpelin vakaus, 23.12.)
+- Käyttäjä: "Miksi näyttää olevan vielä rako kilpi ja muu ja kehon välillä… jos joku iso esine on kilven takana, laita se kilven päälle eli ulkopuolelle". Järjestys nyt keho → kilpi → pitkä esine tai jousi kilven päällä.
+  Kilpi sovitettu mitattuun selkään jokaisella haarniskalla (`ARMOR_BACK.sh` = [kallistus, etäisyys], `SH_BACK` keskikohta), hihna ei kulje kilven alla. Keskimääräinen rako n. 6 cm → 2 cm (jäljellä vain selän oma kaarevuus). KORJAUKSET 260.
+- Vasara 3,5 cm alemmas ja juostessa ulos jaloista; uidessa tavarat hieman alemmas, jottei kilpi osu niskaan. Seisten, kyykyssä, juostessa ja uidessa ei läpimenoja.
+- Käyttäjä: "Testaa moninpelin vakaus vielä ja tee tarvittavia muutoksia" → yön arvonta kaatui isännällä, kunnes joku vieras oli valvonut yön (KORJAUKSET 259). nettest hylkää nyt myös pelin sisällä kiinni otetut virheet; `LIVE=1` tulostaa etenemisen.
+- Vakausajo 3 pelaajalla (liike, esineiden vaihto, vieraan sivun uudelleenlataus, yö, lähtö): paikat ≤ 0,21 m, kello ≤ 0,07 % vuorokaudesta, selkätavarat ja olentomäärät samat, reppu ja paikka tallessa, ei haamuhahmoja, isännän muisti 129 → 135 Mt.
+  Kuormitetulla testikoneella (3 raskasta ajoa päällekkäin) lataava vieras putosi, koska lataus kesti yli armonajan (50 s) – ei koodivika. **Aja moninpelin ajoitustestit yksin.** `checkShaderErrors=false` ei nopeuta esilämmitystä (1,0 s molemmilla).
+
 ### v4.67 = m0.24 (uusi keho, villa ja turkis, haarniskat, selkätavarat, Mega-grafiikan reiluus, 23.12.)
 - **Hiukset** (käyttäjä: "Pallomaisuuspoisehdotuksesi on hyvä lisää kaikki nää peliin"): `skSoft(X)` (skins.js) kaikille ulkoasuille. Piilossa olevat tahkot pois `skCull` → hahmo ei vanhaa raskaampi (Erämies 6612 → n. 5400 kolmiota).
 - **Keho** (käyttäjä: "luonnollisempi", "kädet irralliset, venytä olkapäätä samaksi kehoksi"): vartalo, hartiat ja olkapäät yhtenä pintana `skRows`/`skShellGeo`; olkavarsi alkaa hartian sisältä nivelen kohdalta (`skArmR`/`skArmX`), joten sauma pysyy piilossa joka asennossa.
@@ -1260,7 +1268,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Vaalea villa/turkis** (käyttäjä): `skWoolGeo`/`SK_WOOL`: kaulus, hihansuut, saappaat; hupun reuna, haarniskojen kaulukset ja hihat, karhuntaljan reuna. Väri ulkoasun mukaan (`wool`).
 - **Haarniskat uusiksi:** kuoret kehon omista riveistä `skShell(paksuus,y0,y1,leveysraja,levitys,etu)` → istuvat aina. Olkasuojat kehossa kiinni `armorPad` (ryhmä `f.rig`:ssä, seuraa kättä vain `PAD_X` 12 % / `PAD_Z` 25 %; käyttäjä: "heiluu liikaa käsien mukana").
 - **Selkätavarat** (käyttäjä: "selkä liian täynnä", "kuokka ja lapio väärin päin", "ei saa mennä toistensa läpi", "nauha pintaa myöten", "kyykky ja uiminen"): enintään kilpi + yksi pitkä esine (viimeksi kädessä ollut `BACK_H`/`backPick`) + vasara vyöllä.
-  Järjestys kehosta ulospäin hihna → pitkä/jousi → kilpi, etäisyys mitataan esineen muodosta (`put`, backBuild). Terät selän tasossa (`backPose`). Hihna kehon pintaa pitkin `strapZ`. Liike `backLive` (vasaran heilahdus, kyynärpäät kiertävät kilven,
+  Järjestys kehosta ulospäin hihna → pitkä/jousi → kilpi (muuttui v4.68: kilpi sisimpänä), etäisyys mitataan esineen muodosta (`put`, backBuild). Terät selän tasossa (`backPose`). Hihna kehon pintaa pitkin `strapZ`. Liike `backLive` (vasaran heilahdus, kyynärpäät kiertävät kilven,
   uinnissa tavarat alas ja irti niskasta) – sama omalle ja muille pelaajille. Piikivikirveen nahkasidokset olivat 0,5 m irti terästä (vanha vika) → korjattu.
 - **Reiluus** (käyttäjä: "mega ja gigagrafiikat ei vaikuta peliin eli hitboxit"): kaksi vuotoa korjattu (KORJAUKSET 257). Mittaus `tools/megatest.mjs` (`MEGA REILU OK`): törmäykset, luonto, maa, tähtäys, pääosuma, mitat ja 12 s pelin kulku samat tasoilla 0–3.
   **Aja, kun mega.js, mallit, tähtäys tai osumat muuttuvat.**

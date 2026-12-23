@@ -12,6 +12,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **v4.67 Hahmot:** hiukset yhtenäistä pintaa, keho, hartiat ja kädet samaa muotoa, vaalea villa/turkis kauluksessa, hihansuissa ja saappaissa. Pituus, osumat ja nopeus ennallaan.
 - **v4.67 Haarniskat:** kehon muotoiset; hupussa villareunus, olkasuojat kehossa kiinni (kallistuvat vain vähän). Suoja-arvot ennallaan.
 - **v4.67 Selkätavarat:** selässä enintään kilpi ja yksi pitkä esine (viimeksi kädessä ollut), vyöllä vasara; nuolet näkyvät jousen kanssa. Muut esineet ovat repussa. Sama näkyy muille pelaajille.
+- **v4.68 Selkätavarat:** kilpi on suoraan selkää vasten, ja pitkä esine tai jousi on kilven päällä.
 - **v4.66 Erämiehen jalat:** nutun helma reisillä koristereunoin (piilossa haarniskan kanssa) ja nyöritetyt saappaat (nyörit piilossa metallihaarniskan alla).
 - **Päivän viholliset (mobrules.js):** vain Kalmannummella (enint. 2) ja Aarnimetsässä (enint. 1), harvoin. Sudet rauhallisia päivällä, ellei niitä satuta.
 - **Jahtinopeus:** hiisi, kalmo, susi, routasusi, karju, emakko, ahma 4,6 m/s (= pelaajan kävely); ilves 5,2; hirvi ja karhu 5,6; muut `MOBDEF.run`.
