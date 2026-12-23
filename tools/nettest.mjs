@@ -424,11 +424,11 @@ try{
   await g.evaluate(()=>{window.requestAnimationFrame=window.__rafO;const l=window.__rafL;window.__rafL=[];for(const f of l)requestAnimationFrame(f);});
   ok('v4.51 taustavälilehti: vieras ei ole kuolematon – jokainen osuma vahingoittaa ja tönäisy siirtää heti',!!bg1&&bgmv&&bg2&&bgm>.5||JSON.stringify([bg0,bg1,bgmv,bg2,bgm,await g.evaluate(()=>[P.hp,P.invul,P.kbx,P.kbz])]));
   await g.evaluate(()=>{P.hp=maxHp();P.invul=0;});
-  await g.evaluate(()=>{window.__pwO=playerWet;window.playerWet=()=>false;P.burnT=3;P.igniteCd=0;if(typeof fishMeshes==='function'){fishMeshes(true);FS.bob.position.set(P.pos.x+5,P.pos.y,P.pos.z);}P.hp=maxHp()*.6;});
+  await g.evaluate(()=>{window.__pwO=playerWet;window.playerWet=()=>false;P.burnT=3;P.igniteCd=0;window.__pfe=pvFishEnd;window.pvFishEnd=pvFishEnd=()=>[+(P.pos.x+5).toFixed(2),+P.pos.y.toFixed(2),+P.pos.z.toFixed(2),NF_FLOAT,0];P.hp=maxHp()*.6;});
   ok('v4.50 tehosteet muille: palaminen (liekit, valo), onkisiima ja koho, terveys nimen alla',await W(h,gid=>{const o=NP.get(gid);return !!o&&!!o.fire&&!!o.L&&!!o.fl3&&o.hpS<.99;},gid,10000)||JSON.stringify(await h.evaluate(gid=>{const o=NP.get(gid);return o&&[!!o.fire,!!o.L,!!o.fl3,o.hpS,o.buf.length&&o.buf[o.buf.length-1].e];},gid)));
   await g.evaluate(()=>{window.playerWet=window.__pwO;});
   const hu0=await h.evaluate(()=>{P.hunger=50;return P.hunger;});await g.evaluate(()=>{P.hunger=30;});
-  await g.evaluate(()=>{P.burnT=0;fishMeshes(false);invAdd('liha',1);const s=inv.find(q=>q&&q.id==='liha');eat(s);});
+  await g.evaluate(()=>{P.burnT=0;window.pvFishEnd=pvFishEnd=window.__pfe;invAdd('liha',1);const s=inv.find(q=>q&&q.id==='liha');eat(s);});
   ok('v4.51 syöminen vaikuttaa vain omaan hahmoon',await g.evaluate(()=>P.hunger>30)&&await h.evaluate(h0=>Math.abs(P.hunger-h0)<2,hu0)||JSON.stringify([await g.evaluate(()=>P.hunger),await h.evaluate(()=>P.hunger)]));
   ok('v4.50 syöminen näkyy muille, tehosteet sammuvat',await W(h,gid=>{const o=NP.get(gid);return __pfx.includes('e')&&!o.fire&&!o.fl3;},gid,10000)||JSON.stringify(await h.evaluate(()=>__pfx)));
   await g.evaluate(()=>{invAdd('nahka',4);window.__inv0=invCount('nahka');P.hp=40;P.burnT=0;NETPV.protU=0;P.invul=0;});   /* testiselaimen peliaika kulkee seinäkelloa hitaammin: aiempi 2 s suoja voi olla vielä päällä */
@@ -530,6 +530,7 @@ try{
   await g.evaluate(()=>{P.hp=maxHp();P.invul=0;});
   await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');m.act={k:'fireline',t:.65,n:1,done:0};m.atkCd=99;});
   ok('v4.52 tulilinja vieraan suuntaan: näkyy vieraalla (vain kuva), vahinko isännältä',await W(g,()=>__bfx.includes('fl')&&FIRELINES.some(f=>f.vis),null,10000)||JSON.stringify(await g.evaluate(()=>[__bfx,FIRELINES.length])));
+  await sleep(2500);await g.evaluate(()=>{P.hp=maxHp();P.burnT=0;P.invul=40;});   /* v4.65 tulilinja vie yksin 49/60: vieras ei saa kuolla ennen seuraavia kohtia */
   const bxp=await g.evaluate(()=>[P.kills,flags.xp|0]);
   const rbk=await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');m.act=null;m.atkCd=99;m.hp=4;return m.nid;});
   await W(g,k=>NMOB.dolls.has(k)&&NMOB.dolls.get(k).hp<=5,rbk,10000);
@@ -550,6 +551,7 @@ try{
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],mobs.filter(m=>m.dun&&!m.dead).length]),await g.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
   /* alttari: vieraan sirpaleet isännän kautta → Kalmanvartija nousee kaikille */
   await CALM();
+  await h.evaluate(()=>{window.__spF=spawnFor;window.spawnFor=spawnFor=()=>{};});   /* v4.65 seuraavissa kohdissa (chat, tauko, DEV) ei testata olentoja: luonnon susi ei saa tappaa vierasta kesken */
   await g.evaluate(()=>{const L=LOC.circle;P.pos.set(L.x+3,terrainH(L.x+3,L.z+2)+.1,L.z+2);P.vel.set(0,0,0);invAdd('kruunusirpale',3);nwValSend(true);ND.req=null;window.__mc0=(window.__mc||[]).length;});
   await W(h,gid=>{const g0=NET.conns.get(gid),T=NMOB.tg.get(gid),L=LOC.circle;return g0.val&&g0.val.kruunusirpale>=3&&dist2(T.pos.x,T.pos.z,L.x,L.z)<12*12;},gid,10000);
   await g.evaluate(()=>useAltar());

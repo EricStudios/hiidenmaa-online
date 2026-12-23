@@ -37,14 +37,14 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
         ok(tag+' poiminta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0]),pk,10000)&&await W(h,k=>!NETW.dm.has(k),pk[0],10000)||'poiminta');}
       else ok(tag+' poiminta (pudotus ei asettunut)','pudotus ei asettunut 20 s:ssa');}
     // 5. taistelu: isännän olento, vieras lyö ja olento lyö vierasta
-    {await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;const m=spawnMob('susi',x,z);m.devSpawn=1;},gid);
+    {const mk=await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;const m=spawnMob('hiisi',x,z);m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;return m.nid;},gid);   /* v4.65 hiisi: sudet ovat päivällä rauhallisia */
       await g.evaluate(()=>{P.hp=maxHp();P.invul=0;P.spawnProt=0;window.__hp0=P.hp;});
       const hurt=await W(g,()=>P.hp<__hp0||P.dead,null,20000);
       await g.evaluate(()=>{if(!P.dead)P.hp=maxHp();});
-      const r=await g.evaluate(()=>{const m=mobs.find(m=>m.type==='susi'&&!m.dead);if(!m)return null;P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);const x=m.pos.x-Math.sin(P.yaw)*1.2,z=m.pos.z-Math.cos(P.yaw)*1.2;P.pos.set(x,terrainH(x,z),z);for(let i=0;i<2;i++)doMeleeHit(Object.assign({},ITEMS.rautakirves,{range:3}));return 1;});
-      const hit=r!=null&&await W(h,()=>mobs.some(m=>m.type==='susi'&&(m.hp<m.maxHp||m.dead)),null,8000);
+      const r=await g.evaluate(k=>{const m=NMOB.dolls.get(k);if(!m||m.dead)return null;P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);const x=m.pos.x-Math.sin(P.yaw)*1.2,z=m.pos.z-Math.cos(P.yaw)*1.2;P.pos.set(x,terrainH(x,z),z);for(let i=0;i<2;i++)doMeleeHit(Object.assign({},ITEMS.rautakirves,{range:3}));return 1;},mk);
+      const hit=r!=null&&await W(h,k=>{const m=NMOB.ids.get(k);return !m||m.dead||m.hp<m.maxHp;},mk,8000);
       ok(tag+' taistelu: olento vahingoittaa vierasta, vieraan isku osuu isännän olentoon',hit&&hurt||JSON.stringify([r,hit,hurt]));
-      await h.evaluate(()=>{for(const m of [...mobs])if(m.type==='susi')mobRemove(m);});await g.evaluate(()=>{if(P.dead&&state==='dead')respawn();});await W(g,()=>!P.dead,null,10000);await g.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();});await sleep(500);}
+      await h.evaluate(()=>{for(const m of [...mobs])if(m.type==='susi'||m.type==='hiisi')mobRemove(m);});await g.evaluate(()=>{if(P.dead&&state==='dead')respawn();});await W(g,()=>!P.dead,null,10000);await g.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();});await sleep(500);}
     // 6. chat edestakaisin
     {const t=Date.now();await g.evaluate(()=>chatSubmit?0:0);await g.evaluate(()=>{NETC.inp&&0;netSend(NET.r,{t:'chat',m:'hei 5fps'});});
       const c=await W(h,()=>NETC.lines.some(x=>x.m==='hei 5fps'),null,8000);ok(tag+' chat vieraalta isännälle < 3 s',c&&Date.now()-t<3000||'chat '+(Date.now()-t));
