@@ -254,7 +254,7 @@ function mergeStatics(){unmergeStatics();cullStatics();statics.updateMatrixWorld
         if(U2&&ua){U2[(off+j)*2]=ua.getX(j);U2[(off+j)*2+1]=ua.getY(j);}if(C3&&ca){C3[(off+j)*3]=ca.getX(j);C3[(off+j)*3+1]=ca.getY(j);C3[(off+j)*3+2]=ca.getZ(j);}}
       off+=pa.count;if(g!==o.geometry)g.dispose();});
     const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));
-    bg.computeBoundingSphere();const mm=new THREE.Mesh(bg,e.m);mm.castShadow=e.cast;mm.receiveShadow=e.recv;mm.matrixAutoUpdate=false;mm.userData.merged=1;statics.add(mm);MERGED.push(mm);
+    bg.computeBoundingSphere();const mm=new THREE.Mesh(bg,e.m);mm.castShadow=e.cast;mm.receiveShadow=e.recv;mm.matrixAutoUpdate=false;mm.userData.merged=1;mm.raycast=()=>{};   /* v4.67 tähtäyksen säde osuu alkuperäisiin (piilossa, yhä staticsissa) – yhdistetty voi olla Mega-mallista tehty (KORJAUKSET 257) */statics.add(mm);MERGED.push(mm);
     for(const {o,top} of e.list){if(o===top){o.userData.mg=true;MG_HID.push(o);}else{o.visible=false;MG_HID.push(o);}}}
   cullStatics();mergeN=statics.children.length;}
 function mergeTick(){if(!SET.mergeSt){if(MERGED.length)unmergeStatics();return;}if(statics.children.length!==mergeN)mergeStatics();}

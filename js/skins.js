@@ -16,16 +16,37 @@ function skCtx(i){const J={},L=[],put=(j,me,role)=>{(J[j]||(J[j]=new THREE.Group
     C:(j,rt,rb,h,m,x,y,z,sx=1,sz=1,seg=8,role)=>put(j,tube(_g,rt,rb,h,m,x,y,z,sx,sz,seg),role),
     B:(j,w,h,d,m,x,y,z,rx=0,ry=0,rz=0,role)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return put(j,me,role);},
     T:(j,r,t,m,x,y,z,rx=0,ry=0,rz=0,arc=TAU,role)=>{const me=new THREE.Mesh(new THREE.TorusGeometry(r,t,6,14,arc),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return put(j,me,role);}};}
-/* yhteinen runko: samat mitat kuin alkuperäisellä. o: värit + tt/tb = vartalon ylä- ja alasäde, waist = vyötärö, sleeve 0 paljas kyynärvarsi / 1 pitkä hiha */
-function skBody(X,o){const {S,C}=X,h=SK_HIP,skin=skF(o.skin),leather=skF(o.leather),fur=skF(o.fur),cloth=skF(o.cloth),pant=skF(o.pant),boot=skF(o.boot),wrap=skF(o.wrap||o.fur);
-  for(const [L,K] of [['legL','kneeL'],['legR','kneeR']]){C(L,.092,.078,.4,pant,0,-.2,0);S(L,0,-.4,0,.072,pant);C(K,.072,.06,.392,pant,0,-.196,0);C(K,.07,.07,.2,boot,0,-.3,0);C(K,.083,.083,.06,wrap,0,-.2,0,1,1,8,'w');S(K,0,-.37,.07,.075,boot,1,.7,1.8);}
-  const tt=o.tt||.218,tb=o.tb||.205;
-  if(o.waist){C('rig',tt,o.waist,.44,cloth,0,h+.52,0,1.18,.62,8,'c');C('rig',o.waist,tb,.31,cloth,0,h+.155,0,1.18,.62,8,'c');}else C('rig',tt,tb,.74,cloth,0,h+.37,0,1.18,.62,8,'c');
-  S('rig',0,h+.758,0,.2*tt/.218,skF(o.neck||o.cloth),1.12,.13,.58,10);C('rig',.235*(o.belt||1),.235*(o.belt||1),.07,leather,0,h+.1,0,1.18,.65,8);C('rig',.06,.07,.12,skin,0,h+.8,0);
-  if(o.collar!==0)C('rig',.285,.235,.12,fur,0,h+.7,0,1.22,.7,8,'w');
-  for(const [A,E,H] of [['armL','elbowL','handL'],['armR','elbowR','hand']]){S(A,0,0,0,.085,o.shoulder?skF(o.shoulder):fur);if(o.armM)C(A,.063,.056,.33,skF(o.sleeve,{metalness:.35,roughness:.55}),0,-.18,0);else C(A,.063,.056,.33,cloth,0,-.18,0,1,1,8,'c');
-    if(o.sleeve){const sl=skF(o.sleeve,o.mail?{metalness:.35,roughness:.55}:null);S(E,0,0,0,.054,sl);C(E,.055,.047,.26,sl,0,-.15,0);C(E,.052,.052,.05,leather,0,-.27,0);}
-    else{S(E,0,0,0,.052,skin);C(E,.053,.045,.3,skin,0,-.17,0);C(E,.058,.058,.08,leather,0,-.26,0);}S(H,0,0,0,.062,skin);}}
+/* v4.67 käyttäjä: luonnollisempi keho, "kädet irralliset → näyttää samalta keholta". Vartalo, hartiat ja olkapäät ovat YKSI pinta: rivit [korkeus lantiosta, puolileveys, puolisyvyys, muoto e]
+   (e pieni = laatikkomaisempi). Olkavarsi alkaa hartian sisältä olkanivelen kohdalta, joten sauma pysyy piilossa missä tahansa asennossa. Haarniskat käyttävät samoja rivejä (skShell), joten ne istuvat. */
+function skRows(o){const tt=o.tt||.218,tb=o.tb||.205,w=o.waist||tb*.93,fem=!!o.waist,k=tt/.218,s=fem?.96:1;return [[0,tb*1.18,tb*.62,.85],[.12,(tb+w)*.59,(tb+w)*.31,.85],[.28,w*1.18,w*.62,.85],
+  ...(fem?[[.4,.2,.11,.85],[.485,.222,.128,.8]]:[[.42,.25*k,.13*k,.8]]),[.515,(fem?.258:.275)*k,.134*k,.7],[.565,.328*s,.124,.6],[.605,.386*s,.102,.5],[.648,.406*s,.099,.5],[.685,.388*s,.092,.5],[.714,.335*s,.085,.55],[.739,.24*s,.08,.65],[.763,.145,.077,.8],[.782,.085,.07,1]];}
+const SK_ROWS=skRows({tt:.224}),SK_SEG=12;
+function skShellGeo(R){const g=new THREE.LatheGeometry(R.map(r=>new THREE.Vector2(r[1],r[0])),SK_SEG),v=g.attributes.position,q=(c,e)=>Math.sign(c)*Math.pow(Math.abs(c),e);
+  for(let i=0;i<v.count;i++){const r=R[i%R.length],a=(Math.floor(i/R.length)%SK_SEG+.5)/SK_SEG*TAU;v.setXYZ(i,q(Math.sin(a),r[3])*r[1],r[0],q(Math.cos(a),r[3])*r[2]);}g.computeVertexNormals();return g;}
+/* kehon muotoinen kuori: off = paksuus, y0–y1 = väli, max = leveysraja (rintalevy ei mene olkapäille), fl = alareunan levitys */
+function skShell(off,y0,y1,max=9,fl=0,front=0){const R=SK_ROWS,at=y=>{let i=1;while(i<R.length-1&&R[i][0]<y)i++;const A=R[i-1],B=R[i],k=clamp((y-A[0])/(B[0]-A[0]),0,1);return A.map((a,n)=>n?lerp(a,B[n],k):y);},L=[at(y0),...R.filter(r=>r[0]>y0+.012&&r[0]<y1-.012),at(y1)];
+  return skShellGeo(L.map(([y,a,b,e])=>{const f=off+(y1>y0?fl*(y1-y)/(y1-y0):0);return [y+off*clamp((y-.62)/.1,0,1),Math.min(a,max)+f,b+f+front,a>max?Math.min(.75,e+.2):e];}));}
+/* villa- tai turkisreunus: kuhmurainen rengas (n nypykkää), arc = avoin rengas hupun reunaan */
+const SK_WOOL=0xc6b795;
+function skWoolGeo(r,t,n=9,arc=TAU){const g=new THREE.TorusGeometry(r,t,4,n*3,arc),v=g.attributes.position,c=n*3+1;for(let i=0;i<v.count;i++){const a=(i%c)/(n*3)*arc,k=i%c%3?1.08:.7,x=Math.cos(a)*r,y=Math.sin(a)*r;v.setXYZ(i,x+(v.getX(i)-x)*k,y+(v.getY(i)-y)*k,v.getZ(i)*k);}g.computeVertexNormals();return g;}
+/* olkavarren säde korkeudella y (nivelestä alas) ja keskiviivan sivusiirto */
+const skArmR=y=>.071-.062*clamp(-y-.04,0,.3),skArmX=(y,sd)=>sd*-.016*(1+y/.35);
+/* yhteinen runko: nivelet ja pituus ennallaan. o: värit + tt/tb = vartalon ylä- ja alasäde, waist = vyötärö, sleeve 0 paljas kyynärvarsi / 1 pitkä hiha, wool = kauluksen ja saapasreunan villan väri, cuff = villa hihansuussa */
+function skBody(X,o){const {S,C,T}=X,h=SK_HIP,skin=skF(o.skin),leather=skF(o.leather),cloth=skF(o.cloth),pant=skF(o.pant),boot=skF(o.boot),wool=skF(o.wool||SK_WOOL),fem=!!o.waist;
+  const W=(j,r,t,x,y,z,n,sx,sz,role)=>{const m=T(j,r,t,wool,x,y,z,Math.PI/2,0,0,TAU,role);m.geometry=skWoolGeo(r,t,n);m.scale.set(sx||1,sz||1,1);return m;};
+  /* jalat: reisi kapenee polveen, pohje levein ylhäällä, nilkka kapea; saappaan varressa villareunus */
+  for(const [L,K] of [['legL','kneeL'],['legR','kneeR']]){C(L,.1,.074,.41,pant,0,-.195,0);S(L,0,-.4,.004,.071,pant);C(K,.07,.078,.12,pant,0,-.06,-.004);C(K,.078,.058,.2,pant,0,-.215,-.004);C(K,.073,.066,.2,boot,0,-.3,0);W(K,.066,.03,0,-.2,0,5,1,1,'w');S(K,0,-.37,.065,.073,boot,1,.7,1.8);}
+  C('rig',.235*(o.belt||1),.235*(o.belt||1),.07,leather,0,h+.1,0,1.18,.65,8);C('rig',.2,.2,.4,cloth,0,h,0,1,1,8,'c').geometry=skShellGeo(skRows(o));
+  C('rig',fem?.052:.062,fem?.06:.072,.14,skin,0,h+.8,0);W('rig',fem?.1:.11,o.woolT||.042,0,h+.77,0,8,1.15,.9,'w');
+  for(const [A,E,H,sd] of [['armL','elbowL','handL',1],['armR','elbowR','hand',-1]]){const am=o.armM?skF(o.sleeve,{metalness:.35,roughness:.55}):cloth,q=C(A,.07,.052,.33,am,skArmX(0,sd),0,0,1,1,9,o.armM?'':'c'),k=fem?.93:1;
+    q.geometry=new THREE.LatheGeometry([[.02,-.362],[.0555,-.35],[skArmR(-.3),-.3],[skArmR(-.04),-.04],[.064,0],[.045,.03],[0,.044]].map(([r,y])=>new THREE.Vector2(r*k,y)),9);q.rotation.z=sd*.0457;
+    if(o.sleeve){const sl=skF(o.sleeve,o.mail?{metalness:.35,roughness:.55}:null);S(E,0,0,0,.053,sl);C(E,.054,.044,.26,sl,0,-.15,0);if(!o.cuff)C(E,.05,.05,.05,leather,0,-.27,0);}
+    else{S(E,0,0,0,.051,skin);C(E,.0505,.042,.3,skin,0,-.17,0);C(E,.057,.055,.08,leather,0,-.26,0);}if(o.cuff)W(E,.045,.026,0,o.cuff,0,4,1,1,'x');if(!o.sleeve)W(E,.048,.021,0,.004,0,4,1,1,'x');
+    S(H,0,-.012,0,.056,skin,.85,1.2,1);S(H,sd*-.034,.004,.034,.022,skin,.9,1.5,1,6);}}
+/* ulkoasun b(X):n jälkeen: hihan renkaat käsivarren mukaan; hihnat, kaistaleet ja olkaimet katkeavat hartialinjaan */
+function skTrim(X){for(const m of X.L){const u=m.userData,g=m.geometry.parameters,sd=u.j==='armL'?1:u.j==='armR'?-1:0;
+    if(sd&&u.r==='x'){const y=m.position.y,k=skArmR(y)/.061;m.position.x+=skArmX(y,sd);m.rotation.z=sd*.0457;m.scale.x*=k;m.scale.z*=k;continue;}
+    if(u.j!=='rig'||u.r!=='x'||m.geometry.type!=='BoxGeometry'||g.height<.25)continue;const c=Math.cos(m.rotation.z),s=Math.sin(m.rotation.z),over=m.position.y+g.height/2*c-(SK_HIP+.7);if(over<=0)continue;const d=over/c;m.scale.y=(g.height-d)/g.height;m.position.x+=s*d/2;m.position.y-=c*d/2;}}
 /* pää: kasvot, nenä, korvat, silmät; o.brow kulmakarvat, o.lip huulet, o.eye silmän koko */
 function skHead(X,o){const {S,B}=X,skin=skF(o.skin),em=skF.eye||(skF.eye=new THREE.MeshBasicMaterial({color:0x1a1a1a}));S('head',0,.28,0,.2,skin,o.fw||.9,1.12,1,12);S('head',0,.25,.19,o.nose||.038,skin,.9,1.1,1.2);
   S('head',-.19*(o.fw||.9)/.9,.27,0,.042,skin,.6,1,.9);S('head',.19*(o.fw||.9)/.9,.27,0,.042,skin,.6,1,.9);const e=o.eye||.025;for(const sd of [-1,1]){S('head',sd*.07,.31,.18,e,em,1,1.2,.6,6);
@@ -66,7 +87,7 @@ const SKINS=[
   /* v4.66 käyttäjä: jalat hienosta ehdotuksesta (docs/ehdotukset/eramies_hieno.js): nutun helma reisillä koristereunoin ja saappaiden nyörit */
   const tr=skF(0xc0a06a);skHem(X,skF(0x7e603f),.2,.116,tr);for(const k of ['kneeL','kneeR'])for(let i=0;i<3;i++)X.C(k,.0745,.0745,.012,tr,0,-.25-i*.05,0,1,1,8,'w');
   skHead(X,o);skCurls(X,hm);skBeard(X,hm);skUnder(X,hm);skTuft(X,hm);}},
-{id:'harmaaparta',n:'Harmaaparta',d:'Saaren vanhin: pitkä parta, siniharmaa kaapu ja riimuriipus',cloth:0x56687a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xd9a884,leather:0x4a3524,fur:0xb9b2a4,cloth:0x56687a,pant:0x4a4a4c,boot:0x33291f,wrap:0x8d877b,nose:.044,brow:0x918c82,browH:.024,browA:-.05};
+{id:'harmaaparta',n:'Harmaaparta',d:'Saaren vanhin: pitkä parta, siniharmaa kaapu ja riimuriipus',cloth:0x56687a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xd9a884,leather:0x4a3524,fur:0xb9b2a4,cloth:0x56687a,pant:0x4a4a4c,boot:0x33291f,wool:0xb5b1a6,cuff:-.3,nose:.044,brow:0x918c82,browH:.024,browA:-.05};
   skBody(X,o);skHead(X,o);const g=smat(0xa09b90),g2=smat(0x8d887e);
   /* kalju päälaki, tukka sivuilla ja niskassa */
   for(let i=0;i<13;i++){const th=(.24+i/12*.52)*TAU,s=Math.sin(th),c=Math.cos(th);S('head',s*.185,.3+(i%2)*.05,c*.185,.066,i%2?g:g2,1,1.15,1,8,'h');S('head',s*.18,.2,c*.18,.06,g2,1,1.1,1,8,'h');}
@@ -75,7 +96,7 @@ const SKINS=[
   skHem(X,skF(0x4c5d6e),.3,.122,skF(0x8d877b));B('rig',.055,.6,.02,skF(0x8d877b),0,h+.4,.139,0,0,0,'x');for(const sd of [-1,1])B('rig',.03,.62,.018,skF(0x3c4a58),sd*.1,h+.42,.133,0,0,0,'x');
   S('rig',0,h+.52,.157,.045,skF(0x9aa0a4),1,1.15,.4,8,'x');B('rig',.008,.05,.01,skF(0x2a3036),0,h+.52,.177,0,0,.3,'x');B('rig',.026,.007,.01,skF(0x2a3036),.006,h+.53,.177,0,0,-.5,'x');
   C('rig',.012,.012,.16,skF(0x7a5a3a),.25,h-.02,.05,1,1,6);skPouch(X,skF(0x6a4a30),skF(0x3f2c1c),-.17,-.15,.42);}},
-{id:'punaparta',n:'Punaparta',d:'Palmikkoparta, vaalea nuttu ja ristikkäiset nahkahihnat',cloth:0x9a8f76,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xe8b996,leather:0x5a3a20,fur:0x68503c,cloth:0x9a8f76,pant:0x4e4638,boot:0x3a281a,wrap:0xa89a7c,brow:0x633a26,browH:.02,browA:.2,tt:.224};
+{id:'punaparta',n:'Punaparta',d:'Palmikkoparta, vaalea nuttu ja ristikkäiset nahkahihnat',cloth:0x9a8f76,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xe8b996,leather:0x5a3a20,fur:0x68503c,cloth:0x9a8f76,pant:0x4e4638,boot:0x3a281a,wool:0xbfa878,woolT:.052,brow:0x633a26,browH:.02,browA:.2,tt:.224};
   skBody(X,o);skHead(X,o);const r=smat(0x633f2f),r2=smat(0x553528),lt=skF(0x5a3a20),br=skF(0xb08d57);
   /* sivut lyhyet, keskellä taakse kammattu harja ja niskapalmikko */
   S('head',0,.362,-.035,.2,r2,.96,.9,1.02,12,'h');for(const sd of [-1,1]){S('head',sd*.16,.35,.045,.065,r2,.6,1.15,1.2,8,'h');S('head',sd*.155,.25,-.08,.075,r2,.65,1.2,1.1,8,'h');}S('head',0,.23,-.14,.12,r2,1.15,1.1,.75,10,'h');
@@ -86,7 +107,7 @@ const SKINS=[
   for(const z of [.137,-.137])for(const sd of [-1,1])B('rig',.06,.68,.022,lt,sd*.012,h+.42,z+(sd>0?.004:0)*Math.sign(z),0,0,sd*.62,'x');T('rig',.042,.012,br,0,h+.42,.156,0,0,0,TAU,'x');T('rig',.042,.012,br,0,h+.42,-.156,0,0,0,TAU,'x');
   C('rig',.21,.225,.09,skF(0x93866a),0,h+.035,0,1.18,.66,8,'x');for(const e of ['elbowL','elbowR'])for(let i=0;i<3;i++)C(e,.06-i*.002,.06-i*.002,.018,lt,0,-.1-i*.045,0);
   for(const k of ['kneeL','kneeR'])for(let i=0;i<2;i++)C(k,.078,.076,.014,lt,0,-.07-i*.05,0);B('rig',.07,.06,.02,br,0,h+.1,.157);skPouch(X,lt,skF(0x3f2817),-.17,-.15,.42);}},
-{id:'kilpiveikko',n:'Kilpiveikko',d:'Harmaa neulepipo, ruskea liivi ja rengashihat',cloth:0x67453a,b(X){const {S,C,B}=X,h=SK_HIP,o={skin:0xd8a57e,leather:0x3c2a1c,fur:0x6a5a48,cloth:0x67453a,pant:0x5d5a50,boot:0x2f241a,wrap:0x9a9384,sleeve:0x8a9198,mail:1,armM:1,shoulder:0x6e757c,brow:0x2e2018,browA:.06};
+{id:'kilpiveikko',n:'Kilpiveikko',d:'Harmaa neulepipo, ruskea liivi ja rengashihat',cloth:0x67453a,b(X){const {S,C,B}=X,h=SK_HIP,o={skin:0xd8a57e,leather:0x3c2a1c,fur:0x6a5a48,cloth:0x67453a,pant:0x5d5a50,boot:0x2f241a,wool:0x9c988e,sleeve:0x8a9198,mail:1,armM:1,brow:0x2e2018,browA:.06};
   skBody(X,o);skHead(X,o);const d=smat(0x33231a),wo=skF(0x9a9a98),wo2=skF(0x83837f),lt=skF(0x3c2a1c),br=skF(0xc09a5a);
   /* lyhyt parta ja viikset */
   for(const [x,y,z,r] of [[-.135,.2,.09,.045],[-.1,.145,.135,.047],[-.045,.11,.165,.048],[.045,.11,.165,.048],[.1,.145,.135,.047],[.135,.2,.09,.045],[-.04,.205,.195,.028],[.04,.205,.195,.028],[0,.09,.14,.05]])S('head',x,y,z,r,d,1,1,1,8,'b');skUnder(X,d);skTuft(X,d);
@@ -97,18 +118,18 @@ const SKINS=[
   /* liivin etureunus, sangat, rengaspaidan helma */
   for(const sd of [-1,1]){B('rig',.035,.6,.02,lt,sd*.055,h+.42,.136,0,0,0,'x');B('rig',.07,.6,.018,skF(0x553930),sd*.15,h+.42,.124,0,sd*.35,0,'x');}for(let i=0;i<4;i++)B('rig',.1,.018,.02,br,0,h+.22+i*.13,.147,0,0,0,'x');
   C('rig',.214,.23,.13,skF(0x8a9198,{metalness:.35,roughness:.55}),0,h+.01,0,1.18,.68,10,'x');skHem(X,skF(0x7f868d,{metalness:.35,roughness:.55}),.17,.112);
-  for(let i=0;i<3;i++)for(const a of ['armL','armR'])C(a,.069-i*.002,.069-i*.002,.03,skF(0x6f767d,{metalness:.35,roughness:.55}),0,-.08-i*.09,0,1,1,8,'x');B('rig',.075,.065,.02,br,0,h+.1,.157);skPouch(X,skF(0x5a4028),lt,.17,-.14,-.42);skAcc(X,0x5e453c,0x8e8e8a,3);}},
-{id:'palmikko',n:'Palmikko',d:'Pitkä palmikko, metsänvihreä tunika ja nahkakorsetti',cloth:0x54634a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xf0c4a2,leather:0x5c3b22,fur:0x8f7f64,cloth:0x54634a,pant:0x4a3a2a,boot:0x4a3220,wrap:0x8f7f64,tt:.208,tb:.21,waist:.158,belt:.985,shoulder:0x54634a,fw:.86,nose:.029,eye:.027,lash:1,brow:0x84693f,browH:.01,browA:.14,lip:0xb87a6a};
+  for(let i=0;i<3;i++)for(const a of ['armL','armR'])C(a,.069-i*.002,.069-i*.002,.03,skF(0x6f767d,{metalness:.35,roughness:.55}),0,-.08-i*.09,0,1,1,8,'x');B('rig',.075,.065,.02,br,0,h+.1,.157);skPouch(X,skF(0x5a4028),lt,-.17,-.14,.42);skAcc(X,0x5e453c,0x8e8e8a,3);}},
+{id:'palmikko',n:'Palmikko',d:'Pitkä palmikko, metsänvihreä tunika ja nahkakorsetti',cloth:0x54634a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xf0c4a2,leather:0x5c3b22,fur:0x8f7f64,cloth:0x54634a,pant:0x4a3a2a,boot:0x4a3220,wool:0xcbbfa2,tt:.208,tb:.21,waist:.158,belt:.985,fw:.86,nose:.029,eye:.027,lash:1,brow:0x84693f,browH:.01,browA:.14,lip:0xb87a6a};
   skBody(X,o);skHead(X,o);const b=smat(0x8d7856),b2=smat(0x7d694a),lt=skF(0x5c3b22),dk=skF(0x3c2616),br=skF(0xc09a5a);skSmooth(X,b);skUnder(X,b);skOver(X,[[-.17,.1,-.02,.05],[-.178,.05,.06,.052],[-.172,0,.14,.052],[-.158,-.05,.215,.052],[-.145,-.105,.262,.05],[-.138,-.16,.276,.048],[-.134,-.215,.28,.046],[-.132,-.27,.282,.043],[-.13,-.325,.283,.04],[-.13,-.41,.284,.032]],b,b2);T('head',.032,.013,lt,-.13,-.365,.284,Math.PI/2,0,0,TAU,'m');
   /* otsalettien seppele ja palmikko oikean olan yli */
   for(let i=0;i<9;i++){const a=(i/8-.5)*2.5;S('head',Math.sin(a)*.17,.425+Math.cos(a)*.012,Math.cos(a)*.165,.04,i%2?b2:b,1.15,.85,1,8,'h');}
   for(let i=0;i<8;i++){const t=i/7;S('head',-.13-.05*Math.sin(t*2.6),.19-i*.058,-.13+.29*sstep(0,.55,t),.05-.012*t,i%2?b2:b,1,.9,1,8,'l');}T('head',.026,.012,lt,-.155,-.245,.165,Math.PI/2,0,0,TAU,'l');S('head',-.155,-.285,.166,.032,b,.9,1.3,.9,8,'l');
   /* korsetti nyöreineen, olkaimet ja helma */
-  C('rig',.186,.17,.2,lt,0,h+.36,0,1.2,.68,8,'x');C('rig',.17,.2,.13,lt,0,h+.2,0,1.2,.68,8,'x');for(let i=0;i<4;i++){B('rig',.075,.01,.012,br,0,h+.21+i*.07,.128+.003*i,0,0,.5,'x');B('rig',.075,.01,.012,br,0,h+.21+i*.07,.129+.003*i,0,0,-.5,'x');}
+  C('rig',.193,.172,.2,lt,0,h+.36,0,1.2,.71,12,'x');C('rig',.172,.2,.13,lt,0,h+.2,0,1.2,.71,12,'x');for(let i=0;i<4;i++){B('rig',.075,.01,.012,br,0,h+.21+i*.07,.128+.003*i,0,0,.5,'x');B('rig',.075,.01,.012,br,0,h+.21+i*.07,.129+.003*i,0,0,-.5,'x');}
   for(const sd of [-1,1]){B('rig',.045,.3,.018,lt,sd*.12,h+.57,.121,-.1,0,sd*-.12,'x');B('rig',.045,.3,.018,lt,sd*.12,h+.57,-.121,.1,0,sd*-.12,'x');}skHem(X,skF(0x4a5841),.25,.118,skF(0x8a7755));
   for(const e of ['elbowL','elbowR']){C(e,.06,.053,.17,lt,0,-.19,0);for(let i=0;i<3;i++)C(e,.0655-i*.0023,.0655-i*.0023,.012,dk,0,-.13-i*.055,0);}for(const k of ['kneeL','kneeR'])for(let i=0;i<2;i++)C(k,.075,.074,.014,dk,0,-.27-i*.05,0);
-  S('rig',-.2,h+.02,.08,.05,lt,1,1.3,.8,6);skPouch(X,lt,dk,.165,-.14,-.42);skAcc(X,0x54634a,0x8f7f64,4);}},
-{id:'huivipaa',n:'Huivipää',d:'Tummat kiharat huivin alla, tumma takki ja yrttipussi',cloth:0x4a3a4e,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xc98f68,leather:0x6a4428,fur:0x8a7a86,cloth:0x4a3a4e,pant:0x3a3038,boot:0x2e2019,wrap:0x7c6a52,tt:.21,tb:.212,waist:.164,belt:.99,shoulder:0x4a3a4e,fw:.87,nose:.031,eye:.027,lash:1,brow:0x241812,browH:.012,browA:.1,lip:0x98594a,sleeve:0x4a3a4e};
+  S('rig',-.2,h+.02,.08,.05,lt,1,1.3,.8,6);skPouch(X,lt,dk,-.165,-.14,.42);skAcc(X,0x54634a,0x8f7f64,4);}},
+{id:'huivipaa',n:'Huivipää',d:'Tummat kiharat huivin alla, tumma takki ja yrttipussi',cloth:0x4a3a4e,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xc98f68,leather:0x6a4428,fur:0x8a7a86,cloth:0x4a3a4e,pant:0x3a3038,boot:0x2e2019,wool:0xb9a7a9,cuff:-.27,tt:.21,tb:.212,waist:.164,belt:.99,fw:.87,nose:.031,eye:.027,lash:1,brow:0x241812,browH:.012,browA:.1,lip:0x98594a,sleeve:0x4a3a4e};
   skBody(X,o);skHead(X,o);const c=smat(0x2a1b14),sc=skF(0x74504a),sc2=skF(0x65453f),gd=skF(0xd8a850),lt=skF(0x6a4428);skUnder(X,sc);for(const sd of [-1,1]){skOver(X,[[sd*.165,.07,.05,.05],[sd*.168,.015,.125,.052],[sd*.158,-.045,.205,.053],[sd*.142,-.1,.258,.05],[sd*.15,-.155,.274,.047],[sd*.136,-.21,.28,.042],[sd*.142,-.262,.282,.034]],c,c);T('head',.045,.011,sc2,sd*.147,-.128,.268,Math.PI/2,0,0,TAU,'m');}
   /* huivi: kupoli otsalle, reunanauha, solmu niskassa; kiharat valuvat olkapäille */
   S('head',0,.385,-.02,.208,sc,.94,.88,1.04,12,'h');for(let i=0;i<11;i++){const a=(i/10-.5)*3.5;S('head',Math.sin(a)*.182,.4-Math.abs(a)*.03,Math.cos(a)*.185-.01,.034,i%2?sc2:sc,1.35,.75,1,8,'h');}S('head',0,.27,-.2,.05,sc2,1.3,.9,.9,8,'h');for(const sd of [-1,1]){const t=C('head',.03,.045,.17,sc,sd*.045,.16,-.225,1,.35,6,'h');t.rotation.z=sd*.25;}
@@ -126,17 +147,33 @@ const PCOL=[['Meripihka','#f2a63c'],['Taivas','#5db3f5'],['Kuusi','#6fd05c'],['M
 const LOOK={s:0,c:-1,set:0};try{const q=JSON.parse(localStorage.getItem('hmo_look')||'null');if(q&&typeof q==='object'){LOOK.s=SKINS[q.s|0]?q.s|0:0;LOOK.c=PCOL[q.c]?q.c|0:-1;LOOK.set=q.set?1:0;}}catch(e){}
 function lookSave(){try{localStorage.setItem('hmo_look',JSON.stringify(LOOK));}catch(e){}}
 const skN=i=>SKINS[i|0]?i|0:0;
+/* v4.67 käyttäjä: "hiuksien palloja enemmän keskelle, ettei niin kuhmuinen" – kaikki ulkoasut. Ajetaan b(X):n jälkeen: hius- ja partapallot suuremmiksi ja syvemmälle,
+   uloin kohta naapurien keskipintaan → pallot sulautuvat yhtenäiseksi pinnaksi. Kolmioita ja osia yhtä monta. Huivin reuna (r < .036) ennallaan, kasvot vapaina. */
+const SK_HAIR_G=1.55,SK_BEARD_G=1.4;
+function skSoft(X){
+  X.L.forEach((m,i)=>{if(m.userData.j==='head'&&/[hblm]/.test(m.userData.r)&&m.geometry.type==='SphereGeometry'&&m.geometry.parameters.radius<.1)m.rotation.y=(i*.83)%TAU;});   /* eri asennot: limittyvien pallojen tahkot eivät osu samaan tasoon (välke) */
+  for(const role of ['h','b']){const g=role==='h'?SK_HAIR_G:SK_BEARD_G,L=X.L.filter(m=>m.userData.j==='head'&&m.userData.r===role&&m.geometry.parameters.radius<.1&&m.geometry.parameters.radius>(role==='h'?.036:0));if(!L.length)continue;
+    const c=role==='h'?new THREE.Vector3(0,.32,-.02):new THREE.Vector3(0,.2,.05),d=L.map(m=>{const v=m.position.clone().sub(c),l=v.length(),r=m.geometry.parameters.radius*(m.scale.x+m.scale.y+m.scale.z)/3;v.divideScalar(l||1);return {m,v,r,out:l+r};});
+    for(const e of d){let s=0,w=0;for(const q of d){const z=Math.pow(Math.max(0,e.v.dot(q.v)),10);s+=z*q.out;w+=z;}e.to=e.out+(s/w-e.out)*.85;}   /* naapurien keskipinta */
+    for(const e of d){const p=e.m.position,z0=p.z,y0=p.y,add=e.r*(g-1);e.m.scale.multiplyScalar(g);p.copy(c).addScaledVector(e.v,e.to-e.r*g-.004);
+      if(role==='h'){if(z0>.03&&y0<.4)p.z-=add*1.25;else if(z0>.03)p.y+=add*.55;}   /* ohimot taaksepäin, otsatukka ylöspäin */
+      else p.y-=add*(y0>.17?.75:.2);}}   /* parta ei nouse poskille */
+  for(const m of X.L)if(m.userData.j==='head'&&(m.userData.r==='l'||m.userData.r==='m')&&m.geometry.type==='SphereGeometry')m.scale.y*=1.4;}   /* letit ja pitkä parta limittyvät */
+/* kevennys: tahko, jonka kaikki kärjet ovat saman toisen pallon sisällä, ei näy koskaan → pois (käyttäjä: mallit eivät saa rasittaa). Raja .88, koska pallo on kulmikas ja jää hieman ellipsoidin sisäpuolelle. */
+function skCull(geo,L){const B=L.filter(m=>m.geometry.type==='SphereGeometry').map(m=>{m.updateMatrix();return {M:m.matrix.clone().invert(),r:m.geometry.parameters.radius*.88};});if(B.length<2)return geo;const g=geo.index?geo.toNonIndexed():geo,P=g.attributes.position,v=new THREE.Vector3(),keep=[];
+  for(let i=0;i<P.count;i+=3){let hid=false;for(const b of B){let n=0;for(let k=0;k<3;k++){v.fromBufferAttribute(P,i+k).applyMatrix4(b.M);if(v.length()<b.r)n++;else break;}if(n===3){hid=true;break;}}if(!hid)keep.push(i);}
+  if(keep.length*3===P.count)return g;const o=new THREE.BufferGeometry();for(const k in g.attributes){const a=g.attributes[k],s=a.itemSize,A=new a.array.constructor(keep.length*3*s);keep.forEach((i,j)=>{for(let q=0;q<3*s;q++)A[j*3*s+q]=a.array[i*s+q];});o.setAttribute(k,new THREE.BufferAttribute(A,s,a.normalized));}return o;}
 /* valmis osalista ulkoasulle: yhdistetyt geometriat (nivel, materiaali, rooli) + hiusten lähdeosat */
-function skinGeo(i){i=skN(i);let G=SKIN_GEO.get(i);if(G)return G;const X=skCtx(i);SKINS[i].b(X);const M=new Map(),hair=[];
+function skinGeo(i){i=skN(i);let G=SKIN_GEO.get(i);if(G)return G;const X=skCtx(i);SKINS[i].b(X);skTrim(X);skSoft(X);const M=new Map(),hair=[];
   for(const me of X.L){const u=me.userData;if(u.r==='h'){hair.push(me);continue;}me.updateMatrix();me.matrixWorld.copy(me.matrix);const k=u.j+'|'+u.r+'|'+me.material.uuid;let e=M.get(k);if(!e)M.set(k,e={j:u.j,r:u.r,m:me.material,cast:true,recv:false,list:[]});e.list.push(me);}
-  G={parts:[...M.values()].map(e=>({j:e.j,r:e.r,m:e.m,geo:bmBuild(e).geometry})),hair,hm:new Map()};for(const h of hair){h.updateMatrix();h.matrixWorld.copy(h.matrix);if(h.parent)h.parent.remove(h);}SKIN_GEO.set(i,G);return G;}
+  G={parts:[...M.values()].map(e=>({j:e.j,r:e.r,m:e.m,geo:/[bmln]/.test(e.r)&&e.j==='head'?skCull(bmBuild(e).geometry,X.L.filter(q=>q.userData.j==='head'&&q.userData.r===e.r)):bmBuild(e).geometry})),hair,hm:new Map()};for(const h of hair){h.updateMatrix();h.matrixWorld.copy(h.matrix);if(h.parent)h.parent.remove(h);}SKIN_GEO.set(i,G);return G;}
 /* rakentaa (tai vaihtaa) ulkoasun hahmon niveliin. f.skin = järjestysnumero */
 function skinBuild(f,i){i=skN(i);const G=skinGeo(i);if(f.skinM)for(const m of f.skinM)if(m.parent)m.parent.remove(m);f.skin=i;f.skinM=[];f.cloth=[];f.skX=[];f.skA=[];f.skW=[];f.skB=[];f.skU=[];f.skM=[];f.skN=[];
   for(const p of G.parts){const me=new THREE.Mesh(p.geo,p.m);me.castShadow=true;me.userData.skin=1;f[p.j].add(me);f.skinM.push(me);if(p.r==='c')f.cloth.push(me);if(p.r==='x'||p.r==='l')f.skX.push(me);if(p.r==='w')f.skW.push(me);if(p.r==='b')f.skB.push(me);if(p.r==='m'||p.r==='n'){(p.r==='m'?f.skM:f.skN).push(me);me.visible=false;}if(p.r==='u'){f.skU.push(me);me.visible=false;}if(p.r==='a'){f.skA.push(me);me.visible=false;}if(p.r==='c'&&p.j==='rig')f.torso=me;}
   f.hairTop=G.hair.map(h=>{const c=h.clone();c.matrixWorld.copy(h.matrixWorld);return c;});f.hairM=null;skinHair(f);return f;}
 /* näkyvät hiukset yhdeksi kappaleeksi (haarniskan huppu/kypärä piilottaa osan: models.js buildArmorBase muuttaa hairTop[].visible) */
 function skinHair(f){if(!f.skinM)return;const G=skinGeo(f.skin),key=f.hairTop.map(h=>h.visible?1:0).join('');for(const m of f.hairM||[]){if(m.parent)m.parent.remove(m);const q=f.skinM.indexOf(m);if(q>=0)f.skinM.splice(q,1);}f.hairM=[];
-  let L=G.hm.get(key);if(!L){const M=new Map();for(const h of f.hairTop){if(!h.visible)continue;let e=M.get(h.material.uuid);if(!e)M.set(h.material.uuid,e={m:h.material,cast:true,recv:false,list:[]});e.list.push(h);}L=[...M.values()].map(e=>({m:e.m,geo:bmBuild(e).geometry}));G.hm.set(key,L);}
+  let L=G.hm.get(key);if(!L){const M=new Map();for(const h of f.hairTop){if(!h.visible)continue;let e=M.get(h.material.uuid);if(!e)M.set(h.material.uuid,e={m:h.material,cast:true,recv:false,list:[]});e.list.push(h);}const vis=f.hairTop.filter(h=>h.visible);L=[...M.values()].map(e=>({m:e.m,geo:skCull(bmBuild(e).geometry,vis)}));G.hm.set(key,L);}
   for(const p of L){const me=new THREE.Mesh(p.geo,p.m);me.castShadow=true;me.userData.skin=1;f.head.add(me);f.hairM.push(me);f.skinM.push(me);}}
 /* vaatteen materiaali: haarniskan värinen tai ulkoasun oma */
 function clothMat(id,skin){return id?smat(armorCloth(id)):skF(SKINS[skN(skin)].cloth);}

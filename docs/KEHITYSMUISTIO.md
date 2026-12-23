@@ -1253,6 +1253,20 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.67 = m0.24 (uusi keho, villa ja turkis, haarniskat, selkätavarat, Mega-grafiikan reiluus, 23.12.)
+- **Hiukset** (käyttäjä: "Pallomaisuuspoisehdotuksesi on hyvä lisää kaikki nää peliin"): `skSoft(X)` (skins.js) kaikille ulkoasuille. Piilossa olevat tahkot pois `skCull` → hahmo ei vanhaa raskaampi (Erämies 6612 → n. 5400 kolmiota).
+- **Keho** (käyttäjä: "luonnollisempi", "kädet irralliset, venytä olkapäätä samaksi kehoksi"): vartalo, hartiat ja olkapäät yhtenä pintana `skRows`/`skShellGeo`; olkavarsi alkaa hartian sisältä nivelen kohdalta (`skArmR`/`skArmX`), joten sauma pysyy piilossa joka asennossa.
+  Nivelet, pituus ja animaatiot ennallaan. `skTrim` katkaisee hihnat hartialinjaan. Hylätyt välivaiheet: viitta hartioilla, munamaiset olkapäät, irralliset kädet.
+- **Vaalea villa/turkis** (käyttäjä): `skWoolGeo`/`SK_WOOL`: kaulus, hihansuut, saappaat; hupun reuna, haarniskojen kaulukset ja hihat, karhuntaljan reuna. Väri ulkoasun mukaan (`wool`).
+- **Haarniskat uusiksi:** kuoret kehon omista riveistä `skShell(paksuus,y0,y1,leveysraja,levitys,etu)` → istuvat aina. Olkasuojat kehossa kiinni `armorPad` (ryhmä `f.rig`:ssä, seuraa kättä vain `PAD_X` 12 % / `PAD_Z` 25 %; käyttäjä: "heiluu liikaa käsien mukana").
+- **Selkätavarat** (käyttäjä: "selkä liian täynnä", "kuokka ja lapio väärin päin", "ei saa mennä toistensa läpi", "nauha pintaa myöten", "kyykky ja uiminen"): enintään kilpi + yksi pitkä esine (viimeksi kädessä ollut `BACK_H`/`backPick`) + vasara vyöllä.
+  Järjestys kehosta ulospäin hihna → pitkä/jousi → kilpi, etäisyys mitataan esineen muodosta (`put`, backBuild). Terät selän tasossa (`backPose`). Hihna kehon pintaa pitkin `strapZ`. Liike `backLive` (vasaran heilahdus, kyynärpäät kiertävät kilven,
+  uinnissa tavarat alas ja irti niskasta) – sama omalle ja muille pelaajille. Piikivikirveen nahkasidokset olivat 0,5 m irti terästä (vanha vika) → korjattu.
+- **Reiluus** (käyttäjä: "mega ja gigagrafiikat ei vaikuta peliin eli hitboxit"): kaksi vuotoa korjattu (KORJAUKSET 257). Mittaus `tools/megatest.mjs` (`MEGA REILU OK`): törmäykset, luonto, maa, tähtäys, pääosuma, mitat ja 12 s pelin kulku samat tasoilla 0–3.
+  **Aja, kun mega.js, mallit, tähtäys tai osumat muuttuvat.**
+- **Olennot mitattu** (käyttäjä: "varmista määrä, spawnaus ja aggrot"): 9 biomia, 5 min päivä + yö: päivällä 10–12 ja vihollisia vain Kalmannummella ja Aarnimetsässä (0–2), yöllä 18 (Aarnimetsä 22), synty ≥ 19 m (yö) / ≥ 37 m (päivä);
+  hiisi, kalmo ja yösusi hyökkäävät, päiväsusi ja karju vasta lyötynä, peura pakenee, karhu hyökkää. Ei muutoksia.
+
 ### v4.66 = m0.23 (pääukon jalat, 23.12.)
 - Käyttäjä: "Päivitä päähahmoa vain suunnitelmasi jalat siihen" → Erämies (js/skins.js) sai hienosta ehdotuksesta VAIN jalat: nutun helma reisillä koristereunoin (`skHem`, piilossa haarniskan kanssa)
   ja saappaiden nyörit (rooli `w`: piilossa metallihaarniskan alla). Pää, vartalo ja kädet ennallaan. Kuva: `docs/ehdotukset/paahahmo_jalat.jpg`.

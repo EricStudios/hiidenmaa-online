@@ -57,7 +57,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
     g.position.set(x,(st.f&4)?y-.2:y,z);g.rotation.y=npAng(a.r,b.r,k);
     {const hk=st.h+(st.hx?'#'+st.hx:'');if(hk!==o.heldKey){if(o.held)o.held.parent.remove(o.held);o.held=null;o.heldId=st.h;o.heldKey=hk;o.rig=null;if(st.h&&ITEMS[st.h]){try{o.held=npHeldMesh(o,st.h,st.hx);(ITEMS[st.h].cat==='bow'||(o.rig&&o.rig.reel)?F.handL:F.hand).add(o.held);}catch(e){o.held=null;}}}}   /* v4.56 vavan osat, kalan koko, virveli vasemmassa kädessä */
     if(st.a!==o.ar){o.ar=st.a;const [aid,ao]=st.a.split('#');try{buildArmor(F,ITEMS[aid]?aid:null,+ao||0);const cm=clothMat(ITEMS[aid]?aid:null,F.skin);for(const m of F.cloth)m.material=cm;}catch(e){}}   /* v4.51 koristeltu panssari 'id#koriste' näkyi muille ilman panssaria (KORJAUKSET 211) */
-    npAnim(o,st.f,dt);npLife(o,st,dt);npSwim(o,st,dt);if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
+    npAnim(o,st.f,dt);npLife(o,st,dt);npSwim(o,st,dt);if(o.bk)backLive(o.f,o.bk,o.bkH,o.spd||0,o.ph||0,(o.swS&&o.swS.k)||0,!(st.f&(16|512|1024)));if(typeof npFx==='function')npFx(o,st,dt);if(typeof nsNpPose==='function')nsNpPose(o,st.f);if(st.f&16)npDeathStep(o,st,dt);npTagVis(o,dt);}}   /* v4.50 tehosteet ja asennot (netpvp.js) */
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */

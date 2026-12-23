@@ -237,8 +237,8 @@ function updatePlayer(dt){
       _qh.invert().multiply(_qd);offMesh.quaternion.identity().slerp(_qh,P.blockK);offMesh.position.set(0,0,P.blockK*.0);}
     else offMesh.quaternion.identity();}
   // vyöllä roikkuva vasara heiluu askelten tahdissa ja kallistuu hieman taakse juostessa
-  if(backHang){const hv2=Math.hypot(P.vel.x,P.vel.z);backHang.rotation.x=.05+Math.min(.22,hv2*.022)+Math.sin(P.walkPh*2)*.05*Math.min(1,hv2/4);/* > 0 = varren alapää taaksepäin, ei vartalon sisään */backHang.rotation.z=Math.sin(P.walkPh)*.06*Math.min(1,hv2/4);}
   swimPoseMe(dt);   // v4.65 uinti (poses.js)
+  backLive(fig,backG,backHang,P.sit?0:Math.hypot(P.vel.x,P.vel.z),P.walkPh,SWS.k||0,!(P.drawK>.01||P.blockK>.01||P.swing>0));   // v4.67 (state.js)
   limbCapture();   // v2.88 raajojen paikat (seuraavan ruudun törmäykseen)
   fig.g.visible=camDist>1.8;
   // torch light

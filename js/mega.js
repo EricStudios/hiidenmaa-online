@@ -15,7 +15,9 @@ function megaLvl(){return MEGA.fail||!SET.mega?0:!MG2||!SET.megaTex?1:!SET.giga?
 /* parannettu geometria → alkuperäinen. Raycast (rakentaminen, suoja, kamera) käyttää aina alkuperäistä → pelattavuus ei muutu. */
 const MG_BACK=new WeakMap(),MG_FWD=new WeakMap(),MG_KEY=new Map();
 const mgBase=g=>MG_BACK.get(g)||g;
-{const rc=THREE.Mesh.prototype.raycast;THREE.Mesh.prototype.raycast=function(r,h){const g=this.geometry,b=g&&MG_BACK.get(g);if(!b)return rc.call(this,r,h);this.geometry=b;try{rc.call(this,r,h);}finally{this.geometry=g;}};}
+{const rc=THREE.Mesh.prototype.raycast;THREE.Mesh.prototype.raycast=function(r,h){const g=this.geometry,b=g&&MG_BACK.get(g);if(!b)return rc.call(this,r,h);this.geometry=b;try{rc.call(this,r,h);}finally{this.geometry=g;}};
+ /* v4.67 myös mitat (Box3.setFromObject: palkin korkeus, tähtäyslieriö barH, pudotetun esineen lepokorkeus) aina alkuperäisestä mallista */
+ const eb=THREE.Box3.prototype.expandByObject;THREE.Box3.prototype.expandByObject=function(o){const g=o.geometry,b=g&&MG_BACK.get(g);if(!b)return eb.call(this,o);o.geometry=b;try{return eb.call(this,o);}finally{o.geometry=g;}};}
 const _mgA=new THREE.Vector3(),_mgB=new THREE.Vector3(),_mgC=new THREE.Vector3();
 /* sileät normaalit: samassa kohdassa olevien kärkien normaalien keskiarvo (ei-indeksoitu geometria) */
 function mgSmooth(g){g.computeVertexNormals();const p=g.attributes.position,n=g.attributes.normal,M=new Map(),K=new Array(p.count);for(let i=0;i<p.count;i++){const k=Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);K[i]=k;let e=M.get(k);if(!e)M.set(k,e=[0,0,0]);e[0]+=n.getX(i);e[1]+=n.getY(i);e[2]+=n.getZ(i);}

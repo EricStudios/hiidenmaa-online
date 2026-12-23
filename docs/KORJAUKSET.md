@@ -1671,3 +1671,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 256. Vieras ei saa arkkuja auki: "Isäntä ei vastannut" (→ korjattu v4.65)
 - **Syy:** uusi ulkoasuviesti käytti nimeä `lk`, joka oli jo rakennusosien varausviesti (networld.js). net.js käsitteli sen ensin, joten varaus ei koskaan mennyt perille.
 - **Ratkaisu:** ulkoasu on `{t:'look'}`. tarkistus.mjs v4.65 vertaa net.js:n käsittelemiä viestinimiä muiden tiedostojen nimiin. **Uusi viesti → tarkista ensin `grep "'nimi'" js/net*.js`.**
+
+## 257. Mega-grafiikka muutti pääosuman aluetta (→ korjattu v4.67)
+- **Syy:** `headShot` mittasi pään näkyvästä mallista (`Box3.setFromObject`), ja Mega-mallit ovat hieman eri kokoisia (enimmillään 14,5 mm). Yhdistetyt kivet (`mergeStatics`) ottivat tähtäyssäteen Mega-mallista.
+- **Ratkaisu:** pään alue talteen olennon syntyessä `headParts`/`headBox` (state.js), `Box3.expandByObject` käyttää alkuperäistä geometriaa (mega.js `MG_BACK`), yhdistetyn meshin `raycast` pois. Tarkistus `tools/megatest.mjs`.
+- **Mittausvinkki:** kahden ajon vertailu vaatii siemennetyn `Math.random`in, pysäytetyn pääsilmukan ja omat satunnaisluvut three.js:lle (UUID:t kuluttavat samoja lukuja, jolloin vain arpajärjestys vaihtuu).
+
+## 258. Selkäesineet menivät toistensa läpi ja sojottivat taaksepäin (→ korjattu v4.67)
+- **Syy:** jokaisella esineellä oli käsin annettu paikka; terän leveä puoli oli kohti selkää (kuokka, lapio), ja vasara oli samassa kohdassa kuin varret, kilpi ja vyöpussi.
+- **Ratkaisu:** `backBuild` mittaa esineen (`put`) ja pinoaa ne järjestyksessä; `backPose` antaa vain suunnan (y:n z-osa 0 = terä litteänä; miekalla lappeen suunta on toinen). Tarkistusrivi käy läpi kaikki yhdistelmät.
+- Uusi ase, kilpi tai haarniska: ei omia lukuja, vain `ARMOR_BACK` (selän ulkonema) uudelle haarniskalle.
