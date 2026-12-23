@@ -61,8 +61,8 @@ function heldPick(K,id){const [m,e]=HELD_MET[id],R=.45,A=.98,n=K.q?14:8,P=[];K.s
   K.arc(P,.8,i=>{const c=Math.abs(-1+2*(i+.5)/n);return c>.72?e:m;});
   if(id==='hakku'){K.box('sock',.09,.1,.09,0,0,.715);K.lash(.715,.1);}else{K.box('sock',.096,.12,.11,0,0,.715);K.rivets(.715,0,.05);}K.rod('strap',.6,.63,.038,.038,8);}
 function heldSword(K,id){const [m,e]=HELD_MET[id],L=id==='miekka'?.85:1,hi=id==='hiidenmiekka',g=hi?'sock':'brass';K.rod('lea',-.015,.142,.027,.029,8);for(const z of [.03,.095])K.rod('strap',z-.005,z+.005,.0335,.0335,8,0,0,3);
-  K.rod(g,-.03,-.012,.036,.036,8);K.ball(g,0,0,-.045,.036,.7,8,4);K.box(g,.2,.052,.042,0,0,.163);for(const s of [-1,1]){K.box(g,.075,.046,.036,s*.127,0,.173,0,0,s*-.3);}
-  K.blade(m,e,[[.183,0,.05,.017],[.18+L*.55,0,.047,.0155],[.18+L-.15,0,.041,.013],[.18+L,0,0,0]],.36,1);if(hi)for(const [i,z] of [.34,.5,.66].entries())K.box('hiisiE',.026,.036,.05,0,0,z,0,0,i%2?.6:-.6);}
+  K.rod(g,-.03,-.012,.036,.036,8);K.ball(g,0,0,-.045,.036,.7,8,4);K.box(g,.052,.2,.042,0,0,.163);for(const s of [-1,1]){K.box(g,.046,.075,.036,0,s*.127,.173,s*.3);}   /* v4.74 käyttäjä: terä ja väistin pystyyn (terän reuna ylös–alas, lyönti osuu terällä) */
+  K.blade(m,e,[[.183,0,.05,.017],[.18+L*.55,0,.047,.0155],[.18+L-.15,0,.041,.013],[.18+L,0,0,0]],.36);if(hi)for(const [i,z] of [.34,.5,.66].entries())K.box('hiisiE',.036,.026,.05,0,0,z,i%2?.6:-.6);}
 const HELD={
   kirves:heldAxe,piikivikirves:heldAxe,kuparikirves:heldAxe,rautakirves:heldAxe,hakku:heldPick,kuparihakku:heldPick,rautahakku:heldPick,miekka:heldSword,rautamiekka:heldSword,hiidenmiekka:heldSword,
   /* lehden muotoinen keihäänkärki putkessa, sidos ja nahkaote keskellä */

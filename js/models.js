@@ -77,8 +77,8 @@ function makeHumanoid(o){
   const head=new THREE.Group();head.position.set(0,hip+.76*s,0);g.add(head);const hs=(o.headS||1)*s,eyes=[];
   if(!o.noHead){tube(head,.06*s,.07*s,.14*s,o.skel?mB:mS,0,.02*s,0,1,1,seg);rnd(head,0,.28*hs,0,.2*hs,mS,.92,1.08,1,o.flat?6:12);
     if(o.eyes){const em=new THREE.MeshBasicMaterial({color:o.eyes});for(const x of [-.075,.075])eyes.push(rnd(head,x*hs,.3*hs,.17*hs,.032*hs,em,1,.8,.6,6));}}   // v1.90: silmät talteen (pomon silmien leimahdus)
-  g.traverse(m=>{if(m.isMesh)m.castShadow=true;});
-  return{g,legL,legR,kneeL,kneeR,armL,armR,elbowL,elbowR,head,torso,hand,handL,s,eyes,biped:true,human:true};
+  g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.userData.hb=1;}});   /* hb = perusrunko (megamobs.js korvaa sen Gigan uusissa olennoissa) */
+  return{o,g,legL,legR,kneeL,kneeR,armL,armR,elbowL,elbowR,head,torso,hand,handL,s,eyes,biped:true,human:true};
 }
 // Yksityiskohtaiset eläimet (v0.72, pelaajahahmon tyyli): pyöreä runko (rinta, keskivartalo, lantio, vaaleampi vatsa), kaula, pää
 // kuono-osineen, silmät, korvat, nivelletyt jalat (reisi, polvi, sääri, kavio/tassu) ja häntä. Rajapinta kuten makeQuad
@@ -186,7 +186,7 @@ function makeAnimal(o){
   let nkE=hl*1.2;for(let e=0;e<=hl*1.2;e+=.02*s){let lo=9;for(let a=0;a<=aMax;a+=.05)lo=Math.min(lo,tipAt(a,e)[0]);if(lo<=.01){nkE=e;break;}}
   const nkTab=[];for(let a=0;a<=aMax+.001;a+=.05){const q=tipAt(a,nkE);nkTab.push([a,q[0],q[1]]);}
   const nt=nkO[1],nkRig={nt,hy,hz,uy,uz,E:nkE,ty0:nt.position.y,tz0:nt.position.z,len:nt.geometry.parameters.height};
-  return{g,legs,head,body,tail:tl,s,quad:true,animal:true,hop:k==='hare',nk,nkTab,nkRig};
+  return{o,g,legs,head,body,tail:tl,s,quad:true,animal:true,hop:k==='hare',nk,nkTab,nkRig};
 }
 // v0.85 Metso (maassa kävelevä kanalintu): tumma runko, vihreähohtoinen rinta, punainen kulmanaru, vaalea nokka, viuhkapyrstö,
 // siivet (ryhmät räpyttelyä varten) ja kaksi nivelletöntä jalkaa. Rajapinta: g, legs[2], head, body, wings[2], tail, bird:true.

@@ -79,9 +79,9 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
   return hang;}
 /* v4.67 käyttäjä: selkätavarat kiinni selässä eri tilanteissakin – oma hahmo (player.js) ja muut (netplayers.js) samalla tavalla. v = vauhti, ph = askelvaihe, S = uinnin tila (poses.js).
    Juostessa vasaran varsi jää taakse ja kyynärpäät kiertävät kilven ja aseen; uidessa tavarat liukuvat hieman alas ja irti niskasta, jotta taakse kallistuva pää mahtuu. */
-/* v4.70 juoksussa taaksepäin heilahtava käsi kiertää selässä olevan kilven ja aseen (ARM_OUT rad, b = heilahdus taakse); kävellessä samaa liikettä vain vähän (ARM_OUT_W), juostessa ARM_OUT_R (v4.71 −20 %).
+/* v4.70 juoksussa taaksepäin heilahtava käsi kiertää selässä olevan kilven ja aseen (ARM_OUT rad, b = heilahdus taakse); kävellessä samaa liikettä vain vähän (ARM_OUT_W), juostessa ARM_OUT_R (v4.74 käyttäjä: vanha juoksu takaisin, sivuliikkeestä jää 5 %).
    Oma hahmo: tavoitekulmiin (player.js armOut), muut: lisäys joka ruutu nollatun kulman päälle. Ennen lisäys kertyi ruudusta toiseen (KORJAUKSET 270). */
-const ARM_OUT=1.29,ARM_OUT_W=.16,ARM_OUT_R=.8,armOut=(rx,k)=>ARM_OUT*clamp(rx/.45,0,1)*k;
+const ARM_OUT=1.29,ARM_OUT_W=.16,ARM_OUT_R=.04,armOut=(rx,k)=>ARM_OUT*clamp(rx/.45,0,1)*k;
 function backLive(F,G,hang,v,ph,sk,arms){const w=Math.min(1,v/4)*(1-sk);
   if(hang){hang.rotation.x=.05+Math.min(.5,v*.062)*(1-sk)+Math.sin(ph*2)*.05*w;/* > 0 = varren alapää taaksepäin, ei vartalon sisään */hang.rotation.z=.08+(Math.sin(ph)*.05+.34)*w;hang.position.y=HAM_BELT.y-.1*sk;hang.position.x=HAM_BELT.x+.05*w;hang.position.z=hang.userData.z0-.05*w;}
   const cy=G&&G.userData.cy;if(!cy)return;cy.position.set(0,-.15*sk+.85*(1-Math.cos(BACK_SW*sk)),.85*Math.sin(BACK_SW*sk));cy.rotation.x=-BACK_SW*sk;   /* kallistus vyön korkeudelta */
@@ -326,7 +326,7 @@ const _tmpV=new V3(),_tmpV2=new V3();
 
 /* ---------------- PARTICLES & FX ---------------- */
 const parts=[];const pGeo=new THREE.BoxGeometry(.12,.12,.12);
-function burst(x,y,z,color,n=8,sp=3){n=Math.round(n*PF);for(let i=0;i<n;i++){if(parts.length>90){const o=parts.shift();scene.remove(o.m);}const mg=typeof mfxShard==='function'?mfxShard(color):null,m=new THREE.Mesh(mg||pGeo,mat(color));m.position.set(x,y,z);if(mg)mfxTurn(m);   /* v4.72 Mega: sirut ja pisarat */scene.add(m);parts.push({m,vx:(Math.random()-.5)*sp,vy:Math.random()*sp,vz:(Math.random()-.5)*sp,t:.6+Math.random()*.4});}}
+function burst(x,y,z,color,n=8,sp=3){n=Math.round(n*PF);for(let i=0;i<n;i++){if(parts.length>90){const o=parts.shift();scene.remove(o.m);}const mg=typeof mfxShard==='function'?mfxShard(color):null;if(mg&&!i&&typeof gpBurst==='function')gpBurst(x,y,z,color,n,sp);const m=new THREE.Mesh(mg||pGeo,mat(color));m.position.set(x,y,z);if(mg)mfxTurn(m);   /* v4.72 Mega: sirut ja pisarat */scene.add(m);parts.push({m,vx:(Math.random()-.5)*sp,vy:Math.random()*sp,vz:(Math.random()-.5)*sp,t:.6+Math.random()*.4});}}
 // Kipinät ja savu: kevyet, nousevat hiukkaset tulille ja soihduille (ei painovoimaa). kind: 'spark' | 'smoke'.
 const embers=[],emPool=[],emGeo=new THREE.SphereGeometry(1,5,4);
 function emitEmber(x,y,z,kind){if(embers.length>70*PF||Math.random()>PF)return;const sp=kind==='spark',stm=kind==='steam',c=sp?(Math.random()<.5?0xffb43a:0xff7a1a):stm?0xe4e8ec:0x6a6560;   // v3.02 steam: padan höyry

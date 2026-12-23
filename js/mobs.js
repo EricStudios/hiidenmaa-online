@@ -60,7 +60,7 @@ function figYlimys(){
   // repaleinen viitta (heiluu) ja ketjut
   [[-.17,1.05],[0,1.2],[.17,1.0]].forEach(([x,h],i)=>swayAdd(f,prt(T,.2*s,h*s,.02*s,i%2?red2:red,x*s,(.33-h/2)*s,-.16*s,.1,0,(i-1)*.05),.06,1.2+i*.25));
   // miekka
-  const sw=f.hand;prt(sw,.05*s,.025*s,.95*s,steel,0,-.02*s,.55*s);prt(sw,.24*s,.04*s,.05*s,bronze,0,-.02*s,.07*s);prt(sw,.035*s,.035*s,.16*s,SM(0x3a2a1c),0,-.02*s,-.02*s);rnd(sw,0,-.02*s,-.11*s,.03*s,bronze,1,1,1,6);
+  const sw=f.hand;prt(sw,.025*s,.05*s,.95*s,steel,0,-.02*s,.55*s);prt(sw,.04*s,.24*s,.05*s,bronze,0,-.02*s,.07*s);   /* v4.74 terä pystyssä kuten pelaajalla */prt(sw,.035*s,.035*s,.16*s,SM(0x3a2a1c),0,-.02*s,-.02*s);rnd(sw,0,-.02*s,-.11*s,.03*s,bronze,1,1,1,6);
   return f;}
 // Kalmo: luurankosoturi – hehkuvat syaanit silmät, repaleinen lannevaate, ruostunut olkalevy ja kirves
 function figKalmo(){

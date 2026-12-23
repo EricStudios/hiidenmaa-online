@@ -492,7 +492,7 @@ function uwMouthBubble(){const hx=P.pos.x+Math.sin(P.yaw)*.18,hz=P.pos.z+Math.co
   uwPush(UWF.mouth,hx+(Math.random()-.5)*.15,hy,hz+(Math.random()-.5)*.15,{v:1+Math.random()*.5,w:Math.random()*TAU});}
 function uwFlush(L){const p=L.p;for(let i=0;i<L.n;i++){const q=L.a[i];if(q){p[i*3]=q.x;p[i*3+1]=q.y;p[i*3+2]=q.z;}else{p[i*3]=0;p[i*3+1]=-999;p[i*3+2]=0;}}L.m.geometry.attributes.position.needsUpdate=true;L.m.visible=L.a.length>0;}
 function updateWaterFx(dt){const wy=water.position.y,uw=CAM_UW>0&&!P.inDun,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
-  {const el=document.getElementById('uwTint');if(el){const o=uw?.18+.62*sstep(1,30,CAM_UW):0;if(el._o!==o){el._o=o;el.style.opacity=o.toFixed(3);}}}
+  {const el=document.getElementById('uwTint');if(el){const tg=uw?.18+.62*sstep(1,30,CAM_UW):0,p0=el._o||0;let o=lerp(p0,tg,kExp(9,dt));if(Math.abs(o-tg)<.004||P.inDun)o=tg;if(el._o!==o){el._o=o;el.style.opacity=o.toFixed(3);}}}
   {const el=document.getElementById('drownV');if(el){const D=pDeath;let o=Math.min(1,(P.drownT||0)/1.5)*.75,full=0;if(D&&D.water)full=sstep(.3,3.6,D.t);if(state==='dead'&&D&&D.water)full=1;
     const v=(o+full*.25).toFixed(3)+'|'+full.toFixed(3);if(el._v!==v){el._v=v;el.style.opacity=Math.max(o,full).toFixed(3);el.style.background=full>0?`rgba(0,6,12,${(full*.92).toFixed(3)})`:'transparent';}}}
   // suun kuplat: hukkuessa ~5/s

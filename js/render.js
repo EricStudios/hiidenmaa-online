@@ -312,7 +312,14 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         N=normalize(cross(dFdx(vW),dFdy(vW)));if(N.y<0.)N=-N;   /* tasaiset tahkot */
         #endif
         float shore=smoothstep(0.,.35,d);
-        if(!gl_FrontFacing){vec3 up=mix(uShal*1.7,uSkyHor,.25)*(uAmbC+uSunC*.35);gl_FragColor=vec4(up,1.);
+        if(!gl_FrontFacing){vec3 up=mix(uShal*1.7,uSkyHor,.25)*(uAmbC+uSunC*.35);float ct=clamp(dot(-V,N),0.,1.),w=smoothstep(.52,.74,ct);   /* v4.74: ylhäällä (ikkuna w) pinnan läpi näkee – sama peitto kaikilla grafiikoilla */
+          #ifndef LOWPOLY
+          /* v4.74 pinta alta: taivas näkyy vain ylhäällä (kokonaisheijastus), viistosti pinta heijastaa tummaa vettä; aallot välkkyvät reunalla */
+          {float sh=pow(clamp(vn(vW.xz*1.3+uT*.5)*vn(vW.xz*2.1-uT*.4)*2.2,0.,1.),2.);vec3 L=uAmbC+uSunC*.35;
+           vec3 tir=mix(uShal,uDeep,.42)*L*(.95+sh*.5),win=mix(uShal*1.25,mix(uSkyHor,uSkyTop,ct*ct),.55)*L*(1.+sh*.35);up=mix(tir,win,w)+uSunC*pow(max(dot(-V,normalize(uSun)),0.),60.)*w*.5;}
+          #endif
+          float wa=1.-.5*smoothstep(.52,.74,clamp(-V.y,0.,1.));
+          gl_FragColor=vec4(max((up-fogColor*(1.-wa))/wa,vec3(0.)),wa);   /* tyhjän taivaan kohdalla sävy ennallaan, pinnan takana olevat kohteet näkyvät läpi */
           #include <fog_fragment>
           return;}
         float nv=max(dot(N,V),0.),fres=.02+.98*pow(1.-nv,5.);

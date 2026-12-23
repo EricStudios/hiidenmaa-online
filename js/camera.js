@@ -20,6 +20,12 @@ function deathCam(dt){const D=pDeath,c=D.c;
   camera.fov=lerp(camera.fov,65,dt*4);camera.updateProjectionMatrix();if(!D.ash||!D.pile)fig.g.visible=!(D.void&&t>1);}
 /* v2.88 kameran rako esteisiin (ennen 0,1 m) ja sivutarkistuksen säde; korkeuden seurannan nopeus */
 const CAM_GAP=.22,CAM_R=.2,CAM_TY_K=12.6,CAM_MIN=.1;let camSO=null;   // CAM_MIN: lähin etäisyys, kun seinä on aivan takana (hahmo piilossa alle 1,2 m)
+/* v4.74 (käyttäjä: välähdys, kun Gigalla menee veteen ja pois): kamera ei jää aallon pintaan. Pinnan kohdalla kuvan lähitaso leikkasi veden pois ja kirkas pohja välähti
+   paljaana, ja aallot vaihtoivat puolta monta kertaa sekunnissa. Nyt kamera on aina selvästi pinnan ylä- tai alapuolella: puoli camWS vaihtuu vasta CAM_WS_H m pinnan läpi ja
+   etäisyys pintaan on vähintään m (aallokossa enemmän). Sumu sakenee UWF_T s ja sävy (#uwTint) liukuu. Sama kaikilla grafiikoilla. KORJAUKSET 283. */
+let camWS=1,UWF_K=0;const CAM_WS_M=.16,CAM_WS_W=.12,CAM_WS_H=.05,CAM_WS_R=.55,UWF_T=.45;
+function camWaterSide(th){const c=camera.position,s=water.position.y+waveAt(c.x,c.z),d=c.y-s,m=CAM_WS_M+CAM_WS_W*(WV.a||0);if(th>s-m-.02)camWS=1;else if(d*camWS<-CAM_WS_H)camWS=-camWS;
+  const q=d*camWS;if(q<CAM_WS_R)c.y=s+camWS*(m+Math.max(0,q)*(1-m/CAM_WS_R));}
 function updateCamera(dt){
   if(typeof pDeath!=='undefined'&&pDeath&&!pDeath.water&&pDeath.c){deathCam(dt);return;}   // v2.73
   /* v2.18: kun pelaaja on kokonaan veden alla (P.subm), kamera liukuu pehmeästi lähimpään zoomiin (2,2 m) ja palaa, kun pää nousee pinnalle */
@@ -38,14 +44,14 @@ function updateCamera(dt){
   for(let n=0;n<16&&dh>CAM_MIN;n++){const x=tgt.x+dir.x*dh,y=tgt.y+dir.y*dh,z=tgt.z+dir.z*dh;let hit=false;for(const [ox,oy,oz] of [[0,0,0],[right.x,0,right.z],[-right.x,0,-right.z],[0,1,0],[0,-1,0]])if(pointBlocked(x+ox*CAM_R,y+oy*CAM_R,z+oz*CAM_R)){hit=true;break;}if(!hit)break;dh=Math.max(CAM_MIN,dh-.12);}
   camD=camD===null?dh:lerp(camD,dh,kExp((dh<camD?22:3.5),dt));const d=camD;
   camera.position.copy(tgt).addScaledVector(dir,d);
-  if(!P.inDun){const th=terrainH(camera.position.x,camera.position.z)+.35;if(camera.position.y<th)camera.position.y=th;}
+  if(!P.inDun){const th=terrainH(camera.position.x,camera.position.z)+.35;if(camera.position.y<th)camera.position.y=th;camWaterSide(th);}else camWS=1;
   camera.lookAt(tgt.x-dir.x,tgt.y-dir.y,tgt.z-dir.z);
   if(shakeAmt>0){camera.position.x+=(Math.random()-.5)*shakeAmt;camera.position.y+=(Math.random()-.5)*shakeAmt;shakeAmt=Math.max(0,shakeAmt-dt*1.5);}
   camera.fov=lerp(camera.fov,aim?52:65,dt*8);camera.updateProjectionMatrix();
   fig.g.visible=d>1.2;
   // v2.18: kamera menee pinnan läpi; veden alla sumu tihenee ja tummuu syvemmällä (ja yöllä), CAM_UW = syvyys (effects.js updateWaterFx)
-  {const cy=camera.position.y,s=P.inDun?-1e9:water.position.y+waveAt(camera.position.x,camera.position.z);CAM_UW=cy<s?s-cy:0;
+  {const cy=camera.position.y,s=P.inDun?-1e9:water.position.y+waveAt(camera.position.x,camera.position.z);CAM_UW=!P.inDun&&(camWS<0||cy<s)?Math.max(.01,s-cy):0;UWF_K=CAM_UW>0?Math.min(1,UWF_K+dt/UWF_T):0;
    if(CAM_UW>0){const k=sstep(0,28,CAM_UW),l=.25+.75*(typeof lightK==='number'?lightK:1);scene.fog.color.setRGB(lerp(.11,.01,k)*l,lerp(.33,.04,k)*l,lerp(.37,.06,k)*l);
-     scene.fog.near=0;scene.fog.far=lerp(30,9,k);scene.background.copy(scene.fog.color);
-     for(const o of [skyDome,stars,moon,sunDisc,sunGlow,cloudDeck,rain,snow])o.visible=false;for(const c of CLOUDS)c.visible=false;}}   // taivas ei näy pinnan läpi (environment palauttaa joka ruutu)
+     scene.fog.near=0;scene.fog.far=lerp(30,9,k)*(1+1.6*(1-UWF_K)*(1-UWF_K));scene.background.copy(scene.fog.color);
+     for(const o of [skyDome,horizonBand,stars,moon,sunDisc,sunGlow,cloudDeck,rain,snow])o.visible=false;for(const c of CLOUDS)c.visible=false;}}   // taivas ei näy pinnan läpi (environment palauttaa joka ruutu)
 }
