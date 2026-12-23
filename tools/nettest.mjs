@@ -167,11 +167,12 @@ try{
     await h.evaluate(()=>{sitStand();});}
   /* online 2.0 käyttäjä: "testaa että animaatiot näkyy kaikilla pelaajilla oikein" – lyönnit ja työliikkeet molempiin suuntiin oikean yhteyden yli */
   {const gid=await g.evaluate(()=>NET.id),bad=[];
-    const rec=id=>{window.__an={};clearInterval(window.__anT);window.__anT=setInterval(()=>{const o=NP.get(id);if(!o)return;const k=o.wk?o.wk.m:o.sg?'isku '+(o.sg.sd>0?'v':'o'):'';if(k)window.__an[k]=(window.__an[k]||0)+1;if(k&&Math.abs(o.f.head.rotation.x)>.9)window.__an.paa=o.f.head.rotation.x;},30);};
+    /* kirjataan piirretyistä ruuduista (testiselaimessa 2 FPS → ajastinnäyte menisi ohi) */
+    const rec=id=>{window.__an={};if(window.__anW)return;window.__anW=1;const a=npWork;npWork=function(o,st,dt){a(o,st,dt);const k=o.wk?o.wk.m:o.sg?'isku '+(o.sg.sd>0?'v':'o'):'';if(k)window.__an[k]=(window.__an[k]||0)+1;if(k&&Math.abs(o.f.head.rotation.x)>.9)window.__an.paa=o.f.head.rotation.x;};};
     for(const [A,B,id,nm] of [[h,g,hid,'isäntä→vieras'],[g,h,gid,'vieras→isäntä']]){await B.evaluate(rec,id);
       for(const m of ['plant','dig','raise','water']){for(let i=0;i<3;i++){await A.evaluate(m=>{workStart(m);},m);if(await W(B,m=>!!window.__an[m],m,2500))break;}}
       for(const s of [1,-1])for(let i=0;i<3;i++){await A.evaluate(s=>{P.work=null;P.atk=null;P.stam=100;P.swingSide=-s;startAttack();},s);if(await W(B,s=>!!window.__an['isku '+(s>0?'v':'o')],s,2500))break;}
-      await sleep(1500);const r=await B.evaluate(id=>{clearInterval(window.__anT);const o=NP.get(id);return [window.__an,!!(o&&(o.wk||o.sg))];},id);
+      await W(B,id=>{const o=NP.get(id);return o&&!o.wk&&!o.sg;},id,9000);const r=await B.evaluate(id=>{const o=NP.get(id);return [window.__an,!!(o&&(o.wk||o.sg))];},id);
       for(const m of ['plant','dig','raise','water','isku v','isku o'])if(!r[0][m])bad.push(nm+' '+m);if(r[0].paa)bad.push(nm+' pää '+r[0].paa);if(r[1])bad.push(nm+' jäi päälle');}
     ok('online 2.0 animaatiot: istutus, kaivuu, kuokka, kastelu ja lyönnit molemmilta puolilta näkyvät toiselle pelaajalle (isäntä ↔ vieras)',!bad.length||bad.join('; '));}
   /* v4.59 käyttäjä: pelaajan äänet muille (sama tiedosto, hiljempaa) eikä mitään kahdesti – isäntä ei soita vieraan osumaa/rakennusta itse, maailman tapahtumat (puu kaatuu, tömähdys) soi jokaisella itse, toistot eivät kaiu takaisin */

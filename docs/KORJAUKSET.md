@@ -1714,6 +1714,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 266. Muiden pelaajien pää kiertyi taakse, liike toistui kahdesti (→ korjattu online 2.0)
 - **Syy 1:** `head.rotation.x -= …` pehmennetyn arvon päälle joka ruudulla → kallistus kertyi. **Ratkaisu:** `wpSave`/`wpRestore` tallentaa ja palauttaa myös pään; kaikki lisäasennot niiden väliin.
 - **Syy 2:** tilan lippu on päällä vielä viiveen verran liikkeen loputtua → sama liike alkoi alusta. **Ratkaisu:** liike alkaa vain, kun vuorobitti (`TURN_BIT`) tai lyönnin puoli (`SIDE_BIT`) vaihtuu.
+- **Syy 3:** alle 5 FPS:n laitteella lyhyt liike alkoi ja loppui kahden ruudun välissä eikä näkynyt. **Ratkaisu:** liikkeen alku poimitaan tilaviestistä sen saapuessa (`npWorkEv` npStatessa), ja lähettäjä pitää lipun ainakin yhdessä viestissä (`P.workS`).
 - Testi: oma ja nukke rinnakkain samasta tilavirrasta (tarkistusrivi "online 2.0 työliikkeet") ja oikean yhteyden yli (nettest "online 2.0 animaatiot").
 
 ## 267. Giga-grafiikan vaakaraidat maassa ja efektien rae (→ korjattu online 2.0)

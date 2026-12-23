@@ -46,22 +46,25 @@ function workPose(F,held,S,W,dt,still){const K=W&&WORK_K[W.m],k=K?W.t/K.D:1,on=!
 
 /* ---------- OMA HAHMO ---------- */
 const WPS={};
-function workStart(m,c){if(!WORK_K[m])return;const y=c?clamp((c.y??terrainH(c.x,c.z))-P.pos.y,0,1):0;if(m==='plant'&&y>.2)m='planthi';const o=P.work;P.workN=(P.workN|0)^1;P.work={m,t:o&&o.m===m&&o.t>.3?.06:0,y};}   /* pohjassa pidetty nappi: seuraava liike jatkuu edellisestä */
+function workStart(m,c){if(!WORK_K[m])return;const y=c?clamp((c.y??terrainH(c.x,c.z))-P.pos.y,0,1):0;if(m==='plant'&&y>.2)m='planthi';const o=P.work;P.workN=(P.workN|0)^1;if(P.insp&&typeof inspectStop==='function')inspectStop();P.workS=WORK_N.indexOf(m)<<WORK_BIT|(P.workN?TURN_BIT:0);P.work={m,t:o&&o.m===m&&o.t>.3?.06:0,y};}   /* pohjassa pidetty nappi: seuraava liike jatkuu edellisestä */
 function workPoseMe(dt){const W=P.work;if(W){W.t+=dt;const hv=Math.hypot(P.vel.x,P.vel.z);if(W.t>=WORK_K[W.m].D||P.dead||P.swim||P.sit||P.flying||(P.atk&&P.atk.w&&P.atk.w.dmg)||P.insp||(WORK_K[W.m].hand&&hv>1.4))P.work=null;}
   WPS.off=!!offMesh;workPose(fig,heldMesh,WPS,P.work,dt,P.onGround&&!P.swim&&!P.sit&&Math.hypot(P.vel.x,P.vel.z)<.7);}
-const workFlags=()=>(P.work?WORK_N.indexOf(P.work.m)<<WORK_BIT|(P.workN?TURN_BIT:0):0)|(P.atk&&P.atk.side>0?SIDE_BIT:0)|(P.atk&&P.atk.aimP!=null?Math.round((clamp(P.atk.aimP,-.8,.8)+.8)/1.6*7)<<AIM_BIT:0);
+/* liike lähtee ainakin yhdessä tilaviestissä, vaikka se ehtisi loppua saman hitaan ruudun aikana (P.workS) */
+const workFlags=()=>{const s=P.workS|0;P.workS=0;return (P.work?WORK_N.indexOf(P.work.m)<<WORK_BIT|(P.workN?TURN_BIT:0):s)|(P.atk&&P.atk.side>0?SIDE_BIT:0)|(P.atk&&P.atk.aimP!=null?Math.round((clamp(P.atk.aimP,-.8,.8)+.8)/1.6*7)<<AIM_BIT:0);};
 
 /* ---------- MUUT PELAAJAT ---------- */
-function npWork(o,st,dt){const S=o.wpS||(o.wpS={}),kd=st.f>>WORK_BIT&7,m=WORK_N[kd]||'',key=m?m+(st.f&TURN_BIT?1:0):'';   /* vuorobitti vaihtuu joka liikkeellä → sama liike ei ala lopussa uudelleen */
-  if(m&&key!==o.wkK)o.wk={m,t:o.wk&&o.wk.m===m&&o.wk.t>.3?.06:0,y:m==='planthi'?.4:0};o.wkK=key;if(o.wk){o.wk.t+=dt;if(o.wk.t>=WORK_K[o.wk.m].D||st.f&(4|16))o.wk=null;}
+/* liikkeen alku poimitaan jo tilaviestistä (npState): hitaalla laitteella (alle 5 FPS) koko liike mahtuu kahden ruudun väliin ja jäisi muuten näkymättä. Alkaa NP_DELAY myöhemmin kuten muu liike */
+function npWorkEv(o,f,now){const kd=f>>WORK_BIT&7,wk=kd?kd+(f&TURN_BIT?8:0):0;if(wk&&wk!==o.qW)o.evW={kd,t:now+NP_DELAY};o.qW=wk;
+  if((f&512)&&!kd&&!(f&16)){const sd=f&SIDE_BIT?1:-1;if(sd!==o.qS)o.evS={sd,p:(f>>AIM_BIT&7)/7*1.6-.8,t:now+NP_DELAY};o.qS=sd;}else o.qS=0;}
+function npWork(o,st,dt){const S=o.wpS||(o.wpS={}),E=o.evW&&performance.now()>=o.evW.t?o.evW:null,m=E?WORK_N[E.kd]||'':'';   /* vuorobitti vaihtuu joka liikkeellä → sama liike ei ala lopussa uudelleen */
+  if(E)o.evW=null;const nw=!!WORK_K[m];if(nw)o.wk={m,t:o.wk&&o.wk.m===m&&o.wk.t>.3?.06:0,y:m==='planthi'?.4:0};if(o.wk){if(!nw)o.wk.t+=dt;if(o.wk.t>=WORK_K[o.wk.m].D||st.f&(4|16))o.wk=null;}
   S.off=!!o.off;workPose(o.f,o.held,S,o.wk,dt,!(st.f&(4|8|16|32768))&&o.spd<.7);}
 /* lyönti samoilla käyrillä kuin omalla (player.js swingKeys/spearPose/CHOP_K): kesto ja osumahetki esineen nopeudesta, puoli lipusta (vaihtuu joka lyönnillä) */
 const NPW_FIST={spd:.35};
-function npSwing(o,st,dt){const F=o.f,fl=st.f,d=ITEMS[o.heldId]||{},wk=fl>>WORK_BIT&7,on=!!(fl&512)&&!wk&&!(fl&16),sd=fl&SIDE_BIT?1:-1;let A=o.sg;
+function npSwing(o,st,dt){const F=o.f,fl=st.f,d=ITEMS[o.heldId]||{},wk=fl>>WORK_BIT&7,on=!!(fl&512)&&!wk&&!(fl&16),E=o.evS&&performance.now()>=o.evS.t?o.evS:null;let A=o.sg;
   /* puoli vaihtuu joka lyönnillä → sama lippu ei toista lyöntiä, vaikka se viipyy viiveen takia */
-  if(on)o.sgO=0;else if((o.sgO=(o.sgO||0)+dt)>.2)o.sgK=0;
-  if(on&&sd!==o.sgK){o.sgK=sd;const spd=(d.dmg&&d.spd)||(typeof FIST_W!=='undefined'?FIST_W.spd:0)||NPW_FIST.spd;A=o.sg={sd,t:0,dur:(spd+.2)/PCOMBAT,hit:spd*.55/PCOMBAT,p:((fl>>AIM_BIT&7)/7*1.6-.8),two:!!(d.chop||d.pick)&&!o.off&&!!o.held,sp:o.heldId==='keihas',n:0};A.frm=o.swW>.5&&o.sh?{h:o.sh.clone(),d:o.sd.clone()}:null;}
-  if(A){A.t+=dt;if(A.t>=A.dur&&!on||A.t>A.dur+.25)A=o.sg=null;}
+  if(E)o.evS=null;if(E&&!wk&&!(fl&16)){const sd=E.sd;const spd=(d.dmg&&d.spd)||(typeof FIST_W!=='undefined'?FIST_W.spd:0)||NPW_FIST.spd;A=o.sg={sd,t:0,dur:(spd+.2)/PCOMBAT,hit:spd*.55/PCOMBAT,p:E.p,two:!!(d.chop||d.pick)&&!o.off&&!!o.held,sp:o.heldId==='keihas',n:0};A.frm=o.swW>.5&&o.sh?{h:o.sh.clone(),d:o.sd.clone()}:null;}
+  if(A){if(E)A.t=0;else A.t+=dt;if(A.t>=A.dur&&!on||A.t>A.dur+.25)A=o.sg=null;}
   const a=!!A;o.swW=lerp(o.swW||0,a?1:0,kExp(a?28:7,dt));if(o.swW<.01){o.swW=0;o.sA=null;return;}
   if(A)o.sT=A.two;const w=o.swW,S=o.sgS||(o.sgS={});
   if(o.sT){if(!o.held||o.held.parent!==F.hand)return;/* kahden käden hakkuu: rig-koordinaatit kuten chopIK */
