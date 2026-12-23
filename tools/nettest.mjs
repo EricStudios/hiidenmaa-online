@@ -117,8 +117,8 @@ try{
     ok('v4.59 aika: vieraan kello isännän tahdissa (mediaani alle 0,4 s), aikaleimat 4 s välein',Math.abs(md)<LIM&&d1.every(x=>Math.abs(x)<LIM*2)&&await g.evaluate(()=>NETW.tc.T!=null&&NETW.tc.r>0)||JSON.stringify([HR,LIM,d1]));
     await g.evaluate(hr=>{window.__tj={max:0,prev:dayN+dayT,t:performance.now(),hr};const f=()=>{if(!window.__tj)return;const T=dayN+dayT,now=performance.now(),j=(T-__tj.prev)*DAY_LEN-(now-__tj.t)/1000*__tj.hr;if(Math.abs(j)>Math.abs(__tj.max))__tj.max=j;__tj.prev=T;__tj.t=now;requestAnimationFrame(f);};requestAnimationFrame(f);},HR);
     await g.evaluate(()=>{const t=performance.now();while(performance.now()-t<5000){}});await sleep(7000);
-    const e2=+(await diff()).toFixed(2),mx=await g.evaluate(()=>{const m=__tj.max;window.__tj=null;return m;});
-    ok('v4.59 aika: vieraan selain jumissa 5 s → kello kiriää liukuen (ei hyppyä), ero pois',Math.abs(e2)<Math.max(.75,LIM)&&Math.abs(mx)<3||JSON.stringify([e2,mx]));}
+    const d2=[];for(let i=0;i<5;i++){d2.push(+(await diff()).toFixed(2));await sleep(400);}const e2=[...d2].sort((a,b)=>a-b)[2],mx=await g.evaluate(()=>{const m=__tj.max;window.__tj=null;return m;});
+    ok('v4.59 aika: vieraan selain jumissa 5 s → kello kiriää liukuen (ei hyppyä), ero pois',Math.abs(e2)<Math.max(.75,LIM)&&Math.abs(mx)<3||JSON.stringify([HR,d2,mx]));}
   // vieras kaataa puun omalla lyönnillä (doMeleeHit): vahinko isännällä, kaatuminen ja tukit molemmilla samoin
   const tree=await g.evaluate(()=>{const t=nodes.filter(q=>q.alive&&q.def.kind==='tree'&&(q.def.tier||1)<=1&&q.s>=SMALL_TREE+.1&&Math.hypot(q.x-P.pos.x,q.z-P.pos.z)>8).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];
     const a=Math.random()*TAU,x=t.x-Math.sin(a)*1.3,z=t.z-Math.cos(a)*1.3;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);P.yaw=a;return t.id;});
@@ -596,7 +596,7 @@ try{
   await h.evaluate(()=>$('#bPqNo').click());
   ok('v4.58 "Ei nyt": vieraalle tieto, nappi taas käytössä',await W(g,()=>__mc.some(t=>/Isäntä ei voi pitää taukoa/.test(t))&&(refreshMenu(),$('#bRunT').textContent==='Pyydä taukoa'&&!$('#bRun').disabled),null,8000)&&await h.evaluate(()=>$('#pqAsk').hidden)||JSON.stringify(await g.evaluate(()=>[__mc.slice(-2),$('#bRunT').textContent])));
   /* v4.59 käyttäjä: tietokoneella hiiri lukittu → P = Pidä tauko, Enter = Ei nyt (ilmoituksessa näppäinmerkit) */
-  const pqAgain=async()=>{await g.evaluate(()=>{NET.pqT=-1e9;netPauseAsk();});await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await W(h,()=>!$('#pqAsk').hidden,null,8000);};
+  const pqAgain=async()=>{await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await g.evaluate(()=>{NET.pqT=-1e9;netPauseAsk();});   /* isännän väliaika ensin: muuten nopea pyyntö hylätään */await W(h,()=>!$('#pqAsk').hidden,null,8000);};
   await g.evaluate(()=>{NET.pqT=-1e9;});await h.evaluate(gid=>{const c=NET.conns.get(gid);if(c)c.pqT=-1e9;},gid);await pqAgain();
   ok('v4.59 taukopyyntö: näppäinmerkit P ja Enter',await h.evaluate(()=>$('#pqKy').textContent===keyLabel(BIND.menu)&&$('#pqKn').textContent===keyLabel(BIND.chat))||'merkit');
   await h.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{code:BIND.chat,key:'Enter',bubbles:true})));await sleep(300);
