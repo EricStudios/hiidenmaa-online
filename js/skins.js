@@ -158,7 +158,7 @@ const SKINS=[
   S('head',0,.41,-.015,.2,wo,1.02,.88,1.05,12,'h');for(let i=0;i<14;i++){const a=i/14*TAU;S('head',Math.sin(a)*.185,.405,Math.cos(a)*.192-.012,.045,i%2?wo:wo2,1,1.05,1,8,'h');}
   for(let i=0;i<10;i++){const a=i/10*TAU;S('head',Math.sin(a)*.13,.515,Math.cos(a)*.135-.015,.05,i%2?wo2:wo,1,.8,1,8,'h');}S('head',0,.585,-.015,.045,wo2,1.1,.9,1.1,8,'h');
   /* liivin etureunus, sangat, rengaspaidan helma */
-  for(const sd of [-1,1]){skB(X,lt,[sd*.055,.1,sd*.06,.76],.035,.003,.009,1);skB(X,skF(0x553930),[sd*.165,.1,sd*.165,.7],.06,.002,.007,0,1);}for(let i=0;i<4;i++)B('rig',.15,.018,.014,br,0,h+.22+i*.13,.148,0,0,0,'x');
+  for(const sd of [-1,1]){skB(X,lt,[sd*.055,.1,sd*.06,.76],.035,.003,.009,1);skB(X,skF(0x553930),[sd*.165,.1,sd*.165,.7],.045,.005,.008,0,1);}for(let i=0;i<4;i++)B('rig',.15,.018,.014,br,0,h+.22+i*.13,.148,0,0,0,'x');
   C('rig',.228,.238,.13,skF(0x8a9198,{metalness:.35,roughness:.55}),0,h+.01,0,1.18,.68,10,'x');skHem(X,skF(0x7f868d,{metalness:.35,roughness:.55}),.17,.112);
   for(let i=0;i<3;i++)for(const a of ['armL','armR'])C(a,.069-i*.002,.069-i*.002,.03,skF(0x6f767d,{metalness:.35,roughness:.55}),0,-.08-i*.09,0,1,1,8,'x');B('rig',.075,.065,.02,br,0,h+.1,.157);skPouch(X,skF(0x5a4028),lt,-.17,-.14,.42);skAcc(X,0x5e453c,0x8e8e8a,3);}},
 {id:'palmikko',n:'Palmikko',d:'Pitkä palmikko, metsänvihreä tunika ja nahkakorsetti',cloth:0x54634a,b(X){const {S,C,B,T}=X,h=SK_HIP,o={skin:0xf0c4a2,leather:0x5c3b22,fur:0x8f7f64,cloth:0x54634a,pant:0x4a3a2a,boot:0x4a3220,wool:0xcbbfa2,tt:.208,tb:.21,waist:.158,belt:.985,fw:.86,nose:.029,eye:.027,lash:1,brow:0x84693f,browH:.01,browA:.14,lip:0xb87a6a};
@@ -167,7 +167,7 @@ const SKINS=[
   for(let i=0;i<9;i++){const a=(i/8-.5)*2.5;S('head',Math.sin(a)*.17,.425+Math.cos(a)*.012,Math.cos(a)*.165,.04,i%2?b2:b,1.15,.85,1,8,'h');}
   for(let i=0;i<8;i++){const t=i/7;S('head',-.13-.05*Math.sin(t*2.6),.19-i*.058,-.13+.29*sstep(0,.55,t),.05-.012*t,i%2?b2:b,1,.9,1,8,'l');}T('head',.026,.012,lt,-.155,-.245,.165,Math.PI/2,0,0,TAU,'l');S('head',-.155,-.285,.166,.032,b,.9,1.3,.9,8,'l');
   /* korsetti nyöreineen, olkaimet ja helma */
-  C('rig',.19,.19,.3,skF(0x5c3b22),0,h,0,1,1,8,'x').geometry=skShell(.011,.13,.45,9,.004,0,X.R);C('rig',.19,.19,.3,skF(0x3c2616),0,h,0,1,1,8,'x').geometry=skShell(.017,.427,.457,9,0,0,X.R);   /* reuna kiertää koko vartalon rinnan alla */for(let i=0;i<4;i++){B('rig',.075,.01,.012,br,0,h+.21+i*.07,.1475,0,0,.5,'x');B('rig',.075,.01,.012,br,0,h+.21+i*.07,.1485,0,0,-.5,'x');}
+  C('rig',.19,.19,.3,skF(0x5c3b22),0,h,0,1,1,8,'x').geometry=skShell(.011,.13,.45,9,.004,0,X.R);C('rig',.19,.19,.3,skF(0x3c2616),0,h,0,1,1,8,'x').geometry=skShell(.0205,.427,.457,9,0,0,X.R);   /* reuna kiertää koko vartalon rinnan alla */for(let i=0;i<4;i++){B('rig',.075,.01,.012,br,0,h+.21+i*.07,.1475,0,0,.5,'x');B('rig',.075,.01,.012,br,0,h+.21+i*.07,.1485,0,0,-.5,'x');}
   for(const sd of [-1,1]){skB(X,lt,[sd*.135,.4,sd*.165,.76],.042,.003,.009,0,1);}skHem(X,skF(0x4a5841),.25,.118,skF(0x8a7755));
   for(const e of ['elbowL','elbowR']){C(e,.06,.053,.17,lt,0,-.19,0);for(let i=0;i<3;i++)C(e,.0655-i*.0023,.0655-i*.0023,.012,dk,0,-.13-i*.055,0);}for(const k of ['kneeL','kneeR'])for(let i=0;i<2;i++)C(k,.075,.074,.014,dk,0,-.27-i*.05,0);
   S('rig',-.2,h+.02,.08,.05,lt,1,1.3,.8,6);skPouch(X,lt,dk,-.165,-.14,.42);skAcc(X,0x54634a,0x8f7f64,4);}},
