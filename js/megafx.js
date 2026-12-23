@@ -34,7 +34,8 @@ const MGR={rt:null,cam:new THREE.PerspectiveCamera(),want:0,t:0,n:0},_mrP=new TH
 function mgReflFree(){if(MGR.rt){MGR.rt.dispose();MGR.rt=null;}WATER_U.uRef.value=null;WATER_U.uRefK.value=0;MGR.want=0;}
 /* onko vettä näkyvissä: maa veden alla jossain katseen suunnassa */
 function mgReflWant(){const c=camera.position;if(P.inDun||c.y<water.position.y+.15||typeof CAM_UW==='number'&&CAM_UW>0||!water.visible)return false;camera.getWorldDirection(_mrV);const a=Math.atan2(_mrV.x,_mrV.z);for(const r of [2,6,14,30,60,110,170])for(let i=-3;i<=3;i++){const b=a+i*.28;if(terrainH(c.x+Math.sin(b)*r,c.z+Math.cos(b)*r)<water.position.y-.05)return true;}return false;}
-function mgReflRender(w,h){const now=performance.now();if(now-MGR.t>300){MGR.t=now;MGR.want=mgReflWant();}if(!MGR.want){WATER_U.uRefK.value=0;return;}
+function mgReflRender(w,h){if(!SET.gigaRefl){if(MGR.rt||WATER_U.uRefK.value)mgReflFree();return;}   /* v4.73 oma asetus Giga-rivin alla */
+  const now=performance.now();if(now-MGR.t>300){MGR.t=now;MGR.want=mgReflWant();}if(!MGR.want){WATER_U.uRefK.value=0;return;}
   const rw=Math.max(8,w>>1),rh=Math.max(8,h>>1);if(!MGR.rt||MGR.rt.width!==rw||MGR.rt.height!==rh){if(MGR.rt)MGR.rt.dispose();MGR.rt=new THREE.WebGLRenderTarget(rw,rh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:true});}
   const y0=water.position.y,V=MGR.cam;V.near=camera.near;V.far=camera.far;V.fov=camera.fov;V.aspect=camera.aspect;V.position.set(camera.position.x,2*y0-camera.position.y,camera.position.z);camera.getWorldDirection(_mrV);_mrV.y*=-1;V.up.set(0,1,0).applyQuaternion(camera.quaternion);V.up.y*=-1;V.up.negate();V.lookAt(_mrT.copy(V.position).add(_mrV));V.updateMatrixWorld();V.projectionMatrix.copy(camera.projectionMatrix);
   WATER_U.uRefM.value.multiplyMatrices(V.projectionMatrix,V.matrixWorldInverse);

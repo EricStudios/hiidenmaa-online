@@ -1253,6 +1253,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.73 = m0.31 (23.12., iso versio 2.0) – veden peilikuva omaksi asetukseksi
+- **Käyttäjä:** veden peilikuva erilliseksi lisäasetukseksi Giga-valikon alle. `SET.gigaRefl` (oletus pois, `MEGA_X`), rivi `gigaSubHTML` Giga-rivin alla vain Gigan ollessa päällä, `gigaReflSet`; pois = `mgReflRender` ei piirrä ja puskuri vapautuu.
+  "Kaikki BETA-asetukset päälle" kytkee myös tämän. Uusi Gigan lisäasetus → sama rivilaatikko.
+
 ### v4.72 = m0.30 (23.12., iso versio 2.0) – realistinen Mega
 - **Käyttäjä:** kuvassa maan kuvio toistuu ja näyttää huonolta → satunnaisuutta ja tasausta kaikkiin kuvioihin; realistiset värit (ei niin vihreä), heijastukset, olennot, esineet, pudonneet esineet, hiukkaset, vaihtelevat kivet
   ja malmit muotoineen, valonsäteet. **PÄÄTÖS:** muutokset koskevat vain Mega-asetuksia (poikkeus: toiston poisto myös tavallisen pelin maasta); nopeudesta ei tarvitse Megassa välittää.
