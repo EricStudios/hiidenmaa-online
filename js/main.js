@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.63';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.69';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -418,7 +418,7 @@ function update(dt){
   playTime+=dt;if(!lkT){dayT+=td/DAY_LEN;if(dayT>=1){dayT-=1;dayN++;msg(`Päivä ${dayN}`);}}
   const wasNight=isNight();
   updatePlayer(dt);updateEffects(dt);updateDungeons(dt);updateStory(dt);oddTick(dt);   /* v3.89 Hiiden koetukset */
-  if(!fz){updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);survival(td);resinTick(dt,td);fishTick(dt);tkTick(dt);}   /* v3.06 onkiminen (fish.js) */
+  if(!fz){updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);survival(td);resinTick(dt,td);fishTick(dt);tkTick(dt);farmAimTick(dt);}   /* v3.06 onkiminen (fish.js) */
   if(!lkT){if(td>dt)weather.until-=td-dt;updateWeather();}else weather.until=Math.max(weather.until,playTime+1);
   updateEnvironment(dt);updateCamera(dt);updateBenchRings();updateChunkVis();updateGrass();
   if(state==='play'){lookTarget=findInteract();updateGhost();}else if(ghost)ghost.visible=false;repairTick(dt);   /* v3.97 korjattavan kohteen ääriviiva (building.js) */
@@ -531,6 +531,7 @@ function frame(now){
   if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
+    if(typeof oddHintTick==='function')oddHintTick(dt);
     if(typeof tutTick==='function')tutTick(dt);   // v2.71 opastus ja kertavinkit
     if(state==='dead'){if(typeof netDeadStep==='function'&&!netFrozenM())netDeadStep(Math.min(wstepMax(),raw));deathTick(dt);}   // v2.73 kaatuminen, verilammikko ja kuolinkamera jatkuvat kuolinruudun takana; v4.48 moninpelissä maailma jatkuu muille (netmobs.js)
     else if(state==='menu'&&MENU_V2_OFF)menuCamOld(dt);
@@ -553,8 +554,8 @@ function frame(now){
   if(state==='ui'&&typeof VC!=='undefined'&&VC.on){const mv=now-(VC.mvT||0)<UI3D_MOVE_HOLD;if(now-ui3dT<(mv?Math.min(UI3D_GAP_MAX,Math.max(UI3D_GAP_MOVE,ui3dCost*UI3D_COST_K)):UI3D_GAP))skip3d=true;else ui3dT=now;}   // v1.76/v3.25: paneelin takana 3D harvemmin → osoitin sulava
   if(skip3d&&state!=='ui'&&state!=='paused'&&RAYS.clr){RAYS.g.clearRect(0,0,RAYS.W,RAYS.H);RAYS.clr=false;}   // v2.35 valikon kuvissa ei vanhoja säteitä
   try{glareTick(dt);}catch(err){if(!GLARE.err){GLARE.err=1;console.error(err);}}   // v4.32 häikäisy (render.js)
-  if(!skip3d){try{flameUpTick();}catch(err){}   // v2.43 liekit pystyyn ennen piirtoa
-    RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;try{renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
+  if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();}catch(err){}   // v2.43 liekit pystyyn ennen piirtoa
+    RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
 }
 updateLights();applyGfx();refreshKeyHints();
 perfApply();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
@@ -599,7 +600,7 @@ function quitGame(){let sv=null;try{ptSave();}catch(e){}if(started){try{sv=!!sav
    taustalle jäänyt välilehti voidaan tappaa ilman pagehidea). Ei uudelleenlatauksessa (reloading: polku tallentaa itse), ei Poistu-napin jälkeen,
    ei kuolleena (kuten Poistu-napin painallus), ei poistettuun maailmaan (tallennusavain puuttuu) – KORJAUKSET 170. Väli vähintään UNLOAD_SAVE_GAP s. */
 const UNLOAD_SAVE_GAP=5;let unloadSaveT=-1e9;
-function unloadSave(){if(!started||reloading||QUIT.closing||P.dead)return false;const n=performance.now();if(n-unloadSaveT<UNLOAD_SAVE_GAP*1000)return false;
+function unloadSave(){if(!started||reloading||QUIT.closing)return false;   /* v4.64 myös kuolleena (serialize → herätyspaikka) */const n=performance.now();if(n-unloadSaveT<UNLOAD_SAVE_GAP*1000)return false;
   let has=false;try{has=curSlot>=0&&localStorage.getItem(listKey(curList,curSlot))!==null;}catch(e){}if(!has)return false;   /* poistettu maailma (deleteSlot): slotMeta() palauttaisi rivin, joten katsotaan itse tallennus */unloadSaveT=n;let ok=false;try{ok=!!saveGame(true);if(ok)saveT=0;}catch(e){}return ok;}
 addEventListener('pagehide',unloadSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)unloadSave();});
 /* v3.02 käyttäjä: ei varmistusikkunaa – nappia pidetään pohjassa QUIT_HOLD (1 s); painalluksen alussa peli tallentuu heti (jos käynnissä),

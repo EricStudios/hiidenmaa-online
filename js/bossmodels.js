@@ -49,7 +49,7 @@ function bqShroom(par,h,cr,stem,cap,x,y,z,tilt=0){const g=new THREE.Group();g.po
 // Ultra-tason tunnistus (Ultra-esiasetus tai Ultra-ruoho), välimuisti 1 s
 let _bqU=false,_bqUT=-9;
 function bossUltra(){if(typeof playTime!=='undefined'&&Math.abs(playTime-_bqUT)<1)return _bqU;_bqUT=typeof playTime!=='undefined'?playTime:0;
-  _bqU=typeof SET!=='undefined'&&((typeof presetIdx==='function'&&presetIdx()===7)||+SET.grass>=3);return _bqU;}
+  _bqU=typeof SET!=='undefined'&&!!SET.bossHQ;return _bqU;}
 // silmäliekit (Ultra): pisaraliekki kummankin silmän päällä, värisee
 function bqEyeFlames(f,c,sc=1){const out=[];for(const e of f.eyes||[]){const g=new THREE.Group();g.position.copy(e.position);g.position.y+=.02;g.position.z+=.03;
   const o=bqMesh(g,bqFlameGeo(.05*sc,.32*sc),bqAdd(c,.85)),i=bqMesh(g,bqFlameGeo(.028*sc,.2*sc),bqAdd(0xffffff,.7));o.rotation.x=i.rotation.x=-.5;o.castShadow=i.castShadow=false;e.parent.add(g);g.visible=false;out.push(g);}return out;}

@@ -308,7 +308,7 @@ function heroPlaqueDraw(cv,p){const D=p&&p.data&&p.data.hn?p.data:null,mine=!D||
 function heroPlaqueRefresh(pruneOnly){for(let i=HERO_PLAQ.length-1;i>=0;i--){const h=HERO_PLAQ[i];let o=h.m;while(o.parent)o=o.parent;if(o!==scene){HERO_PLAQ.splice(i,1);continue;}   /* poistetut ja esikatselut pois */
   if(!pruneOnly){heroPlaqueDraw(h.cv,h.m.userData.piece);h.tx.needsUpdate=true;}}}
 function buildPieceMesh(t,f=0){
-  const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);
+  const g=new THREE.Group(),def=PIECES[t],W=def.stone?MAT.stone:MAT.wood;t=bt(t);g.userData.mgC='rak';
   if(def.dim){g.add(bxw(def.dim[0]+.02,def.dim[1],.2,W,0,def.dim[1]/2,0));}
   else if(def.col){g.add(bxw(def.col[0],def.col[1],def.col[0],W,0,def.col[1]/2,0));}
   else switch(t){
@@ -377,8 +377,9 @@ function buildPieceMesh(t,f=0){
       const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;g.add(l1,l2);
       const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,5),MAT.flame);f.position.y=.38;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.32,5),MAT.flame2);f2.position.y=.34;g.add(f2);g.userData.flame=[f,f2];
       potModel(g);break;}
-    case 'sulatin':g.add(bx(1.4,1.1,1.4,MAT.stone,0,.55,0),bx(1.1,1,1.1,MAT.stone,0,1.6,0),bx(.6,.6,.6,MAT.stone,0,2.4,0));{const glow=bx(.5,.4,.05,MAT.flame,0,.5,.71,false);g.add(glow);g.userData.glow=glow;}break;
-    case 'ahjo':g.add(bx(1,.8,.7,MAT.stone,-.3,.4,0),bx(.7,.25,.35,mat(0x3a3a3a,{metalness:.6,roughness:.4}),.45,.95,0),bx(.3,.6,.3,mat(0x3a3a3a),.45,.5,0));{const coal=bx(.6,.06,.4,MAT.flame,-.3,.82,0,false);g.add(coal);}break;
+    case 'sulatin':g.add(bx(1.4,1.1,1.4,MAT.stone,0,.55,0),bx(1.1,1,1.1,MAT.stone,0,1.6,0),bx(.6,.6,.6,MAT.stone,0,2.4,0));{g.add(bx(.7,.1,.1,_chIron,0,.76,.72));const glow=bx(.5,.4,.05,MAT.flame,0,.5,.71,false);g.add(glow);g.userData.glow=glow;}break;
+    case 'ahjo':g.add(packG('ahjo',()=>{const G=new THREE.Group(),ir=mat(0x3a3c40,{metalness:.6,roughness:.4});   /* v4.65 hiilipesä kivikehällä ja alasin pölkyllä, vain laatikoita */
+        G.add(bx(1,.8,.7,MAT.stone,-.3,.4,0),bx(.72,.06,.44,mat(0x241a14),-.3,.81,0,false),bx(.5,.05,.26,MAT.flame,-.3,.84,0,false),bx(.34,.5,.34,_chW,.58,.25,0),bx(.2,.2,.18,ir,.58,.6,0),bx(.62,.2,.26,ir,.6,.79,0));return G;}));break;
     case 'teltta':{// v0.99 kangasteltta: A-runko, kaksi kaltevaa kangaslapetta, umpinainen takapääty, edestä avoin, harjasalko ja kiilat
       const cl=mat(0xb8a27a),cl2=mat(0x9a8462),pole=MAT.wood,H=TENT.H,Wd=TENT.W,L=TENT.L,sl=Math.hypot(Wd/2,H),ang=Math.atan2(H,Wd/2);
       for(const sd of [-1,1]){const f=bx(sl,.05,L,sd<0?cl:cl2,sd*Wd/4,H/2,0);f.rotation.z=sd*(Math.PI/2-ang)*-1+sd*0;f.rotation.z=-sd*ang;g.add(f);}
@@ -488,15 +489,17 @@ function buildPieceMesh(t,f=0){
       for(const sd of [-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),gd);s.position.set(sd*.44,.3,.06);g.add(s);}break;}
     case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
     case 'arkku':g.add(makeChest(def.stone?'kivi':'wood',1,.7,.65));break;
-    case 'roskakori':{const st=mat(0x7a5634,{roughness:.95}),st2=mat(0x6a4a2c,{roughness:.95}),ir=mat(0x3a3a3a,{metalness:.6,roughness:.5}),N=10,R=.3;   /* v4.59 avoin puusaavi: laudat, pohja, kaksi rautavannetta, sisällä tumma */
-      for(let i=0;i<N;i++){const a=i/N*TAU,b=bxw(.19,.8,.045,i%2?st:st2,Math.sin(a)*R,.4,Math.cos(a)*R);b.rotation.y=a;g.add(b);}
-      g.add(bx(.56,.05,.56,st2,0,.05,0),bx(.5,.02,.5,mat(0x2a2018),0,.62,0,false));
-      for(const y of [.16,.66]){const r=new THREE.Mesh(new THREE.CylinderGeometry(R+.035,R+.035,.05,N*2,1,true),ir);r.position.y=y;g.add(DET(r));}break;}   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
+    case 'roskakori':g.add(packG('roskakori',()=>{const G=new THREE.Group(),N=9;   /* v4.65 lautasaavi puunsyillä, kaksi vannetta, sisällä vähän roskaa – yksinkertainen malli */
+        for(let i=0;i<N;i++){const a=i/N*TAU,b=bx(.226,.78,.045,_chW,0,.39,.285),u=b.geometry.attributes.uv,o=(i%4)*.25;for(let k=0;k<u.count;k++){const x=u.getX(k),y=u.getY(k);u.setXY(k,y+i*.37,o+.02+x*.21);}
+          const q=new THREE.Group();q.add(b);q.rotation.y=a;G.add(q);}
+        for(const y of [.14,.62]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.338,.338,.055,N,1,true),_chIron);c.rotation.y=Math.PI/N;c.position.y=y;G.add(c);}
+        G.add(bx(.46,.05,.46,mat(0x2a2018),0,.55,0,false));const s=bx(.2,.14,.18,mat(0x8d7a58),-.08,.62,.05,false);s.rotation.y=.5;const l=bx(.035,.34,.035,_chW,.12,.7,-.04);l.rotation.set(.25,.4,-.4);G.add(s,l);
+        return G;}));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
     case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);
       for(const y of[.18,.82]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.07,12),mat(0x3a3a3a));r.position.y=y;g.add(DET(r));}break;}
-    case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */const fa=bx(.2,.25,.2,MAT.flame,0,1.7,0,false),fb=bx(.1,.12,.1,MAT.flame2,0,1.84,0,false);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
+    case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */g.add(bx(def.stone?.24:.17,.1,def.stone?.24:.17,mat(0x2a1a10),0,1.6,0));const fa=flameM(.21,.3,MAT.flame,0,1.76,0),fb=flameM(.12,.19,MAT.flame2,0,1.75,.03);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
     case 'seinasoihtu':{const ir=mat(0x3a3a3a,{metalness:.6,roughness:.5});g.add(bx(.22,.34,.04,ir,0,0,.02),bx(.06,.06,.3,ir,0,-.05,.17),bx(.16,.05,.16,ir,0,.02,.3));
-      const st=bx(.08,.55,.08,MAT.wood,0,.22,.32);st.rotation.x=.22;g.add(st);const fa=bx(.2,.25,.2,MAT.flame,0,.58,.4,false),fb=bx(.1,.12,.1,MAT.flame2,0,.72,.41,false);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
+      const st=bx(.08,.55,.08,MAT.wood,0,.22,.32);st.rotation.x=.22;g.add(st);const fa=flameM(.2,.28,MAT.flame,0,.61,.4),fb=flameM(.11,.17,MAT.flame2,0,.6,.44);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
   }
   if(isFirePiece(t))coalBed(g);   // v3.02 hiilos
   g.traverse(m=>{if(m.isMesh){m.castShadow=m.castShadow!==false;m.receiveShadow=true;}});
@@ -585,25 +588,30 @@ function nearPiece(t,x,z,r){for(const p of pieces)if(p.t===t&&dist2(p.x,p.z,x,z)
    materiaaleittain muutamaksi meshiksi (sama geometria, materiaali ja varjot → ulkoasu sama). Alle BM_NEAR m päässä yhdistäminen puretaan,
    joten lähellä kaikki toimii kuten ennen (osumat, purku, korjaus, ovet). Alkuperäiset meshit vain piilotetaan (säteen osumat toimivat
    piilotettuihinkin). Ei yhdistetä: tulet, säiliöt, ovet, lasit, hehkuvat ja renkaalliset osat. Vaurio tai osien muutos solussa → purku. */
-const BM_CELL=24,BM_FAR=70,BM_NEAR=60,BMC=new Map();
+/* v4.65 käyttäjä ("optimoi rakennuksia … eri presettien mukaan"): yhdistämisetäisyys esiasetuksen mukaan (SET.bldLod 30 / 45 / 70 m, oma kytkin Grafiikka-sivulla).
+   Kevyillä tasoilla kaukaa jäävät pois myös alle parin pikselin pikkuosat (naulat, tapit: bmTiny). Lähellä mikään ei muutu. */
+const BM_CELL=24,BMC=new Map();
+const bmFar=()=>clamp(+SET.bldLod||70,30,70),bmNear=()=>bmFar()-10,bmTiny=()=>{const f=bmFar();return f<=30?.045:f<=45?.03:0;};
 function bmOk(p){if(p._bmOk!==undefined)return p._bmOk;let ok=!isFirePiece(p.t)&&!PIECES[p.t].store&&!p.ring&&p.t!=='pelto'&&p.t!=='kohopenkki'&&p.t!=='kalanaulakko'&&p.t!=='palkintotaulu'&&p.t!=='savustin'&&p.t!=='kalapoyta';   /* v3.06 pellon kasvit vaihtuvat */
   if(ok)p.mesh.traverse(o=>{const u=o.userData;if(u.flame||u.food||u.leaf||u.glass||u.glow||u.lid)ok=false;if(o.isMesh&&(Array.isArray(o.material)||o.material.transparent))ok=false;});return p._bmOk=ok;}
 const _bmN3=new THREE.Matrix3(),_bmV=new THREE.Vector3();
-function bmBuild(e){let n=0;const gs=e.list.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g;});
+const bmGeo=o=>typeof mgBase==='function'?mgBase(o.geometry):o.geometry;   /* v4.65 kaukana aina kevyt alkuperäinen geometria (mega.js) */
+function bmBuild(e){let n=0;const gs=e.list.map(o=>{const b=bmGeo(o),g=b.index?b.toNonIndexed():b;n+=g.attributes.position.count;return g;});
   const P3=new Float32Array(n*3),N3=new Float32Array(n*3),U2=e.uv?new Float32Array(n*2):null,C3=e.col?new Float32Array(n*3):null;let off=0;
   e.list.forEach((o,i)=>{const g=gs[i],pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ca=g.attributes.color;_bmN3.getNormalMatrix(o.matrixWorld);
     for(let j=0;j<pa.count;j++){const k=(off+j)*3;_bmV.fromBufferAttribute(pa,j).applyMatrix4(o.matrixWorld);P3[k]=_bmV.x;P3[k+1]=_bmV.y;P3[k+2]=_bmV.z;
       if(na){_bmV.fromBufferAttribute(na,j).applyMatrix3(_bmN3).normalize();N3[k]=_bmV.x;N3[k+1]=_bmV.y;N3[k+2]=_bmV.z;}
       if(U2&&ua){U2[(off+j)*2]=ua.getX(j);U2[(off+j)*2+1]=ua.getY(j);}if(C3&&ca){C3[k]=ca.getX(j);C3[k+1]=ca.getY(j);C3[k+2]=ca.getZ(j);}}
-    off+=pa.count;if(g!==o.geometry)g.dispose();});
+    off+=pa.count;if(g!==bmGeo(e.list[i]))g.dispose();});
   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));
   if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));bg.computeBoundingSphere();
   const m=new THREE.Mesh(bg,e.m);m.castShadow=e.cast;m.receiveShadow=e.recv;m.matrixAutoUpdate=false;m.userData.bmerged=1;return m;}
-function bmMerge(key,list,cx,cz){const G=new Map(),hid=[];
+function bmMerge(key,list,cx,cz){const G=new Map(),hid=[],tiny=bmTiny();
   for(const p of list){p.mesh.updateMatrixWorld(true);p.mesh.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;for(let q=o;q&&q!==p.mesh;q=q.parent)if(!q.visible)return;
+    if(tiny){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis()<tiny){hid.push(o);return;}}
     const m=o.material,uv=!!(m.map&&o.geometry.attributes.uv),col=!!(m.vertexColors&&o.geometry.attributes.color),k=m.uuid+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+(uv?1:0)+(col?1:0);
     let e=G.get(k);if(!e){e={m,cast:o.castShadow,recv:o.receiveShadow,uv,col,list:[]};G.set(k,e);}e.list.push(o);});}
-  const meshes=[];for(const e of G.values()){if(e.list.length<2)continue;const m=bmBuild(e);scene.add(m);meshes.push(m);for(const o of e.list){o.visible=false;hid.push(o);}}
+  const meshes=[];for(const o of hid)o.visible=false;for(const e of G.values()){if(e.list.length<2)continue;const m=bmBuild(e);scene.add(m);meshes.push(m);for(const o of e.list){o.visible=false;hid.push(o);}}
   BMC.set(key,{x:cx,z:cz,meshes,hid,pcs:list.slice(),dmg:list.map(p=>p.dmgLv)});}
 function bmUnmerge(key){const c=BMC.get(key);if(!c)return;for(const m of c.meshes){scene.remove(m);m.geometry.dispose();}for(const o of c.hid)o.visible=true;BMC.delete(key);}
 function bmUnmergeAll(){for(const k of [...BMC.keys()])bmUnmerge(k);}
@@ -612,7 +620,7 @@ function bmTick(){bmDirty=false;if(!SET.mergeSt||typeof pieces==='undefined'){if
   _bmCells.clear();for(const p of pieces){if(!p.mesh||!bmOk(p))continue;const k=Math.floor(p.x/BM_CELL)+','+Math.floor(p.z/BM_CELL);let a=_bmCells.get(k);if(!a)_bmCells.set(k,a=[]);a.push(p);}
   const px=P.pos.x,pz=P.pos.z,fv=scene.fog.far+25+BM_CELL;
   for(const [k,c] of [...BMC]){const cur=_bmCells.get(k)||[],same=cur.length===c.pcs.length&&cur.every((p,i)=>p===c.pcs[i]&&p.dmgLv===c.dmg[i]&&p.mesh.parent);
-    if(!same||dist2(px,pz,c.x,c.z)<BM_NEAR*BM_NEAR){bmUnmerge(k);continue;}const v=!P.inDun&&dist2(px,pz,c.x,c.z)<fv*fv;for(const m of c.meshes)m.visible=v;}
+    if(!same||dist2(px,pz,c.x,c.z)<bmNear()**2){bmUnmerge(k);continue;}const v=!P.inDun&&dist2(px,pz,c.x,c.z)<fv*fv;for(const m of c.meshes)m.visible=v;}
   /* yksi uusi solu kerrallaan (ei nykäisyä isoista tukikohdista) */
   for(const [k,list] of _bmCells){if(BMC.has(k)||list.length<2)continue;const [ix,iz]=k.split(',').map(Number),cx=(ix+.5)*BM_CELL,cz=(iz+.5)*BM_CELL;
-    if(dist2(px,pz,cx,cz)>BM_FAR*BM_FAR){bmMerge(k,list,cx,cz);const c=BMC.get(k),v=!P.inDun&&dist2(px,pz,cx,cz)<fv*fv;for(const m of c.meshes)m.visible=v;break;}}}
+    if(dist2(px,pz,cx,cz)>bmFar()**2){bmMerge(k,list,cx,cz);const c=BMC.get(k),v=!P.inDun&&dist2(px,pz,cx,cz)<fv*fv;for(const m of c.meshes)m.visible=v;break;}}}

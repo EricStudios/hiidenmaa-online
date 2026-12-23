@@ -6,6 +6,28 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ---
 
+## 0. Uusinta (v4.65) – korvaa alla olevat vanhemmat arvot
+
+- **v4.67 Reiluus:** Mega-, Giga- ja Ultra-grafiikka eivät muuta osuma-alueita, tähtäystä eikä törmäyksiä (pääosuman alue otetaan talteen olennon syntyessä).
+- **v4.67 Hahmot:** hiukset yhtenäistä pintaa, keho, hartiat ja kädet samaa muotoa, vaalea villa/turkis kauluksessa, hihansuissa ja saappaissa. Pituus, osumat ja nopeus ennallaan.
+- **v4.67 Haarniskat:** kehon muotoiset; hupussa villareunus, olkasuojat kehossa kiinni (kallistuvat vain vähän). Suoja-arvot ennallaan.
+- **v4.67 Selkätavarat:** selässä enintään kilpi ja yksi pitkä esine (viimeksi kädessä ollut), vyöllä vasara; nuolet näkyvät jousen kanssa. Muut esineet ovat repussa. Sama näkyy muille pelaajille.
+- **v4.68 Selkätavarat:** kilpi on suoraan selkää vasten, ja pitkä esine tai jousi on kilven päällä.
+- **v4.66 Erämiehen jalat:** nutun helma reisillä koristereunoin (piilossa haarniskan kanssa) ja nyöritetyt saappaat (nyörit piilossa metallihaarniskan alla).
+- **Päivän viholliset (mobrules.js):** vain Kalmannummella (enint. 2) ja Aarnimetsässä (enint. 1), harvoin. Sudet rauhallisia päivällä, ellei niitä satuta.
+- **Jahtinopeus:** hiisi, kalmo, susi, routasusi, karju, emakko, ahma 4,6 m/s (= pelaajan kävely); ilves 5,2; hirvi ja karhu 5,6; muut `MOBDEF.run`.
+- **Näkö:** linja päähän ja vyötäröön, ikkunat ja 24 cm raot umpinaisia. Seinän hakkaus loppuu 2 s näköhavainnon jälkeen.
+- **Yöt:** 3 ensimmäistä yötä olennot −20 % nopeus ja vahinko; 3 valvottua yötä → seuraava yö +20 % vahinko (maailman 6. yöstä alkaen, pelaajittain).
+- **Määrät:** +10 % lisäpelaajaa kohden, koko maailmassa enintään 44 tavallista ulko-olentoa. Poistuu yli 120 m päässä (vahingoitettu 95 m ja kaikki selin), ei koskaan alle 45 m päässä.
+- **Kirves:** vahinko 12 kuten nuijalla, lyhyempi kantama ja tönäisy, hitaampi isku. **Hautakummun ylimys** sinetin kanssa +30 % terveyttä.
+- **G-kohdistus:** reuna (oletus) → jatko → ruudukko → puoli → 1 m → 3D → vapaa.
+- **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
+- **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
+- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (Extra-grafiikan alin osio, vain käsin).
+- **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
+- **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
+- **v4.69 Työkalut ja aseet** (js/held.js): yhteinen tyyli, mitat ja arvot ennallaan.
+
 ## 1. Maailma
 - **v2.69 seed:** jokaisella maailmalla oma seed (näkyy maailmalistassa). Seed määrää porttien, raunioiden, arkkukivien, riimukivien (paitsi rannan
   aloituskiven), Avaimen kätkijän, leirien, kiviröykkiöiden, kylttien ja kasvillisuuden paikat; saaren muoto, aloitusranta, Hautakumpu ja Kalmankehä
@@ -487,6 +509,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Näyttö pysyy päällä pelatessa (v4.63):** puhelin tai tietokone ei sammuta näyttöä eikä mene virransäästöön pelin aikana (ei päävalikossa eikä tauolla;
   moninpelissä myös tauolla). Toimii Chromessa, Edgessä, Androidilla ja iPhonen Safarissa (iOS 16.4+; kotinäytön sovelluksena iOS 18.4+).
 - **Verilammikot (v4.63):** toisen pelaajan kuolinlammikko häipyy ruumiin mukana; jos pelaaja lähti kuolleena, lammikko häipyy 6 s:ssa.
+- **Muiden pelaajien asennot (v4.64):** kyykky, kilven nosto (kilpi kääntyy eteen) ja sängyssä makaaminen näkyvät muille samoin kuin itselle.
+- **Herätyspaikka heti kuollessa (v4.64):** kun kuolet, peli tallentuu heti ja hahmosi on tallennuksessa jo herätyspaikassa (oma sänky tai aloituspiste);
+  vaikka sulkisit pelin kuolinruudussa, jatkat herätyspaikasta ja tavarasi ovat hautakasassa. Moninpelissä sama omalle hahmolle.
+- **Pystyasennon ilmoitus (v4.64):** tulee vasta, kun puhelin on ollut pystyssä 3 s.
 - **Pomot moninpelimaailmassa (v4.63, käyttäjä 17.12.):** terveys aina vähintään kahden pelaajan mukaan (1,5×), vaikka isäntä pelaisi yksin (yksinpelissä 1×).
   Pomot liikkuvat 15 % nopeammin (kävely ja ryntäys). Ryntäyksen jälkeen kohde on aina lähin pelaaja. Ryntäys ulottuu 80 % kerroista kohteeseen asti
   (2 m ohi, jatkoa enintään 2,5 s, este pysäyttää); muuten sama pituus kuin ennen. Saaliit lasketaan todellisesta pelaajamäärästä.

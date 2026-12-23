@@ -1644,3 +1644,60 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** `poolRelease(sp,T)` (effects.js) häivyttää tasaisesti (`foT`/`fo0`, `POOL_REL_T` 6 s); netplayers.js `npDeathEnd` ja oma `endPlayerDeath` kutsuvat sitä,
   kun lammikko ei siirry ruumiille, `corpseRemove` 2,5 s. **Uusi `life:1e9`-läikkä → aina omistaja (ruumis) tai `poolRelease`.**
 
+## 250. Muokatun maan ympärillä sinertävä viiva (→ korjattu v4.65)
+- **Syy:** laikun 1 m reunakärjet ja karkean maaston 2–8 m reunat eivät osu samaan korkeuteen → raosta näkyi taivaan väri.
+- **Ratkaisu:** laikun ympärille kapea helma (`aSk`), joka varjostetaan reunakärjen normaalilla. **Uusi tarkempi laikku karkean maaston päälle → aina helma.**
+
+## 251. Olennon loikka jäi vajaaksi (→ korjattu v4.65)
+- **Syy:** helpon alun hidastus (`easyK`) kerrottiin myös loikan nopeuteen, jolloin karhu ei ylettynyt pelaajaan.
+- **Ratkaisu:** `moveMob`: `if(spd>0&&!m.lunge)spd*=easyK(m)`. **Nopeuskerroin ei saa koskea ajoitettuun loikkaan.**
+
+## 252. Uudet mallit liian raskaita (→ korjattu v4.65)
+- **Syy:** arkut, saavi ja kirstu tehtiin satojen kolmioiden malleina (käyttäjä: "rasittaa liikaa").
+- **Ratkaisu:** laatikoita ja kartioita, `packG` yhdistää saman materiaalin osat. tarkistus.mjs vertaa kolmiomääriä. **Tarkat mallit vain Mega-grafiikkaan (mega.js).**
+
+## 253. Valikon rivit hyppivät avatessa (→ korjattu v4.65)
+- **Syy:** tilateksti ja avautuva kohta työnsivät syöteruutuja; vierityspalkki kavensi sisältöä.
+- **Ratkaisu:** tilateksti otsikkoriville (`#netSt`), lisäkohta kelluvana (`.netPop`), `scrollbar-gutter:stable`. Avautuva osio aina alaspäin.
+
+## 254. Geometrian vaihto kaataa mallikoodin tai muuttaa pelattavuutta (huomio v4.65)
+- **Syy:** models.js lukee `geometry.parameters` (hiukset, haarniska) ja rakentaminen käyttää säteitä rakennusten geometriaan.
+- **Ratkaisu:** mega.js kopioi `parameters`-kentän ja `Mesh.raycast` käyttää alkuperäistä geometriaa (`MG_BACK`). **Näkyvän geometrian vaihto → säteet aina alkuperäisestä.**
+
+## 255. Materiaalin varjostinmuutos katoaa (huomio v4.65)
+- **Syy:** kaksi ominaisuutta asettaa saman materiaalin `onBeforeCompile`n; oletusavain on funktion teksti, joten kaksi eri käärettä samalla tekstillä saa saman ohjelman.
+- **Ratkaisu:** aina `matHook(m,tunniste,lisäys)` (surftex.js): alkuperäinen ajetaan ensin ja tunniste menee `customProgramCacheKey`iin. Testeissä `matSrc(m)`.
+
+## 256. Vieras ei saa arkkuja auki: "Isäntä ei vastannut" (→ korjattu v4.65)
+- **Syy:** uusi ulkoasuviesti käytti nimeä `lk`, joka oli jo rakennusosien varausviesti (networld.js). net.js käsitteli sen ensin, joten varaus ei koskaan mennyt perille.
+- **Ratkaisu:** ulkoasu on `{t:'look'}`. tarkistus.mjs v4.65 vertaa net.js:n käsittelemiä viestinimiä muiden tiedostojen nimiin. **Uusi viesti → tarkista ensin `grep "'nimi'" js/net*.js`.**
+
+## 257. Mega-grafiikka muutti pääosuman aluetta (→ korjattu v4.67)
+- **Syy:** `headShot` mittasi pään näkyvästä mallista (`Box3.setFromObject`), ja Mega-mallit ovat hieman eri kokoisia (enimmillään 14,5 mm). Yhdistetyt kivet (`mergeStatics`) ottivat tähtäyssäteen Mega-mallista.
+- **Ratkaisu:** pään alue talteen olennon syntyessä `headParts`/`headBox` (state.js), `Box3.expandByObject` käyttää alkuperäistä geometriaa (mega.js `MG_BACK`), yhdistetyn meshin `raycast` pois. Tarkistus `tools/megatest.mjs`.
+- **Mittausvinkki:** kahden ajon vertailu vaatii siemennetyn `Math.random`in, pysäytetyn pääsilmukan ja omat satunnaisluvut three.js:lle (UUID:t kuluttavat samoja lukuja, jolloin vain arpajärjestys vaihtuu).
+
+## 258. Selkäesineet menivät toistensa läpi ja sojottivat taaksepäin (→ korjattu v4.67)
+- **Syy:** jokaisella esineellä oli käsin annettu paikka; terän leveä puoli oli kohti selkää (kuokka, lapio), ja vasara oli samassa kohdassa kuin varret, kilpi ja vyöpussi.
+- **Ratkaisu:** `backBuild` mittaa esineen (`put`) ja pinoaa ne järjestyksessä (v4.68: kilpi sisimpänä, KORJAUKSET 260); `backPose` antaa vain suunnan (y:n z-osa 0 = terä litteänä; miekalla lappeen suunta on toinen). Tarkistusrivi käy läpi kaikki yhdistelmät.
+- Uusi ase, kilpi tai haarniska: ei omia lukuja, vain `ARMOR_BACK` (selän ulkonema) uudelle haarniskalle.
+
+## 259. Yön arvonta kaatui isännällä, pelottava eläin jäi tulematta (→ korjattu v4.68)
+- **Syy:** `nsMiss` = `M&&M[u]|0`. `|` sitoo tiukemmin kuin `&&`, joten ilman taulua `flags.nmiss` tulos on `undefined` → `Math.max` antaa `NaN` → ehdokaslista tyhjä → virhe. Silmukan kiinniotto piilotti sen, ja nettest laski vain käsittelemättömät virheet.
+- **Ratkaisu:** `(M&&M[u])|0` (myös mobrules.js `tiredGet`). nettest.mjs hylkää nyt myös konsoliin tulostetut virheet. **Kirjoita aina sulut: `(a&&a[b])|0`.**
+
+## 260. Rako kilven ja selän välissä (→ korjattu v4.68)
+- **Syy:** pitkä esine oli kilven alla, hihna kulki kilven ja kehon välissä ja kilpi nojasi kiinteällä kallistuksella vyötaskuun: rako 4–8 cm (keihäällä enemmän).
+- **Ratkaisu:** järjestys keho → kilpi → pitkä esine tai jousi kilven päällä kohoumapallon vieressä (`BACK_OFF`, `BACK_OFF_B`, `sy`). Kilven etäisyys ja kallistus mitattu jokaiselle haarniskalle (`ARMOR_BACK.sh`), kilven kohdalta hihna pois (`SH_BACK`).
+- Uusi haarniska → mittaa selkä säteillä ja lisää `sh:[kallistus,etäisyys]`; tarkistusrivi v4.68 mittaa raon.
+
+## 261. Toisella päällekytkennällä pinnat jäivät piirtymättä (→ korjattu v4.69)
+- **Oire:** Mega-tekstuurit pois ja takaisin → maasto katosi tai kuviot puuttuivat; konsolissa `GL 1282`, "Two textures of different types use the same sampler location".
+- **Syy:** three.js r128 muistaa materiaalin vanhat varjostimet, mutta ei kutsu `onBeforeCompile`a uudelleen → uudet uniformit (`tMg`) jäivät ilman arvoa ja kaksi eri tyyppistä tekstuuria osui samaan paikkaan.
+- **Ratkaisu:** `matHook`in lisäys ja poisto kutsuvat `m.dispose()` (surftex.js). **Kun `onBeforeCompile` vaihtuu, `needsUpdate` ei riitä – vapauta materiaali.** Testi: `osatesti.mjs mega` (`gl.getError`).
+
+## 262. Ruostunut avain kaatoi pelin pudotettaessa (→ korjattu v4.69)
+- **Syy:** `keyMesh` tunsi vain kolme avainta; onkiminen lisäsi neljännen. **Ratkaisu:** oletusväri. Uusi avain → väri `keyMesh`iin. Testi: `osatesti.mjs esineet` käy läpi jokaisen esineen.
+
+## 263. Kuvion reunassa näkyi sauma (→ korjattu v4.69)
+- **Syy:** solukohinan satunnaissiirto otettiin eri ruudusta kuin jakso → reunat eivät jatkuneet. **Ratkaisu:** siirretty näyte saman jakson läpi `at(cx+31,cy+17,p,p)` (mega.js).

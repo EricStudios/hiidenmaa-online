@@ -204,9 +204,9 @@ function ensureRealm(id){
   if((id==='portal1'||id==='portal2')&&!(flags.hkC&&flags.hkC[id]!=null)&&L.chests.length){const a=[...L.chests.keys()].filter(i=>!fo('rc')[id+':'+i]);if(a.length)(flags.hkC=flags.hkC||{})[id]=a[Math.random()*a.length|0];}   // v2.62 HK_PLAN: 1 hiidenkivi Routaluolan ja Kalmankammion arkkuun
   if(id==='portal3'&&!flags.sirpC&&L.chests.length){const a=[...L.chests.keys()].sort(()=>Math.random()-.5);flags.sirpC=a.slice(0,Math.min(2,a.length));}   // v1.34: 2 sirpaletta satunnaisiin arkkuihin
   L.chests.forEach((c,i)=>{const p=cell(c.ix,c.iz),key=id+':'+i,sarc=D.gen==='rooms',a=chestFace(g,c.ix,c.iz),q=Math.abs(Math.sin(a))>.5;   // v4.39 etupuoli avoimeen suuntaan (q = käännetty 90°)
-    let b;if(sarc){b=bx(1.1,.8,2.2,MAT.stone,p.x,y0+.4,p.z);b.add(bx(1.2,.18,2.3,mat(0x6f6a62),0,.5,0));}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
+    let b;if(sarc){b=makeSarc();b.position.set(p.x,y0+.4,p.z);}else{b=makeChest('wood',1,.7,.65);b.position.set(p.x,y0,p.z);}b.rotation.y=a;add(b);   // v1.41 lankkuarkku
     const hl=sarc?1.1:.33,hw=.5,hx=q?hl:hw,hz=q?hw:hl;R.cols.push(addBox(p.x-hx,y0,p.z-hz,p.x+hx,y0+.7,p.z+hz,'static'));
-    const open=()=>{if(b.userData.op)return;b.userData.op=1;if(!sarc){openLid(b);return;}b.children[0].position.x=.5;b.children[0].rotation.z=.3;};if(fo('rc')[key])open();FOUND_VIS[key]=open;   /* v4.52 kansi auki muillekin (netdun.js foundVis) */
+    const open=()=>{if(b.userData.op)return;b.userData.op=1;if(!sarc){openLid(b);return;}b.userData.lid.position.x=.5;b.userData.lid.rotation.z=.3;};if(fo('rc')[key])open();FOUND_VIS[key]=open;   /* v4.52 kansi auki muillekin (netdun.js foundVis) */
     const it={x:p.x,y:y0+.8,z:p.z,r:2.6,label:()=>(sarc?'Hautakirstu':'Arkku')+(foundEmpty(key)?' (tyhjä)':'')+' – avaa',use:()=>{const first=!fo('rc')[key];
       openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;open();burst(p.x,y0+1,p.z,D.glow,12,3);}}};
     interactables.push(it);R.its.push(it);});
@@ -229,7 +229,7 @@ function buildPortal(id){
   const dark=mat(0x6a665e);
   part(1.1,4.6,1.1,-2.4,0,y+2.3,dark);part(1.1,4.6,1.1,2.4,0,y+2.3,dark);part(6.4,.95,1.4,0,0,y+5.1,dark);
   part(8,.3,3,0,0,y+.15,mat(0x5b5853));part(1.5,.5,1.5,-2.4,0,y+4.8,mat(0x6f6c66));part(1.5,.5,1.5,2.4,0,y+4.8,mat(0x6f6c66));
-  for(const sgn of [-1,1]){part(.5,1.6,.5,sgn*4.4,sgn*.6,y+.8,mat(0x5b5853));const [bx0,bz0]=P3(sgn*4.4,sgn*.6);const f=bx(.2,.35,.2,MAT.flame,bx0,y+1.8,bz0,false);statics.add(f);}
+  for(const sgn of [-1,1]){part(.5,1.6,.5,sgn*4.4,sgn*.6,y+.8,mat(0x5b5853));const [bx0,bz0]=P3(sgn*4.4,sgn*.6);const f=flameM(.22,.38,MAT.flame,bx0,y+1.8,bz0);statics.add(f);}
   // v1.37 (lista 3, kohta 41): koristelu – hehkuvat riimut pylväissä, lakikivi sarvineen, kivikulhot liekeillä, riimupaadet polun varrella,
   // portaat ja ulottuvuuden teema (Routa: jääpuikot, Kalma: kallot, Aarni: sammal ja köynnökset).
   {const gl=new THREE.MeshBasicMaterial({color:D.glow}),deco=(a,h,p,u,v,yy,m)=>{const [x,z]=P3(u,v),[w,d]=dims(a,p);const o=bx(w,h,d,m,x,yy,z,false);statics.add(o);return o;};

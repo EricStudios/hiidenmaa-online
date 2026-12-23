@@ -1079,6 +1079,20 @@ _by = {x[0]: x for x in _g}
 P_CFGS.append({'part': 0, 'title': 'Kalastus (sounds2)', 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', 'kalastus', 'raw'), 'out': os.path.join(ROOT, 'sounds2', 'kalastus', 'valmiit'),
                'pre': 'p', 'proj': '../sounds2/kalastus', 'single': True, 'flat': True, 'act': set(), 'list': os.path.join(ROOT, 'sounds2', 'kalastus', 'AANILISTA_KALASTUS.csv'),   # v4.40 ei silmukoita: eka_onki ja koukku_syvalla ovat kertaääniä (act = silmukka → loppu ristihäivytettiin alkuun, KORJAUKSET 194)
                'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
+# v4.65 MAANMUOKKAUS (sounds2/maa): avaimet p/maa/<ääni>_<n> (peli: actions.js terraFx/terraNo). Puuttuessa varaäänet audio.js PL_ALIAS.
+MAA_EV = [('lapio_kaivaa', 'lapio vasen: kuoppa', 'shovel digging dirt, soil scoop', (.9, -22)),
+          ('lapio_polku', 'lapio oikea: polku', 'shovel scraping dirt flat, pat', (.9, -23)),
+          ('kuokka_nostaa', 'kuokka vasen: maata nostetaan', 'hoe hitting soil, dirt pile', (.9, -22)),
+          ('kuokka_tasoittaa', 'kuokka oikea: maan palautus', 'raking soil and grass', (.9, -24)),
+          ('lapio_kallio', 'lapio osuu kallioon tai kovaan pohjaan', 'shovel clang on rock, metal scrape stone', (.7, -22))]
+for _e, _m, _k, (_L, _lu) in MAA_EV:
+    P_EV[('maa', _e)] = (_m, _k)
+    T_PROF[_e] = (_L, _L, min(.3, round(_L / 8, 2)), _lu)
+_g = [('maa', 'Maanmuokkaus', '⛏️', ['pelaaja'], [e[0] for e in MAA_EV], False)]
+_by = {x[0]: x for x in _g}
+P_CFGS.append({'part': 0, 'title': 'Maanmuokkaus (sounds2)', 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', 'maa', 'raw'), 'out': os.path.join(ROOT, 'sounds2', 'maa', 'valmiit'),
+               'pre': 'p', 'proj': '../sounds2/maa', 'single': True, 'flat': True, 'act': set(), 'list': os.path.join(ROOT, 'sounds2', 'maa', 'AANILISTA_MAA.csv'),
+               'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
 T_PROF.update({e: (900.0, 900.0, 1.5, -20) for e in MUSIC_EV})   # v2.66 musiikki
 T_PROF['valisoitto'] = (900.0, 900.0, 1.5, -26, 'qsin', 0.8)   # v3.73 käyttäjä: välisoitto hiljaisempi (−6 dB) ja häivytykset molempiin päihin (alku 0,8 s, loppu 1,5 s; ääntä ~6,6 s)
 T_PROF.update({'ilmoitus': (.8, .8, .1, -25),

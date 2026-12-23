@@ -16,7 +16,8 @@ function ncoOn(){return typeof NET!=='undefined'&&NET.mode!=='off';}
 function ncoPvpOff(){return ncoOn()&&!!(typeof flags!=='undefined'&&flags&&flags.pvpOff);}
 function ncoName(id){return id===NET.id?NET.name:NET.names.get(id)||(id===NET.hostId?NET.hostName:'')||'Pelaaja';}
 function ncoIds(){const l=[...NET.names.keys()];if(!l.includes(NET.id))l.unshift(NET.id);return l;}
-function ncoCol(id){const i=Math.max(0,ncoIds().indexOf(id));return NCO_COL[i%NCO_COL.length];}
+function ncoCol(id){return typeof lkCol==='function'?lkCol(id):NCO_COL[Math.max(0,ncoIds().indexOf(id))%NCO_COL.length];}   /* v4.65 pelaajan oma väri (look.js) */
+const ncoNameCol=id=>typeof lkAuto==='function'&&lkAuto(id)?PCOL_GREY:ncoCol(id);
 
 /* ---------------- kartta (ui.js mapMarkers) ---------------- */
 function ncoLast(o){const B=o&&o.buf;return B&&B.length?B[B.length-1]:null;}
@@ -27,7 +28,7 @@ function netMapPlayers(g,pt,sx){if(!ncoOn()||P.inDun||typeof NP==='undefined')re
     else{g.rotate(-(s.r||0));   /* v4.58 kärki (+y) = katsesuunta (sin r, cos r); ennen +π → nuoli kulki takaperin (KORJAUKSET 228) */g.lineWidth=1.3;g.beginPath();g.moveTo(0,S);g.lineTo(S*.7,-S*.8);g.lineTo(0,-S*.4);g.lineTo(-S*.7,-S*.8);g.closePath();g.fill();g.stroke();}
     g.restore();
     if(sx>1){const nm=ncoName(o.id);g.save();g.font=`700 ${typeof mapFs==='function'?mapFs(12):12}px Alegreya Sans, sans-serif`;g.textAlign='center';g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;
-      g.fillStyle=ncoCol(o.id);g.fillText(nm,x,y-S-4);g.restore();}}}
+      g.fillStyle=ncoNameCol(o.id);g.fillText(nm,x,y-S-4);g.restore();}}}
 
 /* ---------------- pelaajalista ---------------- */
 function ncoWhere(d,fl,me){if(fl&16)return ['Kaatunut','dead'];if(fl&(typeof NS_FLAG!=='undefined'?NS_FLAG:131072))return ['Sängyssä','bed'];
@@ -37,7 +38,7 @@ function ncoRow(id){const me=id===NET.id;let hp=1,d='',fl=0;
   else{const s=ncoLast(typeof NP!=='undefined'&&NP.get(id));if(s){hp=s.f&16?0:(s.hp==null?1:+s.hp);d=s.d;fl=s.f;}}
   const aw=!me&&!(fl&16)&&typeof NP!=='undefined'&&NP.get(id)&&NP.get(id).aw,w=aw?['Poissa','bed']:ncoWhere(d,fl,me),host=NET.mode==='host'?me:id===NET.hostId,L=host?null:NCO.lat.get(id);
   const lt=L==null?(host?'isäntä':'–'):L+' ms',lc=L==null?'':L>=NCO_LAT_AWFUL?' bad':L>=NCO_LAT_BAD?' warn':'';
-  return `<div class="nclR${me?' me':''}"><i style="background:${ncoCol(id)}"></i><b>${esc(ncoName(id))}</b>`
+  return `<div class="nclR${me?' me':''}"><i style="background:${ncoCol(id)}"></i><b style="color:${ncoNameCol(id)}"${typeof lkAuto==='function'&&lkAuto(id)?' class="anon"':''}>${esc(ncoName(id))}</b>`
     +`<span class="nclHp"><u style="width:${Math.round(hp*100)}%"></u></span><span class="nclW ${w[1]}">${w[0]}</span><span class="nclLat${lc}">${lt}</span></div>`;}
 function ncoListHtml(){const ids=ncoIds(),pv=flags&&flags.pvpOff?'PvP pois päältä':'PvP päällä';
   return `<div class="nclH">Pelaajat ${ids.length} / ${NET_MAX}<span>${pv}</span></div>`+ids.map(ncoRow).join('');}

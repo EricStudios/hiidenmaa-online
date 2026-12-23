@@ -190,7 +190,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;if(
   case 'rs':{if(NW_FLM[d.f])nwTo(pid,{t:'fvr',m:d.f,v:nwFlE(d.f)});if(d.p!=null){const p=NETW.pm.get(d.p);if(p&&pieces.includes(p))nwTo(pid,{t:'pd',l:[[d.p,pieceSaveData(p)]]});}return true;}
   case 'val':{if(!g)return true;const o={};for(const id of NW_VAL)o[id]=clamp((d.c&&d.c[id])|0,0,9);g.val=o;return true;}
   case 'tf':{const R=+d.R;if(!NW_TF.has(d.m)||!nwFin(d.x,d.z,d.h0)||!(R>=2&&R<=3.5)||!near(d.x,d.z,10))return true;
-    for(const p of pieces)if(dist2(p.x,p.z,d.x,d.z)<(R+G*.6)**2)return true;
+    if(terraCheck(d.m,{x:d.x,z:d.z}))return true;   /* v4.65 samat säännöt kuin isännällä (actions.js) */
     if(!nwTerraDo(d.m,d.x,d.z,R,d.h0))return true;nwAll({t:'tf',m:d.m,x:d.x,z:d.z,R,h0:d.h0});
     if(Math.random()<WORM_P)spawnDrop('mato',1,d.x,terrainH(d.x,d.z)+.3,d.z);return true;}
   case 'fq':{const L=Array.isArray(d.l)?d.l.slice(0,64):[],ok=[];for(const e of L){if(!Array.isArray(e)||!NW_FLM[e[0]]||typeof e[1]!=='string'||e[0]==='pakit'||e[0]==='sunk')continue;ok.push(e);}   /* tavaroita sisältävät vain varauksella tai lunastuksella */
@@ -350,7 +350,7 @@ function netBolt(W){if(typeof NET==='undefined'||NET.mode==='off')return false;i
 
 /* ---------- v4.47 maanmuokkaus tapahtumina: isäntä tekee ja kertoo kaikille saman työkalun käytön (sama tulos kaikilla, sama järjestys) ---------- */
 const NW_TF=new Set(['dig','raise','path','restore']);
-function nwTerraDo(m,x,z,R,h0){if(!ftTool(m,x,z,R,h0))return false;terraFlush();mudFlush();for(const n of nodesNear(x,z,R+3,_sh))syncNodeY(n);return true;}
+function nwTerraDo(m,x,z,R,h0){if(!ftTool(m,x,z,R,h0))return false;terraFlush();mudFlush();for(const n of nodesNear(x,z,R+3,_sh))syncNodeY(n);terraDrops(x,z,R);return true;}
 function netTerraEv(m,x,z,R,h0){if(netHost())nwAll({t:'tf',m,x:nwR(x),z:nwR(z),R,h0:nwR(h0)});}
 function netTerraG(m,x,z,R,h0){if(!netGuest())return false;nwUp({t:'tf',m,x:nwR(x),z:nwR(z),R,h0:nwR(h0)});return true;}
 

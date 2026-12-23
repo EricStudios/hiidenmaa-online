@@ -61,14 +61,15 @@ const ITEMS={
   sulka:{n:'Metson sulka',w:.05,s:50,c:'#3a3a40',d:'Metson pyrstösulka. Sulitetut nuolet lentävät suorempaan.'},
   sulkanuolet:{n:'Sulitetut nuolet',w:.1,s:100,c:'#4a4f58',d:'Metson sulilla sulitetut nuolet: 25 % nopeampi lento, kaari putoaa 40 % vähemmän (kantaa kauemmas), 15 % enemmän vahinkoa ja tuuli kallistaa rataa vain puolet.'},
   tulinuolet:{n:'Tulinuolet',w:.12,s:100,c:'#e8893b',d:'Pihkaan kastetut nuolet syttyvät lennossa: osuma sytyttää kohteen tuleen 5–10 sekunniksi (5 terveyttä sekunnissa). Sade ja vesi sammuttavat.'},
-  kirves:{n:'Kivikirves',w:2,s:1,c:'#9a8a70',cat:'weapon',kb:2,dmg:8,dt:'slash',chop:1,range:2.3,st:6,spd:.5,d:'Kaataa puita. Kelpaa hätätilassa aseeksi.'},
-  piikivikirves:{n:'Piikivikirves',w:2.2,s:1,c:'#4d535c',cat:'weapon',kb:2.2,dmg:10,dt:'slash',chop:1.5,range:2.35,st:6,spd:.49,d:'Lohkottu piikiviterä nahkasitein. Kaataa puut kivikirvestä nopeammin, mutta ei vielä kovimpia.'},   // v1.53
-  kuparikirves:{n:'Kuparikirves',w:2.5,s:1,c:'#d98a4e',cat:'weapon',kb:2.5,dmg:13,dt:'slash',chop:2,range:2.4,st:6,spd:.48,d:'Kaataa puut puolet nopeammin.'},
+  /* v4.65 käyttäjä: kirves iskee yhtä kovaa kuin nuija (12), mutta lyhyemmin, hitaammin ja tönäisee vähemmän. Puunkaato yhtä nopea kuin ennen (actions.js CHOP_HIT). */
+  kirves:{n:'Kivikirves',w:2,s:1,c:'#9a8a70',cat:'weapon',kb:2,dmg:12,dt:'slash',chop:1,range:2.05,st:7,spd:.7,d:'Kaataa puita. Aseena kova mutta hidas, ja ulottuu nuijaa lyhyemmälle.'},
+  piikivikirves:{n:'Piikivikirves',w:2.2,s:1,c:'#4d535c',cat:'weapon',kb:2.2,dmg:14,dt:'slash',chop:1.5,range:2.1,st:7,spd:.69,d:'Lohkottu piikiviterä nahkasitein. Kaataa puut kivikirvestä nopeammin, mutta ei vielä kovimpia.'},   // v1.53
+  kuparikirves:{n:'Kuparikirves',w:2.5,s:1,c:'#d98a4e',cat:'weapon',kb:2.5,dmg:17,dt:'slash',chop:2,range:2.15,st:7,spd:.68,d:'Kaataa puut puolet nopeammin.'},
   nuija:{n:'Puunuija',w:3,s:1,c:'#7b5434',cat:'weapon',kb:6,dmg:12,dt:'blunt',range:2.3,st:9,spd:.62,d:'Paksu, mailamainen murskaava ase. Puree hyvin luuhun ja kiveen ja tönäisee vihollisia kauimmas.'},
   hakku:{n:'Piikivihakku',w:3,s:1,c:'#58606b',cat:'weapon',kb:1.5,dmg:6,dt:'pierce',pick:1,range:2.4,st:7,spd:.6,d:'Louhii lohkareita ja kupariesiintymiä.'},
   kuparihakku:{n:'Kuparihakku',w:3.5,s:1,c:'#d98a4e',cat:'weapon',kb:1.5,dmg:9,dt:'pierce',pick:2,range:2.4,st:7,spd:.56,d:'Louhii myös rautasuonia.'},
   rautahakku:{n:'Rautahakku',w:4,s:1,c:'#8a96a3',cat:'weapon',kb:2,dmg:12,dt:'pierce',pick:3,range:2.5,st:7,spd:.52,d:'Paras hakku. Louhii kaiken nopeasti.'},
-  rautakirves:{n:'Rautakirves',w:3,s:1,c:'#8a96a3',cat:'weapon',kb:3,dmg:18,dt:'slash',chop:3,range:2.5,st:6,spd:.46,d:'Kaataa myös aarnipuut.'},
+  rautakirves:{n:'Rautakirves',w:3,s:1,c:'#8a96a3',cat:'weapon',kb:3,dmg:22,dt:'slash',chop:3,range:2.2,st:7,spd:.66,d:'Kaataa myös aarnipuut.'},
   /* v2.91 PUUKKO JA PIHKANKERÄYS (käyttäjä). Puukko: isku kuin rautamiekalla, mutta ulottuu vain aivan lähelle. Kulho ↔ vesikulho (sama esine, nimi vaihtuu). */
   puukko:{n:'Puukko',w:.5,s:1,c:'#aab6c4',cat:'weapon',kb:.8,dmg:34,dt:'slash',range:1.2,st:5,spd:.3,d:'Lyhyt rautaterä: isku kuin rautamiekalla, mutta ulottuu vain aivan lähelle. PIHKANKERÄYS: osa männyistä ja kuusista kellertää rungosta – mene aivan kiinni ja paina E puukko kädessä, niin kaiverrat pihkakuvion (n. 10 s, jatkuu kesken jääneestä). Kiinnitä sitten kuvion alle kulho: kulho kädessä, naru toisessa kädessä, E. Pihkaa valuu tunnissa puun koon mukaan 10–50 (vain pelin ollessa käynnissä); E irrottaa kulhon ja pihkat. Parempi puukko (taso 3) kaivertaa ja valuttaa 20 % nopeammin.'},
   kulho:{n:'Kulho',w:.4,s:1,c:'#a8743e',cat:'bowl',d:'Puukulho. Täytä vedellä veden ääressä (hiiren vasen kädessä) tai kiinnitä narulla pihkapuuhun kaiverruksen alle.'},

@@ -81,8 +81,9 @@ function netLiityTick(){if(!NETQ.pend)return;if(typeof state==='undefined'||stat
   const L=document.getElementById('loadScr');if(window.__splashOn||L&&!L.classList.contains('done'))return;const G=document.getElementById('mobGate');if(G&&!G.hidden&&G.getClientRects().length)return;
   try{if(sessionStorage.getItem('hmo_netjoin'))return;}catch(e){}
   const c=NETQ.pend;NETQ.pend='';try{sessionStorage.removeItem('hmo_liity');}catch(e){}setMenuView('net');netMenuRender();const inp=$('#netJoinC');if(inp)inp.value=c;
-  if(netCleanName(pNameDef())){netStatus(`Liitytään peliin ${c}…`);const b=$('#bNetJoin');if(b)b.click();}
-  else{netStatus('Kirjoita nimesi ja paina Liity peliin.'+(netLiityIosTab()?` Pelaatko kotinäytön sovelluksella? Avaa se ja syötä koodi ${c}.`:''));const n=$('#netName');if(n){n.focus();n.classList.add('need');}}}
+  /* v4.65 käyttäjä: linkillä tai QR-koodilla ilman nimeä liitytään suoraan arvotulla nimellä (harmaana; look.js lkAutoName). Nimen voi antaa pelissä. */
+  netStatus(`Liitytään peliin ${c}…`+(netLiityIosTab()?` Pelaatko kotinäytön sovelluksella? Avaa se ja syötä koodi ${c}.`:''));if(netCleanName(pNameDef())){const b=$('#bNetJoin');if(b){b.click();return;}}
+  netJoin(c,(ok,err)=>{if(!ok)netStatus(err);netMenuRender();});netMenuRender();}
 /* v4.58 iPhone/iPad: koodin skannaus avaa aina Safarin, ei kotinäytön sovellusta (iOS ei anna verkkosovelluksen kaapata linkkejä, ja sovelluksella on
    oma tallennus) → selaimessa ohje syöttää koodi sovelluksessa. Androidilla asennettu sovellus (WebAPK) avautuu linkistä itse, kun osoite on scopen sisällä. */
 function netLiityIosTab(){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;

@@ -18,67 +18,90 @@ const EXN=Math.ceil(HALF/2); // tutkimusruudukko 4 m ruuduin
 const explored=new Uint8Array(EXN*EXN);
 let state='menu';
 
-const fig=makePlayer();
+const fig=makePlayer(LOOK.s);   /* v4.65 oma ulkoasu (skins.js, look.js) */
 scene.add(fig.g);let heldMesh=null,heldId=null,offMesh=null,offId=null,armorId=null,heldKey=null,offKey=null;   // v3.14 avain = id + vavan osat / pakin taso (tackle.js)
 // Repussa olevat mutta käyttämättömät aseet, kilvet ja työkalut näkyvät pelaajan selässä (kilpi keskellä, jousi vinossa, työkalut varret ylöspäin).
 /* v3.24 käyttäjä: vasara vyöllä 20 % pienempi (s), kiinni vartalossa ilman rakoa (selän pinta x 0,17:ssä z −0,086, mitattu säteellä; pään puolipaksuus 0,056 + 1 cm)
    ja kääntynyt selän kaarevuuden mukaan (pinnan kaltevuus 0,36 → ry −0,35), ei suoraan taaksepäin. */
-const HAM_BELT={x:.17,z:-.153,ry:-.35,s:.8};
+const BACK_OFF=.15,BACK_OFF_B=.27;   /* sivusiirto kilven kohoumapallon ohi (m) */
+/* kilven keskikohta selässä: vyötaskun yläpuolella, lapojen ja vyön varassa */
+const SH_BACK={x:.03,y:1.235};
+const HAM_BELT={x:.232,y:.735,z:-.226,ry:-.3,s:.68};
 const backG=new THREE.Group();fig.rig.add(backG);let backKey='',backHang=null;
-const ARMOR_BACK={nahkavaatteet:{ch:.045,bt:.02},karhuhaarniska:{ch:.15,bt:.1},kuparipanssari:{ch:.055,bt:.025},rautapanssari:{ch:.05,bt:.025},hiidenpanssari:{ch:.065,bt:.025}};
+/* v4.67 mitat uusista haarniskoista (skins.js skShell): ch/bt = selän ja vyön ulkonema, st = olkahihnan korko kehosta, sb = lisää selkäpuolella (karhuntalja) */
+/* sh = kilven sovitus mitattuun selkään [kallistus, etäisyys keskikohdassa]; tools/tarkistus.mjs mittaa raon */
+const ARMOR_BACK={nahkavaatteet:{sh:[-.02,.172],ch:.015,bt:.03,st:.022},karhuhaarniska:{sh:[.06,.221],ch:.105,bt:.095,st:.045,sb:.065},kuparipanssari:{sh:[.03,.168],ch:.03,bt:.025,st:.036},rautapanssari:{sh:[0,.176],ch:.035,bt:.025,st:.046},hiidenpanssari:{sh:[.04,.165],ch:.035,bt:.025,st:.032}};
 function hasArrows(){return typeof AMMO!=='undefined'&&AMMO.some(id=>invCount(id)>0);}
 /* v4.51 selkäesineet kuvauksena backSpec = [kilpi, jousi, vasara, työkalu/ase, haarniska, nuolet] → backBuild rakentaa ne mihin tahansa hahmoon
    (moninpelissä myös muiden pelaajien hahmoihin, netchar.js). */
 let backSpec=['','','','','',0];
-function updateBack(){const items=inv.filter(s=>s&&(!s.eq||(ITEMS[s.id].cat==='shield'&&s.shBrk!=null))&&['weapon','bow','shield','shovel','hammer'].includes(ITEMS[s.id].cat));   // v1.39: rikki oleva kilpi selässä
-  const sh=items.find(s=>ITEMS[s.id].cat==='shield'),hm=items.find(s=>s.id==='vasara'),bo=items.find(s=>ITEMS[s.id].cat==='bow'),one=items.find(s=>ITEMS[s.id].cat!=='shield'&&s.id!=='vasara'&&ITEMS[s.id].cat!=='bow'),tl=one?[one]:[];
+/* v4.67 käyttäjä: "pelaajan selkä on liian täynnä asioita" → selässä enintään kilpi + YKSI pitkä esine, vyöllä vasara. Pitkä esine = viimeksi kädessä ollut (BACK_H), muuten paras ase, jousi tai työkalu.
+   Nuolet näkyvät vain jousen kanssa. Sama kuvaus kulkee muille pelaajille (netchar.js). */
+const BACK_H=[];
+function backUsed(id){if(!id||BACK_H[0]===id)return;const i=BACK_H.indexOf(id);if(i>=0)BACK_H.splice(i,1);BACK_H.unshift(id);BACK_H.length=Math.min(BACK_H.length,8);}
+function backPick(L){let b=null,bs=-1;for(const s of L){const d=ITEMS[s.id],h=BACK_H.indexOf(s.id),v=h>=0?1000-h:d.cat==='weapon'?(d.chop||d.pick?100:200)+(d.dmg||0):d.cat==='bow'?90+(d.dmg||0)/100:0;if(v>bs){bs=v;b=s;}}return b;}
+function updateBack(){const w=equipped('weapon');if(w)backUsed(w.id);const items=inv.filter(s=>s&&(!s.eq||(ITEMS[s.id].cat==='shield'&&s.shBrk!=null))&&['weapon','bow','shield','shovel','hammer'].includes(ITEMS[s.id].cat));   // v1.39: rikki oleva kilpi selässä
+  const sh=items.find(s=>ITEMS[s.id].cat==='shield'),hm=items.find(s=>s.id==='vasara'),lg=backPick(items.filter(s=>ITEMS[s.id].cat!=='shield'&&s.id!=='vasara')),bo=lg&&ITEMS[lg.id].cat==='bow'?lg:null,one=lg&&!bo?lg:null,tl=one?[one]:[];
   const ar=equipped('armor');
   const key=[sh,bo,hm,...tl].map(s=>s?s.id:'-').join()+'|'+(ar?ar.id:'')+'|'+(bo&&hasArrows()?'a':'');if(key===backKey)return;backKey=key;
   backSpec=[sh?sh.id:'',bo?bo.id:'',hm?hm.id:'',one?one.id:'',ar?ar.id:'',bo&&hasArrows()?1:0];backHang=backBuild(backG,backSpec);}
 function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [sh,bo,hm,one,ar,arr]=S;let hang=null;
   // v0.90: haarniska paksuntaa selkää → selkätavarat ja kilpi siirretään haarniskan pinnalle (mitattu selän ulkonema + 2 cm),
   // ilman haarniskaa ne palaavat entiselle paikalleen. ch = rinnan korkeus (kilpi, jousi, työkalut), bt = vyö (vasara).
-  const AB=ARMOR_BACK[ar||'']||{ch:0,bt:0};
-  // Vasara roikkuu vyöllä takana (v0.72): pää vyön päällä selän suuntaisesti (pää 90° pystyakselin ympäri aiemmasta), varsi alas.
-  // Ripustuspiste = vyön yläreuna selän puolella (y 0,94, z −0,24); heiluu kävellessä (player.js, backHang).
-  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.47,0);o.add(m);o.position.set(HAM_BELT.x,.94,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);G.add(o);hang=o;}
-  if(sh){const m=makeShield(sh);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(0,1.2,-.1-AB.ch);o.scale.setScalar(.85);G.add(o);}
-  const z0=(sh?-.29:-.19)-AB.ch;
-  // v1.37 (lista 3, kohta 37): selkäesineet viistoon, pitkä osa sivulle (hakun piikit, kirveen terä) eikä selkää vasten:
-  //  kirves/nuija/hakku: varsi vasemmalta lantiolta oikean olan taakse, pää/terä ylhäällä; miekka ja lapio/kuokka: kahva oikean olan
-  //  takana, terä alaspäin vasemmalle lantiolle; jousi vasemmalta olalta oikealle lantiolle ja keihäs ristiin (kärki ylös).
-  //  BACK_POSE: p = kahvan pään paikka, d = varren suunta (kahvasta päähän), y = esineen paikallinen +y (terä/piikit selän tasossa).
-  // v1.56: jousi litteänä selkää vasten (kaari sivulle, ei kehoon eikä ulos); jos repussa on nuolia, 3 nuolta jousen keskellä sen
-  //  suuntaisesti, kärjet alaviistoon (ryhmän kallistus −0,55 rad)
+  const AB=ARMOR_BACK[ar||'']||{ch:0,bt:0,sh:[.04,.148]};
+  /* v4.67 käyttäjä: selkäesineet eivät saa mennä toistensa läpi eikä kilven ja kehon väliin saa jäädä rakoa. Järjestys kehosta ulospäin: hihna → kilpi suoraan selkää vasten → pitkä esine tai jousi kilven päällä
+     (kohoumapallon vierestä, BACK_OFF). Ilman kilpeä pitkä esine on suoraan selässä. Etäisyys mitataan esineen omasta muodosta (put), joten uusi esine istuu ilman omia lukuja. Vasara roikkuu nahkalenkissä vyön alla. */
+  let surf=-(.15+AB.ch);const lg=bo||one,cy=new THREE.Group(),tg=new THREE.Group();G.add(cy);cy.add(tg);G.userData.cy=cy;
+  if(sh){const [a,z]=AB.sh;surf=0;tg.rotation.x=a;tg.position.set(0,SH_BACK.y*(1-Math.cos(a)),-z-SH_BACK.y*Math.sin(a));}
+  const put=o=>{o.updateMatrixWorld(true);let hi=-9,lo=9;o.traverse(q=>{if(!q.isMesh)return;_bkB.setFromObject(q);const x=Math.abs(_bkB.min.x+_bkB.max.x)/2,y=(_bkB.min.y+_bkB.max.y)/2,r=Math.hypot(x-SH_BACK.x,y-SH_BACK.y);
+      if(x<.29||sh)hi=Math.max(hi,_bkB.max.z-(y>1.42&&!sh?.03:0));   /* ilman kilpeä vain selän kohdalla olevat osat nojaavat selkään; hartialla selkä on matalampi */
+      if(!(o.userData.bk==='kilpi'&&r<.05&&_bkB.max.x-_bkB.min.x<.3))lo=Math.min(lo,_bkB.min.z);});   /* kilven kohoumapalloa ei lasketa pinnaksi */
+    const dz=surf-hi;o.position.z+=dz;surf=lo+dz-.004;tg.add(o);};
+  if(sh){const m=makeShield(sh);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(SH_BACK.x-.1*.85,SH_BACK.y,0);o.scale.setScalar(.85);o.userData.bk='kilpi';put(o);}
+  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.54,0);o.add(m);o.add(bx(.05,.13,.02,smat(0x4a3020),0,.085,.095,false));{const s=bx(.05,.19,.02,smat(0x4a3020),0,.215,.13,false);s.rotation.x=.38;o.add(s);}   /* lenkki + hihna vyöhön */
+    
+    o.position.set(HAM_BELT.x,HAM_BELT.y,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);o.rotation.x=.05;o.rotation.z=.08;o.userData.z0=o.position.z;o.userData.bk='vasara';G.add(o);hang=o;}
+  // v1.56: jousi litteänä selkää vasten; jos repussa on nuolia, 3 nuolta jousen keskellä sen suuntaisesti
   if(bo){const m=makeHeld(bo),o=new THREE.Group();m.rotation.y=Math.PI/2;o.add(m);
     if(arr){for(let i=0;i<3;i++){const a=new THREE.Group(),sh=mat(0xc9b48a);a.add(bx(.02,.72,.02,sh,0,0,0,false));a.add(bx(.045,.09,.045,mat(0x4d535c),0,-.4,0,false));
       for(const sx of[-1,1])a.add(bx(.004,.12,.05,mat(0xe8e2d2),sx*.012,.3,0,false));a.position.set((i-1)*.035,-.02+i*.02,.03);a.rotation.z=(i-1)*.04;o.add(a);}}
-    o.position.set(.02,1.15,z0+.01);o.rotation.set(0,0,-.55);o.scale.setScalar(.95);G.add(o);}
-  if(sh||bo||one)G.add(backStrap(sh?{id:sh}:null,AB));   // v3.08 olkahihna
+    {const k=sh?BACK_OFF_B:0;o.position.set(.02+.7071*k,(sh?1.27:1.24)-.7071*k,0);}o.rotation.set(0,0,-.75);o.scale.setScalar(.9);o.userData.bk='jousi';put(o);}
   if(one){const m=makeHeld(one),o=new THREE.Group(),P0=backPose(one);o.add(m);
     _bkD.fromArray(P0.d).normalize();_bkY.fromArray(P0.y);_bkY.addScaledVector(_bkD,-_bkY.dot(_bkD)).normalize();_bkX.crossVectors(_bkY,_bkD).normalize();_bkM.makeBasis(_bkX,_bkY,_bkD);
-    o.quaternion.setFromRotationMatrix(_bkM);o.position.set(P0.p[0],P0.p[1],z0+(P0.dz||0));o.scale.setScalar(.85);G.add(o);}
+    m.updateMatrixWorld(true);_bkB.setFromObject(m);const c=(_bkB.min.z+_bkB.max.z)/2*.85+(P0.sa||0);   /* keskikohta selän keskelle */
+    o.quaternion.setFromRotationMatrix(_bkM);{const k=sh?BACK_OFF*Math.sign(_bkD.x)||0:0;o.position.set(-_bkD.x*c+_bkD.y*k,(sh?P0.sy||1.32:1.22+(P0.dy||0))-_bkD.y*c-_bkD.x*k,0);}o.scale.setScalar(.85);o.userData.bk='pitka';put(o);}
+  if(sh||bo||one)G.add(backStrap(sh?{id:sh}:null,AB));   // v3.08 olkahihna
   return hang;}
+/* v4.67 käyttäjä: selkätavarat kiinni selässä eri tilanteissakin – oma hahmo (player.js) ja muut (netplayers.js) samalla tavalla. v = vauhti, ph = askelvaihe, S = uinnin tila (poses.js).
+   Juostessa vasaran varsi jää taakse ja kyynärpäät kiertävät kilven ja aseen; uidessa tavarat liukuvat hieman alas ja irti niskasta, jotta taakse kallistuva pää mahtuu. */
+function backLive(F,G,hang,v,ph,sk,arms){const w=Math.min(1,v/4)*(1-sk);
+  if(hang){hang.rotation.x=.05+Math.min(.5,v*.062)*(1-sk)+Math.sin(ph*2)*.05*w;/* > 0 = varren alapää taaksepäin, ei vartalon sisään */hang.rotation.z=.08+(Math.sin(ph)*.05+.34)*w;hang.position.y=HAM_BELT.y-.1*sk;hang.position.x=HAM_BELT.x+.05*w;hang.position.z=hang.userData.z0-.05*w;}
+  const cy=G&&G.userData.cy;if(!cy)return;cy.position.set(0,-.15*sk+.85*(1-Math.cos(BACK_SW*sk)),.85*Math.sin(BACK_SW*sk));cy.rotation.x=-BACK_SW*sk;   /* kallistus vyön korkeudelta */
+  if(arms&&cy.children.length)for(const [a,sd] of [[F.armL,1],[F.armR,-1]]){const b=clamp(a.rotation.x/.45,0,1)*w;if(b>0)a.rotation.z+=sd*.3*b;}}
+const BACK_SW=.1;
 /* v3.08 käyttäjä: OLKAHIHNA, kun selässä on kilpi, jousi tai työkalu/ase: vasemmalta olalta oikealle lantiolle edessä ja takana + olan yli.
    Puukilpi: vaalea hihna; muut tummempi nahka; rautakilpi: nahka + metallisolki edessä. (Vasara roikkuu vyöllä – ei hihnaa yksin.) */
-const STRAP={top:[.15,1.52],bot:[-.21,.86],w:.045,t:.012};
-function backStrap(sh,AB){const g=new THREE.Group(),light=sh&&sh.id==='kilpi',m=smat(light?0xb8915e:0x4a3020),dz=AB.ch||0;
-  const x0=STRAP.top[0],y0=STRAP.top[1],x1=STRAP.bot[0],y1=STRAP.bot[1],L=Math.hypot(x0-x1,y0-y1),a=-Math.atan2(x0-x1,y0-y1);
-  for(const [z,k] of [[.15+dz,1],[-.145-dz,-1]]){const b=new THREE.Mesh(new THREE.BoxGeometry(STRAP.w,L,STRAP.t),m);b.position.set((x0+x1)/2,(y0+y1)/2,z);b.rotation.z=a;b.castShadow=true;g.add(b);
-    const e=new THREE.Mesh(new THREE.BoxGeometry(STRAP.w*1.05,STRAP.t,.07),m);e.position.set(x1-.012,y1-.01,z-k*.03);e.rotation.y=k*.5;g.add(e);}   // lantion kääre sivulle
-  const top=new THREE.Mesh(new THREE.BoxGeometry(STRAP.w,STRAP.t,.3+dz*2),m);top.position.set(x0+.01,y0+.035,0);top.rotation.z=-.25;g.add(top);
-  if(sh&&sh.id==='rautakilpi'){const mm=mat(0x9aa3ad,{metalness:.7,roughness:.35}),cy=y0-(y0-y1)*.42,cx=x0+(x1-x0)*.42,z=.15+dz+.012;
+const STRAP={top:[.16,1.495],bot:[-.21,.86],w:.045,t:.012};
+/* v4.67 hihna kulkee kehon pintaa pitkin (samat rivit kuin vartalolla, skins.js SK_ROWS), ei enää suorana lautana ilmassa */
+function strapZ(x,y){const h=y-SK_HIP,R=SK_ROWS;let i=1;while(i<R.length-1&&R[i][0]<h)i++;const A=R[i-1],B=R[i],k=clamp((h-A[0])/(B[0]-A[0]),0,1),a=lerp(A[1],B[1],k),b=lerp(A[2],B[2],k),e=lerp(A[3],B[3],k);return b*Math.pow(Math.max(.02,1-Math.pow(Math.min(1,Math.abs(x)/a),2/e)),e/2);}
+function backStrap(sh,AB){const g=new THREE.Group(),light=sh&&sh.id==='kilpi',m=smat(light?0xb8915e:0x4a3020),st=AB.st||.008,sb=st+(AB.sb||0);
+  const x0=STRAP.top[0],y0=STRAP.top[1],x1=STRAP.bot[0],y1=STRAP.bot[1],a=-Math.atan2(x0-x1,y0-y1),L=[],at=(k,s)=>{const x=lerp(x1,x0,k),y=lerp(y1,y0,k);return new V3(x,y,s*(Math.max(strapZ(x,y),k<.2?.12:0)+(s>0?st:sb)));};
+  for(const k of [0,.3,.62,.85,1])L.push(at(k,1));L.push(new V3(x0+.012,y0+.048+st*.8,.03),new V3(x0+.012,y0+.048+st*.8,-.03-(AB.sb||0)*.6));for(const k of [1,.85,.62,.3,0])L.push(at(k,-1));
+  const X=new V3(),Y=new V3(),Z=new V3(),M=new THREE.Matrix4();
+  for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i],l=p.distanceTo(q);Y.subVectors(q,p).divideScalar(l);Z.set(0,.25,p.z+q.z>.02?1:-1);if(i===6)Z.set(0,1,0);Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);
+    if(sh&&i>6&&Math.hypot((p.x+q.x)/2-SH_BACK.x,(p.y+q.y)/2-SH_BACK.y)<.26)continue;   /* kilven alla hihnaa ei näy – ilman sitä kilpi on suoraan selkää vasten */
+    const b=new THREE.Mesh(new THREE.BoxGeometry(STRAP.w,l+.008,STRAP.t),m);b.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z));b.position.addVectors(p,q).multiplyScalar(.5);b.castShadow=true;g.add(b);}
+  if(sh&&sh.id==='rautakilpi'){const mm=mat(0x9aa3ad,{metalness:.7,roughness:.35}),cy=y0-(y0-y1)*.42,cx=x0+(x1-x0)*.42,z=strapZ(cx,cy)+st+.012;
     const fr=new THREE.Mesh(new THREE.TorusGeometry(.03,.006,4,4),mm);fr.rotation.z=Math.PI/4+a;fr.position.set(cx,cy,z);g.add(fr);
     const pin=new THREE.Mesh(new THREE.BoxGeometry(.006,.05,.006),mm);pin.position.set(cx,cy,z+.004);pin.rotation.z=a;g.add(pin);}
   return g;}
-const _bkD=new V3(),_bkY=new V3(),_bkX=new V3(),_bkM=new THREE.Matrix4();
-function backPose(id){const d=ITEMS[id];
-  if(d.chop||id==='nuija')return{p:[.2,.82],d:[-.55,.85,0],y:[.85,.55,0]};          // terä −y → alas oikealle (sivulle)
-  if(d.pick)return{p:[.2,.82],d:[-.55,.85,0],y:[.85,.55,0]};                         // piikit ±y selän tasossa
-  if(id==='keihas')return{p:[-.2,.86],d:[.5,.86,0],y:[-.86,.5,0],dz:-.03};
-  if(/miekka/.test(id))return{p:[-.2,1.42],d:[.45,-.9,0],y:[0,0,1]};   // v1.39 (lista 4, kohta 5): lappeellaan selkää vasten               // terä litteänä selkää vasten, alaspäin
-  if(d.cat==='shovel')return{p:[-.22,1.48],d:[.42,-.9,0],y:[0,0,1]};
-  return{p:[.15,.85],d:[-.4,.9,0],y:[.9,.4,0]};}
+const _bkB=new THREE.Box3(),_bkD=new V3(),_bkY=new V3(),_bkX=new V3(),_bkM=new THREE.Matrix4();
+/* d = varren suunta kahvasta päähän, y = esineen paikallinen +y. Terän leveä puoli aina selän tasossa (z = 0), ei koskaan taaksepäin (käyttäjä: kuokka ja lapio tökkivät) */
+function backPose(id){const d=ITEMS[id],q=.7071;
+  if(d.chop||id==='nuija'||d.pick||id==='kuokka')return{d:[-q,q,0],y:[q,q,0],sa:d.pick?-.015:-.05};   // terä ja piikit selän tasossa, pää ylhäällä
+  if(id==='keihas')return{d:[.55,.835,0],y:[-.835,.55,0],dy:.1,sy:1.25};   // kärki vasemman olan yli, varren pää pussin ulkopuolella
+  if(/miekka/.test(id))return{d:[q,-q,0],y:[0,0,1],sa:.085};   // kahva olan takana, terä alas, lappeellaan
+  return{d:[-q,q,0],y:[q,q,0],sy:id==='lapio'?1.3:1.25,sa:id==='lapio'?-.08:0};}   // lapio ja muut: terä ylhäällä litteänä
 /* v3.08 käyttäjä: kuollessa hahmo kaatuu panssari ja selkätavarat päällään (P.gearLock: ulkoasu ei päivity), käsissä olleet esineet lentävät viereen
    satunnaiseen asentoon (vain ulkoasu – esineet ovat hautakasassa). Palautus respawnissa (gearUnlock). */
 const THROWN=[];
@@ -99,7 +122,7 @@ function updateGear(){if(P.gearLock)return;updateBack();
   const okey=oid==='kalapakki'?oid+'#'+(o.lv||0)+'#'+(typeof pakkiSig==='function'?pakkiSig(o.box):''):oid;   // v3.14 pakin ulkoasu tason mukaan
   if(okey!==offKey){if(offMesh)fig.handL.remove(offMesh);offMesh=null;offId=oid;offKey=okey;if(oid){offMesh=ITEMS[oid].cat==='shield'?makeShield(oid):oid==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld(o):makeHeld(oid);fig.handL.add(offMesh);}}
   const a=equipped('armor'),aid=a?a.id+(a.orn?'#'+a.orn:''):null;   // v3.88 koristelu osaksi avainta
-  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const cm=smat(armorCloth(a&&a.id));for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
+  if(aid!==armorId){armorId=aid;const orn=a&&a.orn||0;const cm=clothMat(a&&a.id,fig.skin);for(const m of fig.cloth)m.material=cm;buildArmor(fig,a?a.id:null,orn);}
 }
 
 /* ---------------- INVENTORY ---------------- */
@@ -176,7 +199,7 @@ function armorDropMesh(id){const d=ITEMS[id],c=new THREE.Color(d.c),met=/rauta|k
     const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.04),gl);gem.position.set(0,.13,.17);g.add(gem);}
   if(fur){const f=new THREE.Mesh(new THREE.TorusGeometry(.15,.06,8,18),dm(0x4a3426,{roughness:1}));f.rotation.x=Math.PI/2;f.scale.set(1,.8,1);f.position.y=.26;g.add(f);}
   return g;}
-function keyMesh(id){const C={jaaavain:[0x9fd8ff,0x3d7fa8],luuavain:[0xe6e0cf,0x8a8070],aarniavain:[0x7aff9a,0x2f8f4a]}[id],g=new THREE.Group(),M=dm(C[0],{metalness:id==='luuavain'?0:.5,roughness:.35,emissive:C[0],emissiveIntensity:.25});
+function keyMesh(id){const C={jaaavain:[0x9fd8ff,0x3d7fa8],luuavain:[0xe6e0cf,0x8a8070],aarniavain:[0x7aff9a,0x2f8f4a]}[id]||[0x9a5a3a,0x4a2a14],g=new THREE.Group(),M=dm(C[0],{metalness:id==='luuavain'?0:.5,roughness:.35,emissive:C[0],emissiveIntensity:id==='ruostavain'?0:.25});
   const bow=new THREE.Mesh(new THREE.TorusGeometry(.09,.025,8,18),M);bow.position.y=.2;g.add(bow);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.32,8),M);sh.position.y=-.03;g.add(sh);
   for(const [y,w] of [[-.16,.08],[-.09,.06]]){const t=new THREE.Mesh(new THREE.BoxGeometry(w,.035,.03),dm(C[1],{metalness:.4}));t.position.set(w/2,y,0);g.add(t);}return g;}
 // v2.62 Kalmon sinetti: luinen kiekko, violetti hehku, kallon merkki (maassa ja ylimyksen vyöllä)
@@ -209,7 +232,7 @@ function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
   // pitkät aseet ja työkalut makaavat hieman kallellaan (ei pystyssä maan läpi)
   if(DROP3D_CAT.has(d.cat)&&d.cat!=='shield'&&d.cat!=='armor'&&d.cat!=='bow'&&sz.y>=sz.x&&sz.y>=sz.z)inner.rotation.x=Math.PI/2;   // pystyyn osoittava pisin sivu → makaamaan
   if(d.cat==='weapon'||d.cat==='hammer'||d.cat==='shovel')inner.rotation.z=.25;
-  const g=new THREE.Group();g.add(inner);const bb=new THREE.Box3().setFromObject(g);g.userData.lift=Math.max(.2,-bb.min.y+.06);g.userData.m3d=1;return g;}
+  const g=new THREE.Group();g.userData.mgC='esineet';g.add(inner);const bb=new THREE.Box3().setFromObject(g);g.userData.lift=Math.max(.2,-bb.min.y+.06);g.userData.m3d=1;return g;}
 function dropMesh(id){{const m=dropModel(id);if(m)return m;}if(!(typeof SET!=='undefined'&&SET.drop3d!==false)||typeof THREE.CanvasTexture!=='function'){const me=new THREE.Mesh(dropGeo,mat(new THREE.Color(ITEMS[id].c).getHex()));me.castShadow=true;return me;}
   icon(id);let M=_icoMat[id];if(!M){const tx=new THREE.CanvasTexture(ICONC[id]);tx.anisotropy=2;
     M=_icoMat[id]=new THREE.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.75});}
@@ -321,7 +344,7 @@ function updateFx(dt){updateEmbers(dt);if(typeof smokeColTick==='function')smoke
 // muuttuu suoraan tavaroiksi (puu ym.) maahan osuessaan. Lähellä kaatuva puu tärähdyttää ruutua.
 const SMALL_TREE=.8,BRANCH_C={koivu:0x4f4237};
 function fallDur(n){return (1+.3*n.s)*(n.type==='aarnipuu'?2:1);}   // v2.29: kaatumisen kesto (s) – narina loppuu tähän
-function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(NGEO_FALL[n.type]||NGEO[n.type],vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
+function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(typeof mgFall==='function'&&mgFall(n.type)||NGEO_FALL[n.type]||NGEO[n.type],vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
   const a=dir??Math.atan2(n.x-P.pos.x,n.z-P.pos.z);n._fa=a;   /* v4.47 kaatumissuunta moninpelin vieraille (networld.js) */
   const H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
   const bm=mat(BRANCH_C[n.type]||TRUNK_C[n.type]||0x5a3a22),lc=LEAF_C[n.type],lm=lc?mat(lc):null,nb=big?7:n.type==='koivu'?6:5;
@@ -445,10 +468,14 @@ function updateProjs(dt){updateHitMarks(dt);
 
 /* v1.77: pääosuma – nuolen kulkema jana (edellinen → nykyinen kohta, ettei nopea nuoli hyppää pään yli) vs. pään todellinen rajauslaatikko
    (f.head, animaatio mukana) pallona; säde = 45 % laatikon suurimmasta sivusta + 3 cm. +10 % vahinko, punainen merkki, "Pääosuma!". */
-const _hb=new THREE.Box3(),_hc=new THREE.Vector3(),_hs=new THREE.Vector3();
+/* v4.67 käyttäjä ("mega ja gigagrafiikat ei vaikuta peliin, hitboxit samat"): pään osuma-alue otetaan talteen jo luonnissa (mobs.js spawnMob) alkuperäisistä malleista.
+   Ennen se mitattiin lennossa näkyvästä mallista, jota Mega-mallit, Ultran silmäliekit ja veritahrat muuttivat (KORJAUKSET 257). Pään animaatio on yhä mukana (head.matrixWorld). */
+const _hb=new THREE.Box3(),_hc=new THREE.Vector3(),_hs=new THREE.Vector3(),_hb1=new THREE.Box3(),_hM=new THREE.Matrix4();
+function headParts(m){const h=m.f&&m.f.head,L=[];if(h){const I=h.matrixWorld.clone().invert();h.traverse(o=>{if(!o.geometry||o.isSprite)return;const g=typeof mgBase==='function'?mgBase(o.geometry):o.geometry;if(!g.boundingBox)g.computeBoundingBox();if(!g.boundingBox.isEmpty())L.push({b:g.boundingBox.clone(),r:I.clone().multiply(o.matrixWorld)});});}m.hdF=m.f;m.hdL=L;return L;}
+function headBox(m){const h=m.f.head,L=m.hdL&&m.hdF===m.f?m.hdL:headParts(m);h.updateWorldMatrix(false,false);_hb.makeEmpty();for(const e of L)_hb.union(_hb1.copy(e.b).applyMatrix4(_hM.multiplyMatrices(h.matrixWorld,e.r)));return _hb;}
 function headShot(p,pos,dt){let best=null,bd=1e9;const ax=pos.x-p.v.x*dt,ay=pos.y-p.v.y*dt,az=pos.z-p.v.z*dt,dx=pos.x-ax,dy=pos.y-ay,dz=pos.z-az,L2=dx*dx+dy*dy+dz*dz;
   for(const m of mobs){if(m.dead||!m.f||!m.f.head)continue;if(dist2(pos.x,pos.z,m.pos.x,m.pos.z)>(m.def.r+4)*(m.def.r+4))continue;
-    _hb.setFromObject(m.f.head);if(_hb.isEmpty())continue;_hb.getCenter(_hc);_hb.getSize(_hs);const r=Math.max(_hs.x,_hs.y,_hs.z)*.45+.03;
+    headBox(m);if(_hb.isEmpty())continue;_hb.getCenter(_hc);_hb.getSize(_hs);const r=Math.max(_hs.x,_hs.y,_hs.z)*.45+.03;
     let t=L2>0?((_hc.x-ax)*dx+(_hc.y-ay)*dy+(_hc.z-az)*dz)/L2:0;t=Math.max(0,Math.min(1,t));const qx=ax+dx*t-_hc.x,qy=ay+dy*t-_hc.y,qz=az+dz*t-_hc.z,d=qx*qx+qy*qy+qz*qz;
     if(d<r*r&&d<bd){bd=d;best=m;}}
   return best;}

@@ -14,8 +14,8 @@ const splats=[],_spGeo=new THREE.CircleGeometry(1,16);
 const _zAx=new THREE.Vector3(0,0,1);
 function slopeN(x,z,y){const h=terrainH(x,z);if(Math.abs(y-h)>.12)return null;const e=.35,hx=(terrainH(x+e,z)-terrainH(x-e,z))/(2*e),hz=(terrainH(x,z+e)-terrainH(x,z-e))/(2*e);
   if(Math.abs(hx)+Math.abs(hz)<.02)return null;return new THREE.Vector3(-hx,1,-hz).normalize();}
-function fxHiQ(){const pi=presetIdx();return pi<0?SET.shadow==='high':pi>=3;}
-function bloodUltra(){const pi=presetIdx();return pi===7||(pi<0&&!!SET.bloodFx&&(+SET.renderDist||0)>=520);}
+function fxHiQ(){return SET.shadow==='high';}
+function bloodUltra(){return !!SET.bloodFx&&(+SET.renderDist||0)>=520;}
 function poolFlow(sp,x,z,c){if(!sp||!fxHiQ())return;const e=.35,hx=(terrainH(x+e,z)-terrainH(x-e,z))/(2*e),hz=(terrainH(x,z+e)-terrainH(x,z-e))/(2*e);if(Math.hypot(hx,hz)<1)return;   // tan 45° = 1
   sp.flow={t:0,x,z,acc:0,c};}
 function updateFlow(s,dt){const f=s.flow;f.t+=dt;if(f.t>10){s.flow=null;return;}const e=.35,hx=(terrainH(f.x+e,f.z)-terrainH(f.x-e,f.z))/(2*e),hz=(terrainH(f.x,f.z+e)-terrainH(f.x,f.z-e))/(2*e),g=Math.hypot(hx,hz);

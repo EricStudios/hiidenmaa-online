@@ -15,6 +15,12 @@ function camRay(){const o=camera.position.clone(),d=new V3();camera.getWorldDire
 function marchTerrain(o,d,max){if(P.inDun){if(!P.realm||d.y>-.02)return null;const t=(DUN.y-o.y)/d.y;return t>0&&t<max?t:null;}   /* v1.99: ulottuvuudessa tähdätään tasaiseen lattiaan (työpenkki) */
   let prev=0;for(let t=0;t<max;t+=.25){const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;if(y<terrainH(x,z)){let a=prev,b=t;for(let i=0;i<8;i++){const m=(a+b)/2;if(o.y+d.y*m<terrainH(o.x+d.x*m,o.z+d.z*m))b=m;else a=m;}return b;}prev=t;}return null;}
 function camRayPoint(max){const {o,d}=camRay();let t=marchTerrain(o,d,max);raycaster.set(o,d);raycaster.far=max;const hits=raycaster.intersectObjects(pieceRoots.concat(statics.children),true);if(hits.length&&(t===null||hits[0].distance<t))t=hits[0].distance;if(t===null)t=max;return o.addScaledVector(d,t);}
+/* v4.65 käyttäjä: istutus, lapio, kuokka ja pakki tulevat juuri siihen kohtaan, johon katsot. Palauttaa osuman {x,y,z,p,ny} (p = rakennusosa, ny = pinnan
+   normaalin y) tai null, jos katse ei osu maahan tai rakennelmaan AIM_R m päässä pelaajasta (ennen camRayPoint(6) antoi ilmassa olevan pisteen). */
+const AIM_R=5;
+function aimGround(R=AIM_R){const {o,d}=camRay(),max=camDist+R+3;let t=marchTerrain(o,d,max),p=null,ny=1;raycaster.set(o,d);raycaster.far=t===null?max:t;const H=raycaster.intersectObjects(pieceRoots,true);
+  for(const h of H){if(!h.face)continue;const own=h.object.userData.piece;if(!own)continue;ny=h.face.normal.clone().transformDirection(h.object.matrixWorld).y;t=h.distance;p=own;break;}
+  if(t===null)return null;const x=o.x+d.x*t,y=o.y+d.y*t,z=o.z+d.z*t;return dist2(x,z,P.pos.x,P.pos.z)>R*R?null:{x,y,z,p,ny};}
 function buildRaycast(){
   const {o,d}=camRay();const max=camDist+8;
   raycaster.set(o,d);raycaster.far=max;const hits=raycaster.intersectObjects(pieceRoots,true);
@@ -25,13 +31,23 @@ function buildRaycast(){
 }
 // Kohdistustilat (vaihto G): ruudukko (G = 2,5 m), 1 m ruudukko, puoliruudukko, 3D (vaaka- ja pystyruudukko), vapaa, reunajatko.
 // Ruudukkotiloissa kaikki osat kohdistuvat: lattiat ruutujen keskelle, seinät reunoille, pylväät kulmiin, muut ruudun keskelle.
-const SNAP_NAMES=['ruudukko','1 m','puoli','3D','vapaa','reuna','jatko'];   // v2.13 jatko: tikkaat/portaat alemman jatkoksi laajalta (muut osat kuten ruudukko)
+// v4.65 käyttäjä: oletus reuna, toisena jatko; järjestys yleisimmästä harvinaisimpaan. SNAP_INFO = selitys rakennusrivissä (snapRowHtml).
+const SNAP_NAMES=['reuna','jatko','ruudukko','puoli','1 m','3D','vapaa'];   // v2.13 jatko: tikkaat/portaat alemman jatkoksi laajalta (muut osat kuten ruudukko)
+const SNAP_INFO={reuna:['Osa tarttuu katsomaasi osaan. Tyhjällä maalla ruudukkoon.','talot, lattiat, seinät – lähes kaikki'],
+  jatko:['Portaat, tikkaat ja katot jatkuvat edellisestä osasta itsestään.','portaikot, tikkaat, pitkät katot'],ruudukko:['Osat ruutujen keskelle ja reunoille.','suorat, tasakokoiset talot'],
+  puoli:['Kuten ruudukko, mutta puolen ruudun askelin.','kalusteet, väliseinät'],'1 m':['Tasan metrin askelin.','aidat, polut, pylväsrivit'],
+  '3D':['Myös korkeus portaittain. Nosta ja laske haamua.','ylemmät kerrokset, tornit'],vapaa:['Ei kohdistusta: osa menee juuri tähtäämääsi kohtaan.','koristeet, luonnollinen asettelu']};
 let snapMode=0,ghostRot=0,gridHelper=null,gridDiv=0,gridHelper2=null,gridV=null;
 // Pystykohdistus (H): auto, pysty (korkeus .65 m:n portain, Q/Z nostaa/laskee) ja 3D (myös seuraava kerros näkyy ruudukkona).
 const VNAMES=['auto','pysty','3D'],VSTEP=WH/4;let vMode=0,buildLift=0;
 function cycleVMode(){vMode=(vMode+1)%3;buildLift=0;msg(`Pystykohdistus: ${VNAMES[vMode]}${vMode?' (Q nostaa, Z laskee)':''}`);}
 function liftBuild(d){if(!vMode&&SNAP_NAMES[snapMode]!=='3D')return;buildLift=clamp(buildLift+d,-8,12);}
-function cycleSnap(){snapMode=(snapMode+1)%SNAP_NAMES.length;msg(`Kohdistus: ${SNAP_NAMES[snapMode]}`);}
+function cycleSnap(d=1){snapMode=(snapMode+d+SNAP_NAMES.length)%SNAP_NAMES.length;snapBarShow();}
+/* v4.65 käyttäjä: "ei häiritse eikä tule muiden juttujen päälle" – ei omaa ikkunaa: rakennusrivi (#buildhint, ui.js) vaihtaa sisältönsä SNAP_UI_T s ajaksi
+   tilalistaksi ja yhden rivin selitykseksi, sitten palaa ennalleen. */
+const SNAP_UI_T=3.2;let snapUiT=-99;
+function snapBarShow(){snapUiT=playTime;}
+function snapRowHtml(){if(!(playTime-snapUiT<SNAP_UI_T))return '';const n=SNAP_NAMES[snapMode];return `<span class="sbR"><span class="kb">G</span>${SNAP_NAMES.map((x,i)=>i===snapMode?`<b>${x}</b>`:x).join(' · ')}</span><span class="sbT">${SNAP_INFO[n][0]}</span>`;}
 // Läpinäkyvä ruudukko haamun ympärillä (ruudukko- ja puolitilassa).
 function updateGrid(on,cx,y,cz){const mode=SNAP_NAMES[snapMode],m1=mode==='1 m',m3=mode==='3D',div=m1?25:mode==='puoli'?20:10;
   // 3D-tilassa näkyvä 3D-hila haamun ympärillä (v0.69 selkeämmäksi): pystytolpat jokaisessa ruudukon kulmassa (7 × 7, kaksi kerrosta korkeita)
@@ -151,7 +167,7 @@ function wallMountSnap(hit,rot,mode){const a=rot*Math.PI/4,nx=Math.sin(a),nz=Mat
   else if(mode==='puoli'){const q=G/4;sv=Math.round(sh/q)*q;yv=B.minY+Math.round((hit.pt.y-B.minY)/.5)*.5;}
   else if(mode==='1 m'){const w=cx*tx+cz*tz,abs=w+sh;sv=Math.round(abs)-w;yv=Math.round(hit.pt.y*2)/2;}
   else if(mode==='3D'){sv=Math.round(sh*4)/4;yv=Math.round(hit.pt.y*4)/4;}
-  else if(mode==='reuna'){sv=sh<0?-half:half;yv=hc;}
+  else if(mode==='reuna'){sv=Math.abs(sh)<half*.4?0:sh<0?-half:half;yv=hc;}   /* v4.65 oletustila: myös keskelle */
   sv=clamp(sv,-half,half);yv=clamp(yv,B.minY+.45,B.maxY-.1);
   return {x:hit.pt.x+tx*(sv-sh)+nx*.02,z:hit.pt.z+tz*(sv-sh)+nz*.02,y:yv-.35};}
 function updateGhost(){
@@ -177,6 +193,8 @@ function updateGhost(){
   const rj=!jp&&!P.inDun&&def.roof&&hit.piece&&mode!=='vapaa'?roofJatko(t,hit,rot,mode0==='jatko'):null;if(rj){JK.tgt=hit.piece;JK.desc=rj.d;}
   const lw=!jp&&!rj&&hit.piece?ladderWall(t,hit,poseOf(t),mode==='vapaa'):null;
   const es=!jp&&!rj&&!lw&&hit.piece&&mode!=='vapaa'?smartSnap(t,rot,poseOf(t),hit,mode==='reuna'||(mode0==='jatko'&&isFloorT(t)&&isFloorT(hit.piece.t)),gcell):null;
+  /* v4.65 reuna: kaluste lattialla seinää vasten kuten ruudukkotilassa (muuten lattian reuna olisi seinän sisällä) */
+  if(es&&mode==='reuna'&&hit.piece&&isFloor(hit.piece)&&def.snap!=='wall'&&def.snap!=='floor'&&!def.col&&!def.roof&&!def.water&&!P.inDun){const fw=furnWallSnap(t,rot,poseOf(t),cell(hx,ox),es.y,cell(hz,oz),hx,hz);if(fw){es.x=fw.x;es.z=fw.z;}}
   if(jp){x=jp.x;z=jp.z;y=jp.y;}
   else if(rj){x=rj.x;z=rj.z;y=rj.y;rot=rj.rot;}
   else if(lw){x=lw.x;z=lw.z;y=lw.y;rot=lw.rot;}
@@ -194,13 +212,13 @@ function updateGhost(){
     // Seinä ja ovi asettuvat viereisen lattian pintaan, ettei aukko jää lattiaa matalammaksi.
     const fl=floorAtEdge(x,z,y);if(fl!==null)y=fl;}
   else{if(m1){x=r1(hx);z=r1(hz);}else if(hf){x=half(hx,ox);z=half(hz,oz);}else if(def.col){x=edge(hx,ox);z=edge(hz,oz);}else{const pn=hit.piece&&Math.abs(hit.n.y)<.5?.3:0;x=cell(hx+hit.n.x*pn,ox);z=cell(hz+hit.n.z*pn,oz);}y=hit.piece?baseY:terrainH(x,z);
-    if(mode==='ruudukko'&&!def.col&&!def.water&&!P.inDun){const fw=furnWallSnap(t,rot,poseOf(t),x,y,z,hx,hz);if(fw){x=fw.x;z=fw.z;}}}
+    if((mode==='ruudukko'||mode==='reuna')&&!def.col&&!def.water&&!P.inDun){const fw=furnWallSnap(t,rot,poseOf(t),x,y,z,hx,hz);if(fw){x=fw.x;z=fw.z;}}}
   if(P.inDun&&!hit.piece){x=Math.round(hx*4)/4;z=Math.round(hz*4)/4;y=DUN.y;}   // v1.99: ulottuvuudessa vapaa sijoitus lattialle
   if(!P.inDun&&!jp&&!rj&&!lw&&(vMode||m3)){const ref=hit.piece?hit.piece.y:0;y=es?y+buildLift*VSTEP:ref+Math.round((y-ref)/VSTEP)*VSTEP+buildLift*VSTEP;}
   ghost.position.set(x,y,z);ghost.rotation.y=rot*Math.PI/4;ghostPos={x,y,z};ghostRot=rot;
   ghostOk=validPlace(t,x,y,z,rot,poseOf(t));
   const m=ghostOk?MAT.ghostOk:MAT.ghostBad;ghost.traverse(o=>{if(o.isMesh)o.material=m;});
-  const step=m1?1:hf?G/2:G,go=m1?0:1;updateGrid(mode==='ruudukko'||hf||m1||m3,go*ox+Math.round((x-go*ox)/step)*step,y,go*oz+Math.round((z-go*oz)/step)*step);
+  const step=m1?1:hf?G/2:G,go=m1?0:1;updateGrid(mode==='ruudukko'||(mode==='reuna'&&!hit.piece)||hf||m1||m3,go*ox+Math.round((x-go*ox)/step)*step,y,go*oz+Math.round((z-go*oz)/step)*step);
 }
 // v3.85 kaluste seinää vasten: ruudukkotilassa ruudun reunaa (≤ FW_EDGE·G) tähdätessä osa siirtyy tasan reunan seinää vasten (nurkassa molempiin).
 const FW_EDGE=.32,FW_GAP=.02;
@@ -253,7 +271,7 @@ function placeBuild(){
   if(!buildSel){togglePanel('build');return;}
   if(P.inDun&&(!P.realm||buildSel!=='tyopenkki')){msg(P.realm?'Ulottuvuuksissa ei voi rakentaa – vain työpenkin voi asettaa.':'Hautakummussa ei voi rakentaa.','warn');return;}   // v1.99
   if(!ghostPos||!ghost||!ghost.visible){if(P.inDun)msg('Tähtää lattiaan – työpenkki asetetaan vapaalle lattialle.','warn');return;}
-  if(!ghostOk){msg(lastInvalid||'Ei voi rakentaa tähän.','warn');return;}
+  if(!ghostOk){if(typeof oddNote==='function')oddNote('bad');msg(lastInvalid||'Ei voi rakentaa tähän.','warn');return;}
   const def=PIECES[buildSel];if(def.lvl&&playerLevel()<def.lvl){msg(`${def.n} aukeaa tasolla ${def.lvl}.`,'warn');return;}   // v3.02 rakennusosan tasovaatimus
   payReq(def.req);
   if(!(typeof netBuildG==='function'&&netBuildG(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,poseOf(buildSel))))addPiece(buildSel,ghostPos.x,ghostPos.y,ghostPos.z,ghostRot,undefined,undefined,poseOf(buildSel));   /* v4.47 vieras: isäntä rakentaa (networld.js) */bump('built');xpFirst('b_'+buildSel,4);sfx('build');plSnd('rakentaminen','asetus',{pos:{x:ghostPos.x,y:ghostPos.y,z:ghostPos.z}});burst(ghostPos.x,ghostPos.y+.5,ghostPos.z,0x8a5a32,6,2);

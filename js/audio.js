@@ -498,7 +498,9 @@ function plVolApply(){if(PLV.gain)PLV.gain.gain.value=volK('pl');if(PLV.gainV)PL
 /* v3.86 käyttäjä: puuttuvan pelaajaäänen tilalle toinen (kaikkia paikkamerkkejä ei korvata): heitot = lyönnin huitaisu, kelaus = veivaus (lyhyt pätkä),
    käsitoimet (mato koukkuun, siiman/koukun vaihto) = hiljainen pyyhkäisy, pienet nykäykset = hiljainen korkea loiskahdus, kalan sätkintä = pomppu.
    [ryhmä, ääni, voimakkuuskerroin, sävelkerroin, lisäasetukset] */
-const PL_ALIAS={'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/virveli_heitto':['lyonnit','huitaisu',.55,1.05],
+/* v4.65 maanmuokkaus: omat äänipaikat sounds2/maa/raw (käyttäjä tuo), siihen asti askeläänet ja kiviosuma hiljaa */
+const PL_ALIAS={'maa/lapio_kaivaa':['askeleet','askel_hiekka',.9,.8],'maa/lapio_polku':['askeleet','askel_hiekka',.75,.95],'maa/kuokka_nostaa':['askeleet','askel_ruoho',.9,.78],'maa/kuokka_tasoittaa':['askeleet','askel_ruoho',.8,.95],'maa/lapio_kallio':['osumat','osuma_kivi',.55,1.2],
+  'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/virveli_heitto':['lyonnit','huitaisu',.55,1.05],
   'onkiminen/kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/virveli_kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/kelan_raikka':['kalastus','jarru_nykii',.8,1],
   'kalastus/mato_koukkuun':['valikot','siirto',.35,1.1],'kalastus/siiman_vaihto':['valikot','siirto',.35,.95],'kalastus/koukun_vaihto':['valikot','siirto',.3,1.2],
   'onkiminen/nykaisy':['onkiminen','loiskahdus',.35,1.4],'onkiminen/tarppays':['onkiminen','loiskahdus',.6,1.15],

@@ -19,7 +19,7 @@
      vanha laite ei saa enää vanhaa hahmoaan – ei kopioita). Arvoesineet palaavat pelaajalle (NCH.kv), pidon aikana ne lasketaan pidetyiksi (netValHeld). */
 const NCH_KEEP_T=600,NCH_BK_T=5;   /* v4.53 katkenneen vieraan pito 10 min, varmuuskopio isännälle */
 const NCH_V=1,NCH_TICK=.5,NCH_FULL=15,NCH_SHARE_T=30,NCH_BOSS_R=60,NCH_GRAVE_R=6,NCH_GSCAN=.5,NCH_BUF=200;
-const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead','bdMine'];   /* v4.55 bdMine = omat pomokuolemat (armosääntö moninpelissä, netcoop.js) */
+const NCH_PF=['xp','cnt','ach','first','goal','gv','xpv','qi','qv','odq','odd','tips','tipsRe','tut','fish','seen','ammo','knifeEqN','knifeInfo','dTip','fTip','dStreak','dream','rested','ate','hilloN','potN','disc','runes','bio','pname','angler','kpRead','bdMine'];   /* v4.55 bdMine = omat pomokuolemat (armosääntö moninpelissä, netcoop.js) */
 const ncPf0=()=>({xp:0,cnt:{},ach:{},first:{},goal:0,gv:4,xpv:1,qv:2,tut:1,disc:{},runes:{},bio:{meadow:1},seen:{}});   /* uusi hahmo (tut 1: ei opastusta, joka pysäyttäisi) */
 const NCH={uid:'',wid:'',base:null,sig:'',t:0,full:NCH_FULL,fresh:false,dead:false,gv:null,gq:new Map(),gc:0,gm:new Map(),gn:0,gsT:0,gt:null,pi:new Map(),my:'',buf:[],keep:new Map(),bkT:0,bkS:'',kv:null};
 const ncOn=()=>typeof NET!=='undefined'&&NET.mode!=='off';
@@ -98,7 +98,7 @@ function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=ty
 /* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
 function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;
   const off=i.g[0],offK=off+'#'+(i.pk|0);if(offK!==(o.offK||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;o.offK=offK;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):off==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld({id:off,lv:i.pk|0,box:[]}):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}   /* v4.56 kalapakki tasonsa näköisenä */
-  const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{backBuild(o.bk,i.g.slice(1));}catch(e){}}}
+  const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{o.bkH=backBuild(o.bk,i.g.slice(1));}catch(e){}}}
 function ncPiTick(){if(!started||(NET.mode==='guest'&&!NETW.ready))return;const i=ncPiMine(),s=JSON.stringify(i);if(s===NCH.my)return;NCH.my=s;
   if(NET.mode==='guest')netSend(NET.r,{t:'pi',i});else for(const g of NET.conns.values())if(g.joined)netSend(g.r,{t:'pi',id:NET.id,i});}
 /* isäntä: liittyjälle kaikkien tiedot (net.js netHostJoin) */
@@ -224,14 +224,14 @@ function ncTick(dt){if(!ncOn())return;NCH.t-=dt;if(NCH.t>0)return;NCH.t=NCH_TICK
 const NCHR_MAX=40,NCHR_TC_T=24*3600*1000,NCHR_EX_T=60;
 let NCHR={};
 function nchrClean(r){if(!r||typeof r!=='object'||!r.d||typeof r.d!=='object')return null;
-  return {n:netCleanName(r.n)||'Pelaaja',l:r.l|0,at:+r.at||0,d:r.d,ex:typeof r.ex==='string'?r.ex:'',tc:r.tc&&typeof r.tc.c==='string'?{c:netCleanCode(r.tc.c),t:+r.tc.t||0}:null,bk:r.bk?1:0};}
+  return {n:netCleanName(r.n)||'Pelaaja',l:r.l|0,at:+r.at||0,d:r.d,ex:typeof r.ex==='string'?r.ex:'',tc:r.tc&&typeof r.tc.c==='string'?{c:netCleanCode(r.tc.c),t:+r.tc.t||0}:null,bk:r.bk?1:0,lk:r.lk&&typeof r.lk==='object'?{s:r.lk.s|0,c:+r.lk.c|0}:null,an:r.an===0?0:1};}
 function nchrIn(x){NCHR={};if(!x||typeof x!=='object')return;for(const u in x){const r=nchrClean(x[u]);if(ncUidClean(u)&&r)NCHR[u]=r;}}
 function nchrOut(){return Object.keys(NCHR).length?NCHR:null;}
 function nchrLvl(x){let L=1;while(L<LVL_MAX&&x>=needXp(L)){x-=needXp(L);L++;}return L;}
 function nchrN(){return Object.keys(NCHR).length;}
 function nchrTrim(){const k=Object.keys(NCHR);if(k.length<=NCHR_MAX)return;k.sort((a,b)=>(NCHR[a].at||0)-(NCHR[b].at||0));for(const u of k.slice(0,k.length-NCHR_MAX))if(!ncConnUid(u))delete NCHR[u];}
 function nchrPut(g,o,ex){if(NET.mode!=='host'||!g||!g.uid)return;const R=NCHR[g.uid]||(NCHR[g.uid]={tc:null,bk:0,ex:''});
-  R.n=g.name;R.at=+o.at||Date.now();R.d=o;const pi=NCH.pi.get(g.id);if(pi)R.l=pi.l|0;else if(o.pf)R.l=nchrLvl(o.pf.xp|0);if(ex)R.ex=ex;nchrTrim();}
+  R.n=g.name;if(g.lk){R.lk={s:g.lk.s,c:g.lk.c};R.an=g.lk.g?1:0;}   /* v4.65 isäntä muistaa ulkonäön; an = arvottu nimi */R.at=+o.at||Date.now();R.d=o;const pi=NCH.pi.get(g.id);if(pi)R.l=pi.l|0;else if(o.pf)R.l=nchrLvl(o.pf.xp|0);if(ex)R.ex=ex;nchrTrim();}
 const nchrFmt=c=>{c=netCleanCode(c);return c.length===6?c.slice(0,3)+'-'+c.slice(3):c;};
 function nchrTcFind(c){c=netCleanCode(c);if(c.length!==NET_CODE_N)return '';const now=Date.now();for(const u in NCHR){const t=NCHR[u].tc;if(t&&t.c===c&&t.t>now)return u;}return '';}
 function nchrTcNew(u,R){R=R||NCHR[u];if(!R)return null;let c='';for(let i=0;i<20;i++){c=netCode();if(!nchrTcFind(c))break;}R.tc={c,t:Date.now()+NCHR_TC_T};if(R===NCHR[u]&&typeof nwSaveSoon==='function')nwSaveSoon();return R.tc;}

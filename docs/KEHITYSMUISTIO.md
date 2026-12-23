@@ -97,6 +97,14 @@ Tämä repo on **Hiidenmaa Online** – moninpeliversion aloitus. Lähtökohta o
   **SEURAAVAKSI:** `docs/MONINPELI.md` › "AVOIMET – tehtävä seuraavaksi" (5 testivirhettä v4.56-ajosta, QR + liittymislinkki, lopputekstien "sinulle", vaihe 8).
   **PÄÄTÖS (käyttäjä 17.12.):** kaikki AVOIMET-kohdat (A testit, B pyynnöt, C ideat) käsitellään klo 5.16 ajastetussa ajossa, uusi PR; QR-koodi halutaan,
   jos se toimii hienosti. ~~SEURAAVAKSI~~ (tehty v4.57)
+- **Versio 4.64 (m0.21) – kyykky/kilpi/uni muille kuten omalla, herätyspaikka heti kuollessa, pystyilmoituksen viive (käyttäjä 17.12.):**
+  1. **Kyykky, kilpi ja uni muille kuten omalla (käyttäjä 17.12.):** netplayers.js `npAnim`: kyykky pehmeästi `o.cK` (kExp 9; reidet −1, polvet 1,8, lantio −0,3,
+     runko 0,1, kyykkyaskeleet, kädet sivuilla `o.zA` → npLife), torjunta `o.bK` (kExp 10; vasen −1,05/−0,8, kyynärpää −1,2, kilpi eteen `npShieldFace`),
+     kyynärpäiden luonnollinen koukku kuten player.js. Mitattu nivel nivelestä (oma vs. nukke, ero < 0,2 rad): seisoo, kyykky, kilpi, kyykky+kilpi, sängyssä.
+  2. **Herätyspaikka heti kuollessa (käyttäjä 17.12.):** `respawnPos` (player.js) = oma sänky tai aloituspiste; kuolinruudun tullessa tallennus heti
+     (`saveGame` / vieras `ncSave(true)`), `serP` (save.js) tallentaa kuolleen herätyspaikkaan herätyksen arvoin, `unloadSave` myös kuolleena → sivun sulkeminen
+     kuolinruudussa ei palauta kuolinpaikkaa eikä kuolemaa edeltävää tilaa (tavarat hautakasassa). Vieras: `dead` hahmon tiedoissa → ncAfterLoad (ennallaan).
+  3. **Pystyasennon ilmoitus vasta 3 s:n jälkeen** (boot.js `PORT_DELAY` 3000, `PORT.since`/`PORT.tm`); vaakaan → heti pois.
 - **Versio 4.63 (m0.20) – poissa 20 s katkaisu, tönäisy ja äänet poissa olevalle, elävä seisonta muille (High+), tilat paluussa (käyttäjä 17.12.):**
   1. **Poissa yli `NAW_DROP` 20 s → isäntä katkaisee yhteyden** (`{t:'bye',why:'away'}`, chat "… oli poissa yli 20 s – yhteys katkaistiin."). Hahmo, paikka ja poissaolon
      tulos jäävät isännälle (`NAW.pend`, `nawCopyPos` päivittää hahmokopion paikan) → Yhdistä uudelleen jatkaa samasta kohdasta. Nimikyltin "· poissa" tummanpunaisena `NP_AW_COL`.
@@ -1244,6 +1252,80 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   latausruutu häipyy (`olReplay`, KORJAUKSET 218). CSS- ja netmenu.js-linkit `?v=4.52b`.
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
+
+### v4.69 = m0.26 (työkalut uusiksi, tekstuurit joka paikkaan, tekstuurien etäisyys, osatesti, 23.12.)
+- Käyttäjä: "kirves ja jotkin muut työkalut tee samanhenkiset kaikista, jotkut erottuu joukosta yksinkertaisina… mutta älä muokkaa pelin yleiskuvaa" → uusi `js/held.js`: 4 kirvestä, 3 hakkua, 3 miekkaa, keihäs, lapio, kuokka, vasara ja puukko
+  samalla tyylillä (kaareva terä vaalealla teroituksella, holkki, nahkaote, varren nuppi). Mitat, otteet, kuvakkeet ja arvot ennallaan. 2 piirtokutsua / työkalu, 156–298 kolmiota (`HELD_TRI` 320). Jousi ja onki saivat nahkaotteen.
+- Käyttäjä: "textuurit erikseen kaikkiin paikkoihin" → Mega-tekstuurit joka pinnalle: 16 kuviota (`MG_LN`; uudet turkki, nahka, iho, jää, luu, neule, suomut, olki). Mega-osiossa "Missä tekstuurit näkyvät": 7 nappia (`SET.megaWhere`, `MG_WHERE`: maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat).
+  Kuviot lasketaan taustasäikeissä (`mgTexStart`, `MGT`), joten peli ei pysähdy niiden ajaksi.
+- Käyttäjä: "lisäasetus optimointiin, tekstuurien piirto tai LOD… huomattavana, muuttuu presetin mukana" → Grafiikka-sivulla oma otsikko **Tekstuurit**: "Tekstuurien tarkkuus ja etäisyys" (`SET.texLod` 0–4, `TEX_LOD` surftex.js: 14 / 28 / 60 / 120 m / rajaton).
+  Esiasetukset 0,0,1,2,2,3,3,4. Kauempana kuvio häipyy ja varjostin ohittaa sen laskun. Kertasiirto `SET._v` 14.
+- **PÄÄTÖS (käyttäjä): BETA-grafiikat eivät mene päälle esiasetuksista** – `applyPreset` ja `xgfxAll` kulkevat `megaKeep`in läpi (tarkistusrivi v4.69 + osatesti).
+- **Uusi iso testi `tools/osatesti.mjs`** (käyttäjä: "osa-alueista, joista ei ole paljon tehty varmistusta"): esineet, kalastus, työpisteet, rakennus, asetukset, valikot, mobiili, eteneminen, aika, tallennus, mega, muisti. Osat voi ajaa rinnakkain. Löysi ja korjattu:
+  ruostunut avain kaatoi pelin pudotettaessa, toisella kerralla päälle laitettu Mega jätti pintoja piirtämättä (KORJAUKSET 261–262), vioittunut paikka tallennuksessa → aloituspiste.
+- Muisti: olentojen omat materiaalit poistuvat Mega-listasta (`megaForget`). Kuviosauma: jaksollinen kohina (KORJAUKSET 263).
+- **Aja `tarkistus.mjs` yksin:** kolmen raskaan ajon rinnalla 7 riviä (jousi, onki, tarkastelu) epäonnistui pelkän kuorman takia ja meni yksin läpi.
+
+### v4.68 = m0.25 (kilpi kiinni selkään, moninpelin vakaus, 23.12.)
+- Käyttäjä: "Miksi näyttää olevan vielä rako kilpi ja muu ja kehon välillä… jos joku iso esine on kilven takana, laita se kilven päälle eli ulkopuolelle". Järjestys nyt keho → kilpi → pitkä esine tai jousi kilven päällä.
+  Kilpi sovitettu mitattuun selkään jokaisella haarniskalla (`ARMOR_BACK.sh` = [kallistus, etäisyys], `SH_BACK` keskikohta), hihna ei kulje kilven alla. Keskimääräinen rako n. 6 cm → 2 cm (jäljellä vain selän oma kaarevuus). KORJAUKSET 260.
+- Vasara 3,5 cm alemmas ja juostessa ulos jaloista; uidessa tavarat hieman alemmas, jottei kilpi osu niskaan. Seisten, kyykyssä, juostessa ja uidessa ei läpimenoja.
+- Käyttäjä: "Testaa moninpelin vakaus vielä ja tee tarvittavia muutoksia" → yön arvonta kaatui isännällä, kunnes joku vieras oli valvonut yön (KORJAUKSET 259). nettest hylkää nyt myös pelin sisällä kiinni otetut virheet; `LIVE=1` tulostaa etenemisen.
+- Vakausajo 3 pelaajalla (liike, esineiden vaihto, vieraan sivun uudelleenlataus, yö, lähtö): paikat ≤ 0,21 m, kello ≤ 0,07 % vuorokaudesta, selkätavarat ja olentomäärät samat, reppu ja paikka tallessa, ei haamuhahmoja, isännän muisti 129 → 135 Mt.
+  Kuormitetulla testikoneella (3 raskasta ajoa päällekkäin) lataava vieras putosi, koska lataus kesti yli armonajan (50 s) – ei koodivika. **Aja moninpelin ajoitustestit yksin.** `checkShaderErrors=false` ei nopeuta esilämmitystä (1,0 s molemmilla).
+
+### v4.67 = m0.24 (uusi keho, villa ja turkis, haarniskat, selkätavarat, Mega-grafiikan reiluus, 23.12.)
+- **Hiukset** (käyttäjä: "Pallomaisuuspoisehdotuksesi on hyvä lisää kaikki nää peliin"): `skSoft(X)` (skins.js) kaikille ulkoasuille. Piilossa olevat tahkot pois `skCull` → hahmo ei vanhaa raskaampi (Erämies 6612 → n. 5400 kolmiota).
+- **Keho** (käyttäjä: "luonnollisempi", "kädet irralliset, venytä olkapäätä samaksi kehoksi"): vartalo, hartiat ja olkapäät yhtenä pintana `skRows`/`skShellGeo`; olkavarsi alkaa hartian sisältä nivelen kohdalta (`skArmR`/`skArmX`), joten sauma pysyy piilossa joka asennossa.
+  Nivelet, pituus ja animaatiot ennallaan. `skTrim` katkaisee hihnat hartialinjaan. Hylätyt välivaiheet: viitta hartioilla, munamaiset olkapäät, irralliset kädet.
+- **Vaalea villa/turkis** (käyttäjä): `skWoolGeo`/`SK_WOOL`: kaulus, hihansuut, saappaat; hupun reuna, haarniskojen kaulukset ja hihat, karhuntaljan reuna. Väri ulkoasun mukaan (`wool`).
+- **Haarniskat uusiksi:** kuoret kehon omista riveistä `skShell(paksuus,y0,y1,leveysraja,levitys,etu)` → istuvat aina. Olkasuojat kehossa kiinni `armorPad` (ryhmä `f.rig`:ssä, seuraa kättä vain `PAD_X` 12 % / `PAD_Z` 25 %; käyttäjä: "heiluu liikaa käsien mukana").
+- **Selkätavarat** (käyttäjä: "selkä liian täynnä", "kuokka ja lapio väärin päin", "ei saa mennä toistensa läpi", "nauha pintaa myöten", "kyykky ja uiminen"): enintään kilpi + yksi pitkä esine (viimeksi kädessä ollut `BACK_H`/`backPick`) + vasara vyöllä.
+  Järjestys kehosta ulospäin hihna → pitkä/jousi → kilpi (muuttui v4.68: kilpi sisimpänä), etäisyys mitataan esineen muodosta (`put`, backBuild). Terät selän tasossa (`backPose`). Hihna kehon pintaa pitkin `strapZ`. Liike `backLive` (vasaran heilahdus, kyynärpäät kiertävät kilven,
+  uinnissa tavarat alas ja irti niskasta) – sama omalle ja muille pelaajille. Piikivikirveen nahkasidokset olivat 0,5 m irti terästä (vanha vika) → korjattu.
+- **Reiluus** (käyttäjä: "mega ja gigagrafiikat ei vaikuta peliin eli hitboxit"): kaksi vuotoa korjattu (KORJAUKSET 257). Mittaus `tools/megatest.mjs` (`MEGA REILU OK`): törmäykset, luonto, maa, tähtäys, pääosuma, mitat ja 12 s pelin kulku samat tasoilla 0–3.
+  **Aja, kun mega.js, mallit, tähtäys tai osumat muuttuvat.**
+- **Olennot mitattu** (käyttäjä: "varmista määrä, spawnaus ja aggrot"): 9 biomia, 5 min päivä + yö: päivällä 10–12 ja vihollisia vain Kalmannummella ja Aarnimetsässä (0–2), yöllä 18 (Aarnimetsä 22), synty ≥ 19 m (yö) / ≥ 37 m (päivä);
+  hiisi, kalmo ja yösusi hyökkäävät, päiväsusi ja karju vasta lyötynä, peura pakenee, karhu hyökkää. Ei muutoksia.
+
+### v4.66 = m0.23 (pääukon jalat, 23.12.)
+- Käyttäjä: "Päivitä päähahmoa vain suunnitelmasi jalat siihen" → Erämies (js/skins.js) sai hienosta ehdotuksesta VAIN jalat: nutun helma reisillä koristereunoin (`skHem`, piilossa haarniskan kanssa)
+  ja saappaiden nyörit (rooli `w`: piilossa metallihaarniskan alla). Pää, vartalo ja kädet ennallaan. Kuva: `docs/ehdotukset/paahahmo_jalat.jpg`.
+- **Ehdotus, EI vielä pelissä:** sileämmät hiukset kaikille kuudelle ("palloja enemmän keskelle, ettei niin kuhmuinen"): `docs/ehdotukset/hiukset_sileat.js` (`skSoft(X)` ulkoasun `b(X)`:n jälkeen `skinGeo`:ssa).
+  Hius- ja partapallot 1,4–1,55 × suuremmiksi ja syvemmälle, uloin kohta naapurien keskipintaan; letit limittyvät; kasvot vapaina; huivi ennallaan. Kolmioita ja osia yhtä monta kuin nyt.
+  Kuvat `hiukset_ehdotus_*.jpg`. Käyttöönotossa tarkista: hupun hiukset (`hoodHair` laskee pallon koosta), kuparikypärän niskatukka, `tools/zfight.mjs`.
+
+### v4.65 = m0.22 (iso kehityserä, 22.–23.12.)
+Käyttäjän iso tilaus. Päätökset: 5 uutta ulkoasua (3 miestä, 2 naista) + Erämies, päivän viholliset vain Aarnimetsässä ja Kalmannummella, +10 % olentoja lisäpelaajaa kohden, 8 pelaajaväriä.
+- **Olennot (mobrules.js):** sudet rauhallisia päivällä (jahti loppuu 15 s viimeisestä osumasta), hiisi/kalmo/susi/karju/emakko/ahma jahtaavat kävelyvauhtia 4,6 m/s, ilves 5,2, hirvi ja karhu 5,6.
+  Huomaaminen vaatii vapaan linjan päähän ja vyötäröön (ikkunat ja raot umpinaisia). Seinän hakkaus loppuu, kun pelaajaa ei ole nähty 2 s:iin. Pelottavat olennot puolet harvemmin.
+  Maailman 3 ensimmäistä yötä −20 % nopeus ja vahinko. Kolme yötä valvomista → seuraavana yönä ilmoitus ja +20 % vahinko (ei 5 ensimmäisenä yönä, pelaajittain). Sinetin kantaja +30 % terveyttä.
+- **Rakentaminen:** G-kohdistus järjestyksessä reuna (oletus) · jatko · ruudukko · puoli · 1 m · 3D · vapaa; selitys näkyy 3,2 s olemassa olevassa rakennusrivissä (ei omaa ikkunaa). Ruoho ei kasva
+  rakennusten kohdalla. Kaukaiset rakennukset kevyemmin esiasetuksen mukaan (`bldLod`). Kalastuspakki kaikkien kerrosten lattioille.
+- **Maa ja viljely:** istutus, lapio ja kuokka katsottuun kohtaan (tähtäysrengas), 1 s tauko istutuksen jälkeen, sinertävä sauma pois, uusi ruskea polkuväri, maalajit: kalliota ei voi kaivaa,
+  mutta sen päälle voi nostaa maata. Paikkamerkit `sounds2/maa/raw/` (5 kpl, käyttäjä tuo äänet).
+- **Kirves** iskee yhtä kovaa kuin nuija, mutta lyhyemmin, hitaammin ja pienemmällä tönäisyllä; puunkaadon kesto ennallaan (`CHOP_HIT`).
+- **Hahmot (skins.js, look.js):** ulkoasu, väri ja nimi vaihtuvat heti myös muille; isäntä ja selain muistavat. Linkillä tai QR:llä ilman nimeä → "Nimetön kettu" harmaana. Ulkoasut erottuvat myös haarniska päällä.
+- **Animaatiot (poses.js):** uinti itselle ja muille, F-tarkastelu oikein muille, muiden kalastus: yksi koho ja siima, heitto, pito ja väsytys.
+- **Opasteet:** 10 pientä kertaopastetta (oddhints.js). Kala nousee itsestään vavan päähän, kun se on siimassa lähellä.
+- **Valikot:** symbolit kategorioihin, valikot eivät hypi, äänisymboli pois maailman latausruuduista (jää vain sivun ensimmäiseen avaukseen, jossa selain estää äänet).
+- **Mallit:** arkut, kirstu, roskakori, ahjo, sulatin ja liekit yksinkertaisina laatikoina. Ensimmäinen versio oli liian tarkka (käyttäjä: "rasittaa liikaa") → sääntö CLAUDE.md:hen.
+- **Pintojen tekstuurit (surftex.js, `surfTex`, Medium→):** yksi 64 px tekstuuri ja yksi luku pikseliä kohden; pois päältä varjostin on täsmälleen vanha.
+- **Mega-grafiikka BETA (mega.js):** Extra-grafiikan alin, harmaa osio: Mega-mallit → Mega-tekstuurit → Giga-grafiikka. Vain omasta kytkimestä. Jatketaan myöhemmin (ideat: vesi, ruoho, olentojen
+  omat mallit, taivas). Kaatumisvahti `hmo_megatry` laittaa sen pois, jos peli kaatuu 6 s sisällä. Nopeutta ei ole mitattu oikealla näytönohjaimella (testikoneessa vain ohjelmistopiirto).
+- **Ehdotus:** hienompi Erämies `docs/ehdotukset/` (ei pelissä).
+- **Vanhat tallennukset:** 4.63 ja 4.64 → 4.65 testattu (yksin- ja moninpelimaailma, reppu, rakennukset, maanmuokkaus, kaadetut puut): sama sisältö.
+- **Iso testi v4.65 (23.12., jäädytetty kopio):** tarkistus ja zfight OK, full157 kaikki 6 karttaa 0 virhettä, bktest OK, netfps OK, pomot/chat/lammikot/poissa OK, seedtest kuten ennen (kartta 1 seed 777777 rune3).
+  nettest löysi oikean vian: vieras ei saanut arkkuja auki (KORJAUKSET 256) → korjattu. Uusinta 220/222; kaksi viimeistä kaatuivat, koska suojaton testivieras kuoli vartijan ja pomon iskuihin
+  (vahinko sama kuin v4.64:ssä) → testiin suoja, osuus ajettu erikseen 2 × 10/10. **Testissä vieras suojaan (`P.invul`) aina, kun kohta ei koske taistelua; olentotestissä hiisi, ei susi (päivällä rauhallinen).**
+- **Moninpeli:** enintään 4 pelaajaa (isäntä + 3, `NET_MAX`), testattu neljällä; viides saa "täynnä"-vastauksen.
+
+### v4.64 = m0.21 (muiden asennot, herätyspaikka heti kuollessa, pystyilmoitus 3 s, 17.12.)
+- netplayers.js `o.cK`/`o.bK`/`o.zA`/`npShieldFace`; player.js `respawnPos`, save.js `serP` (kuollut → herätyspaikka); boot.js `PORT_DELAY` 3 s.
+  main.js `unloadSave` tallentaa myös kuolleena.
+- **Iso testi v4.64 (22.12., jäädytetty kopio):** tarkistus 471 OK, full157 kaikki 6 karttaa 0 virhettä, zfight OK, bktest 36 OK, pomot/chat/lammikot OK, nettest 221/222, netfps 21/22.
+  Kaksi satunnaista testikohtaa (eivät toistuneet: DEV pois 12/12, netfps uusinta KAIKKI OK). seedtest: kartta 1 seed 777777 rune3 varapaikalla kuten ennen.
+  Aja nettest yksin ja muuttumattomasta kopiosta (`git worktree`): rinnakkainen kuorma tai muokkaus kesken ajon → vieras kuolee luonnon olennolle ja loput kohdat kaatuvat ketjuna.
 
 ### v4.63 = m0.20 (poissa 20 s, tönäisy ja äänet, elävä seisonta muille, tilat paluussa, 17.12.)
 - netcoop.js `NAW_DROP`/`NAW_KB0`/`NAW_KB_MAX`, `nawKb`, `nawCopyPos`, `awr.p`, `NAW.qT`; net.js `NET_BYE.away`, `g.awDrop`; netpvp.js `npAwSnd`; netmobs.js tönäisy `kb`;

@@ -88,6 +88,16 @@ const TEX={
   thatchFringe:canvasTex((g,s)=>{g.fillStyle='#a8873f';g.fillRect(0,s/2,s,s/2);for(let x=0;x<s;x+=2){const len=6+texR()*(s/2-6)|0;g.fillStyle=texR()<.5?'#c3a252':'#8a6b2c';g.fillRect(x,s/2-len,2,len+2);}for(let i=0;i<70;i++){g.fillStyle=texR()<.5?'#c3a252':'#8a6b2c';g.fillRect(texR()*s|0,s/2+texR()*s/2|0,1,3+texR()*6|0);}}),
 };
 TEX.thatchFringe.repeat.set(5,1);
+/* v4.65 (käyttäjä: "parempi tekstuuri roskakoriin ja arkkuihin hautakummussa"): board = vaakalaudat ilman tiilimäisiä saumoja (4 lautaa), hewn = hakattu kivi
+   (pilkkuja, halkeamia, sammalta – ei tiilikuviota). Oma satunnaissiemen, joten vanhat tekstuurit eivät muutu. */
+{const q=mulberry32(4651);
+TEX.board=canvasTex((g,s)=>{const C=['#80532f','#8a5a33','#764b2a','#84562f'];for(let k=0;k<4;k++){const y=k*16;g.fillStyle=C[k];g.fillRect(0,y,s,16);
+    for(let i=0;i<26;i++){g.fillStyle=q()<.5?'rgba(168,114,66,.55)':'rgba(66,40,20,.42)';g.fillRect(q()*s-20|0,y+2+(q()*13|0),14+q()*40|0,1);}
+    const kx=8+q()*48|0,ky=y+5+q()*6|0;g.fillStyle='#4e2f18';g.fillRect(kx,ky,3,2);g.fillStyle='rgba(60,36,18,.6)';g.fillRect(kx-2,ky-1,7,1);g.fillRect(kx-2,ky+2,7,1);
+    g.fillStyle='#4a2d17';g.fillRect(0,y,s,1);g.fillStyle='rgba(190,136,84,.5)';g.fillRect(0,y+1,s,1);}});
+TEX.hewn=canvasTex((g,s)=>{g.fillStyle='#807e79';g.fillRect(0,0,s,s);for(let i=0;i<420;i++){const v=104+q()*48|0;g.fillStyle=`rgba(${v},${v-2},${v-5},.4)`;g.fillRect(q()*s|0,q()*s|0,1+q()*4|0,1+q()*2|0);}
+    for(let c=0;c<3;c++){let x=q()*s,y=q()*s;g.fillStyle='rgba(62,60,56,.7)';for(let i=0;i<14;i++){g.fillRect(x|0,y|0,2,2);x+=q()*2.4-.6;y+=1+q()*.8;}}
+    for(let i=0;i<26;i++){g.fillStyle='rgba(96,104,78,.3)';g.fillRect(q()*s|0,q()*s|0,2+q()*3|0,1);}});}
 const matCache={};
 function mat(c,o){const k=c+JSON.stringify(o||{});if(!o&&matCache[k])return matCache[k];const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.92,metalness:0,flatShading:true},o||{}));if(!o)matCache[k]=m;return m;}
 const MAT={
@@ -103,6 +113,16 @@ const MAT={
   ghostOk:new THREE.MeshBasicMaterial({color:0x7fe07a,transparent:true,opacity:.42,depthWrite:false}),
   ghostBad:new THREE.MeshBasicMaterial({color:0xe05a4a,transparent:true,opacity:.42,depthWrite:false}),
 };
+/* v4.65 low poly -liekki soihtuihin ja tulimaljoihin: viisikulmainen kartio kuten nuotiossa (ennen kuutio). Keskipiste ja mitat kuten bx:ssä. */
+const FLG=new Map();
+function flameM(w,h,m,x=0,y=0,z=0){const k=w+'|'+h;let g=FLG.get(k);if(!g){g=new THREE.ConeGeometry(w*.62,h*1.25,5);FLG.set(k,g);}const o=new THREE.Mesh(g,m);o.position.set(x,y,z);return o;}
+/* v4.65 osien pakkaus: rakenna ryhmä pienistä osista kerran ja yhdistä samaa materiaalia olevat (välimuistissa avaimella) → muutama piirtokutsu / esine */
+const PKG=new Map();
+function packG(key,build){let L=PKG.get(key);if(!L){const G=build();if(typeof zfightFix==='function')zfightFix(G,'pk|'+key);G.updateMatrixWorld(true);const M=new Map(),v=new THREE.Vector3(),n3=new THREE.Matrix3();
+    G.traverse(o=>{if(!o.isMesh)return;let e=M.get(o.material);if(!e)M.set(o.material,e={P:[],N:[],U:[]});const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv;n3.getNormalMatrix(o.matrixWorld);
+      for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);e.P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();e.N.push(v.x,v.y,v.z);e.U.push(u?u.getX(i):0,u?u.getY(i):0);}});
+    L=[...M].map(([m,e])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(e.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(e.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(e.U,2));return [m,g];});PKG.set(key,L);}
+  const R=new THREE.Group();for(const [m,g] of L){const o=new THREE.Mesh(g,m);o.castShadow=!m.isMeshBasicMaterial;o.receiveShadow=true;R.add(o);}return R;}
 function bx(w,h,d,m,x=0,y=0,z=0,shadow=true){const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=shadow;me.receiveShadow=true;return me;}
 
 // Laatikko, jonka tekstuuri-UV skaalataan mittoihin: lankkukuvio on kaikissa puuosissa yhtä harva kuin seinässä
@@ -119,7 +139,7 @@ function mergeParts(parts){
   for(const p of parts){let g=p.g.index?p.g.toNonIndexed():p.g.clone();g.applyMatrix4(p.m);const pa=g.attributes.position.array,na=g.attributes.normal.array;
     for(let i=0;i<pa.length;i++){pos.push(pa[i]);nor.push(na[i]);}
     const n=pa.length/3;for(let i=0;i<n;i++){const j=hash2(i,pos.length)*.12-.06;col.push(clamp(p.c.r+j,0,1),clamp(p.c.g+j,0,1),clamp(p.c.b+j,0,1));}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();return g;
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.computeBoundingSphere();if(parts.length<400)g.userData.mgP=parts;   /* v4.65 Mega-mallit (mega.js) parantavat osat yksitellen */return g;
 }
 const vcMat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1});
 
@@ -194,7 +214,7 @@ const TFINE={F:0,want:0,N:0,tex:null,data:null,row:0,done:false,busy:false,base:
 // v2.65 tarkan maanmuokkauksen maski: karkeaa maastoa ei piirretä lohkoissa, joilla on oma tarkka laikku (FT_IDX); laikkujen materiaali ilman maskia
 /* v2.88 FT_SEAM: laikkuryhmän ulkoreunalla karkea maasto jää piirtoon FT_SEAM m:n kaistalta (päällekkäin laikun reunan kanssa, sama korkeus) –
    ennen kahden verkon yhteiseen reunaan jäi pikselin aukkoja, joista taivas/sumu näkyi kellertävänä pisteviivana muokatun alueen ympärillä. */
-const FT_SEAM=.04;
+const FT_SEAM=.04,FT_SEAM_PX=1.6;   /* v4.65: kaista vähintään FT_SEAM_PX pikseliä kaikilla etäisyyksillä. Ennen reunapikseli poistui kokonaan, vaikka vain osa siitä oli laikun puolella → taivas näkyi läpi (sinertävä katkoviiva, KORJAUKSET 250) */
 const FTM=(function(){const d=new Uint8Array(FT_CN*FT_CN*4),t=new THREE.DataTexture(d,FT_CN,FT_CN,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return {d,t,u:{value:t}};})();
 /* v3.61 KALMANUMMEN PARANTUMINEN (ending.js moorHealSet): nummen maski tMoor (kärkiruudukko HN × HN, reuna sumennettu 2 × säde 3) ja uHeal 0–1 →
    nummen maa vaalenee ja muuttuu tummanvihreäksi varjostimessa (kärkivärit ja tallennus ennallaan; flags.moorHeal pysyvä). */
@@ -205,7 +225,7 @@ const HEAL_U=(function(){const N=HN,mi=GRASS_BIOMES.indexOf('moor');let a=new Fl
   return {uHeal:{value:0},tMoor:{value:t},uGreyR:{value:-1e4},uAltar:{value:new THREE.Vector2(LOC.circle.x,LOC.circle.z)}};})();   // v3.89 uGreyR: harmaa aalto alttarilta (cycle.js)
 function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vTW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTW=position.xz;');
-  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;float ee=${(FT_SEAM/(GS*FT_CS)).toFixed(5)};if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
+  sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;vec2 fw=fwidth(cc)*${FT_SEAM_PX.toFixed(1)};float ee=clamp(max(fw.x,fw.y),${(FT_SEAM/(GS*FT_CS)).toFixed(5)},.12);if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
     if(cf.x<ee&&texture2D(tFtMask,(ci+vec2(-.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.x>1.-ee&&texture2D(tFtMask,(ci+vec2(1.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;
     if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}')
     .replace('#include <color_fragment>',`#ifdef USE_COLOR
