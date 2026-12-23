@@ -1273,6 +1273,9 @@ Käyttäjän iso tilaus. Päätökset: 5 uutta ulkoasua (3 miestä, 2 naista) + 
   omat mallit, taivas). Kaatumisvahti `hmo_megatry` laittaa sen pois, jos peli kaatuu 6 s sisällä. Nopeutta ei ole mitattu oikealla näytönohjaimella (testikoneessa vain ohjelmistopiirto).
 - **Ehdotus:** hienompi Erämies `docs/ehdotukset/` (ei pelissä).
 - **Vanhat tallennukset:** 4.63 ja 4.64 → 4.65 testattu (yksin- ja moninpelimaailma, reppu, rakennukset, maanmuokkaus, kaadetut puut): sama sisältö.
+- **Iso testi v4.65 (23.12., jäädytetty kopio):** tarkistus ja zfight OK, full157 kaikki 6 karttaa 0 virhettä, bktest OK, netfps OK, pomot/chat/lammikot/poissa OK, seedtest kuten ennen (kartta 1 seed 777777 rune3).
+  nettest löysi oikean vian: vieras ei saanut arkkuja auki (KORJAUKSET 256) → korjattu. Uusinta 220/222; kaksi viimeistä kaatuivat, koska suojaton testivieras kuoli vartijan ja pomon iskuihin
+  (vahinko sama kuin v4.64:ssä) → testiin suoja, osuus ajettu erikseen 2 × 10/10. **Testissä vieras suojaan (`P.invul`) aina, kun kohta ei koske taistelua; olentotestissä hiisi, ei susi (päivällä rauhallinen).**
 - **Moninpeli:** enintään 4 pelaajaa (isäntä + 3, `NET_MAX`), testattu neljällä; viides saa "täynnä"-vastauksen.
 
 ### v4.64 = m0.21 (muiden asennot, herätyspaikka heti kuollessa, pystyilmoitus 3 s, 17.12.)

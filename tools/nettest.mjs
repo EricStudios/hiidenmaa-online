@@ -495,7 +495,7 @@ try{
   ok('v4.52 kaikki ulos → isäntä poistaa Hautakummun olennot, vieraan nuket pois',await W(h,()=>!P.inDun&&!ND.live.size&&!mobs.some(m=>m.dun&&!m.dead),null,15000)&&await W(g,()=>!P.inDun&&!mobs.some(m=>m.dun&&!m.dead),null,15000)
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],mobs.filter(m=>m.dun&&!m.dead).length]),await g.evaluate(()=>mobs.filter(m=>m.dun&&!m.dead).length)]));
   /* portti: vieraan avaimet isännän kirjanpidon mukaan */
-  await g.evaluate(()=>{const F=portalFront('portal2');P.pos.set(F.x,terrainH(F.x,F.z)+.1,F.z);P.vel.set(0,0,0);invAdd('luuavain',0);nwValSend(true);});
+  await g.evaluate(()=>{const F=portalFront('portal2');P.pos.set(F.x,terrainH(F.x,F.z)+.1,F.z);P.vel.set(0,0,0);P.hp=maxHp();P.invul=600;/* v4.65 portin kivivartija */invAdd('luuavain',0);nwValSend(true);});
   await W(h,gid=>{const T=NMOB.tg.get(gid),L=LOC.portal2;return !!T&&dist2(T.pos.x,T.pos.z,L.x,L.z)<9*9;},gid,10000);
   await g.evaluate(()=>{ND.req=null;nwUp({t:'pu',id:'portal2',h:['luuavain']});});   /* väärennetty pyyntö: avainta ei ole */
   await sleep(1500);
@@ -512,14 +512,14 @@ try{
     &&await (async()=>{const a=await h.evaluate(()=>[fo('rs').portal1,BUILT.portal1.grid.g.map(r=>r.join('')).join('|'),BUILT.portal1.nChest]),b=await g.evaluate(()=>[fo('rs').portal1,BUILT.portal1.grid.g.map(r=>r.join('')).join('|'),BUILT.portal1.nChest]);return a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2];})()
     ||JSON.stringify([await h.evaluate(()=>[[...ND.live],fo('rs').portal1,mobs.filter(m=>m.realm==='portal1').length]),await g.evaluate(()=>[P.inDun,P.realm,fo('rs').portal1,mobs.filter(m=>m.realm==='portal1').map(m=>[m.type,m.state,!!m.doll])])]));
   /* arkku: vieras avaa ja ottaa, isännälle sisältö ja avattu kansi (ei kopiota) */
-  const ck=await g.evaluate(()=>{const it=BUILT.portal1.its.find(q=>/Arkku/.test(q.label())&&!/Hautakirstu/.test(q.label()));if(!it)return null;P.pos.set(it.x+1,DUN.y+.05,it.z);it.use();return Object.keys(FOUND_VIS).find(k=>/^portal1:\d+$/.test(k)&&Math.hypot(0,0)===0&&FOUND_VIS[k]&&BUILT.portal1.its.indexOf(it)>=0&&k===('portal1:'+BUILT.portal1.its.filter(q=>/Arkku/.test(q.label())).indexOf(it)));});
+  const ck=await g.evaluate(()=>{P.hp=maxHp();P.invul=600;/* v4.65 aarteen vartija ei saa kaataa vierasta kesken */const it=BUILT.portal1.its.find(q=>/Arkku/.test(q.label())&&!/Hautakirstu/.test(q.label()));if(!it)return null;P.pos.set(it.x+1,DUN.y+.05,it.z);it.use();return Object.keys(FOUND_VIS).find(k=>/^portal1:\d+$/.test(k)&&Math.hypot(0,0)===0&&FOUND_VIS[k]&&BUILT.portal1.its.indexOf(it)>=0&&k===('portal1:'+BUILT.portal1.its.filter(q=>/Arkku/.test(q.label())).indexOf(it)));});
   const cOpen=await W(g,()=>openPanel==='chest'&&curChest&&curChest.found,null,10000);
   const cTook=cOpen&&await g.evaluate(()=>{const it=curChest.data.items,i=it.findIndex(Boolean);if(i<0)return 0;const s=it[i];it[i]=null;invAdd(s.id,s.n,s.q);closePanels();return s.id;});
   const ckey=await g.evaluate(()=>{const k=Object.keys(fo('fc')).filter(k=>/^portal1:\d+$/.test(k));return k[k.length-1]||'';});
   ok('v4.52 ulottuvuuden arkku: varaus, sisältö isännän maailmaan (otettu ei palaa), kansi auki isännälläkin',cOpen&&!!cTook&&!!ckey&&await W(h,([k,id])=>{const f=fo('fc')[k];return !!f&&fo('rc')[k]===1&&!f.some(s=>s&&s.id===id&&false)&&!NETW.locks.has('f'+k);},[ckey,cTook],10000)
     &&await (async()=>JSON.stringify(await h.evaluate(k=>fo('fc')[k],ckey))===JSON.stringify(await g.evaluate(k=>fo('fc')[k],ckey)))()||JSON.stringify([ck,cOpen,cTook,ckey,await h.evaluate(k=>[fo('fc')[k],fo('rc')[k]],ckey)]));
   /* pomon herätys vieraan astuessa pomohuoneeseen */
-  await g.evaluate(()=>{const R=BUILT.portal1;P.pos.set(R.boss.x+1.5,DUN.y+.05,R.boss.z+1.5);P.vel.set(0,0,0);P.spawnProt=0;P.hp=maxHp();});
+  await g.evaluate(()=>{const R=BUILT.portal1;P.pos.set(R.boss.x+1.5,DUN.y+.05,R.boss.z+1.5);P.vel.set(0,0,0);P.spawnProt=0;P.hp=maxHp();P.invul=600;});
   ok('v4.52 ulottuvuuspomo herää vieraan astuessa pomohuoneeseen (isäntä muualla), nukke nousee vieraalla',await W(h,()=>mobs.some(m=>m.def.ai==='rboss'&&m.realm==='portal1'&&m.state!=='sleep'),null,20000)
     &&await W(g,()=>mobs.some(m=>m.doll&&m.def.ai==='rboss'&&(m.state==='rise'||m.state==='chase')),null,15000)||JSON.stringify([await h.evaluate(()=>mobs.filter(m=>m.def.ai==='rboss').map(m=>[m.state,m.realm])),await g.evaluate(()=>[P.realm,mobs.filter(m=>m.def.ai==='rboss').map(m=>m.state)])]));
   await g.evaluate(()=>{window.__bfx=[];P.hp=maxHp();P.invul=0;});
@@ -527,10 +527,10 @@ try{
   const gb0=await g.evaluate(()=>maxHp());
   ok('v4.52 ulottuvuuspomon isku osuu vieraaseen (isäntä laskee), tehoste ja asento vieraalla',await W(g,h0=>P.hp<h0-1,gb0,10000)&&await W(g,()=>__bfx.includes('slam'),null,10000)&&await h.evaluate(gid=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');return netMobTgt(m)===NMOB.tg.get(gid);},gid)
     ||JSON.stringify([await g.evaluate(()=>[P.hp,__bfx]),await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');return [m.state,m.act,m.pos.x,m.pos.z];})]));
-  await g.evaluate(()=>{P.hp=maxHp();P.invul=0;});
+  await g.evaluate(()=>{P.hp=maxHp();P.invul=60;});   /* v4.65 tulilinja (20) + pomon seuraava isku (18) voivat kaataa vieraan ennen seuraavia kohtia */
   await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');m.act={k:'fireline',t:.65,n:1,done:0};m.atkCd=99;});
   ok('v4.52 tulilinja vieraan suuntaan: näkyy vieraalla (vain kuva), vahinko isännältä',await W(g,()=>__bfx.includes('fl')&&FIRELINES.some(f=>f.vis),null,10000)||JSON.stringify(await g.evaluate(()=>[__bfx,FIRELINES.length])));
-  await sleep(2500);await g.evaluate(()=>{P.hp=maxHp();P.burnT=0;P.invul=40;});   /* v4.65 tulilinja vie yksin 49/60: vieras ei saa kuolla ennen seuraavia kohtia */
+  await sleep(2500);await g.evaluate(()=>{P.hp=maxHp();P.burnT=0;P.invul=60;});
   const bxp=await g.evaluate(()=>[P.kills,flags.xp|0]);
   const rbk=await h.evaluate(()=>{const m=mobs.find(q=>q.def.ai==='rboss'&&q.realm==='portal1');m.act=null;m.atkCd=99;m.hp=4;return m.nid;});
   await W(g,k=>NMOB.dolls.has(k)&&NMOB.dolls.get(k).hp<=5,rbk,10000);
