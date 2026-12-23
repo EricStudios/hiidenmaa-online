@@ -1782,3 +1782,20 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** liittymislinkki palautti joskus valikkoon hitaalla koneella (nettest, kolme peliä samalla koneella: lataus 17–68 s).
 - **Syy:** armonaika 50 s + katkosvahti 10 s oli lyhyempi kuin hitain lataus, vaikka yhteys oli kunnossa.
 - **Ratkaisu:** `NET_LOAD_GRACE` 150 s, ja vieras kertoo latauksen päättyneen `{t:'rdy'}` (netGuestTick, latausruutu poissa) → tavallinen 10 s vahti alkaa heti. Oikea katkos latauksen aikana huomataan yhä yhteyden sulkeutumisesta.
+
+## 283. Näkymä välähti, kun kamera meni veteen tai nousi vedestä (→ korjattu v4.74)
+- **Syy:** kamera jäi useaksi ruuduksi aallon kohdalle, jolloin veden puoli vaihtui edestakaisin ja koko ruudun sävy mukana.
+- **Ratkaisu:** `camWaterSide` (camera.js) pitää kameran selvästi jommallakummalla puolella (hystereesi aallon korkeuden mukaan), ja veden alla -sävy liukuu.
+
+## 284. Suoraan Gigasta pois → sade näkymättömissä (→ korjattu ennen julkaisua, v4.74)
+- **Syy:** `megaTick` palaa heti, kun taso on 0, joten `gfTick` ei ehtinyt palauttaa tavallisen sateen materiaalia. Tasojen läpi askeltava testi ei huomannut.
+- **Ratkaisu:** `gfOff()` kutsutaan `megaApply`:stä heti. **Sääntö:** uusi Gigan osa, joka piilottaa tai koukuttaa jotain tavallisesta pelistä, palautetaan `gfOff`:ssa tai `goAllOff`:ssa, ja `tools/puhdastesti.mjs` ajetaan.
+
+## 285. Instanssivärillinen kasvi musta tai varret väärän väriset (v4.74)
+- **Syy 1:** r128: sama materiaali värillisessä ja värittömässä `InstancedMesh`issä (sama kuin KORJAUKSET 28). Väri pitää olla jo ennen ensimmäistä piirtoa (`setColorAt` heti luodessa).
+- **Syy 2:** `instanceColor` kertoo koko mallin, myös varren.
+- **Ratkaisu:** oma materiaali (`goMat(true)`), ja sävy vain vaaleisiin kärkiin varjostimessa (`color_vertex`).
+
+## 286. Gigan ohennettu seinä: sauman läpi näkyi ulos (v4.74)
+- **Syy:** kiven ja puun reunoja kavennettiin joka suuntaan, joten vierekkäisten osien väliin jäi rako.
+- **Ratkaisu:** rakennusosa ohenee vain paksuussuunnassa (`goBox`, `S[a]>mn*1.6` → ei muutosta). Sama uniform-nimi kahdessa varjostinlisäyksessä kaataa materiaalin: Gigan omat nimet aina `uMg`-alkuisia.

@@ -1711,6 +1711,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Mega-tekstuurit (v4.72):** 22 kuviota ilman toistoa, luonnolliset värit (kuivaa ruohoa, multaa, soraa ja kariketta laikkuina), taivaan heijastus joka pinnassa karheuden mukaan, metalli kiiltää ja ruostuu, turkki, luu, iho ja
   kangas omilla pinnoillaan, pudonneet esineet mukana. Kivissä neljä kivilajia ja jokaisella oma muoto, malmeissa kiiltävät kiteet ja suonet. Tuli lepattaa, savu on pehmeää, kuutioiden tilalla sirpaleita ja pisaroita, vesi realistinen.
 - **Giga-grafiikka (v4.72):** lisäksi valonsäteet puiden ja kukkuloiden välistä. **Peilikuva vedessä (v4.73)** on oma asetus Giga-rivin alla: oletuksena pois, koska se piirtää maiseman veden lähellä kahteen kertaan. Mikään näistä ei muuta törmäyksiä, osumia, määriä eikä pimeyttä.
+- **Gigan lisäasetukset (v4.74, oletus päällä Gigan kanssa, jokainen erikseen pois):**
+  - *Uudet olennot:* jokaisella eläimellä, hirviöllä ja pomolla oma malli (lihakset, turkki, luut, lohkareet), kiiltävät silmät, hehkuvat silmät niillä, joilla ne ovat, pomoilla omat hiukkaset, kylmässä hengityshöyry.
+  - *Uudet luonnon ja esineiden mallit:* aluskasvit alueen mukaan (kukat, saniaiset, kanervat, jäkälä, kaislat, levät), lohkottu kivi ja veistetty puu rakennuksissa ja raunioissa.
+  - *Uusi vesi:* valon kuviot pohjassa, valokeilat, hiukkaset ja värin vaimeneminen veden alla, elävä pinta myös alhaalta katsottuna.
+  - *Uusi sää:* sadejuovat ja roiskeet, lätäköt ja märät pinnat (kastuu alle minuutissa, kuivuu parissa minuutissa), lumi- ja huurrepeite, aamu-usva, pehmeät pilvet, lentävät lehdet, revontulet, tähdenlennot, hillitty sateenkaari sateen jälkeen.
+  - *Uudet ulottuvuudet:* ei vaaleita sumupalloja; tumma lattiausva, vilkkuvat silmät pimeässä, ohi liukuva varjo, variseva pöly, jäljet, ketjut, juuret ja jääpuikot.
+  - Kaikki ovat vain ulkonäköä: ei törmäyksiä, ei poimittavaa, ei vaikutusta olentoihin, ja sama puhelimessa. Pois kytkettynä peli näyttää täsmälleen samalta kuin ennen.
+- **Vesi (v4.74, kaikki tasot):** sukeltaessa ja noustessa näkymä ei välähdä, ja veden alta näkee pinnan läpi hieman ylös.
+- **Juoksu ja miekka (v4.74):** kädet heiluvat juostessa kuten ennen hahmomalleja; miekan terä osoittaa leikkaussuuntaan (ylös–alas).
 - **Mega-mallit (v4.71):** kaikilla malleilla on tarkempi versio, myös hahmolla, haarniskoilla, pomoilla, kaloilla ja kaikilla rakennusosilla. Säännöt ja osuma-alueet eivät muutu.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.

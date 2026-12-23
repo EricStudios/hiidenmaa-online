@@ -105,7 +105,7 @@ const _bkB=new THREE.Box3(),_bkD=new V3(),_bkY=new V3(),_bkX=new V3(),_bkM=new T
 function backPose(id){const d=ITEMS[id],q=.7071;
   if(d.chop||id==='nuija'||d.pick||id==='kuokka')return{d:[-q,q,0],y:[q,q,0],sa:d.pick?-.015:-.05};   // terä ja piikit selän tasossa, pää ylhäällä
   if(id==='keihas')return{d:[.55,.835,0],y:[-.835,.55,0],dy:.1,sy:1.25};   // kärki vasemman olan yli, varren pää pussin ulkopuolella
-  if(/miekka/.test(id))return{d:[q,-q,0],y:[0,0,1],sa:.085,off:SWORD_OFF};   // kahva olan takana, terä alas, lappeellaan
+  if(/miekka/.test(id))return{d:[q,-q,0],y:[q,q,0],sa:.085,off:SWORD_OFF};   // kahva olan takana, terä alas, lappeellaan
   return{d:[-q,q,0],y:[q,q,0],sy:id==='lapio'?1.3:1.25,sa:id==='lapio'?-.08:0};}   // lapio ja muut: terä ylhäällä litteänä
 /* v3.08 käyttäjä: kuollessa hahmo kaatuu panssari ja selkätavarat päällään (P.gearLock: ulkoasu ei päivity), käsissä olleet esineet lentävät viereen
    satunnaiseen asentoon (vain ulkoasu – esineet ovat hautakasassa). Palautus respawnissa (gearUnlock). */

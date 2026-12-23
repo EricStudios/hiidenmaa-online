@@ -3,6 +3,25 @@
 // Käyttö: python3 -m http.server 8977 (repon juuressa) + oma PeerServer (npx peerjs --port 9000 -H 127.0.0.1) ja:
 //   PW=<playwright index.mjs> THREE=<three.min.js> node tools/netfps.mjs   → pitää tulostaa KAIKKI OK (kesto ~3 min). Pieni ikkuna + esiasetus 0 (normaali ≈ 20 FPS).
 'use strict';
+/* v4.74 GIGA=1: Giga ja Low samassa pelissä (kumpikin vuorollaan): samat olennot, paikat, osumat, vahinko ja sää; Gigan osat vain omalla koneella */
+const gigaBody=async ({h,g,gid,hid,W,ok,sleep})=>{const lv=(p,on)=>p.evaluate(on=>{applyPreset(0);Object.assign(SET,{noAuto:true,mega:on,megaTex:on,giga:on});applyGfx();if(P.dead)respawn();P.hp=maxHp();P.invul=1e9;},on);
+  for(const who of ['h','g']){const G=who==='h'?h:g,L=who==='h'?g:h,tag=`[Giga: ${who==='h'?'isäntä':'vieras'}, Low: toinen]`;await lv(L,false);await lv(G,true);ok(tag+' tasot 3 ja 0',await W(G,()=>MEGA.lvl===3,null,60000)&&await W(L,()=>MEGA.lvl===0,null,20000)||'taso');
+    /* olennot: samat lajit, paikat, terveys ja pääosuma-alueen koko molemmilla */
+    await g.evaluate(()=>{const o=[...NP.values()][0].f.g.position;P.pos.set(o.x+4,terrainH(o.x+4,o.z),o.z);P.vel.set(0,0,0);});await sleep(700);
+    const ids=await h.evaluate(()=>{for(const m of [...mobs])mobRemove(m);return ['peura','kivivartija','karhu'].map((t,i)=>{const m=spawnMob(t,P.pos.x+5+i*3,P.pos.z+9,{noBorn:1,noVar:1});m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;return m.nid;});});
+    ok(tag+' olennot näkyvät toisella',await W(g,q=>q.every(k=>NMOB.dolls.has(k)),ids,15000)||'nuket');
+    const want=await W(G,()=>mobs.some(m=>m.sk),null,40000);ok(tag+' Gigan mallit vain omalla koneella',want&&await L.evaluate(()=>!mobs.some(m=>m.sk)&&!GO.on&&rain.material.visible)||'mallit '+want);
+    const M=p=>p.evaluate(q=>q.map(k=>{const m=NMOB.dolls.get(k)||NMOB.ids.get(k);if(!m)return null;const b=headBox(m);return [m.type,+m.def.r.toFixed(3),m.maxHp,+(b.max.y-b.min.y).toFixed(3)];}),ids);const A=await M(h),B=await M(g);ok(tag+' olentojen koko, terveys ja pääosuma samat',JSON.stringify(A.map(a=>a&&a.slice(0,3)))===JSON.stringify(B.map(a=>a&&a.slice(0,3)))&&A.every((a,i)=>a&&B[i]&&Math.abs(a[3]-B[i][3])<.12)||JSON.stringify([A,B]));
+    /* vieraan isku isännän olentoon: vahinko sama kuin Lowlla */
+    await h.evaluate(k=>{const m=NMOB.ids.get(k);DEVF.freeze=true;m.hp=m.maxHp;},ids[1]);const hp0=await h.evaluate(k=>NMOB.ids.get(k).hp,ids[1]);let n=0,okh=false,hit=0,why='';for(;n<5&&!okh;n++){why=await g.evaluate(k=>{const m=NMOB.dolls.get(k);P.hp=maxHp();const a=Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),x=m.pos.x+Math.sin(a)*1.4,z=m.pos.z+Math.cos(a)*1.4;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);P.crouch=false;return losClear(x,P.pos.y+1.3,z,m.pos.x,mobEyeY(m),m.pos.z);},ids[1]);await sleep(1200);   /* isäntä tarkistaa etäisyyden: sijainti ensin perille */
+      hit=await g.evaluate(k=>{const m=NMOB.dolls.get(k);P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);window.__fd=P.fx.dmg;doMeleeHit(Object.assign({},ITEMS.rautakirves,{range:3}));return +Math.hypot(m.pos.x-P.pos.x,m.pos.z-P.pos.z).toFixed(2);},ids[1]);okh=await W(h,([k,h0])=>{const m=NMOB.ids.get(k);return !m||m.dead||m.hp<h0;},[ids[1],hp0],3000);}
+    const d=hp0-await h.evaluate(k=>{const m=NMOB.ids.get(k);return m&&!m.dead?m.hp:0;},ids[1]);await h.evaluate(()=>{DEVF.freeze=false;});(gigaBody.d=gigaBody.d||[]).push(+(d/await g.evaluate(()=>__fd)).toFixed(2));   /* märkä pelaaja lyö heikommin (sama sääntö kaikilla) */console.log(tag,'iskuja',n,'etäisyys',hit,'näkö',why);ok(tag+' isku osuu',okh||'ei osunut '+d);
+    /* sää ja vuorokausi yhteiset, omat asetukset eivät vaihdu */
+    await h.evaluate(()=>{weather.cur='sade';weather.until=1e9;NETW.envT=0;});ok(tag+' sade molemmilla',await W(h,()=>wRain>.3,null,20000)&&await W(g,()=>wRain>.3,null,20000)||'sää');await sleep(1500);
+    ok(tag+' Gigan sade vain Gigalla, tavallinen Lowlla',await G.evaluate(()=>GX.wx&&GX.rainM.visible&&!rain.material.visible)&&await L.evaluate(()=>!GX.wx&&rain.material.visible&&!(GX.rainM&&GX.rainM.visible))||'sade');
+    ok(tag+' yhteys pysyy, toinen pelaaja oikeassa paikassa',await h.evaluate(()=>NET.mode==='host'&&NP.size===1)&&await g.evaluate(()=>NET.mode==='guest'&&NP.size===1)||'yhteys');
+    await h.evaluate(()=>{for(const m of [...mobs])mobRemove(m);weather.cur='selkea';wRain=0;});await lv(G,false);await sleep(800);ok(tag+' Giga pois: tavallinen sade ja mallit takaisin',await G.evaluate(()=>rain.material.visible&&!GX.wx&&!GO.on&&!mobs.some(m=>m.sk))||'jäi');}
+  ok('Giga ja Low: iskun vahinko sama',gigaBody.d[0]===gigaBody.d[1]||JSON.stringify(gigaBody.d));};
 const body=async ({h,g,gid,hid,W,ok,sleep})=>{
   const fps=p=>p.evaluate(()=>new Promise(r=>{let n=0;const t=performance.now();const f=()=>{n++;if(performance.now()-t<2500)requestAnimationFrame(f);else r(+(n/2.5).toFixed(1));};requestAnimationFrame(f);}));
   for(const p of [h,g])await p.evaluate(()=>{applyPreset(0);SET.noAuto=true;applyGfx();for(const m of [...mobs])if(m.def.ai==='hostile'||m.def.stalk)mobRemove(m);P.hp=maxHp();});
@@ -90,6 +109,6 @@ try{
   for(const p of [h,g])await p.waitForFunction('NP.size>=1',null,{timeout:20000}).catch(()=>{});
   const gid=await g.evaluate(()=>NET.id),hid=await h.evaluate(()=>NET.id);
   console.log('liitytty',code,gid,hid);
-  await body({h,g,gid,hid,W,ok,sleep,mk,page,code,MC});
+  await (process.env.GIGA?gigaBody:body)({h,g,gid,hid,W,ok,sleep,mk,page,code,MC});
 }catch(e){console.log('POIKKEUS',e.message);errs.push('POIKKEUS '+e.message);}
 console.log('errors',errs);const bad=Object.values(R).filter(v=>v!==true).length+errs.length;console.log(bad?'VIRHEITÄ: '+bad:'KAIKKI OK');await b.close();process.exit(bad?1:0);
