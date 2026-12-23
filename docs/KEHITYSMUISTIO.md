@@ -1253,6 +1253,28 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.65 = m0.22 (iso kehityserä, 22.–23.12.)
+Käyttäjän iso tilaus. Päätökset: 5 uutta ulkoasua (3 miestä, 2 naista) + Erämies, päivän viholliset vain Aarnimetsässä ja Kalmannummella, +10 % olentoja lisäpelaajaa kohden, 8 pelaajaväriä.
+- **Olennot (mobrules.js):** sudet rauhallisia päivällä (jahti loppuu 15 s viimeisestä osumasta), hiisi/kalmo/susi/karju/emakko/ahma jahtaavat kävelyvauhtia 4,6 m/s, ilves 5,2, hirvi ja karhu 5,6.
+  Huomaaminen vaatii vapaan linjan päähän ja vyötäröön (ikkunat ja raot umpinaisia). Seinän hakkaus loppuu, kun pelaajaa ei ole nähty 2 s:iin. Pelottavat olennot puolet harvemmin.
+  Maailman 3 ensimmäistä yötä −20 % nopeus ja vahinko. Kolme yötä valvomista → seuraavana yönä ilmoitus ja +20 % vahinko (ei 5 ensimmäisenä yönä, pelaajittain). Sinetin kantaja +30 % terveyttä.
+- **Rakentaminen:** G-kohdistus järjestyksessä reuna (oletus) · jatko · ruudukko · puoli · 1 m · 3D · vapaa; selitys näkyy 3,2 s olemassa olevassa rakennusrivissä (ei omaa ikkunaa). Ruoho ei kasva
+  rakennusten kohdalla. Kaukaiset rakennukset kevyemmin esiasetuksen mukaan (`bldLod`). Kalastuspakki kaikkien kerrosten lattioille.
+- **Maa ja viljely:** istutus, lapio ja kuokka katsottuun kohtaan (tähtäysrengas), 1 s tauko istutuksen jälkeen, sinertävä sauma pois, uusi ruskea polkuväri, maalajit: kalliota ei voi kaivaa,
+  mutta sen päälle voi nostaa maata. Paikkamerkit `sounds2/maa/raw/` (5 kpl, käyttäjä tuo äänet).
+- **Kirves** iskee yhtä kovaa kuin nuija, mutta lyhyemmin, hitaammin ja pienemmällä tönäisyllä; puunkaadon kesto ennallaan (`CHOP_HIT`).
+- **Hahmot (skins.js, look.js):** ulkoasu, väri ja nimi vaihtuvat heti myös muille; isäntä ja selain muistavat. Linkillä tai QR:llä ilman nimeä → "Nimetön kettu" harmaana. Ulkoasut erottuvat myös haarniska päällä.
+- **Animaatiot (poses.js):** uinti itselle ja muille, F-tarkastelu oikein muille, muiden kalastus: yksi koho ja siima, heitto, pito ja väsytys.
+- **Opasteet:** 10 pientä kertaopastetta (oddhints.js). Kala nousee itsestään vavan päähän, kun se on siimassa lähellä.
+- **Valikot:** symbolit kategorioihin, valikot eivät hypi, äänisymboli pois maailman latausruuduista (jää vain sivun ensimmäiseen avaukseen, jossa selain estää äänet).
+- **Mallit:** arkut, kirstu, roskakori, ahjo, sulatin ja liekit yksinkertaisina laatikoina. Ensimmäinen versio oli liian tarkka (käyttäjä: "rasittaa liikaa") → sääntö CLAUDE.md:hen.
+- **Pintojen tekstuurit (surftex.js, `surfTex`, Medium→):** yksi 64 px tekstuuri ja yksi luku pikseliä kohden; pois päältä varjostin on täsmälleen vanha.
+- **Mega-grafiikka BETA (mega.js):** Extra-grafiikan alin, harmaa osio: Mega-mallit → Mega-tekstuurit → Giga-grafiikka. Vain omasta kytkimestä. Jatketaan myöhemmin (ideat: vesi, ruoho, olentojen
+  omat mallit, taivas). Kaatumisvahti `hmo_megatry` laittaa sen pois, jos peli kaatuu 6 s sisällä. Nopeutta ei ole mitattu oikealla näytönohjaimella (testikoneessa vain ohjelmistopiirto).
+- **Ehdotus:** hienompi Erämies `docs/ehdotukset/` (ei pelissä).
+- **Vanhat tallennukset:** 4.63 ja 4.64 → 4.65 testattu (yksin- ja moninpelimaailma, reppu, rakennukset, maanmuokkaus, kaadetut puut): sama sisältö.
+- **Moninpeli:** enintään 4 pelaajaa (isäntä + 3, `NET_MAX`), testattu neljällä; viides saa "täynnä"-vastauksen.
+
 ### v4.64 = m0.21 (muiden asennot, herätyspaikka heti kuollessa, pystyilmoitus 3 s, 17.12.)
 - netplayers.js `o.cK`/`o.bK`/`o.zA`/`npShieldFace`; player.js `respawnPos`, save.js `serP` (kuollut → herätyspaikka); boot.js `PORT_DELAY` 3 s.
   main.js `unloadSave` tallentaa myös kuolleena.

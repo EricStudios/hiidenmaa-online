@@ -6,6 +6,18 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ---
 
+## 0. Uusinta (v4.65) – korvaa alla olevat vanhemmat arvot
+- **Päivän viholliset (mobrules.js):** vain Kalmannummella (enint. 2) ja Aarnimetsässä (enint. 1), harvoin. Sudet rauhallisia päivällä, ellei niitä satuta.
+- **Jahtinopeus:** hiisi, kalmo, susi, routasusi, karju, emakko, ahma 4,6 m/s (= pelaajan kävely); ilves 5,2; hirvi ja karhu 5,6; muut `MOBDEF.run`.
+- **Näkö:** linja päähän ja vyötäröön, ikkunat ja 24 cm raot umpinaisia. Seinän hakkaus loppuu 2 s näköhavainnon jälkeen.
+- **Yöt:** 3 ensimmäistä yötä olennot −20 % nopeus ja vahinko; 3 valvottua yötä → seuraava yö +20 % vahinko (maailman 6. yöstä alkaen, pelaajittain).
+- **Määrät:** +10 % lisäpelaajaa kohden, koko maailmassa enintään 44 tavallista ulko-olentoa. Poistuu yli 120 m päässä (vahingoitettu 95 m ja kaikki selin), ei koskaan alle 45 m päässä.
+- **Kirves:** vahinko 12 kuten nuijalla, lyhyempi kantama ja tönäisy, hitaampi isku. **Hautakummun ylimys** sinetin kanssa +30 % terveyttä.
+- **G-kohdistus:** reuna (oletus) → jatko → ruudukko → puoli → 1 m → 3D → vapaa.
+- **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
+- **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
+- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (Extra-grafiikan alin osio, vain käsin).
+
 ## 1. Maailma
 - **v2.69 seed:** jokaisella maailmalla oma seed (näkyy maailmalistassa). Seed määrää porttien, raunioiden, arkkukivien, riimukivien (paitsi rannan
   aloituskiven), Avaimen kätkijän, leirien, kiviröykkiöiden, kylttien ja kasvillisuuden paikat; saaren muoto, aloitusranta, Hautakumpu ja Kalmankehä

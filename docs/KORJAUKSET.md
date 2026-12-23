@@ -1644,3 +1644,26 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** `poolRelease(sp,T)` (effects.js) häivyttää tasaisesti (`foT`/`fo0`, `POOL_REL_T` 6 s); netplayers.js `npDeathEnd` ja oma `endPlayerDeath` kutsuvat sitä,
   kun lammikko ei siirry ruumiille, `corpseRemove` 2,5 s. **Uusi `life:1e9`-läikkä → aina omistaja (ruumis) tai `poolRelease`.**
 
+## 250. Muokatun maan ympärillä sinertävä viiva (→ korjattu v4.65)
+- **Syy:** laikun 1 m reunakärjet ja karkean maaston 2–8 m reunat eivät osu samaan korkeuteen → raosta näkyi taivaan väri.
+- **Ratkaisu:** laikun ympärille kapea helma (`aSk`), joka varjostetaan reunakärjen normaalilla. **Uusi tarkempi laikku karkean maaston päälle → aina helma.**
+
+## 251. Olennon loikka jäi vajaaksi (→ korjattu v4.65)
+- **Syy:** helpon alun hidastus (`easyK`) kerrottiin myös loikan nopeuteen, jolloin karhu ei ylettynyt pelaajaan.
+- **Ratkaisu:** `moveMob`: `if(spd>0&&!m.lunge)spd*=easyK(m)`. **Nopeuskerroin ei saa koskea ajoitettuun loikkaan.**
+
+## 252. Uudet mallit liian raskaita (→ korjattu v4.65)
+- **Syy:** arkut, saavi ja kirstu tehtiin satojen kolmioiden malleina (käyttäjä: "rasittaa liikaa").
+- **Ratkaisu:** laatikoita ja kartioita, `packG` yhdistää saman materiaalin osat. tarkistus.mjs vertaa kolmiomääriä. **Tarkat mallit vain Mega-grafiikkaan (mega.js).**
+
+## 253. Valikon rivit hyppivät avatessa (→ korjattu v4.65)
+- **Syy:** tilateksti ja avautuva kohta työnsivät syöteruutuja; vierityspalkki kavensi sisältöä.
+- **Ratkaisu:** tilateksti otsikkoriville (`#netSt`), lisäkohta kelluvana (`.netPop`), `scrollbar-gutter:stable`. Avautuva osio aina alaspäin.
+
+## 254. Geometrian vaihto kaataa mallikoodin tai muuttaa pelattavuutta (huomio v4.65)
+- **Syy:** models.js lukee `geometry.parameters` (hiukset, haarniska) ja rakentaminen käyttää säteitä rakennusten geometriaan.
+- **Ratkaisu:** mega.js kopioi `parameters`-kentän ja `Mesh.raycast` käyttää alkuperäistä geometriaa (`MG_BACK`). **Näkyvän geometrian vaihto → säteet aina alkuperäisestä.**
+
+## 255. Materiaalin varjostinmuutos katoaa (huomio v4.65)
+- **Syy:** kaksi ominaisuutta asettaa saman materiaalin `onBeforeCompile`n; oletusavain on funktion teksti, joten kaksi eri käärettä samalla tekstillä saa saman ohjelman.
+- **Ratkaisu:** aina `matHook(m,tunniste,lisäys)` (surftex.js): alkuperäinen ajetaan ensin ja tunniste menee `customProgramCacheKey`iin. Testeissä `matSrc(m)`.
