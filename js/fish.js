@@ -305,7 +305,8 @@ function itemUse(s){const F=fishF();
 /* ---------------- UPPONUT ARKKU ---------------- */
 let sunkMesh=null;
 function sunkBuild(){if(!SUNK||sunkMesh)return;const y=terrainH(SUNK.x,SUNK.z),g=new THREE.Group(),wd=mat(0x4a3018),fe=mat(0x5a4a3a,{metalness:.4,roughness:.7});
-  g.add(bx(1.1,.6,.7,wd,0,.3,0),bx(1.12,.12,.72,fe,0,.62,0),bx(.08,.62,.74,fe,-.4,.31,0),bx(.08,.62,.74,fe,.4,.31,0),bx(.14,.16,.06,mat(0x8a6a3a,{metalness:.5}),0,.38,.37));
+  g.add(bx(1.1,.6,.7,wd,0,.3,0),bx(.08,.62,.74,fe,-.4,.31,0),bx(.08,.62,.74,fe,.4,.31,0),bx(.14,.16,.06,mat(0x8a6a3a,{metalness:.5}),0,.38,.37));
+  {const l=new THREE.Group();l.position.set(0,.56,-.36);l.add(bx(1.12,.12,.72,fe,0,.06,.36));g.add(l);g.add(bx(.98,.01,.58,_chIn,0,.602,0,false));g.userData.lid=l;lidReg('sunk',g,'arkku',()=>fishF().sunkO?2:0);}   /* v4.70 avattu jää auki */
   for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.BoxGeometry(.04,.5+Math.random()*.4,.02),mat(0x3a5a2a));s.position.set(-.5+i*.25,.25,.38);s.rotation.z=(Math.random()-.5)*.6;g.add(s);}
   if(typeof zfightFix==='function')zfightFix(g,'sunk');   /* v3.98 */g.position.set(SUNK.x,y-.22,SUNK.z);g.rotation.set(.12,Math.random()*TAU,-.18);scene.add(g);sunkMesh=g;
   interactables.push({x:SUNK.x,y:y+.4,z:SUNK.z,r:2.6,label:()=>fishF().sunkO?'Tyhjä uponnut arkku':invCount('ruostavain')?'Avaa uponnut arkku ruostuneella avaimella':'Uponnut arkku – lukossa, ruosteinen lukko',use:sunkOpen,off:()=>P.inDun});}

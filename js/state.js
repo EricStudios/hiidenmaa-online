@@ -79,10 +79,13 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
   return hang;}
 /* v4.67 käyttäjä: selkätavarat kiinni selässä eri tilanteissakin – oma hahmo (player.js) ja muut (netplayers.js) samalla tavalla. v = vauhti, ph = askelvaihe, S = uinnin tila (poses.js).
    Juostessa vasaran varsi jää taakse ja kyynärpäät kiertävät kilven ja aseen; uidessa tavarat liukuvat hieman alas ja irti niskasta, jotta taakse kallistuva pää mahtuu. */
+/* v4.70 juoksussa taaksepäin heilahtava käsi kiertää selässä olevan kilven ja aseen (ARM_OUT rad, b = heilahdus taakse); kävellessä samaa liikettä vain vähän (ARM_OUT_W).
+   Oma hahmo: tavoitekulmiin (player.js armOut), muut: lisäys joka ruutu nollatun kulman päälle. Ennen lisäys kertyi ruudusta toiseen (KORJAUKSET 270). */
+const ARM_OUT=1.29,ARM_OUT_W=.16,armOut=(rx,k)=>ARM_OUT*clamp(rx/.45,0,1)*k;
 function backLive(F,G,hang,v,ph,sk,arms){const w=Math.min(1,v/4)*(1-sk);
   if(hang){hang.rotation.x=.05+Math.min(.5,v*.062)*(1-sk)+Math.sin(ph*2)*.05*w;/* > 0 = varren alapää taaksepäin, ei vartalon sisään */hang.rotation.z=.08+(Math.sin(ph)*.05+.34)*w;hang.position.y=HAM_BELT.y-.1*sk;hang.position.x=HAM_BELT.x+.05*w;hang.position.z=hang.userData.z0-.05*w;}
   const cy=G&&G.userData.cy;if(!cy)return;cy.position.set(0,-.15*sk+.85*(1-Math.cos(BACK_SW*sk)),.85*Math.sin(BACK_SW*sk));cy.rotation.x=-BACK_SW*sk;   /* kallistus vyön korkeudelta */
-  if(arms&&cy.children.length)for(const [a,sd] of [[F.armL,1],[F.armR,-1]]){const b=clamp(a.rotation.x/.45,0,1)*w;if(b>0)a.rotation.z+=sd*.3*b;}}
+  if(arms>0)for(const [a,sd] of [[F.armL,1],[F.armR,-1]])a.rotation.z+=sd*armOut(a.rotation.x,arms*w);}
 const BACK_SW=.1;
 /* v3.08 käyttäjä: OLKAHIHNA, kun selässä on kilpi, jousi tai työkalu/ase: vasemmalta olalta oikealle lantiolle edessä ja takana + olan yli.
    Puukilpi: vaalea hihna; muut tummempi nahka; rautakilpi: nahka + metallisolki edessä. (Vasara roikkuu vyöllä – ei hihnaa yksin.) */

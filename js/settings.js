@@ -276,7 +276,7 @@ const seeThruOk=()=>typeof started!=='undefined'&&!!started&&typeof state!=='und
 function seeThruSync(){const M=$('#menu'),b=$('#bSeeThru');const vis=!!(M&&!M.hidden&&M.dataset.view==='settings'&&SEE_TABS.includes(setTab)),ok=vis&&seeThruOk();
   if(b){b.hidden=!vis;if(b.disabled===ok){b.disabled=!ok;b.classList.toggle('dis',!ok);const tp=b.querySelector('.seTip');if(!ok){b.title='Läpinäkyvä valikko – käytettävissä vain pelin aikana (peli taustalla)';if(tp)tp.textContent='Vain pelin aikana';}else seeThruSet(seeThru);}}
   if(!ok&&seeThru)seeThruSet(false);}
-function renderSettings(){renderSettings0();catHeads($('#setBody'));}   /* v4.65 otsikoiden symbolit (caticons.js) */
+function renderSettings(){renderSettings0();catHeads($('#setBody'));{const e=$('#setVer');if(e)e.textContent=`Hiidenmaa Online ${window.HVB} · versio ${window.HV} · moninpeli ${window.HVM}`;}}   /* v4.65 otsikoiden symbolit (caticons.js) */
 function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
   if(setTab==='keys'&&typeof MOB!=='undefined'&&MOB.on)setTab='ctl';   // v3.49 puhelimessa ei näppäimistöä
   for(const [id,nm] of SET_TABS){if(id==='keys'&&typeof MOB!=='undefined'&&MOB.on)continue;const b=document.createElement('button');b.className='tab'+(id===setTab?' on':'');b.innerHTML=catLbl(nm,id);b.onclick=()=>{setTab=id;renderSettings();};t.appendChild(b);}

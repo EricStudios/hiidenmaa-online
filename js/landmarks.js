@@ -48,17 +48,39 @@ function makeSarc(){const g=new THREE.Group(),B=(G,m,...a)=>{const o=bx(...a.sli
   lid.add(packG('sarc|l',()=>{const G=new THREE.Group();B(G,_chS,1.2,.1,2.3,0,-.049,0);B(G,_chS2,.86,.08,1.94,0,.04,0);B(G,_saRune,.08,.03,1.3,0,.09,0,false);B(G,_saRune,.34,.034,.08,0,.091,.36,false);return G;}));
   g.userData.lid=lid;return g;}
 function openLid(g,k=1){const l=g&&g.userData&&g.userData.lid;if(l)l.rotation.x=-1.95*k;}
+/* ---------- v4.70 LÖYTÖARKKUJEN KANNET (käyttäjä: kerran avattu jää auki kaikille; sisällä jotain = raollaan, tyhjä = kokonaan auki) ----------
+   Kannen asento luetaan suoraan sisällöstä flags.fc[avain], joka kulkee tallennuksessa ja moninpelissä muutenkin → ei omaa tilaa eikä viestejä.
+   Vaihe s: 0 kiinni, 1 raollaan (sisällä jotain), 2 kokonaan auki (tyhjä tai oma ikkuna auki). Uusi löytöarkku → lidReg(avain, malli, laji).
+   LID_POSE[laji] = asennot vaiheissa 0, 1, 2: [x, y, kierto x, kierto z] suhteessa kannen lepopaikkaan. */
+const LIDS=new Map(),LID_POSE={
+  arkku:[[0,0,0,0],[0,0,-.5,0],[0,0,-1.95,0]],kirstu:[[0,0,0,0],[.36,.03,0,0],[.7,.02,0,.3]],
+  tynnyri:[[0,0,0,0],[.25,.05,0,.05],[.35,-.42,0,1.3]],sakki:[[0,0,0,0],[.12,-.02,0,-.6],[.36,-.5,0,-1.5]]},LID_SPD=4.5;
+const _ldCloth=mat(0x9a7b4c),_ldGold=mat(0xc9962e,{metalness:.35,roughness:.5});
+/* sisältö: kolme laatikkoa arkun pohjalla; kirstussa ja tynnyrissä matala kerros tumman aukon päällä (runko on umpinainen) */
+const LID_IN={arkku:G=>{G.add(bx(.44,.24,.3,_ldCloth,-.14,.17,0,false),bx(.2,.17,.24,_chIron,.2,.135,.02,false),bx(.17,.05,.17,_ldGold,.17,.246,.03,false));},
+  kirstu:G=>{G.add(bx(.5,.012,.7,_ldCloth,.05,.413,-.3,false),bx(.24,.014,.24,_ldGold,.16,.415,.45,false));},tynnyri:G=>{G.add(bx(.36,.03,.3,_ldCloth,-.08,1.022,0,false),bx(.15,.04,.15,_ldGold,-.2,1.027,.12,false));}};
+const LID_DARK={kirstu:G=>G.add(bx(.78,.01,1.86,_chIn,0,.402,0,false)),tynnyri:G=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(.345,.345,.012,10),_chIn);c.position.y=1.001;G.add(c);}};
+function lidReg(key,g,kind,st){const l=g.userData.lid;LIDS.set(key,{key,g,l,kind,st,p:l.position.clone(),s:0,to:0,nw:1});}
+function lidFlag(k){const i=k.indexOf(':'),a=k.slice(0,i),b=k.slice(i+1);return a==='ruin'?flags.ruins&&flags.ruins[b]:a==='poi'?flags.poi&&flags.poi[b]:a==='sarc'?flags.sarc&&flags.sarc[+b]:flags.rc&&flags.rc[k];}
+function lidStage(o){if(o.st)return o.st();const it=flags.fc&&flags.fc[o.key];if(!it)return lidFlag(o.key)?2:0;return openPanel==='chest'&&curChest&&curChest.found&&curChest.data.items===it?2:it.some(Boolean)?1:2;}
+function lidPose(o){const s=o.s,A=LID_POSE[o.kind],i=s<1?0:1,k=s-i,a=A[i],b=A[i+1],l=o.l;l.position.set(o.p.x+lerp(a[0],b[0],k),o.p.y+lerp(a[1],b[1],k),o.p.z);l.rotation.x=lerp(a[2],b[2],k);l.rotation.z=lerp(a[3],b[3],k);
+  if(s>0&&!o.dk&&LID_DARK[o.kind]){o.dk=packG('lid|d|'+o.kind,()=>{const G=new THREE.Group();LID_DARK[o.kind](G);return G;});o.g.add(o.dk);}if(o.dk)o.dk.visible=s>.02;
+  const has=s>.02&&!!(flags.fc&&(flags.fc[o.key]||[]).some(Boolean));if(has&&!o.in&&LID_IN[o.kind]){o.in=packG('lid|i|'+o.kind,()=>{const G=new THREE.Group();LID_IN[o.kind](G);return G;});o.in.traverse(m=>{m.castShadow=false;});o.g.add(o.in);}if(o.in)o.in.visible=has;
+  if(o.kind==='sakki')o.g.scale.y=s>1?lerp(1,.62,s-1):1;}
+let lidT=0;
+function lidTick(dt){lidT-=dt;const ck=lidT<=0;if(ck)lidT=.2;for(const o of LIDS.values()){if(ck){const t=lidStage(o);o.ch=t!==o.to||o.in&&t!==0;o.to=t;if(o.nw){o.nw=0;o.s=t;lidPose(o);continue;}}
+    if(o.s!==o.to){o.s=Math.abs(o.s-o.to)<.004?o.to:lerp(o.s,o.to,kExp(LID_SPD,dt));lidPose(o);}else if(ck&&o.ch)lidPose(o);}}
 function buildRuin(L,seed){const r=mulberry32(seed),y=terrainH(L.x,L.z);
   for(let i=0;i<9;i++){const a=i/9*TAU,d=4.5+r()*.6,h=.6+r()*2.4;if(r()<.2)continue;stoneBox(2.2,h,.8,L.x+Math.cos(a)*d,y+h/2-.2,L.z+Math.sin(a)*d,-a+Math.PI/2);}
   stoneBox(1.4,.4,1.4,L.x+1.5,y+.1,L.z-1,0.4);
   const chest=makeChest('wood',1,.7,.65);chest.position.set(L.x,y,L.z);statics.add(chest);addBox(L.x-.5,y,L.z-.33,L.x+.5,y+.7,L.z+.33,'static');
   return{chest,y};}
-const RUIN_CH={};   // v1.41 avattujen arkkujen kannet palautetaan latauksessa (syncChests)
 const RUIN_LOOT={ruinF:{piikivi:6,nahka:3,nuolet:15},ruinM:{kupari:5,malmi:3,pihka:3},ruinC:{piikivi:8,pihka:4,kupari:3}};
 for(const k of ['ruinF','ruinM','ruinC']){const L=LOC[k],{chest,y}=buildRuin(L,k.length*31+L.x|0);
+  lidReg('ruin:'+k,chest,'arkku');
   interactables.push({x:L.x,y:y+.5,z:L.z,r:2.4,label:()=>foundEmpty('ruin:'+k)?'Aarrearkku (tyhjä)':'Avaa aarrearkku',use:()=>{const first=!flags.ruins[k];
-    openFound('ruin:'+k,'Aarrearkku',first?Object.entries(RUIN_LOOT[k]):null);openLid(chest);if(first){flags.ruins[k]=1;msg('Arkussa on tarvikkeita!','loot');}}});}
-function syncChests(){for(const k in RUIN_CH)openLid(RUIN_CH[k],flags.ruins&&flags.ruins[k]?1:0);}
+    openFound('ruin:'+k,'Aarrearkku',first?Object.entries(RUIN_LOOT[k]):null);if(first){flags.ruins[k]=1;msg('Arkussa on tarvikkeita!','loot');}}});}
+function syncChests(){for(const o of LIDS.values())o.nw=1;lidT=0;lidTick(0);}   /* lataus ja uusi peli: kannet heti oikeaan asentoon */
 // Barrow entrance: luolamainen kivinen portti kummun kyljessä, ympärillä rosoisia lohkareita, soihtuja, kalloja ja riimulaattoja
 /* v2.49 HAUTAKUMPU: jokainen osa seisoo omalla maanpinnallaan ja ulottuu sen alle (gmin) – ennen portti/portaat/maljat leijuivat kartoilla,
    joilla maasto portin edessä on alempana. Portin takana kivimassa (kumpuun lovi barrowMound:ssa), joten aukosta ei näe läpi eikä takaa näy mustaa.
@@ -162,7 +184,7 @@ const dunCell=(ix,iz)=>({x:DUN.x+(ix-DW/2+.5)*DC,z:DUN.z+(iz-DH/2+.5)*DC});
     if(ch==='E')dunEntry=p;
     if(ch==='k'||ch==='B')dunSpawns.push({x:p.x,z:p.z,type:ch==='B'?'ylimys':'kalmo'});
     if(ch==='t'){const dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>(DMAP[iz+b]||'')[ix+a]==='#'),L=dirs.length?wallTorch(statics,p.x,DUN.y,p.z,dirs[0]):brazier(statics,p.x,DUN.y,p.z);FLAMES.push({x:L.x,y:L.y,z:L.z,dim:'barrow'});lightSources.push({x:L.x,y:L.y,z:L.z,c:0xff8a36,i:1.8,on:()=>true,dun:true});}
-    if(ch==='C'){const idx=sarcs.length;const base=makeSarc(),lid=base.userData.lid;base.position.set(p.x,DUN.y+.4,p.z);statics.add(base);addBox(p.x-.55,DUN.y,p.z-1.1,p.x+.55,DUN.y+.8,p.z+1.1,'static');sarcs.push({lid,p});
+    if(ch==='C'){const idx=sarcs.length;const base=makeSarc(),lid=base.userData.lid;base.position.set(p.x,DUN.y+.4,p.z);statics.add(base);addBox(p.x-.55,DUN.y,p.z-1.1,p.x+.55,DUN.y+.8,p.z+1.1,'static');sarcs.push({lid,p});lidReg('sarc:'+idx,base,'kirstu');
       interactables.push({x:p.x,y:DUN.y+.8,z:p.z,r:2.6,label:()=>foundEmpty('sarc:'+idx)?'Hautakirstu (tyhjä)':'Avaa hautakirstu',use:()=>openSarc(idx)});}
   }));
   im.instanceMatrix.needsUpdate=true;statics.add(im);

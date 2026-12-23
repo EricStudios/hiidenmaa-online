@@ -50,13 +50,12 @@ function buildPoiRock(k){const L=LOC[k],y=terrainH(L.x,L.z),r=mulberry32(k.charC
   chestUse(k,ch,L.x,y+.4,L.z,true);
   lightSources.push({x:L.x,y:y+2,z:L.z,c:0x7fd6cc,i:.8,on:()=>true});
 }
-const POI_LIDS={};   // v3.89 kohteiden arkkujen kannet (cycle.js sulkee ne uuden kierroksen alussa)
 function chestUse(k,mesh,x,y,z,noBox){
-  const fk='poi:'+k;POI_LIDS[k]=mesh;
+  const fk='poi:'+k;lidReg(fk,mesh,'arkku');
   interactables.push({x,y:y+.6,z,r:2.6,label:()=>foundEmpty(fk)?'Arkku (tyhjä)':'Avaa arkku',use:()=>{const first=!fo('poi')[k];
     openFound(fk,LOC[k].name||'Arkku',first?POI_LOOT[k]||[['kupari',3]]:null);if(!first)return;
     const guards=mobs.filter(m=>m.siteK===k&&!m.dead&&dist2(m.pos.x,m.pos.z,P.pos.x,P.pos.z)<14*14);
-    fo('poi')[k]=1;openLid(mesh);
+    fo('poi')[k]=1;
     msg(guards.length?'Arkku aukesi – vartijat eivät ole tyytyväisiä!':'Arkku avattiin.','loot');addXp(25,'Löytö');burst(x,y+1,z,0x7fd6cc,12,3);}});
 }
 for(const k of SITE_KEYS){if(LOC[k].kind==='ruin')buildPoiRuin(k);else if(LOC[k].kind==='rock')buildPoiRock(k);}
@@ -115,7 +114,7 @@ const QUESTS=[
 ];
 let questKey='',questT=0;
 function updateStory(dt){
-  updateSites(dt);valuableCensus(dt);if(KEEPER.fx&&!P.inDun){KEEPER.fx.rotation.y+=dt*.9;KEEPER.fx.position.y=KEEPER.y+Math.sin(playTime*1.3)*.12;}
+  lidTick(dt);updateSites(dt);valuableCensus(dt);if(KEEPER.fx&&!P.inDun){KEEPER.fx.rotation.y+=dt*.9;KEEPER.fx.position.y=KEEPER.y+Math.sin(playTime*1.3)*.12;}
   questT-=dt;if(questT>0)return;questT=1;keeperTick();
   const quiet=flags.qi===undefined;let qi=flags.qi|0;
   while(qi<QUESTS.length&&QUESTS[qi].done()){if(!quiet){msg(`Tehtävä suoritettu: ${QUESTS[qi].t}`,'loot');addXp(60,'Tehtävä');sfx('craft');}qi++;}
@@ -167,7 +166,7 @@ function campDress(c,r){const F=campFrame(c),busy=[];
     statics.add(g);const cs=Math.abs(Math.cos(ya)),sn=Math.abs(Math.sin(ya)),hx=.82*cs+.2*sn,hz=.82*sn+.2*cs;addBox(o.x-hx,gy,o.z-hz,o.x+hx,top+.15,o.z+hz,'static');c.bench={x:o.x,z:o.z,y:top,seat:{t:'leiripenkki',x:o.x,y:gy,z:o.z,rot:ya/(Math.PI/4),sh:top+.15-gy,camp:1}};}   // v3.94 istuttava (player.js SEATS.leiripenkki)
   // säkki satunnaiseen suuntaan
   {const o=campPlace(c,F,busy,r,.4,2.2,3.6),sy=campGround(o.x,o.z,.3),key='camp:'+c.k,sk=new THREE.Group();sk.position.set(o.x,sy,o.z);sk.rotation.y=r()*TAU;
-    sk.add(bx(.55,.52,.42,mat(0x8a7454),0,.26,0),bx(.2,.12,.2,mat(0x6a5434),0,.57,0));statics.add(sk);addCircle(o.x,o.z,.32,sy,sy+.63,'static');c.sack={x:o.x,z:o.z};   // säkki (v2.63 kiinteä)
+    {const kn=bx(.2,.12,.2,mat(0x6a5434),0,.57,0);sk.add(bx(.55,.52,.42,mat(0x8a7454),0,.26,0),kn);sk.userData.lid=kn;lidReg(key,sk,'sakki');}statics.add(sk);addCircle(o.x,o.z,.32,sy,sy+.63,'static');c.sack={x:o.x,z:o.z};   // säkki (v2.63 kiinteä)
     interactables.push({x:o.x,y:sy+.5,z:o.z,r:2.4,label:()=>foundEmpty(key)?'Säkki (tyhjä)':'Tutki hylätty säkki',use:()=>{const first=!fo('fc')[key];openFound(key,'Hylätty säkki',[['liha',2],['nahka',2],['soihtu',1],['puu',6],['nuolet',8]]);if(first)addXp(15,'Hylätty leiri tutkittu');}});}
   // nahankuivausteline (taljoja), satunnainen suunta
   {const o=campPlace(c,F,busy,r,1,3.2,4.8),rk=new THREE.Group(),rx=o.x,rz=o.z,ra=r()*TAU,ry=campGround(rx,rz,.85);rk.position.set(rx,ry,rz);rk.rotation.y=ra;rk.userData.noMerge=1;   /* v3.00 otetut taljat katoavat (ei yhdistetä) */const st=mat(0x5a3d22),hide=mat(0x9a6a44);
@@ -235,7 +234,7 @@ const STASHES=(function(){const r=mulberry32(seedMix(24680+MAP_ID*104729)),out=[
       const m=stoneBox(w,hh,w*(.7+rr()*.4),x,y+hh/2-.2,z,a+Math.PI/2+(rr()-.5)*.4,mat(rockC(0x6f6c66,rr())));m.add(bx(w*.9,.22,w*.8,mossM,0,hh/2,0,false));}
     stoneBox(2,.45,2,c.x,y,c.z,.3,mat(0x5b5853),false);const ch=makeChest('wood',.9,.62,.6),ry=Math.PI/2-gap,cr=Math.abs(Math.cos(ry)),sr=Math.abs(Math.sin(ry)),hx=.45*cr+.3*sr,hz=.45*sr+.3*cr;ch.rotation.y=ry;ch.position.set(c.x,y+.22,c.z);statics.add(ch);   // v4.39 etupuoli kulkuaukkoon
     addBox(c.x-.9,y-.3,c.z-.9,c.x+.9,y+.22,c.z+.9,'static');addBox(c.x-hx,y+.22,c.z-hz,c.x+hx,y+.84,c.z+hz,'static');   // v2.63 laatta ja arkku kiinteiksi
-    const key='stash:'+c.k,loot=[[['kupari',2],['nuolet',10],['liha',2]],[['pihka',3],['kivi',8],['luu',3]]][out.indexOf(c)%2];
+    const key='stash:'+c.k;lidReg(key,ch,'arkku');const loot=[[['kupari',2],['nuolet',10],['liha',2]],[['pihka',3],['kivi',8],['luu',3]]][out.indexOf(c)%2];
     interactables.push({x:c.x,y:y+.6,z:c.z,r:2.6,label:()=>foundEmpty(key)?'Arkku (tyhjä)':'Avaa arkku',use:()=>{const first=!fo('fc')[key];openFound(key,'Kiviröykkiön arkku',loot);if(first)addXp(20,'Kiviröykkiö tutkittu');}});}
   return out;})();
 

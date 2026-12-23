@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'2.0';
+:root{--css-v:'4.70';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1686,10 +1686,14 @@ html.mob #netList{top:calc(var(--vh,1vh)*12);font-size:13px;width:min(520px,calc
 #menu .world .wInfo .wMap,.world .wInfo .wMap{color:#cdbb8c}#menu .world .wInfo .wMap i,.world .wInfo .wMap i{font-style:normal;font-weight:700;color:#f0dca8}
 /* v4.51 käyttäjä: riimukoriste 20 % kapeampi (välit merkkien välistä pois), keskellä logon alla ja lähempänä logon alareunaa; ONLINE tiiviimpi.
    Ei hover-muutosta (KORJAUKSET 208). */
-.mTitle.hasLogo .tRunes{width:min(448px,calc((calc(var(--vw,1vw)*100) - 40px)*.8));margin:-21px auto 0}
+/* 23.12. käyttäjä: riimut keskelle logon alle – leveys ja paikka logon leveydestä (--lgW, vasen reuna -6px), ei tekstipalstasta */
+.mTitle{--lgW:min(560px,calc(calc(var(--vw,1vw)*100) - 40px))}
+.mTitle.hasLogo .tRunes{width:calc(var(--lgW)*.8);padding:0;margin:-21px 0 0 calc(var(--lgW)*.1 - 6px)}
 /* 16.12. käyttäjä: riimut vielä hieman lähemmäs logoa siirtämättä muuta (suhteellinen siirto ei vaikuta asetteluun) */
 .mTitle.hasLogo .tRunes{position:relative;top:-2px}
-@media (max-height:760px){:where(html:not(.rot)) .mTitle.hasLogo .tRunes{width:min(400px,calc((calc(var(--vw,1vw)*100) - 40px)*.8))}}@media (max-width:760px){:where(html.rot) .mTitle.hasLogo .tRunes{width:min(400px,calc((calc(var(--vw,1vw)*100) - 40px)*.8))}}
+@media (max-height:760px){:where(html:not(.rot)) .mTitle{--lgW:min(500px,calc(calc(var(--vw,1vw)*100) - 40px))}}@media (max-width:760px){:where(html.rot) .mTitle{--lgW:min(500px,calc(calc(var(--vw,1vw)*100) - 40px))}}
+/* 23.12. käyttäjä: versiot asetusten alareunassa (iso versio, juokseva versio, moninpelin versio) */
+.setVer{margin:14px 0 2px;text-align:center;font:500 11px var(--font-b);letter-spacing:.12em;color:rgba(236,228,210,.45)}
 .mTitle .mBetaT.olOn{gap:10px}.mTitle .mBetaT.olOn .olL{margin-right:.015em}
 /* v4.51 käyttäjä: ONLINE-tekstin päihin Hiidenmaan koristeviivat (staattinen SVG): ohut kapeneva kultaviiva, kalevalakorujen kierrepunos
    ja tekstin puolella hannunvaakuna (⌘). Esiin vain transform → ei kuormita. */

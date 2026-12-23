@@ -10,7 +10,7 @@
      käytetyt avaimet ja näyttää tuloksen portalShow), alttari {t:'alt'} (3 sirpaletta g.val:sta → 'alr'), Kalmanpesän isku {t:'spw'} (isäntä spwDamage, XP 'ndx').
    - YHTEISET LIPUT (siemenet rs, lukot lk/rl, kaatuneet pomot rb, murskatut pesät sd, arkkujen määrä rnc, sirpale- ja hiidenkiviarkut, alttari): isäntä vertaa
      ND_SYNC_T s välein ja lähettää vain muuttuessa ({t:'ndf'}). Ulottuvuus rakennetaan vieraalla samasta siemenestä → sama pohja, samat arkut.
-   - ARKUT JA TYNNYRIT: varaus kuten maailman löytöarkuilla (networld.js netFoundOpen); kansi aukeaa muillekin sisällön tullessa (foundVis, FOUND_VIS dungeons.js).
+   - ARKUT JA TYNNYRIT: varaus kuten maailman löytöarkuilla (networld.js netFoundOpen); kansi aukeaa muillekin sisällön tullessa (foundVis + landmarks.js lidStage).
    - POMON KAATO: avain putoaa maahan pomon kohdalle (kirjanpito: maailman esine, kuka tahansa poimii), voitto kaikille ({t:'bv'}), XP osallistujille (netchar.js). */
 const ND_SYNC_T=.5,ND_USE_R=9,ND_SPW_R=6,ND_SPW_NEAR=26,ND_REQ_TO=6000,ND_HIT_GAP=.22,ND_SPW_DMG=60;
 const ND={live:new Set(),t:0,fs:'',req:null,buf:[]};
@@ -22,8 +22,8 @@ function netDunMobs(){if(typeof NET==='undefined'||NET.mode==='off')return false
 function netDunSpw(){if(typeof NET==='undefined'||NET.mode==='off')return false;return NET.mode==='guest'||!!NMOB.tg.size;}
 /* arkun/tynnyrin/hautakirstun kansi auki, kun toisen pelaajan avaama sisältö tulee (fc) */
 function foundVis(k){k=String(k||'');const s=/^sarc:(\d)$/.exec(k);
-  if(s){const i=+s[1],q=sarcs[i];if(q&&flags.sarc&&!flags.sarc[i]){flags.sarc[i]=1;q.lid.position.x=.7;q.lid.rotation.z=.3;}return;}
-  if(!/^(portal\d|barrow):/.test(k))return;fo('rc')[k]=1;const f=FOUND_VIS[k];if(f)try{f();}catch(e){}}
+  if(s){const i=+s[1];if(sarcs[i]&&flags.sarc)flags.sarc[i]=1;return;}
+  if(!/^(portal\d|barrow):/.test(k))return;fo('rc')[k]=1;}   /* kannen asento tulee sisällöstä (landmarks.js lidStage) */
 /* tehoste tilaan, jossa ei ole olentoa (Kalmanpesä): sama jono kuin pomoilla (netboss.js nbTick) */
 function ndFx(dim,e){if(!netHost()||!nwAny()||!nwFin(+e.x,+e.z))return;e.dm=dim;e.x0=nwR(e.x);e.z0=nwR(e.z);NB.q.push(e);}
 

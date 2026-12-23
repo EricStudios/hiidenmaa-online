@@ -1726,3 +1726,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 269. Äänipätkä alkoi väärästä kohdasta (hytinä 3/5 lyhyt, palaminen äänetön) (→ korjattu online 2.0)
 - **Syy:** ffmpegin `-ss` tiedoston jälkeen leikkaa vasta suodinten jälkeen. `silenceremove` oli jo poistanut alun hiljaisuuden, joten kaikki kohdat siirtyivät sen verran (0,5–1 s).
 - **Ratkaisu:** `-ss` ja `-t` ennen `-i`:tä (process_sounds.py). Merkki viasta: pätkän vahvistus yli +20 dB. Muut vanhat pätkät (askeleet, kaiverrus, kalan pomppu) ovat ennallaan, koska käyttäjä on hyväksynyt ne; uudelleen käsiteltäessä kohdat muuttuvat.
+
+## 270. Kädet aukesivat kävellessä sivulle jopa 67° (→ korjattu v4.70)
+- **Syy:** `backLive` lisäsi joka ruutu 0,3 rad käden sivukulmaan (selässä olevan kilven kierto), mutta oman hahmon kulma ei nollaudu ruutujen välillä vaan pehmenee → lisäys kertyi,
+  ja määrä riippui ruutunopeudesta. **Ratkaisu:** lisäys tavoitekulmaan (`tLz`/`tRz`, `armOut`), ei valmiiseen kulmaan. Uusi asennon lisäys → aina tavoitteeseen tai palautus ennen pehmennystä.
+
+## 271. Avattu arkku oli latauksen jälkeen kiinni (→ korjattu v4.70)
+- **Syy:** kannen asento asetettiin vain avaushetkellä; `RUIN_CH` oli tyhjä eikä kohteiden arkkuja palautettu ollenkaan. **Ratkaisu:** asento lasketaan aina sisällöstä (`lidStage`), ei tapahtumasta.

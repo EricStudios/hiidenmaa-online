@@ -400,7 +400,7 @@ function altarWake(){flags.altarSt=0;syncAltar();if(typeof netAltarEv==='functio
 function openSarc(i){
   const first=!flags.sarc[i],s=sarcs[i];
   openFound('sarc:'+i,'Hautakirstu',first?SARC_LOOT[i]:null);
-  if(first){flags.sarc[i]=1;s.lid.position.x=.7;s.lid.rotation.z=.3;burst(s.p.x,DUN.y+1,s.p.z,0x7fd6cc,14,3);}
+  if(first){flags.sarc[i]=1;burst(s.p.x,DUN.y+1,s.p.z,0x7fd6cc,14,3);}
 }
 function showLore(t,txt){const el=$('#msgs');const d=document.createElement('div');d.innerHTML=`<b style="color:var(--frost)">${t}</b><br><span style="font-weight:500">${txt}</span>`;d.style.maxWidth='440px';d.style.whiteSpace='normal';el.appendChild(d);d._life=14;msgEls.push(d);}
 
