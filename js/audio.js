@@ -493,6 +493,11 @@ const PL_HUMAN_K={keho:.8,f_ihmettely:.8};
 /* v4.04 käyttäjä: PELAAJAN SUUN ÄÄNET omalla säätimellä (Asetukset › Äänet ja musiikki › Pelaajan suun äänet, SET.voiceVol, volK('voice')):
    kipu ja kuolema, mokat (kirous, tuhahdus), F-ihmettely ja keho-ryhmästä hengitys/huokaukset. Sydän ja vatsan kurina eivät ole suun ääniä (Pelaaja-säädin). */
 const PL_MOUTH_G=new Set(['kipu','moka','f_ihmettely']),PL_MOUTH_KEHO=new Set(['hengastys','haukkoo_henkea','hytina','mahakipu','pahoinvointi','kylla','lammin','levannyt']);
+/* online 2.0 käyttäjä: naishahmon KAIKKI suun äänet korkeammalta, itselle ja muille samat (myös syöminen ja juominen). Samat tiedostot, toistonopeus × PL_FEM_P (+4 puolisävelaskelta).
+   o.fem = kuka ääntelee: oma hahmo tai toisen pelaajan ulkoasu (netpvp.js npSnd). Uusi suun ääni → PL_MOUTH_* (tai PL_MOUTH_E, jos ei kuulu Huudot-säätimeen). */
+const PL_FEM_P=1.26,PL_MOUTH_E=new Set(['syominen','juominen']);
+const plFem=()=>typeof fig!=='undefined'&&!!fig.rig.userData.fem;
+const plVoiceP=(g,ev,fem)=>fem&&(plMouth(g,ev)||g==='kaytto'&&PL_MOUTH_E.has(ev))?PL_FEM_P:1;
 function plMouth(g,ev){return PL_MOUTH_G.has(g)||(g==='keho'&&PL_MOUTH_KEHO.has(ev));}
 function plVolApply(){if(PLV.gain)PLV.gain.gain.value=volK('pl');if(PLV.gainV)PLV.gainV.gain.value=volK('voice');}   // säädin vaikuttaa heti myös soiviin silmukoihin (hengästys)
 /* v3.86 käyttäjä: puuttuvan pelaajaäänen tilalle toinen (kaikkia paikkamerkkejä ei korvata): heitot = lyönnin huitaisu, kelaus = veivaus (lyhyt pätkä),
@@ -512,7 +517,7 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   const key=g+'/'+ev;let pick=L;if(o.v_ix){const w=L.filter(n=>o.v_ix.includes(+n.slice(n.lastIndexOf('_')+1)));if(w.length)pick=w;}   /* v2.50 o.v_ix: sallitut versionumerot (puuttuessa kaikki) */
   if(pick.length>1&&PLV.last[key])pick=pick.filter(x=>x!==PLV.last[key]);const name=pick[Math.random()*pick.length|0];PLV.last[key]=name;
   const GK=o.over?(mo?'gainVD':'gainD'):mo?'gainV':'gain';if(!PLV[GK]){PLV[GK]=a.createGain();if(o.over)PLV[GK].connect((window.__acSfx||window.__acOut)(a));else PLV[GK].connect(sndBus(a));}   /* v4.16 o.over: kuolinhuuto ohi kuoleman häivytyksen */PLV[GK].gain.value=vol;
-  const B=CRE.buf[name],q=o.pos||P.pos,src=a.createBufferSource();src.buffer=B;src.playbackRate.value=(o.p||1)*(o.loop?1:1+(Math.random()*2-1)*(o.pj??.05));   /* v2.56 o.pj: oma sävelvaihtelu */
+  const B=CRE.buf[name],q=o.pos||P.pos,src=a.createBufferSource();src.buffer=B;src.playbackRate.value=(o.p||1)*plVoiceP(g,ev,o.net?!!o.fem:!o.loc&&plFem())*(o.loop?1:1+(Math.random()*2-1)*(o.pj??.05));   /* v2.56 o.pj: oma sävelvaihtelu */
   if(o.loop){src.loop=true;if(!PL_WHOLE.has(ev)){const lp=tgLoopPts(B);src.loopStart=lp[0];src.loopEnd=lp[1];}}   /* v2.76 PL_WHOLE: koko tiedosto silmukkana (käyttäjän saumaton tiedosto) */
   const gn=a.createGain();gn.gain.value=o.loop?0:(o.v??1)*(1+(Math.random()*2-1)*(o.vj??.05));   /* v2.26: voimakkuus ±5 % joka kerta (o.vj: oma vaihtelu) */if(o.loop)gn.gain.linearRampToValueAtTime(o.v??1,a.currentTime+.4);let pn;if(o.pos){pn=a.createPanner();pn.panningModel='equalpower';pn.distanceModel='inverse';pn.refDistance=4*SND_DIST_K*(o.rk||1);pn.maxDistance=60*SND_DIST_K*(o.rk||1);pn.rolloffFactor=1;}
   else{pn=a.createGain();const ref=4*SND_DIST_K*(o.rk||1),d=camera.position.distanceTo(_plMonoV.set(P.pos.x,P.pos.y+1.2,P.pos.z));pn.gain.value=d<=ref?1:ref/d;}   /* v3.13 käyttäjä: pelaajasta lähtevät äänet MONO (ei 3D-panorointia olkakameran takia), sama voimakkuus kuin ennen; o.pos = 3D */   /* v2.67 o.rk: kuuluvuuskerroin */
@@ -529,7 +534,7 @@ function plSnd(g,ev,o){o=o||{};if(!o.loop&&!o.over&&deadHush())return false;   /
   return o.loop?v:B.duration;}
 // v2.25 silmukka (sydämen syke): plLoop(avain, ryhmä, ääni, päällä, voimakkuus, sävel) – käynnistää, säätää tai häivyttää pois (0,4 s)
 function plLoop(k,g,ev,on,v,p,f){const L=PLV.loops[k];if(!on||!actx){if(L){const fo=f||.6;try{L.g.gain.cancelScheduledValues(actx.currentTime);L.g.gain.setTargetAtTime(0,actx.currentTime,fo/4);L.src.stop(actx.currentTime+fo+.2);}catch(e){}delete PLV.loops[k];}return;}   /* v2.67 f: häivytys ulos (s) */
-  if(L){L.g.gain.setTargetAtTime(v*(PL_HUMAN_K[g]||1),actx.currentTime,.3);L.src.playbackRate.setTargetAtTime(p,actx.currentTime,.4);return;}
+  if(L){L.g.gain.setTargetAtTime(v*(PL_HUMAN_K[g]||1),actx.currentTime,.3);L.src.playbackRate.setTargetAtTime(p*plVoiceP(g,ev,plFem()),actx.currentTime,.4);return;}
   if(playTime<(PLV.lpRetry[k]||0))return;const r=plSnd(g,ev,{loop:1,v,p});if(r&&r.src)PLV.loops[k]=r;else PLV.lpRetry[k]=playTime+1;}
 // alusta pelaajan jalkojen alla (sama jako kuin olentojen tgSurface)
 function plSurface(){if(P.inDun)return P.realm==='portal1'?'jaa':P.realm==='portal3'?'ruoho':'kivi';

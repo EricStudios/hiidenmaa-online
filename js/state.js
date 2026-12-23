@@ -25,34 +25,39 @@ scene.add(fig.g);let heldMesh=null,heldId=null,offMesh=null,offId=null,armorId=n
    ja kääntynyt selän kaarevuuden mukaan (pinnan kaltevuus 0,36 → ry −0,35), ei suoraan taaksepäin. */
 const BACK_OFF=.15,BACK_OFF_B=.27;   /* sivusiirto kilven kohoumapallon ohi (m) */
 /* kilven keskikohta selässä: vyötaskun yläpuolella, lapojen ja vyön varassa */
-const SH_BACK={x:.03,y:1.235};
+const SH_BACK={x:.03,y:1.235},CAPE_BACK=[.1,.232];
 const HAM_BELT={x:.232,y:.735,z:-.226,ry:-.3,s:.68};
 const backG=new THREE.Group();fig.rig.add(backG);let backKey='',backHang=null;
 /* v4.67 mitat uusista haarniskoista (skins.js skShell): ch/bt = selän ja vyön ulkonema, st = olkahihnan korko kehosta, sb = lisää selkäpuolella (karhuntalja) */
 /* sh = kilven sovitus mitattuun selkään [kallistus, etäisyys keskikohdassa]; tools/tarkistus.mjs mittaa raon */
-const ARMOR_BACK={nahkavaatteet:{sh:[-.02,.172],ch:.015,bt:.03,st:.022},karhuhaarniska:{sh:[.06,.221],ch:.105,bt:.095,st:.045,sb:.065},kuparipanssari:{sh:[.03,.168],ch:.03,bt:.025,st:.036},rautapanssari:{sh:[0,.176],ch:.035,bt:.025,st:.046},hiidenpanssari:{sh:[.04,.165],ch:.035,bt:.025,st:.032}};
+const ARMOR_BACK={nahkavaatteet:{sh:[0,.165],ch:.015,bt:.03,st:.022},karhuhaarniska:{sh:[.05,.223],ch:.105,bt:.095,st:.045,sb:.065},kuparipanssari:{sh:[0,.176],ch:.03,bt:.025,st:.036},rautapanssari:{sh:[0,.176],ch:.035,bt:.025,st:.046},hiidenpanssari:{sh:[.01,.175],ch:.035,bt:.025,st:.032}};
 function hasArrows(){return typeof AMMO!=='undefined'&&AMMO.some(id=>invCount(id)>0);}
 /* v4.51 selkäesineet kuvauksena backSpec = [kilpi, jousi, vasara, työkalu/ase, haarniska, nuolet] → backBuild rakentaa ne mihin tahansa hahmoon
    (moninpelissä myös muiden pelaajien hahmoihin, netchar.js). */
-let backSpec=['','','','','',0];
+let backSpec=['','','','','',0,0];   /* viimeinen = viitta (models.js capeOf) */
+/* online 2.0 käyttäjä: "jos viitta niin selässä ei muita itemeitä kun selkeät kuten kilpi, oletuksena ei mitään, takaisin repusta armorin kohdasta". Panssarin paikan s.bk: 0 ei mitään (oletus), 1 kilpi, 2 kilpi ja ase.
+   Vain viitan kanssa; vasara ei roiku viitan alta. Sama kuvaus menee muille pelaajille. */
+const CAPE_BK=['ei mitään','vain kilpi','kilpi ja ase'];
+const capeSlot=s=>s&&ITEMS[s.id]&&ITEMS[s.id].cat==='armor'?capeOf(s.id,s.orn):0;
+function capeBkNext(s){s.bk=((s.bk|0)+1)%CAPE_BK.length;backKey='';invDirty=true;updateBack();}
 /* v4.67 käyttäjä: "pelaajan selkä on liian täynnä asioita" → selässä enintään kilpi + YKSI pitkä esine, vyöllä vasara. Pitkä esine = viimeksi kädessä ollut (BACK_H), muuten paras ase, jousi tai työkalu.
    Nuolet näkyvät vain jousen kanssa. Sama kuvaus kulkee muille pelaajille (netchar.js). */
 const BACK_H=[];
 function backUsed(id){if(!id||BACK_H[0]===id)return;const i=BACK_H.indexOf(id);if(i>=0)BACK_H.splice(i,1);BACK_H.unshift(id);BACK_H.length=Math.min(BACK_H.length,8);}
 function backPick(L){let b=null,bs=-1;for(const s of L){const d=ITEMS[s.id],h=BACK_H.indexOf(s.id),v=h>=0?1000-h:d.cat==='weapon'?(d.chop||d.pick?100:200)+(d.dmg||0):d.cat==='bow'?90+(d.dmg||0)/100:0;if(v>bs){bs=v;b=s;}}return b;}
 function updateBack(){const w=equipped('weapon');if(w)backUsed(w.id);const items=inv.filter(s=>s&&(!s.eq||(ITEMS[s.id].cat==='shield'&&s.shBrk!=null))&&['weapon','bow','shield','shovel','hammer'].includes(ITEMS[s.id].cat));   // v1.39: rikki oleva kilpi selässä
-  const sh=items.find(s=>ITEMS[s.id].cat==='shield'),hm=items.find(s=>s.id==='vasara'),lg=backPick(items.filter(s=>ITEMS[s.id].cat!=='shield'&&s.id!=='vasara')),bo=lg&&ITEMS[lg.id].cat==='bow'?lg:null,one=lg&&!bo?lg:null,tl=one?[one]:[];
-  const ar=equipped('armor');
-  const key=[sh,bo,hm,...tl].map(s=>s?s.id:'-').join()+'|'+(ar?ar.id:'')+'|'+(bo&&hasArrows()?'a':'');if(key===backKey)return;backKey=key;
-  backSpec=[sh?sh.id:'',bo?bo.id:'',hm?hm.id:'',one?one.id:'',ar?ar.id:'',bo&&hasArrows()?1:0];backHang=backBuild(backG,backSpec);}
-function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [sh,bo,hm,one,ar,arr]=S;let hang=null;
+  const ar=equipped('armor'),cape=capeSlot(ar),cb=cape?ar.bk|0:2;
+  const sh=cb>0&&items.find(s=>ITEMS[s.id].cat==='shield')||null,hm=!cape&&items.find(s=>s.id==='vasara')||null,lg=cb<2?null:backPick(items.filter(s=>ITEMS[s.id].cat!=='shield'&&s.id!=='vasara')),bo=lg&&ITEMS[lg.id].cat==='bow'?lg:null,one=lg&&!bo?lg:null,tl=one?[one]:[];
+  const key=[sh,bo,hm,...tl].map(s=>s?s.id:'-').join()+'|'+(ar?ar.id:'')+'|'+(bo&&hasArrows()?'a':'')+(ar?(fig.rig.userData.fem?'n':'')+'v'+cape:'s'+fig.skin);if(key===backKey)return;backKey=key;
+  backSpec=[sh?sh.id:'',bo?bo.id:'',hm?hm.id:'',one?one.id:'',ar?ar.id:'',bo&&hasArrows()?1:0,cape];backHang=backBuild(backG,backSpec);}
+function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [sh,bo,hm,one,ar,arr,cape]=S;let hang=null;
   // v0.90: haarniska paksuntaa selkää → selkätavarat ja kilpi siirretään haarniskan pinnalle (mitattu selän ulkonema + 2 cm),
   // ilman haarniskaa ne palaavat entiselle paikalleen. ch = rinnan korkeus (kilpi, jousi, työkalut), bt = vyö (vasara).
-  const AB=ARMOR_BACK[ar||'']||{ch:0,bt:0,sh:[.04,.148]};
+  const AB0=ARMOR_BACK[ar||'']||{ch:.002,bt:0,sh:[-.03,.149]},AB=cape===2?Object.assign({},AB0,{sh:CAPE_BACK}):AB0;   /* viitan päällä esineet nojaavat viittaan samassa kallistuksessa */
   /* v4.67 käyttäjä: selkäesineet eivät saa mennä toistensa läpi eikä kilven ja kehon väliin saa jäädä rakoa. Järjestys kehosta ulospäin: hihna → kilpi suoraan selkää vasten → pitkä esine tai jousi kilven päällä
      (kohoumapallon vierestä, BACK_OFF). Ilman kilpeä pitkä esine on suoraan selässä. Etäisyys mitataan esineen omasta muodosta (put), joten uusi esine istuu ilman omia lukuja. Vasara roikkuu nahkalenkissä vyön alla. */
   let surf=-(.15+AB.ch);const lg=bo||one,cy=new THREE.Group(),tg=new THREE.Group();G.add(cy);cy.add(tg);G.userData.cy=cy;
-  if(sh){const [a,z]=AB.sh;surf=0;tg.rotation.x=a;tg.position.set(0,SH_BACK.y*(1-Math.cos(a)),-z-SH_BACK.y*Math.sin(a));}
+  if(sh||cape===2){const [a,z]=AB.sh;surf=0;tg.rotation.x=a;tg.position.set(0,SH_BACK.y*(1-Math.cos(a)),-z-SH_BACK.y*Math.sin(a));}
   const put=o=>{o.updateMatrixWorld(true);let hi=-9,lo=9;o.traverse(q=>{if(!q.isMesh)return;_bkB.setFromObject(q);const x=Math.abs(_bkB.min.x+_bkB.max.x)/2,y=(_bkB.min.y+_bkB.max.y)/2,r=Math.hypot(x-SH_BACK.x,y-SH_BACK.y);
       if(x<.29||sh)hi=Math.max(hi,_bkB.max.z-(y>1.42&&!sh?.03:0));   /* ilman kilpeä vain selän kohdalla olevat osat nojaavat selkään; hartialla selkä on matalampi */
       if(!(o.userData.bk==='kilpi'&&r<.05&&_bkB.max.x-_bkB.min.x<.3))lo=Math.min(lo,_bkB.min.z);});   /* kilven kohoumapalloa ei lasketa pinnaksi */
@@ -70,7 +75,7 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
     _bkD.fromArray(P0.d).normalize();_bkY.fromArray(P0.y);_bkY.addScaledVector(_bkD,-_bkY.dot(_bkD)).normalize();_bkX.crossVectors(_bkY,_bkD).normalize();_bkM.makeBasis(_bkX,_bkY,_bkD);
     m.updateMatrixWorld(true);_bkB.setFromObject(m);const c=(_bkB.min.z+_bkB.max.z)/2*.85+(P0.sa||0);   /* keskikohta selän keskelle */
     o.quaternion.setFromRotationMatrix(_bkM);{const k=sh?BACK_OFF*Math.sign(_bkD.x)||0:0;o.position.set(-_bkD.x*c+_bkD.y*k,(sh?P0.sy||1.32:1.22+(P0.dy||0))-_bkD.y*c-_bkD.x*k,0);}o.scale.setScalar(.85);o.userData.bk='pitka';put(o);}
-  if(sh||bo||one)G.add(backStrap(sh?{id:sh}:null,AB));   // v3.08 olkahihna
+  if(sh||bo||one)G.add(backStrap(sh?{id:sh}:null,AB,skRowsOf(G.parent&&G.parent.userData.fem),G.parent&&G.parent.userData.xl||0,!!cape));   // v3.08 olkahihna
   return hang;}
 /* v4.67 käyttäjä: selkätavarat kiinni selässä eri tilanteissakin – oma hahmo (player.js) ja muut (netplayers.js) samalla tavalla. v = vauhti, ph = askelvaihe, S = uinnin tila (poses.js).
    Juostessa vasaran varsi jää taakse ja kyynärpäät kiertävät kilven ja aseen; uidessa tavarat liukuvat hieman alas ja irti niskasta, jotta taakse kallistuva pää mahtuu. */
@@ -83,15 +88,12 @@ const BACK_SW=.1;
    Puukilpi: vaalea hihna; muut tummempi nahka; rautakilpi: nahka + metallisolki edessä. (Vasara roikkuu vyöllä – ei hihnaa yksin.) */
 const STRAP={top:[.16,1.495],bot:[-.21,.86],w:.045,t:.012};
 /* v4.67 hihna kulkee kehon pintaa pitkin (samat rivit kuin vartalolla, skins.js SK_ROWS), ei enää suorana lautana ilmassa */
-function strapZ(x,y){const h=y-SK_HIP,R=SK_ROWS;let i=1;while(i<R.length-1&&R[i][0]<h)i++;const A=R[i-1],B=R[i],k=clamp((h-A[0])/(B[0]-A[0]),0,1),a=lerp(A[1],B[1],k),b=lerp(A[2],B[2],k),e=lerp(A[3],B[3],k);return b*Math.pow(Math.max(.02,1-Math.pow(Math.min(1,Math.abs(x)/a),2/e)),e/2);}
-function backStrap(sh,AB){const g=new THREE.Group(),light=sh&&sh.id==='kilpi',m=smat(light?0xb8915e:0x4a3020),st=AB.st||.008,sb=st+(AB.sb||0);
-  const x0=STRAP.top[0],y0=STRAP.top[1],x1=STRAP.bot[0],y1=STRAP.bot[1],a=-Math.atan2(x0-x1,y0-y1),L=[],at=(k,s)=>{const x=lerp(x1,x0,k),y=lerp(y1,y0,k);return new V3(x,y,s*(Math.max(strapZ(x,y),k<.2?.12:0)+(s>0?st:sb)));};
-  for(const k of [0,.3,.62,.85,1])L.push(at(k,1));L.push(new V3(x0+.012,y0+.048+st*.8,.03),new V3(x0+.012,y0+.048+st*.8,-.03-(AB.sb||0)*.6));for(const k of [1,.85,.62,.3,0])L.push(at(k,-1));
-  const X=new V3(),Y=new V3(),Z=new V3(),M=new THREE.Matrix4();
-  for(let i=1;i<L.length;i++){const p=L[i-1],q=L[i],l=p.distanceTo(q);Y.subVectors(q,p).divideScalar(l);Z.set(0,.25,p.z+q.z>.02?1:-1);if(i===6)Z.set(0,1,0);Z.addScaledVector(Y,-Z.dot(Y)).normalize();X.crossVectors(Y,Z);
-    if(sh&&i>6&&Math.hypot((p.x+q.x)/2-SH_BACK.x,(p.y+q.y)/2-SH_BACK.y)<.26)continue;   /* kilven alla hihnaa ei näy – ilman sitä kilpi on suoraan selkää vasten */
-    const b=new THREE.Mesh(new THREE.BoxGeometry(STRAP.w,l+.008,STRAP.t),m);b.quaternion.setFromRotationMatrix(M.makeBasis(X,Y,Z));b.position.addVectors(p,q).multiplyScalar(.5);b.castShadow=true;g.add(b);}
-  if(sh&&sh.id==='rautakilpi'){const mm=mat(0x9aa3ad,{metalness:.7,roughness:.35}),cy=y0-(y0-y1)*.42,cx=x0+(x1-x0)*.42,z=strapZ(cx,cy)+st+.012;
+const strapZ=(x,y)=>skBackZ(SK_ROWS,x,y-SK_HIP);
+function backStrap(sh,AB,RW=SK_ROWS,xl=0,cape=false){const g=new THREE.Group(),light=sh&&sh.id==='kilpi',m=smat(light?0xb8915e:0x4a3020,{flatShading:true}),st=Math.max(AB.st||.004,AB.st?0:xl),sb=AB.sb||0;
+  const [tx,ty]=STRAP.top,[bx0,by]=STRAP.bot,x0=tx,y0=ty,x1=bx0,y1=by,a=-Math.atan2(x0-x1,y0-y1);
+  /* online 2.0 yhtenäinen lenkki olan yli ja lantion ympäri (skBand); vyön kohdalla matalampi → jää vyön alle, haarniskan koristehihnan risteyksessä korkeammalla; kilven alla selässä ei hihnaa */
+  const up=skOverAt(.42,0,AB.st?.012:0),me=new THREE.Mesh(skBand(RW,[x1,y1-SK_HIP,x0,y0-SK_HIP],STRAP.w,(y,s)=>lerp(.012,st+(s<0?sb:0)+(s>0?up(y):0),sstep(.13,.22,y)),STRAP.t,0,0,cape?(x,y,s)=>s<0&&y<.77:sh?(x,y,s)=>s<0&&Math.hypot(x-SH_BACK.x,y+SK_HIP-SH_BACK.y)<.26:null),m);me.position.y=SK_HIP;me.castShadow=true;g.add(me);
+  if(sh&&sh.id==='rautakilpi'){const mm=mat(0x9aa3ad,{metalness:.7,roughness:.35}),cy=y0-(y0-y1)*.42,cx=x0+(x1-x0)*.42,z=skFrontZ(RW,cx,cy-SK_HIP)+st+STRAP.t+(AB.st?.012:0);
     const fr=new THREE.Mesh(new THREE.TorusGeometry(.03,.006,4,4),mm);fr.rotation.z=Math.PI/4+a;fr.position.set(cx,cy,z);g.add(fr);
     const pin=new THREE.Mesh(new THREE.BoxGeometry(.006,.05,.006),mm);pin.position.set(cx,cy,z+.004);pin.rotation.z=a;g.add(pin);}
   return g;}

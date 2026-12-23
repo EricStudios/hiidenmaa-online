@@ -1786,3 +1786,13 @@ html.mob .lkSkins{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-widt
 .mgWh .uo:hover{background:rgba(110,110,110,.6)}
 .mgWh .uo.sel{background:#7c7a75;color:#fff;border-color:#d8d6cf}
 .xBeta .ultraOpts .uo:disabled{opacity:.45;cursor:default}
+
+/* online 2.0 Shader-efektit (BETA): efektien rivit pääkytkimen alla */
+.fxRows{border:1px solid rgba(200,200,200,.22);border-top:none;border-radius:0 0 6px 6px;padding:4px 12px 10px;margin-top:-4px;background:rgba(150,150,150,.05)}
+.fxRow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px;padding:7px 0;border-top:1px solid rgba(200,200,200,.1)}.fxRow:first-child{border-top:none}
+.fxRow>b{font:600 14px var(--font-b);color:#dddbd4}.fxRow>b .note{display:block;font-weight:400;margin:1px 0 0}
+.fxRow .mgWh{grid-column:auto;margin-top:0;justify-content:flex-end}
+html.mob .fxRow{grid-template-columns:1fr}html.mob .fxRow .mgWh{justify-content:flex-start}
+.betaAll{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;font:500 11px var(--font-b);color:rgba(210,206,196,.55)}
+.betaAll button{font:600 11px var(--font-b);padding:2px 8px;border-radius:9px;border:1px solid rgba(200,200,200,.28);background:none;color:rgba(221,219,212,.75);cursor:pointer}.betaAll button:hover{border-color:rgba(220,220,220,.6);color:#fff}
+html.mob .betaAll button{padding:6px 12px}

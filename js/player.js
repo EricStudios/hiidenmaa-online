@@ -171,18 +171,15 @@ function updatePlayer(dt){
       if(env>0&&g==='stretch'){const o=1.25*env;tLz+=o;tRz-=o;tLx=lerp(tLx,-.15,env);tRx=lerp(tRx,-.15,env);eLo=lerp(-.15,-.05,env);eRo=lerp(-.15,-.05,env);}}}
   const hold=mouseL&&state==='play';
   const cRet=chopRetOn(hold);   // v3.22 kirveen paluu lepoon: oikea käsi suoraan lepoasentoon (IK peittää, chopRetApply)
-  if(P.atk&&!cRet){const k=P.atk.t/P.atk.dur,hk=P.atk.hitAt/P.atk.dur,two=(P.atk.w.chop||P.atk.w.pick)&&!P.atk.offBusy,sd=P.atk.side||1;
+  if(P.atk&&!cRet&&!P.work){const k=P.atk.t/P.atk.dur,hk=P.atk.hitAt/P.atk.dur,two=(P.atk.w.chop||P.atk.w.pick)&&!P.atk.offBusy,sd=P.atk.side||1;
     if(P.atk.w.id==='keihas'){// työntö: nostokulma = kohteen suunta; käsi vedetään taakse ja ojennetaan
-      const p=P.atk.aimP||0,tw=P.turnWait>0?0:1;let a;if(k<hk*.8)a=lerp(-.1,.5,sstep(0,1,k/(hk*.8)));else if(k<hk)a=lerp(.5,-p,sstep(0,1,(k-hk*.8)/(hk*.2)));else a=lerp(-p,0,Math.min(1,(k-hk)/.3));
-      tRx=a;tRz=-.12;eRo=k<hk?Math.min(0,-p-a):Math.min(0,-p-a)*Math.max(0,1-(k-hk)/.3);}
+      [tRx,tRz,eRo]=spearPose(k,hk,P.atk.aimP||0);}
     else{// viistoisku (v0.72): avainasennot [olka rx, olka rz, kyynärpää] – nosto olan yli (kyynärpää koukussa, ase pään takana),
       // isku viistosti alas vartalon eteen, loppuliike vartalon edessä. Vuorotellen oikean olan yli (sd<0) ja vasemman olan yli (sd>0).
       // armR: rz > 0 = kohti keskilinjaa/vasenta, rz < 0 = ulospäin oikealle; rx < 0 = eteen/ylös.
       // v1.37 (lista 3, kohdat 23 ja 31): kahden käden kirves- ja hakkuisku (CHOP): nostossa kädet koukistuvat ja ase nousee olan yli
       // viistoon (vuorotellen vasen/oikea olka) eikä pään yli; käsi ja varsi ohjataan IK:lla (chopIK), vasen käsi pysyy varressa.
-      const W=two?(sd>0?CHOP.WL:CHOP.WR):(sd>0?[-2.3,.45,-1.35]:[-2.5,-.3,-1.2]);
-      const H=two?(sd>0?CHOP.HL:CHOP.HR):(sd>0?[-1.0,-.38,-.25]:[-.95,.42,-.25]);
-      const E=two?(sd>0?CHOP.EL:CHOP.ER):(sd>0?[-.72,-.22,-.35]:[-.7,.45,-.35]);// loppuliike laskeutuu vartalon eteen (ei käsivartta sivulle)
+      const [W,H,E]=swingKeys(two,sd);// loppuliike laskeutuu vartalon eteen (ei käsivartta sivulle)
       let el;[tRx,tRz,el]=swingPose(k,hk,W,H,E,hold);eRo=el;}
     rate=k<hk+.12?30:13;if(two&&(k<hk+.3||hold)){grip=true;tSh=.31;}}
   if(P.sitK>.05&&!P.atk&&!P.blocking&&!P.drawing){const K=P.sitK;tLx=lerp(tLx,-.5,K);tRx=lerp(tRx,-.5,K);tLz=lerp(tLz,.1,K);tRz=lerp(tRz,-.1,K);eLo=lerp(eLo==null?-.1:eLo,-.55,K);eRo=lerp(eRo==null?-.1:eRo,-.55,K);}   // v3.89 istuen kädet reisillä
@@ -193,6 +190,7 @@ function updatePlayer(dt){
   if(P.drawing){tLx=-1.58;tRx=-1.5;tRz=.5;}
   if(heldMesh&&ITEMS[heldId].cat==='bow'){if(P.drawing)tLz=-.3;}
   if(P.atk)P.recT=.55;else P.recT=Math.max(0,(P.recT||0)-dt);if(!P.atk&&P.recT>0&&!P.drawing&&!P.blocking)rate=Math.min(rate,5);// iskun jälkeen kädet palaavat lepoon pehmeästi
+  wpRestore(fig,WPS);   // online 2.0 työliikkeen IK pois ennen pehmennystä (workpose.js)
   if(P._eOff){fig.armR.rotation.x-=P._eOff[0];fig.elbowR.rotation.x-=P._eOff[1];P._eOff=null;}
   if(P._cOff){fig.armR.rotation.x-=P._cOff[0];fig.elbowR.rotation.x-=P._cOff[1];P._cOff=null;}   // v3.27 ongen heiton lisäkulma (rodCastPose) pois ennen pehmennystä   // v3.06 E-toiminnon käsiliike (lisäys poistetaan ennen pehmennystä)
   inspectRestore();   // v2.99 F-tarkastelun IK ei jää käsivarren perusasennoksi (nykiminen paluussa)
@@ -237,6 +235,7 @@ function updatePlayer(dt){
       _qh.invert().multiply(_qd);offMesh.quaternion.identity().slerp(_qh,P.blockK);offMesh.position.set(0,0,P.blockK*.0);}
     else offMesh.quaternion.identity();}
   // vyöllä roikkuva vasara heiluu askelten tahdissa ja kallistuu hieman taakse juostessa
+  workPoseMe(dt);   // online 2.0 maanmuokkaus, istutus ja kastelu (workpose.js)
   swimPoseMe(dt);   // v4.65 uinti (poses.js)
   backLive(fig,backG,backHang,P.sit?0:Math.hypot(P.vel.x,P.vel.z),P.walkPh,SWS.k||0,!(P.drawK>.01||P.blockK>.01||P.swing>0));   // v4.67 (state.js)
   limbCapture();   // v2.88 raajojen paikat (seuraavan ruudun törmäykseen)
@@ -270,6 +269,9 @@ let armSh=.35;
 // Avainasennot W (nosto), H (osuma), E (loppuliike), lepo REST. Nosto 55 % osumaan asti, isku nopeasti, loppuliike ja palautus pehmeästi.
 const CHOP={WL:[-1.0,.35,-.7],WR:[-1.0,-.3,-.7],HL:[-1.0,-.25,-.25],HR:[-.95,.25,-.25],EL:[-.78,-.15,-.4],ER:[-.75,.28,-.4]};
 const REST=[-.2,0,-.3],L3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
+/* iskun avainasennot ja keihään työntö omina funktioina: myös muiden pelaajien hahmot (workpose.js npSwing) */
+const swingKeys=(two,sd)=>[two?(sd>0?CHOP.WL:CHOP.WR):(sd>0?[-2.3,.45,-1.35]:[-2.5,-.3,-1.2]),two?(sd>0?CHOP.HL:CHOP.HR):(sd>0?[-1.0,-.38,-.25]:[-.95,.42,-.25]),two?(sd>0?CHOP.EL:CHOP.ER):(sd>0?[-.72,-.22,-.35]:[-.7,.45,-.35])];
+function spearPose(k,hk,p){let a;if(k<hk*.8)a=lerp(-.1,.5,sstep(0,1,k/(hk*.8)));else if(k<hk)a=lerp(.5,-p,sstep(0,1,(k-hk*.8)/(hk*.2)));else a=lerp(-p,0,Math.min(1,(k-hk)/.3));return [a,-.12,Math.min(0,-p-a)*(k<hk?1:Math.max(0,1-(k-hk)/.3))];}
 function swingPose(k,hk,W,H,E,hold){const wk=hk*.55;
   if(k<wk)return L3(REST,W,sstep(0,1,k/wk));
   if(k<hk)return L3(W,H,sstep(0,1,(k-wk)/(hk-wk)));
@@ -284,7 +286,7 @@ function bodyPen(o,r){o.getWorldPosition(_bp);fig.rig.worldToLocal(_bp);if(_bp.y
    (vuorotellen oikea/vasen olka) → terä kulkee pään sivulta ja takaa (≥ 0,4 m pään keskeltä). Isku: kädet alas eteen, varsi eteen-alas.
    Terän suunta (−y) johtaa liikettä (b = d kierrettynä +90° sivuakselin ympäri). Paino w nousee iskun alussa ja laskee lopussa
    (paluu tavalliseen asentoon). Vasen käsi tarttuu varteen kuten ennen (≥ 0,17 m oikeasta kädestä). */
-const CHOP_K={WR:{h:[-.24,1.30,.36],d:[-.25,.75,-.6]},WL:{h:[.10,1.30,.40],d:[.25,.75,-.6]},HR:{h:[.0,1.05,.5],d:[.3,-.3,1]},HL:{h:[-.08,1.05,.5],d:[-.3,-.3,1]},
+const CHOP_K={WR:{h:[-.32,1.26,.34],d:[-.52,.72,-.46]},WL:{h:[.13,1.22,.38],d:[.6,.7,-.38]},HR:{h:[.0,1.05,.5],d:[.3,-.3,1]},HL:{h:[-.08,1.05,.5],d:[-.3,-.3,1]},
   ER:{h:[.08,.95,.46],d:[.55,-.4,.72]},EL:{h:[-.16,.95,.46],d:[-.55,-.4,.72]}};
 const _chH=new V3(),_chD=new V3(),_chB=new V3(),_chX=new V3(),_chY=new V3(),_chM=new THREE.Matrix4(),_chQ=new THREE.Quaternion(),_chQh=new THREE.Quaternion(),_chA=new V3(),_chC=new V3(),_poleChop=new V3(-.8,-1,.15),_poleChopX=new V3(-.4,-1,.5);
 function chopLerp(A,B,t){_chA.fromArray(A.h).lerp(_chC.fromArray(B.h),t);_chH.copy(_chA);_chA.fromArray(A.d).normalize();_chC.fromArray(B.d).normalize();_chD.copy(_chA).lerp(_chC,t).normalize();}
@@ -315,10 +317,12 @@ function chopIK0(dt){const w0=isChopHeld()&&!(P.atk&&P.atk.offBusy);
     chopRetApply(rt,P.chopW);return;}
   const k=P.atk.t/P.atk.dur,hk=P.atk.hitAt/P.atk.dur,sd=P.atk.side||1,wk=hk*.55,W=sd>0?CHOP_K.WL:CHOP_K.WR,H=sd>0?CHOP_K.HL:CHOP_K.HR,E=sd>0?CHOP_K.EL:CHOP_K.ER,hold=mouseL&&state==='play';
   // v1.57: jatkuvassa hakkuussa paino pysyy ja nosto alkaa edellisen iskun loppuasennosta (siirtymä koko nostovaiheen ajan, ennen 82–87° hyppy yhdessä ruudussa)
-  if(P._chAtk!==P.atk){P._chAtk=P.atk;P._chS=(P.chopW||0)>.5&&P._chH?{h:P._chH.clone(),d:P._chD.clone(),q:heldMesh.quaternion.clone()}:null;P._chRet=null;}
+  if(P._chAtk!==P.atk){P._chAtk=P.atk;P._chS=(P.chopW||0)>.5&&P._chH?{h:P._chH.clone(),d:P._chD.clone(),q:heldMesh.quaternion.clone()}:null;P._chRet=null;
+    /* online 2.0 ensimmäinen isku: nosto alkaa levossa olevasta kädestä samaa kaarta kuin jatkuvassa hakkuussa (ennen esine kääntyi 0,05 s:ssa kehon ja pään läpi, KORJAUKSET 265) */
+    if(!P._chS){chopRestLive();P._chS={h:_chR.h.clone(),d:_chR.d.clone(),q:heldMesh.quaternion.clone(),first:1};if(!P._chH){P._chH=new V3();P._chD=new V3();}P._chH.copy(_chR.h);P._chD.copy(_chR.d);P.chopW=1;}}
   const kr=hk+.16;
   if(!hold&&k>=kr&&P._chH){chopRetInit();const ln=clamp((k-kr)/Math.max(.05,1-kr),0,1);P._chRet.t=ln*CHOP_RET;P.chopW=1;chopRetApply(sstep5(ln),1);return;}   // v3.22 yksittäinen lyönti: seurantaliikkeen jälkeen paluu lepoon
-  let w;if(k<wk){chopLerp(W,W,0);if(P._chS){const t=sstep5(k/wk);_chH.lerpVectors(P._chS.h,_chH,t);_chH.y+=CHOP_ARC*Math.sin(t*Math.PI);P._chBl=t;w=1;}else w=sstep(0,1,k/(wk*.45));}   // v3.22 sivun vaihto pienessä kaaressa
+  let w;if(k<wk){chopLerp(W,W,0);if(P._chS){const t=sstep5(k/wk);_chH.lerpVectors(P._chS.h,_chH,t);_chH.y+=CHOP_ARC*Math.sin(t*Math.PI);if(P._chS.first){_chH.z+=.1*Math.sin(t*Math.PI);_chA.copy(P._chS.d).lerp(_chD,t);_chA.z+=.5*Math.sin(t*Math.PI);_chD.copy(_chA).normalize();}P._chBl=t;w=1;}else w=sstep(0,1,k/(wk*.45));}   // v3.22 sivun vaihto pienessä kaaressa
   else if(k<hk){chopLerp(W,H,sstep(0,1,(k-wk)/(hk-wk)));w=1;}
   else{const kf=Math.min(1,(k-hk)/.16);chopLerp(H,E,sstep(0,1,kf));w=1;}
   _chH.y+=.05;_chH.z+=.06;   // v1.57: kädet hieman ylempänä ja edempänä koko iskun ajan
