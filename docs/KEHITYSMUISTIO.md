@@ -1253,6 +1253,41 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.75 = m0.33 (24.12., iso versio 2.0) – Gigan taisteluefektit
+- **Käyttäjä:** "visuaaliset efektit ja partikkelit, esim. taistelussa, pomotaistelussa, kaikki, Giga-grafiikoissa, ota kaikki huomioon". Oma kytkin `gigaFx` (Uudet taisteluefektit) Giga-rivin alla; ilman Gigaa peli täsmälleen ennallaan.
+- **Uusi tiedosto `js/gigafight.js` (`FT`, `ftOn()`):** koukut pelin omissa funktioissa (`bleed`→`gfiHit`, `slamZone`→`gfiSlam`, `shockwave`→`gfiShock`, `spikeLineAt`→`gfiLine`/`gfiSpike`, `warnRing`→`gfiWarn`, `fireLineAdd`→`gfiFireLine`,
+  `bossRoar`→`gfiRoar`, `bornStart`→`gfiBorn`, `addXp`→`gfiLevel`, `hitMarker`→`gfiCrit`) ja luetut tilat (`m.act`, `projs`, `P.atk`, `o.sg`). **Moninpeli:** jokainen kone laskee itse, ei verkkoviestejä – vieraan nuket ja muiden pelaajien lyönnit näkyvät samoin.
+- **Tavallinen taistelu:** aseen vana metallin mukaan, kynsien kaari, osuma aineen mukaan (veri, luu, kivi, jää, usva, mahla), torjunnan kipinät, pääosuma, nuolen vana ja iskeytymä, tulinuoli ja palojälki, palaminen hiukkasliekkeinä (tulikartiot piilossa, `FT.hid`), kuolema aineen mukaan, tason nousun riimukehä.
+- **Pomot:** jokaisella oma aine `FT_EL` (kivi, jää, kalma, aarni): voima kerääntyy käsiin ennen iskua, alueiskun halkeamat, maapiikit lohkottuna kivenä, kivisade ja lohkareet, ryntäyksen pöly ja vana, riimukehä novan alla, tulilinja, raivo, nousu ja kuolema. Paineaalto taittaa kuvaa (`uSw` mega.js).
+- **Reiluus (päätös):** pelin varoitusrenkaat ja alueiskun reuna näkyvät aina samankokoisina ja yhtä kauan; halkeamien säde = vahinkosäde; tulilinjan kartiot jäävät näkyviin, koska linja tekee vahinkoa.
+- **Kalmanvartijan kuolema ulkona:** Gigassa pelin valot vaimennettu (`ga` effects.js), ettei kuva pala valkoiseksi. Tavallisessa pelissä ennallaan.
+- **Hiukkaslajit 11–13** (osumatähti, juova lentosuuntaan, liekin kieleke), `GP.N` 700 → 1200. Testit: tarkistus 2 uutta riviä, puhdastesti taistelulla (7 lisäasetusta).
+
+### v4.74 = m0.32 (23.12., iso versio 2.0) – Giga: uudet olennot, kohteet, vesi, sää ja ulottuvuudet
+- **Käyttäjä:** miekka oikein päin, veden välähdys pois, uudet realistiset hiukkaset, omat mallit kaikille olennoille ja kohteille, sää, vesi ja ulottuvuudet uusiksi, isoimmille muutoksille omat asetukset. Kaikki uusi vain Gigaan;
+  **perinteinen peli ei saa muuttua eikä mikään jäädä päälle.** Säännöt, törmäykset, osumat ja määrät samat (megatest), moninpelissä Giga ja Low samassa pelissä.
+- **Asetukset (Giga-rivin alla, `GIGA_SUB`, `gigaOn(k)`):** `gigaMobs` olennot, `gigaObj` luonto ja kohteet, `gigaWater` vesi, `gigaWx` sää, `gigaRealm` ulottuvuudet (oletus päällä, näkyvät vasta Gigassa), `gigaRefl` peilikuva (pois).
+- **Uudet tiedostot:** `js/megamobs.js` (olentojen mallit `skAnimal`/`skHuman`…, muotoilija `skKit`, vanha malli palaa `skAllOff`), `js/gigafx.js` (hiukkaset `gp`, silmät `geOn`/`geTick`, sää `gfWeather`, vesi `gfWater`, ulottuvuudet `gfRealm`,
+  **kaikki pois `gfOff`**), `js/megaobj.js` (laatikot lohkotuksi kiveksi ja veistetyksi puuksi `goRefine`, kasvit `goPlants`, ulottuvuuksien yksityiskohdat `goRealm`).
+- **Sää:** pinnat kastuvat ~35 s ja kuivuvat 2–4 min (`GX.wet`), lätäköt ja norot, lumi- ja huurrepeite, aamu-usva, lehdet, siitepöly, tulikärpäset, revontulet; sateenkaari hillitty (käyttäjä: "ei niin näkyviksi", vahvuus 0,13).
+- **Ulottuvuudet (käyttäjä: vaaleat liikkuvat sumut pois, realistisempi ja pelottavampi):** vaaleat sumupallot piilossa Gigassa, tumma lattiausva, vilkkuvat silmäparit, ohi liukuva varjo, katosta variseva pöly, veri- ja kynnenjäljet, ketjut, juuret, seitit,
+  jääpuikot; värisävy ulottuvuuksittain. Kuvankäsittely nostaa varjoja (`pow .74`), ettei peli muutu liian pimeäksi: kirkkaus on tavallisen pelin tasolla tai vähän alle.
+- **Optimointi (mitattu, ei näkyvää muutosta):** Gigan omat laskut 0,1–0,3 ms ruudussa. Olennon mallin rakentaminen pilkottu (`sculpt` on generaattori, `SK_MS` 5 ms/ruutu): pisin nykäys 231 → alle 20 ms, Kalmanvartijan malli valmis noin 2 s:ssa.
+- **Aurinko:** Gigan valonsäteiden kehä pienempi (`MG_RAY_K` 1,5 → 0,68), taivas ei pala puhki. Puupinnat harmaampia ja suorasyisiä (ei oranssia aaltoa), liekin reuna repeytyy, sadepilvet pehmeitä.
+- **Vesi (kaikki tasot):** kamera ei jää aaltoon (`camWaterSide`), pinta alhaalta osin läpinäkyvä. Giga: valon kuviot pohjassa, valokeilat, merenpohjan kasvit, vaimeneva väri syvyyden mukaan.
+- **Juoksu:** kädet kuten ennen hahmomalleja, 5 % uusista piirteistä jäljellä (`ARM_RUN` .936, `ARM_OUT_R` .04). **Miekka:** terä ja väistin pystyyn, vahinkoalue ennallaan.
+- **Puut ja kasvit (`js/gigaveg.js`, käyttäjä: "ei kartioita sisällä"):** oikea runko ja oksat, joihin havu- ja lehtioksat piirretään leikattuina kortteina yhdestä kuviosta (`gvTex`, 4 × 2 ruutua, tehty koodilla). Tasot hi/mid/far/shd/fall, kaatuva puu
+  pudottaa samat oksat (`gvBranch`). Saniaiset, heinä, mustikka ja sammal samoista korteista. Törmäys ja koko kuten ennen.
+- **Taivas (`js/gigasky.js`, tila `GSK`):** pilvikerros ja yläpilvet säätilan mukaan, iltarusko, haarautuva salama pelin salaman paikkaan (`gsBolt`), pilven sisäinen välähdys. `gsMood` laskee päivän, kellonajan, pilvien, usvan ja märkyyden mukaan
+  säteiden määrän (`mood.ray` 0–1,5: Gigan säteet ja metsän valopylväät) ja valon sävyn (`mood.gr`). Yöllä kerroin 1, ettei pimeys muutu.
+- **Toiminnot (`js/gigaact.js`, `GA`):** vedessä renkaat (varjostimen `uRg`, 14 kpl), sadepisaran renkaat, läiskähdys, vana ja valuminen; sirut, multa ja kivet pomppivat ja jäävät hetkeksi; veri roiskuu, kuivuu ja huuhtoutuu; puu pudottaa neulaset ja
+  nostaa pölyn; laskeutuminen, juoksupöly, hautakivi. **Moninpeli:** luetaan paikat, jotka jokainen kone tietää jo → ei verkkoviestejä, muiden läiskähdykset näkyvät samoin.
+- **Ulottuvuuksien muurit (`js/gigabrick.js`, käyttäjä 24.12.: "eri tiilikuviot, kosteaksi, tiheästi, oikea mittasuhde, hieman muodolta 3D, hitbox sama"):** jokaisella oma ladonta `GK_ST`: Hautakumpu luonnonkivi 44 × 20 cm, Routaluola
+  lohkottu harkko 52 × 23, Kalmankammio poltettu tiili 28 × 9, Aarnihauta sammaleinen kivi 40 × 19; lattiassa laatat. Syvyys varjostimessa (näkösäde `gkH`, 18 askelta, puhelimella 9; häipyy 9–17 m), joka kivellä oma korkeus, kallistus, sävy ja lohkeamat;
+  kosteus, norot ja vesi lattian saumoissa. `gkLoose` työntää osan tiilistä 1,5–5 cm ulos (sama ladonta prosessorilla `gkCell`). Lohkareet ja tippukivet uusiksi (`gkGeo`), uloskäynti elävänä valona (`gkPortal`).
+  Kirkkaus mitattu samoista paikoista Gigalla ja ilman ja tasattu (`GK_ST` viimeinen luku). Materiaalimerkintä `userData.mgB` (1 muuri, 2 lohkare, 3 tippukivi) ei muuta tavallista peliä.
+- **Testit:** uusi `tools/puhdastesti.mjs` (Giga päälle ja pois 10 tilanteessa × 6 lisäasetusta → näkymä kohteittain täsmälleen ennallaan). **Päätös:** aja aina, kun Gigaan lisätään jotain.
+
 ### v4.73 = m0.31 (23.12., iso versio 2.0) – veden peilikuva omaksi asetukseksi
 - **Käyttäjä:** veden peilikuva erilliseksi lisäasetukseksi Giga-valikon alle. `SET.gigaRefl` (oletus pois, `MEGA_X`), rivi `gigaSubHTML` Giga-rivin alla vain Gigan ollessa päällä, `gigaReflSet`; pois = `mgReflRender` ei piirrä ja puskuri vapautuu.
   "Kaikki BETA-asetukset päälle" kytkee myös tämän. Uusi Gigan lisäasetus → sama rivilaatikko.

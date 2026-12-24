@@ -62,7 +62,7 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */
   o.ph+=dt*sp*(run?1.45:1.9);const m=Math.min(1,sp/3.5)*(run?.95:.6),s=Math.sin(o.ph)*m;
-  let hip=s,hipR=-s,kn=Math.max(0,-Math.sin(o.ph))*m*1.1,knR=Math.max(0,Math.sin(o.ph))*m*1.1,arm=-s*lerp(.58,.64,o.rK=lerp(o.rK||0,run?1:0,kExp(run?6:2.2,dt))),ry=0,rx=0;
+  let hip=s,hipR=-s,kn=Math.max(0,-Math.sin(o.ph))*m*1.1,knR=Math.max(0,Math.sin(o.ph))*m*1.1,arm=-s*lerp(.58,.792,o.rK=lerp(o.rK||0,run?1:0,kExp(run?6:2.2,dt))),ry=0,rx=0;
   /* v4.64 käyttäjä 17.12.: kyykky ja torjunta muille samoin kuin omalla (player.js): kyykky pehmeästi (kExp 9), isot hitaat kyykkyaskeleet, lantio .3 alas,
      kädet sivuilla (vasen koukussa); kilpi (kExp 10) vasen käsi koukussa ruumiin eteen, kilpi kääntyy eteenpäin. Kyykyssä torjunta peittää kyykkykädet. */
   const cK=o.cK=lerp(o.cK||0,cr&&!dead?1:0,kExp(9,dt)),bK=o.bK=lerp(o.bK||0,(fl&1024)&&!dead?1:0,kExp(10,dt));

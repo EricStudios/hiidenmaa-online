@@ -11,9 +11,9 @@ function mfxTurn(m){if(m.geometry===_mfDr)return;m.rotation.set(_mfR()*6.3,_mfR(
 function mfxSoft(m){m.userData.mg=1;m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSN,vSV,vSP;').replace('#include <project_vertex>','#include <project_vertex>\nvSP=position+modelMatrix[3].xyz*.7;vSN=normalMatrix*position;vSV=-mvPosition.xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSN,vSV,vSP;\n'+TILE_GLSL).replace('#include <alphamap_fragment>','{float sf=abs(dot(normalize(vSN),normalize(vSV)));diffuseColor.a*=sf*sf*(.7+1.1*tlN(vSP.xy*2.6+vSP.z*1.9));}\n#include <alphamap_fragment>');};m.customProgramCacheKey=()=>'mgSoft';return m;}
 /* ---- liekit: juovat nousevat, kärki lepattaa ja repeytyy, tyvi vaalea ja kärki punainen ---- */
-const mfxFlame=sh=>{sh.uniforms.uMgT=MGU.uMgT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uMgT;varying vec3 vFW;varying vec2 vFk;').replace('#include <begin_vertex>',`#include <begin_vertex>
-   vFk=vec2(uv.y,max(max(abs(normal.x),abs(normal.y)),abs(normal.z))>.9995?0.:1.);vFW=(modelMatrix*vec4(position,1.)).xyz;transformed.xz+=vFk.y*vFk.x*vFk.x*vec2(sin(uMgT*7.3+vFW.y*9.+vFW.x),cos(uMgT*6.1+vFW.y*11.+vFW.z))*.045;`);
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMgT;varying vec3 vFW;varying vec2 vFk;\n'+TILE_GLSL).replace('#include <alphamap_fragment>',`if(vFk.y>.5){float n=tlN(vec2((vFW.x+vFW.z)*13.,vFW.y*8.-uMgT*5.))*.65+tlN(vec2((vFW.x-vFW.z)*29.,vFW.y*19.-uMgT*9.))*.35,h=vFk.x+(n-.5)*.6;if(h>.84)discard;
+const mfxFlame=sh=>{sh.uniforms.uMgT=MGU.uMgT;sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uMgT;varying vec3 vFW;varying vec2 vFk;varying float vFr;').replace('#include <begin_vertex>',`#include <begin_vertex>
+   vFk=vec2(uv.y,max(max(abs(normal.x),abs(normal.y)),abs(normal.z))>.9995?0.:1.);vFW=(modelMatrix*vec4(position,1.)).xyz;transformed.xz+=vFk.y*vFk.x*vFk.x*vec2(sin(uMgT*7.3+vFW.y*9.+vFW.x),cos(uMgT*6.1+vFW.y*11.+vFW.z))*.045;{vec3 fm=(modelViewMatrix*vec4(position,1.)).xyz;vFr=abs(dot(normalize(normalMatrix*vec3(normal.x,0.,normal.z)+vec3(1e-4)),normalize(vec3(fm.x,0.,fm.z)+vec3(1e-4))));}`);
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform float uMgT;varying vec3 vFW;varying vec2 vFk;varying float vFr;\n'+TILE_GLSL).replace('#include <alphamap_fragment>',`if(vFk.y>.5){float n=tlN(vec2((vFW.x+vFW.z)*13.,vFW.y*8.-uMgT*5.))*.65+tlN(vec2((vFW.x-vFW.z)*29.,vFW.y*19.-uMgT*9.))*.35,h=vFk.x+(n-.5)*.6;if(h>.84||vFr*1.25+n*.75<.42+vFk.x*.5)discard;   /* reuna repeytyy kieliksi, ei kartion ääriviivaa */
      diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.1,1.12,1.15),diffuseColor.rgb*vec3(1.,.42,.14),smoothstep(.2,.8,h))*(.82+.36*n);}
    #include <alphamap_fragment>`);};
 const mfxSnow=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <alphatest_fragment>','{float r=length(gl_PointCoord-.5);diffuseColor.a*=1.-smoothstep(.12,.5,r);}\n#include <alphatest_fragment>');};
@@ -24,10 +24,10 @@ function mfxOn(on){for(const [m,t,f] of mfxMats())if(on)matHook(m,t,f);else if((
 function mfxTickM(){}
 
 /* ---- valonsäteet (Giga): palauttaa voimakkuuden, 0 = aurinko ei näy eikä säteitä piirretä ---- */
-const _mrG=new THREE.Vector3(),MG_RAY_K=1.5;
+const _mrG=new THREE.Vector3(),MG_RAY_K=.68;
 function gigaRays(M,R,w,h,day){if(P.inDun||!sunDisc.visible||day<=.02)return 0;_mrG.copy(sun.position).sub(sun.target.position).normalize().multiplyScalar(100).add(camera.position);const f=_mrG.clone().sub(camera.position).dot(camera.getWorldDirection(_gs.clone()));if(f<=8)return 0;_mrG.project(camera);
   const e=Math.max(Math.abs(_mrG.x),Math.abs(_mrG.y)),k=1-sstep(1,1.7,e);if(k<=0)return 0;const u=M.ray.uniforms;u.tC.value=R.s.texture;u.uSu.value.set(_mrG.x*.5+.5,_mrG.y*.5+.5);u.uAs.value=w/h;gigaPass(M.ray,R.r);
-  const b=M.blur.uniforms;b.tC.value=R.r.texture;b.uD.value.set(1.5/w,1.5/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-1.5/w,1.5/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day;}
+  const b=M.blur.uniforms;b.tC.value=R.r.texture;b.uD.value.set(1.5/w,1.5/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-1.5/w,1.5/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day*(typeof GSK!=='undefined'&&GSK.on?GSK.mood.ray:1);}
 
 /* ---- peilikuva vedessä (Giga): maailma piirretään toisen kerran veden pinnan alta katsottuna ½-koossa. Kuva otetaan pääkuvan jälkeen → näkyy seuraavassa ruudussa oikeassa kohdassa (uRefM). ---- */
 const MGR={rt:null,cam:new THREE.PerspectiveCamera(),want:0,t:0,n:0},_mrP=new THREE.Plane(),_mrQ=new THREE.Vector4(),_mrV=new THREE.Vector3(),_mrT=new THREE.Vector3();

@@ -505,7 +505,7 @@ const BOSS_CHARGE_GAP=10;   // v0.89: kiviä heittävien pomojen hyökkäysviive
    viuhka. Paranee 30 s ilman osumaa (VARTIJA_REGEN_T), uusi nousu = täysi terveys, armo vasta 5 kuolemasta (BOSS_MERCY). */
 const VT={swipe:29,slam:36,charge:34,rock:26,rain:22,spike:30},VT_RAIN=[6,8],VT_SPIKE_N=14,VT_SPIKE_D=1.4,VARTIJA_REGEN_T=30;
 function vartijaRage(m){if(m.rage)return;m.rage=1;bossEyes(m,0);if(m.eyeB)for(const b of m.eyeB)b.c.setHex(0xff2a14);if(m.eyeH)for(const h of m.eyeH)h.material.color.setHex(0xff5030);}
-function warnRing(x,y,z,r,T){const g=new THREE.Mesh(new THREE.RingGeometry(r*.82,r,28),new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+function warnRing(x,y,z,r,T){if(typeof gfiWarn==='function')gfiWarn(x,y,z,r,T);const g=new THREE.Mesh(new THREE.RingGeometry(r*.82,r,28),new THREE.MeshBasicMaterial({color:0xff2a14,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
   g.rotation.x=-Math.PI/2;g.position.set(x,y+.12,z);scene.add(g);fx.push({obj:g,t:0,update:f=>{const k=f.t/T;g.material.opacity=.25+.55*Math.abs(Math.sin(f.t*9))*Math.min(1,k*3);g.scale.setScalar(1.15-.15*k);return k>=1;}});}
 /* v4.50 MONINPELI (netboss.js): pomon kohteet ja osumat kaikkiin pelaajiin. Yksinpelissä bossTgts = [P] ja kaikki kuten ennen. */
 function bossTgts(m,R){const L=typeof nbPlayers==='function'?nbPlayers(m,R):null;return L||(P.dead?[]:[P]);}
@@ -520,10 +520,10 @@ const nwRf=v=>Math.round(v*100)/100;
 let VT_SPK_GEO=null,VT_SPK_MAT=null;   // (ei _spGeo: varattu effects.js:ssä)
 /* v4.50: rivi kohti pelaajaa T (moninpelissä osuu kaikkiin rivillä oleviin; vieraalle sama rivi kuvana spikeLineAt(…, null)) */
 function spikeLine(m,T){T=T||TP;const A=typeof nbLineAim==='function'?nbLineAim(m,T):null,a=Math.atan2((A?A.x:T.pos.x)-m.pos.x,(A?A.z:T.pos.z)-m.pos.z);   /* v4.56 alle 10 %: ennakko (netboss.js) */if(typeof nbFx==='function')nbFx(m,{k:'spk',x:nwRf(m.pos.x),z:nwRf(m.pos.z),a:nwRf(a)});spikeLineAt(m.pos.x,m.pos.z,a,m);}
-function spikeLineAt(ox,oz,a,m){if(!VT_SPK_GEO){VT_SPK_GEO=new THREE.ConeGeometry(.5,2.1,6);VT_SPK_MAT=mat(0x5d5a54);}const sx=Math.sin(a),sz=Math.cos(a),hitS=new Set(),L=m?bossTgts(m,60):[];
+function spikeLineAt(ox,oz,a,m){if(!VT_SPK_GEO){VT_SPK_GEO=new THREE.ConeGeometry(.5,2.1,6);VT_SPK_MAT=mat(0x5d5a54);}const sx=Math.sin(a),sz=Math.cos(a),hitS=new Set(),L=m?bossTgts(m,60):[];if(typeof gfiLine==='function')gfiLine(ox,oz,a);
   for(let i=0;i<VT_SPIKE_N;i++){const d=2.2+i*VT_SPIKE_D,x=ox+sx*d+(Math.random()-.5)*.5,z=oz+sz*d+(Math.random()-.5)*.5,y=terrainH(x,z),t0=i*.07;
     const s=new THREE.Mesh(VT_SPK_GEO,VT_SPK_MAT);s.position.set(x,y-2.2,z);s.rotation.set((Math.random()-.5)*.35,Math.random()*3,(Math.random()-.5)*.35);s.castShadow=true;s.visible=false;scene.add(s);
-    fx.push({obj:s,t:0,update:f=>{const t=f.t-t0;if(t<0)return false;if(!s.visible){s.visible=true;burst(x,y+.2,z,0x5d5a54,4,4);
+    fx.push({obj:s,t:0,update:f=>{const t=f.t-t0;if(t<0)return false;if(!s.visible){s.visible=true;if(typeof gfiSpike==='function')gfiSpike(s,x,y,z);burst(x,y+.2,z,0x5d5a54,4,4);
         if(m)for(const T of L){if(hitS.has(T)||T.dead||dist2(x,z,T.pos.x,T.pos.z)>=1.15*1.15||T.pos.y-y>=1.6)continue;hitS.add(T);const hk=HURT_K;HURT_K=1.2;
           try{if(bossHurt(T,m,VT.spike,x-sx,z-sz))tgHit('murskaus',P.pos.x,P.pos.y+1.1,P.pos.z);}finally{HURT_K=hk;}if(T===P)P.vy=Math.max(P.vy,6);else T.vy=Math.max(T.vy||0,6);}}
       const up=Math.min(1,t/.12),down=t>1.3?Math.min(1,(t-1.3)/.4):0;s.position.y=y-2.2+3.1*up*(1-down);return t>=1.75;}});}

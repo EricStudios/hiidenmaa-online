@@ -1782,3 +1782,52 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** liittymislinkki palautti joskus valikkoon hitaalla koneella (nettest, kolme peliä samalla koneella: lataus 17–68 s).
 - **Syy:** armonaika 50 s + katkosvahti 10 s oli lyhyempi kuin hitain lataus, vaikka yhteys oli kunnossa.
 - **Ratkaisu:** `NET_LOAD_GRACE` 150 s, ja vieras kertoo latauksen päättyneen `{t:'rdy'}` (netGuestTick, latausruutu poissa) → tavallinen 10 s vahti alkaa heti. Oikea katkos latauksen aikana huomataan yhä yhteyden sulkeutumisesta.
+
+## 283. Näkymä välähti, kun kamera meni veteen tai nousi vedestä (→ korjattu v4.74)
+- **Syy:** kamera jäi useaksi ruuduksi aallon kohdalle, jolloin veden puoli vaihtui edestakaisin ja koko ruudun sävy mukana.
+- **Ratkaisu:** `camWaterSide` (camera.js) pitää kameran selvästi jommallakummalla puolella (hystereesi aallon korkeuden mukaan), ja veden alla -sävy liukuu.
+
+## 284. Suoraan Gigasta pois → sade näkymättömissä (→ korjattu ennen julkaisua, v4.74)
+- **Syy:** `megaTick` palaa heti, kun taso on 0, joten `gfTick` ei ehtinyt palauttaa tavallisen sateen materiaalia. Tasojen läpi askeltava testi ei huomannut.
+- **Ratkaisu:** `gfOff()` kutsutaan `megaApply`:stä heti. **Sääntö:** uusi Gigan osa, joka piilottaa tai koukuttaa jotain tavallisesta pelistä, palautetaan `gfOff`:ssa tai `goAllOff`:ssa, ja `tools/puhdastesti.mjs` ajetaan.
+
+## 285. Instanssivärillinen kasvi musta tai varret väärän väriset (v4.74)
+- **Syy 1:** r128: sama materiaali värillisessä ja värittömässä `InstancedMesh`issä (sama kuin KORJAUKSET 28). Väri pitää olla jo ennen ensimmäistä piirtoa (`setColorAt` heti luodessa).
+- **Syy 2:** `instanceColor` kertoo koko mallin, myös varren.
+- **Ratkaisu:** oma materiaali (`goMat(true)`), ja sävy vain vaaleisiin kärkiin varjostimessa (`color_vertex`).
+
+## 286. Gigan ohennettu seinä: sauman läpi näkyi ulos (v4.74)
+- **Syy:** kiven ja puun reunoja kavennettiin joka suuntaan, joten vierekkäisten osien väliin jäi rako.
+- **Ratkaisu:** rakennusosa ohenee vain paksuussuunnassa (`goBox`, `S[a]>mn*1.6` → ei muutosta). Sama uniform-nimi kahdessa varjostinlisäyksessä kaataa materiaalin: Gigan omat nimet aina `uMg`-alkuisia.
+
+## 287. Gigan veri, usva tai läiskä näkyi haaleana verhona koko kuvassa (v4.74)
+- **Syy:** `new THREE.Vector4()` on oletuksena (0,0,0,**1**): usvan tiheys oli 1, kunnes ensimmäinen päivitys asetti sen.
+- **Ratkaisu:** uniformin alkuarvo aina näkyviin: `new THREE.Vector4(0,0,0,0)`.
+
+## 288. Uusi globaali nimi rikkoi rakentamisen (v4.74)
+- **Syy:** taivaan tila nimettiin `GS`:ksi, joka on jo ruudukon askel. Kaikki tiedostot jakavat saman nimiavaruuden.
+- **Ratkaisu:** tarkista uusi ylimmän tason nimi ennen käyttöä (`grep -nw NIMI js/*.js`); Gigan etuliitteet `gv`/`GV` puut, `gs`/`GSK` taivas, `ga`/`GA` toiminnot.
+
+## 290. Uusi pinta teki ulottuvuudesta kirkkaamman kuin tavallisessa pelissä (v4.74)
+- **Syy:** muurin väri laskettiin ilman vanhan kuvion tummuutta → Giga olisi antanut edun pimeässä.
+- **Ratkaisu:** mittaa sama paikka ja kamera Gigalla ja ilman, ja tasaa `GK_ST`:n viimeisellä luvulla. Kamera ei saa olla vaalean sumupallon sisällä (mittaus vääristyy).
+
+## 289. Esine putosi veteen ilman läiskähdystä (v4.74)
+- **Syy:** raja oli pinnan alla (−0,06 m), mutta kelluva esine jää pintaan.
+- **Ratkaisu:** esineelle (`o.mesh`) oma raja pinnan yläpuolella ja väljempi raja poistumiselle (`gaTrack`).
+
+## 291. Moninpelitestin puolikas kaatui: vieras kuoli luonnon olentoon (v4.74, vain testi)
+- **Syy:** testin vieras seisoi metsässä ilman suojaa, Sammalhiisi kaatoi sen, ja isäntä hylkää kuolleen pyynnöt → 28 virhettä yhdestä syystä.
+- **Ratkaisu:** `nettest.mjs` ja `netfps.mjs` suojaavat pelaajat (`P.invul`) taisteluosaan asti, ja rivi "testin pelaajat elossa" kertoo syyn heti. Sama syy kaatoi ajoittain 9 riviä `tarkistus.mjs`:ssä (kalastuskohta arvotaan, joskus vartijan viereen) → suoja myös siinä. Kun monta riviä kaatuu, katso ensin `P.dead`.
+
+## 292. Hiukkasryhmä väärää ainetta: torjunta multana, tuli lastuina, taika vetenä (Giga, v4.75)
+- **Syy:** pelin `burst` kertoo aineen vain värillä, ja Giga päätteli aineen värisävystä.
+- **Ratkaisu:** `gfiBurst` (gigafight.js) tunnistaa ensin tarkan värikoodin (`h`), vasta sitten sävyn. Uusi `burst`-väri → tarkista, mihin haaraan se osuu; vesivärit listassa `FT_WET`.
+
+## 293. Kuva paloi valkoiseksi pomon kuollessa ulkona (Giga, v4.75)
+- **Syy:** kolme voimakasta valoa, `BOSS_GLOW` ja valkoinen hehku päivänvalon päälle; tarkoitettu pimeisiin saleihin.
+- **Ratkaisu:** `bossDeathAnim`: `ga` = Giga ulkona → valot ja hehku vaimennettu, hiukkaset hoitavat loiston. Uusi valoefekti → katso kuva myös keskipäivällä.
+
+## 294. Moninpelitestin kolmen pelaajan osa kaatui 13 riviin (v4.75, vain testi)
+- **Syy:** osa alkaa yöllä luonnossa ilman suojaa. Kuollut isäntä poistuu unen, pomon kohteiden ja synnytyksen laskuista → "(1/2)" eikä "(2/3)".
+- **Ratkaisu:** kaikille kolmelle `P.invul` osan alussa ja rivi "testin kolme pelaajaa elossa". Vahinkoa tarvitsevat rivit nollaavat suojan itse. Osatestin taimille 40 yötä (14 jätti joskus taimen: 30 % yössä).

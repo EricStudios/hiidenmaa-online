@@ -178,7 +178,7 @@ const dunSpawns=[], sarcs=[]; let dunEntry=null;
 const dunCell=(ix,iz)=>({x:DUN.x+(ix-DW/2+.5)*DC,z:DUN.z+(iz-DH/2+.5)*DC});
 (function(){
   const wallGeo=new THREE.BoxGeometry(DC,4.2,DC);let cnt=0;DMAP.forEach(r=>{for(const c of r)if(c==='#')cnt++;});
-  const im=new THREE.InstancedMesh(wallGeo,new THREE.MeshStandardMaterial({map:TEX.stone,roughness:1,color:0x9a948a}),cnt);im.frustumCulled=false;let i=0;im.receiveShadow=true;
+  const im=new THREE.InstancedMesh(wallGeo,new THREE.MeshStandardMaterial({map:TEX.stone,roughness:1,color:0x9a948a}),cnt);im.frustumCulled=false;im.material.userData.mgB=1;let i=0;im.receiveShadow=true;
   DMAP.forEach((row,iz)=>[...row].forEach((ch,ix)=>{const p=dunCell(ix,iz);
     if(ch==='#'){_m4.makeTranslation(p.x,DUN.y+2.1,p.z);im.setMatrixAt(i++,_m4);addBox(p.x-DC/2,DUN.y,p.z-DC/2,p.x+DC/2,DUN.y+4.2,p.z+DC/2,'static');}
     if(ch==='E')dunEntry=p;
@@ -189,11 +189,11 @@ const dunCell=(ix,iz)=>({x:DUN.x+(ix-DW/2+.5)*DC,z:DUN.z+(iz-DH/2+.5)*DC});
   }));
   im.instanceMatrix.needsUpdate=true;statics.add(im);
   const W=DW*DC,H=DH*DC;
-  const floor=bx(W,.4,H,new THREE.MeshStandardMaterial({map:TEX.stone,color:0x6a655d}),DUN.x,DUN.y-.2,DUN.z,false);floor.material.map=TEX.stone.clone();floor.material.map.repeat.set(DW,DH);floor.material.map.needsUpdate=true;statics.add(floor);
+  const floor=bx(W,.4,H,new THREE.MeshStandardMaterial({map:TEX.stone,color:0x6a655d}),DUN.x,DUN.y-.2,DUN.z,false);floor.material.map=TEX.stone.clone();floor.material.map.repeat.set(DW,DH);floor.material.map.needsUpdate=true;floor.material.userData.mgB=1;statics.add(floor);
   addBox(DUN.x-W/2,DUN.y-1,DUN.z-H/2,DUN.x+W/2,DUN.y,DUN.z+H/2,'static');
-  statics.add(bx(W,.4,H,mat(0x2a2622),DUN.x,DUN.y+4.4,DUN.z,false));
+  const ceM=mat(0x2a2622).clone();ceM.userData.mgB=1;statics.add(bx(W,.4,H,ceM,DUN.x,DUN.y+4.4,DUN.z,false));
   addBox(DUN.x-W/2,DUN.y+4.2,DUN.z-H/2,DUN.x+W/2,DUN.y+5,DUN.z+H/2,'static').noGround=true;
   // exit
-  const ex=dunEntry.x-DC/2+.15;statics.add(bx(.1,2.6,1.8,new THREE.MeshBasicMaterial({color:0xcfe6ff}),ex,DUN.y+1.3,dunEntry.z,false));
+  const ex=dunEntry.x-DC/2+.15;const xm=new THREE.MeshBasicMaterial({color:0xcfe6ff});xm.userData.mgP=1;statics.add(bx(.1,2.6,1.8,xm,ex,DUN.y+1.3,dunEntry.z,false));
   interactables.push({x:ex+.3,y:DUN.y+1,z:dunEntry.z,r:2.4,label:()=>'Palaa ulos',use:()=>exitDungeon()});
 })();

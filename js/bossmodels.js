@@ -161,7 +161,8 @@ function figKalmaherra(){const s=1.75,f=makeHumanoid({s,body:0x2a2230,skin:0xdcd
   // ketjut vyöllä
   for(let i=0;i<5;i++)swayAdd(f,bqChain(f.g,6+(i%2)*2,.055,steel,-.5+i*.25,hip-.05,.42),.12,1.8+i*.3);
   // suurmiekka oikeassa kädessä: terä (uurre ja sahalaita), väistin, kahva ja ponsi
-  {const sw=new THREE.Group();f.hand.add(sw);const sh=new THREE.Shape();sh.moveTo(-.12,0);sh.lineTo(-.13,2.3);sh.lineTo(0,2.75);sh.lineTo(.13,2.3);sh.lineTo(.12,0);sh.lineTo(-.12,0);
+  {const sw=new THREE.Group();sw.rotation.z=Math.PI/2;f.hand.add(sw);   /* v4.74 terä pystyssä kuten pelaajan miekassa */
+    const sh=new THREE.Shape();sh.moveTo(-.12,0);sh.lineTo(-.13,2.3);sh.lineTo(0,2.75);sh.lineTo(.13,2.3);sh.lineTo(.12,0);sh.lineTo(-.12,0);
     const bg=new THREE.ExtrudeGeometry(sh,{depth:.035,bevelEnabled:true,bevelThickness:.018,bevelSize:.02,bevelSegments:2,curveSegments:4});bg.translate(0,0,-.0175);
     const bl=bqMesh(sw,bg,steel,0,0,.12,Math.PI/2,0,0);bqMesh(bl,new THREE.BoxGeometry(.05,1.9,.075),dsteel,0,1.1,0);   // uurre
     for(let i=0;i<6;i++)bqMesh(bl,new THREE.ConeGeometry(.045,.11,4),steel,.15,.45+i*.3,0,0,0,-Math.PI/2);

@@ -267,7 +267,7 @@ function updatePlayer(dt){
 }
 // Isku: nosto ylävasemmalle, isku alaoikealle (osuma iskun lopussa). Palautus lepoon, tai jos
 // lyöntinappi on pohjassa, suoraan seuraavan iskun nostoasentoon (käsi pysyy aseessa).
-let armSh=.35;const ARM_WALK=.42,ARM_RUN=.756;   /* käsien heilahdus (rad × sw) kävellessä ja juostessa (v4.71 käyttäjä: juoksu 20 % hillitympi, ennen .945) */
+let armSh=.35;const ARM_WALK=.42,ARM_RUN=.936;   /* käsien heilahdus (rad × sw) kävellessä ja juostessa. v4.74 käyttäjä: juoksu kuin ennen hahmomalleja (.945), nykyisestä (.756) jää 5 % */
 // Avainasennot W (nosto), H (osuma), E (loppuliike), lepo REST. Nosto 55 % osumaan asti, isku nopeasti, loppuliike ja palautus pehmeästi.
 const CHOP={WL:[-1.0,.35,-.7],WR:[-1.0,-.3,-.7],HL:[-1.0,-.25,-.25],HR:[-.95,.25,-.25],EL:[-.78,-.15,-.4],ER:[-.75,.28,-.4]};
 const REST=[-.2,0,-.3],L3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
