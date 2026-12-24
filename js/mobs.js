@@ -164,7 +164,7 @@ function spawnMob(type,x,z,opts={}){
   /* v4.33 käyttäjä ("joillakin mobeilla HP-mittari on kummasti, pitäisi olla pään yläpuolella"): palkin korkeus lepoasennosta heti luonnissa.
      Ennen laskettiin ensimmäisellä näytöllä (ui.js updateMobBars) – nousevan kalmon makuu/polviasento jäi pysyväksi (KORJAUKSET 180). */
   {f.g.updateMatrixWorld(true);const B=new THREE.Box3().setFromObject(f.g);const h=B.max.y-f.g.position.y;if(isFinite(h))m.barH=Math.max(.6,h);if(typeof headParts==='function')headParts(m);}   /* v4.67 pään osuma-alue talteen (state.js) */
-  mobs.push(m);if(!opts.noBorn&&!def.rise&&def.ai!=='boss'&&def.ai!=='rboss'&&typeof bornStart==='function')bornStart(m);   // v2.14 syntyanimaatio
+  mobs.push(m);if(typeof skSpawn==='function')skSpawn(m);   /* v4.79 Gigan malli heti, ennen syntyhäivytystä (megamobs.js) */if(!opts.noBorn&&!def.rise&&def.ai!=='boss'&&def.ai!=='rboss'&&typeof bornStart==='function')bornStart(m);   // v2.14 syntyanimaatio
   if((def.ai==='boss'||def.ai==='rboss')&&typeof cycScale==='function')cycScale(m);   // v3.89 herätetyt pomot (cycle.js)
   if(typeof nbHpScale==='function'){nbHpScale(m);nbSpdSet(m);}   /* v4.55 moninpeli: terveys pelaajamäärän mukaan (netboss.js) */
   return m;

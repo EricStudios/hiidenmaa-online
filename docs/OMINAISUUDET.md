@@ -1739,6 +1739,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
 - **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
 - **Grafiikka-asetukset (v4.78):** välilehdet Grafiikka, Extra-grafiikka, Mega-grafiikka. Grafiikka-sivulla esiasetus, rasitusmittari ja seitsemän tärkeintä asetusta, muut avattavissa osioissa.
+- **Mallien vaihtuminen (v4.79):** Mega- ja Giga-taso alkaa valmistua heti, kun se valitaan (myös päävalikossa ja tauolla), ja Mega-sivu näyttää edistymisen prosentteina. Latausruutu odottaa mallien valmistumista enintään 20 sekuntia. Olento on aina kokonaan vanhaa tai kokonaan uutta mallia.
+- **Latausruudun vinkit (v4.79):** jokaisessa latausruudussa on "Tiesitkö?"-vinkki. Myöhemmästä sisällöstä kertovat vinkit näkyvät vasta, kun pelaaja on jo nähnyt asian itse.
 - **Pororeki (v4.78, 20.12.–6.1.):** lentää kirkkaana yönä kerran taivaan yli, kaikilla pelaajilla yhtä aikaa. Vain koriste.
 - **Filmirae (v4.77):** hento, elävä rae ilman toistuvaa kuviota. **Hahmon vaihto (v4.77):** hahmo näkyy samoilla malleilla ja pinnoilla kuin pelissä.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.

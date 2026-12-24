@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.78';
+:root{--css-v:'4.79';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -353,7 +353,7 @@ button:focus,select:focus{outline:none}
 .tgl i::after{content:'';position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#a99d89;transition:left .15s,background .15s}
 .tgl.on{color:var(--bone);border-color:var(--ember)}.tgl.on i{background:#7a4b1c}.tgl.on i::after{left:14px;background:#ffd28a}
 .tglRow{display:flex;align-items:center;gap:6px;margin:3px 0;cursor:pointer}
-.setRow .tgl{justify-self:start;width:max-content}
+.setRow .tgl{justify-self:start;width:max-content}.setRow .ctl2{display:flex;gap:6px;min-width:0}.setRow .ctl2 .btn:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.setRow .ctl2 .btn+.btn{flex:none}
 
 /* v1.42 (lista 4, kohta 17): ulottuvuuden ensikäynnin pelottava otsikko – väri ulottuvuuden hehkusta (--rc) */
 #realmBan{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;z-index:12;text-align:center;--rc:#e6e0cf;transition:opacity 1.6s ease}
@@ -390,6 +390,10 @@ button:focus,select:focus{outline:none}
 #loadScr .lsBar{width:260px;max-width:calc(var(--vw,1vw)*70);height:3px;background:rgba(255,255,255,.08);margin-top:22px;border-radius:2px;overflow:hidden}
 #loadScr .lsBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a4a1a,#ffb35a);box-shadow:0 0 8px #ff8a2a;transition:width .35s ease}
 #loadScr .lsNote{font:600 12px var(--font-b);letter-spacing:.25em;text-transform:uppercase;color:#8f846e;margin-top:10px}
+/* v4.79 vinkit latausruudussa: kiinteä tila, joten palkki ei liiku, kun vinkki vaihtuu */
+#loadScr .lsTip{width:min(560px,calc(var(--vw,1vw)*84));min-height:66px;margin-top:20px;text-align:center;font:500 17px/1.4 var(--font-b);color:#e3d6b6;text-shadow:0 1px 6px #000}
+#loadScr .lsTip b{display:block;margin-bottom:3px;font:700 12px/1.3 var(--font-b);letter-spacing:.18em;text-transform:uppercase;color:#e0933f}#loadScr .lsTip span{display:block;transition:opacity .3s;text-wrap:balance}#loadScr .lsTip span.vaihto{opacity:0}
+@media (max-height:560px){:where(html:not(.rot)) #loadScr .lsVerse{display:none}:where(html:not(.rot)) #loadScr .lsBar{margin-top:12px}:where(html:not(.rot)) #loadScr .lsTip{margin-top:10px;min-height:62px;font-size:15px}}@media (max-width:560px){:where(html.rot) #loadScr .lsVerse{display:none}:where(html.rot) #loadScr .lsBar{margin-top:12px}:where(html.rot) #loadScr .lsTip{margin-top:10px;min-height:62px;font-size:15px}}
 @keyframes lsBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes lsRune{0%,100%{opacity:1}50%{opacity:.72}}
 @keyframes lsMist{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
@@ -1858,8 +1862,14 @@ html.mob .mgCmp{max-width:calc(var(--vh,1vh)*132)}
 
 
 /* v4.77 puhelimen kosketusalueet: valikkojen skaalaus (--mobK) kutisti kytkimet ja valintalistat 14–21 pikseliin → vähintään 34 px näytöllä kaikilla puhelimilla */
-html.mob #menu :is(.mvBody,.dlg) :is(select,.tgl,.btn,.uo,.tab,.betaAll button,.mgSecB,.mgLink),html.mob #keyDlg .btn{min-height:calc(34px / var(--mobK,1));box-sizing:border-box}
-html.mob #menu .mvBody select{padding-top:6px;padding-bottom:6px;font-size:15px}
+html.mob #menu :is(.mvBody,.dlg) :is(select,.tgl,.btn,.uo,.tab,.betaAll button),html.mob #keyDlg .btn{min-height:calc(27px / var(--mobK,1));box-sizing:border-box}html.mob #menu :is(.mvBody,.dlg) :is(.mgSecB,.mgLink){min-height:calc(34px / var(--mobK,1));box-sizing:border-box}
+/* v4.79 käyttäjä: napit eivät saa olla paksuja palkkeja → näkyvä korkeus 27 px, kosketusalue jatkuu näkymättömänä 4 px ylös ja alas (yhä vähintään 34 px) */
+html.mob #menu :is(.mvBody,.dlg) :is(.tgl,.btn,.tab,.betaAll button){position:relative;padding-top:3px;padding-bottom:3px}html.mob #menu :is(.mvBody,.dlg) :is(.tgl,.btn,.tab,.betaAll button)::before{content:'';position:absolute;left:0;right:0;top:calc(-4px / var(--mobK,1));bottom:calc(-4px / var(--mobK,1));background:none;border:0;opacity:1}
+html.mob #menu :is(.mvBody,.dlg) label.btn{display:inline-flex;align-items:center}
+/* valintalista: oma nuoli ja sama korkeus kaikilla puhelimilla (iPhonen oma nuoli peitti tekstin lopun) */
+html.mob #menu .mvBody select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23efe2c4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px 8px;padding-right:28px;text-overflow:ellipsis}
+html.mob #menu .mvBody .setRow{grid-template-columns:minmax(150px,1fr) 215px 1.05fr}
+html.mob #menu .mvBody select{padding-top:3px;padding-bottom:3px;font-size:14px}
 html.mob #menu .mvBody .tgl{border-radius:20px;padding:4px 14px 4px 9px;font-size:13px}html.mob #menu .mvBody .tgl i{width:34px;height:18px;border-radius:9px}html.mob #menu .mvBody .tgl i::after{width:14px;height:14px}html.mob #menu .mvBody .tgl.on i::after{left:18px}
 html.mob #menu .mvBody .setRow{padding-top:4px;padding-bottom:4px}
 html.mob #setTabs .tab{padding-left:10px;padding-right:10px}
@@ -1869,7 +1879,8 @@ html.mob .panel:not(#inv):not(.fbPanel) .close{width:calc(32px / var(--mobK,1));
 html.mob .panel:not(#inv) .tab{min-height:calc(27px / var(--mobK,1))}
 html.mob #inv .close{width:calc(28px / var(--invK,.7));height:calc(28px / var(--invK,.7));right:6px;top:6px;font-size:18px}
 html.mob #inv .tab{min-height:calc(25px / var(--invK,.7));padding-left:8px;padding-right:8px}html.mob #inv .btn{min-height:calc(26px / var(--invK,.7))}
-html.mob #bMute,html.mob #bQuit.quitX{min-width:calc(34px / var(--mobK,1));min-height:calc(34px / var(--mobK,1))}
+html.mob #bMute.muteX,html.mob #bQuit.quitX{min-width:calc(34px / var(--mobK,1));height:calc(34px / var(--mobK,1));justify-content:center;border-radius:calc(17px / var(--mobK,1))}   /* v4.79 symboli keskellä: laatikko on puhelimella leveämpi kuin symbolin paikka */
+html.mob #bMute.muteX{bottom:calc(16px + (34px + 7px + var(--sab)) / var(--mobK,1))}
 html.mob #mapP.panel .close{width:calc(26px / var(--mobK,1));height:calc(26px / var(--mobK,1));right:3px;top:3px}
 
 .xBetaBox .mgOpt .mgAuto{margin-left:auto}.mgOpt .mgAuto:disabled{opacity:.4}
@@ -1888,3 +1899,7 @@ html.mob #mapP.panel .close{width:calc(26px / var(--mobK,1));height:calc(26px / 
 html.mob .gLoad{margin:8px 0;font-size:12px;gap:9px}html.mob .mgoS{grid-template-columns:minmax(110px,1fr) 5.6em}html.mob .mgOpt{padding:9px 11px}
 #menu.seeThru .mgOpt{background:rgba(18,14,10,.35)}
 html.mob :is(.mgOpt,.mgoS) .sld{margin:4px 0}
+/* v4.79 paneelien sulkuruksi puhelimella: piirretty risti (kirjaimen paikka vaihteli laitteen fontin mukaan), aina tasan keskellä */
+html.mob .panel .close{font-size:0;color:transparent;padding:0}html.mob .panel .close::before,html.mob .panel .close::after{content:'';position:absolute;left:50%;top:50%;width:calc(14px / var(--mobK,1));height:2px;margin:-1px 0 0 calc(-7px / var(--mobK,1));border-radius:1px;background:#e8dcc0;transform:rotate(45deg)}html.mob .panel .close::after{transform:rotate(-45deg)}
+/* v4.79 matala puhelin: pienempi riimukivi, jotta latausruudun vinkki mahtuu (tiedoston lopussa: 560 px:n sääntö on aiemmin) */
+@media (max-height:420px){:where(html:not(.rot)) #loadScr .lsCenter,:where(html:not(.rot)) #loadScr .lsStone{width:102px;height:148px}:where(html:not(.rot)) #loadScr .lsTitle{font-size:32px;margin-top:6px}}@media (max-width:420px){:where(html.rot) #loadScr .lsCenter,:where(html.rot) #loadScr .lsStone{width:102px;height:148px}:where(html.rot) #loadScr .lsTitle{font-size:32px;margin-top:6px}}

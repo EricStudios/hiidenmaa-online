@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.78';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.79';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -223,10 +223,11 @@ const SAVE_LD_FRAMES=20;
    Nyt käynnissä oleva latausnäyttö jatkuu (ldActive): __ldShow vain, jos näyttöä ei ole, ja __ldDone kerran lopussa. */
 function ldActive(){const s=document.getElementById('loadScr');return !!s&&!s.classList.contains('done')&&!s.dataset.fin;}
 function ldShowOnce(note){if(ldActive()){window.__ldBusy=Date.now();if(window.__ldNote)window.__ldNote(note);}else if(window.__ldShow)window.__ldShow(note);}
-function saveLoad(s,welcome){if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
+function saveLoad(s,welcome){if(typeof ldTipNote==='function')ldTipNote(s&&s.flags,0,curList==='mp'||NET.mode!=='off',NET.mode==='guest');   /* v4.79 latausruudun vinkit pelaajan kokemuksen mukaan */
+  if(!window.__ldShow){loadData(s);startPlay();msg(welcome,'loot');return;}
   const cont=ldActive();window.__ldNet=0;ldShowOnce('Maailma herää…');if(window.__ldSet&&!cont)window.__ldSet(.1);
   setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);loadData(s);startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);let n=0;
-    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();});};requestAnimationFrame(tick);},90);}
+    const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/SAVE_LD_FRAMES*.55);if(++n<SAVE_LD_FRAMES)requestAnimationFrame(tick);else ldMega(()=>{ldPrewarm();window.__ldAfter=()=>{if(typeof keysClear==='function')keysClear();msg(welcome,'loot');};if(window.__ldDone)window.__ldDone();});};requestAnimationFrame(tick);},90);}
 $('#bRun').onclick=()=>{const net=typeof NET!=='undefined'&&NET.mode!=='off';if(net&&NET.mode==='guest'){if(typeof netPauseAsk==='function')netPauseAsk();return;}pauseRun=!pauseRun;if(!net)try{localStorage.setItem('hmo_prun',pauseRun?'1':'0');}catch(e){}refreshMenu();};   /* v4.51 moninpelin valinta ei muuta yksinpelin asetusta */
 $('#bResume').onclick=()=>{state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();};
 // Tallenna: ei avaa asetuksia; ilmoitus näkyy painikkeessa ja valikon tilariviltä
@@ -328,6 +329,10 @@ function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
   return W;}
 /* v4.71 KORJAUKSET 278: varjostimet käännetään latausruudussa materiaali kerrallaan (enintään LD_CP_MS / pala, välissä viestit ja ruudut). Ennen kaikki yhdellä kertaa → hidas kone jumittui
    yli 10 s ja isäntä katkaisi liittyvän pelaajan yhteyden. renderer.compile saa kerralla yhden kohteen (traverse), valot luetaan koko maailmasta. Lopuksi done() → ldPrewarm löytää kaiken valmiina. */
+/* v4.79 latausruutu odottaa, että valitun Mega-tason mallit ja pinnat ovat valmiit (enintään LD_MG_MAX): peli alkaa valmiilla ulkonäöllä eikä vanhat ja uudet mallit sekaisin. Loput valmistuvat pelissä taustalla */
+const LD_MG_MAX=20000;
+function ldMega(done){const fin=()=>ldCompile(done);if(SET.oldLoad||typeof megaBg!=='function'||!megaLvl()){fin();return;}const t0=performance.now();let sc=0;const step=()=>{if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);try{megaBg(60,.6);}catch(e){console.warn('ldMega',e);fin();return;}
+    const d=megaDone();if(d>=1)sc++;if(sc>2||!megaLvl()||performance.now()-t0>LD_MG_MAX){if(window.__ldNote)window.__ldNote('Maailma herää…');fin();return;}if(window.__ldNote)window.__ldNote('Valmistellaan grafiikkaa… '+Math.floor(d*100)+' %');setTimeout(step,0);};step();}
 const LD_CP_MS=90;
 function ldCompile(done){if(SET.oldLoad){done();return;}let W=[],L=[];try{W=ldWarmSprites();const S=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m.uuid+(o.isInstancedMesh?'i':'');if(!S.has(k)){S.add(k);L.push(o);break;}}});}catch(e){console.warn('ldCompile',e);}
   const fin=()=>{done();for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}},step=()=>{const t0=performance.now();if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);
@@ -342,7 +347,7 @@ function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   return LD_PREWARM.ms=Math.round(performance.now()-t0);}
 function worldLoad(build){if(window.__ldShow)window.__ldShow('Saari nousee merestä…');if(window.__ldSet)window.__ldSet(.08);
   introVeil(true);
-  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else ldCompile(()=>{ldPrewarm();introReady();});};requestAnimationFrame(tick);},90);}
+  setTimeout(()=>{if(window.__ldSet)window.__ldSet(.45);build();let n=0;const tick=()=>{if(window.__ldSet)window.__ldSet(.45+n/24*.55);if(++n<24)requestAnimationFrame(tick);else ldMega(()=>{ldPrewarm();introReady();});};requestAnimationFrame(tick);},90);}
 function introReady(){window.__ldAfter=introRelease;if(window.__ldDone)window.__ldDone();else introRelease();}
 function introRelease(){if(typeof keysClear==='function')keysClear();if(!intro){introVeil(false);return;}intro.hold=false;intro.t=0;introSndStart();const el=$('#introT');if(el){el.classList.remove('out');void el.offsetWidth;el.classList.add('on');}
   if(SET.intro2d)introVeil(false);else{introVeil(false,true);introCloudsMake();}}   /* v3.13 asetus Käytä 2D-pilviä; käyttäjä: sivuille vetäytyvät 3D-pilvet kaikilla esiasetuksilla (ennen vain Medium+, muilla CSS-verho) */
@@ -578,6 +583,7 @@ function frame(now){
   if(state==='ui'&&typeof VC!=='undefined'&&VC.on){const mv=now-(VC.mvT||0)<UI3D_MOVE_HOLD;if(now-ui3dT<(mv?Math.min(UI3D_GAP_MAX,Math.max(UI3D_GAP_MOVE,ui3dCost*UI3D_COST_K)):UI3D_GAP))skip3d=true;else ui3dT=now;}   // v1.76/v3.25: paneelin takana 3D harvemmin → osoitin sulava
   if(skip3d&&state!=='ui'&&state!=='paused'&&RAYS.clr){RAYS.g.clearRect(0,0,RAYS.W,RAYS.H);RAYS.clr=false;}   // v2.35 valikon kuvissa ei vanhoja säteitä
   try{glareTick(dt);}catch(err){if(!GLARE.err){GLARE.err=1;console.error(err);}}   // v4.32 häikäisy (render.js)
+  if(skip3d&&typeof megaBg==='function'&&!ldActive())try{megaBg(state==='ui'?4:state==='menu'?6:12,dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.79 valittu Mega-taso valmistuu jo valikossa */
   if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();if(typeof gflTick==='function')gflTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   // v2.43 liekit pystyyn ennen piirtoa
     RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
 }

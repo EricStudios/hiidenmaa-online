@@ -82,7 +82,7 @@ function ncData(){const safe=typeof netSaveOk!=='function'||netSaveOk();
     P:Object.assign(ncOutPos(),{hp:P.hp,stam:P.stam,hunger:P.hunger,buffs:P.buffs,spawn:P.spawn,deaths:P.deaths,kills:P.kills,packLv:P.packLv}),
     cam:[camYaw,camPitch],st:ncStNow(),inv:I,pf,ex:btoa(String.fromCharCode.apply(null,packBits(explored)))}};}
 function ncSave(force){if(typeof NET==='undefined'||NET.mode!=='guest'||!started||!NCH.wid||!NCH.base||(typeof NETW!=='undefined'&&!NETW.ready))return false;
-  const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;ncBackup(o.d,force);return true;}
+  if(typeof ldTipNote==='function')ldTipNote(flags,playerLevel(),1,1);const o=ncData();try{localStorage.setItem(ncKey(NCH.wid),JSON.stringify(o.d));}catch(e){return false;}if(o.safe)NCH.base=o.cnt;NCH.full=NCH_FULL;ncBackup(o.d,force);return true;}
 /* v4.53 varmuuskopio isännälle (ilman kartan sumua): yhteyden palautus myös toiselta laitteelta */
 function ncBackup(d,force){if(!NET.r)return;const now=Date.now(),x=Object.assign({},d);delete x.ex;delete x.at;const s=JSON.stringify(x);
   if(!force&&(s===NCH.bkS||now-NCH.bkT<NCH_BK_T*1000))return;NCH.bkS=s;NCH.bkT=now;x.at=d.at;if(d.ex&&(force||now-(NCH.exT||0)>NCHR_EX_T*1000)){x.ex=d.ex;NCH.exT=now;}netSend(NET.r,{t:'chs',d:x});}   /* v4.61 sumu rekisteriin harvemmin */

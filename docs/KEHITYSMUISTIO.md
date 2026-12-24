@@ -1253,6 +1253,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.79 = m0.37 (24.12.) – olennot vaihtuvat aina kokonaan, mallit valmistuvat taustalla
+Käyttäjä: "osa eläimistä oli vanhoilla tekstuureilla … uuden karjun pää syömisasennossa ja alaspäin erillisenä … mallit todella vaihtuu … reaaliaikaisesti ja alkaa jo latautumaan".
+- **Vika oli pysyvä, ei sattuma** (KORJAUKSET 318): syntyvä olento sai vain uuden pään. Korjattu, ja syntyvä olento saa uuden mallin heti ensimmäisessä ruudussa.
+- **Kaikki tai ei mitään:** `skPlan` → `skOn`. Mega-tarkennus samoin olento kerrallaan (`mgUnitOne`, KORJAUKSET 320).
+- **Taustatyö** (KORJAUKSET 319): 26 olentolajin mallit 1–3 säikeessä, `megaBg` valikossa ja tauolla, `ldMega` latausruudussa ("Valmistellaan grafiikkaa… x %", enintään `LD_MG_MAX` 20 s). Tila prosentteina Mega-sivulla (`megaDone`).
+- Mallit ovat kärki kärjeltä samat kuin ennen (vertailtu kaikki 26 lajia). Uusi malli näkyy koko piirtoetäisyydellä (ennen 80 m).
+- **Latausruudun vinkit** `js/ldtips.js` ("Tiesitkö?"): 84 vinkkiä, joista 63 kaikille ja loput vasta, kun pelaaja on itse kokenut asian (`hmo_ldt`: kala, kela, pata, moninpeli, ensimmäinen ulottuvuus, pomo, voitto, kierros tai taso). Perusvinkissä ei mainita myöhempää sisältöä (`LDT_SPOIL`).
+  Vieraalle ei merkitä isännän maailman pomoja eikä ulottuvuuksia. Sama vinkki ei toistu ennen kuin 45 muuta on näkynyt. Vaihtuu 7,5 s välein, palkki ei liiku. Uusi vinkki: varmista sääntö koodista tai OMINAISUUDET-tiedostosta.
+- **Puhelimen napit** (KORJAUKSET 321): ohuet napit, 34 px kosketusalue, symbolit keskellä, nimi ja Pyyhi samalla rivillä ilman emojia, valintalistoissa oma nuoli ja lyhyemmät tekstit.
+- Testi `tools/mallitesti.mjs` (osat vaihto, synty, valikko, vara; `MOB=1`), moninpelin rivi `netfps.mjs GIGA=1`.
+
 ### v4.78 = m0.36 (24.12.) – metsän optimointi, 7 astetta, hyvin yksinkertaiset asetukset, kevyet kuvat, pororeki
 - **Metsä Mega- ja Giga-grafiikassa (`js/megaforest.js`, käyttäjä: "optimoi rasittavia alueita kuten metsät, lehtien epätarkkuutta jos kaukana ja muita puita paljon edessä"):** syy raskauteen oli, että koko 70 × 70 m ruutu vaihtui tarkimpaan malliin, kun yksikin puu oli lähellä.
   Nyt tarkkuus valitaan puu kerrallaan (hi → mid → far → xf), sivuilla ja takana olevat jäävät pois, ja muiden puiden taakse jäävä puu piirtyy kevyempänä tai jää pois (`mfCover`/`mfSee`, raja `mgV('X')`). Kaukaiset lehdet pehmenevät (`uGvB`, `mgV('Y')`). Uudet kaukaisimmat mallit `gvXf` (tiivis ydin + muutama kortti).

@@ -8,7 +8,7 @@
    säteet (MG_BACK → alkuperäinen geometria), näkyvyysalueet ja verkko eivät muutu, joten kaverin kanssa säännöt ovat samat kaikilla grafiikoilla.
    Hahmotelma, jota jatketaan: mallit mgNature, kuviot MG_LAYERS, kuvan jälkikäsittely GIGA. */
 const MEGA_KEYS=['mega','megaTex','giga'],MEGA_X=['mgOpt','mgoRes','mgoDist','mgoVeg','mgoPart','mgoLight','megaWhere','gigaRefl','gigaMobs','gigaObj','gigaWater','gigaWx','gigaRealm','gigaFx','fx','fxDof','fxEdge','fxEye','fxMb','fxBloom','fxLens','fxTone','fxStyle','fxSharp','fxGrain'];   /* X = Mega-osion muut asetukset: eivät esiasetuksissa, profiilissa eivätkä pikanapeissa */
-const MEGA={lvl:0,q:[],scanT:0,fail:false,natN:0,mats:new Set(),okT:0,refN:0,wv:1};
+const MEGA={lvl:0,q:[],scanT:0,fail:false,natN:0,mats:new Set(),okT:0,refN:0,wv:1,sn:0,uS:new WeakMap(),ft:0};
 const MG2=typeof WebGL2RenderingContext!=='undefined'&&renderer.getContext() instanceof WebGL2RenderingContext;
 function megaLvl(){return MEGA.fail||!SET.mega?0:!MG2||!SET.megaTex?1:!SET.giga?2:3;}
 
@@ -211,11 +211,15 @@ function mgShadows(on){for(const t of SH_TYPES)for(const k of ['near','fire']){c
 /* ---- kaikki muut kohteet: kohtaus käydään läpi vähitellen, uudet kohteet noin 0,5 s välein ---- */
 const mgSkipM=m=>!m||Array.isArray(m)||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial&&(!m.isMeshBasicMaterial||m.transparent);
 function mgSkip(o){return !o.isMesh||o.isInstancedMesh||o===terrainMesh||o.userData.merged||o.userData.bmerged||o.userData.shp||o.userData.chunk||mgSkipM(o.material)||!o.geometry||MG_BACK.has(o.geometry)||o.material===FT_MAT||o.material.transparent&&o.geometry.type==='BufferGeometry';}
-function mgScan(){const lv=MEGA.lvl,fl=gigaOn('gigaObj')&&typeof gflSee==='function';scene.traverse(o=>{if(!o.isMesh)return;if(fl)gflSee(o);if(lv&&!MATH_done(o.material))MEGA.q.push(o);else if(lv>1&&o.material.isMeshStandardMaterial&&!mgTagged(o))MEGA.q.push(o);else if(lv&&!mgSkip(o)&&MG_FWD.get(o.geometry)!==null)MEGA.q.push(o);});}
+function mgScan(){MEGA.sn++;const lv=MEGA.lvl,fl=gigaOn('gigaObj')&&typeof gflSee==='function';scene.traverse(o=>{if(!o.isMesh)return;if(fl)gflSee(o);if(lv&&!MATH_done(o.material))MEGA.q.push(o);else if(lv>1&&o.material.isMeshStandardMaterial&&!mgTagged(o))MEGA.q.push(o);else if(lv&&!mgSkip(o)&&MG_FWD.get(o.geometry)!==null)MEGA.q.push(o);});}
 const MATH_done=m=>Array.isArray(m)||!m.isMeshStandardMaterial||MEGA.mats.has(m);
 /* yksi osa tarkaksi: materiaali, muoto ja kuvio. true = muoto vaihtui. Myös hahmon vaihdon esikatselu (look.js) */
 function mgOne(o){let r=false;mgMat(o.material);if(!mgSkip(o)){const g=(typeof goRefine==='function'?goRefine(o):null)||mgRefine(o.geometry);if(g){o.geometry=g;MEGA.refN++;r=true;}}if(MEGA.lvl>1&&o.material.isMeshStandardMaterial)mgTag(o);return r;}
-function mgStep(ms){const t0=performance.now(),q=MEGA.q,ph=mgPh();let st=false,mt=0;while(q.length&&performance.now()-t0<ms){const o=q.pop();if(!o.parent)continue;if(ph&&!MATH_done(o.material)&&++mt>2){q.push(o);break;}if(mgOne(o))for(let p=o.parent;p;p=p.parent)if(p===statics){st=true;break;}}
+/* v4.79 olento ja hahmo tarkentuvat KERRALLA (käyttäjä: "joillakin oli vain uusien mallien piirteitä"): muodot lasketaan ensin välimuistiin (vie useita ruutuja), ja vasta valmiina koko olento vaihtuu samassa ruudussa */
+function mgUnit(o){let r=null;for(let p=o;p&&p!==scene;p=p.parent){const c=p.userData.mgC;if(c==='olennot'||c==='hahmot')r=p;}return r;}
+function mgUnitOne(u,t0,ms){const L=[];u.traverse(o=>{if(o.isMesh&&o.material)L.push(o);});for(const o of L){if(mgSkip(o))continue;if(!(typeof goRefine==='function'&&goRefine(o)))mgRefine(o.geometry);if(performance.now()-t0>=ms)return false;}for(const o of L)mgOne(o);return true;}
+function mgStep(ms){const t0=performance.now(),q=MEGA.q,ph=mgPh();let st=false,mt=0;while(q.length&&performance.now()-t0<ms){const o=q.pop();if(!o.parent)continue;const u=mgUnit(o);if(u){if(MEGA.uS.get(u)===MEGA.sn)continue;if(!mgUnitOne(u,t0,ms)){q.push(o);break;}MEGA.uS.set(u,MEGA.sn);continue;}
+    if(ph&&!MATH_done(o.material)&&++mt>2){q.push(o);break;}if(mgOne(o))for(let p=o.parent;p;p=p.parent)if(p===statics){st=true;break;}}
   if(st)MEGA.stDirty=true;if(!q.length&&MEGA.stDirty){MEGA.stDirty=false;mergeN=-1;}}   /* staattiset yhdistetään uudelleen parannetuista */
 function mgRestore(){scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.geometry){const b=MG_BACK.get(o.geometry);if(b)o.geometry=b;}});mgChunks(false);mgShadows(false);mfOff();MEGA.q.length=0;mergeN=-1;if(typeof bmUnmergeAll==='function')bmUnmergeAll();}
 
@@ -462,9 +466,14 @@ function megaTryMark(on){try{if(on)localStorage.setItem(MG_TRY,'1');else localSt
 addEventListener('pagehide',()=>megaTryMark(false));   /* tavallinen sulkeminen ei ole kaatuminen */
 function megaTick(dt){if(MEGA.note&&state==='play'){MEGA.note=0;msg('Mega-grafiikka laitettiin pois: peli ei käynnistynyt sillä kunnolla.');}
   if(typeof skTick==='function')skTick();if(typeof goTick==='function')goTick();if(!MEGA.lvl)return;if(state==='play'&&MEGA.okT>=0){if(!MEGA.okT)megaTryMark(true);MEGA.okT+=dt;if(MEGA.okT>MG_TRY_T){MEGA.okT=-1;megaTryMark(false);}}
-  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();if(mgPh())MEGA.q.sort((a,b)=>mgCamD(b)-mgCamD(a));}if(MEGA.q.length)mgStep(mgPh()?4:performance.now()-MEGA.t0<4000?10:3);mgChunksT();
+  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();if(mgPh())MEGA.q.sort((a,b)=>mgCamD(b)-mgCamD(a));}if(MEGA.q.length)mgStep(mgPh()?clamp((performance.now()-MEGA.ft)*.1,4,14):performance.now()-MEGA.t0<4000?10:3);MEGA.ft=performance.now();mgChunksT();
   if(MEGA.lvl>=2){mgTerrN();MGU.uMgT.value=playTime;MGU.uGvB.value=mgV('Y');MGU.uMgWet.value=lerp(MGU.uMgWet.value,P.inDun||typeof wRain==='undefined'?0:clamp(wRain,0,1),kExp(.25,dt));{const d=P.inDun,T=MGU.uMgTop.value,H=MGU.uMgHor.value;if(d){H.copy(scene.fog.color).multiplyScalar(.35);T.copy(H).multiplyScalar(.6);}else{T.copy(SKY_U.uTop.value).multiplyScalar(.85);H.copy(SKY_U.uHor.value).multiplyScalar(.8);}MGU.uMgGnd.value.copy(H).multiplyScalar(.3);}
   if(typeof mfxTickM==='function')mfxTickM(dt);}if(typeof gfTick==='function')gfTick(dt);}
+/* v4.79 TAUSTATYÖ, KUN 3D:TÄ EI PIIRRETÄ (valikko, asetukset, tauko, latausruutu): valittu taso alkaa valmistua heti asetuksen vaihdosta eikä vasta pelissä. main.js frame ja ldMega kutsuvat */
+function megaBg(ms,dt){if(!megaLvl())return;const t0=performance.now(),L=k=>performance.now()-t0<ms*k;if(typeof skTick==='function')skTick(ms*.45);if(!MEGA.lvl)return;MEGA.scanT-=dt||.05;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();}
+  if(MEGA.q.length){mgStep(Math.max(1,ms*.8-(performance.now()-t0)));if(!MEGA.q.length&&typeof pause3dDirty!=='undefined')pause3dDirty=true;}if(mfUse()){if(MFO.lv!==MEGA.lvl){MFO.lv=MEGA.lvl;MFO.pre=null;}do mfPre();while(MFO.pre.length&&L(.9));}if(started&&typeof goTick==='function'){do goTick();while(GO.gen&&L(1));}}
+/* valmistelun tila 0–1 (1 = valmis): pinnat, olentomallit, puumallit ja kohteet */
+function megaDone(){const l=megaLvl();if(!l)return 1;const k=[];if(l>=2)k.push([MGT.tex?1:MGT.done/MG_LN,3]);k.push([MEGA.lvl<l?0:1,1],[1-clamp(MEGA.q.length/600,0,1),2]);if(MEGA.lvl>=3&&SKM.on&&gigaOn('gigaMobs'))k.push([1-skLeft()/SK_ORD.length,4]);else if(l>=3&&SET.gigaMobs!==false)k.push([0,4]);if(mfUse())k.push([MFO.pre?1-clamp(MFO.pre.length/40,0,1):0,2]);let a=0,b=0;for(const [v,w] of k){a+=v*w;b+=w;}return a/b;}
 /* kytkimet (settings.js): alempi rivi näkyy vasta, kun ylempi on päällä; ylemmän poisto laittaa alemmatkin pois */
 function megaSet(k,on){const i=MEGA_KEYS.indexOf(k);if(i<0)return;if(on&&i&&!SET[MEGA_KEYS[i-1]])return;SET[k]=!!on;if(!on)for(let j=i+1;j<3;j++)SET[MEGA_KEYS[j]]=false;MEGA.okT=0;megaTryMark(false);saveSet();applyGfx();}
 /* v4.69 paikkavalinta Mega-tekstuurien rivillä: 'kaikki' tai yksi paikka päälle/pois */

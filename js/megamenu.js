@@ -40,7 +40,7 @@ function megaHTML(){const L=mgmLvl(),ph=mgPhone();
   <div class="mgLv">${MGM_LV.map(([t,d,n])=>{const no=n>1&&!MG2;return `<button type="button" class="mgCard${L===n?' sel':''}" data-lv="${n}"${no?' disabled':''} aria-pressed="${L===n}"><span class="mgPic" style="background-image:url('${mgmImg('metsa',n,'s')}')"></span><b>${t}${mgmDot(n)}</b><span class="mgD">${no?'vaatii uudemman selaimen (WebGL2)':d}</span></button>`;}).join('')}</div><p class="note mgSt keep" id="mgSt">${mgmStat()}</p>
   ${L?mgOptHTML():''}${loadHTML()}${L||SET.fx===true||MGM.open.cmp?'':'<p class="setMore">Lisää asetuksia</p>'}${mgmSecs().filter(s=>L>=s[2]).map(mgmSecHTML).join('')}</div>`;}
 /* tila korttien alla: latautuuko valittu taso vielä */
-function mgmStat(){const L=megaLvl();return !L?'':MEGA.lvl<L||MEGA.q&&MEGA.q.length>40?`Valmistellaan: ${MGM_LV[L][0]}…`:`${MGM_LV[L][0]} on käytössä.`;}
+function mgmStat(){const L=megaLvl(),d=L?megaDone():1;return !L?'':d<1?`Valmistellaan: ${MGM_LV[L][0]}… ${Math.floor(d*100)} %`:`${MGM_LV[L][0]} on käytössä.`;}
 function mgmPoll(){clearInterval(MGM.tm);MGM.tm=setInterval(()=>{const e=$('#mgSt');if(!e||setTab!=='mgfx'||$('#settings').hidden){clearInterval(MGM.tm);MGM.tm=0;return;}const t=mgmStat();if(e.textContent!==t)e.textContent=t;},400);}
 /* puhelimessa huutomerkki ja korostettu reunus; v4.77 käyttäjä: myös tietokoneelle (Mega ja Giga huonommalla koneella), omat arvot mega.js MGOD */
 const mgPhone=()=>typeof MOB!=='undefined'&&MOB.on===true;

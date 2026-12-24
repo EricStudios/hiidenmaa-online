@@ -1930,3 +1930,25 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 317. Matalan FPS:n testi: "olento vahingoittaa vierasta" hylättiin välillä (v4.78)
 - **Syy:** isäntä seisoi sattumalta lähempänä kuin vieras, joten olento löi isäntää (kohde on lähin pelaaja). Sama vanhassa versiossa.
 - **Ratkaisu:** testi siirtää isännän 30 metrin päähän ennen taistelua (tools/netfps.mjs).
+
+## 318. Vanhan karjun päällä uuden mallin pää, irrallaan ja alaspäin (v4.79)
+- **Oire:** Giga päällä osalla olennoista oli vanha keho ja uusi pää, joka osoitti koko ajan alas.
+- **Syy:** syntyvä olento häivytetään näkyviin läpikuultavana, ja `m.born` on ensimmäisessä ruudussa 0. Vaihtokoodi tarkisti `if(m.born)`, joten se vaihtoi mallin kesken häivytyksen. Läpikuultavat osat eivät kelvanneet
+  vaihdettaviksi, joten uusi pää tarttui ainoaan kelpaavaan osaan eli kärsän sieraimeen (kierretty 90°). Näin kävi aina, kun lajin malli oli jo valmis.
+- **Ratkaisu:** `skCan` vertaa `m.born===undefined`. `skPlan` suunnittelee kaikki osat ennen kuin mitään muutetaan: kaikki tai ei mitään. `skHost` hyväksyy vain tavallisen osan. `skSpawn` antaa uuden mallin jo syntyessä.
+- **Muista:** 0 on epätosi. Ajastinta, joka alkaa nollasta, verrataan aina `undefined`iin.
+
+## 319. Uudet mallit valmistuivat vasta pelissä ja hitaasti (v4.79)
+- **Syy:** `megaTick` ajettiin vain, kun 3D piirrettiin, ja hitaalla puhelimella se sai muutaman millisekunnin ruudussa.
+- **Ratkaisu:** olentojen mallit lasketaan taustasäikeissä (`SKW`, `skStep`), ja `megaBg` tekee työtä myös valikossa, tauolla ja asetuksissa. `ldMega` odottaa latausruudussa, että kaikki on valmista (enintään 20 s).
+  Säikeen koodi kootaan funktioiden `toString`illä: uusi apufunktio lisätään `skWorkers`in listaan `F`.
+
+## 320. Mega-tarkennus näkyi olennossa osa kerrallaan (v4.79)
+- **Syy:** `mgStep` tarkensi kohteita yksitellen, joten hitaalla laitteella olennosta oli hetken osa vanhaa ja osa uutta pintaa.
+- **Ratkaisu:** `mgUnit`/`mgUnitOne`: olento tai hahmo valmistellaan välimuistiin ja vaihdetaan yhdessä ruudussa. Testi `tools/mallitesti.mjs`.
+
+## 321. Puhelimen napit: symboli vinossa ja napit paksuja palkkeja (v4.79)
+- **Oire:** päävalikon mykistys ja ruksi eivät olleet keskellä, ja Asetusten mustat napit olivat turhan korkeita.
+- **Syy:** v4.77 kasvatti kosketusalueen (`min-height` 34 px) näkyvää nappia suurentamalla. Symbolin paikka pysyi 36 px leveänä vasemmassa reunassa. iPhonen oma valintalistan nuoli peitti tekstin lopun.
+- **Ratkaisu:** näkyvä korkeus 27 px, ja kosketusalue jatkuu näkymättömällä `::before`-elementillä 4 px ylös ja alas. Mykistys ja ruksi `justify-content:center`. Sulkuruksit piirretään css:llä, koska kirjaimen ✕ paikka riippuu fontista.
+- **Muista:** kosketusalue kasvatetaan näkymättömästi, ei nappia paksuntamalla.
