@@ -227,7 +227,7 @@ let statDim='';   // v4.18 tila vaihtui (maailma/luolasto/ulottuvuus) → rakent
 function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();if(FT_P.length)ftLodTick();
   const ie=typeof introEdgeOn==='function'&&introEdgeOn(),cx=ie?P.pos.x:camera.position.x,cz=ie?P.pos.z:camera.position.z,f=ie?1e4:scene.fog.far;   // v3.10 intron pilvimatto: raja pelaajan ympäriltä
   const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
-  for(const im of CHUNK_IMS){const R=NOPT.on?1e9:Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;
+  for(const im of CHUNK_IMS){const R=NOPT.on?1e9:Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;if(im.userData.mf)continue;   /* v4.78 Mega: puut piirtää megaforest.js */
     const low=im.userData.low;if(!low){im.visible=on;continue;}
     /* v4.76 gF = Gigan oma kaukomalli valmiina (mega.js mgChunks) → ei tavallista kaukomallia */
     /* v2.41 LOD: koko ruutu kaukomalliin, kun sen lähin reuna on yli SET.treeLod m kamerasta (kaikki sen puut ovat vähintään niin kaukana) */
@@ -696,12 +696,12 @@ function shpTick(){const on=SET.shOpt!==false;if(on!==SHP.on)shpUse(on);if(!on)r
   const sh=renderer.shadowMap.enabled&&sun.castShadow&&!P.inDun&&sun.intensity>0;
   if(!sh){if(SHP.n){for(const t of SH_TYPES){SHP.near[t].count=0;SHP.far[t].count=0;}SHP.n=0;}SHP.t=-1e9;return;}
   const T=sun.target.position,cp=camera.position;
-  const lodS=+SET.shLod||0,due=lodS!==SHP.lod||ver!==SHP.ver||dist2(T.x,T.z,SHP.cx,SHP.cz)>SH_MOVE*SH_MOVE||(cp.x-SHP.ex)**2+(cp.y-SHP.ey)**2+(cp.z-SHP.ez)**2>SH_MOVE*SH_MOVE||now-SHP.t>1500;
+  const lodS=(+SET.shLod||0)*(typeof mgV==='function'?mgV('L'):1),due=lodS!==SHP.lod||ver!==SHP.ver||dist2(T.x,T.z,SHP.cx,SHP.cz)>SH_MOVE*SH_MOVE||(cp.x-SHP.ex)**2+(cp.y-SHP.ey)**2+(cp.z-SHP.ez)**2>SH_MOVE*SH_MOVE||now-SHP.t>1500;
   if(!due||(now-SHP.t<120&&ver===SHP.ver&&lodS===SHP.lod))return;
   SHP.lod=lodS;SHP.ver=ver;SHP.t=now;SHP.cx=T.x;SHP.cz=T.z;SHP.ex=cp.x;SHP.ey=cp.y;SHP.ez=cp.z;
   sun.updateMatrixWorld();sun.target.updateMatrixWorld();sun.shadow.updateMatrices(sun);_shFr.copy(sun.shadow.getFrustum());
   const W=Math.max(sun.shadow.camera.right,sun.shadow.camera.top),sy=Math.max(.2,(sun.position.y-T.y)/(sun.position.distanceTo(T)||1)),Rq=W*1.42/sy+30;
-  const lod=+SET.shLod||0,eyY=cp.y+SH_EYE;for(const t of SH_TYPES){_shN[t]=0;_shF[t]=0;}let occ=0;
+  const lod=lodS,eyY=cp.y+SH_EYE;for(const t of SH_TYPES){_shN[t]=0;_shF[t]=0;}let occ=0;
   const list=Rq>160?nodes:nodesNear(T.x,T.z,Rq,_shArr);   /* laaja varjoalue (Ultra 220 m): kaikki solmut, muuten ruudukkohaku */
   for(const n of list){if(n.isLog||!n.alive||!n.im||!n.im.userData.chunk||!n.im.userData.on||!SHP.near[n.type])continue;
     const h=shpH(n);_shSp.center.set(n.x,n.y+h*.5,n.z);_shSp.radius=h*.6+2*n.s+SH_MARGIN;if(!_shFr.intersectsSphere(_shSp))continue;

@@ -1909,3 +1909,24 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 312. Moninpelitesti: "osuma olentoon: veri" hylättiin välillä (v4.77)
 - **Syy:** testin karhu ei pysynyt paikallaan (`DEVF.freeze` vaatii DEV-tilan), joten lyönti tehtiin joskus 4–6 m päästä. Peli toimi oikein.
 - **Ratkaisu:** lyöjä siirtyy olennon viereen juuri ennen iskua (tools/netfps.mjs). `GIGA=2`-suunnat ajetaan yksitellen: rinnakkain kone on niin hidas, että 0,3 s kestävä vana jää näkemättä.
+
+## 313. Metsä raskas Mega- ja Giga-grafiikassa (v4.78)
+- **Syy:** puumallin tarkkuus valittiin 70 × 70 m ruudulle. Yksi lähellä oleva puu vaihtoi satoja puita tarkimpaan malliin, ja 78 % kaikista kolmioista oli puissa.
+- **Ratkaisu:** tarkkuus, rajaus ja peittyminen puu kerrallaan (`js/megaforest.js`). Uusi puu tai kasvi: malli `gvNature`-tauluun tasoineen (q 1 / .4 / .1 / .05) ja latvuksen koko `MFO_CR`:ään.
+- **Huom:** kaukaisin malli pelkistä lehtikorteista näytti risuiselta. Latvukseen tarvitaan tiivis ydin (`gvCore`, kuusella kartiot).
+
+## 314. Suljetun osion kuvat latautuivat silti (v4.78)
+- **Syy:** `<img src>` ladataan, vaikka vanhempi on `hidden`.
+- **Ratkaisu:** isot kuvat lisätään sivulle vasta, kun osio avataan (`mgmSecHTML`), ja poistetaan sulkiessa (`setFree`).
+
+## 315. Uuden puumallin teko nykäisi peliä liikkeessä (v4.78)
+- **Syy:** yksi malli vei 10–40 ms ja syntyi vasta, kun puu tuli näkyviin.
+- **Ratkaisu:** mallit valmiiksi yksi kuvassa heti tason vaihduttua (`mfPre`, noin 0,3 s yhteensä).
+
+## 316. Moninpelitesti: pomon ryntäys kauimmaiseen hylättiin välillä (v4.78)
+- **Syy:** testi oletti kauimmaisen pelaajan, vaikka kaksi pelaajaa oli lähes yhtä kaukana (4,5 ja 4,7 m) ja sijainti tulee viiveellä. Pelin arvonta toimi oikein.
+- **Ratkaisu:** testi mittaa kauimmaisen itse (`nbD`) samasta hetkestä.
+
+## 317. Matalan FPS:n testi: "olento vahingoittaa vierasta" hylättiin välillä (v4.78)
+- **Syy:** isäntä seisoi sattumalta lähempänä kuin vieras, joten olento löi isäntää (kohde on lähin pelaaja). Sama vanhassa versiossa.
+- **Ratkaisu:** testi siirtää isännän 30 metrin päähän ennen taistelua (tools/netfps.mjs).

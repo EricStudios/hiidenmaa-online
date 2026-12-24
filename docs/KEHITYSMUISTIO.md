@@ -1253,6 +1253,21 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.78 = m0.36 (24.12.) – metsän optimointi, 7 astetta, hyvin yksinkertaiset asetukset, kevyet kuvat, pororeki
+- **Metsä Mega- ja Giga-grafiikassa (`js/megaforest.js`, käyttäjä: "optimoi rasittavia alueita kuten metsät, lehtien epätarkkuutta jos kaukana ja muita puita paljon edessä"):** syy raskauteen oli, että koko 70 × 70 m ruutu vaihtui tarkimpaan malliin, kun yksikin puu oli lähellä.
+  Nyt tarkkuus valitaan puu kerrallaan (hi → mid → far → xf), sivuilla ja takana olevat jäävät pois, ja muiden puiden taakse jäävä puu piirtyy kevyempänä tai jää pois (`mfCover`/`mfSee`, raja `mgV('X')`). Kaukaiset lehdet pehmenevät (`uGvB`, `mgV('Y')`). Uudet kaukaisimmat mallit `gvXf` (tiivis ydin + muutama kortti).
+  Mittaus tiheimmässä metsässä, ohjelmallinen piirto 960 × 540 (suhteet, ei oikean koneen lukuja): High + Giga 7413 → 2822 ms ja 4,66 → 1,43 milj. kolmiota; High + Mega-mallit 2496 → 771 ms; Low + Giga 2006 → 583 ms. Kuva lähes sama. Laskenta noin 0,6 ms, vain kun kamera liikkuu.
+  Mallit tehdään valmisteluvaiheessa (`mfPre`), jottei liikkeessä tule nykäystä. **VAIN KUVA:** solmut, törmäys ja säteet käyttävät alkuperäisiä ruutuja.
+- **Lisäoptimointi 7 astetta (käyttäjä: "kaksi alempaa astetta lisää, nimeä uudelleen"):** Täysi, Tarkka, Tasapaino, Sujuva, Nopea, Turbo, Kevyin (`MGO_N`, `MGO_MAX` 6, omat arvot puhelimelle ja tietokoneelle). Vanhat asteet 0–4 samoilla arvoilla. Yksi liukusäädin nappien tilalla.
+- **Esiasetus keventää myös Megaa ja Gigaa:** `mgPre()` lisää alhaisella esiasetuksella enintään 0,8 astetta (Low eniten, High+ ja Ultra ei mitään). Yhdistelmän pohjat `MGO_MIN`: kuvan tarkkuus ≥ 42 %, näkyvyys ≥ 55 m, hiukkaset ≥ 10 %.
+- **Hyvin yksinkertaiset asetukset (käyttäjä):** välilehdet Grafiikka → Extra-grafiikka → Mega-grafiikka. Grafiikka-sivulla heti näkyvissä esiasetus, rasitusmittari ja seitsemän tärkeintä riviä (`SET_MAIN`); muut suljetuissa osioissa (`setFold`, paikat `SET_TO`, järjestys `SET_ORD`). Yhtään asetusta ei poistettu.
+  Mega-sivulla vain valitulla tasolla toimivat osiot. **Rasitusmittari** (`gfxLoad`, 0–100) näyttää samalla asteikolla kaikkien kolmen sivun yhteisen arvion; ei muuta mitään.
+- **Kuvat:** korteissa pikkukuvat (`metsa0s.jpg`…, yhteensä 22 kt), vertailukuvat 640 px (440 → 145 kt) vasta, kun osio avataan. Sulkiessa `setFree`: esiasetuksilla alle High ja puhelimessa koko sivu puretaan muistista, muilla isot kuvat.
+- **Malmikivet Mega- ja Giga-grafiikassa ilman piikkejä (käyttäjä: "ota pois malmista piikit, ne on oudot"):** kidekimput ja rautakuutiot poistettu. Malmi on nyt kiven omassa pinnassa kiiltävinä juonina (`mgRocks` `vein`, `MG_VEIN`, varjostin `mOr`): muoto on sama sileä kivi kuin lohkareessa.
+  PÄÄTÖS: malmikiveen ei lisätä irto-osia. Tavallisen pelin yksinkertainen malli, törmäys ja louhinta ennallaan.
+- **Tarkistettu:** esiasetukset nousevat jokaisessa asetuksessa portaittain (tarkistusrivi).
+- **Yllätys: pororeki (`juhReki`, juhla.js):** keskitalven juhlan aikaan kerran yössä lyhdyin valaistu porojen vetämä reki lentää tähtitaivaan yli 46 sekunnissa. Aika maailman kellosta, joten kaikki pelaajat näkevät sen yhtä aikaa. Ei ääntä, valoa, viestiä eikä vaikutusta peliin.
+
 ### v4.77 = m0.35 (24.12., iso versio 3.0, käyttäjän pyynnöstä) – Mega-grafiikan oma valikko, luonnolliset naisen äänet, puhelimen kosketusalueet
 - **Mega-grafiikka omana välilehtenään (`js/megamenu.js`, käyttäjä: "uudelleen järjestä helpommaksi"):** neljä tasokorttia kuvineen (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga; `MGM_LV`, `megaLevel(n)`), yksi napautus riittää.
   Alla avattavat osiot (`mgmSecs`): Ennen ja jälkeen (liukuri `#mgCmp`, kuvat `img/mega/`), tekstuurien paikat, Gigan lisäasetukset, Koko kuvan efektit. Osion tila ja vierityskohta säilyvät (`MGM.open`), koko rivi on painettava. Vahvistukset ennallaan.
