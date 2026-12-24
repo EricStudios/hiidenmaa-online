@@ -358,7 +358,7 @@ function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.M
     // koivu: täsmälleen pystypuun oksat (sama asettelu, puun kierto ja koko)
     if(lay){const q=lay[i];h=q[0]*n.s;phi=q[1]+(n.rot||0);L=q[2]*n.s;tilt=q[3];}
     const b=new THREE.Group();b.add(bx(L,lay?.09*n.s:th,lay?.09*n.s:th,bm,L/2,0,0));
-    if(lm){if(n.type==='kuusi'){for(let k=0;k<3;k++){const nd=new THREE.Mesh(new THREE.ConeGeometry(L*.16,L*.42,5),lm);nd.position.x=L*(.35+k*.27);nd.rotation.z=-Math.PI/2;nd.castShadow=true;b.add(nd);}}
+    if(lm&&!(typeof gvBranch==='function'&&gvBranch(n.type,b,L))){if(n.type==='kuusi'){for(let k=0;k<3;k++){const nd=new THREE.Mesh(new THREE.ConeGeometry(L*.16,L*.42,5),lm);nd.position.x=L*(.35+k*.27);nd.rotation.z=-Math.PI/2;nd.castShadow=true;b.add(nd);}}
       else{const lf=new THREE.Mesh(new THREE.IcosahedronGeometry(L*.3,0),lm);lf.position.x=L*.85;lf.castShadow=true;b.add(lf);
 }}
     b.position.set(Math.cos(phi)*.12*n.s,h,-Math.sin(phi)*.12*n.s);b.rotation.set(0,phi,tilt);g.add(b);brs.push(b);b.userData.det=.3+rng()*.6;}
