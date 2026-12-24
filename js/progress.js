@@ -30,7 +30,7 @@ const lvlRew=L=>L<2||L>LVL_REW_MAX?{}:LVL_REW[L]||{w:LVL_W};   // v3.16 tason 30
 function lvlBon(L){const o={hp:0,stam:0,w:0};for(let i=2;i<=Math.min(LVL_REW_MAX,L||playerLevel());i++){const r=lvlRew(i);for(const k in r)o[k]+=r[k];}return o;}
 function addXp(n,why){if(!n||P.dead)return;fixFlags();const b=playerLevel(),h0=maxHp();flags.xp+=n;const a=playerLevel();if(maxHp()>h0)P.hp+=maxHp()-h0;   /* v1.20: terveyslisä heti */
   if(n>=10&&why)msg(`+${n} XP · ${why}`,'xp');
-  if(a>b){sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');
+  if(a>b){if(typeof gfiLevel==='function')gfiLevel();sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');
     for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msg(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
     for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msg(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
     if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}}

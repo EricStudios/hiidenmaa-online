@@ -70,7 +70,7 @@ function updateDrips(dt){for(let i=drips.length-1;i>=0;i--){const d=drips[i];d.v
   if(q.y<=g+.02){scene.remove(d.m);drips.splice(i,1);splat(q.x,g,q.z,.05+Math.random()*.07,d.c,10,.9);}
   else if(pointBlocked(q.x,q.y,q.z,false,true)){scene.remove(d.m);drips.splice(i,1);const l=Math.hypot(d.vx,d.vz)||1;splat(q.x-d.vx/l*.05,q.y,q.z-d.vz/l*.05,.04+Math.random()*.05,d.c,10,.9,-d.vx/l,-d.vz/l);}   // seinään tai esineen kylkeen
   else if((d.t=(d.t||0)+dt)>3){scene.remove(d.m);drips.splice(i,1);}}}
-function bleed(x,y,z,kind,size,dmg,dun,hx,hz,kb){const k=+(SET.blood??1);const C=BLEED_C[kind]||BLEED_C.blood;
+function bleed(x,y,z,kind,size,dmg,dun,hx,hz,kb){if(typeof gfiHit==='function')gfiHit(x,y,z,kind,size,dmg,hx,hz);   /* v4.75 Giga */const k=+(SET.blood??1);const C=BLEED_C[kind]||BLEED_C.blood;
   const U=SET.bloodFx&&bloodUltra()?2:1;   // v1.56: Ultra – veri lentää tuplasti rajummin ja hiukkasia 2×
   if(k&&SET.bloodFx&&(kind==='blood'||kind==='sap')&&(hx||hz)){const l=Math.hypot(hx,hz)||1,ux=hx/l,uz=hz/l,n=Math.round(clamp((4+dmg*.25)*(.6+size)*k*U,3,22*U));
     for(let i=0;i<n&&drips.length<120*U;i++){const m=new THREE.Mesh(_drGeo,dripMat(C[i%2]));m.position.set(x,y,z);scene.add(m);const sp=(1.7+clamp((kb||8)/25,0,1)*6.6)*(.55+Math.random()*.45)*(U>1?1.45:1);   /* lentomatka ~1–5 m tönäisyn mukaan */
@@ -217,6 +217,7 @@ function bossDeathAnim(m,dt){const f=m.f,g=f.g,t=m.deadT,r=Math.max(.9,m.def.r),
       lights:[],lightsOff:0,parts:null,beams:null,loot:m.bossLoot||null,lootDone:!m.bossLoot,firstLand:0,lastLand:0,landed:0,mounds:[]};
     const gl=new THREE.Mesh(new THREE.SphereGeometry(r*1.5,14,10),new THREE.MeshBasicMaterial({color:0xfff6e0,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
     gl.position.set(m.pos.x,m.pos.y+r*1.6,m.pos.z);scene.add(gl);m.da.glow=gl;}
+  const ga=typeof ftOn==='function'&&ftOn()&&!P.inDun;   /* v4.75 Giga ulkona: valo ei pala puhki, hiukkaset hoitavat hehkun */
   const D=m.da,out=1-sstep(BD.dim,BD.dim+BD.dimLen,t),pale=sstep(0,4.2,t)*out;
   // 1) kohoaa ja levittää kädet (ennen repeämistä)
   if(!D.parts){const lift=sstep(0,3.2,t)*(1.3+r*.5),sp=sstep(2.6,5.2,t),lk=kExp(2.5,dt);
@@ -231,13 +232,13 @@ function bossDeathAnim(m,dt){const f=m.f,g=f.g,t=m.deadT,r=Math.max(.9,m.def.r),
   // 2) vaaleus ja väri: kalpenee heti, tulikuolemassa tuhka, maassa multa
   const ac=D.ash?sstep(BD.dim,BD.dim+1.5,t):0,dkc=D.firstLand?sstep(D.firstLand+.5,D.firstLand+5,t):0;
   if(D.basic){const bo=(1-sstep(BD.dim,BD.dim+1.2,t))*(D.landed>=(D.parts?D.parts.length:1e9)?1-sstep(D.lastLand+BD.decay-2,D.lastLand+BD.decay,t):1);for(const b of D.basic)b.opacity=(b.userData.op0??1)*Math.max(.0,bo);}
-  for(let i=0;i<m.mats.length;i++){const mt=m.mats[i];mt.color.copy(D.col[i]).lerp(_ashC,ac).lerp(D.ash?_ashC:_soilC,dkc*.85).lerp(_whC,pale);mt.emissive.copy(D.emi[i]).multiplyScalar(1-dkc).lerp(_whC,pale*.9);}
+  for(let i=0;i<m.mats.length;i++){const mt=m.mats[i];mt.color.copy(D.col[i]).lerp(_ashC,ac).lerp(D.ash?_ashC:_soilC,dkc*.85).lerp(_whC,pale*(ga?.6:1));mt.emissive.copy(D.emi[i]).multiplyScalar(1-dkc).lerp(_whC,pale*(ga?.3:.9));}
   // 3) pinoutuvat todelliset valot + huoneen kirkastus; katoavat himmennyksessä
   if(!D.lightsOff){
     for(let j=0;j<3;j++)if(!D.lights[j]&&t>=.4+j*1.2)D.lights[j]=bossLight(m,j===0?0xfff2d8:j===1?0xffffff:new THREE.Color(col).lerp(_whC,.6).getHex(),.05,4);
-    for(let j=0;j<D.lights.length;j++){const L=D.lights[j];if(!L)continue;const a=j/3*TAU+t*.5;L.x=m.pos.x+Math.cos(a)*r*1.3;L.z=m.pos.z+Math.sin(a)*r*1.3;L.y=cy-.3+j*.4;L.i=.05+9*sstep(.4+j*1.2,2.2+j*1.2,t)*out;}
-    BOSS_GLOW=sstep(.8,4.6,t)*out;
-    if(D.glow){D.glow.material.opacity=.26*pale*(.9+.1*Math.sin(t*5));D.glow.scale.setScalar(.7+.5*pale);D.glow.position.set(m.pos.x,cy,m.pos.z);}
+    for(let j=0;j<D.lights.length;j++){const L=D.lights[j];if(!L)continue;const a=j/3*TAU+t*.5;L.x=m.pos.x+Math.cos(a)*r*1.3;L.z=m.pos.z+Math.sin(a)*r*1.3;L.y=cy-.3+j*.4;L.i=.05+(ga?.55:9)*sstep(.4+j*1.2,2.2+j*1.2,t)*out;}
+    BOSS_GLOW=sstep(.8,4.6,t)*out*(ga?.2:1);
+    if(D.glow){D.glow.material.opacity=(ga?.03:.26)*pale*(.9+.1*Math.sin(t*5));D.glow.scale.setScalar(.7+.5*pale);D.glow.position.set(m.pos.x,cy,m.pos.z);}
     if(out>.5&&Math.random()<dt*(6+18*pale))burst(m.pos.x+(Math.random()-.5)*r*2.4,cy-1+Math.random()*2,m.pos.z+(Math.random()-.5)*r*2.4,0xffffff,1,1);   // valopölyä
     if(t>BD.dim+BD.dimLen+.05){D.lightsOff=1;for(const L of D.lights)dropLightSrc(L);D.lights=[];BOSS_GLOW=0;updateLights();
       if(D.glow){scene.remove(D.glow);D.glow.material.dispose();D.glow=null;}}}
@@ -320,7 +321,7 @@ function bossDeathEnd(m){const D=m.da;if(!D||!D.boss)return;
    Lintu: kyyristynyt → suoristuu. Osuma tai säikähdys keskeyttää: loput 10× nopeammin (~0,2 s) (ponnahtaa ylös) ja tekoäly jatkaa normaalisti.
    Ei olennoille, joilla on oma nousu (Suonäkki, väijyjät, pomot), eikä valmiiksi olemassa oleville (opts.noBorn: luolat, vartijat, valikko). */
 const BORN_T=2.5,BORN_FADE=.8;
-function bornStart(m){const f=m.f;m.born=0;m.bornK=1;f.g.rotation.order='YXZ';m.bornHid=[];
+function bornStart(m){if(typeof gfiBorn==='function')gfiBorn(m);const f=m.f;m.born=0;m.bornK=1;f.g.rotation.order='YXZ';m.bornHid=[];
   f.g.traverse(o=>{if(o.isMesh&&o.visible&&!(o.material&&o.material.isMeshStandardMaterial)){o.visible=false;m.bornHid.push(o);}});   // silmät ym. vasta kun näkyvissä
   m.bornOp=m.mats.map(mt=>[mt.transparent,mt.opacity]);for(const mt of m.mats){mt.transparent=true;mt.opacity=0;mt.needsUpdate=true;}bornPose(m,0);}
 function bornEnd(m){const f=m.f;m.mats.forEach((mt,i)=>{const o=m.bornOp&&m.bornOp[i];mt.transparent=o?o[0]:false;mt.opacity=o?o[1]:1;mt.needsUpdate=true;});

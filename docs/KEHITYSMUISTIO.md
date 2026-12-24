@@ -1253,6 +1253,16 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.75 = m0.33 (24.12., iso versio 2.0) – Gigan taisteluefektit
+- **Käyttäjä:** "visuaaliset efektit ja partikkelit, esim. taistelussa, pomotaistelussa, kaikki, Giga-grafiikoissa, ota kaikki huomioon". Oma kytkin `gigaFx` (Uudet taisteluefektit) Giga-rivin alla; ilman Gigaa peli täsmälleen ennallaan.
+- **Uusi tiedosto `js/gigafight.js` (`FT`, `ftOn()`):** koukut pelin omissa funktioissa (`bleed`→`gfiHit`, `slamZone`→`gfiSlam`, `shockwave`→`gfiShock`, `spikeLineAt`→`gfiLine`/`gfiSpike`, `warnRing`→`gfiWarn`, `fireLineAdd`→`gfiFireLine`,
+  `bossRoar`→`gfiRoar`, `bornStart`→`gfiBorn`, `addXp`→`gfiLevel`, `hitMarker`→`gfiCrit`) ja luetut tilat (`m.act`, `projs`, `P.atk`, `o.sg`). **Moninpeli:** jokainen kone laskee itse, ei verkkoviestejä – vieraan nuket ja muiden pelaajien lyönnit näkyvät samoin.
+- **Tavallinen taistelu:** aseen vana metallin mukaan, kynsien kaari, osuma aineen mukaan (veri, luu, kivi, jää, usva, mahla), torjunnan kipinät, pääosuma, nuolen vana ja iskeytymä, tulinuoli ja palojälki, palaminen hiukkasliekkeinä (tulikartiot piilossa, `FT.hid`), kuolema aineen mukaan, tason nousun riimukehä.
+- **Pomot:** jokaisella oma aine `FT_EL` (kivi, jää, kalma, aarni): voima kerääntyy käsiin ennen iskua, alueiskun halkeamat, maapiikit lohkottuna kivenä, kivisade ja lohkareet, ryntäyksen pöly ja vana, riimukehä novan alla, tulilinja, raivo, nousu ja kuolema. Paineaalto taittaa kuvaa (`uSw` mega.js).
+- **Reiluus (päätös):** pelin varoitusrenkaat ja alueiskun reuna näkyvät aina samankokoisina ja yhtä kauan; halkeamien säde = vahinkosäde; tulilinjan kartiot jäävät näkyviin, koska linja tekee vahinkoa.
+- **Kalmanvartijan kuolema ulkona:** Gigassa pelin valot vaimennettu (`ga` effects.js), ettei kuva pala valkoiseksi. Tavallisessa pelissä ennallaan.
+- **Hiukkaslajit 11–13** (osumatähti, juova lentosuuntaan, liekin kieleke), `GP.N` 700 → 1200. Testit: tarkistus 2 uutta riviä, puhdastesti taistelulla (7 lisäasetusta).
+
 ### v4.74 = m0.32 (23.12., iso versio 2.0) – Giga: uudet olennot, kohteet, vesi, sää ja ulottuvuudet
 - **Käyttäjä:** miekka oikein päin, veden välähdys pois, uudet realistiset hiukkaset, omat mallit kaikille olennoille ja kohteille, sää, vesi ja ulottuvuudet uusiksi, isoimmille muutoksille omat asetukset. Kaikki uusi vain Gigaan;
   **perinteinen peli ei saa muuttua eikä mikään jäädä päälle.** Säännöt, törmäykset, osumat ja määrät samat (megatest), moninpelissä Giga ja Low samassa pelissä.

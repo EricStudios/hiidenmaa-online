@@ -1819,3 +1819,11 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 291. Moninpelitestin puolikas kaatui: vieras kuoli luonnon olentoon (v4.74, vain testi)
 - **Syy:** testin vieras seisoi metsässä ilman suojaa, Sammalhiisi kaatoi sen, ja isäntä hylkää kuolleen pyynnöt → 28 virhettä yhdestä syystä.
 - **Ratkaisu:** `nettest.mjs` ja `netfps.mjs` suojaavat pelaajat (`P.invul`) taisteluosaan asti, ja rivi "testin pelaajat elossa" kertoo syyn heti. Sama syy kaatoi ajoittain 9 riviä `tarkistus.mjs`:ssä (kalastuskohta arvotaan, joskus vartijan viereen) → suoja myös siinä. Kun monta riviä kaatuu, katso ensin `P.dead`.
+
+## 292. Hiukkasryhmä väärää ainetta: torjunta multana, tuli lastuina, taika vetenä (Giga, v4.75)
+- **Syy:** pelin `burst` kertoo aineen vain värillä, ja Giga päätteli aineen värisävystä.
+- **Ratkaisu:** `gfiBurst` (gigafight.js) tunnistaa ensin tarkan värikoodin (`h`), vasta sitten sävyn. Uusi `burst`-väri → tarkista, mihin haaraan se osuu; vesivärit listassa `FT_WET`.
+
+## 293. Kuva paloi valkoiseksi pomon kuollessa ulkona (Giga, v4.75)
+- **Syy:** kolme voimakasta valoa, `BOSS_GLOW` ja valkoinen hehku päivänvalon päälle; tarkoitettu pimeisiin saleihin.
+- **Ratkaisu:** `bossDeathAnim`: `ga` = Giga ulkona → valot ja hehku vaimennettu, hiukkaset hoitavat loiston. Uusi valoefekti → katso kuva myös keskipäivällä.

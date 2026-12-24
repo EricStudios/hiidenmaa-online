@@ -113,7 +113,7 @@ function creDistFx(v,d){const k=v.tg?tgDistK(d):creDistK(d,v.far,v.rk),now=actx.
    Pomon karjunta bossRoar(m): oikea aggro-ääni (ennen monessa kohdassa vain hiljainen sfx('roar')): Kalmanvartijan nousu/raivo/kivisade, ulottuvuuspomon raivo/kutsu/viimeinen raivo. */
 const BOSS_MUS_K=.9,CRE_TAIL=.12;
 function musOn(){try{const s=window.__mus&&window.__mus.state;return !!(s&&s.playing);}catch(e){return false;}}
-function bossRoar(m,o){if(!m||m.dead)return 0;return creSnd(m,'aggro',Object.assign({pri:3.5,key:'roar'},o||{}))||0;}
+function bossRoar(m,o){if(!m||m.dead)return 0;if(typeof gfiRoar==='function')gfiRoar(m);return creSnd(m,'aggro',Object.assign({pri:3.5,key:'roar'},o||{}))||0;}
 const CRE_PRI={idle:1,chase:2,aggro:3,hurt:4,death:5},CRE_G={idle:.75,chase:.9,aggro:1,hurt:1,death:1};
 const CRE_VK=.8,CRE_TYPE_V={metso:.6};   // v3.08 käyttäjä: metson äänet −40 %
    // v2.24 (käyttäjä): kaikki olentojen äänet 20 % hiljempaa

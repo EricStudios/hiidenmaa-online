@@ -387,7 +387,7 @@ function fireLine(m,T){T=T||TP;const R=BUILT[m.realm];if(!R)return;const A=typeo
 /* v4.52 tulilinjan kuva ja vahinkoalue; vis = vieraan näkemä isännän linja (vahinko tulee isännältä) */
 function fireLineAdd(R,mx,y,mz,a,len,vis){const sx=Math.sin(a),sz=Math.cos(a),g=new THREE.Group();
   const fl=[];for(let s=1;s<=len;s+=.5){const c=new THREE.Mesh(new THREE.ConeGeometry(.22,.9,6),(s*2)%2?MAT.flame2:MAT.flame);c.position.set(mx+sx*s+(Math.random()-.5)*.25,y+.4,mz+sz*s+(Math.random()-.5)*.25);g.add(c);fl.push(c);}
-  R.g.add(g);sfx('slam');burst(mx+sx*2,y+.3,mz+sz*2,0xff7a2a,14,5);
+  R.g.add(g);sfx('slam');if(typeof gfiFireLine==='function')gfiFireLine(mx,y,mz,a,len);burst(mx+sx*2,y+.3,mz+sz*2,0xff7a2a,14,5);
   const L={x:mx+sx*(1+len)/2,y:y+1,z:mz+sz*(1+len)/2,c:0xff7a2a,i:1.6,on:()=>true};lightSources.push(L);updateLights();
   FIRELINES.push({x0:mx+sx,z0:mz+sz,x1:mx+sx*len,z1:mz+sz*len,y,t:5,hit:false,g,fl,R,L,vis:!!vis});}
 function updateFireLines(dt){for(let i=FIRELINES.length-1;i>=0;i--){const f=FIRELINES[i];f.t-=dt;

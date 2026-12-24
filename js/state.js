@@ -405,10 +405,10 @@ const AIR_STOMP_K=.5;
 function stompDmg(d){return P.onGround||P.swim||P.flying?d:d*AIR_STOMP_K;}let _szDisc=null,_szRing=null;
 function slamZone(x,y,z,R,color=0x8ffff0){if(!_szDisc){_szDisc=new THREE.CircleGeometry(1,48);_szRing=new THREE.RingGeometry(.9,1,64);}
   const g=new THREE.Group(),md=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.32,depthWrite:false,side:THREE.DoubleSide}),mr=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}),
-    d=new THREE.Mesh(_szDisc,md),r=new THREE.Mesh(_szRing,mr);d.scale.setScalar(R);g.add(d,r);g.rotation.x=-Math.PI/2;g.position.set(x,y+.16,z);d.renderOrder=r.renderOrder=2;scene.add(g);
+    d=new THREE.Mesh(_szDisc,md),r=new THREE.Mesh(_szRing,mr);d.scale.setScalar(R);g.add(d,r);g.rotation.x=-Math.PI/2;g.position.set(x,y+.16,z);d.renderOrder=r.renderOrder=2;scene.add(g);if(typeof gfiSlam==='function')gfiSlam(x,y,z,R,color,d);   /* v4.75 Giga: halkeamat, reunarengas ennallaan */
   fx.push({obj:g,t:0,update:(f)=>{const t=f.t,gk=Math.min(1,t/SZ_GROW),k=Math.min(1,t/SZ_LIFE),e=1-(1-gk)*(1-gk);r.scale.setScalar(R*(.25+.75*e));
     md.opacity=.32*(1-k)*(1-k);mr.opacity=.95*(1-k);if(k>=1){md.dispose();mr.dispose();return true;}return false;}});}
-function shockwave(x,y,z,r,color=0x8ffff0){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.15,z);scene.add(m);fx.push({obj:m,t:0,update:(f)=>{const k=f.t/.5;m.scale.setScalar(.5+k*r);m.material.opacity=.8*(1-k);if(k>=1){m.geometry.dispose();m.material.dispose();}return k>=1;}});}   // v4.17 vapautus
+function shockwave(x,y,z,r,color=0x8ffff0){const m=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8,side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2;m.position.set(x,y+.15,z);scene.add(m);if(typeof gfiShock==='function')gfiShock(x,y,z,r,color,m);fx.push({obj:m,t:0,update:(f)=>{const k=f.t/.5;m.scale.setScalar(.5+k*r);m.material.opacity=.8*(1-k);if(k>=1){m.geometry.dispose();m.material.dispose();}return k>=1;}});}   // v4.17 vapautus
 
 /* ---------------- PROJECTILES ---------------- */
 const projs=[];
@@ -486,7 +486,7 @@ function headShot(p,pos,dt){let best=null,bd=1e9;const ax=pos.x-p.v.x*dt,ay=pos.
   return best;}
 /* v1.57: jousen osumamerkki – valkoinen X osumakohdassa, näkyy kaikkien esineiden läpi (depthTest pois), 0,28 s, ei animaatiota */
 let _hmTex=null,_hmTexR=null;const hitMarks=[];
-function hitMarker(x,y,z,head){const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.lineCap='round';
+function hitMarker(x,y,z,head){if(head&&typeof gfiCrit==='function')gfiCrit(x,y,z);const mk=col=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.lineCap='round';
     for(const [w,cc] of [[11,'rgba(0,0,0,.55)'],[6,col]]){g.strokeStyle=cc;g.lineWidth=w;g.beginPath();for(const [a,b,c2,d] of [[12,12,26,26],[52,12,38,26],[12,52,26,38],[52,52,38,38]]){g.moveTo(a,b);g.lineTo(c2,d);}g.stroke();}
     return new THREE.CanvasTexture(c);};
   if(!_hmTex)_hmTex=mk('#ffffff');if(!_hmTexR)_hmTexR=mk('#ff3a2a');   // v1.77: pääosuma punaisella
