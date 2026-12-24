@@ -20,6 +20,9 @@ function gpMesh(i){if(GP.m[i])return GP.m[i];const g=new THREE.BufferGeometry(),
       else if(k<4.5){a=smoothstep(.62,.9,r)*(1.-smoothstep(.9,1.,r))*.8+(1.-smoothstep(.08,.24,length(p-vec2(-.35,.4))))+.06*step(r,.9);}
       else if(k<5.5){float n=n2(q*1.7+vS.z*7.+uT*.15)*.6+n2(q*3.9-uT*.2+vS.z*3.)*.4;a=smoothstep(1.,.15,r)*smoothstep(.25,.75,n);}
       else if(k<6.5){float f=.25+.75*abs(sin(uT*11.+vS.z*9.));vec2 w=vec2(abs(p.x)/f,p.y);float u=length((w-vec2(.42,.28))*vec2(1.25,1.5)),d=length((w-vec2(.33,-.32))*vec2(1.7,1.8));a=max(1.-smoothstep(.5,.56,u),1.-smoothstep(.5,.56,d));float bd=1.-smoothstep(.05,.09,length(vec2(p.x,p.y*.18)));col=mix(col*(1.-.75*smoothstep(.36,.5,min(u,d))),vec3(.06),bd);a=max(a,bd*step(abs(p.y),.5));}
+      else if(k>9.5){float e=1.-smoothstep(.7,1.,r);a=e;col*=.62+.55*smoothstep(-.8,.7,p.y);col+=vec3(.55)*pow(max(0.,1.-length(p-vec2(-.3,.38))*2.6),2.)*max(max(col.r,col.g),col.b);}   /* pisara: kiilto */
+      else if(k>8.5){float g=atan(q.y,q.x),w=.72+.14*sin(g*3.+vS.z)+.1*sin(g*5.+vS.z*3.);a=1.-smoothstep(w-.08,w,r);col*=.55+.6*smoothstep(-.7,.7,p.y)+.16*(n2(q*4.+vS.z)-.5);}   /* murikka */
+      else if(k>7.5){float w=.17*(1.-.6*smoothstep(.2,1.,abs(q.y)))*(.8+.4*n2(vec2(q.y*4.,vS.z*5.)));a=(1.-smoothstep(w-.05,w,abs(q.x)))*step(abs(q.y),.96);col*=.72+.5*step(0.,q.x)+.2*(n2(q*vec2(14.,2.)+vS.z)-.5);}   /* sälö */
       else{float w=mix(.16,.02,p.y*.5+.5);a=(1.-smoothstep(w*.4,w,abs(p.x)))*(1.-abs(p.y))*1.3;}
       a*=smoothstep(0.,vG.y*.3+.01,vG.x+p.y*vG.y*.5);gl_FragColor=vec4(col,clamp(a,0.,1.)*vC.a);}`});
   const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=3+i;o.raycast=()=>{};o.visible=false;scene.add(o);return GP.m[i]=o;}
@@ -27,14 +30,14 @@ function gpMesh(i){if(GP.m[i])return GP.m[i];const g=new THREE.BufferGeometry(),
 function gp(o){const L=GP.L[o.add?1:0];if(L.length>=GP.N)return null;o.t=0;o.vx=o.vx||0;o.vy=o.vy||0;o.vz=o.vz||0;o.r=o.r??_gfR()*6.28;o.ph=_gfR()*6.28;if(o.s1==null)o.s1=o.s;L.push(o);return o;}
 function gpTick(dt){const h=GIGA.on&&GIGA.h?GIGA.h:renderer.getDrawingBufferSize(_gz).y;GP.U.uPS.value=h*.5*camera.projectionMatrix.elements[5];GP.U.uFog.value.set(scene.fog.near+(scene.fog.far-scene.fog.near)*.25,scene.fog.far);GP.U.uT.value=(GP.U.uT.value+dt)%1000;
   for(let i=0;i<2;i++){const L=GP.L[i];if(!L.length){if(GP.m[i])GP.m[i].visible=false;continue;}const m=gpMesh(i),A=m.geometry.attributes,p=A.position.array,c=A.aC.array,s=A.aS.array,gg=A.aG.array,wx=WIND.x*WIND.spd,wz=WIND.z*WIND.spd;
-    for(let j=L.length-1;j>=0;j--){const o=L[j];o.t+=dt;if(o.t>=o.life||o.fl!==undefined&&o.y<o.fl){L[j]=L[L.length-1];L.pop();}}
+    for(let j=L.length-1;j>=0;j--){const o=L[j];o.t+=dt;if(o.fl!==undefined&&o.y<o.fl&&o.t<o.life){if(o.bn>0&&o.vy<-1.1){o.y=o.fl;o.vy*=-gfN(.22,.42);o.vx*=.55;o.vz*=.55;o.rv*=.6;o.bn--;continue;}if(o.st){o.y=o.fl;o.vx=o.vy=o.vz=o.gr=o.rv=o.sw=o.w=0;o.fl=undefined;continue;}if(o.hit)o.hit(o);o.t=o.life;}if(o.t>=o.life){L[j]=L[L.length-1];L.pop();}}
     for(let j=0;j<L.length;j++){const o=L[j],d=o.dr?Math.exp(-o.dr*dt):1;o.vx*=d;o.vy=o.vy*d-(o.gr||0)*dt;o.vz*=d;let sx=0,sy=0,sz=0;if(o.sw){sx=Math.sin(o.t*2.1+o.ph)*o.sw;sy=Math.sin(o.t*1.3+o.ph*2)*o.sw*.4;sz=Math.cos(o.t*1.7+o.ph*3)*o.sw;}const w=o.w||0;o.x+=(o.vx+sx+wx*w)*dt;o.y+=(o.vy+sy)*dt;o.z+=(o.vz+sz+wz*w)*dt;o.r+=(o.rv||0)*dt;
       const u=o.t/o.life,fi=o.in??.12,k=(u<fi?u/fi:1)*(1-sstep(.55,1,u)),tw=o.tw?.55+.45*Math.sin(o.t*o.tw+o.ph):1;p[j*3]=o.x;p[j*3+1]=o.y;p[j*3+2]=o.z;c[j*4]=o.c[0];c[j*4+1]=o.c[1];c[j*4+2]=o.c[2];c[j*4+3]=(o.a??1)*k*tw;s[j*3]=lerp(o.s,o.s1,u);s[j*3+1]=o.k||0;s[j*3+2]=o.r;gg[j]=o.g===undefined?99:o.y-o.g;}
     for(const k in A)A[k].needsUpdate=true;m.geometry.setDrawRange(0,L.length);m.visible=L.length>0;}}
 function gpClear(){for(const L of GP.L)L.length=0;for(const m of GP.m)if(m)m.visible=false;}
 /* Mega-tekstuurit: iskun, osuman ja putoamisen pöly (state.js burst) – sirujen lisäksi samanvärinen pölyhäive, kivestä kipinä, vedestä hieno sumu */
 const _gfC=new THREE.Color();
-function gpBurst(x,y,z,color,n,sp){if(MEGA.lvl<2)return;_gfC.set(color);const c=[_gfC.r,_gfC.g,_gfC.b],M=Math.max(...c),m=Math.min(...c),wet=c[2]>=c[0]*1.02&&M>.6,red=c[0]>2.2*Math.max(c[1],c[2]),grey=M-m<.09&&M<.62&&M>.2,q=Math.min(6,1+n*.3|0);
+function gpBurst(x,y,z,color,n,sp){if(MEGA.lvl<2)return;_gfC.set(color);if(MEGA.lvl>2&&gaBurst(x,y,z,[_gfC.r,_gfC.g,_gfC.b],n,sp))return;const c=[_gfC.r,_gfC.g,_gfC.b],M=Math.max(...c),m=Math.min(...c),wet=c[2]>=c[0]*1.02&&M>.6,red=c[0]>2.2*Math.max(c[1],c[2]),grey=M-m<.09&&M<.62&&M>.2,q=Math.min(6,1+n*.3|0);
   for(let i=0;i<q;i++)gp({x:x+gfN(-.15,.15),y:y+gfN(-.05,.15),z:z+gfN(-.15,.15),vx:gfN(-.3,.3)*sp,vy:gfN(.05,.35)*sp,vz:gfN(-.3,.3)*sp,life:gfN(.5,1.2),s:gfN(.12,.25),s1:gfN(.5,1)*(red?.4:1),c:wet?[.9,.95,1]:[c[0]*.9+.08,c[1]*.9+.08,c[2]*.9+.08],a:red?.3:wet?.28:.24,k:5,dr:2.6,w:.12});
   if(grey)for(let i=0;i<Math.min(7,n);i++)gp({x,y,z,vx:gfN(-1,1)*sp,vy:gfN(.1,1.1)*sp,vz:gfN(-1,1)*sp,life:gfN(.18,.45),s:.05,s1:.015,c:[1,.72,.32],a:1,k:1,add:1,gr:9,in:0});
   if(wet)for(let i=0;i<Math.min(8,n);i++)gp({x,y,z,vx:gfN(-.7,.7)*sp,vy:gfN(.5,1.3)*sp,vz:gfN(-.7,.7)*sp,life:gfN(.35,.7),s:.05,s1:.03,c:[.9,.96,1],a:.75,k:0,gr:9.8,in:0});}
@@ -179,7 +182,7 @@ function gfUniforms(dt){const U=MGU,d=U.uMgDt.value,g=GX.rl&&GR[P.realm||'dun'],
    const F=u.uFg.value,q=u.uFp.value,k2=kExp(P.inDun?3:.8,dt),fg=g?g.fg:[0,0,0,0];if(g){F.set(fg[0],fg[1],fg[2],lerp(F.w,fg[3],k2));q.set(lerp(q.x,P.pos.y,Math.abs(q.x-P.pos.y)>4?1:kExp(2,dt)),g.fh,22);}else if(GX.wx&&!(CAM_UW>0)){const C=scene.fog.color;F.set(C.r*1.04,C.g*1.04,C.b*1.04,lerp(F.w,GX.mist||0,k2));q.set(GX.my,2.1,46);}else F.w=0;u.uVg.value=lerp(u.uVg.value,g?.62+.12*Math.sin(playTime*.55):0,kExp(1.2,dt));}}
 let _gfMt=0;
 /* Gigasta pois (mega.js megaApply, kaikki tasot): tavallinen peli täsmälleen ennalleen heti, ei vasta seuraavassa ruudussa */
-function gfOff(){gsOff();if(GX.rainM)GX.rainM.visible=false;rain.material.visible=true;for(const k of ['au','rb','sh','cu'])if(GX[k])GX[k].visible=false;GX.eyes=null;GX.wx=GX.uw=GX.rl=false;if(megaLvl()<2)gpClear();}
-function gfTick(dt){gsTick(dt);const g=MEGA.lvl>=3,m2=MEGA.lvl>=2;if(!m2){if(GP.L[0].length+GP.L[1].length||GX.rainM&&GX.rainM.visible||!rain.material.visible){gpClear();if(GX.rainM)GX.rainM.visible=false;rain.material.visible=true;}if(GX.au)GX.au.visible=false;if(GX.rb)GX.rb.visible=false;if(GX.sh)GX.sh.visible=false;if(GX.cu)GX.cu.visible=false;GX.eyes=null;return;}
+function gfOff(){gsOff();gaOff();if(GX.rainM)GX.rainM.visible=false;rain.material.visible=true;for(const k of ['au','rb','sh','cu'])if(GX[k])GX[k].visible=false;GX.eyes=null;GX.wx=GX.uw=GX.rl=false;if(megaLvl()<2)gpClear();}
+function gfTick(dt){gsTick(dt);gaTick(dt);const g=MEGA.lvl>=3,m2=MEGA.lvl>=2;if(!m2){if(GP.L[0].length+GP.L[1].length||GX.rainM&&GX.rainM.visible||!rain.material.visible){gpClear();if(GX.rainM)GX.rainM.visible=false;rain.material.visible=true;}if(GX.au)GX.au.visible=false;if(GX.rb)GX.rb.visible=false;if(GX.sh)GX.sh.visible=false;if(GX.cu)GX.cu.visible=false;GX.eyes=null;return;}
   if(g||GX.wx||GX.uw||GX.rl){gfWeather(dt);gfWater(dt);gfRealm(dt);gfUniforms(dt);if(!g){GX.wx=GX.uw=GX.rl=false;}}
   if(g&&state==='play')for(const m of mobs){if(!m.sk)continue;geTick(m);if(dist2(m.pos.x,m.pos.z,camera.position.x,camera.position.z)<1600)gfMob(m,dt);}gpTick(dt);}

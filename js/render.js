@@ -295,7 +295,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK;uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
+    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK,uRgN,uRgR;uniform vec4 uRg[14];uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
       #include <fog_pars_fragment>
       float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -311,6 +311,10 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         #ifdef LOWPOLY
         N=normalize(cross(dFdx(vW),dFdy(vW)));if(N.y<0.)N=-N;   /* tasaiset tahkot */
         #endif
+        /* v4.74 Giga (gigaact.js): renkaat liikkujista ja läiskähdyksistä sekä sadepisaroista; tavallisesti 0 = ei mitään */
+        if(uRgN+uRgR>0.){vec2 rn=vec2(0.);if(uRgN>0.)for(int i=0;i<14;i++){vec4 R0=uRg[i];if(R0.z>3.4)continue;vec2 q=vW.xz-R0.xy;float l=length(q),f=R0.z*1.25+.12,w=.16+R0.z*.12,e=(l-f)/w;if(abs(e)>4.)continue;rn+=q/max(l,.02)*sin((l-f)*mix(26.,11.,clamp(R0.z*.4,0.,1.)))*exp(-e*e*.45)*R0.w*(1.-R0.z/3.4)*.62;}
+          if(uRgR>0.&&cd<34.)for(int i=0;i<3;i++){vec2 q=vW.xz*(1.15+float(i)*.62)+float(i)*5.3,c0=floor(q);float t0=uT*1.25+hs(c0+float(i)*9.1),k0=floor(t0),a0=t0-k0;vec2 f0=fract(q)-.5-(vec2(hs(c0+k0*3.3),hs(c0+k0*7.7))-.5)*.55;float l=length(f0),b0=l-a0*.42;rn+=normalize(f0+1e-3)*sin(b0*58.)*(1.-smoothstep(0.,.08,abs(b0)))*(1.-a0)*(1.-a0)*min(uRgR,1.)*.55*(1.-cd/34.);}
+          N=normalize(N+vec3(-rn.x,0.,-rn.y));}
         float shore=smoothstep(0.,.35,d);
         if(!gl_FrontFacing){vec3 up=mix(uShal*1.7,uSkyHor,.25)*(uAmbC+uSunC*.35);float ct=clamp(dot(-V,N),0.,1.),w=smoothstep(.52,.74,ct);   /* v4.74: ylhäällä (ikkuna w) pinnan läpi näkee – sama peitto kaikilla grafiikoilla */
           #ifndef LOWPOLY
