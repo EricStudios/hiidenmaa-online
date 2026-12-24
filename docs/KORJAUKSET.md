@@ -1799,3 +1799,15 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 286. Gigan ohennettu seinä: sauman läpi näkyi ulos (v4.74)
 - **Syy:** kiven ja puun reunoja kavennettiin joka suuntaan, joten vierekkäisten osien väliin jäi rako.
 - **Ratkaisu:** rakennusosa ohenee vain paksuussuunnassa (`goBox`, `S[a]>mn*1.6` → ei muutosta). Sama uniform-nimi kahdessa varjostinlisäyksessä kaataa materiaalin: Gigan omat nimet aina `uMg`-alkuisia.
+
+## 287. Gigan veri, usva tai läiskä näkyi haaleana verhona koko kuvassa (v4.74)
+- **Syy:** `new THREE.Vector4()` on oletuksena (0,0,0,**1**): usvan tiheys oli 1, kunnes ensimmäinen päivitys asetti sen.
+- **Ratkaisu:** uniformin alkuarvo aina näkyviin: `new THREE.Vector4(0,0,0,0)`.
+
+## 288. Uusi globaali nimi rikkoi rakentamisen (v4.74)
+- **Syy:** taivaan tila nimettiin `GS`:ksi, joka on jo ruudukon askel. Kaikki tiedostot jakavat saman nimiavaruuden.
+- **Ratkaisu:** tarkista uusi ylimmän tason nimi ennen käyttöä (`grep -nw NIMI js/*.js`); Gigan etuliitteet `gv`/`GV` puut, `gs`/`GSK` taivas, `ga`/`GA` toiminnot.
+
+## 289. Esine putosi veteen ilman läiskähdystä (v4.74)
+- **Syy:** raja oli pinnan alla (−0,06 m), mutta kelluva esine jää pintaan.
+- **Ratkaisu:** esineelle (`o.mesh`) oma raja pinnan yläpuolella ja väljempi raja poistumiselle (`gaTrack`).

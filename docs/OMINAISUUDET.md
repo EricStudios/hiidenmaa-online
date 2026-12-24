@@ -1714,8 +1714,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Gigan lisäasetukset (v4.74, oletus päällä Gigan kanssa, jokainen erikseen pois):**
   - *Uudet olennot:* jokaisella eläimellä, hirviöllä ja pomolla oma malli (lihakset, turkki, luut, lohkareet), kiiltävät silmät, hehkuvat silmät niillä, joilla ne ovat, pomoilla omat hiukkaset, kylmässä hengityshöyry.
   - *Uudet luonnon ja esineiden mallit:* aluskasvit alueen mukaan (kukat, saniaiset, kanervat, jäkälä, kaislat, levät), lohkottu kivi ja veistetty puu rakennuksissa ja raunioissa.
-  - *Uusi vesi:* valon kuviot pohjassa, valokeilat, hiukkaset ja värin vaimeneminen veden alla, elävä pinta myös alhaalta katsottuna.
-  - *Uusi sää:* sadejuovat ja roiskeet, lätäköt ja märät pinnat (kastuu alle minuutissa, kuivuu parissa minuutissa), lumi- ja huurrepeite, aamu-usva, pehmeät pilvet, lentävät lehdet, revontulet, tähdenlennot, hillitty sateenkaari sateen jälkeen.
+  - *Puut ja metsä:* havu- ja lehtioksat oikeina oksina, saniaisia, heinää, varpuja ja sammalta; kaatuva puu pudottaa neulasia ja nostaa pölyn.
+  - *Toiminnot:* puun sälöt, multa ja kivensirut pomppivat ja jäävät hetkeksi maahan, veri roiskuu ja kuivuu (sade huuhtoo), hautakivi nousee mullan keskeltä.
+  - *Uusi vesi:* renkaat, läiskähdykset ja vana uijista, olennoista, nuolista ja pudotetuista esineistä (myös muiden pelaajien), sadepisarat pinnassa, valon kuviot pohjassa, valokeilat, hiukkaset ja värin vaimeneminen veden alla, elävä pinta myös alhaalta katsottuna.
+  - *Uusi sää:* sadejuovat ja roiskeet, lätäköt ja märät pinnat (kastuu alle minuutissa, kuivuu parissa minuutissa), lumi- ja huurrepeite, aamu-usva, pilvet ja taivas säätilan mukaan, haarautuvat salamat, valonsäteet ja valoisuus vaihtelevat päivän ja kellonajan mukaan, lentävät lehdet, revontulet, tähdenlennot, hillitty sateenkaari sateen jälkeen.
   - *Uudet ulottuvuudet:* ei vaaleita sumupalloja; tumma lattiausva, vilkkuvat silmät pimeässä, ohi liukuva varjo, variseva pöly, jäljet, ketjut, juuret ja jääpuikot.
   - Kaikki ovat vain ulkonäköä: ei törmäyksiä, ei poimittavaa, ei vaikutusta olentoihin, ja sama puhelimessa. Pois kytkettynä peli näyttää täsmälleen samalta kuin ennen.
 - **Vesi (v4.74, kaikki tasot):** sukeltaessa ja noustessa näkymä ei välähdä, ja veden alta näkee pinnan läpi hieman ylös.

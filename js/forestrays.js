@@ -176,7 +176,7 @@ function fraysTick(dt,sd){const on=SET.forestRays===true&&!P.inDun&&(state==='pl
       if(FR.iD.array[j]!==dv){FR.iD.array[j]=dv;dirty=true;}
       for(let q=0;q<4;q++){if(B[j*4+q]!==vals[q]){B[j*4+q]=vals[q];dirty=true;}if(Pp[j*4+q]!==pv[q]){Pp[j*4+q]=pv[q];dirty=true;}if(Cc[j*4+q]!==cv[q]){Cc[j*4+q]=cv[q];dirty=true;}}}}
   if(dirty){FR.iB.needsUpdate=FR.iP.needsUpdate=FR.iA.needsUpdate=FR.iC.needsUpdate=FR.iD.needsUpdate=true;}
-  FR.dark=lerp(FR.dark,FR.fly>0?1:FR.darkT,kExp(FR_DK_T,dt));FR.U.uK.value=FR.k*FR_A*(typeof megaLvl==='function'&&megaLvl()>=2?1.35:1)*lerp(FR_OPEN,1+FR_DK,FR.dark);if(scene.fog)FR.U.uFog.value.set(scene.fog.near,scene.fog.far);FR.U.uTime.value=typeof playTime==='number'?playTime:0;   // v4.25 pimeässä kirkkaampi
+  FR.dark=lerp(FR.dark,FR.fly>0?1:FR.darkT,kExp(FR_DK_T,dt));FR.U.uK.value=FR.k*FR_A*(typeof megaLvl==='function'&&megaLvl()>=2?1.35:1)*(typeof GSK!=='undefined'&&GSK.on?clamp(GSK.mood.ray,.35,1.5):1)*lerp(FR_OPEN,1+FR_DK,FR.dark);if(scene.fog)FR.U.uFog.value.set(scene.fog.near,scene.fog.far);FR.U.uTime.value=typeof playTime==='number'?playTime:0;   // v4.25 pimeässä kirkkaampi
   FR.U.uR.value.set(FR_RANGE-FR_EDGE+FR.fly,FR_RANGE+FR.fly);FR.U.uPl.value.set(P.pos.x,P.pos.y+1,P.pos.z);   // piirtomatka (DEV-lennossa + korkeus)
   FR.U.uCol.value.setRGB(1,.8,.48).lerp(sun.color,.3);FR.U.uCol2.value.setRGB(1,.97,.9).lerp(sun.color,.12);
   FR.mesh.visible=FR.k>.003&&mx>.004;}

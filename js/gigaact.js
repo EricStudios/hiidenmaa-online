@@ -57,8 +57,8 @@ function gaTreeHit(n,a,H){if(!gaOn()||dist2(n.x,n.z,camera.position.x,camera.pos
 /* ================= VESI: RENKAAT, LÄISKÄHDYS, VANA ================= */
 function gaRing(x,z,s){const v=GA.U.uRg.value[GA.ri++%GA.N];v.set(x,z,0,s);}
 /* k 0,15 = kivi, 0,4 = esine, 1 = hahmo hyppää, 1,6 = iso olento */
-function gaSplash(x,z,k){const wy=water.position.y+waveAt(x,z),l=gaL(),c=[.82*l,.9*l,.95*l],q=Math.sqrt(k),n=(7+k*30)*gaK();gaRing(x,z,Math.min(1.5,.35+k));GA.q.push({t:.22,x,z,k});
-  for(let i=0;i<n;i++){const a=i/n*6.28+gfN(-.2,.2),v=gfN(.7,1.5)*q;gp({x:x+Math.cos(a)*.16*q,y:wy+.02,z:z+Math.sin(a)*.16*q,vx:Math.cos(a)*v,vy:gfN(1.6,3.9)*q,vz:Math.sin(a)*v,life:1.6,s:gfN(.03,.08)*(.6+q*.5),s1:.03,c,a:.85,k:10,gr:9.8,in:0,fl:wy-.02,hit:_gfR()<.12?gaTiny:null});}
+function gaSplash(x,z,k){const wy=water.position.y+waveAt(x,z),l=gaL(),c=[.82*l,.9*l,.95*l],q=Math.sqrt(k),n=(12+k*46)*gaK();gaRing(x,z,Math.min(1.5,.35+k));GA.q.push({t:.22,x,z,k});
+  for(let i=0;i<n;i++){const a=i/n*6.28+gfN(-.2,.2),v=gfN(.7,1.5)*q;gp({x:x+Math.cos(a)*.16*q,y:wy+.02,z:z+Math.sin(a)*.16*q,vx:Math.cos(a)*v,vy:gfN(1.6,3.9)*q,vz:Math.sin(a)*v,life:1.6,s:gfN(.014,.05)*(.6+q*.5),s1:.016,c,a:.8,k:10,gr:9.8,in:0,fl:wy-.02,hit:_gfR()<.12?gaTiny:null});}
   for(let i=0;i<2+k*3;i++)gp({x:x+gfN(-.2,.2)*q,y:wy+.15,z:z+gfN(-.2,.2)*q,vx:gfN(-.7,.7)*q,vy:gfN(.5,1.7)*q,vz:gfN(-.7,.7)*q,life:gfN(.5,1),s:.2*q,s1:1.1*q,c,a:.24,k:5,dr:2,w:.1,in:.05});
   for(let i=0;i<3+k*4;i++){const a=gfN(0,6.28),d=gfN(.05,.5)*q;gp({x:x+Math.cos(a)*d,y:wy+.03,z:z+Math.sin(a)*d,vx:Math.cos(a)*.35,vz:Math.sin(a)*.35,life:gfN(1.2,2.6),s:.1*q,s1:.3*q,c,a:.16,k:5,dr:1,in:.1});}
   if(CAM_UW>0)for(let i=0;i<14*q;i++)gp({x:x+gfN(-.3,.3)*q,y:wy-gfN(.1,1.4)*q,z:z+gfN(-.3,.3)*q,vy:gfN(.3,.9),life:gfN(.7,1.8),s:gfN(.03,.1),c:[.8,.95,1],a:.8,k:4,sw:.25});}

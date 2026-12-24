@@ -4,7 +4,7 @@
    Kaikki lasketaan yhteisistä luvuista (päivän numero, sää, kellonaika, salaman paikka) → sama taivas kaikilla ilman verkkoviestejä.
    VAIN ULKONÄKÖ: sää, auringon valo, sumun etäisyys ja pimeys ovat pelin omat. Pois päältä tavalliset pilvet palaavat heti (gsOff). */
 'use strict';
-const GSK={tex:null,D:null,S:256,m:null,t:null,on:false,w:[0,0],cov:.2,st:0,ci:.4,fl:0,fo:0,fd:new THREE.Vector3(0,.5,1),b:null,bg:null,sc:0,mood:{ray:1,gr:[1,1,1]}};
+const GSK={tex:null,D:null,S:256,m:null,t:null,on:false,w:[0,0],cov:.2,st:0,ci:.4,fl:0,fo:0,fd:new THREE.Vector3(0,.5,1),b:null,bg:null,sc:0,mood:{ray:1,gr:[1,1,1]},hid:new Set()};
 /* saumaton pilvikohina: R = pehmeä, G = kuohkea (kerran, noin 60 ms) */
 function gsTex(){if(GSK.tex)return GSK.tex;const S=GSK.S,Q=mgNoiseP(5151),A=[new Float32Array(S*S),new Float32Array(S*S)];for(let y=0;y<S;y++)for(let x=0;x<S;x++){const u=x/S,v=y/S,i=y*S+x;A[0][i]=Q.f(u*5,v*5,5,5,6);A[1][i]=(1-Math.min(1,Q.w(u*7,v*7,7)[0]))*.6+(1-Math.min(1,Q.w(u*16+3,v*16,16)[0]))*.27+(1-Math.min(1,Q.w(u*37+5,v*37,37)[0]))*.13;}
   const D=new Uint8Array(S*S*4);A.forEach((a,c)=>{let m=0,s=0;for(const v of a)m+=v;m/=a.length;for(const v of a)s+=(v-m)**2;s=Math.sqrt(s/a.length);for(let i=0;i<a.length;i++)D[i*4+c]=clamp(.5+(a[i]-m)/s*.18,0,1)*255;});for(let i=0;i<S*S;i++)D[i*4+3]=255;
@@ -43,7 +43,7 @@ function gsMood(dt,sd){const M=GSK.mood,k=kExp(.5,dt),lo=1-sstep(.18,.62,sd.y),w
   const L=lightK,du=GSK.du||0,ov=sstep(.55,.95,GSK.cov),v=(gsDay(2)-.5)*.09,ex=1+L*(v+.05*(1-GSK.sc)*(1-ov)-.05*GSK.sc-.04*ov);   /* yöllä 1: pimeä pysyy yhtä pimeänä kaikilla grafiikoilla */
   const w=(gsDay(3)-.5)*.05*L+du*.075*(1-ov),cl=ov*L*.03;M.gr[0]=lerp(M.gr[0],ex*(1+w-cl),k);M.gr[1]=lerp(M.gr[1],ex*(1+w*.12),k);M.gr[2]=lerp(M.gr[2],ex*(1-w*1.1+cl),k);}
 const _gsV=new THREE.Vector3(),_gsC=new THREE.Color();
-function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(GSK.on)gsOff();GSK.on=false;if(GSK.bg)gsBoltFree();return;}gsMake();const U=GSK.U,c=camera.position,first=!GSK.on;GSK.on=true;
+function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(GSK.on||GSK.hid.size)gsOff();GSK.on=false;if(GSK.bg)gsBoltFree();return;}gsMake();const U=GSK.U,c=camera.position,first=!GSK.on;GSK.on=true;
   const sd=_gsV.copy(sun.position).sub(sun.target.position).normalize(),el=SKY_U.uSun.value.y,L=lightK,dk=Math.min(1,wDark/.65);
   /* peitto: sää, pilvipäivät ja päivän pilvimatto kuten tavallisessa pelissä; vaihtuu hitaasti */
   const tc=clamp(Math.max((wCloud-.02)*(.35+.65*cloudDayK),deckRnd*.8,wDark*1.55,Math.min(1,wRain*2)*.92)+(gsDay(5)-.5)*.16*(1-wDark),.03,1),k=first?1:kExp(.22,dt);GSK.cov=lerp(GSK.cov,tc,k);GSK.st=lerp(GSK.st,sstep(.28,.62,wDark),k);GSK.ci=lerp(GSK.ci,(.15+.85*gsDay(7))*(1-sstep(.5,.9,GSK.cov)),k);
@@ -53,11 +53,11 @@ function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(
   U.uL.value.setRGB(.055,.07,.1).lerp(_gsC.setRGB(.97,.97,.96),L);if(du>0)U.uL.value.lerp(_gsC.setRGB(1,.62,.4),du*.72);U.uL.value.lerp(_gsC.setRGB(.44*L+.03,.47*L+.035,.5*L+.05),dk*.9);U.uS.value.setRGB(.022,.028,.045).lerp(_gsC.setRGB(.5,.56,.65),L);if(du>0)U.uS.value.lerp(_gsC.setRGB(.36,.27,.38),du*.6);U.uS.value.lerp(_gsC.setRGB(.13*L+.012,.15*L+.015,.18*L+.024),dk*.92);
   const m=(1-aarniK*.5)*(1-moorK*.35);U.uL.value.multiplyScalar(m);U.uS.value.multiplyScalar(m);U.uSunC.value.copy(sun.color);U.uGl.value=SKY_U.uGlow.value*L;
   /* salama: pilven välke (flash = pelin oma ajoitus) ja haarautuva isku pelin salaman paikassa */
-  if(boltGrp&&boltGrp!==GSK.b){GSK.b=boltGrp;gsBolt(boltGrp);}if(boltGrp)boltGrp.visible=false;
+  if(boltGrp&&boltGrp!==GSK.b){GSK.b=boltGrp;gsBolt(boltGrp);}if(boltGrp)gsHide(boltGrp);
   if(flash>GSK.fo+.1&&!GSK.bg){const r=mulberry32((Math.round(playTime*3)*7919)>>>0),a=Math.atan2(camera.getWorldDirection(_gsV2).x,_gsV2.z)+(r()-.5)*2.4,e=.18+r()*.4;GSK.fd.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));GSK.ft=0;}GSK.fo=flash;
   GSK.ft=(GSK.ft??9)+dt;const T=GSK.ft,fk=T<.9?Math.max(Math.exp(-T*13),T>.11?.8*Math.exp(-(T-.11)*11):0,T>.29?.6*Math.exp(-(T-.29)*7):0):0;U.uFl.value=fk*(.35+.65*Math.min(1,GSK.cov*1.2));
   if(GSK.bg){const B=GSK.bg,u=B.material.uniforms;B.userData.t+=dt;const t=B.userData.t;u.uG.value=Math.min(1,t/.05);u.uK.value=t<.05?.5:Math.max(Math.exp(-(t-.05)*9),t>.16?.85*Math.exp(-(t-.16)*9):0,t>.33?.7*Math.exp(-(t-.33)*6):0);if(t>.95)gsBoltFree();}
-  GSK.m.visible=GSK.t.visible=true;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)q.visible=false;cloudDeck.visible=false;stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);if(stars.material.opacity<.01)stars.visible=false;
+  GSK.m.visible=GSK.t.visible=true;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)gsHide(q);gsHide(cloudDeck);stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);if(stars.material.opacity<.01)gsHide(stars);
   gsMood(dt,sd);const q=1-.8*GSK.sc;RAYS.k*=q;RAYS.kf*=q;}
 const _gsV2=new THREE.Vector3();
 /* salama: murtoviiva puolitetaan 6 kertaa, haarat lyhenevät ja himmenevät; nauha katsojaa kohti, ydin ja hehku samassa varjostimessa. Muoto salaman paikasta → sama kaikilla. */
@@ -71,4 +71,6 @@ function gsBolt(g){gsBoltFree();const M=g.children;if(!M.length)return;const a=M
   const o=GSK.bg=new THREE.Mesh(G,m);o.frustumCulled=false;o.renderOrder=3;o.raycast=()=>{};o.userData.t=0;scene.add(o);GSK.fd.copy(top).sub(c).normalize();if(GSK.fd.y<.12)GSK.fd.y=.12;GSK.ft=0;
   if(dist<170&&typeof gp==='function'){for(let i=0;i<34;i++)gp({x:bot.x,y:bot.y+.2,z:bot.z,vx:gfN(-9,9),vy:gfN(3,14),vz:gfN(-9,9),life:gfN(.5,1.4),s:.16,s1:.03,c:[1,.86,.6],a:1,k:1,add:1,gr:9.8,in:0});for(let i=0;i<9;i++)gp({x:bot.x+gfN(-1,1),y:bot.y+.3,z:bot.z+gfN(-1,1),vx:gfN(-1,1),vy:gfN(1,2.6),vz:gfN(-1,1),life:gfN(3,5),s:1.4,s1:6,c:[.42,.42,.44],a:.34,k:5,dr:.6,w:.5});}}
 function gsBoltFree(){const o=GSK.bg;if(!o)return;scene.remove(o);o.geometry.dispose();o.material.dispose();GSK.bg=null;}
-function gsOff(){GSK.on=false;if(GSK.m)GSK.m.visible=GSK.t.visible=false;gsBoltFree();stars.renderOrder=0;GSK.mood.ray=1;GSK.mood.gr=[1,1,1];}
+/* piilotetut pelin osat muistiin: poiskytkentä palauttaa ne heti (myös tauolla, jolloin environment ei päivity) */
+const gsHide=o=>{if(o.visible){GSK.hid.add(o);o.visible=false;}};
+function gsOff(){if(GSK.hid.size&&!P.inDun&&!(CAM_UW>0)){for(const o of GSK.hid)o.visible=true;GSK.hid.clear();}GSK.on=false;if(GSK.m)GSK.m.visible=GSK.t.visible=false;gsBoltFree();stars.renderOrder=0;GSK.mood.ray=1;GSK.mood.gr=[1,1,1];}
