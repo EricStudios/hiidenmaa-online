@@ -54,10 +54,12 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
     await slow(S,true);await sleep(2500);const f1=[await fps(h),await fps(g)];console.log(tag,'fps isäntä/vieras',f1);
     const t0=Date.now();
     // 1. maailman aika: isännän tahti oikeaan aikaan nähden ja vieraan ero isäntään
-    {const a=await h.evaluate(()=>[dayN+dayT,performance.now()]);await sleep(5000);const b=await h.evaluate(()=>[dayN+dayT,performance.now()]);const DL=await h.evaluate(()=>DAY_LEN);const HR=(b[0]-a[0])*DL/((b[1]-a[1])/1000);
+    /* v4.76 vieraan kello tasoittuu liukuen (nwClockG) → enintään neljä 5 s mittausta, joista viimeisen on osuttava rajoihin */
+    let akOk='';for(let kk=0;kk<4&&akOk!==true;kk++){const a=await h.evaluate(()=>[dayN+dayT,performance.now()]);await sleep(5000);const b=await h.evaluate(()=>[dayN+dayT,performance.now()]);const DL=await h.evaluate(()=>DAY_LEN);const HR=(b[0]-a[0])*DL/((b[1]-a[1])/1000);
       const d=[];for(let i=0;i<4;i++){const [x,y]=await Promise.all([h.evaluate(()=>[dayN+dayT,Date.now()]),g.evaluate(()=>[dayN+dayT,Date.now()])]);d.push(+((y[0]-x[0])*DL-HR*(y[1]-x[1])/1000).toFixed(2));await sleep(700);}
       d.sort((p,q)=>Math.abs(p)-Math.abs(q));console.log(tag,'isännän maailman tahti',HR.toFixed(2),'vieraan ero s',d);
-      ok(tag+' aika: isännän maailma reaaliajassa (≥ 0,9) ja vieras samassa ajassa',HR>.9&&Math.abs(d[1])<.6||JSON.stringify([HR,d]));}
+      akOk=HR>.9&&Math.abs(d[1])<.6||JSON.stringify([HR,d]);}
+    ok(tag+' aika: isännän maailma reaaliajassa (≥ 0,9) ja vieras samassa ajassa',akOk);
     // 2. toisen pelaajan liike: kumpikin siirtää hahmoaan, toinen näkee 2 s:ssa
     for(const [P1,P2,id] of [[h,g,hid],[g,h,gid]]){const tgt=await P1.evaluate(()=>{const x=P.pos.x+6,z=P.pos.z+3;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);return [x,z];});
       const t=Date.now();const seen=await W(P2,([id,x,z])=>{const o=NP.get(id);return !!o&&Math.hypot(o.f.g.position.x-x,o.f.g.position.z-z)<.6;},[id,tgt[0],tgt[1]],8000);

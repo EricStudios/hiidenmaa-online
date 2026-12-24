@@ -215,7 +215,7 @@ const MG_LAYERS=[
   {k:3,f:(q,u,v)=>{const c=q.w(u*10,v*10,10),h=clamp(c[0]*1.1,0,1),s=q.f(u*4,v*60,4,60,3);return [h*.7+s*.12,.4+h*.12+s*.1,.34+s*.22];}},
   /* v4.69 (käyttäjä: "lisää joka asialle tekstuurit") */
   {k:4,f:(q,u,v)=>{const w=q.n(u*6,v*6,6,6),b=q.f(u*58+w*5,v*9,58,9,3),d=q.f(u*30+w*4+7,v*14,30,14,2),h=Math.pow(b,1.3)*.75+d*.3,t=q.f(u*4,v*4,4,4,3);return [h,.2+h*.45+t*.2,.98];}},          // 8 turkki ja hiukset: karvat
-  {k:3,f:(q,u,v)=>{const c=q.w(u*26,v*26,26),h=clamp((c[1]-c[0])*1.9,0,1),a=q.f(u*5,v*5,5,5,4),r=1-sstep(0,.05,Math.abs(q.f(u*4+2,v*4,4,4,3)-.5));return [h*.6+a*.3-r*.25,.34+h*.14+a*.22-r*.1,.82-h*.2];}},   // 9 nahka: rakeet ja poimut
+  {k:3,f:(q,u,v)=>{const c=q.w(u*70+q.n(u*9,v*9,9,9)*1.5,v*70,70),h=clamp((c[1]-c[0])*1.5,0,1)*.7+c[2]*.2,a=q.f(u*5,v*5,5,5,4),r=1-sstep(0,.05,Math.abs(q.f(u*4+2,v*4,4,4,3)-.5));return [h*.6+a*.3-r*.25,.34+h*.14+a*.22-r*.1,.82-h*.2];}},   // 9 nahka: rakeet ja poimut
   {k:1.6,f:(q,u,v)=>{const a=q.f(u*7,v*7,7,7,4),p=q.n(u*120,v*120,120,120);return [p*.4+a*.5,.44+a*.1+p*.05,.72+p*.12];}},          // 10 iho
   {k:3,f:(q,u,v)=>{const a=q.f(u*5,v*5,5,5,4),c=q.w(u*4+a*1.2,v*4+a,4),e=1-sstep(0,.07,c[1]-c[0]),s=q.f(u*40,v*6,40,6,2);return [a*.5+c[2]*.3-e*.35,.36+a*.22+e*.32+s*.06,.12+s*.2+e*.3];}},          // 11 jää: vaaleat halkeamat
   {k:4,f:(q,u,v)=>{const g=q.f(u*34+q.n(u*5,v*5,5,5)*3,v*5,34,5,3),c=q.w(u*22,v*22,22),p=c[2]>.6?clamp(1-c[0]*3.4,0,1):0,r=1-sstep(0,.035,Math.abs(q.f(u*9,v*3,9,3,3)-.5));return [g*.5-p*.4-r*.4,.42+g*.18-p*.24-r*.22,.8+p*.15];}},          // 12 luu ja sarvi: halkeamat ja huokoset

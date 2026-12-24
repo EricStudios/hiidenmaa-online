@@ -1855,3 +1855,11 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 300. Liekki näytti kartiolta, jonka kärki oli leikattu suoraan (Mega/Giga, v4.76)
 - **Syy:** liekki piirrettiin pelin viisikulmaiseen kartioon, ja yläosa hylättiin tasakorkeudelta.
 - **Ratkaisu:** Gigassa oma instanssiverkko (gigaflame.js). Kartiot piilotetaan `layers.mask`-arvolla, ei `visible`-arvolla, koska peli ohjaa `visible`-arvoa itse (syttyminen, sammuminen). `gflOff` palauttaa maskin 1.
+
+## 301. Gigan olentomallit ilmestyivät hitaalla koneella vasta minuutin päästä (v4.76)
+- **Syy:** malli rakennetaan paloina, enintään 5 ms ruudussa. Kun kone piirtää 2–5 kuvaa sekunnissa, aikaa kertyi vain noin 20 ms sekunnissa.
+- **Ratkaisu:** aika on 8 % ruudun kestosta (`SK_MS` 5 … `SK_MS_MAX` 40 ms, megamobs.js `skBuildStep`). Nopealla koneella mikään ei muutu.
+
+## 302. Moninpelitesti: vieraan kello "väärässä" heti liittymisen jälkeen (v4.76)
+- **Syy:** vieraan kello liukuu isännän aikaan noin 15 sekunnissa (`nwClockG`). Testi mittasi vain kerran heti alussa. Vanha versio antoi saman tuloksen.
+- **Ratkaisu:** `tools/netfps.mjs` mittaa enintään neljä kertaa. Raja (0,6 s) on ennallaan, ja sen on täytyttävä.

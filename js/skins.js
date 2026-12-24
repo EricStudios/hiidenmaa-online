@@ -83,7 +83,7 @@ function skBody(X,o){const {S,C,T}=X,h=SK_HIP,skin=skF(o.skin),leather=skF(o.lea
     q.geometry=new THREE.LatheGeometry([[.02,-.362],[.0555,-.35],[skArmR(-.3),-.3],[skArmR(-.04),-.04],[.07,0],[.058,.03],[0,.054]].map(([r,y])=>new THREE.Vector2(r*k,y)),9);q.rotation.z=sd*.0457;
     if(o.sleeve){const sl=skF(o.sleeve,o.mail?{metalness:.35,roughness:.55}:null);S(E,0,0,0,.053,sl);C(E,.054,.044,.26,sl,0,-.15,0);if(!o.cuff)C(E,.05,.05,.05,leather,0,-.27,0);}
     else{S(E,0,0,0,.051,skin);C(E,.0505,.042,.3,skin,0,-.17,0);C(E,.057,.055,.08,leather,0,-.26,0);}if(o.cuff)W(E,.045,.026,0,o.cuff,0,4,1,1,'x');if(!o.sleeve)W(E,.048,.021,0,.004,0,4,1,1,'x');
-    S(H,0,-.012,0,.056,skin,.85,1.2,1);S(H,sd*-.034,.004,.034,.022,skin,.9,1.5,1,6);}}
+    S(H,0,-.012,0,.056,skin,.85,1.2,1).geometry.userData.goA=['koura','iho',.062,sd];S(H,sd*-.034,.004,.034,.022,skin,.9,1.5,1,6).geometry.userData.goA=['tyhja'];}}   /* goA: Gigan tarkka malli (gigaarmor.js) */
 /* ulkoasun b(X):n jälkeen: hihan renkaat käsivarren mukaan; hihnat, kaistaleet ja olkaimet katkeavat hartialinjaan */
 function skTrim(X){for(const m of X.L){const u=m.userData,y=m.position.y-SK_HIP;if(u.j==='rig'&&u.r==='x'&&Math.abs(m.position.z)>.09&&y>.14)skFollow(m,X.R);}
   for(const m of X.L){const u=m.userData,g=m.geometry.parameters,sd=u.j==='armL'?1:u.j==='armR'?-1:0;
