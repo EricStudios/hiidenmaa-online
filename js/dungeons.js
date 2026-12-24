@@ -157,31 +157,31 @@ function ensureRealm(id){
   const isW=(x,z)=>x<0||z<0||x>=W||z>=H||g[z][x]==='#';
   const vis=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(!isW(x+b,z+a))return true;return false;};
   const wallsV=[];for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(g[z][x]==='#'&&vis(x,z))wallsV.push([x,z]);
-  const wallM=new THREE.MeshStandardMaterial({map:TEX.stone,roughness:cave?.5:.72,metalness:.05,color:D.wall,flatShading:cave});
+  const wallM=new THREE.MeshStandardMaterial({map:TEX.stone,roughness:cave?.5:.72,metalness:.05,color:D.wall,flatShading:cave}),boxM=wallM.clone();boxM.userData.mgB=1;if(cave)wallM.userData.mgB=2;   /* v4.74 mgB = ladottu muuri vain Gigassa (gigabrick.js) */
   // Luolassa seinät ovat epäsäännöllisiä kivimöhkäleitä (törmäys silti ruutulaatikoina); sisäänkäynnin seinä on tasainen, jotta portti näkyy
   const nearEnt=(x,z)=>Math.max(Math.abs(x-(L.ent.ix-1)),Math.abs(z-L.ent.iz))<=1,boxW=cave?wallsV.filter(([x,z])=>nearEnt(x,z)):wallsV;
-  instM(new THREE.BoxGeometry(DC,RCH,DC),wallM,boxW.map(([x,z])=>{const p=cell(x,z);return[p.x,y0+RCH/2,p.z,0,0,0,1,1,1];}),add);
+  instM(new THREE.BoxGeometry(DC,RCH,DC),boxM,boxW.map(([x,z])=>{const p=cell(x,z);return[p.x,y0+RCH/2,p.z,0,0,0,1,1,1];}),add);
   if(cave){const rocks=[],shade=t=>rockC(D.wall,t);
     for(const [x,z] of wallsV){if(nearEnt(x,z))continue;const p=cell(x,z);
       for(let k=0;k<3;k++){const sh=1.55+r()*.45;rocks.push([p.x+(r()-.5)*.3,y0+.9+k*2.6+r()*.6,p.z+(r()-.5)*.3,(r()-.5)*.3,r()*TAU,(r()-.5)*.3,sh,1.6+r()*.9,sh*(.85+r()*.2),shade(r())]);}}
     for(const [x,z] of L.floors){const p=cell(x,z);if(r()<.45){const s=1.2+r()*1.3;rocks.push([p.x+(r()-.5)*1.5,y0+RCH+.35,p.z+(r()-.5)*1.5,r(),r()*TAU,r(),s,.6+r()*.7,s,shade(r()*.6)]);}
       if(L.wallN(x,z)>0&&r()<.35){const s=.25+r()*.35;rocks.push([p.x+(r()-.5)*2.2,y0+hg(x,z)+s*.4,p.z+(r()-.5)*2.2,r(),r()*TAU,r(),s,s*.7,s,shade(r())]);}}
     instM(new THREE.IcosahedronGeometry(1,1),wallM,rocks,add);
-    const fM=new THREE.MeshStandardMaterial({map:TEX.stone,color:0xffffff,roughness:.45,metalness:.08,flatShading:true});
+    const fM=new THREE.MeshStandardMaterial({map:TEX.stone,color:0xffffff,roughness:.45,metalness:.08,flatShading:true});fM.userData.mgB=1;
     instM(new THREE.BoxGeometry(DC,1,DC),fM,L.floors.map(([x,z])=>{const p=cell(x,z),h=hg(x,z);return[p.x,y0-.2+h/2,p.z,(r()-.5)*.03,0,(r()-.5)*.03,1,.4+h,1,rockC(D.floor,r())];}),add);
     for(let z=0;z<H;z++){let x=0;while(x<W){const h=g[z][x]==='.'?hg(x,z):0;if(h>0){let e=x;while(e+1<W&&g[z][e+1]==='.'&&hg(e+1,z)===h)e++;const a=cell(x,z),b=cell(e,z);box(a.x-DC/2,y0,a.z-DC/2,b.x+DC/2,y0+h,b.z+DC/2);x=e+1;}else x++;}}}
   for(let z=0;z<H;z++){let x=0;while(x<W){if(g[z][x]==='#'&&vis(x,z)){let e=x;while(e+1<W&&g[z][e+1]==='#'&&vis(e+1,z))e++;const a=cell(x,z),b=cell(e,z);box(a.x-DC/2,y0,a.z-DC/2,b.x+DC/2,y0+RCH,b.z+DC/2);x=e+1;}else x++;}}
   const fw=W*DC,fh=H*DC;
-  const fl=bx(fw,.4,fh,new THREE.MeshStandardMaterial({map:TEX.stone.clone(),color:D.floor,roughness:.6,metalness:.05}),D.cx,y0-.21,D.cz,false);fl.material.map.repeat.set(W,H);fl.material.map.needsUpdate=true;add(fl);
+  const fl=bx(fw,.4,fh,new THREE.MeshStandardMaterial({map:TEX.stone.clone(),color:D.floor,roughness:.6,metalness:.05}),D.cx,y0-.21,D.cz,false);fl.material.map.repeat.set(W,H);fl.material.map.needsUpdate=true;fl.material.userData.mgB=1;add(fl);
   box(D.cx-fw/2,y0-1,D.cz-fh/2,D.cx+fw/2,y0,D.cz+fh/2);
-  add(bx(fw,.4,fh,mat(0x1d1a17),D.cx,y0+RCH+.2,D.cz,false));
+  const ceM=mat(0x1d1a17).clone();ceM.userData.mgB=1;add(bx(fw,.4,fh,ceM,D.cx,y0+RCH+.2,D.cz,false));
   box(D.cx-fw/2,y0+RCH,D.cz-fh/2,D.cx+fw/2,y0+RCH+.8,D.cz+fh/2).noGround=true;
   for(const [ix,iz,dir] of L.torches){const p=cell(ix,iz),fy=y0+hg(ix,iz),T=dir?wallTorch(R.g,p.x,fy,p.z,dir,cave?DC/2-.55:DC/2-.04):brazier(R.g,p.x,fy,p.z);lit(T.x,T.y,T.z,D.tc,1.8);FLAMES.push({x:T.x,y:T.y,z:T.z,dim:id});
     // v1.41 (kohta 20): luolassa (Aarnihauta) soihdun teline kiinni kivessä – kivilohkare telineen takana seinään asti
-    if(dir&&cave){const [dx,dz]=dir;R.g.add(bx(dx?.62:.7,1.1,dz?.62:.7,mat(rockC(D.wall,Math.random())),p.x+dx*(DC/2-.24),fy+2.2,p.z+dz*(DC/2-.24)));}}
+    if(dir&&cave){const [dx,dz]=dir,tb=bx(dx?.62:.7,1.1,dz?.62:.7,mat(rockC(D.wall,Math.random())),p.x+dx*(DC/2-.24),fy+2.2,p.z+dz*(DC/2-.24));tb.userData.mgC='paikat';tb.userData.mgM='kivi';R.g.add(tb);}}
   R.vl=[];for(const [ix,iz] of L.vents){const p=cell(ix,iz);add(bx(.9,.08,.9,mat(0x1a1714),p.x,y0+.04,p.z,false));const v={x:p.x,y:y0+.1,z:p.z,col:D.mist,rate:3.5,dun:true,acc:0};VENTS.push(v);R.vl.push(v);}
   dressFloor({r,add,cell,y0,ceil:RCH,cells:L.floors.filter(([x,z])=>!(x===L.ent.ix&&z===L.ent.iz)).map(([x,z])=>[x,z,hg(x,z),L.wallN(x,z)]),
-    bones:D.gen==='rooms'?.32:.2,stal:cave?.38:.14,puddles:cave?.09:.035,cave,rk:id,stalM:new THREE.MeshStandardMaterial({color:rockC(D.wall,.3),roughness:.35,metalness:.1,flatShading:true})});
+    bones:D.gen==='rooms'?.32:.2,stal:cave?.38:.14,puddles:cave?.09:.035,cave,rk:id,stalM:new THREE.MeshStandardMaterial({color:rockC(D.wall,.3),roughness:.35,metalness:.1,flatShading:true,userData:{mgB:3}})});
   L.barrels.forEach(([ix,iz,dir,n],i)=>{const p=cell(ix,iz);for(let k=0;k<n;k++){const off=(k-(n-1)/2)*.95,ox=dir?dir[0]*1.05+(dir[1]?off:0):off,oz=dir?dir[1]*1.05+(dir[0]?off:0):0;
     buildBarrel(add,R.cols,R.its,p.x+ox,y0,p.z+oz,`${id}:b${i}:${k}`,i*3+k+(seed&15));}});
   if(L.spw){const p=cell(L.spw.ix,L.spw.iz);
@@ -211,7 +211,7 @@ function ensureRealm(id){
       openFound(key,sarc?'Hautakirstu':'Arkku',first?realmLoot(id,CHEST_LOOT[(i+(seed&7))%CHEST_LOOT.length]):null);if(first){fo('rc')[key]=1;burst(p.x,y0+1,p.z,D.glow,12,3);}}};
     interactables.push(it);R.its.push(it);});
   const ex=R.entry.x-DC/2+.15;
-  const pm=new THREE.MeshBasicMaterial({color:D.glow,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false});
+  const pm=new THREE.MeshBasicMaterial({color:D.glow,transparent:true,opacity:.7,side:THREE.DoubleSide,depthWrite:false});pm.userData.mgP=1;
   add(bx(.1,2.8,1.9,pm,ex,y0+1.4,R.entry.z,false));lit(ex+1,y0+2,R.entry.z,D.glow,1.6);
   const xit={x:ex+.3,y:y0+1,z:R.entry.z,r:2.4,label:()=>'Palaa ulos',use:()=>exitRealm()};interactables.push(xit);R.its.push(xit);
   R.hgt=L.hgt;R.W=W;R.cell=cell;R.floors=L.floors;
@@ -651,7 +651,7 @@ function updateDrips(dt){const rk=P.inDun?(P.realm||'barrow'):null;
 // Luut, kallot, tippukivet, lätäköt ja kolme tynnyriä kiinteään DMAP-pohjaan (pysyvät aina samoina).
 (function(){const r=mulberry32(4711),cells=[];
   DMAP.forEach((row,iz)=>[...row].forEach((ch,ix)=>{if(ch==='#'||ch==='E')return;const wn=['#'===DMAP[iz][ix-1],'#'===DMAP[iz][ix+1],'#'===(DMAP[iz-1]||'')[ix],'#'===(DMAP[iz+1]||'')[ix]].filter(Boolean).length;if(ch!=='C')cells.push([ix,iz,0,wn]);}));
-  dressFloor({r,add:o=>statics.add(o),cell:dunCell,y0:DUN.y,ceil:4.2,cells,bones:.3,stal:.12,puddles:.05,cave:false,rk:'barrow',stalM:new THREE.MeshStandardMaterial({color:0x7a746a,roughness:.35,metalness:.1,flatShading:true})});
+  dressFloor({r,add:o=>statics.add(o),cell:dunCell,y0:DUN.y,ceil:4.2,cells,bones:.3,stal:.12,puddles:.05,cave:false,rk:'barrow',stalM:new THREE.MeshStandardMaterial({color:0x7a746a,roughness:.35,metalness:.1,flatShading:true,userData:{mgB:3}})});
   const its=[],cols=[];[[7,6],[13,7],[1,11]].forEach(([ix,iz],i)=>{const p=dunCell(ix,iz),dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(([a,b])=>(DMAP[iz+b]||'')[ix+a]==='#'),dv=dirs[0]||[0,0];
     if(DMAP[iz][ix]==='#')return;buildBarrel(o=>statics.add(o),cols,its,p.x+dv[0]*1.05,DUN.y,p.z+dv[1]*1.05,'barrow:b'+i,i*5+2);});})();
 

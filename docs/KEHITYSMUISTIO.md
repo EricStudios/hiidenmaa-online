@@ -1272,6 +1272,10 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   säteiden määrän (`mood.ray` 0–1,5: Gigan säteet ja metsän valopylväät) ja valon sävyn (`mood.gr`). Yöllä kerroin 1, ettei pimeys muutu.
 - **Toiminnot (`js/gigaact.js`, `GA`):** vedessä renkaat (varjostimen `uRg`, 14 kpl), sadepisaran renkaat, läiskähdys, vana ja valuminen; sirut, multa ja kivet pomppivat ja jäävät hetkeksi; veri roiskuu, kuivuu ja huuhtoutuu; puu pudottaa neulaset ja
   nostaa pölyn; laskeutuminen, juoksupöly, hautakivi. **Moninpeli:** luetaan paikat, jotka jokainen kone tietää jo → ei verkkoviestejä, muiden läiskähdykset näkyvät samoin.
+- **Ulottuvuuksien muurit (`js/gigabrick.js`, käyttäjä 24.12.: "eri tiilikuviot, kosteaksi, tiheästi, oikea mittasuhde, hieman muodolta 3D, hitbox sama"):** jokaisella oma ladonta `GK_ST`: Hautakumpu luonnonkivi 44 × 20 cm, Routaluola
+  lohkottu harkko 52 × 23, Kalmankammio poltettu tiili 28 × 9, Aarnihauta sammaleinen kivi 40 × 19; lattiassa laatat. Syvyys varjostimessa (näkösäde `gkH`, 18 askelta, puhelimella 9; häipyy 9–17 m), joka kivellä oma korkeus, kallistus, sävy ja lohkeamat;
+  kosteus, norot ja vesi lattian saumoissa. `gkLoose` työntää osan tiilistä 1,5–5 cm ulos (sama ladonta prosessorilla `gkCell`). Lohkareet ja tippukivet uusiksi (`gkGeo`), uloskäynti elävänä valona (`gkPortal`).
+  Kirkkaus mitattu samoista paikoista Gigalla ja ilman ja tasattu (`GK_ST` viimeinen luku). Materiaalimerkintä `userData.mgB` (1 muuri, 2 lohkare, 3 tippukivi) ei muuta tavallista peliä.
 - **Testit:** uusi `tools/puhdastesti.mjs` (Giga päälle ja pois 10 tilanteessa × 6 lisäasetusta → näkymä kohteittain täsmälleen ennallaan). **Päätös:** aja aina, kun Gigaan lisätään jotain.
 
 ### v4.73 = m0.31 (23.12., iso versio 2.0) – veden peilikuva omaksi asetukseksi

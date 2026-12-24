@@ -1808,6 +1808,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** taivaan tila nimettiin `GS`:ksi, joka on jo ruudukon askel. Kaikki tiedostot jakavat saman nimiavaruuden.
 - **Ratkaisu:** tarkista uusi ylimmän tason nimi ennen käyttöä (`grep -nw NIMI js/*.js`); Gigan etuliitteet `gv`/`GV` puut, `gs`/`GSK` taivas, `ga`/`GA` toiminnot.
 
+## 290. Uusi pinta teki ulottuvuudesta kirkkaamman kuin tavallisessa pelissä (v4.74)
+- **Syy:** muurin väri laskettiin ilman vanhan kuvion tummuutta → Giga olisi antanut edun pimeässä.
+- **Ratkaisu:** mittaa sama paikka ja kamera Gigalla ja ilman, ja tasaa `GK_ST`:n viimeisellä luvulla. Kamera ei saa olla vaalean sumupallon sisällä (mittaus vääristyy).
+
 ## 289. Esine putosi veteen ilman läiskähdystä (v4.74)
 - **Syy:** raja oli pinnan alla (−0,06 m), mutta kelluva esine jää pintaan.
 - **Ratkaisu:** esineelle (`o.mesh`) oma raja pinnan yläpuolella ja väljempi raja poistumiselle (`gaTrack`).
