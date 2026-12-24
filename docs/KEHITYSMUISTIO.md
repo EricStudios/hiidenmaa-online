@@ -1262,6 +1262,8 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Sää:** pinnat kastuvat ~35 s ja kuivuvat 2–4 min (`GX.wet`), lätäköt ja norot, lumi- ja huurrepeite, aamu-usva, lehdet, siitepöly, tulikärpäset, revontulet; sateenkaari hillitty (käyttäjä: "ei niin näkyviksi", vahvuus 0,13).
 - **Ulottuvuudet (käyttäjä: vaaleat liikkuvat sumut pois, realistisempi ja pelottavampi):** vaaleat sumupallot piilossa Gigassa, tumma lattiausva, vilkkuvat silmäparit, ohi liukuva varjo, katosta variseva pöly, veri- ja kynnenjäljet, ketjut, juuret, seitit,
   jääpuikot; värisävy ulottuvuuksittain. Kuvankäsittely nostaa varjoja (`pow .74`), ettei peli muutu liian pimeäksi: kirkkaus on tavallisen pelin tasolla tai vähän alle.
+- **Optimointi (mitattu, ei näkyvää muutosta):** Gigan omat laskut 0,1–0,3 ms ruudussa. Olennon mallin rakentaminen pilkottu (`sculpt` on generaattori, `SK_MS` 5 ms/ruutu): pisin nykäys 231 → alle 20 ms, Kalmanvartijan malli valmis noin 2 s:ssa.
+- **Aurinko:** Gigan valonsäteiden kehä pienempi (`MG_RAY_K` 1,5 → 0,68), taivas ei pala puhki. Puupinnat harmaampia ja suorasyisiä (ei oranssia aaltoa), liekin reuna repeytyy, sadepilvet pehmeitä.
 - **Vesi (kaikki tasot):** kamera ei jää aaltoon (`camWaterSide`), pinta alhaalta osin läpinäkyvä. Giga: valon kuviot pohjassa, valokeilat, merenpohjan kasvit, vaimeneva väri syvyyden mukaan.
 - **Juoksu:** kädet kuten ennen hahmomalleja, 5 % uusista piirteistä jäljellä (`ARM_RUN` .936, `ARM_OUT_R` .04). **Miekka:** terä ja väistin pystyyn, vahinkoalue ennallaan.
 - **Testit:** uusi `tools/puhdastesti.mjs` (Giga päälle ja pois 10 tilanteessa × 6 lisäasetusta → näkymä kohteittain täsmälleen ennallaan). **Päätös:** aja aina, kun Gigaan lisätään jotain.
