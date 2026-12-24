@@ -159,6 +159,8 @@ try{
     await h.evaluate(t=>{P.pos.set(t.x-1.4,terrainH(t.x-1.4,t.z),t.z);treeFell(nwNode(t.id),Math.PI/2,true);},t4);   /* kaatuu +x:ään vieraan päälle */
     ok('v4.58 kaatuva puu vahingoittaa toista pelaajaa',await W(g,()=>P.hp<__hp0-5||P.dead,null,15000)||JSON.stringify(await g.evaluate(()=>[P.hp,__hp0,P.dead])));
     await W(g,()=>!P.dead||state==='dead',null,15000);await g.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();});await sleep(300);}   /* kuolinanimaation jälkeen herätys (muuten vieras jäisi kuolleeksi loppuajaksi) */
+  /* v4.74 luonnon hiisi tappoi vieraan kesken rakennus- ja arkkuosan → kaikki loput rivit kaatuivat. Suoja taisteluosaan (vaihe 3) asti. */
+  for(const p of [h,g])await p.evaluate(()=>{P.hp=maxHp();P.invul=1e5;});
   /* v4.58 istuminen: muille sama korkeus kuin istujalla */
   {const sit=await h.evaluate(()=>{const x=P.pos.x+3,z=P.pos.z;const p=addPiece('puupenkki',x,terrainH(x,z),z,0);P.pos.set(x,p.y,z+.8);const ok=sitStart(p);return {ok,h:P.sit&&P.sit.h};});
     for(let i=0;i<20;i++)await h.evaluate(()=>update(1/30));
@@ -336,6 +338,7 @@ try{
   // vieras ei tallenna; estetyt toiminnot ilmoittavat
   ok('vieras ei tallenna; vielä yhteisiksi tekemättömät estetty ilmoituksella (v4.52: Hautakumpu ja ulottuvuudet sallittu)',await g.evaluate(()=>{const n=localStorage.length,a=saveGame(true)===false&&localStorage.length===n;
     NET.blkT=-1e9;const m0=__mc.length;const b=netGuestBlock()===true&&__mc.slice(m0).some(t=>/ei vielä toimi vieraana/.test(t)&&t.length<=90);return a&&b&&!P.inDun&&$('#bSave').hidden||`tallennus ${a} esto ${b}`;})||'vieras');
+  ok('testin pelaajat elossa ennen taisteluosaa',!(await h.evaluate(()=>P.dead))&&!(await g.evaluate(()=>P.dead)));for(const p of [h,g])await p.evaluate(()=>{P.invul=0;});
   // ---------- v4.48 vaihe 3: olennot ja taistelu ----------
   await h.evaluate(()=>{P.pos.x+=60;P.pos.y=terrainH(P.pos.x,P.pos.z);for(const m of [...mobs])mobRemove(m);window.__rx={};const o=netMobData;window.netMobData=function(pid,d){__rx[d.t]=(__rx[d.t]||0)+1;return o.apply(this,arguments);};});   /* isäntä kauas: vieras on olennon lähin pelaaja */
   await g.evaluate(()=>{P.hp=maxHp();P.spawnProt=0;P.vel.set(0,0,0);});await W(g,()=>mobs.filter(m=>!m.dead).length===0,null,15000);

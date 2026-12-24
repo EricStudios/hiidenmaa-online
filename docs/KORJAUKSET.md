@@ -1815,3 +1815,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 289. Esine putosi veteen ilman läiskähdystä (v4.74)
 - **Syy:** raja oli pinnan alla (−0,06 m), mutta kelluva esine jää pintaan.
 - **Ratkaisu:** esineelle (`o.mesh`) oma raja pinnan yläpuolella ja väljempi raja poistumiselle (`gaTrack`).
+
+## 291. Moninpelitestin puolikas kaatui: vieras kuoli luonnon olentoon (v4.74, vain testi)
+- **Syy:** testin vieras seisoi metsässä ilman suojaa, Sammalhiisi kaatoi sen, ja isäntä hylkää kuolleen pyynnöt → 28 virhettä yhdestä syystä.
+- **Ratkaisu:** `nettest.mjs` ja `netfps.mjs` suojaavat pelaajat (`P.invul`) taisteluosaan asti, ja rivi "testin pelaajat elossa" kertoo syyn heti. Kun monta riviä kaatuu, katso ensin `P.dead`.

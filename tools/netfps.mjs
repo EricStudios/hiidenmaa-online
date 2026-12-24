@@ -43,6 +43,7 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
     {const W3=await g.evaluate(()=>Object.assign({},ITEMS.rautakirves,{range:2.2}));
       const tr=await h.evaluate(()=>{let b=null,bd=1e9;for(const n of nodes)if(n.alive&&n.def.kind==='tree'&&n.type!=='aarnipuu'&&n.s>1&&n.s<1.25){const d=Math.hypot(n.x-P.pos.x,n.z-P.pos.z);if(d<bd){bd=d;b=n;}}return {id:b.id,x:b.x,z:b.z};});
       await g.evaluate(t=>{P.pos.set(t.x-1.2,terrainH(t.x-1.2,t.z),t.z);P.vel.set(0,0,0);},tr);await h.evaluate(t=>{P.pos.set(t.x+5,terrainH(t.x+5,t.z+4),t.z+4);},tr);await sleep(800);
+      for(const p of [h,g])await p.evaluate(()=>{P.hp=maxHp();P.invul=1e5;});   /* v4.74 luonnon olento ei saa kaataa pelaajaa ennen taistelukohtaa (kohta 5 poistaa suojan vieraalta) */
       let hits=0;for(let i=0;i<50;i++){const a=await g.evaluate(([id,w])=>{const n=nwNode(id);if(!n.alive)return 0;P.yaw=Math.atan2(n.x-P.pos.x,n.z-P.pos.z);doMeleeHit(w);return 1;},[tr.id,W3]);if(!a)break;hits++;await sleep(300);}
       const fell=await W(h,id=>logs.some(l=>l.key>>2===id),tr.id,15000)&&await W(g,id=>logs.some(l=>l.key>>2===id),tr.id,15000);
       const L=await h.evaluate(id=>logs.filter(l=>l.key>>2===id).map(l=>l.key),tr.id),LG=await g.evaluate(id=>logs.filter(l=>l.key>>2===id).map(l=>l.key),tr.id);
