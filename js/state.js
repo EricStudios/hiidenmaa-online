@@ -63,7 +63,7 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
       if(!(o.userData.bk==='kilpi'&&r<.05&&_bkB.max.x-_bkB.min.x<.3))lo=Math.min(lo,_bkB.min.z);});   /* kilven kohoumapalloa ei lasketa pinnaksi */
     const dz=surf-hi;o.position.z+=dz;surf=lo+dz-.004;tg.add(o);};
   if(sh){const m=makeShield(sh);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(SH_BACK.x-.1*.85,SH_BACK.y,0);o.scale.setScalar(.85);o.userData.bk='kilpi';put(o);}
-  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.54,0);o.add(m);o.add(bx(.05,.13,.02,smat(0x4a3020),0,.085,.095,false));{const s=bx(.05,.19,.02,smat(0x4a3020),0,.215,.13,false);s.rotation.x=.38;o.add(s);}   /* lenkki + hihna vyöhön */
+  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.set(-Math.PI/2,0,Math.PI/2);/* v4.76 pää sivulle vyöllä kuten ennenkin */m.position.set(0,-.54,0);o.add(m);o.add(bx(.05,.13,.02,smat(0x4a3020),0,.085,.095,false));{const s=bx(.05,.19,.02,smat(0x4a3020),0,.215,.13,false);s.rotation.x=.38;o.add(s);}   /* lenkki + hihna vyöhön */
     
     o.position.set(HAM_BELT.x,HAM_BELT.y,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);o.rotation.x=.05;o.rotation.z=.08;o.userData.z0=o.position.z;o.userData.bk='vasara';G.add(o);hang=o;}
   // v1.56: jousi litteänä selkää vasten; jos repussa on nuolia, 3 nuolta jousen keskellä sen suuntaisesti

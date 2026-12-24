@@ -576,6 +576,9 @@ try{
   await CALM();
   // chat (v4.45): avautuu näppäimellä, viesti kulkee molempiin suuntiin, ilmoitus 10 s liittymisen jälkeen
   ok('chat: ilmoitus 10 s liittymisen jälkeen (näppäin mainittu)',await g.evaluate(()=>new Promise(res=>{const t0=Date.now(),chk=()=>{const m=(window.__mc||[]).find(t=>/^Chat auki: paina Enter/.test(t));if(m)return res(m.length<=90&&CHAT_TIP_T===10||m);if(Date.now()-t0>15000)return res('ei ilmoitusta');setTimeout(chk,250);};chk();})));
+  /* v4.76 chat, nimi ja tauko testataan elossa olevalla vieraalla: alttarin pomo tai susi tappoi vieraan hitaalla koneella juuri ennen näitä */
+  for(let i=0;i<4&&await g.evaluate(()=>P.dead||state!=='play');i++){await g.evaluate(()=>{if(P.dead&&typeof respawn==='function')respawn();});await W(g,()=>!P.dead&&state==='play',null,12000);}
+  await CALM();await g.evaluate(()=>{P.hp=maxHp();P.invul=1e6;});
   await g.waitForFunction('!ldBusy()',null,{timeout:60000});   /* latausruudun aikana peli ohittaa näppäimet (tarkoituksella) */
   await g.evaluate(()=>{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();});await g.keyboard.press('Enter');await sleep(200);
   const co=await g.evaluate(()=>NETC.open&&document.activeElement===NETC.inp);await g.keyboard.type('Hei <b>isanta</b>!');await g.evaluate(()=>{NETC.inp.value=NETC.inp.value.replace('isanta','isäntä');});   /* ä erikseen: Playwrightin insertText voi raskaassa kuormassa korvata kentän sisällön (testityökalun ilmiö) */await g.keyboard.press('Enter');await sleep(700);
@@ -1045,8 +1048,8 @@ try{
   const m=await page('mobiili',{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1,userAgent:'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36'});
   await m.goto(BASE+Q);await ready(m);await sleep(1500);
   await m.evaluate(()=>{const s=document.getElementById('loadScr');if(s)s.remove();const gt=document.getElementById('mobGate');if(gt)gt.remove();pNameDef('Puhelin');});
-  await m.tap('#bNet');await sleep(700);await m.tap('#netJoinC');await m.keyboard.type('ab1');await m.tap('#bNetJoin');await sleep(300);
-  ok('mobiili: Moninpeli-näkymä ja napit toimivat kosketuksella',await m.evaluate(()=>MOB.on&&$('#menu').dataset.view==='net'&&$('#netJoinC').value==='AB'&&/Koodissa on 6 merkkiä/.test(NET.st))||'mobiili');
+  await m.tap('#bNet');await W(m,()=>$('#menu').dataset.view==='net',null,15000);await sleep(700);await m.tap('#netJoinC');await W(m,()=>document.activeElement===$('#netJoinC'),null,15000);await m.keyboard.type('ab1');await m.tap('#bNetJoin');   /* v4.76 odotetaan ehtoa: hidas testikone ei ehtinyt 0,3 sekunnissa */
+  ok('mobiili: Moninpeli-näkymä ja napit toimivat kosketuksella',await W(m,()=>MOB.on&&$('#menu').dataset.view==='net'&&$('#netJoinC').value==='AB'&&/Koodissa on 6 merkkiä/.test(NET.st),null,15000)||'mobiili '+await m.evaluate(()=>JSON.stringify([MOB.on,$('#menu').dataset.view,$('#netJoinC').value,NET.st])));
   await m.context().close();
 }catch(e){errs.push('TESTI: '+e.message);}
 for(const [k,v] of Object.entries(R))console.log(v===true?'OK ':'XX ',k,v===true?'':v);

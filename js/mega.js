@@ -215,7 +215,7 @@ const MG_LAYERS=[
   {k:3,f:(q,u,v)=>{const c=q.w(u*10,v*10,10),h=clamp(c[0]*1.1,0,1),s=q.f(u*4,v*60,4,60,3);return [h*.7+s*.12,.4+h*.12+s*.1,.34+s*.22];}},
   /* v4.69 (käyttäjä: "lisää joka asialle tekstuurit") */
   {k:4,f:(q,u,v)=>{const w=q.n(u*6,v*6,6,6),b=q.f(u*58+w*5,v*9,58,9,3),d=q.f(u*30+w*4+7,v*14,30,14,2),h=Math.pow(b,1.3)*.75+d*.3,t=q.f(u*4,v*4,4,4,3);return [h,.2+h*.45+t*.2,.98];}},          // 8 turkki ja hiukset: karvat
-  {k:3,f:(q,u,v)=>{const c=q.w(u*70+q.n(u*9,v*9,9,9)*1.5,v*70,70),h=clamp((c[1]-c[0])*1.5,0,1)*.7+c[2]*.2,a=q.f(u*5,v*5,5,5,4),r=1-sstep(0,.05,Math.abs(q.f(u*4+2,v*4,4,4,3)-.5));return [h*.6+a*.3-r*.25,.34+h*.14+a*.22-r*.1,.82-h*.2];}},   // 9 nahka: rakeet ja poimut
+  {k:3,f:(q,u,v)=>{const c=q.w(u*104+q.n(u*9,v*9,9,9)*2.2,v*104,104),h=clamp((c[1]-c[0])*1.5,0,1)*.42+c[2]*.16,a=q.f(u*5,v*5,5,5,4),r=1-sstep(0,.05,Math.abs(q.f(u*4+2,v*4,4,4,3)-.5));return [h*.6+a*.3-r*.25,.34+h*.14+a*.22-r*.1,.82-h*.2];}},   // 9 nahka: rakeet ja poimut
   {k:1.6,f:(q,u,v)=>{const a=q.f(u*7,v*7,7,7,4),p=q.n(u*120,v*120,120,120);return [p*.4+a*.5,.44+a*.1+p*.05,.72+p*.12];}},          // 10 iho
   {k:3,f:(q,u,v)=>{const a=q.f(u*5,v*5,5,5,4),c=q.w(u*4+a*1.2,v*4+a,4),e=1-sstep(0,.07,c[1]-c[0]),s=q.f(u*40,v*6,40,6,2);return [a*.5+c[2]*.3-e*.35,.36+a*.22+e*.32+s*.06,.12+s*.2+e*.3];}},          // 11 jää: vaaleat halkeamat
   {k:4,f:(q,u,v)=>{const g=q.f(u*34+q.n(u*5,v*5,5,5)*3,v*5,34,5,3),c=q.w(u*22,v*22,22),p=c[2]>.6?clamp(1-c[0]*3.4,0,1):0,r=1-sstep(0,.035,Math.abs(q.f(u*9,v*3,9,3,3)-.5));return [g*.5-p*.4-r*.4,.42+g*.18-p*.24-r*.22,.8+p*.15];}},          // 12 luu ja sarvi: halkeamat ja huokoset
@@ -259,6 +259,7 @@ const MG_FUR=new Set(['peura','karju','janis','kettu','poro','hirvi','ilves','ah
 function mgCat(o){for(let p=o;p&&p!==scene;p=p.parent){const c=p.userData.mgC;if(c)return [c,p.userData.mgM];}if(o.userData.bmerged)return ['rak'];const m=o.material;if(o.isInstancedMesh||m===vcMat||m===treeMat||o.userData.chunk||o.userData.shp)return ['kasvit'];return ['paikat'];}
 /* kerros + 1 paikan ja värin mukaan, 0 = materiaalin oma laji (mgKind) */
 function mgLayer(o,cat,typ){const m=o.material;if(cat==='esineet'&&m&&m.map&&o.userData.ico)return typ==='metalli'?8:0;   /* v4.76 harkot metallia, ei kiveä */if(!m||!m.color||m.map||m.vertexColors||m.transparent)return 0;const c=m.color,M=Math.max(c.r,c.g,c.b),L=Math.min(c.r,c.g,c.b),s=M>0?(M-L)/M:0,warm=c.r>=c.g&&c.g>=c.b*.92,green=c.g>Math.max(c.r,c.b)*1.04,blue=c.b>c.r*1.06;
+  if(cat==='hahmot'){const q=SK_HAT.get(m);if(q)return q;}   /* v4.76 neulepipo, huivi, rengaspaita (skins.js) */
   if(m.metalness>.25)return 8;
   if(cat==='hahmot'){const r=o.userData.mgR;if(r&&/[hbmlnu]/.test(r))return 9;if(warm&&s>.18&&s<.55&&M>.74&&!r)return 11;if(warm&&s>.3)return M<.5?10:7;return s<.3&&M>.55?14:7;}
   if(cat==='olennot'){if(typ==='metso')return 15;if(MG_FUR.has(typ))return M<.17?10:M>.76&&s>.2&&s<.36&&warm&&o.geometry.type==='CylinderGeometry'?13:9;if(typ==='jaajattari')return blue||M>.6?12:7;if(MG_BONE.has(typ))return M>.5&&s<.34?13:7;if(typ==='suonakki')return green?0:10;
@@ -269,7 +270,7 @@ const MG_TAG=new WeakMap(),MG_SEEN=new WeakMap();
 const mgTagged=o=>{const s=MG_SEEN.get(o);return !!s&&s.g===o.geometry&&s.m===o.material&&s.v===MEGA.wv;};
 function mgTag(o){let g=o.geometry;if(!g||!g.attributes.position||mgTagged(o))return;const [c,t]=mgCat(o),k=mgOn(c)?mgLayer(o,c,t):-1,h=MG_TAG.get(g);
   if(h&&h.v===MEGA.wv&&h.k!==k){const b=mgBase(g),n=g.clone();n.userData=Object.assign({},g.userData);if(g.parameters)n.parameters=g.parameters;MG_BACK.set(n,b);o.geometry=g=n;}   /* sama geometria kahdessa paikassa → oma kopio, säteet alkuperäiseen */
-  if(!h||h.k!==k||o.geometry!==g||!g.attributes.mgK&&(k||g.attributes.mgL||g.userData.mgV)){const n=g.attributes.position.count,B=g.attributes.mgL,A=g.attributes.mgK;if(k||B||A||g.userData.mgV){const a=new Float32Array(n);if(B&&k>=0)a.set(B.array);else a.fill(k>=0&&g.userData.mgV?k+.25:k);g.setAttribute('mgK',new THREE.BufferAttribute(a,1));}}
+  if(!h||h.k!==k||o.geometry!==g||!g.attributes.mgK&&(k||g.attributes.mgL||g.userData.mgV)){const n=g.attributes.position.count,B=g.attributes.mgL,A=g.attributes.mgK;if(k||B||A||g.userData.mgV){const a=new Float32Array(n);if(B&&k>=0){a.set(B.array);for(let i=0;i<n;i++)if(a[i]<0)a[i]=k;}else a.fill(k>=0&&g.userData.mgV?k+.25:k);g.setAttribute('mgK',new THREE.BufferAttribute(a,1));}}
   MG_TAG.set(g,{k,v:MEGA.wv});MG_SEEN.set(o,{g,m:o.material,v:MEGA.wv});}
 /* poistuneen olennon omat materiaalit pois listoilta (muuten muisti kasvaisi pitkässä pelissä) */
 function megaForget(L){for(const m of L||[])if(MEGA.mats.delete(m))MATH.delete(m);}

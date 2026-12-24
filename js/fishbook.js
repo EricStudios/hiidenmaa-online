@@ -178,7 +178,7 @@ document.addEventListener('keydown',e=>{if(typeof openPanel==='undefined'||openP
 let fbOpen3D=null;
 function fbBookMesh(open){const g=new THREE.Group(),lea=tkMat('bkL',0x3a2214,{roughness:.75}),pg=tkMat('bkP',0xe8dcc0,{roughness:.95}),au=tkMat('bkG',0xd8a840,{metalness:.75,roughness:.3,emissive:0x3a2a08,emissiveIntensity:.3});
   if(open){for(const s of [-1,1]){const c=bx(.17,.012,.24,lea,s*.088,0,0);c.rotation.z=s*-.12;g.add(c);const p=bx(.155,.02,.22,pg,s*.082,.014,0);p.rotation.z=s*-.12;g.add(p);}g.add(bx(.02,.02,.24,lea,0,-.004,0));return g;}
-  g.add(bx(.03,.17,.23,lea,0,0,0),bx(.024,.155,.215,pg,.006,0,0));const o=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const q=new THREE.Shape();q.ellipse(0,0,.05,.022,0,TAU);q.moveTo(.045,0);q.lineTo(.075,.025);q.lineTo(.075,-.025);q.lineTo(.045,0);return q;})()),au);
+  /* v4.76 oikea kirja: kaksi kantta, selkä ja lehdet välissä (ennen sivut peittivät takakannen) */const T=(m,...a)=>{m.geometry.userData.goA=a;return m;};g.add(T(bx(.005,.17,.23,lea,-.0125,0,0),'kansi','n',-1),T(bx(.005,.17,.23,lea,.0125,0,0),'kansi','n',1),T(bx(.03,.008,.23,lea,0,-.083,0),'selka','n'),T(bx(.0195,.156,.218,pg,0,.003,0),'sivut','p',.0195,.078,.109));const o=new THREE.Mesh(new THREE.ShapeGeometry((()=>{const q=new THREE.Shape();q.ellipse(0,0,.05,.022,0,TAU);q.moveTo(.045,0);q.lineTo(.075,.025);q.lineTo(.075,-.025);q.lineTo(.045,0);return q;})()),au);
   o.rotation.y=-Math.PI/2;o.position.set(-.016,0,0);g.add(o);g.add(bx(.032,.006,.2,au,0,.07,0),bx(.032,.006,.2,au,0,-.07,0));return g;}
 function bookReading(){return openPanel==='fish'&&!!(equipped('offhand')&&equipped('offhand').id==='kalakirja'||equipped('weapon')===null&&heldId==='kalakirja');}
 function bookPose(){const rd=openPanel==='fish'&&invCount('kalakirja')>0;

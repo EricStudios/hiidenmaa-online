@@ -1863,3 +1863,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 302. Moninpelitesti: vieraan kello "väärässä" heti liittymisen jälkeen (v4.76)
 - **Syy:** vieraan kello liukuu isännän aikaan noin 15 sekunnissa (`nwClockG`). Testi mittasi vain kerran heti alussa. Vanha versio antoi saman tuloksen.
 - **Ratkaisu:** `tools/netfps.mjs` mittaa enintään neljä kertaa. Raja (0,6 s) on ennallaan, ja sen on täytyttävä.
+
+## 303. Merkintä katoaa, kun osat yhdistetään (v4.76)
+- **Oire:** Gigan tarkka käsi sormineen näkyi vain haarniskan kanssa, ei paljaalla hahmolla.
+- **Syy:** `skinGeo` yhdistää saman nivelen osat yhdeksi geometriaksi (`bmBuild`), ja osan `userData.goA` jäi vanhaan geometriaan.
+- **Ratkaisu:** yhdistetty geometria muistaa lähdeosansa (`userData.goM`), ja `gcJoin` tarkentaa ne yksitellen. Kerros −1 = materiaalin mukaan (`mgTag`).
+- **Samalla löytyneet malliviat:** kilven saumat ylittivät vanteen (pituus nyt ympyrän jänteestä), kirjan sivut peittivät takakannen, kulho ja kirja menivät nyrkin läpi. Tarkistusrivi "v4.76 kädessä".
+
+## 304. Moninpelitesti: chat ja tauko kaatuivat, koska vieras oli kuollut (v4.76)
+- **Syy:** hitaalla koneella alttarin pomo tai susi ehti tappaa vieraan ennen chat-kohtaa. Kuollut ei voi avata chattia eikä valikkoa (tarkoituksella).
+- **Ratkaisu:** testi herättää vieraan ja suojaa sen ennen näitä kohtia. Mobiilirivi ja miekan vana odottavat ehtoa kiinteän ajan sijaan.

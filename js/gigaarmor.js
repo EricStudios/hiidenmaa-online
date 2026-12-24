@@ -38,7 +38,7 @@ function garKit(seed){const r=mulberry32(seed),P_=[],N_=[],L_=[];const K={r,ly:0
   end(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P_,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N_,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(P_.length/3*2),2));if(L_.some(v=>v))g.setAttribute('mgL',new THREE.BufferAttribute(new Float32Array(L_),1));g.computeBoundingSphere();return g;}};return K;}
 
 /* kehon pinta: sama rivien laskenta kuin skShell, kulma t 0…1 (0 = edessä keskellä, .25 = +x kylki, .5 = selkä) pehmeänä käyränä */
-function garBody(a){const [off,y0,y1,max,fl,fr,fem]=a,R=skRowsOf(!!fem),C=new Map();const row=y=>{const k=Math.round(y*2000);let L=C.get(k);if(L)return L;const [,A,b,e,z,x,g]=skRowAt(R,y),f=off+(y1>y0?fl*(y1-y)/(y1-y0):0),r=[y,Math.min(A,max)+f,b+f,A>max?Math.min(.75,e+.2):e,z+f+fr,Math.min(x,max*.6),g];
+function garBody(a,R0){const [off,y0,y1,max,fl,fr,fem]=a,R=R0||skRowsOf(!!fem),C=new Map();const row=y=>{const k=Math.round(y*2000);let L=C.get(k);if(L)return L;const [,A,b,e,z,x,g]=skRowAt(R,y),f=off+(y1>y0?fl*(y1-y)/(y1-y0):0),r=[y,Math.min(A,max)+f,b+f,A>max?Math.min(.75,e+.2):e,z+f+fr,Math.min(x,max*.6),g];
     const h=[...skFrontPts(r),...skBackPts(r).reverse().map(([x,z])=>[x,-z])];L=[...h,...h.slice().reverse().map(([x,z])=>[-x,z])];/* tasavälein kaaren pituuden mukaan */const D=[0];for(let i=0;i<L.length;i++){const p=L[i],q=L[(i+1)%L.length];D.push(D[i]+Math.hypot(q[0]-p[0],q[1]-p[1]));}L.D=D;C.set(k,L);return L;};
   const yo=y=>y+off*clamp((y-.62)/.1,0,1);
   return (t,y,ex=0)=>{const L=row(clamp(y,.0,.781)),n=L.length,D=L.D;t-=D.k||(D.k=Math.hypot(L[0][0]-L[n-1][0],L[0][1]-L[n-1][1])/2/D[n]);t-=Math.floor(t);const s=t*D[n];let i=0;while(i<n-1&&D[i+1]<s)i++;const k=clamp((s-D[i])/(D[i+1]-D[i]||1),0,1),p=L[(i+n-1)%n],a=L[i],b=L[(i+1)%n],c=L[(i+2)%n],cr=m=>{const q=.5*(2*a[m]+(b[m]-p[m])*k+(2*p[m]-5*a[m]+4*b[m]-c[m])*k*k+(3*a[m]-p[m]-3*b[m]+c[m])*k*k*k);return lerp(a[m]+(b[m]-a[m])*k,q,.75);};
@@ -133,5 +133,5 @@ const GAR_T={
   tyhja(){return 'tyhja';}};
 
 /* yksi muoto per osa ja mitat (kaikille pelaajille yhteinen) */
-function garRefine(g){const a=g.userData.goA;if(!a||mgPh())return null;const key=a.join('|');if(GAR.C.has(key))return GAR.C.get(key);let r=null;try{const K=garKit(key.length*911+key.charCodeAt(key.length-1)*37+5),f=GAR_T[a[0]],q=f&&f(K,a[1],a.slice(2));r=q==='tyhja'?skEmpty(g):f?K.end():null;if(r&&!r.attributes.position.count&&q!=='tyhja')r=null;}catch(e){console.error('garRefine',key,e);r=null;}
+function garRefine(g){const a=g.userData.goA;if(!a||mgPh())return null;const key=a.join('|');if(GAR.C.has(key))return GAR.C.get(key);let r=null;try{const K=garKit(key.length*911+key.charCodeAt(key.length-1)*37+5),f=GAR_T[a[0]],q=f&&f(K,a[1],a.slice(2),g);r=q==='tyhja'?skEmpty(g):q&&q.isBufferGeometry?q:f?K.end():null;if(r&&!r.attributes.position.count&&q!=='tyhja')r=null;}catch(e){console.error('garRefine',key,e);r=null;}
   if(r)GAR.n++;GAR.C.set(key,r);return r;}
