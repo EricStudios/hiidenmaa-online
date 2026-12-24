@@ -27,17 +27,17 @@ function mfxTickM(){}
 const _mrG=new THREE.Vector3(),MG_RAY_K=.68;
 function gigaRays(M,R,w,h,day){if(SET.shafts===false||P.inDun||!sunDisc.visible||day<=.02)return 0;_mrG.copy(sun.position).sub(sun.target.position).normalize().multiplyScalar(100).add(camera.position);const f=_mrG.clone().sub(camera.position).dot(camera.getWorldDirection(_gs.clone()));if(f<=8)return 0;_mrG.project(camera);
   const e=Math.max(Math.abs(_mrG.x),Math.abs(_mrG.y)),k=1-sstep(1,1.7,e);if(k<=0)return 0;const u=M.ray.uniforms;u.tC.value=R.s.texture;u.uSu.value.set(_mrG.x*.5+.5,_mrG.y*.5+.5);u.uAs.value=w/h;gigaPass(M.ray,R.r);
-  const b=M.blur.uniforms;b.tC.value=R.r.texture;b.uD.value.set(1.5/w,1.5/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-1.5/w,1.5/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day*(typeof GSK!=='undefined'&&GSK.on?GSK.mood.ray:1);}
+  const b=M.blur.uniforms;b.tC.value=R.r.texture;const q=.75*R.dv;b.uD.value.set(q/w,q/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-q/w,q/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day*(typeof GSK!=='undefined'&&GSK.on?GSK.mood.ray:1);}
 
 /* ---- peilikuva vedessä (Giga): maailma piirretään toisen kerran veden pinnan alta katsottuna ½-koossa. Kuva otetaan pääkuvan jälkeen → näkyy seuraavassa ruudussa oikeassa kohdassa (uRefM). ---- */
 const MGR={sk:0,rt:null,cam:new THREE.PerspectiveCamera(),want:0,t:0,n:0},_mrP=new THREE.Plane(),_mrQ=new THREE.Vector4(),_mrV=new THREE.Vector3(),_mrT=new THREE.Vector3();
 function mgReflFree(){if(MGR.rt){MGR.rt.dispose();MGR.rt=null;}WATER_U.uRef.value=null;WATER_U.uRefK.value=0;MGR.want=0;}
 /* onko vettä näkyvissä: maa veden alla jossain katseen suunnassa */
 function mgReflWant(){const c=camera.position;if(P.inDun||c.y<water.position.y+.15||typeof CAM_UW==='number'&&CAM_UW>0||!water.visible)return false;camera.getWorldDirection(_mrV);const a=Math.atan2(_mrV.x,_mrV.z);for(const r of [2,6,14,30,60,110,170])for(let i=-3;i<=3;i++){const b=a+i*.28;if(terrainH(c.x+Math.sin(b)*r,c.z+Math.cos(b)*r)<water.position.y-.05)return true;}return false;}
-function mgReflRender(w,h){const oq=mgOp();if(!SET.gigaRefl||oq>2){if(MGR.rt||WATER_U.uRefK.value)mgReflFree();return;}   /* v4.73 oma asetus Giga-rivin alla */
+function mgReflRender(w,h){if(!SET.gigaRefl){if(MGR.rt||WATER_U.uRefK.value)mgReflFree();return;}   /* v4.73 oma asetus Giga-rivin alla */
   const now=performance.now();if(now-MGR.t>300){MGR.t=now;MGR.want=mgReflWant();}if(!MGR.want){WATER_U.uRefK.value=0;return;}
-  if(oq>1&&MGR.rt&&WATER_U.uRefK.value&&++MGR.sk%3)return;   /* v4.76 puhelimen lisäoptimointi: joka 3. ruutu */
-  const rw=Math.max(8,w>>(oq?2:1)),rh=Math.max(8,h>>(oq?2:1));if(!MGR.rt||MGR.rt.width!==rw||MGR.rt.height!==rh){if(MGR.rt)MGR.rt.dispose();MGR.rt=new THREE.WebGLRenderTarget(rw,rh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:true});}
+  if(MGR.rt&&WATER_U.uRefK.value&&++MGR.sk%mgV('N'))return;   /* lisäoptimointi: joka N. ruutu */
+  const vd=mgV('V'),rw=Math.max(8,w/vd|0),rh=Math.max(8,h/vd|0);if(!MGR.rt||MGR.rt.width!==rw||MGR.rt.height!==rh){if(MGR.rt)MGR.rt.dispose();MGR.rt=new THREE.WebGLRenderTarget(rw,rh,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,stencilBuffer:true});}
   const y0=water.position.y,V=MGR.cam;V.near=camera.near;V.far=camera.far;V.fov=camera.fov;V.aspect=camera.aspect;V.position.set(camera.position.x,2*y0-camera.position.y,camera.position.z);camera.getWorldDirection(_mrV);_mrV.y*=-1;V.up.set(0,1,0).applyQuaternion(camera.quaternion);V.up.y*=-1;V.up.negate();V.lookAt(_mrT.copy(V.position).add(_mrV));V.updateMatrixWorld();V.projectionMatrix.copy(camera.projectionMatrix);
   WATER_U.uRefM.value.multiplyMatrices(V.projectionMatrix,V.matrixWorldInverse);
   /* vino lähitaso: veden alla olevaa ei piirretä */

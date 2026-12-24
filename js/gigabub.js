@@ -13,7 +13,7 @@ function gbMesh(){if(GBU.m)return GBU.m;const g=new THREE.BufferGeometry(),n=GBU
   const o=new THREE.Points(g,m);o.frustumCulled=false;o.renderOrder=4;o.raycast=()=>{};o.visible=false;scene.add(o);return GBU.m=o;}
 const gbRad=k=>.0022+Math.pow(_gfR(),2.2)*GBU.RMAX*k;   /* enimmäkseen hyvin pieniä, harvoin iso */
 function gbAdd(x,y,z,r,o){if(PF<1&&(PF<=0||_gfR()>PF))return null;   /* v4.77 Grafiikka › Hiukkaset */
-  if(GBU.L.length>=(mgPh()?GBU.N*.45*MGO.P[mgOp()]:GBU.N))return null;const b={x,y,z,r,t:0,s:0,vx:0,vy:.05,vz:0,ph:_gfR()*6.28,w:gfN(5,10)*(_gfR()<.5?-1:1),am:gfN(.12,.4),nx:0,nz:0,a:gfN(.65,1)};if(o)Object.assign(b,o);GBU.L.push(b);return b;}
+  if(GBU.L.length>=GBU.N*(mgPh()?.45:1)*mgV('P'))return null;const b={x,y,z,r,t:0,s:0,vx:0,vy:.05,vz:0,ph:_gfR()*6.28,w:gfN(5,10)*(_gfR()<.5?-1:1),am:gfN(.12,.4),nx:0,nz:0,a:gfN(.65,1)};if(o)Object.assign(b,o);GBU.L.push(b);return b;}
 /* ryöppy: n kuplaa pisteestä, q = leveys, k = koko, v = alkunopeus [x,y,z] */
 function gbPuff(x,y,z,n,q,k,v){if(!GBU.on)return;n=Math.round(n*gaK());for(let i=0;i<n;i++)gbAdd(x+gfN(-q,q),y+gfN(-q,q),z+gfN(-q,q),gbRad(k),v?{vx:v[0]*gfN(.4,1.1)+gfN(-.15,.15),vy:v[1]*gfN(.4,1.1),vz:v[2]*gfN(.4,1.1)+gfN(-.15,.15)}:null);}
 /* vedessä oleva hahmo tai olento (gigaact.js gaTrack): uloshengitys rytmissä, uidessa pieniä kuplia raajoista. e = sen oma tila */

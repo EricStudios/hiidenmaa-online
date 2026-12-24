@@ -6,7 +6,7 @@
 'use strict';
 const GA={R:[],ri:0,N:14,U:{uRg:{value:[...Array(14)].map(()=>new THREE.Vector4(0,0,99,0))},uRgN:{value:0},uRgR:{value:0}},tr:new WeakMap(),q:[],dc:null,dA:[],di:0,gs:new WeakSet(),g0:true,wt:0};
 Object.assign(WATER_U,GA.U);
-const gaOn=()=>MEGA.lvl>=3,gaK=()=>mgPh()?.55*MGO.P[mgOp()]:1;
+const gaOn=()=>MEGA.lvl>=3,gaK=()=>(mgPh()?.55:1)*mgV('P');
 /* maan pinta hiukkasille */
 const gaFl=(x,y,z)=>P.inDun?DUN.y:Math.max(terrainH(x,z),y-3);
 function gaSurf(x,z){if(P.inDun)return 'kivi';if(GX.snow>.5&&terrainH(x,z)>8)return 'lumi';const b=zoneAt(x,z);return b==='beach'||b==='kangas'?'hiekka':b==='peak'?'lumi':b==='rakka'||b==='mountain'||b==='tunturi'?'kivi':b==='moor'?'tuhka':'ruoho';}

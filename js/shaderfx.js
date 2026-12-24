@@ -14,7 +14,7 @@ const FX_ROWS=[
  ['fxTone','Värisävy',[[0,'Oma'],[1,'Elokuva'],[2,'Lämmin'],[3,'Kylmä'],[4,'Vanha saaga'],[5,'Mustavalko']],''],
  ['fxStyle','Taidetyyli',[[0,'Pois'],[1,'Piirros'],[2,'Maalaus'],[3,'Pikselit']],''],
  ['fxSharp','Terävöinti',[[0,'Pois'],[1,'Hieman'],[2,'Vahva']],''],
- ['fxGrain','Filmirae',[[0,'Pois'],[1,'Päällä']],'']];
+ ['fxGrain','Filmirae',[[0,'Pois'],[1,'Päällä']],'hento ja elävä kuten vanhassa elokuvassa']];
 const FX={rt:null,w:0,h:0,M:null,err:0,st:0,t0:0,wet:0,uw:0,k:{},sw:{},uwO:0,has:false,pv:new THREE.Matrix4(),vp:new THREE.Matrix4(),iv:new THREE.Matrix4(),pc:new THREE.Vector3(),run:false};
 const fxOn=()=>SET.fx===true&&MG2&&FX.err<3;
 const fxV=k=>+SET[k]||0;
@@ -49,6 +49,12 @@ function fxMats(){if(FX.M)return FX.M;gigaMats();const T=()=>({value:null}),N=(v
       gl_FragColor=vec4(mix(c0,c,uK),1.);}`,{tC:T(),tD:T(),uN:N(.1),uF:N(100),uPx:V(),uFg:V(),uK:N(1),uS:N(1),uH:N(1)}),
    end:mk(`varying vec2 vU;uniform sampler2D tC,tB,tS;${R}${L}${P}uniform vec2 uPx;uniform float uEd,uEy,uBl,uWet,uUw,uTo,uSh,uGr,uT,uAs,uToK;
      float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+     /* v4.77 käyttäjä: "liian kuvioista ja toistuvaa, enemmän filmirakeen näköinen, ei rasittava": 24 filmiruutua sekunnissa, jokaisella oma satunnainen kenttä, suunta ja kohta (mikään kuvio ei toistu eikä liu'u).
+        Pehmeät rakeet kahdessa koossa näytön korkeuden mukaan, aavistus väriä, vahvin varjoissa ja keskisävyissä, melkein pois kirkkaassa. */
+     float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+     float gn(vec2 p,float t){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h3(vec3(i,t)),h3(vec3(i+vec2(1.,0.),t)),f.x),mix(h3(vec3(i+vec2(0.,1.),t)),h3(vec3(i+vec2(1.),t)),f.x),f.y)-.5;}
+     vec3 grain(vec2 p,float l){float t=floor(uT*24.),a=h3(vec3(t,7.,3.))*6.2832,z=max(1.,1./uPx.y/800.);p=mat2(cos(a),sin(a),-sin(a),cos(a))*(p/z)+vec2(h3(vec3(t,1.,9.)),h3(vec3(t,5.,2.)))*517.+2000.;
+       float n=gn(p/1.3,t),m=gn(p/2.7+41.,t+.5);return (vec3(n*.8+m*.5)+vec3(m,-m,n)*.12)*.075*smoothstep(0.,.1,l)*mix(1.,.3,smoothstep(.3,.95,l));}
      vec2 drop(vec2 u,float n,float sl){vec2 p=u*vec2(uAs,1.)*n;p.y+=uT*sl;vec2 i=floor(p),f=fract(p)-.5;float a=h1(i),b=h1(i+7.3),t=fract(uT*(.1+.12*b)+a);vec2 d=f-vec2(a-.5,b-.5)*.5;d.y*=.8;float r=(.1+.16*b)*(1.-t*t)*smoothstep(0.,.12,t)*smoothstep(0.,.12,uWet*.55-h1(i+3.1)),l=length(d);return d*vec2(-1./uAs,-1.)*2.6/n*smoothstep(r,r*.72,l)*step(.001,r);}
      void main(){vec2 q=vU-.5,u=vU;float e2=dot(q*vec2(1.,.85),q*vec2(1.,.85)),cen=smoothstep(.004,.04,e2);
       if(uUw>0.)u+=vec2(sin(vU.y*17.+uT*1.7)+sin(vU.y*31.-uT*1.1)*.5,cos(vU.x*15.+uT*1.4))*.0026*uUw*cen;if(uWet>.01)u+=(drop(vU,4.5,.05)+drop(vU+.37,9.,.14))*cen;u=clamp(u,uPx*.5,1.-uPx*.5);
@@ -60,7 +66,8 @@ function fxMats(){if(FX.M)return FX.M;gigaMats();const T=()=>({value:null}),N=(v
       if(uTo>.5){float l=lum(c);vec3 c0=c;if(uTo<1.5){vec3 t=mix(vec3(.82,1.,1.12),vec3(1.12,1.,.84),smoothstep(.1,.65,l));c=mix(vec3(l),c,1.08)*t;c=mix(c,c*c*(3.-2.*c),.35);}else if(uTo<2.5)c*=vec3(1.1,1.,.8);else if(uTo<3.5)c=mix(vec3(l),c,.78)*vec3(.88,1.,1.14);else if(uTo<4.5)c=mix(vec3(l)*vec3(1.12,.98,.74),c,.32);else{c=vec3(l);c=mix(c,c*c*(3.-2.*c),.3);}c=mix(c0,c,uToK);}
       c*=1.-e2*(.55*uEd);if(uTo>3.5&&uTo<4.5)c*=1.-e2*.7*uToK;
       float dk=mix(min(1.,L0/max(lum(c),.0001)),1.,smoothstep(.12,.35,L0));c*=dk;   /* pimeä ei vaalene missään sävyssä */
-      if(uGr>0.)c*=1.+(h1(gl_FragCoord.xy+fract(uT*7.)*91.)-.5)*.16*uGr;gl_FragColor=vec4(clamp(c+(rnd(gl_FragCoord.xy)-.5)/255.,0.,1.),1.);}`,{tC:T(),tB:T(),tS:T(),uPx:V(),uEd:N(),uEy:N(),uBl:N(),uWet:N(),uUw:N(),uTo:N(),uSh:N(),uGr:N(),uT:N(),uToK:N(1),uAs:N(1)})};}
+      if(uGr>0.)c+=grain(vU/uPx,lum(c))*uGr;   /* v4.77 filmirae */
+      gl_FragColor=vec4(clamp(c+(rnd(gl_FragCoord.xy)-.5)/255.,0.,1.),1.);}`,{tC:T(),tB:T(),tS:T(),uPx:V(),uEd:N(),uEy:N(),uBl:N(),uWet:N(),uUw:N(),uTo:N(),uSh:N(),uGr:N(),uT:N(),uToK:N(1),uAs:N(1)})};}
 function fxFree(){const R=FX.rt;FX.has=false;if(!R)return;for(const t of [R.s,R.a,R.b,R.t0,R.t1,...R.dn,...R.up])if(t)t.dispose();if(R.d)R.d.dispose();FX.rt=null;}
 /* omat puskurit; kohtauksen puskuri (syvyys + stencil) vain ilman Giga-grafiikkaa */
 function fxRT(w,h,own){const R0=FX.rt;if(R0&&FX.w===w&&FX.h===h&&!!R0.s===own)return R0;fxFree();FX.w=w;FX.h=h;const o={minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,format:THREE.RGBAFormat,type:THREE.UnsignedByteType,depthBuffer:false,stencilBuffer:false},mk=(a,b,x)=>new THREE.WebGLRenderTarget(Math.max(1,a|0),Math.max(1,b|0),Object.assign({},o,x||{}));

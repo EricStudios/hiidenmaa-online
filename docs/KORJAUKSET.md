@@ -1897,3 +1897,11 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 309. Moninpelitesti ei ehtinyt valmiiksi 25 minuutissa (v4.77)
 - **Syy:** ei pelissä. Vanha ja uusi versio mitattiin peräkkäin: ruudun aika ja kolmiomäärä samat. Ohjelmistolla piirtävä testikone oli vain hitaampi.
 - **Ratkaisu:** `tools/nettest.mjs` piirtää pienemmän kuvan ilman varjoja (`res` 0,55, `shadow` off). Pelin säännöt eivät riipu grafiikasta. `RASKAS=1` = oletusgrafiikka, `LIVE=1` = eteneminen näkyviin. Epäile peliä vasta, kun ruutuaika on mitattu.
+
+## 310. Filmirae näytti toistuvalta kuviolta (v4.77)
+- **Syy:** sama kohinakenttä vain siirtyi joka ruudussa muutamaan vakiokohtaan, ja sini-hajautus teki raitoja.
+- **Ratkaisu:** aika on kohinan kolmas ulottuvuus (`h3(vec3(p,t))`), ja jokaisella filmiruudulla on oma suunta ja kohta. Rae on pehmeä (interpoloitu), koko näytön korkeuden mukaan. Ei `sin`-hajautusta.
+
+## 311. Hahmon vaihdossa hahmo venyi jättimäiseksi tai kutistui (v4.77)
+- **Syy:** `requestAnimationFrame`-aika voi olla vanhempi kuin `performance.now()`, joten ensimmäinen `dt` oli negatiivinen ja kasvun animaatio sai väärän arvon.
+- **Ratkaisu:** `clamp(…,0,.05)`. Uusi oma animaatiosilmukka → aina alaraja 0.

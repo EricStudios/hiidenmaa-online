@@ -1735,7 +1735,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Perusasetukset Megan kanssa (v4.77):** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat säätävät myös Gigan omia efektejä ja kasveja.
 - **Keskitalven juhla (v4.77, 20.12.–6.1.):** lumisade päävalikossa ja koristeltu kuusi lähellä aloituspaikkaa. Vain koriste.
 - **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
-- **Puhelimen lisäoptimointi (v4.76):** vain puhelimessa, Mega-sivulla tasokorttien alla, merkitty huutomerkillä. Oletus pois; Kevyt, Keski ja Vahva vähentävät kuumenemista ja nykimistä. Vahva: 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
+- **Lisäoptimointi (v4.76, tietokoneelle v4.77):** Mega-sivulla tasokorttien alla: Pois (oletus), Kevyt, Tasapaino, Vahva, Suurin sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Puhelimessa asteilla Vahva ja Suurin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
+- **Filmirae (v4.77):** hento, elävä rae ilman toistuvaa kuviota. **Hahmon vaihto (v4.77):** hahmo näkyy samoilla malleilla ja pinnoilla kuin pelissä.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.
 - **Intro (v4.71):** kamera kaartaa pehmeästi hahmon taakse horisontti suorassa (3 s). Pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.

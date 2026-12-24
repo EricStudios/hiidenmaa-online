@@ -50,7 +50,7 @@ function gflOff(){if(!GFL.on)return;GFL.on=false;for(const e of new Set(GFL.S.va
 
 /* main.js: heti flameUpTickin jälkeen (liikkuvan soihdun kärki on jo oikeassa paikassa) */
 function gflTick(dt){if(!gigaOn('gigaObj')||state==='menu'){gflOff();return;}GFL.on=true;const M=gflMesh(),C=camera.position,E=camera.matrixWorld.elements,fx=-E[8],fy=-E[9],fz=-E[10],L=_gflL;L.length=0;GFL_U.uT.value=(GFL_U.uT.value+Math.min(.1,dt))%4096;GFL_U.uG.value=1.05+.18*lightK*(P.inDun?0:1);   /* päivällä kirkkaampi, muuten liekki haalistuu */
-  const out=!P.inDun,wx=out?WIND.x*Math.min(1,WIND.spd*.08):0,wz=out?WIND.z*Math.min(1,WIND.spd*.08):0,cap=mgPh()?Math.round(40*MGO.P[mgOp()]):GFL.N;
+  const out=!P.inDun,wx=out?WIND.x*Math.min(1,WIND.spd*.08):0,wz=out?WIND.z*Math.min(1,WIND.spd*.08):0,cap=Math.round((mgPh()?40:GFL.N)*mgV('P'));
   const add=(x,y,z,w,h,k,sd,lx,lz)=>{const dx=x-C.x,dy=y-C.y,dz=z-C.z,d=dx*dx+dy*dy+dz*dz;if(d>GFL.R2||d>9&&dx*fx+dy*fy+dz*fz<-h)return;L.push([d,x,y,z,sd,w,h,lx,lz,k,h/(w*2)]);};
   for(const [c,e] of GFL.S){if(e.o!==c)continue;let r=c,v=c.visible;while(r.parent){r=r.parent;if(!r.visible)v=false;}if(r!==scene){gflFree(e);continue;}if(!v){e.px=null;continue;}
     const m=c.matrixWorld.elements;if(FLAME_UP.has(c.parent))c.updateWorldMatrix(true,false);const x=m[12],z=m[14];if((x-C.x)**2+(z-C.z)**2>GFL.R2)continue;

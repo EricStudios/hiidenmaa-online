@@ -1853,7 +1853,7 @@ html.mob .mgLv{gap:7px}html.mob .mgCard{font-size:11.5px}html.mob .mgCard>*{padd
 html.mob .mgSecB{padding:13px 12px}html.mob .xBetaBox .tgl,html.mob .xGrid .tgl{padding:7px 14px 7px 8px;font-size:13px}html.mob .xBetaBox .uo,html.mob .xGrid .uo{padding:8px 13px}
 html.mob .mgCmp{max-width:calc(var(--vh,1vh)*132)}
 #menu.seeThru .mgCard,#menu.seeThru .mgSec,#menu.seeThru .mgLink{background:rgba(18,14,10,.35)}
-#setTabs .tab{padding-left:9px;padding-right:9px}
+#setTabs .tab{padding-left:7px;padding-right:7px}
 .xGrid{margin-top:14px}
 .setRow.ultraRow.xBeta.mgOpt{grid-template-columns:auto auto minmax(0,1fr);margin:4px 0 8px}.mgOpt label{display:flex;align-items:center}.mgOpt .ultraOpts{flex-wrap:nowrap}
 .xBetaBox .mgOpt .uo.sel{background:#c98a3c;color:#1b1209}
@@ -1871,3 +1871,5 @@ html.mob #inv .close{width:calc(28px / var(--invK,.7));height:calc(28px / var(--
 html.mob #inv .tab{min-height:calc(25px / var(--invK,.7));padding-left:8px;padding-right:8px}html.mob #inv .btn{min-height:calc(26px / var(--invK,.7))}
 html.mob #bMute,html.mob #bQuit.quitX{min-width:calc(34px / var(--mobK,1));min-height:calc(34px / var(--mobK,1))}
 html.mob #mapP.panel .close{width:calc(26px / var(--mobK,1));height:calc(26px / var(--mobK,1));right:3px;top:3px}
+html.mob .mgOpt .uo,html.mob .mgoR .uo{padding-left:9px;padding-right:9px}
+.xBetaBox .mgOpt .mgAuto{border-style:dashed;margin-left:4px}.mgOpt .mgAuto:disabled{opacity:.4}
