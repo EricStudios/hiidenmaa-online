@@ -23,6 +23,8 @@ const cerrs=[];
 async function page(name,opts,init){const ctx=await b.newContext(Object.assign({viewport:{width:900,height:560}},opts||{}));const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+(e.stack||'').split('\n')[1]));
   p.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|favicon/.test(m.text()))cerrs.push(name+': '+m.text().slice(0,240));});   /* v4.58 kiinni otetut virheet (esim. netWorldTick try/catch) */
+  /* v4.77 (KORJAUKSET 309): kevyt piirto – sama peli, pienempi kuva ja ei varjoja. RASKAS=1 = pelin oletusgrafiikka. */
+  if(!process.env.RASKAS)await p.addInitScript(()=>{if(!localStorage.getItem('hmo_set'))localStorage.setItem('hmo_set',JSON.stringify({res:.55,shadow:'off',noAuto:true}));});
   await p.addInitScript(init||(()=>{}));await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};});
   await p.route('**/three.min.js',r=>THREE_JS?r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}):r.continue());
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());return p;}

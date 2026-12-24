@@ -1878,3 +1878,34 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** `tools/bktest.mjs` seisoi yli 10 minuuttia kohdassa "vieras palaa uuteen isäntälaitteeseen".
 - **Syy:** ei pelissä. Kolme peliä piirrettiin ohjelmistolla oletusgrafiikalla yhtä aikaa, alle 1 ruutu sekunnissa. Mitattu myös vanha versio: ruutuaika ja kolmiomäärä samat, eli peli ei hidastunut.
 - **Ratkaisu:** testi käyttää Low-esiasetusta kaikilla sivuilla (noin 2 min) ja palauttaa virhekoodin 1, jos jokin kohta kaatuu (ennen aina 0).
+
+## 306. Muunnettu ääni kuulosti robotilta ja filtteriltä (v4.77)
+- **Oire:** naishahmon äänet olivat oikealla korkeudella, mutta metallisia ja tukkoisia.
+- **Syy:** ääni purettiin ja koottiin uudelleen (vocoder), jolloin luonnollinen epätasaisuus puolittui. Päälle tulivat taajuuskorjaimet ja särö.
+- **Ratkaisu:** osa korkeudesta nauhan nopeutuksella, loput Rubber Bandilla niin, että ääniväri säilyy, ja hengitys alkuperäisestä. Älä lisää korjaimia. Mittaa `python3 tools/naisaani.py --mittaa`: jitter, shimmer ja HNR lähelle alkuperäistä.
+- **Huom:** hengitys vasta yli 2,4 kHz. Matalampi raja toi alkuperäisen miesäänen sävelen takaisin.
+
+## 307. Perusgrafiikan asetus ei vaikuttanut Gigaan (v4.77)
+- **Oire:** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat eivät muuttaneet mitään, kun Giga oli päällä.
+- **Syy:** Gigan omat järjestelmät eivät lukeneet näitä `SET`-arvoja.
+- **Ratkaisu:** uusi Giga-efekti kertoo määränsä perusasetuksella (`PF`, `gfMistK`, `gsCl`, `SET.grass`, `SET.detail`). Vakioarvolla kertoimen on oltava 1. Tarkistusrivi v4.77.
+
+## 308. Puhelimen kytkimet liian pieniä sormelle (v4.77)
+- **Syy:** `html.mob`-valikot skaalataan (`zoom:var(--mobK)`), joten 26 pikselin nappi oli näytöllä 14–19 pikseliä.
+- **Ratkaisu:** korkeus muodossa `calc(34px / var(--mobK,1))`, repussa `--invK`. Uusi painike valikkoon → sama kaava, ei pelkkiä pikseleitä.
+
+## 309. Moninpelitesti ei ehtinyt valmiiksi 25 minuutissa (v4.77)
+- **Syy:** ei pelissä. Vanha ja uusi versio mitattiin peräkkäin: ruudun aika ja kolmiomäärä samat. Ohjelmistolla piirtävä testikone oli vain hitaampi.
+- **Ratkaisu:** `tools/nettest.mjs` piirtää pienemmän kuvan ilman varjoja (`res` 0,55, `shadow` off). Pelin säännöt eivät riipu grafiikasta. `RASKAS=1` = oletusgrafiikka, `LIVE=1` = eteneminen näkyviin. Epäile peliä vasta, kun ruutuaika on mitattu.
+
+## 310. Filmirae näytti toistuvalta kuviolta (v4.77)
+- **Syy:** sama kohinakenttä vain siirtyi joka ruudussa muutamaan vakiokohtaan, ja sini-hajautus teki raitoja.
+- **Ratkaisu:** aika on kohinan kolmas ulottuvuus (`h3(vec3(p,t))`), ja jokaisella filmiruudulla on oma suunta ja kohta. Rae on pehmeä (interpoloitu), koko näytön korkeuden mukaan. Ei `sin`-hajautusta.
+
+## 311. Hahmon vaihdossa hahmo venyi jättimäiseksi tai kutistui (v4.77)
+- **Syy:** `requestAnimationFrame`-aika voi olla vanhempi kuin `performance.now()`, joten ensimmäinen `dt` oli negatiivinen ja kasvun animaatio sai väärän arvon.
+- **Ratkaisu:** `clamp(…,0,.05)`. Uusi oma animaatiosilmukka → aina alaraja 0.
+
+## 312. Moninpelitesti: "osuma olentoon: veri" hylättiin välillä (v4.77)
+- **Syy:** testin karhu ei pysynyt paikallaan (`DEVF.freeze` vaatii DEV-tilan), joten lyönti tehtiin joskus 4–6 m päästä. Peli toimi oikein.
+- **Ratkaisu:** lyöjä siirtyy olennon viereen juuri ennen iskua (tools/netfps.mjs). `GIGA=2`-suunnat ajetaan yksitellen: rinnakkain kone on niin hidas, että 0,3 s kestävä vana jää näkemättä.

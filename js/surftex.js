@@ -16,7 +16,7 @@ const matSrc=m=>String((MATH.get(m)||{}).obc||m.onBeforeCompile);   /* alkuperä
 const TEX_LOD=[{d:14,b:1.2,a:1},{d:28,b:.6,a:1},{d:60,b:0,a:2},{d:120,b:0,a:4},{d:1e5,b:-.3,a:8}];
 const texLodN=()=>clamp(SET.texLod==null?2:+SET.texLod|0,0,4);
 const SURF={tex:null,on:false,u:{tSurf:{value:null},uTexD:{value:60},uTexB:{value:0}},A:[.34,.42,.3,.17]};
-let texLodV=-1;function texLodApply(){const n=texLodN(),q=TEX_LOD[n];SURF.u.uTexD.value=q.d*(typeof mgOp==='function'?MGO.T[mgOp()]:1);SURF.u.uTexB.value=q.b;if(n===texLodV)return;texLodV=n;const mx=renderer.capabilities.getMaxAnisotropy();
+let texLodV=-1;function texLodApply(){const n=texLodN(),q=TEX_LOD[n];SURF.u.uTexD.value=q.d*(typeof mgOp==='function'?mgV('T'):1);SURF.u.uTexB.value=q.b;if(n===texLodV)return;texLodV=n;const mx=renderer.capabilities.getMaxAnisotropy();
   for(const k in TEX){const t=TEX[k];if(!t||!t.isTexture)continue;t.anisotropy=Math.min(mx,q.a);t.minFilter=n?THREE.LinearMipmapLinearFilter:THREE.LinearMipmapNearestFilter;t.needsUpdate=true;}
   if(typeof MGT!=='undefined'&&MGT.tex){MGT.tex.anisotropy=Math.min(mx,q.a);MGT.tex.needsUpdate=true;}}   /* A: kivi, kaarna, lehdet, maa */
 function surfTexMake(){if(SURF.tex)return SURF.tex;const S=64,D=new Uint8Array(S*S*4),q=mulberry32(9127),A=[0,1,2].map(()=>new Float32Array(S*S).fill(.5)),W=v=>((v%S)+S)%S,

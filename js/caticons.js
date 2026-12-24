@@ -45,7 +45,7 @@ const CAT_ICO={
 const CAT_OF={suos:['bulb','#f3d58a'],alku:['sprout','#9fd36a'],seinat:['wall','#d9a066'],katot:['roof','#d98a5a'],palkit:['beam','#c99a63'],portaat:['stairs','#d8b27a'],kalusto:['chair','#e0b070'],sailytys:['chest','#e2a94e'],
   tyopisteet:['anvil','#b9c3cc'],ruoka:['eat','#f0a860'],viljely:['sprout','#8fd07a'],valo:['torch','#ffb347'],puolustus:['tower','#c7ccd4'],kivi:['stone','#b7bcc4'],kivikatot:['stoneroof','#aeb6c2'],
   tyokalut:['pick','#d7c2a0'],aseet:['sword','#dfe6ee'],nuolet:['arrow','#e6c48a'],varusteet:['shield','#9fc0e6'],pata:['pot','#e89a6a'],kalastus:['fish','#7cc6e6'],muut:['dots','#c9bda6'],juomat:['potion','#d48ae0'],materiaalit:['log','#c9985e'],
-  gfx:['screen','#8fd0ea'],xgfx:['spark','#c8a8ff'],snd:['note','#f0b86a'],keys:['key','#d9ccb0'],ctl:['mouse','#a8d890'],prof:['user','#f0c48a'],save:['disk','#8fc4f0']};
+  gfx:['screen','#8fd0ea'],mgfx:['star','#ffd27a'],xgfx:['spark','#c8a8ff'],snd:['note','#f0b86a'],keys:['key','#d9ccb0'],ctl:['mouse','#a8d890'],prof:['user','#f0c48a'],save:['disk','#8fc4f0']};
 /* otsikon alku → symboli */
 const CAT_HEAD=[[/^yleiset/i,'gear'],[/^luonto|^maasto/i,'leaf'],[/^valo/i,'sun'],[/^partikkelit|^efektit/i,'spark'],[/^esineet ja rak/i,'hammer'],[/^hahmot/i,'users'],[/^varjot/i,'shade'],[/^suorituskyky|^automatiikka/i,'gauge'],[/^intro/i,'camera'],
   [/^vesi/i,'water'],[/^mykistys/i,'mute'],[/^äänenvoim/i,'sound'],[/^ilmoitukset/i,'bell'],[/^musiik/i,'note'],[/^tärinä/i,'phone'],[/^latausn/i,'hour'],[/seikkailija/i,'sword'],[/^ohjaus/i,'mouse'],[/^ohjeet/i,'bulb'],[/^hud/i,'screen'],[/^kehittäjä/i,'wrench'],[/^ammattilais/i,'gauge'],

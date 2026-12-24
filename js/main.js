@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.76';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.77';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -549,10 +549,10 @@ const UI3D_COST_K=6,UI3D_GAP_MAX=250;let ui3dCost=0;
 const PAUSE3D_GAP=200;let pause3dT=0,pause3dDirty=true;   /* v4.49 ms; pysäytetyn pelin valikon 3D-piirto */
 function frame(now){
   requestAnimationFrame(frame);
-  const cap=typeof mgCapped==='function'&&mgCapped();if(cap&&now-last<1000/MGO.CAP-4)return;   /* v4.76 puhelimen lisäoptimointi, Vahva: enintään 30 kuvaa sekunnissa (pelin ajan kulku sama, dt) */
+  const cap=typeof mgCapped==='function'&&mgCapped();if(cap&&now-last<1000/MGO.CAP-4)return;   /* v4.76 puhelimen lisäoptimointi, asteet 3–4: enintään 30 kuvaa sekunnissa (pelin ajan kulku sama, dt) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */
-  if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(cap?Math.max(.001,raw-.0167):raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
+  if(state==='play'&&!MGA.on&&SET.autoAll&&!SET.noAuto)autoQuality(cap?Math.max(.001,raw-.0167):raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);if(MGA.on)mgAutoTick(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof oddHintTick==='function')oddHintTick(dt);

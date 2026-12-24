@@ -400,7 +400,9 @@ function mfxFrame(now){mfxInit();if(!MFX.cv)return;const raw=Math.min(.1,(now-(M
   if(k!==MFX.kind){MFX.kind=k;MFX.P=MFX.P.filter(p=>p.t==='spark');}
   /* v3.30 käyttäjä: koko näytössä hiukkaset (sade) kulkivat peräkkäisinä jonoina – täyttö 6/ruutu syntyi ryppäinä yläreunaan ja kuoli yhtä aikaa.
      Nyt määrä skaalautuu ruudun pinta-alaan (mfxWant) ja uusia syntyy tasaisella tahdilla (määrä / arvioitu elinikä, MFX.sb). */
-  const want=mfxWant(k,W,H,q);let amb=0;for(const p of MFX.P)if(p.t!=='spark')amb++;
+  const want=mfxWant(k,W,H,q);let amb=0;for(const p of MFX.P)if(p.t!=='spark'&&!p.j)amb++;
+  /* v4.77 keskitalven juhla: hiljainen lumisade jokaisen taustan päällä (juhla.js) */
+  if(typeof juhlaOn==='function'&&juhlaOn()&&k!=='storm'&&k!=='snow'){const w=Math.round(mfxWant('snowlite',W,H,q)*(k==='snowlite'?.4:.75));let s=0;for(const p of MFX.P)if(p.j)s++;if(s<w){const all=s<w*.5;for(let i=all?w-s:Math.random()<.35?1:0;i>0;i--){const p=mfxNew('snowlite',W,H,all);p.j=1;MFX.P.push(p);}}}
   if(amb<want*.5){for(let i=0;amb<want*.9&&i<60;i++,amb++)MFX.P.push(mfxNew(k,W,H,true));MFX.sb=0;}
   else{MFX.sb=Math.min(3,(MFX.sb||0)+dt*want/mfxLife(k,W,H)*1.05);for(;MFX.sb>=1&&amb<want;MFX.sb--,amb++)MFX.P.push(mfxNew(k,W,H,false));}
   // sankaripainike kipinöi reunoiltaan

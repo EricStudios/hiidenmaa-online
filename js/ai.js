@@ -721,7 +721,8 @@ function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   //
    // kaukana tulesta: pimeällä 12, päivällä 30 kehyksen välein (ennen 60/120 → tulen lähellä liikkuvien varjot näyttivät jähmettyvän)
    const fF=Math.max(1,Math.round((nearL?(dark?2:4):(dark?12:30)*(SET.shFar?2:1))*(q>=1?2:1)*rate));
    const sunSh=sunShadowGate();
-   if(!sunSh){}else if((SET.shRate==='slow'||typeof mgOp==='function'&&mgOp()>1)&&!shUltraOn()&&shFrame%3===0)sun.shadow.needsUpdate=true;
+   const oN=typeof mgOp==='function'?mgV('N'):1;if(!sunSh){}else if(oN>1){if(shFrame%(SET.shRate==='slow'?Math.max(3,oN):oN)===0)sun.shadow.needsUpdate=true;}   /* v4.77 lisäoptimointi harventaa myös erittäin tarkkoja varjoja */
+   else if(SET.shRate==='slow'&&!shUltraOn()&&shFrame%3===0)sun.shadow.needsUpdate=true;
    // v1.44 (lista 4, kohta 30) shFar: paikallaan (ei liikettä, hyökkäystä eikä kameran kääntöä) auringon varjot joka 4. kuva, muuten joka kuva
    else if(SET.shFar&&SET.shRate!=='slow'){const mv=Math.hypot(P.vel.x,P.vel.z)>.2||P.atk||Math.abs(camYaw-(shYaw0??camYaw))>.002;shYaw0=camYaw;if(mv||shFrame%4===0)sun.shadow.needsUpdate=true;}
    if((QUAL.pointShadow||torchSharpOn())&&torchLight.castShadow&&torchLight.intensity>0&&(torchSharpOn()||shFrame%fT===0))torchLight.shadow.needsUpdate=true;   /* v2.45 terävät: joka ruutu */

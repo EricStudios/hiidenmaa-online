@@ -2749,7 +2749,7 @@
    "raw": 1.0,
    "f": "extra/valmiit/f_ihmettely_valmis/mmm_0.mp3",
    "fw": "naishahmo/f_ihmettely/mmm_0.mp3",
-   "fh": "c0f5444076"
+   "fh": "ac23b9d405"
   },
   "p/f_ihmettely/mmm_1": {
    "h": "f8e79fc314",
@@ -2760,7 +2760,7 @@
    "raw": 0.97,
    "f": "extra/valmiit/f_ihmettely_valmis/mmm_1.mp3",
    "fw": "naishahmo/f_ihmettely/mmm_1.mp3",
-   "fh": "644013528f"
+   "fh": "5e5878415b"
   },
   "p/f_ihmettely/wow_0": {
    "h": "672a8b3779",
@@ -2771,7 +2771,7 @@
    "raw": 0.38,
    "f": "extra/valmiit/f_ihmettely_valmis/wow_0.mp3",
    "fw": "naishahmo/f_ihmettely/wow_0.mp3",
-   "fh": "0272477637"
+   "fh": "c799df2f5b"
   },
   "p/f_ihmettely/wow_1": {
    "h": "f397ba7634",
@@ -2782,7 +2782,7 @@
    "raw": 0.55,
    "f": "extra/valmiit/f_ihmettely_valmis/wow_1.mp3",
    "fw": "naishahmo/f_ihmettely/wow_1.mp3",
-   "fh": "e51e81ea33"
+   "fh": "5b71113eb0"
   },
   "p/jousi/laukaus_0": {
    "h": "079f47aa49",
@@ -3224,7 +3224,7 @@
    "raw": 0.18,
    "f": "pelaaja_2_toiminnot/valmiit/kaytto_valmis/juominen_0.mp3",
    "fw": "naishahmo/kaytto/juominen_0.mp3",
-   "fh": "27e8fb2e9d"
+   "fh": "b9f1eafdab"
   },
   "p/kaytto/ovi_avaus_0": {
    "h": "8a6a2b747f",
@@ -3297,7 +3297,7 @@
    "raw": 0.69,
    "f": "pelaaja_2_toiminnot/valmiit/kaytto_valmis/syominen_0.mp3",
    "fw": "naishahmo/kaytto/syominen_0.mp3",
-   "fh": "9e82c5d020"
+   "fh": "7857f2bfdc"
   },
   "p/kaytto/syominen_1": {
    "h": "eb522b00ca",
@@ -3308,7 +3308,7 @@
    "raw": 5.16,
    "f": "pelaaja_2_toiminnot/valmiit/kaytto_valmis/syominen_1.mp3",
    "fw": "naishahmo/kaytto/syominen_1.mp3",
-   "fh": "dbdfb4615f"
+   "fh": "584e594500"
   },
   "p/kaytto/vesi_kaato_0": {
    "h": "1f123bb458",
@@ -3328,7 +3328,7 @@
    "raw": 0.95,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/haukkoo_henkea_0.mp3",
    "fw": "naishahmo/keho/haukkoo_henkea_0.mp3",
-   "fh": "62ea790ee4"
+   "fh": "a8426687f8"
   },
   "p/keho/hengastys_0": {
    "h": "2ba962d7a2",
@@ -3339,7 +3339,7 @@
    "raw": 2.68,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hengastys_0.mp3",
    "fw": "naishahmo/keho/hengastys_0.mp3",
-   "fh": "c839dc4d58"
+   "fh": "a166e40597"
   },
   "p/keho/hytina_0": {
    "h": "d079c1bd55",
@@ -3354,7 +3354,7 @@
    ],
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hytina_0.mp3",
    "fw": "naishahmo/keho/hytina_0.mp3",
-   "fh": "8ef3f2072a"
+   "fh": "e4280bd351"
   },
   "p/keho/hytina_9901": {
    "h": "ef13f762bd",
@@ -3370,7 +3370,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hytina_9901.mp3",
    "fw": "naishahmo/keho/hytina_9901.mp3",
-   "fh": "c7ca59ea32"
+   "fh": "cb9f7aa256"
   },
   "p/keho/hytina_9902": {
    "h": "015cbf61af",
@@ -3386,7 +3386,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hytina_9902.mp3",
    "fw": "naishahmo/keho/hytina_9902.mp3",
-   "fh": "bd93749542"
+   "fh": "c29b0ab981"
   },
   "p/keho/hytina_9903": {
    "h": "db13b4c86e",
@@ -3402,7 +3402,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hytina_9903.mp3",
    "fw": "naishahmo/keho/hytina_9903.mp3",
-   "fh": "53c28bcb67"
+   "fh": "735efa5544"
   },
   "p/keho/hytina_9904": {
    "h": "e652b88836",
@@ -3418,7 +3418,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/hytina_9904.mp3",
    "fw": "naishahmo/keho/hytina_9904.mp3",
-   "fh": "de3557055a"
+   "fh": "a5ceb4b658"
   },
   "p/keho/kylla_0": {
    "h": "48d6f23205",
@@ -3429,7 +3429,7 @@
    "raw": 0.31,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/kylla_0.mp3",
    "fw": "naishahmo/keho/kylla_0.mp3",
-   "fh": "2ca2bd101d"
+   "fh": "0964397eaf"
   },
   "p/keho/lammin_0": {
    "h": "d054a4e251",
@@ -3440,7 +3440,7 @@
    "raw": 1.52,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/lammin_0.mp3",
    "fw": "naishahmo/keho/lammin_0.mp3",
-   "fh": "2c1f311f5a"
+   "fh": "bbe22a56be"
   },
   "p/keho/levannyt_0": {
    "h": "8841734c86",
@@ -3451,7 +3451,7 @@
    "raw": 1.78,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/levannyt_0.mp3",
    "fw": "naishahmo/keho/levannyt_0.mp3",
-   "fh": "40731eb1e5"
+   "fh": "51d64dac7e"
   },
   "p/keho/mahakipu_0": {
    "h": "8ee63137b8",
@@ -3462,7 +3462,7 @@
    "raw": 0.39,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/mahakipu_0.mp3",
    "fw": "naishahmo/keho/mahakipu_0.mp3",
-   "fh": "f9782fa71f"
+   "fh": "406656881c"
   },
   "p/keho/pahoinvointi_0": {
    "h": "1eb5316a94",
@@ -3473,7 +3473,7 @@
    "raw": 4.55,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/pahoinvointi_0.mp3",
    "fw": "naishahmo/keho/pahoinvointi_0.mp3",
-   "fh": "a0e6541a21"
+   "fh": "8ba99e0a5b"
   },
   "p/keho/pahoinvointi_1": {
    "h": "11303dad47",
@@ -3484,7 +3484,7 @@
    "raw": 1.7,
    "f": "pelaaja_3_aanet/valmiit/keho_valmis/pahoinvointi_1.mp3",
    "fw": "naishahmo/keho/pahoinvointi_1.mp3",
-   "fh": "8ab978b585"
+   "fh": "3299c10363"
   },
   "p/keho/sydan_0": {
    "h": "57a6b875b5",
@@ -3513,7 +3513,7 @@
    "raw": 0.58,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_0.mp3",
    "fw": "naishahmo/kipu/kipu_0.mp3",
-   "fh": "ee02bfb57d"
+   "fh": "cc145380d0"
   },
   "p/kipu/kipu_hukkuminen_0": {
    "h": "64d5599b1c",
@@ -3524,7 +3524,7 @@
    "raw": 1.81,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_hukkuminen_0.mp3",
    "fw": "naishahmo/kipu/kipu_hukkuminen_0.mp3",
-   "fh": "89414b88a5"
+   "fh": "f1806aaed6"
   },
   "p/kipu/kipu_kova_0": {
    "h": "14fb2f160a",
@@ -3535,7 +3535,7 @@
    "raw": 0.45,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_kova_0.mp3",
    "fw": "naishahmo/kipu/kipu_kova_0.mp3",
-   "fh": "e19a066906"
+   "fh": "d6ea2961d4"
   },
   "p/kipu/kipu_kova_1": {
    "h": "46c302bcca",
@@ -3546,7 +3546,7 @@
    "raw": 1.58,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_kova_1.mp3",
    "fw": "naishahmo/kipu/kipu_kova_1.mp3",
-   "fh": "8324adafbe"
+   "fh": "98983fd21e"
   },
   "p/kipu/kipu_nalka_0": {
    "h": "9ddf5ad657",
@@ -3557,7 +3557,7 @@
    "raw": 0.21,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_nalka_0.mp3",
    "fw": "naishahmo/kipu/kipu_nalka_0.mp3",
-   "fh": "9b5ac9ff8f"
+   "fh": "a6ccd3ca8d"
   },
   "p/kipu/kipu_putoaminen_0": {
    "h": "f578b5336a",
@@ -3568,7 +3568,7 @@
    "raw": 0.43,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_putoaminen_0.mp3",
    "fw": "naishahmo/kipu/kipu_putoaminen_0.mp3",
-   "fh": "2d6b24d198"
+   "fh": "2f0b958516"
   },
   "p/kipu/kipu_tuli_0": {
    "h": "6a33b07bb5",
@@ -3583,7 +3583,7 @@
    ],
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_tuli_0.mp3",
    "fw": "naishahmo/kipu/kipu_tuli_0.mp3",
-   "fh": "cfea034779"
+   "fh": "ca1c4c71eb"
   },
   "p/kipu/kipu_tuli_9901": {
    "h": "9ba461591e",
@@ -3599,7 +3599,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_tuli_9901.mp3",
    "fw": "naishahmo/kipu/kipu_tuli_9901.mp3",
-   "fh": "8cfc27811d"
+   "fh": "eabed4519c"
   },
   "p/kipu/kipu_tuli_9902": {
    "h": "08df50be1c",
@@ -3615,7 +3615,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_tuli_9902.mp3",
    "fw": "naishahmo/kipu/kipu_tuli_9902.mp3",
-   "fh": "a7d9e8be05"
+   "fh": "881cac91d5"
   },
   "p/kipu/kipu_tuli_9903": {
    "h": "a91f98300a",
@@ -3631,7 +3631,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_tuli_9903.mp3",
    "fw": "naishahmo/kipu/kipu_tuli_9903.mp3",
-   "fh": "e5a5caf9ee"
+   "fh": "4b02ca732e"
   },
   "p/kipu/kipu_tuli_9904": {
    "h": "6f2f66fe20",
@@ -3647,7 +3647,7 @@
    "part": 1,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kipu_tuli_9904.mp3",
    "fw": "naishahmo/kipu/kipu_tuli_9904.mp3",
-   "fh": "157ff3ab69"
+   "fh": "d6a9c49f19"
   },
   "p/kipu/kuolema_0": {
    "h": "f56dcb97b1",
@@ -3658,7 +3658,7 @@
    "raw": 2.57,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kuolema_0.mp3",
    "fw": "naishahmo/kipu/kuolema_0.mp3",
-   "fh": "90a2f58725"
+   "fh": "223f66c683"
   },
   "p/kipu/kuolema_1": {
    "h": "b4a480850c",
@@ -3669,7 +3669,7 @@
    "raw": 0.55,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kuolema_1.mp3",
    "fw": "naishahmo/kipu/kuolema_1.mp3",
-   "fh": "8fa527c22b"
+   "fh": "4d97cf3ae2"
   },
   "p/kipu/kuolema_2": {
    "h": "c1555db715",
@@ -3680,7 +3680,7 @@
    "raw": 0.98,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kuolema_2.mp3",
    "fw": "naishahmo/kipu/kuolema_2.mp3",
-   "fh": "376a50b25c"
+   "fh": "60db3d228d"
   },
   "p/kipu/kuolema_hukkuminen_0": {
    "h": "ad66db7f98",
@@ -3691,7 +3691,7 @@
    "raw": 0.54,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/kuolema_hukkuminen_0.mp3",
    "fw": "naishahmo/kipu/kuolema_hukkuminen_0.mp3",
-   "fh": "54f8bd833d"
+   "fh": "e200c2f262"
   },
   "p/kipu/nilkka_0": {
    "h": "5aa657a0fb",
@@ -3702,7 +3702,7 @@
    "raw": 0.58,
    "f": "pelaaja_3_aanet/valmiit/kipu_valmis/nilkka_0.mp3",
    "fw": "naishahmo/kipu/nilkka_0.mp3",
-   "fh": "0ec49ed710"
+   "fh": "60a81352b7"
   },
   "p/lyonnit/huitaisu_0": {
    "h": "640e2830e3",
@@ -3767,7 +3767,7 @@
    "raw": 2.19,
    "f": "extra/valmiit/moka_valmis/kirous_0.mp3",
    "fw": "naishahmo/moka/kirous_0.mp3",
-   "fh": "f1fc4dc75e"
+   "fh": "110844204f"
   },
   "p/moka/kirous_1": {
    "h": "6fd18351d6",
@@ -3778,7 +3778,7 @@
    "raw": 3.07,
    "f": "extra/valmiit/moka_valmis/kirous_1.mp3",
    "fw": "naishahmo/moka/kirous_1.mp3",
-   "fh": "ba516fc66c"
+   "fh": "1b86845abc"
   },
   "p/moka/vihainen_0": {
    "h": "793c82b40e",
@@ -3789,7 +3789,7 @@
    "raw": 0.77,
    "f": "extra/valmiit/moka_valmis/vihainen_0.mp3",
    "fw": "naishahmo/moka/vihainen_0.mp3",
-   "fh": "e85397968d"
+   "fh": "267e901b98"
   },
   "p/moka/vihainen_1": {
    "h": "6eece89724",
@@ -3800,7 +3800,7 @@
    "raw": 2.09,
    "f": "extra/valmiit/moka_valmis/vihainen_1.mp3",
    "fw": "naishahmo/moka/vihainen_1.mp3",
-   "fh": "a1eeaa1f63"
+   "fh": "3a8fccb276"
   },
   "p/moka/vihainen_2": {
    "h": "c8d3ed08a6",
@@ -3811,7 +3811,7 @@
    "raw": 3.46,
    "f": "extra/valmiit/moka_valmis/vihainen_2.mp3",
    "fw": "naishahmo/moka/vihainen_2.mp3",
-   "fh": "d67f6ef5f0"
+   "fh": "c62195bd2d"
   },
   "p/onkiminen/loiskahdus_0": {
    "h": "4aef3a1313",

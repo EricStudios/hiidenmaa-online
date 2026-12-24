@@ -49,13 +49,15 @@ function gsMood(dt,sd){const M=GSK.mood,k=kExp(.5,dt),lo=1-sstep(.18,.62,sd.y),w
   const L=lightK,du=GSK.du||0,ov=sstep(.55,.95,GSK.cov),v=(gsDay(2)-.5)*.09,ex=1+L*(v+.05*(1-GSK.sc)*(1-ov)-.05*GSK.sc-.04*ov);   /* yöllä 1: pimeä pysyy yhtä pimeänä kaikilla grafiikoilla */
   const w=(gsDay(3)-.5)*.05*L+du*.075*(1-ov),cl=ov*L*.03;M.gr[0]=lerp(M.gr[0],ex*(1+w-cl),k);M.gr[1]=lerp(M.gr[1],ex*(1+w*.12),k);M.gr[2]=lerp(M.gr[2],ex*(1-w*1.1+cl),k);}
 const _gsV=new THREE.Vector3(),_gsC=new THREE.Color();
+/* v4.77 Grafiikka › Pilvet: Kaikki 1, Vähemmän .6, Vähän .3, Pois 0 (sama merkitys kuin tavallisilla pilvillä) */
+const gsCl=()=>clamp(+(SET.clouds??1),0,1);
 function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(GSK.on||GSK.hid.size)gsOff();GSK.on=false;if(GSK.bg)gsBoltFree();if(CAM_UW>0&&!P.inDun&&gigaOn('gigaWx'))for(const q of [...CLOUDS,cloudDeck])gsHide(q);   /* v4.76 veden alta ei näy vanhoja pilvipalloja pinnan läpi */
     return;}gsMake();const U=GSK.U,c=camera.position,first=!GSK.on;GSK.on=true;
   const sd=_gsV.copy(sun.position).sub(sun.target.position).normalize(),el=SKY_U.uSun.value.y,L=lightK,dk=Math.min(1,wDark/.65);
   /* peitto: sää, pilvipäivät ja päivän pilvimatto kuten tavallisessa pelissä; vaihtuu hitaasti */
   const tc=clamp(Math.max((wCloud-.02)*(.35+.65*cloudDayK),deckRnd*.8,wDark*1.55,Math.min(1,wRain*2)*.92)+(gsDay(5)-.5)*.16*(1-wDark),.03,1),k=first?1:kExp(.22,dt);const sn=gsSunny(tc);GSK.sn=lerp(GSK.sn||0,sn[0],k);GSK.cov=lerp(GSK.cov,sn[1],k);GSK.st=lerp(GSK.st,sstep(.28,.62,wDark),k);GSK.ci=lerp(GSK.ci,(.15+.85*gsDay(7))*sn[2]*(1-sstep(.5,.9,GSK.cov)),k);
-  GSK.w[0]=(GSK.w[0]+dt*WIND.x*(.0035+WIND.spd*.0016))%1e4;GSK.w[1]=(GSK.w[1]+dt*WIND.z*(.0035+WIND.spd*.0016))%1e4;U.uW.value.set(GSK.w[0]+c.x*.0016,GSK.w[1]+c.z*.0016);U.uT.value=playTime%5000;U.uTh.value=gsTh(GSK.cov)+sstep(.7,1,GSK.sn)*(.03+.14*gsDay(9));   /* osa kirkkaista päivistä täysin pilvettömiä */
-  U.uCi.value=GSK.ci*(.25+.75*L);U.uSt.value=GSK.st;U.uSn.value=GSK.sn;
+  GSK.w[0]=(GSK.w[0]+dt*WIND.x*(.0035+WIND.spd*.0016))%1e4;GSK.w[1]=(GSK.w[1]+dt*WIND.z*(.0035+WIND.spd*.0016))%1e4;U.uW.value.set(GSK.w[0]+c.x*.0016,GSK.w[1]+c.z*.0016);U.uT.value=playTime%5000;U.uTh.value=gsTh(GSK.cov)+(1-gsCl())*.3+sstep(.7,1,GSK.sn)*(.03+.14*gsDay(9));   /* osa kirkkaista päivistä täysin pilvettömiä */
+  U.uCi.value=GSK.ci*(.25+.75*L)*gsCl();U.uSt.value=GSK.st;U.uSn.value=GSK.sn;
   const du=GSK.du=sstep(.42,.04,el)*sstep(-.22,-.02,el)*(1-GSK.st)*(1-sstep(.8,1,GSK.cov)*.7);U.uDu.value=du*(1-moorK*.6)*(1-aarniK*.6);U.uDy.value=L*(1-du*.7)*(1-aarniK*.8)*(1-moorK*.8);
   /* valon ja varjon väri: päivä valkea / siniharmaa, ilta kulta / liila, yö tummansininen, myrsky lyijynharmaa */
   U.uL.value.setRGB(.055,.07,.1).lerp(_gsC.setRGB(.97,.97,.96),L);if(du>0)U.uL.value.lerp(_gsC.setRGB(1,.62,.4),du*.72);U.uL.value.lerp(_gsC.setRGB(.44*L+.03,.47*L+.035,.5*L+.05),dk*.9);U.uS.value.setRGB(.022,.028,.045).lerp(_gsC.setRGB(.5,.56,.65),L);if(du>0)U.uS.value.lerp(_gsC.setRGB(.36,.27,.38),du*.6);U.uS.value.lerp(_gsC.setRGB(.13*L+.012,.15*L+.015,.18*L+.024),dk*.92);
@@ -65,7 +67,7 @@ function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(
   if(flash>GSK.fo+.1&&!GSK.bg){const r=mulberry32((Math.round(playTime*3)*7919)>>>0),a=Math.atan2(camera.getWorldDirection(_gsV2).x,_gsV2.z)+(r()-.5)*2.4,e=.18+r()*.4;GSK.fd.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));GSK.ft=0;}GSK.fo=flash;
   GSK.ft=(GSK.ft??9)+dt;const T=GSK.ft,fk=T<.9?Math.max(Math.exp(-T*13),T>.11?.8*Math.exp(-(T-.11)*11):0,T>.29?.6*Math.exp(-(T-.29)*7):0):0;U.uFl.value=fk*(.35+.65*Math.min(1,GSK.cov*1.2));
   if(GSK.bg){const B=GSK.bg,u=B.material.uniforms;B.userData.t+=dt;const t=B.userData.t;u.uG.value=Math.min(1,t/.05);u.uK.value=t<.05?.5:Math.max(Math.exp(-(t-.05)*9),t>.16?.85*Math.exp(-(t-.16)*9):0,t>.33?.7*Math.exp(-(t-.33)*6):0);if(t>.95)gsBoltFree();}
-  GSK.m.visible=GSK.t.visible=true;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)gsHide(q);gsHide(cloudDeck);stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);if(stars.material.opacity<.01)gsHide(stars);
+  GSK.t.visible=true;GSK.m.visible=gsCl()>0;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)gsHide(q);gsHide(cloudDeck);stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);if(stars.material.opacity<.01)gsHide(stars);
   /* aurinkoinen päivä: auringonvalo kirkkaampi (pelin oma pilvimatto himmentää sitä muuten näkymättä). Kerran ruudussa: environment asettaa arvon uudelleen, tauolla ei kertaannu */
   if(sun.intensity!==GSK.si){GSK.s0=sun.intensity;const g=GSK.sn*(1-.7*GSK.sc)*L;sun.intensity*=(1+.1*g)*(1+g*(1/(1-deckRnd*.35)-1));GSK.si=sun.intensity;}
   gsMood(dt,sd);const q=1-.8*GSK.sc;RAYS.k*=q;RAYS.kf*=q;}
