@@ -1893,3 +1893,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 308. Puhelimen kytkimet liian pieniä sormelle (v4.77)
 - **Syy:** `html.mob`-valikot skaalataan (`zoom:var(--mobK)`), joten 26 pikselin nappi oli näytöllä 14–19 pikseliä.
 - **Ratkaisu:** korkeus muodossa `calc(34px / var(--mobK,1))`, repussa `--invK`. Uusi painike valikkoon → sama kaava, ei pelkkiä pikseleitä.
+
+## 309. Moninpelitesti ei ehtinyt valmiiksi 25 minuutissa (v4.77)
+- **Syy:** ei pelissä. Vanha ja uusi versio mitattiin peräkkäin: ruudun aika ja kolmiomäärä samat. Ohjelmistolla piirtävä testikone oli vain hitaampi.
+- **Ratkaisu:** `tools/nettest.mjs` piirtää pienemmän kuvan ilman varjoja (`res` 0,55, `shadow` off). Pelin säännöt eivät riipu grafiikasta. `RASKAS=1` = oletusgrafiikka, `LIVE=1` = eteneminen näkyviin. Epäile peliä vasta, kun ruutuaika on mitattu.
