@@ -53,7 +53,7 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
       // 4. poiminta: vieras kävelee pudonneen puun luo
       const got=await W(g,()=>[...NETW.dm.values()].some(d=>d.id==='puu'&&d.rest),null,20000);
       if(got){const pk=await g.evaluate(()=>{const e=[...NETW.dm].find(([k,d])=>d.id==='puu'&&d.rest);const m=e[1].mesh.position;P.pos.set(m.x,terrainH(m.x,m.z),m.z);P.vel.set(0,0,0);return [e[0],invCount('puu')];});
-        ok(tag+' poiminta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0]),pk,10000)&&await W(h,k=>!NETW.dm.has(k),pk[0],10000)||'poiminta');}
+        ok(tag+' poiminta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0]),pk,10000)&&await W(h,k=>!NETW.dm.has(k),pk[0],10000)||'poiminta '+JSON.stringify(await g.evaluate(k=>[P.dead,P.hp,state,P.pos.toArray().map(v=>+v.toFixed(1)),NETW.dm.has(k)&&NETW.dm.get(k).mesh.position.toArray().map(v=>+v.toFixed(1))],pk[0])));}
       else ok(tag+' poiminta (pudotus ei asettunut)','pudotus ei asettunut 20 s:ssa');}
     // 5. taistelu: isännän olento, vieras lyö ja olento lyö vierasta
     {const mk=await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;const m=spawnMob('hiisi',x,z);m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;return m.nid;},gid);   /* v4.65 hiisi: sudet ovat päivällä rauhallisia */
@@ -62,7 +62,7 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
       await g.evaluate(()=>{if(!P.dead)P.hp=maxHp();});
       const r=await g.evaluate(k=>{const m=NMOB.dolls.get(k);if(!m||m.dead)return null;P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);const x=m.pos.x-Math.sin(P.yaw)*1.2,z=m.pos.z-Math.cos(P.yaw)*1.2;P.pos.set(x,terrainH(x,z),z);for(let i=0;i<2;i++)doMeleeHit(Object.assign({},ITEMS.rautakirves,{range:3}));return 1;},mk);
       const hit=r!=null&&await W(h,k=>{const m=NMOB.ids.get(k);return !m||m.dead||m.hp<m.maxHp;},mk,8000);
-      ok(tag+' taistelu: olento vahingoittaa vierasta, vieraan isku osuu isännän olentoon',hit&&hurt||JSON.stringify([r,hit,hurt]));
+      ok(tag+' taistelu: olento vahingoittaa vierasta, vieraan isku osuu isännän olentoon',hit&&hurt||JSON.stringify([r,hit,hurt,await g.evaluate(k=>{const m=NMOB.dolls.get(k);return [P.dead,P.hp,state,m&&+m.pos.distanceTo(P.pos).toFixed(1)];},mk)]));
       await h.evaluate(()=>{for(const m of [...mobs])if(m.type==='susi'||m.type==='hiisi')mobRemove(m);});await g.evaluate(()=>{if(P.dead&&state==='dead')respawn();});await W(g,()=>!P.dead,null,10000);await g.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();});await sleep(500);}
     // 6. chat edestakaisin
     {const t=Date.now();await g.evaluate(()=>chatSubmit?0:0);await g.evaluate(()=>{NETC.inp&&0;netSend(NET.r,{t:'chat',m:'hei 5fps'});});
