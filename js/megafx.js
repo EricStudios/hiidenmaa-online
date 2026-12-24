@@ -27,7 +27,7 @@ function mfxTickM(){}
 const _mrG=new THREE.Vector3(),MG_RAY_K=.68;
 function gigaRays(M,R,w,h,day){if(P.inDun||!sunDisc.visible||day<=.02)return 0;_mrG.copy(sun.position).sub(sun.target.position).normalize().multiplyScalar(100).add(camera.position);const f=_mrG.clone().sub(camera.position).dot(camera.getWorldDirection(_gs.clone()));if(f<=8)return 0;_mrG.project(camera);
   const e=Math.max(Math.abs(_mrG.x),Math.abs(_mrG.y)),k=1-sstep(1,1.7,e);if(k<=0)return 0;const u=M.ray.uniforms;u.tC.value=R.s.texture;u.uSu.value.set(_mrG.x*.5+.5,_mrG.y*.5+.5);u.uAs.value=w/h;gigaPass(M.ray,R.r);
-  const b=M.blur.uniforms;b.tC.value=R.r.texture;b.uD.value.set(1.5/w,1.5/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-1.5/w,1.5/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day;}
+  const b=M.blur.uniforms;b.tC.value=R.r.texture;b.uD.value.set(1.5/w,1.5/h);gigaPass(M.blur,R.r2);b.tC.value=R.r2.texture;b.uD.value.set(-1.5/w,1.5/h);gigaPass(M.blur,R.r);return MG_RAY_K*k*day*(typeof GSK!=='undefined'&&GSK.on?GSK.mood.ray:1);}
 
 /* ---- peilikuva vedessä (Giga): maailma piirretään toisen kerran veden pinnan alta katsottuna ½-koossa. Kuva otetaan pääkuvan jälkeen → näkyy seuraavassa ruudussa oikeassa kohdassa (uRefM). ---- */
 const MGR={rt:null,cam:new THREE.PerspectiveCamera(),want:0,t:0,n:0},_mrP=new THREE.Plane(),_mrQ=new THREE.Vector4(),_mrV=new THREE.Vector3(),_mrT=new THREE.Vector3();
