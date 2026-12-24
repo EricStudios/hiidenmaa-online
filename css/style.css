@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.77';
+:root{--css-v:'4.78';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1808,7 +1808,7 @@ html.mob .fxRow.two{grid-template-columns:minmax(0,1fr) auto}
 .mgGrp{margin:10px 0 0;padding:0 0 3px;font:700 11px var(--font-b);letter-spacing:.12em;text-transform:uppercase;color:#a5a39c}.mgGrp:first-child{margin-top:6px}.mgGrp+.fxRow{border-top:none}.mgTop{margin:16px 0 6px}
 
 /* v4.76 puhelimen lisäoptimointi (Mega/Giga), näkyy vain puhelinversiossa */
-.setRow.ultraRow.xBeta.mgOpt,.setRow.ultraRow.xBeta.mgOpt.on{margin-top:16px;border:1px solid #c98a3c;background:rgba(201,138,60,.12)}
+
 .mgBang{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#c98a3c;color:#1b1209;font:800 14px var(--font-b)}
 
 /* v4.77 Mega-grafiikka omalla välilehdellään (js/megamenu.js): tasokortit, avattavat osiot, ennen ja jälkeen */
@@ -1855,8 +1855,8 @@ html.mob .mgCmp{max-width:calc(var(--vh,1vh)*132)}
 #menu.seeThru .mgCard,#menu.seeThru .mgSec,#menu.seeThru .mgLink{background:rgba(18,14,10,.35)}
 #setTabs .tab{padding-left:7px;padding-right:7px}
 .xGrid{margin-top:14px}
-.setRow.ultraRow.xBeta.mgOpt{grid-template-columns:auto auto minmax(0,1fr);margin:4px 0 8px}.mgOpt label{display:flex;align-items:center}.mgOpt .ultraOpts{flex-wrap:nowrap}
-.xBetaBox .mgOpt .uo.sel{background:#c98a3c;color:#1b1209}
+
+
 /* v4.77 puhelimen kosketusalueet: valikkojen skaalaus (--mobK) kutisti kytkimet ja valintalistat 14–21 pikseliin → vähintään 34 px näytöllä kaikilla puhelimilla */
 html.mob #menu :is(.mvBody,.dlg) :is(select,.tgl,.btn,.uo,.tab,.betaAll button,.mgSecB,.mgLink),html.mob #keyDlg .btn{min-height:calc(34px / var(--mobK,1));box-sizing:border-box}
 html.mob #menu .mvBody select{padding-top:6px;padding-bottom:6px;font-size:15px}
@@ -1871,5 +1871,20 @@ html.mob #inv .close{width:calc(28px / var(--invK,.7));height:calc(28px / var(--
 html.mob #inv .tab{min-height:calc(25px / var(--invK,.7));padding-left:8px;padding-right:8px}html.mob #inv .btn{min-height:calc(26px / var(--invK,.7))}
 html.mob #bMute,html.mob #bQuit.quitX{min-width:calc(34px / var(--mobK,1));min-height:calc(34px / var(--mobK,1))}
 html.mob #mapP.panel .close{width:calc(26px / var(--mobK,1));height:calc(26px / var(--mobK,1));right:3px;top:3px}
-html.mob .mgOpt .uo,html.mob .mgoR .uo{padding-left:9px;padding-right:9px}
-.xBetaBox .mgOpt .mgAuto{border-style:dashed;margin-left:4px}.mgOpt .mgAuto:disabled{opacity:.4}
+
+.xBetaBox .mgOpt .mgAuto{margin-left:auto}.mgOpt .mgAuto:disabled{opacity:.4}
+
+/* v4.78 yksinkertaiset asetukset: kuormamittari, osiot ja lisäoptimoinnin liukusäädin */
+.gLoad{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:12px;margin:10px 0 12px;font-size:14px}
+.gLoad span{color:#c9bfa9}.gLoad i{display:block;height:8px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}.gLoad i b{display:block;height:100%;border-radius:4px;background:#7fae5a;transition:width .3s}.gLoad strong{min-width:8.2em;text-align:right;color:#b7d88f}
+.gLoad.l1 i b{background:#d9b34a}.gLoad.l1 strong{color:#f0d078}.gLoad.l2 i b{background:#dd8437}.gLoad.l2 strong{color:#f5a95e}.gLoad.l3 i b{background:#cf4a34}.gLoad.l3 strong{color:#ff8d74}
+.setMain .setRow,.setFolds .setRow{grid-template-columns:minmax(210px,1fr) 215px 1fr}.setMain select,.setFolds select{width:100%}html.mob :is(.setMain,.setFolds) .setRow{grid-template-columns:minmax(150px,1fr) 190px 1fr}
+.setFolds .mgSec.proSec{margin-top:8px}
+.setMore{margin:16px 0 0;color:#c9bfa9;font-size:14px}.setFolds .mgSecC.setGrid{padding-top:2px}.setFolds .mgSecC[hidden]{display:none}
+.mgOpt{margin:12px 0 4px;padding:12px 14px;border:1px solid #c98a3c;border-radius:8px;background:rgba(201,138,60,.1)}
+.mgOptH{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mgOptH label{display:flex;align-items:center;font-size:15px;color:var(--bone)}.mgOptH>b{color:#ffd28a;font-size:16px}.mgOptH .mgAuto{margin-left:auto}
+.mgOptE{display:flex;justify-content:space-between;margin:4px 0 6px;font-size:12px;color:#b9ad95}.mgOpt .note{display:block;min-height:1.35em}
+.mgoS{display:grid;grid-template-columns:minmax(120px,240px) 6.2em;align-items:center;gap:12px}.mgoS>span{color:#ffd28a;text-align:right}
+html.mob .gLoad{margin:8px 0;font-size:12px;gap:9px}html.mob .mgoS{grid-template-columns:minmax(110px,1fr) 5.6em}html.mob .mgOpt{padding:9px 11px}
+#menu.seeThru .mgOpt{background:rgba(18,14,10,.35)}
+html.mob :is(.mgOpt,.mgoS) .sld{margin:4px 0}

@@ -1,7 +1,8 @@
 /* Hiidenmaa – juhla.js (v4.77)
    KESKITALVEN JUHLA 20.12.–6.1. (käyttäjä: "yllätä mut"): päävalikossa sataa hiljaa lunta kaikkien taustojen päällä, ja aloituspaikkaa lähin kuusi on
    koristeltu tuikkivilla lyhdyillä ja tähdellä. Näkyy kaikilla grafiikoilla. Päivä laitteen kellosta; kokeilu muulloin osoitteella ?juhla=1.
-   VAIN ULKONÄKÖ: lyhdyt eivät valaise, eivät tallennu eivätkä kulje verkossa; kuusi on tavallinen puu (kaadettu puu vie koristeet mukanaan). Yksi piirtokutsu. */
+   VAIN ULKONÄKÖ: lyhdyt eivät valaise, eivät tallennu eivätkä kulje verkossa; kuusi on tavallinen puu (kaadettu puu vie koristeet mukanaan). Yksi piirtokutsu.
+   v4.78 POROREKI: kerran yössä taivaan yli lentää hiljaa lyhdyin valaistu poroja vetämä reki (juhReki). Aika ja suunta lasketaan maailman kellosta, joten kaikki pelaajat näkevät sen yhtä aikaa. */
 'use strict';
 const JUH={force:/[?&]juhla=1/.test(location.search),day:'',on:false,n:null,m:null,L:null,t:0,N:54};
 function juhlaDay(d){const m=d.getMonth()+1,q=d.getDate();return m===12&&q>=20||m===1&&q<=6;}
@@ -19,7 +20,28 @@ function juhMesh(){if(JUH.m)return JUH.m;const r=mulberry32(2412),L=[],C=[[1,.72
   const o=new THREE.Points(g,m);o.frustumCulled=false;o.raycast=()=>{};o.renderOrder=3;o.visible=false;o.userData.go=1;scene.add(o);return JUH.m=o;}
 /* lähin elävä kuusi aloituspaikasta (sama kaikilla pelaajilla, koska puut ovat samat) */
 function juhTree(){const S=LOC.spawn;let b=null,bd=70*70;for(const n of nodes)if(n.type==='kuusi'&&!n.gst){const d=dist2(n.x,n.z,S.x,S.z);if(d<bd){bd=d;b=n;}}return b;}
-function juhlaTick(dt){const vis=()=>{if(JUH.m)JUH.m.visible=false;};if(!juhlaOn()||typeof started==='undefined'||!started||P.inDun||typeof CAM_UW==='number'&&CAM_UW>0)return vis();
+/* reki ja neljä poroa: yksi verkko (jalat liikkuvat varjostimessa) + lyhdyt ja kipinävana pisteinä, etäisyys vakio kuten kuulla */
+const JUR={o:null,p:null,T:46,D:250};
+function juhRekiMesh(){if(JUR.o)return JUR.o;const V=[],C=[],K=[],q=new THREE.Vector3(),M=new THREE.Matrix4(),E=new THREE.Euler();
+  /* x eteen, y ylös; k = [jalan vaihe, lonkan korkeus] tai 0 */
+  const box=(x,y,z,a,b,c,col,rz=0,k=[0,0])=>{const g=new THREE.BoxGeometry(a,b,c).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal;M.makeRotationFromEuler(E.set(0,0,rz));for(let i=0;i<p.count;i++){q.fromBufferAttribute(p,i).applyMatrix4(M);V.push(q.x+x,q.y+y,q.z+z);const l=.72+.28*n.getY(i);C.push(col[0]*l,col[1]*l,col[2]*l);K.push(k[0],k[1]);}};
+  const F=[.36,.22,.13],D=[.2,.12,.08],R=[.62,.12,.07],G=[.85,.58,.2],W=[.75,.72,.66];
+  for(let i=0;i<4;i++){const X=5.2+(i>>1)*3.4,Z=i%2?.8:-.8,ph=i*1.3+.6;box(X,1.75,Z,1.7,.72,.62,F);box(X+.95,2.2,Z,.36,.95,.34,F,-.5);box(X+1.35,2.62,Z,.72,.34,.3,D,-.12);box(X-.9,2,Z,.2,.24,.24,W);
+    for(const s of [-1,1]){box(X+1.05,3.05,Z+s*.2,.1,.8,.08,W,.35);box(X+1.2,3.32,Z+s*.3,.5,.08,.08,W,.6);box(X+.86,3.38,Z+s*.3,.46,.08,.08,W,-.7);box(X+.62,.95,Z+s*.2,.17,1.15,.16,D,0,[ph+(s>0?.5:0),1.5]);box(X-.62,.95,Z+s*.2,.18,1.15,.17,D,0,[ph+3.1+(s>0?.5:0),1.5]);}}
+  for(const s of [-1,1]){box(6.2,1.95,s*.36,9.4,.05,.05,G,.02);box(-.2,.5,s*.8,4.6,.12,.12,G);box(2.25,.78,s*.8,.12,.7,.12,G,-.45);box(-1.2,.85,s*.8,.1,.7,.1,G);box(1,.85,s*.8,.1,.7,.1,G);box(-.25,1.65,s*.88,3.4,.9,.1,R);}
+  box(-.25,1.2,0,3.4,.12,1.7,D);box(1.45,1.75,0,.12,1.05,1.76,R,-.25);box(-1.95,2,0,.12,1.7,1.76,R,.18);box(-1.1,2.2,0,1.2,1.1,1.3,[.45,.3,.16],.1);box(-.9,2.95,.2,.75,.6,.8,[.4,.26,.14],.3);
+  box(.35,2.1,0,.62,1.05,.7,[.55,.12,.08]);box(.38,2.86,0,.42,.46,.42,[.8,.62,.5]);box(.56,2.68,0,.2,.42,.4,W);box(.3,3.2,0,.4,.34,.4,[.55,.12,.08],.3);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('aC',new THREE.Float32BufferAttribute(C,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,2));
+  const o=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{uT:{value:0},uA:{value:1}},vertexShader:'attribute vec3 aC;attribute vec2 aK;uniform float uT;varying vec3 vC;void main(){vec3 p=position;if(aK.y>0.){float a=sin(uT*7.+aK.x)*.62,c=cos(a),s=sin(a);float d=p.y-aK.y;p.y=aK.y+d*c;p.x-=d*s;}else p.y+=p.x>3.4?sin(uT*7.+floor(p.x/3.4)*1.7)*.09:0.;vC=aC;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',fragmentShader:'uniform float uA;varying vec3 vC;void main(){gl_FragColor=vec4(vC,uA);}'}));
+  const r=mulberry32(77),L=[[2.1,2.3,.9,1],[2.1,2.3,-.9,1],[-2,3,.9,.9],[-2,3,-.9,.9],[10.4,2.9,-.8,.7],[10.4,2.9,.8,.7]];for(let i=0;i<9;i++)L.push([2+i*1.05,2.05,i%2?.4:-.4,.34]);for(let i=0;i<34;i++)L.push([-3-i*.62-r()*.6,.9+(r()-.5)*(.5+i*.06),(r()-.5)*(1+i*.06),.5*(1-i/36)]);
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(L.flatMap(l=>l.slice(0,3)),3));pg.setAttribute('aS',new THREE.Float32BufferAttribute(L.map((l,i)=>l[3]*(i<15?1:-1)),1));
+  const p=new THREE.Points(pg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{uT:{value:0},uA:{value:1},uPS:{value:400}},vertexShader:'attribute float aS;uniform float uT,uPS;varying float vA;void main(){vec4 q=modelViewMatrix*vec4(position,1.);float t=aS<0.?.35+.65*fract(sin(dot(position.xy,vec2(12.9,78.2))+floor(uT*6.)*.37)*437.5):.9+.1*sin(uT*3.+position.x*5.);vA=t;gl_PointSize=clamp(abs(aS)*6.*uPS/max(-q.z,1.),1.5,60.);gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float uA;varying float vA;void main(){float r=length(gl_PointCoord*2.-1.),a=(1.-smoothstep(0.,.3,r))+.4*pow(max(0.,1.-r),2.);gl_FragColor=vec4(vec3(1.,.74,.36)*a*vA*uA,1.);}'}));
+  o.add(p);JUR.p=p;for(const x of [o,p]){x.frustumCulled=false;x.raycast=()=>{};x.castShadow=x.receiveShadow=false;x.userData.go=1;}o.renderOrder=4;p.renderOrder=5;o.scale.setScalar(3.4);o.visible=false;scene.add(o);return JUR.o=o;}
+/* lento: alkaa kerran yössä maailman kellosta (sama kaikilla), kesto JUR.T sekuntia, kaari taivaalla; tähtien mukana himmenevä (pilvisellä ei näy) */
+function juhReki(ok){const h=mulberry32((dayN*7919+13)|0),t0=.8+h()*.12,dir=h()*TAU,sd=h()<.5?1:-1,u=(dayT-t0)*DAY_LEN/JUR.T,a=ok&&u>0&&u<1?clamp((stars.visible?stars.material.opacity:1-lightK)*1.4,0,1)*Math.min(1,u*8,(1-u)*8):0;if(a<.02){if(JUR.o)JUR.o.visible=false;return;}
+  const o=juhRekiMesh(),D=JUR.D,x=(u-.5)*2.5*sd,H=.42+.13*Math.cos(x*1.2)+.012*Math.sin(u*40),c=Math.cos(dir),s=Math.sin(dir),lx=x*D*.8,lz=-D*.85,y=H*D;o.position.set(camera.position.x+lx*c-lz*s,camera.position.y+y,camera.position.z+lx*s+lz*c);o.rotation.set(0,-dir+(sd<0?Math.PI:0),-.16*x*sd,'YXZ');
+  const U=o.material.uniforms,V=JUR.p.material.uniforms;U.uT.value=V.uT.value=u*JUR.T;U.uA.value=V.uA.value=a;V.uPS.value=(typeof GIGA!=='undefined'&&GIGA.on&&GIGA.h?GIGA.h:renderer.domElement.height)*.5*camera.projectionMatrix.elements[5];o.visible=true;}
+function juhlaTick(dt){juhReki(juhlaOn()&&typeof started!=='undefined'&&!!started&&!P.inDun&&!(typeof CAM_UW==='number'&&CAM_UW>0));const vis=()=>{if(JUH.m)JUH.m.visible=false;};if(!juhlaOn()||typeof started==='undefined'||!started||P.inDun||typeof CAM_UW==='number'&&CAM_UW>0)return vis();
   if((JUH.t-=dt)<=0){JUH.t=2;if(JUH.w!==flags){JUH.w=flags;JUH.n=null;}if(!JUH.n||!nodes.includes(JUH.n))JUH.n=juhTree();
     /* kerran vuodessa ja vasta, kun kuusi on lähellä */
     if(JUH.n&&JUH.n.alive&&state==='play'&&dist2(P.pos.x,P.pos.z,JUH.n.x,JUH.n.z)<625){let y='';const Y=String(new Date().getFullYear()+(new Date().getMonth()<6?-1:0));try{y=localStorage.getItem('hmo_juhla')||'';if(y!==Y)localStorage.setItem('hmo_juhla',Y);}catch(e){y=Y;}if(y!==Y)msg('Keskitalven juhla: joku on koristellut kuusen. Hyvää juhlaa, kulkija!');}}
