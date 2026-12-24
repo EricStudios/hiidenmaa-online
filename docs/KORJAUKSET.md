@@ -1873,3 +1873,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 304. Moninpelitesti: chat ja tauko kaatuivat, koska vieras oli kuollut (v4.76)
 - **Syy:** hitaalla koneella alttarin pomo tai susi ehti tappaa vieraan ennen chat-kohtaa. Kuollut ei voi avata chattia eikä valikkoa (tarkoituksella).
 - **Ratkaisu:** testi herättää vieraan ja suojaa sen ennen näitä kohtia. Mobiilirivi ja miekan vana odottavat ehtoa kiinteän ajan sijaan.
+
+## 305. Varmuuskopiotesti näytti jumittuvan (v4.76)
+- **Oire:** `tools/bktest.mjs` seisoi yli 10 minuuttia kohdassa "vieras palaa uuteen isäntälaitteeseen".
+- **Syy:** ei pelissä. Kolme peliä piirrettiin ohjelmistolla oletusgrafiikalla yhtä aikaa, alle 1 ruutu sekunnissa. Mitattu myös vanha versio: ruutuaika ja kolmiomäärä samat, eli peli ei hidastunut.
+- **Ratkaisu:** testi käyttää Low-esiasetusta kaikilla sivuilla (noin 2 min) ja palauttaa virhekoodin 1, jos jokin kohta kaatuu (ennen aina 0).
