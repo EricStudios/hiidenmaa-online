@@ -1818,4 +1818,4 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 
 ## 291. Moninpelitestin puolikas kaatui: vieras kuoli luonnon olentoon (v4.74, vain testi)
 - **Syy:** testin vieras seisoi metsässä ilman suojaa, Sammalhiisi kaatoi sen, ja isäntä hylkää kuolleen pyynnöt → 28 virhettä yhdestä syystä.
-- **Ratkaisu:** `nettest.mjs` ja `netfps.mjs` suojaavat pelaajat (`P.invul`) taisteluosaan asti, ja rivi "testin pelaajat elossa" kertoo syyn heti. Kun monta riviä kaatuu, katso ensin `P.dead`.
+- **Ratkaisu:** `nettest.mjs` ja `netfps.mjs` suojaavat pelaajat (`P.invul`) taisteluosaan asti, ja rivi "testin pelaajat elossa" kertoo syyn heti. Sama syy kaatoi ajoittain 9 riviä `tarkistus.mjs`:ssä (kalastuskohta arvotaan, joskus vartijan viereen) → suoja myös siinä. Kun monta riviä kaatuu, katso ensin `P.dead`.
