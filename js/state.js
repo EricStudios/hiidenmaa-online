@@ -63,7 +63,7 @@ function backBuild(G,S){while(G.children.length)G.remove(G.children[0]);const [s
       if(!(o.userData.bk==='kilpi'&&r<.05&&_bkB.max.x-_bkB.min.x<.3))lo=Math.min(lo,_bkB.min.z);});   /* kilven kohoumapalloa ei lasketa pinnaksi */
     const dz=surf-hi;o.position.z+=dz;surf=lo+dz-.004;tg.add(o);};
   if(sh){const m=makeShield(sh);const o=new THREE.Group();m.rotation.y=Math.PI/2;m.position.set(0,0,0);o.add(m);o.position.set(SH_BACK.x-.1*.85,SH_BACK.y,0);o.scale.setScalar(.85);o.userData.bk='kilpi';put(o);}
-  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.x=-Math.PI/2;m.position.set(0,-.54,0);o.add(m);o.add(bx(.05,.13,.02,smat(0x4a3020),0,.085,.095,false));{const s=bx(.05,.19,.02,smat(0x4a3020),0,.215,.13,false);s.rotation.x=.38;o.add(s);}   /* lenkki + hihna vyöhön */
+  if(hm){const m=makeHeld(hm),o=new THREE.Group();m.rotation.set(-Math.PI/2,0,Math.PI/2);/* v4.76 pää sivulle vyöllä kuten ennenkin */m.position.set(0,-.54,0);o.add(m);o.add(bx(.05,.13,.02,smat(0x4a3020),0,.085,.095,false));{const s=bx(.05,.19,.02,smat(0x4a3020),0,.215,.13,false);s.rotation.x=.38;o.add(s);}   /* lenkki + hihna vyöhön */
     
     o.position.set(HAM_BELT.x,HAM_BELT.y,HAM_BELT.z-AB.bt);o.rotation.y=HAM_BELT.ry;o.scale.setScalar(HAM_BELT.s);o.rotation.x=.05;o.rotation.z=.08;o.userData.z0=o.position.z;o.userData.bk='vasara';G.add(o);hang=o;}
   // v1.56: jousi litteänä selkää vasten; jos repussa on nuolia, 3 nuolta jousen keskellä sen suuntaisesti
@@ -229,7 +229,7 @@ function matDropMesh(id){const g=new THREE.Group();   // v2.07 hiekka: pieni kas
 function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
   if(d.potion)return potionMesh(id);
   if(id==='hiekka'||id==='lasi')m=matDropMesh(id);else
-  if(m);else if(d.cat==='shield')m=makeShield(id);else if(d.cat==='armor')m=armorDropMesh(id);else if(DROP3D_CAT.has(d.cat))m=makeHeld(id);
+  if(m);else if(d.cat==='shield')m=makeShield(id);else if(d.cat==='armor'){m=armorDropMesh(id);if(/^nahka|^karhu/.test(id)){m.userData.mgC='esineet';m.userData.mgM=/^karhu/.test(id)?'turkki':'nahka';}}else if(DROP3D_CAT.has(d.cat))m=makeHeld(id);
   else if(/avain$/.test(id))m=keyMesh(id);else m=treasureMesh(id);
   if(!m)return null;m.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),mx=Math.max(sz.x,sz.y,sz.z),k=mx>.8?.8/mx:1;
@@ -241,7 +241,7 @@ function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
 function dropMesh(id){{const m=dropModel(id);if(m)return m;}if(!(typeof SET!=='undefined'&&SET.drop3d!==false)||typeof THREE.CanvasTexture!=='function'){const me=new THREE.Mesh(dropGeo,mat(new THREE.Color(ITEMS[id].c).getHex()));me.castShadow=true;return me;}
   icon(id);let M=_icoMat[id];if(!M){const tx=new THREE.CanvasTexture(ICONC[id]);tx.anisotropy=2;
     M=_icoMat[id]=new THREE.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.75});}
-  const me=new THREE.Mesh(icoExtrude(id),M);me.castShadow=true;me.userData.ico=1;return me;}
+  const me=new THREE.Mesh(icoExtrude(id),M);me.castShadow=true;me.userData.ico=1;if(id==='kupari'||id==='rauta'){me.userData.mgC='esineet';me.userData.mgM='metalli';}return me;}
 /* v3.87 pudotettu esine = kuvakkeen alfasta pursotettu YKSI kappale (ennen 7 kuvatasoa = 7 piirtokutsua, sivulta raot):
    etu- ja takapinta kuvakkeen muotoisina suorakaiderivistöinä + reunapikseleiden sivupalat, joiden väri luetaan samasta
    tekstuurista (UV reunapikselin sisäpuolelle) ja tummennetaan pistevärillä. Ei alphaTestiä → ei välkettä kaukana. Välimuisti lajeittain. */

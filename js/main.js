@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.75';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.76';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -549,9 +549,10 @@ const UI3D_COST_K=6,UI3D_GAP_MAX=250;let ui3dCost=0;
 const PAUSE3D_GAP=200;let pause3dT=0,pause3dDirty=true;   /* v4.49 ms; pysäytetyn pelin valikon 3D-piirto */
 function frame(now){
   requestAnimationFrame(frame);
+  const cap=typeof mgCapped==='function'&&mgCapped();if(cap&&now-last<1000/MGO.CAP-4)return;   /* v4.76 puhelimen lisäoptimointi, Vahva: enintään 30 kuvaa sekunnissa (pelin ajan kulku sama, dt) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */
-  if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
+  if(state==='play'&&SET.autoAll&&!SET.noAuto)autoQuality(cap?Math.max(.001,raw-.0167):raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof oddHintTick==='function')oddHintTick(dt);
@@ -577,7 +578,7 @@ function frame(now){
   if(state==='ui'&&typeof VC!=='undefined'&&VC.on){const mv=now-(VC.mvT||0)<UI3D_MOVE_HOLD;if(now-ui3dT<(mv?Math.min(UI3D_GAP_MAX,Math.max(UI3D_GAP_MOVE,ui3dCost*UI3D_COST_K)):UI3D_GAP))skip3d=true;else ui3dT=now;}   // v1.76/v3.25: paneelin takana 3D harvemmin → osoitin sulava
   if(skip3d&&state!=='ui'&&state!=='paused'&&RAYS.clr){RAYS.g.clearRect(0,0,RAYS.W,RAYS.H);RAYS.clr=false;}   // v2.35 valikon kuvissa ei vanhoja säteitä
   try{glareTick(dt);}catch(err){if(!GLARE.err){GLARE.err=1;console.error(err);}}   // v4.32 häikäisy (render.js)
-  if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();}catch(err){}   // v2.43 liekit pystyyn ennen piirtoa
+  if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();if(typeof gflTick==='function')gflTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   // v2.43 liekit pystyyn ennen piirtoa
     RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
 }
 updateLights();applyGfx();refreshKeyHints();

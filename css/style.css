@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.75';
+:root{--css-v:'4.76';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1797,6 +1797,17 @@ html.mob .lkSkins{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-widt
 .fxRow>b{font:600 14px var(--font-b);color:#dddbd4}.fxRow>b .note{display:block;font-weight:400;margin:1px 0 0}
 .fxRow .mgWh{grid-column:auto;margin-top:0;justify-content:flex-end}
 html.mob .fxRow{grid-template-columns:1fr}html.mob .fxRow .mgWh{justify-content:flex-start}
-.betaAll{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px;font:500 11px var(--font-b);color:rgba(210,206,196,.55)}
-.betaAll button{font:600 11px var(--font-b);padding:2px 8px;border-radius:9px;border:1px solid rgba(200,200,200,.28);background:none;color:rgba(221,219,212,.75);cursor:pointer}.betaAll button:hover{border-color:rgba(220,220,220,.6);color:#fff}
-html.mob .betaAll button{padding:6px 12px}
+.betaAll{display:flex;align-items:center;gap:6px;font:600 13px var(--font-b);color:#cfcdc6;white-space:nowrap}
+.betaAll button{font:600 13px var(--font-b);padding:5px 13px;border-radius:14px;border:1px solid rgba(200,200,200,.4);background:rgba(70,70,70,.5);color:#dddbd4;cursor:pointer}.betaAll button:hover:not(:disabled){background:rgba(110,110,110,.6);color:#fff}.betaAll button:disabled{opacity:.4;cursor:default}
+html.mob .betaAll button{padding:8px 15px}
+/* v4.76 osion otsikkopalkki: pysyy ylhäällä vieritettäessä (mvBody-kehyksen täyte 16 px) */
+.mgHead{position:sticky;top:-16px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 -8px;padding:9px 8px 7px;background:#1b1209;border-bottom:1px solid rgba(200,200,200,.28)}
+.mgHead .setSub{margin:0;border:0;padding:0}
+#menu.seeThru .mgHead{background:rgba(18,14,10,.55)}
+html.mob .fxRow.two{grid-template-columns:minmax(0,1fr) auto}
+.mgGrp{margin:10px 0 0;padding:0 0 3px;font:700 11px var(--font-b);letter-spacing:.12em;text-transform:uppercase;color:#a5a39c}.mgGrp:first-child{margin-top:6px}.mgGrp+.fxRow{border-top:none}.mgTop{margin:16px 0 6px}
+
+/* v4.76 puhelimen lisäoptimointi (Mega/Giga), näkyy vain puhelinversiossa */
+.setRow.ultraRow.xBeta.mgOpt,.setRow.ultraRow.xBeta.mgOpt.on{margin-top:16px;border:1px solid #c98a3c;background:rgba(201,138,60,.12)}
+.mgBang{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#c98a3c;color:#1b1209;font:800 14px var(--font-b)}
+.mgJump{display:flex;align-items:center;width:100%;margin:8px 0;padding:9px 12px;border:1px solid #c98a3c;border-radius:6px;background:rgba(201,138,60,.12);color:#ecd9b8;font:600 14px var(--font-b);text-align:left}

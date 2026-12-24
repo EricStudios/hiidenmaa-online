@@ -75,8 +75,8 @@ const HELD={
   kuokka(K){K.shaft(.86);K.grip(-.05,.15,.034);K.knob(-.095,.034);K.rod('strap',.7,.73,.038,.038,8);K.box('sock',.084,.088,.12,0,0,.82);K.rivets(.82,0,.043);K.box('sock',.05,.09,.036,0,-.07,.835,-.12);
     const F=(y,w,z,t)=>[[-w,y,z-t],[w,y,z-t],[w,y,z+t],[-w,y,z+t]],S=[F(-.1,.036,.845,.012),F(-.17,.056,.838,.011),F(-.275,.064,.815,.009),F(-.33,.066,.8,.0005)];
     for(let i=0;i<3;i++){const k=i<2?'iron':'ironE',A=S[i],B=S[i+1];for(let j=0;j<4;j++){const l=(j+1)%4;K.quad(k,A[l],A[j],B[j],B[l]);}}K.quad('iron',S[0][0],S[0][1],S[0][2],S[0][3]);},
-  /* puunuija rautavantein (rakennusvasara) */
-  vasara(K){K.shaft(.63);K.grip(-.05,.13,.034);K.knob(-.095,.034);K.box('wood',.35,.14,.15,0,0,.54);for(const s of [-1,1]){K.box('sock',.036,.158,.168,s*.118,0,.54);K.box('dark',.018,.118,.128,s*.18,0,.54);}K.box('strap',.056,.154,.164,0,0,.54);K.rod('strap',.42,.45,.038,.038,8);},
+  /* puunuija rautavantein (rakennusvasara). v4.76 käyttäjä: pää 90° ympäri → iskupinta ylös–alas eli lyönnin suuntaan (sama taso kuin kirveen terä) */
+  vasara(K){K.shaft(.63);K.grip(-.05,.13,.034);K.knob(-.095,.034);K.box('wood',.14,.35,.15,0,0,.54);for(const s of [-1,1]){K.box('sock',.158,.036,.168,0,s*.118,.54);K.box('dark',.118,.018,.128,0,s*.18,.54);}K.box('strap',.154,.056,.164,0,0,.54);K.rod('strap',.42,.45,.038,.038,8);},
   puukko(K){K.rod('wood',-.062,.05,.027,.0235,8);K.rod('dark',-.078,-.06,.021,.0285,8);K.rod('strap',.002,.012,.0285,.028,8);K.rod('brass',.05,.066,.0265,.024,8);K.blade('iron','ironE',[[.066,-.001,.0165,.0045],[.2,-.001,.0155,.004],[.275,.004,0,0]],.42);}
 };
 const HELD_GEO=new Map();   /* 'id|q' → [['w'|'m', geometria]] (yhteinen kaikille: oma käsi, selkä, maa, muut pelaajat, olennot) */

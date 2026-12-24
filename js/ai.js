@@ -711,7 +711,7 @@ function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   //
     if(g.bk>0)graveFx(g,dt,g.bk);}
   if(typeof shxTick==='function')shxTick(dt);   // v4.33 varjovalon ristihäivytys (environment.js)
   for(let i=0;i<LIGHTS.length;i++){const l=LIGHTS[i];{const s=l.userData.src;if(s&&s.move)l.position.set(s.x,s.y,s.z);}   /* v1.23 liikkuvat valot (tulinuoli, palava mob) */
-    const u=l.userData.fl||(l.userData.fl={cur:1,target:1,t:Math.random()*.2});{const s=l.userData.src;if(s&&s.fade!==false&&l.userData.base)l.userData.base=s.i*1.15;}l.intensity=!l.userData.base?0:l.userData.base*flick(u,dt)*(.95+Math.sin(playTime*(7+i*1.7)+i*3)*.05)*batmFlick(i)*(typeof shxK==='function'?shxK(i)*realmLK():1);}
+    const u=l.userData.fl||(l.userData.fl={cur:1,target:1,t:Math.random()*.2});{const s=l.userData.src;if(s&&s.fade!==false&&l.userData.base)l.userData.base=s.i*1.15;}l.intensity=!l.userData.base?0:l.userData.base*flick(u,dt)*(.95+Math.sin(playTime*(7+i*1.7)+i*3)*.05)*batmFlick(i)*(typeof shxK==='function'?shxK(i)*realmLK():1)*(typeof gflDay==='function'?gflDay():1);}
   // Pistevalojen varjokartat päivitetään harvemmin (autoUpdate pois, needsUpdate nostetaan itse): pimeällä joka 2. (soihtu) / 3. (tuli) kehys,
   // päivällä harvemmin; vain jos valo palaa. Kun lähin tuli vaihtuu (updateLights), kartta päivitetään heti. Laatutaso (`QUAL`) voi harventaa lisää.
   {shFrame++;const dark=P.inDun||isNight()||indoorK>.5||wDark>.55,q=QUAL.lvl,rate=SET.shRate==='fast'?.5:SET.shRate==='slow'?2.5:1,fT=SET.shRate==='slow'?2:1;
@@ -721,7 +721,7 @@ function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   //
    // kaukana tulesta: pimeällä 12, päivällä 30 kehyksen välein (ennen 60/120 → tulen lähellä liikkuvien varjot näyttivät jähmettyvän)
    const fF=Math.max(1,Math.round((nearL?(dark?2:4):(dark?12:30)*(SET.shFar?2:1))*(q>=1?2:1)*rate));
    const sunSh=sunShadowGate();
-   if(!sunSh){}else if(SET.shRate==='slow'&&shFrame%3===0)sun.shadow.needsUpdate=true;
+   if(!sunSh){}else if((SET.shRate==='slow'||typeof mgOp==='function'&&mgOp()>1)&&!shUltraOn()&&shFrame%3===0)sun.shadow.needsUpdate=true;
    // v1.44 (lista 4, kohta 30) shFar: paikallaan (ei liikettä, hyökkäystä eikä kameran kääntöä) auringon varjot joka 4. kuva, muuten joka kuva
    else if(SET.shFar&&SET.shRate!=='slow'){const mv=Math.hypot(P.vel.x,P.vel.z)>.2||P.atk||Math.abs(camYaw-(shYaw0??camYaw))>.002;shYaw0=camYaw;if(mv||shFrame%4===0)sun.shadow.needsUpdate=true;}
    if((QUAL.pointShadow||torchSharpOn())&&torchLight.castShadow&&torchLight.intensity>0&&(torchSharpOn()||shFrame%fT===0))torchLight.shadow.needsUpdate=true;   /* v2.45 terävät: joka ruutu */

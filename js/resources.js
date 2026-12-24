@@ -229,8 +229,9 @@ function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statD
   const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
   for(const im of CHUNK_IMS){const R=NOPT.on?1e9:Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;
     const low=im.userData.low;if(!low){im.visible=on;continue;}
+    /* v4.76 gF = Gigan oma kaukomalli valmiina (mega.js mgChunks) → ei tavallista kaukomallia */
     /* v2.41 LOD: koko ruutu kaukomalliin, kun sen lähin reuna on yli SET.treeLod m kamerasta (kaikki sen puut ovat vähintään niin kaukana) */
-    const ex=Math.max(0,Math.abs(cx-im.userData.cx)-h),ez=Math.max(0,Math.abs(cz-im.userData.cz)-h),far=on&&lod>0&&ex*ex+ez*ez+dy2>lod*lod;
+    const ex=Math.max(0,Math.abs(cx-im.userData.cx)-h),ez=Math.max(0,Math.abs(cz-im.userData.cz)-h),far=on&&lod>0&&!im.userData.gF&&ex*ex+ez*ez+dy2>lod*lod;
     im.visible=on&&!far;low.visible=far;low.count=im.count;}
   if(typeof shpTick==='function')shpTick();}
 /* v1.44 (lista 4, kohta 30): KAUKAISEN MAASTON LOD (asetus terrLod). Kärjet pysyvät samoina (lapion muokkaukset toimivat), vain

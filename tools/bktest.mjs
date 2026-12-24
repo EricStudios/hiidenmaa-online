@@ -9,8 +9,10 @@ const { chromium } = await import(process.env.PW||'playwright');
 const THREE_JS=process.env.THREE,BASE='http://localhost:8977/index.html',Q='?peerHost=127.0.0.1&peerPort=9000';
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const errs=[],R=[],ok=(k,v)=>{R.push(v===true);console.log((v===true?'OK  ':'XX  ')+k+(v===true?'':' '+v));},sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let LOWS='';   /* v4.76 kaikki sivut Low-esiasetuksella: kolme peliä ohjelmistopiirrolla täydellä grafiikalla = alle 1 FPS */
 async function page(name,init){const ctx=await b.newContext({viewport:{width:900,height:560},acceptDownloads:true});const p=await ctx.newPage();
   p.on('pageerror',e=>errs.push(name+': '+e.message+' @ '+(e.stack||'').split('\n')[1]));
+  if(LOWS)await p.addInitScript(v=>{if(!localStorage.getItem('hmo_set'))localStorage.setItem('hmo_set',v);},LOWS);
   if(init)await p.addInitScript(init);await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};});
   await p.route('**/three.min.js',r=>r.fulfill({path:THREE_JS,contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}}));
   await p.route('**/fonts.googleapis.com/**',r=>r.abort());return p;}
@@ -24,7 +26,7 @@ const MC=()=>{if(window.__mc)return;window.__mc=[];const keep=window.msg;window.
 // ---------- 1) yksinpeli ----------
 console.log('--- yksinpeli ---');
 try{
-  const a=await page('A');await a.goto(BASE);await ready(a);
+  const a=await page('A');await a.goto(BASE);await ready(a);LOWS=await a.evaluate(()=>{applyPreset(0);SET.noAuto=true;applyGfx();saveSet();return localStorage.getItem('hmo_set')||'';});
   await a.evaluate(()=>{setCurList('sp');setCurSlot(0);const m=slotMeta();m[0]={name:'Kotisaari',at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};setSlotMeta(m);window.__game.newGame();startPlay();
     invAdd('puu',17);invAdd('kivi',5);flags.xp=420;dayN=7;const x=P.pos.x+5,z=P.pos.z+2;addPiece('tyopenkki',x,terrainH(x,z),z,0);saveGame(true);});
   await playing(a);
@@ -154,4 +156,4 @@ try{
   // isännän Pelaajat-valikko tallennetulle maailmalle (ei auki): oikeus pois
   ok('Pelaajat-valikko toimii myös avaamattomalle maailmalle',await h.evaluate(()=>{const i=listMeta('mp').findIndex(Boolean);nmRegDlg(i);const t=$('#nchrDlg').textContent;$('#nchrDlg').hidden=true;return /Matti/.test(t)&&!/pelissä/.test(t);})||'avaamaton');
 }catch(e){console.log('POIKKEUS (moninpeli)',e.message);errs.push(e.message);}
-console.log('errors',errs);console.log(R.length&&R.every(x=>x)&&!errs.length?'KAIKKI OK':'VIRHEITÄ');await b.close();process.exit(0);
+console.log('errors',errs);console.log(R.length&&R.every(x=>x)&&!errs.length?'KAIKKI OK':'VIRHEITÄ');await b.close();process.exit(R.length&&R.every(x=>x)&&!errs.length?0:1);

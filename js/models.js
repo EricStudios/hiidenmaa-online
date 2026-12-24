@@ -227,14 +227,14 @@ function armorOrn(f,orn,id){const RW=skRowsOf(f.rig.userData.fem),AS=(ARMOR_BACK
   const S=(par,r,m,x,y,z,sx=1,sy=1,sz=1,seg=8)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(5,seg-2)),m);me.position.set(x,y,z);me.scale.set(sx,sy,sz);return add(par,me);};
   const B=(par,w,h,d,m,x,y,z,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);return add(par,me);};
   const T=(par,rt,rb,h,m,x,y,z,sx=1,sz=1)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,12),m);me.position.set(x,y,z);me.scale.set(sx,1,sz);return add(par,me);};
-  {const fur=M(0xcbb996,{roughness:1}),fur2=M(0xb09c78,{roughness:1});for(let i=0;i<14;i++){const a=i/14*TAU;S(f.rig,.062,i%2?fur:fur2,Math.sin(a)*.235,hip+.765,Math.cos(a)*.135,1,.8,1);}
-    for(const e of [f.elbowL,f.elbowR])T(e,.082,.078,.07,fur,0,-.27,0);}
+  {const fur=M(0xcbb996,{roughness:1}),fur2=M(0xb09c78,{roughness:1});for(let i=0;i<14;i++){const a=i/14*TAU;S(f.rig,.062,i%2?fur:fur2,Math.sin(a)*.235,hip+.765,Math.cos(a)*.135,1,.8,1).geometry.userData.goA=['tupsu','t',.062];}
+    for(const e of [f.elbowL,f.elbowR])T(e,.082,.078,.07,fur,0,-.27,0).geometry.userData.goA=['karvar','t',.082,.078,.07];}
   if(orn>=2){const br=M(0xb0743a,{metalness:.6,roughness:.4}),dk=M(0x5a3a1e,{roughness:.8}),gl=M(0xe8c27a,{metalness:.7,roughness:.3});
     band(br,[.235,.1,-.225,.74],.066,AS,.01);for(let i=0;i<4;i++){const y=.2+i*.15,x=lerp(.235,-.225,(y-.1)/.64),z=skFrontZ(RW,x,y)+AS+.014,ry=Math.atan2(skFrontZ(RW,x-.03,y)-skFrontZ(RW,x+.03,y),.06),rx=-Math.atan2(skFrontZ(RW,x,y-.03)-skFrontZ(RW,x,y+.03),.06);for(const [w,hh,d,mm,rz,dz] of [[.056,.056,.012,dk,.62,0],[.008,.045,.013,gl,.62+(i%2?.5:-.5),.003]]){const me=B(f.rig,w,hh,d,mm,x,hip+y,z+dz);me.rotation.set(rx,ry,rz);}}   /* riimuhihna lenkkinä kehon ympäri, laatat hihnan pinnalla */
     for(let i=0;i<6;i++){const a=(i-2.5)*.42;B(f.rig,.06,.06,.02,br,Math.sin(a)*.31,hip+.12,Math.cos(a)*.2,0,a,0);}
     const am=new THREE.Mesh(new THREE.TorusGeometry(.045,.01,5,12),gl);{const z=skFrontZ(RW,0,.56)+AS+.016;am.position.set(0,hip+.56,z);add(f.rig,am);S(f.rig,.032,br,0,hip+.56,z,1,1,.4);}}
   if(orn>=3){const pd=P.some(m=>m.userData.pad);const red=M(0x8a2020,{roughness:.9}),gd=M(0xf0c850,{metalness:.35,roughness:.35,emissive:0x3a2a08});
-    if(f.rig.userData.cape===2){B(f.rig,.56,.95,.025,red,0,hip+.3,-.215,.1,0,0);B(f.rig,.59,.05,.034,gd,0,hip-.15,-.262,.1,0,0);for(const sd of [-1,1])B(f.rig,.04,.9,.02,gd,sd*.275,hip+.3,-.236,.1,0,0);}   /* viitta kultareunuksin */
+    if(f.rig.userData.cape===2){const VT=(m,...a)=>{m.geometry.userData.goA=['viitta',...a];};VT(B(f.rig,.56,.95,.025,red,0,hip+.3,-.215,.1,0,0),'kangas');VT(B(f.rig,.59,.05,.034,gd,0,hip-.15,-.262,.1,0,0),'helma',0,0);for(const sd of [-1,1])VT(B(f.rig,.04,.9,.02,gd,sd*.275,hip+.3,-.236,.1,0,0),'reuna',sd);}   /* viitta kultareunuksin */
     for(const sd of [-1,1]){S(f.rig,.05,gd,sd*.17,hip+.7,skFrontZ(RW,.17,.7)+AS+.012,1,1,.5);band(gd,[sd*.06,.1,sd*.075,.75],.05,AS-.012,.008,1);}   /* soljet + kultaliuskat rinnassa */
     for(const [arm,sd] of [[f.armL,1],[f.armR,-1]]){const d=S(armorPad(f,sd),.1,gd,sd*.02,pd?.092:.052,0,1,.3,1,10);d.rotation.z=-sd*.25;}
     T(f.head,.262,.262,.04,gd,0,.38,0,1,1.08);S(f.head,.034,M(0xc0182a,{roughness:.3,emissive:0x300008}),0,.38,.285,1,1,.6);}
@@ -248,52 +248,53 @@ function buildArmorBase(f,id){for(const m of f.armorParts)if(m.parent)m.parent.r
   const T=(par,rt,rb,h,m,x,y,z,sx=1,sz=1,seg=10)=>{const me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);me.position.set(x,y,z);me.scale.set(sx,1,sz);return add(par,me);};
   const S=(par,r,m,x,y,z,sx=1,sy=1,sz=1,seg=10)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,seg,Math.max(6,seg-2)),m);me.position.set(x,y,z);me.scale.set(sx,sy,sz);return add(par,me);};
   const B=(par,w,h,d,m,x,y,z,rx=0,ry=0,rz=0)=>{const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.rotation.set(rx,ry,rz);if(par===f.rig&&z>.09&&y>hip+.15)skFollow(me,skRowsOf(f.rig.userData.fem));   /* nyöritys, harja ja hehkuraita rinnan muotoon */return add(par,me);};
+  /* v4.76 Gigan tarkka malli jokaiselle osalle (gigaarmor.js GAR_T): vain merkintä, tavallinen malli ennallaan */const tg=(me,k,...a)=>{me.geometry.userData.goA=[k,SY,...a];return me;},SY={nahkavaatteet:'lt',karhuhaarniska:'be',kuparipanssari:'cu',rautapanssari:'fe',hiidenpanssari:'hi'}[id]||'fe',fe_=f.rig.userData.fem?1:0;
   const helmHair=()=>{for(const h of f.hairTop)h.visible=false;};
   // v1.12: hupun alla hiukset jäävät näkyviin (otsalla ja sivuilla hupun aukosta); piiloon vain ne, jotka puhkaisisivat hupun
   const hoodHair=(r,y,sy)=>{for(const h of f.hairTop){const p=h.position,rr=(h.geometry.parameters.radius||.07)*Math.max(h.scale.x,h.scale.y,h.scale.z);
     h.visible=Math.hypot(p.x,(p.y-y)/sy,(p.z+.02)/1.06)+rr<r*.99&&!(h.material.flatShading&&rr>.05);}};   /* v4.67 neulepipo kokonaan pois hupun alta */
   // kupoli (yläosa otsalle asti) ja edestä avoin huppu/kaulus: kasvot jäävät näkyviin
   const cap=(r,m,y,th=.47)=>{const me=new THREE.Mesh(new THREE.SphereGeometry(r,14,8,0,TAU,0,Math.PI*th),m);me.position.set(0,y,-.01);me.scale.set(1,1.05,1.08);return add(f.head,me);};
-  const openShell=(r,m,y,open=.3,sy=1.05)=>{const mm=m.clone();mm.side=THREE.DoubleSide;const me=new THREE.Mesh(new THREE.SphereGeometry(r,14,10,Math.PI/2+open*Math.PI,TAU*(1-open)),mm);me.position.set(0,y,-.02);me.scale.set(1,sy,1.06);return add(f.head,me);};
+  const openShell=(r,m,y,open=.3,sy=1.05)=>{const mm=m.clone();mm.side=THREE.DoubleSide;const me=new THREE.Mesh(new THREE.SphereGeometry(r,14,10,Math.PI/2+open*Math.PI,TAU*(1-open)),mm);me.position.set(0,y,-.02);me.scale.set(1,sy,1.06);me.geometry.userData.goA=['huppu',SY==='be'?'karhu':'nahka',r,open];return add(f.head,me);};
   const openRing=(rt,rb,h,m,y,open=.3)=>{const mm=m.clone();mm.side=THREE.DoubleSide;const me=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,14,1,true,open*Math.PI,TAU*(1-open)),mm);me.position.set(0,y,-.01);me.scale.set(1,1,1.06);return add(f.head,me);};
   /* v4.67 käyttäjä: olkalevyt eivät saa heilua käden mukana → kehossa kiinni (armorPad), kallistuvat vain hieman. Rintapanssarit kehon muodosta (skins.js skShell). */
-  const G=(par,geo,m,x=0,y=0,z=0)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);return add(par,me);},RW=skRowsOf(f.rig.userData.fem),shell=(m,off,y0,y1,max,fl,fr)=>G(f.rig,skShell(off,y0,y1,max,fl,fr,RW),m,0,hip);   /* online 2.0 naisella oma rinnan muoto */
+  const G=(par,geo,m,x=0,y=0,z=0)=>{const me=new THREE.Mesh(geo,m);me.position.set(x,y,z);return add(par,me);},RW=skRowsOf(f.rig.userData.fem),shell=(m,off,y0,y1,max=9,fl=0,fr=0,k='tasa',n=0,g0=y0,g1=y1)=>{const me=G(f.rig,skShell(off,y0,y1,max,fl,fr,RW),m,0,hip);me.geometry.userData.goA=k==='tyhja'?['tyhja']:['shell',k,off,g0,g1,max,fl,fr,fe_,n];return me;};   /* online 2.0 naisella oma rinnan muoto */
   const wool=(par,m,r,t,x,y,z,n,sx=1,sz=1)=>{const me=G(par,skWoolGeo(r,t,n),m,x,y,z);me.rotation.x=Math.PI/2;me.scale.set(sx,sz,1);return me;},WL=F(SK_WOOL,{roughness:1});
-  const pauldron=(m,m2,big,spike)=>{for(const sd of [1,-1]){const g=armorPad(f,sd);for(let i=0;i<3;i++){const k=big*(1-i*.07);const pl=new THREE.Mesh(new THREE.SphereGeometry(.112*k,10,5,0,TAU,0,Math.PI*.5),i%2?m2:m);pl.position.set(sd*(.004+i*.022),.012-i*.05,0);pl.scale.set(.86,.82,1.12);pl.rotation.z=-sd*(.22+i*.16);add(g,pl);}
-      if(spike){const c=new THREE.Mesh(new THREE.ConeGeometry(.032,.13,5),spike);c.position.set(sd*.05,.13*big,0);c.rotation.z=-sd*.45;add(g,c);}}};
-  const greave=(m,m2,knee)=>{for(const k of [f.kneeL,f.kneeR]){T(k,.088,.08,.3,m,0,-.2,.0,1,1,9);if(knee)S(k,.07,m2,0,-.02,.06,1,1,.8,8);}for(const l of [f.legL,f.legR])T(l,.104,.094,.26,m2,0,-.16,0,1,1,9);};
-  const bracer=(m,glove)=>{for(const e of [f.elbowL,f.elbowR]){T(e,.068,.06,.22,m,0,-.18,0,1,1,9);}if(glove)for(const h of [f.hand,f.handL])S(h,.075,glove,0,0,0,1,1.1,1,8);};
-  const tassets=(m,m2,n,len)=>{for(let i=0;i<n;i++){const a=i/n*TAU;B(f.rig,.12,len,.03,i%2?m2:m,Math.sin(a)*.27,hip-len/2+.05,Math.cos(a)*.17,0,a,0).rotation.x=Math.cos(a)*.18;}};
+  const pauldron=(m,m2,big,spike)=>{for(const sd of [1,-1]){const g=armorPad(f,sd);for(let i=0;i<3;i++){const k=big*(1-i*.07);const pl=new THREE.Mesh(new THREE.SphereGeometry(.112*k,10,5,0,TAU,0,Math.PI*.5),i%2?m2:m);pl.position.set(sd*(.004+i*.022),.012-i*.05,0);tg(pl,'olka',.112*k);pl.scale.set(.86,.82,1.12);pl.rotation.z=-sd*(.22+i*.16);add(g,pl);}
+      if(spike){const c=tg(new THREE.Mesh(new THREE.ConeGeometry(.032,.13,5),spike),'piikki',.032,.13);c.position.set(sd*.05,.13*big,0);c.rotation.z=-sd*.45;add(g,c);}}};
+  const greave=(m,m2,knee)=>{for(const k of [f.kneeL,f.kneeR]){tg(T(k,.088,.08,.3,m,0,-.2,.0,1,1,9),'putki',.088,.08,.3,'saari');if(knee)tg(S(k,.07,m2,0,-.02,.06,1,1,.8,8),'polvi',.07);}for(const l of [f.legL,f.legR])tg(T(l,.104,.094,.26,m2,0,-.16,0,1,1,9),'putki',.104,.094,.26,'reisi');};
+  const bracer=(m,glove)=>{for(const e of [f.elbowL,f.elbowR]){tg(T(e,.068,.06,.22,m,0,-.18,0,1,1,9),'putki',.068,.06,.22,'ranne');}if(glove)for(const h of [f.hand,f.handL])tg(S(h,.075,glove,0,0,0,1,1.1,1,8),'koura',.075,h===f.hand?-1:1);};
+  const tassets=(m,m2,n,len)=>{for(let i=0;i<n;i++){const a=i/n*TAU;tg(B(f.rig,.12,len,.03,i%2?m2:m,Math.sin(a)*.27,hip-len/2+.05,Math.cos(a)*.17,0,a,0),'helma',.12,len).rotation.x=Math.cos(a)*.18;}};
   if(id==='nahkavaatteet'||id==='karhuhaarniska'){const bear=id==='karhuhaarniska',lt=F(bear?0x5a3c26:0x7a5232),dk=F(0x4a3020),fur=bear?F(0x4a3424):WL,st=F(0x2e2016);
-    shell(lt,.012,.02,.752,9,.012);for(let i=0;i<4;i++)B(f.rig,.018,.4,.016,st,-.075+i*.05,hip+.38,.153);   // nahkatakki samassa muodossa kuin keho + nyöritys
-    wool(f.rig,fur,.145,.056,0,hip+.785,-.005,9,1.18,.88);T(f.rig,.238,.238,.07,dk,0,hip+.12,0,1.18,.68,10);   // turkiskaulus, vyö
+    shell(lt,.012,.02,.752,9,.012,0,'nahka');for(let i=0;i<4;i++)tg(B(f.rig,.018,.4,.016,st,-.075+i*.05,hip+.38,.153),'nyori',i);   // nahkatakki samassa muodossa kuin keho + nyöritys
+    wool(f.rig,fur,.145,.056,0,hip+.785,-.005,9,1.18,.88);tg(T(f.rig,.238,.238,.07,dk,0,hip+.12,0,1.18,.68,10),'vyo',.238,.07);   // turkiskaulus, vyö
     bracer(lt,dk);for(const e of [f.elbowL,f.elbowR])wool(e,fur,.062,.022,0,-.085,0,6);for(const k of [f.kneeL,f.kneeR])T(k,.082,.08,.155,dk,0,-.3125,0,1,1,8);tassets(lt,dk,6,.22);
-    openShell(.255,lt,.3,.36,1.08);B(f.head,.34,.2,.07,lt,0,.16,-.19,.3,0,0);hoodHair(.255,.3,1.08);   // huppu (edestä avoin) + niskaosa
+    openShell(.255,lt,.3,.36,1.08);B(f.head,.34,.2,.07,lt,0,.16,-.19,.3,0,0).geometry.userData.goA=['niska',bear?'karhu':'nahka',.34,.2,.07];hoodHair(.255,.3,1.08);   // huppu (edestä avoin) + niskaosa
     {const rim=G(f.head,skWoolGeo(.23,.04,11),fur,0,.305,.095);rim.scale.set(1,1.06,1);}   // villareunus hupun aukkoon
-    if(bear){shell(WL,.03,.5,.6);shell(fur,.036,.56,.763);   // talja hartioilla, reunassa vaaleampi karva
-      const mk=(m,rt,rb,h,y,z)=>{const q=m.clone();q.side=THREE.DoubleSide;const c=G(f.rig,new THREE.CylinderGeometry(rt,rb,h,8,1,true,Math.PI-1.3,2.6),q,0,y,z);c.scale.set(1.12,1,.62);return c;};mk(fur,.25,.31,.72,hip+.27,-.055);mk(WL,.31,.325,.07,hip-.115,-.058);   // talja selässä
-      const bh=S(f.head,.2,fur,0,.42,.02,1.1,.8,1.15,10);S(f.head,.09,fur,0,.37,.21,1,.8,1.2,8);S(f.head,.04,F(0x1a120c),0,.38,.3,1,.8,1,6);   // karhun pää hupuksi
-      for(const sd of [-1,1])S(f.head,.06,fur,sd*.15,.55,-.02,1,1,.6,7);const tm=F(0xeeeadd);for(const sd of [-1,1]){const t=new THREE.Mesh(new THREE.ConeGeometry(.015,.06,5),tm);t.position.set(sd*.05,.3,.27);t.rotation.x=Math.PI;add(f.head,t);}}
+    if(bear){shell(WL,.03,.5,.6,9,0,0,'turkis',1);shell(fur,.036,.56,.763,9,0,0,'turkis',2);   // talja hartioilla, reunassa vaaleampi karva
+      const mk=(m,rt,rb,h,y,z)=>{const q=m.clone();q.side=THREE.DoubleSide;const c=G(f.rig,new THREE.CylinderGeometry(rt,rb,h,8,1,true,Math.PI-1.3,2.6),q,0,y,z);c.scale.set(1.12,1,.62);c.geometry.userData.goA=['talja','k',rt,rb,h,Math.PI-1.3,2.6];return c;};mk(fur,.25,.31,.72,hip+.27,-.055);mk(WL,.31,.325,.07,hip-.115,-.058);   // talja selässä
+      const kv=(m,r)=>{m.geometry.userData.goA=['karvap','k',r];return m;},bh=kv(S(f.head,.2,fur,0,.42,.02,1.1,.8,1.15,10),.2);kv(S(f.head,.09,fur,0,.37,.21,1,.8,1.2,8),.09);S(f.head,.04,F(0x1a120c),0,.38,.3,1,.8,1,6);   // karhun pää hupuksi
+      for(const sd of [-1,1])kv(S(f.head,.06,fur,sd*.15,.55,-.02,1,1,.6,7),.06);const tm=F(0xeeeadd);for(const sd of [-1,1]){const t=new THREE.Mesh(new THREE.ConeGeometry(.015,.06,5),tm);t.position.set(sd*.05,.3,.27);t.rotation.x=Math.PI;add(f.head,t);}}
     return;}
   if(id==='kuparipanssari'){const cu=M(0xc07a40,.55,.4),cd=M(0x8a5228,.5,.5),lt=F(0x5e4026),gold=M(0xe0a050,.7,.3);
-    shell(lt,.0115,.5,.752);for(let i=0;i<6;i++)shell(i%2?cd:cu,.014,.09+i*.092,.2+i*.092,.27,.014);   // nahkapohja hartioilla, suomurivit
-    T(f.rig,.25,.25,.084,lt,0,hip+.12,0,1.2,.7,12);B(f.rig,.1,.07,.03,gold,0,hip+.12,.184);   // vyö + solki
-    T(f.rig,.125,.235,.09,cu,0,hip+.742,0,1.2,.6,12);wool(f.rig,WL,.125,.04,0,hip+.8,0,8,1.15,.95);pauldron(cu,cd,1.1);tassets(cu,cd,8,.26);greave(cu,cd,true);bracer(cu,lt);for(const e of [f.elbowL,f.elbowR])wool(e,WL,.06,.02,0,-.085,0,6);   // villavuori kauluksessa ja hihoissa
-    const hm=T(f.head,.03,.235,.3,cu,0,.47,0,1,1.05,10);T(f.head,.24,.24,.06,cd,0,.33,0,1,1.05,12);B(f.head,.04,.18,.04,cd,0,.27,.22);for(const h of f.hairTop){const rr=(h.geometry.parameters.radius||.07)*Math.max(h.scale.x,h.scale.y);h.visible=h.position.y+rr*.85<.36&&h.position.z<.03;}   /* v4.65 niskatukka jää näkyviin kypärän reunan alla */   // kartiokypärä, nenäsuoja
-    for(const sd of [-1,1])B(f.head,.08,.16,.03,cu,sd*.2,.22,.04,0,0,sd*.15);return;}   // poskisuojat
+    shell(lt,.0115,.5,.752);for(let i=0;i<6;i++)shell(i%2?cd:cu,.014,.09+i*.092,.2+i*.092,.27,.014,0,'suomu',i);   // nahkapohja hartioilla, suomurivit
+    tg(T(f.rig,.25,.25,.084,lt,0,hip+.12,0,1.2,.7,12),'vyo',.25,.084);tg(B(f.rig,.1,.07,.03,gold,0,hip+.12,.184),'solki',.1,.07);   // vyö + solki
+    tg(T(f.rig,.125,.235,.09,cu,0,hip+.742,0,1.2,.6,12),'kaulus',.125,.235,.09);wool(f.rig,WL,.125,.04,0,hip+.8,0,8,1.15,.95);pauldron(cu,cd,1.1);tassets(cu,cd,8,.26);greave(cu,cd,true);bracer(cu,lt);for(const e of [f.elbowL,f.elbowR])wool(e,WL,.06,.02,0,-.085,0,6);   // villavuori kauluksessa ja hihoissa
+    const hm=tg(T(f.head,.03,.235,.3,cu,0,.47,0,1,1.05,10),'kartio',.235,.3);tg(T(f.head,.24,.24,.06,cd,0,.33,0,1,1.05,12),'panta',.24,.06);tg(B(f.head,.04,.18,.04,cd,0,.27,.22),'nena',.04,.18);for(const h of f.hairTop){const rr=(h.geometry.parameters.radius||.07)*Math.max(h.scale.x,h.scale.y);h.visible=h.position.y+rr*.85<.36&&h.position.z<.03;}   /* v4.65 niskatukka jää näkyviin kypärän reunan alla */   // kartiokypärä, nenäsuoja
+    for(const sd of [-1,1])tg(B(f.head,.08,.16,.03,cu,sd*.2,.22,.04,0,0,sd*.15),'poski',.08,.16);return;}   // poskisuojat
   if(id==='rautapanssari'){const fe=M(0x9aa6b3,.7,.32),fd=M(0x5e6670,.6,.45),mail=M(0x6c747c,.5,.6),lt=F(0x4a3422);
-    shell(mail,.01,.02,.752,9,.012);shell(fe,.018,.2,.7,.262,0,.018);B(f.rig,.022,.4,.02,fd,0,hip+.43,.166);   // rengaspaita, rintalevy ja sen harja
-    T(f.rig,.115,.16,.09,fe,0,hip+.785,0,1.12,.85,10);T(f.rig,.25,.25,.084,lt,0,hip+.12,0,1.2,.7,12);   // kaulasuoja, vyö
+    shell(mail,.01,.02,.752,9,.012,0,'mail');shell(fe,.018,.2,.7,.262,0,.018,'levy');tg(B(f.rig,.022,.4,.02,fd,0,hip+.43,.166),'tyhja');   // rengaspaita, rintalevy ja sen harja
+    tg(T(f.rig,.115,.16,.09,fe,0,hip+.785,0,1.12,.85,10),'kaulus',.115,.16,.09);tg(T(f.rig,.25,.25,.084,lt,0,hip+.12,0,1.2,.7,12),'vyo',.25,.084);   // kaulasuoja, vyö
     pauldron(fe,fd,1.2);tassets(fe,fd,8,.3);greave(fe,fd,true);bracer(fe,fd);wool(f.rig,WL,.12,.032,0,hip+.835,0,8,1.12,.9);   // villainen pehmuste kaulasuojassa
-    cap(.245,fe,.3,.42);T(f.head,.25,.25,.05,fd,0,.37,0,1,1.08,12);helmHair();   // kypärä (kupoli otsaan asti)
-    for(const sd of [-1,1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,5,10),fd);r.position.set(sd*.07,.31,.21);add(f.head,r);}B(f.head,.035,.12,.03,fd,0,.29,.23);   /* v1.14 nenäpalkki ylemmäs (.26 → .29) */   // silmäsuojat
-    openRing(.252,.262,.25,mail,.215,.34);   /* online 2.0 käyttäjä: niskasuoja suoremmin alas ja hieman pidempi */return;}   // niskasuoja (rengasverho, edestä avoin); v1.14 nostettu 4 cm (y .2 → .24) käyttäjän toiveesta
+    tg(cap(.245,fe,.3,.42),'kupoli',.245,.42*Math.PI);tg(T(f.head,.25,.25,.05,fd,0,.37,0,1,1.08,12),'panta',.25,.05);helmHair();   // kypärä (kupoli otsaan asti)
+    for(const sd of [-1,1]){const r=new THREE.Mesh(new THREE.TorusGeometry(.05,.012,5,10),fd);r.position.set(sd*.07,.31,.21);add(f.head,r);}tg(B(f.head,.035,.12,.03,fd,0,.29,.23),'nena',.035,.12);   /* v1.14 nenäpalkki ylemmäs (.26 → .29) */   // silmäsuojat
+    tg(openRing(.252,.262,.25,mail,.215,.34),'verho',.252,.262,.25,.34);   /* online 2.0 käyttäjä: niskasuoja suoremmin alas ja hieman pidempi */return;}   // niskasuoja (rengasverho, edestä avoin); v1.14 nostettu 4 cm (y .2 → .24) käyttäjän toiveesta
   if(id==='hiidenpanssari'){const st=M(0x2a3036,.3,.6),sd2=M(0x3a434b,.35,.55),gl=new THREE.MeshBasicMaterial({color:0x5fe6d9});
-    shell(sd2,.0115,.5,.752);for(let i=0;i<4;i++)shell(i%2?sd2:st,.022,.12+i*.148,.262+i*.148,.27);for(let i=1;i<4;i++)shell(gl,.016,.105+i*.148,.135+i*.148,.27);   // kivilevyt, saumoissa hehku
-    T(f.rig,.25,.25,.084,sd2,0,hip+.12,0,1.2,.7,8);B(f.rig,.012,.42,.02,gl,0,hip+.4,.155);T(f.rig,.13,.2,.1,st,0,hip+.775,0,1.15,.75,8);
-    pauldron(st,sd2,1.25,sd2);tassets(st,sd2,8,.3);greave(st,sd2,true);bracer(st,sd2);for(const k of [f.kneeL,f.kneeR])B(k,.012,.22,.02,gl,0,-.2,.088);
-    S(f.head,.245,st,0,.33,0,1,1.05,1.08,8);B(f.head,.3,.03,.02,gl,0,.31,.235);helmHair();   // kivikypärä + hehkuva visiiri
-    for(let i=0;i<5;i++){const c=new THREE.Mesh(new THREE.ConeGeometry(.03,.14+(i%2)*.06,5),sd2);const a=(i-2)*.4;c.position.set(Math.sin(a)*.2,.55,Math.cos(a)*.08);c.rotation.z=-a*.4;add(f.head,c);}return;}
+    shell(sd2,.0115,.5,.752,9,0,0,'tasa',0,.695);for(let i=0;i<4;i++)shell(i%2?sd2:st,.022,.12+i*.148,.262+i*.148,.27,0,0,'kivi',i);for(let i=1;i<4;i++)shell(gl,.016,.105+i*.148,.135+i*.148,.27,0,0,i===1?'hohto':'tyhja');   // kivilevyt, saumoissa hehku
+    tg(T(f.rig,.25,.25,.084,sd2,0,hip+.12,0,1.2,.7,8),'vyo',.25,.084);tg(B(f.rig,.012,.42,.02,gl,0,hip+.4,.155),'riimu','rinta');tg(T(f.rig,.13,.2,.1,st,0,hip+.775,0,1.15,.75,8),'kaulus',.13,.2,.1);
+    pauldron(st,sd2,1.25,sd2);tassets(st,sd2,8,.3);greave(st,sd2,true);bracer(st,sd2);for(const k of [f.kneeL,f.kneeR])tg(B(k,.012,.22,.02,gl,0,-.2,.088),'riimu','saari',.22);
+    tg(S(f.head,.245,st,0,.33,0,1,1.05,1.08,8),'hiisikypara');tg(B(f.head,.3,.03,.02,gl,0,.31,.235),'silmat');helmHair();   // kivikypärä + hehkuva visiiri
+    for(let i=0;i<5;i++){const c=tg(new THREE.Mesh(new THREE.ConeGeometry(.03,.14+(i%2)*.06,5),sd2),'sarvi',.03,.14+(i%2)*.06,i-2);const a=(i-2)*.4;c.position.set(Math.sin(a)*.2,.55,Math.cos(a)*.08);c.rotation.z=-a*.4;add(f.head,c);}return;}
 }
 // Aseen osat pyöristetyillä varsilla ja muotoilluilla terillä. poly = sivuprofiili (z,y) pistetaulukko, paksuus x-suunnassa.
 function poly(pts,thick,m){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]);sh.closePath();
@@ -302,16 +303,17 @@ function shaft(g,len,m,r=.032,z0=-.1){const me=new THREE.Mesh(new THREE.Cylinder
 function makeHeld(id,kgX){   /* v4.56 kgX = toisen pelaajan kalan paino (netplayers.js) */
   if(typeof FISH_DEF!=='undefined'&&FISH_DEF[id]&&typeof tkFishMesh==='function'){const w=typeof equipped==='function'?equipped('weapon'):null,kg=kgX>0?kgX:w&&w.id===id&&flTop(w)?flTop(w).kg:.4,L=Math.min(.95,.16+Math.cbrt(Math.max(.02,kg))*.24);
     const g=new THREE.Group(),f=tkFishMesh(id,L);f.rotation.set(Math.PI/2,0,Math.PI/2);f.position.set(0,-.02,L*.18);g.add(f);g.userData.fish=1;g.userData.mgC='esineet';g.userData.mgM='kala';return g;}   // v3.27 raaka kala kädessä painonsa kokoisena (tackle.js tkFishMesh)
+  const T=(m,...a)=>{m.geometry.userData.goA=a;return m;};   /* v4.76 Gigan tarkka malli (gigacloth.js) */
   const g=new THREE.Group(),W=smat(0x7b4f2b),metalOf=(c,o)=>mat(c,Object.assign({metalness:.2,roughness:.55},o||{}));
   g.userData.mgC='esineet';   /* Mega-tekstuurien paikka (mega.js MG_WHERE) */
   if(typeof HELD!=='undefined'&&HELD[id]){heldTool(g,id);if(id==='keihas')g.position.z=-.3;}   /* v4.69 työkalut ja aseet: held.js */else switch(id){
     case 'nuija':{// v0.92 mailamainen nuija: kapea kahva nupilla ja käärityllä otteella, paksunee tasaisesti pyöreään päähän, kaksi rautavannetta
       const wd=smat(0x7b5434,{flatShading:true}),dk=smat(0x5a3a22),band=mat(0x4d535c,{metalness:.5,roughness:.5});
-      const bat=new THREE.Mesh(new THREE.CylinderGeometry(.095,.034,.8,10),wd);   /* v1.06: paksu pää kärkeen (+z), ohut kahvaan; ennen toisin päin */bat.rotation.x=Math.PI/2;bat.position.z=.34;bat.castShadow=true;g.add(bat);
-      const tip=new THREE.Mesh(new THREE.SphereGeometry(.095,10,7),wd);tip.scale.z=.6;tip.position.z=.74;tip.castShadow=true;g.add(tip);
+      const bat=new THREE.Mesh(new THREE.CylinderGeometry(.095,.034,.8,10),wd);   /* v1.06: paksu pää kärkeen (+z), ohut kahvaan; ennen toisin päin */bat.rotation.x=Math.PI/2;bat.position.z=.34;bat.castShadow=true;g.add(bat);T(bat,'nuija','p',.095,.034,.8);
+      const tip=new THREE.Mesh(new THREE.SphereGeometry(.095,10,7),wd);tip.scale.z=.6;tip.position.z=.74;tip.castShadow=true;g.add(tip);T(tip,'tyhja');
       const knob=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.04,10),dk);knob.rotation.x=Math.PI/2;knob.position.z=-.07;g.add(knob);
-      const grip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.245,8),dk);grip.rotation.x=Math.PI/2;grip.position.z=.0575;   /* v2.95 ei samassa tasossa mailan pään kanssa */g.add(grip);
-      for(const z of [.5,.64]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.088+(z-.5)*.06,.088+(z-.5)*.06,.03,10),band);b.rotation.x=Math.PI/2;b.position.z=z;g.add(b);}break;}
+      const grip=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.245,8),dk);grip.rotation.x=Math.PI/2;grip.position.z=.0575;   /* v2.95 ei samassa tasossa mailan pään kanssa */g.add(grip);T(grip,'ote','n',.04,.245);
+      for(const z of [.5,.64]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.088+(z-.5)*.06,.088+(z-.5)*.06,.03,10),band);b.rotation.x=Math.PI/2;b.position.z=z;g.add(b);T(b,'vanne','m',+(.088+(z-.5)*.06).toFixed(4),.03);}break;}
     case 'onki':case 'kuparivapa':case 'hiidenvapa':{   // v3.08 käyttäjä: 3-osainen taipuva vapa (tyvi → keski → kärki, nivelet userData.bend), koukku kärjen päässä
       const simple=id==='onki',c=id==='kuparivapa'?0xd98a4e:0x5fe6d9,wood=smat(simple?0x9a7a4a:0x5a3a22),L=rodLen(id),segs=[[0,1.15,.019,.014],[1.15,.5,.014,.009],[1.65,L-1.65-.1,.009,.004]];
       let parent=g;const bends=[];
@@ -330,15 +332,15 @@ function makeHeld(id,kgX){   /* v4.56 kgX = toisen pelaajan kalan paino (netplay
        const pt=new THREE.Mesh(new THREE.ConeGeometry(.0035,.016,4),mat(0xd8dce4,{metalness:.8,roughness:.2}));pt.position.set(.026,-HL-.032,0);hk.add(pt);   // terävä kärki
        tip.add(hk);g.userData.hook=hk;}
       g.userData.bend=bends;g.userData.tip=tip;break;}
-    case 'kulho':case 'vesikulho':{const bw=smat(0xa8743e,{flatShading:true});const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.075,.08,10,1,true),bw);b.material.side=THREE.DoubleSide;b.position.set(0,.03,.08);g.add(b);
-      const bot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.012,10),bw);bot.position.set(0,-.006,.08);g.add(bot);
-      if(id==='vesikulho'){const w=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.006,12),mat(0x4f8fb8,{transparent:true,opacity:.8,roughness:.1}));w.position.set(0,.055,.08);g.add(w);}break;}
+    case 'kulho':case 'vesikulho':{const BZ=.158;/* v4.76 reuna sormien edessä, ei ranteen läpi (ennen .08) */const bw=smat(0xa8743e,{flatShading:true});const b=new THREE.Mesh(new THREE.CylinderGeometry(.12,.075,.08,10,1,true),bw);b.material.side=THREE.DoubleSide;b.position.set(0,.03,BZ);g.add(b);T(b,'kulho','p');
+      const bot=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.012,10),bw);bot.position.set(0,-.006,BZ);g.add(bot);T(bot,'tyhja');
+      if(id==='vesikulho'){const w=new THREE.Mesh(new THREE.CylinderGeometry(.105,.105,.006,12),mat(0x44707c,{transparent:true,opacity:.66,roughness:.06}));w.position.set(0,.055,BZ);g.add(w);T(w,'vesi','v',.1055);}break;}
     /* v3.08 käyttäjä: istutettavat näkyvät vasemmassa kädessä (seedModel) */
     case 'kuusenkapy':case 'mannynkapy':case 'pihkakapy':case 'pihkamannynkapy':case 'koivunsiemen':case 'aarnisiemen':case 'puolukanvarpu':case 'sienirihma':case 'kauransiemen':seedModel(g,id);break;
-    case 'kalakirja':{if(typeof fbBookMesh==='function'){const b=fbBookMesh(false);b.position.set(0,-.02,.08);b.rotation.set(0,0,Math.PI/2);g.add(b);}break;}   // v3.15 nahkakannet + kultainen kalakoriste
+    case 'kalakirja':{if(typeof fbBookMesh==='function'){const b=fbBookMesh(false);b.position.set(0,-.012,.155);b.rotation.set(0,0,-Math.PI/2);g.add(b);}break;}   /* v4.76 kansi ylöspäin ja kirja sormien edessä (ennen sivut ylöspäin ja nyrkki kirjan läpi) */   // v3.15 nahkakannet + kultainen kalakoriste
     case 'mato':{if(typeof tkWormMesh==='function'){const w=tkWormMesh(.1,7);w.position.set(0,.008,.06);w.rotation.y=.4;g.add(w);const w2=tkWormMesh(.07,19);w2.position.set(.015,.012,.075);w2.rotation.y=2.1;g.add(w2);const cr=mat(0x3a2818,{roughness:1});for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.SphereGeometry(.006+i*.002,5,4),cr);c.position.set(-.02+i*.018,.004,.04+i*.02);g.add(c);}break;}   /* kaksi matoa ja multamuruja kämmenellä */   /* v3.14 kaareva, rengastettu mato */const wm=mat(0xc07a78,{roughness:.55});for(let i=0;i<7;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(.012-Math.abs(i-3)*.0012,6,5),wm);s.position.set(Math.sin(i*.9)*.018,.005,.03+i*.013);s.scale.z=1.4;g.add(s);}break;}   // v3.08 kastemato kämmenellä
-    case 'naru':{const nm=smat(0xb09a6c);for(const [r,y] of [[.07,0],[.06,.018],[.05,-.018]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.012,5,14),nm);t.position.set(0,y,.06);t.rotation.x=Math.PI/2;g.add(t);}break;}
-    case 'soihtu':{shaft(g,.6,W,.034);const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.052,.04,.14,8),smat(0x3a2a1c));wrap.rotation.x=Math.PI/2;wrap.position.z=.56;g.add(wrap);
+    case 'naru':{const nm=smat(0xb09a6c);for(const [r,y] of [[.07,0],[.06,.018],[.05,-.018]]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.012,5,14),nm);t.position.set(0,y,.06);t.rotation.x=Math.PI/2;g.add(t);T(t,y?'tyhja':'naru','k');}break;}
+    case 'soihtu':{T(shaft(g,.6,W,.034),'oksa','p',.034,.6);const wrap=new THREE.Mesh(new THREE.CylinderGeometry(.052,.04,.14,8),smat(0x3a2a1c));wrap.rotation.x=Math.PI/2;wrap.position.z=.56;g.add(wrap);T(wrap,'rievut','k',.052,.04,.14);
       const fa=new THREE.Mesh(new THREE.ConeGeometry(.095,.3,7),MAT.flame),fb=new THREE.Mesh(new THREE.ConeGeometry(.06,.22,7),MAT.flame2),fc=new THREE.Mesh(new THREE.ConeGeometry(.032,.14,6),new THREE.MeshBasicMaterial({color:0xfffbe0}));
       const glow=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0xff9a3a,transparent:true,opacity:.22,depthWrite:false,fog:false}));
       // Liekit osoittavat aina ylös (kämmenen koordinaatistossa +y), sauva kärjestä eteen
@@ -346,7 +348,7 @@ function makeHeld(id,kgX){   /* v4.56 kgX = toisen pelaajan kalan paino (netplay
     // Jousi: runko kaareva (selkä +z eli ampumasuuntaan, kärjet ampujaa kohti), jänne kärkien välillä ja nuoli, joka vedetään taakse ampujaa kohti (updateBowMesh).
     // v0.68: poistettu aiempi 180° kääntö, joka käänsi kaaren ampujaan päin ja jänteen venymään eteenpäin.
     case 'jousi':case 'hiidenjousi':{const R=.62,arc=1.9,geo=new THREE.TorusGeometry(R,.032,6,16,arc);geo.rotateZ(-arc/2);geo.rotateY(-Math.PI/2);geo.translate(0,0,.12-R);
-      const bm=new THREE.Mesh(geo,smat(id==='jousi'?0x8a5a32:0x5fe6d9));bm.castShadow=true;g.add(bm);
+      const bm=new THREE.Mesh(geo,smat(id==='jousi'?0x8a5a32:0x5fe6d9));bm.castShadow=true;geo.userData.goA=['kaari',id,R,arc];g.add(bm);
       /* v4.69 sama henki kuin muissa: nahkaote keskellä ja sarvikärjet jänteen kohdalla */{const q=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.15,8),smat(0x4a2f18));q.position.set(0,0,.12);g.add(q);
        for(const s of [-1,1]){const q=new THREE.Mesh(new THREE.ConeGeometry(.034,.09,6),smat(0xd8caa6)),th=s*arc/2;q.position.set(0,s*(R*Math.sin(arc/2)+.034*Math.cos(th)),.12-R+R*Math.cos(th)-.034*Math.sin(arc/2));q.rotation.x=s>0?-arc/2:Math.PI+arc/2;g.add(q);}}
       const tipY=R*Math.sin(arc/2),tipZ=.12-R+R*Math.cos(arc/2),sm=mat(0xe7e1cf),s1=bx(.012,1,.012,sm,0,0,0,false),s2=bx(.012,1,.012,sm,0,0,0,false);g.add(s1,s2);
@@ -391,9 +393,9 @@ function updateBowMesh(g,k,nocked){const b=g.userData.bow;if(!b)return;const nz=
 function makeShield(id){const g=new THREE.Group();g.userData.mgC='esineet';const wood=id==='kilpi',R=.4,
     base=wood?smat(0x8a5a32):smat(id==='rautakilpi'?0x8c97a4:0xc87a3e,{metalness:.35,roughness:.5}),
     rim=smat(wood?0x6e7680:id==='rautakilpi'?0xd0d8e2:0xe9b07a,{metalness:.5,roughness:.4}),dark=smat(0x2a2622),gold=smat(0xd9b24a,{metalness:.5,roughness:.4});
-  const disc=new THREE.Mesh(new THREE.CylinderGeometry(R,R,.07,20),base);disc.rotation.z=Math.PI/2;disc.position.set(.08,0,.1);g.add(disc);
+  const disc=new THREE.Mesh(new THREE.CylinderGeometry(R,R,.07,20),base);disc.rotation.z=Math.PI/2;disc.position.set(.08,0,.1);g.add(disc);disc.geometry.userData.goA=['kilpi',wood?'lauta':'levy',R];
   const tg=new THREE.TorusGeometry(R,.035,6,24);tg.rotateY(Math.PI/2);const ring=new THREE.Mesh(tg,rim);ring.position.set(.115,0,.1);g.add(ring);
-  if(wood){for(const z of[-.22,-.07,.07,.22]){const pl=bx(.01,.8,.012,dark,.118,0,.1+z,false);g.add(pl);}for(const y of[-.17,.17])g.add(bx(.02,.05,.78,rim,.12,y,.1));}
+  if(wood){for(const z of[-.22,-.07,.07,.22]){const pl=bx(.01,2*Math.sqrt(R*R-z*z)-.03,.012,dark,.118,0,.1+z,false);pl.geometry.userData.goA=['tyhja'];g.add(pl);}/* v4.76 sauma päättyy vanteeseen (ennen reunan yli) */for(const y of[-.17,.17])g.add(bx(.02,.05,2*Math.sqrt(R*R-y*y)-.02,rim,.12,y,.1));}
   else{g.add(bx(.02,.8,.1,rim,.12,0,.1),bx(.02,.1,.8,rim,.12,0,.1));const rg=new THREE.Mesh((()=>{const t=new THREE.TorusGeometry(R*.62,.02,5,20);t.rotateY(Math.PI/2);return t;})(),gold);rg.position.set(.12,0,.1);g.add(rg);}
   for(let i=0;i<12;i++){const a=i/12*TAU;rnd(g,.125,Math.cos(a)*(R-.03),.1+Math.sin(a)*(R-.03),.018,gold,1,1,1,6);}
   const boss=new THREE.Mesh(new THREE.SphereGeometry(.12,12,8,0,TAU,0,Math.PI/2),gold);boss.rotation.z=-Math.PI/2;boss.position.set(.115,0,.1);g.add(boss);

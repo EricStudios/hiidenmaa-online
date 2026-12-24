@@ -101,7 +101,7 @@ function netPfxShow(id,l){const o=typeof NP!=='undefined'&&NP.get(id);
     if(e.k==='h'){const d=clamp(+e.d||0,0,999);if(!(d>=1))continue;if(e.by!==NET.id)bleed(p.x,p.y+1.2,p.z,'blood',.45,d,P.inDun,clamp(+e.hx||0,-1,1),clamp(+e.hz||0,-1,1),8);
       floatText('-'+Math.round(d),p.x,p.y+2.2,p.z,'#e0614f');tgHit(typeof e.c==='string'?e.c:'isku',p.x,p.y+1.1,p.z);o.hf=.35;npAwSnd(o,d>=20?'kipu_kova':'kipu');}
     else if(e.k==='e'){o.eatT=1.4;}   /* ääni tulee nyt toimintaäänenä (v4.52 k 's') */
-    else if(e.k==='s')npSnd(p,e,o.f.rig.userData.fem);}}
+    else if(e.k==='s'){npSnd(p,e,o.f.rig.userData.fem);if(typeof gaSee==='function')gaSee(o,e);}}}   /* v4.76 Mega/Giga: toimintoäänestä myös sen näkyvä efekti (gigaact.js) – ei uusia viestejä */
 /* ---------- v4.52 käyttäjä: toisen pelaajan toimintaäänet kuuluvat (−30 %, NP_SND_K) ja suun äänet (huuto, kipu, hengästys …) vielä −30 % päälle (NP_VOICE_K);
    ääni sijoitetaan hahmoon (tai lähettäjän antamaan paikkaan), joten etäisyys vaimentaa kuten muutkin maailman äänet. Lähettäjä: audio.js plSnd → netSndOut. ---------- */
 const NP_SND_K=.7,NP_VOICE_K=.7,NP_SND_RATE=10,NP_SND_R=70,NP_SND_SKIP=new Set(['valikot']),NP_SND_RX=/^[a-z0-9_]{1,24}$/;

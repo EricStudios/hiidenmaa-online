@@ -22,6 +22,29 @@ const gigaBody=async ({h,g,gid,hid,W,ok,sleep})=>{const lv=(p,on)=>p.evaluate(on
     ok(tag+' yhteys pysyy, toinen pelaaja oikeassa paikassa',await h.evaluate(()=>NET.mode==='host'&&NP.size===1)&&await g.evaluate(()=>NET.mode==='guest'&&NP.size===1)||'yhteys');
     await h.evaluate(()=>{for(const m of [...mobs])mobRemove(m);weather.cur='selkea';wRain=0;});await lv(G,false);await sleep(800);ok(tag+' Giga pois: tavallinen sade ja mallit takaisin',await G.evaluate(()=>rain.material.visible&&!GX.wx&&!GO.on&&!mobs.some(m=>m.sk))||'jäi');}
   ok('Giga ja Low: iskun vahinko sama',gigaBody.d[0]===gigaBody.d[1]||JSON.stringify(gigaBody.d));};
+/* v4.76 GIGA=2 (SUUNTA=1|2 = vain toinen suunta, voi ajaa rinnakkain): toisen pelaajan toimintojen efektit näkyvät Gigassa molempiin suuntiin (oikeat toiminnot, laskuri katsojan koneella) */
+const efektiBody=async ({h,g,W,ok,sleep})=>{for(const p of [h,g])await p.evaluate(()=>{applyPreset(0);Object.assign(SET,{noAuto:true,renderDist:60,grass:0,shadow:'off',blood:'normal',mega:true,megaTex:true,giga:true});applyGfx();P.hp=maxHp();P.invul=1e9;for(const m of [...mobs])mobRemove(m);spawnFor=()=>{};
+    window.__n={};const cnt=(n,f)=>{const o=window[n];window[n]=function(...a){try{const k=f?f(...a):n;if(k)__n[k]=(__n[k]||0)+1;}catch(e){}return o.apply(this,a);};};cnt('burst',(x,y,z,c)=>'burst:'+c);cnt('bleed');cnt('gaSplash');cnt('gaTreeFall');cnt('ftSwing',k=>typeof k==='object'?'ftSwing:muu':'');cnt('gbBody',(dt,o)=>o&&o.id?'kuplat:muu':'');cnt('gaRing');cnt('gfiLevel',p=>p?'taso:muu':'');cnt('gfiSlam');cnt('shootArrow',(a,b,c,d,o)=>o==='vis'?'nuoli:muu':'');cnt('killNode');});
+  for(const p of [h,g])ok('Giga päällä',await W(p,()=>MEGA.lvl===3,null,90000)||'taso');
+  for(const [A,O,tag] of [[g,h,'[vieras tekee, isäntä näkee]'],[h,g,'[isäntä tekee, vieras näkee]']].filter((_,i)=>!process.env.SUUNTA||+process.env.SUUNTA===i+1)){const N=async(nimi,f,arg,want,wait=2500,kerrat=1)=>{await O.evaluate(()=>{for(const k in __n)delete __n[k];});let r=false;for(let y=0;y<kerrat&&!r;y++){await A.evaluate(f,arg);for(let i=0;i<wait/250&&!r;i++){await sleep(250);r=await O.evaluate(w=>w.some(k=>__n[k]>0),want);}}ok(tag+' '+nimi,r||JSON.stringify(await O.evaluate(()=>__n)));};
+    /* katsoja viereen */const c=await A.evaluate(()=>{const n=nodes.filter(n=>n.alive&&n.type==='lohkare'&&terrainH(n.x+4,n.z)>water.position.y+1).sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];const x=n.x+(n.def.cr||n.def.r||1)*n.s+1.1;P.pos.set(x,terrainH(x,n.z),n.z);P.vel.set(0,0,0);P.yaw=Math.atan2(n.x-x,0);window.__k=n.id;return [x,n.z];});
+    await O.evaluate(([x,z])=>{P.pos.set(x+3,terrainH(x+3,z+3),z+3);P.vel.set(0,0,0);},c);await A.evaluate(()=>{for(const s of inv)if(s)s.eq=false;invAdd('rautamiekka',1);const s=inv.find(s=>s&&s.id==='rautamiekka');s.eq=true;updateGear();});await sleep(1800);
+    await N('kiven hakkaus: sirut',()=>{const n=nodes.find(n=>n.id===__k);P.yaw=Math.atan2(n.x-P.pos.x,n.z-P.pos.z);camYaw=P.yaw+Math.PI;doMeleeHit(ITEMS.rautahakku);},0,['burst:'+0x8f8d86]);
+    await N('kaivaminen: maa lentää',()=>{terraFx('dig',{x:P.pos.x+1,z:P.pos.z+1});},0,[0x6b4e30,0xc9b683,0x3a2c1e,0xe4eaee,0x7d776c].map(v=>'burst:'+v));
+    await N('torjunta: kipinät',()=>{plSnd('lyonnit','torjunta');},0,['burst:'+0xffe08a]);
+    await N('juominen',()=>{plSnd('kaytto','juominen');},0,['burst:'+0x7fc4e8]);
+    await N('lyönti: vana',()=>{P.atk={t:0,dur:.6,hitAt:.3,done:true,w:ITEMS.rautamiekka};},0,['ftSwing:muu'],2500,4);   /* vana kestää 0,3 s: testikoneen 2–3 FPS voi ohittaa yhden lyönnin */
+    await A.evaluate(()=>{const n=nodes.filter(n=>n.alive&&n.def.kind==='tree').sort((a,b)=>dist2(a.x,a.z,P.pos.x,P.pos.z)-dist2(b.x,b.z,P.pos.x,P.pos.z))[0];const x=n.x+1.2;P.pos.set(x,terrainH(x,n.z),n.z);P.yaw=Math.atan2(n.x-x,0);window.__p=n.id;});await sleep(1500);await O.evaluate(id=>{const n=nodes.find(q=>q.id===id);P.pos.set(n.x+5,terrainH(n.x+5,n.z+4),n.z+4);},await A.evaluate(()=>__p));await sleep(1200);
+    await N('puun hakkaus: lastut',()=>{const n=nodes.find(q=>q.id===__p);P.yaw=Math.atan2(n.x-P.pos.x,n.z-P.pos.z);camYaw=P.yaw+Math.PI;doMeleeHit(ITEMS.rautakirves);},0,['burst:'+0x8a5a32]);
+    let kaatui=false;for(let i=0;i<14&&!kaatui;i++){await A.evaluate(()=>{const n=nodes.find(q=>q.id===__p);if(n&&n.alive){P.stam=100;P.yaw=Math.atan2(n.x-P.pos.x,n.z-P.pos.z);doMeleeHit(ITEMS.rautakirves);}});await sleep(500);kaatui=await O.evaluate(()=>__n.gaTreeFall>0);}ok(tag+' puun kaato: lehdet ja lastut',kaatui||JSON.stringify(await O.evaluate(()=>__n)));
+    await N('tasonnousu',()=>{const s=lvlInfo().L;lvlInfo=(f=>(...a)=>{const r=f(...a);r.L=Math.max(r.L,s+1);return r;})(lvlInfo);},0,['taso:muu'],6000);
+    await N('nuoli',()=>{shootArrow(new V3(P.pos.x,P.pos.y+1.5,P.pos.z),new V3(1,.2,0).normalize(),30,5,'player',7,true);},0,['nuoli:muu'],4000);
+    /* osuma olentoon */const id=await h.evaluate(()=>{const m=spawnMob('karhu',P.pos.x+2.4,P.pos.z,{noBorn:1,noVar:1});m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;DEVF.freeze=true;return m.nid;});await W(g,k=>NMOB.dolls.has(k),id,8000);const mp=await h.evaluate(k=>{const m=NMOB.ids.get(k);return [m.pos.x,m.pos.z];},id);await A.evaluate(([x,z])=>{P.pos.set(x-1.4,terrainH(x-1.4,z),z);},mp);await O.evaluate(([x,z])=>{P.pos.set(x+3,terrainH(x+3,z+4),z+4);},mp);await sleep(1500);
+    await N('osuma olentoon: veri',k=>{const m=NMOB.dolls.get(k)||NMOB.ids.get(k);P.yaw=Math.atan2(m.pos.x-P.pos.x,m.pos.z-P.pos.z);camYaw=P.yaw+Math.PI;doMeleeHit(ITEMS.rautamiekka);},id,['bleed'],4000);await h.evaluate(()=>{DEVF.freeze=false;for(const m of [...mobs])mobRemove(m);});
+    /* vesi */const w=await A.evaluate(()=>{for(let i=0;i<6000;i++){const a=i*2.4,q=Math.sqrt(i/6000)*230,x=Math.cos(a)*q,z=Math.sin(a)*q;if(terrainH(x,z)<water.position.y-4&&terrainH(x+7,z)<water.position.y-2)return [x,z];}});await O.evaluate(([x,z])=>{P.pos.set(x+7,water.position.y-.6,z);},w);await A.evaluate(([x,z])=>{P.pos.set(x,water.position.y+3,z);P.vy=0;},w);await sleep(700);
+    await N('veteen hyppy: läiskytys ja kuplat',([x,z])=>{P.pos.x=x;P.pos.z=z;},w,['gaSplash','gaRing'],6000);ok(tag+' kuplat toisen ympärillä',await W(O,()=>__n['kuplat:muu']>0,null,8000)||JSON.stringify(await O.evaluate(()=>__n)));for(const p of [h,g])await p.evaluate(()=>{P.drownT=0;P.hp=maxHp();P.pos.set(0,terrainH(0,0),0);});await sleep(800);}
+  /* pomon isku vieraalle */await g.evaluate(()=>{for(const k in __n)delete __n[k];});await h.evaluate(()=>{const m=spawnMob('vartija',P.pos.x+5,P.pos.z,{noBorn:1});if(!m.nid)m.nid=++NMOB.nid;window.__b=m;nbFx(m,{k:'slam',x:P.pos.x+3,y:P.pos.y,z:P.pos.z,r:5,c:0xc8c2b0,w:0x5d5a54});});ok('pomon alueisku näkyy vieraalle Gigan efekteinä',await W(g,()=>__n.gfiSlam>0,null,6000)||JSON.stringify(await g.evaluate(()=>__n)));
+  for(const p of [h,g])ok('piirto ehjä',await p.evaluate(()=>GIGA.err===0&&MEGA.lvl===3)||'virhe');};
 const body=async ({h,g,gid,hid,W,ok,sleep})=>{
   const fps=p=>p.evaluate(()=>new Promise(r=>{let n=0;const t=performance.now();const f=()=>{n++;if(performance.now()-t<2500)requestAnimationFrame(f);else r(+(n/2.5).toFixed(1));};requestAnimationFrame(f);}));
   for(const p of [h,g])await p.evaluate(()=>{applyPreset(0);SET.noAuto=true;applyGfx();for(const m of [...mobs])if(m.def.ai==='hostile'||m.def.stalk)mobRemove(m);P.hp=maxHp();});
@@ -31,10 +54,12 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
     await slow(S,true);await sleep(2500);const f1=[await fps(h),await fps(g)];console.log(tag,'fps isäntä/vieras',f1);
     const t0=Date.now();
     // 1. maailman aika: isännän tahti oikeaan aikaan nähden ja vieraan ero isäntään
-    {const a=await h.evaluate(()=>[dayN+dayT,performance.now()]);await sleep(5000);const b=await h.evaluate(()=>[dayN+dayT,performance.now()]);const DL=await h.evaluate(()=>DAY_LEN);const HR=(b[0]-a[0])*DL/((b[1]-a[1])/1000);
+    /* v4.76 vieraan kello tasoittuu liukuen (nwClockG) → enintään neljä 5 s mittausta, joista viimeisen on osuttava rajoihin */
+    let akOk='';for(let kk=0;kk<4&&akOk!==true;kk++){const a=await h.evaluate(()=>[dayN+dayT,performance.now()]);await sleep(5000);const b=await h.evaluate(()=>[dayN+dayT,performance.now()]);const DL=await h.evaluate(()=>DAY_LEN);const HR=(b[0]-a[0])*DL/((b[1]-a[1])/1000);
       const d=[];for(let i=0;i<4;i++){const [x,y]=await Promise.all([h.evaluate(()=>[dayN+dayT,Date.now()]),g.evaluate(()=>[dayN+dayT,Date.now()])]);d.push(+((y[0]-x[0])*DL-HR*(y[1]-x[1])/1000).toFixed(2));await sleep(700);}
       d.sort((p,q)=>Math.abs(p)-Math.abs(q));console.log(tag,'isännän maailman tahti',HR.toFixed(2),'vieraan ero s',d);
-      ok(tag+' aika: isännän maailma reaaliajassa (≥ 0,9) ja vieras samassa ajassa',HR>.9&&Math.abs(d[1])<.6||JSON.stringify([HR,d]));}
+      akOk=HR>.9&&Math.abs(d[1])<.6||JSON.stringify([HR,d]);}
+    ok(tag+' aika: isännän maailma reaaliajassa (≥ 0,9) ja vieras samassa ajassa',akOk);
     // 2. toisen pelaajan liike: kumpikin siirtää hahmoaan, toinen näkee 2 s:ssa
     for(const [P1,P2,id] of [[h,g,hid],[g,h,gid]]){const tgt=await P1.evaluate(()=>{const x=P.pos.x+6,z=P.pos.z+3;P.pos.set(x,terrainH(x,z),z);P.vel.set(0,0,0);return [x,z];});
       const t=Date.now();const seen=await W(P2,([id,x,z])=>{const o=NP.get(id);return !!o&&Math.hypot(o.f.g.position.x-x,o.f.g.position.z-z)<.6;},[id,tgt[0],tgt[1]],8000);
@@ -110,6 +135,6 @@ try{
   for(const p of [h,g])await p.waitForFunction('NP.size>=1',null,{timeout:20000}).catch(()=>{});
   const gid=await g.evaluate(()=>NET.id),hid=await h.evaluate(()=>NET.id);
   console.log('liitytty',code,gid,hid);
-  await (process.env.GIGA?gigaBody:body)({h,g,gid,hid,W,ok,sleep,mk,page,code,MC});
+  await (process.env.GIGA==='2'?efektiBody:process.env.GIGA?gigaBody:body)({h,g,gid,hid,W,ok,sleep,mk,page,code,MC});
 }catch(e){console.log('POIKKEUS',e.message);errs.push('POIKKEUS '+e.message);}
 console.log('errors',errs);const bad=Object.values(R).filter(v=>v!==true).length+errs.length;console.log(bad?'VIRHEITÄ: '+bad:'KAIKKI OK');await b.close();process.exit(bad?1:0);
