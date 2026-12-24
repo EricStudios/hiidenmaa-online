@@ -174,6 +174,7 @@ function updateEnvironment(dt){
   const light=sstep(-.4,.45,el);lightK=light;const sunK=sstep(-.12,.08,el),moonK=sstep(-.12,-.32,el);
   const sd=_tmpV.set(Math.sin(ang)*.9,el,.35).normalize();
   if(state==='intro'){if(!INTRO_SD)INTRO_SD=sd.clone();else sd.copy(INTRO_SD);}else INTRO_SD=null;   // v3.08 intro: auringon suunta lukittu (varjot eivät väreile)
+  if(typeof juhlaTick==='function')juhlaTick(dt);   // v4.77 keskitalven juhla (juhla.js)
   if(typeof fraysTick==='function')fraysTick(dt,sd);   // v4.20 metsän valopylväät (forestrays.js)
   batmTick(dt);   // v4.18 pomotaistelun pimeneminen
   BFOG.k=lerp(BFOG.k,bossFogArea()?1:0,kExp(BFOG_IN,dt));const bfk=bossFogMul();   // v4.17 pomoalueen usva ohuempi

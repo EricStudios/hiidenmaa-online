@@ -23,13 +23,13 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **G-kohdistus:** reuna (oletus) → jatko → ruudukko → puoli → 1 m → 3D → vapaa.
 - **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
 - **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
-- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (Extra-grafiikan alin osio, vain käsin).
+- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (oma välilehti v4.77, vain käsin).
 - **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
 - **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
 - **Online 2.0 Hahmot:** rinta edessä, selkä omana muotonaan (miehillä V-selkä, naisilla isompi rinta), kulmikas tyyli kuten kasvoissa. Osumat, pituus ja nopeus ennallaan. Naishahmolla on omat, naisen ääneksi muunnetut suuäänet (kipu, kuolema, kirous, hengästys, hytinä, syöminen…), samat itselle ja muille.
 - **Online 2.0 Viitta:** viitallisen haarniskan kanssa selkä on oletuksena tyhjä; repun haarniskakohdasta valitaan vain kilpi tai kilpi ja ase.
 - **Online 2.0 Työliikkeet:** kaivuulla, polulla, kuokalla, istutuksella, madolla ja kastelulla on omat animaatiot, jotka näkyvät myös muille. Kesto ja säännöt ennallaan.
-- **Online 2.0 Shader-efektit (BETA, Extra-grafiikka):** tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi, sävyt, tyylit, terävöitys ja rakeisuus. Vain käsin, oletus pois. Pienet napit kaikille BETA-asetuksille, kaksi varmistusta.
+- **Online 2.0 Shader-efektit (BETA, Mega-grafiikka › Koko kuvan efektit):** tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi, sävyt, tyylit, terävöitys ja rakeisuus. Vain käsin, oletus pois. Pienet napit kaikille BETA-asetuksille, kaksi varmistusta.
 - **v4.69 Työkalut ja aseet** (js/held.js): yhteinen tyyli, mitat ja arvot ennallaan.
 
 ## 1. Maailma
@@ -1731,8 +1731,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Vesi (v4.74, kaikki tasot):** sukeltaessa ja noustessa näkymä ei välähdä, ja veden alta näkee pinnan läpi hieman ylös.
 - **Juoksu ja miekka (v4.74):** kädet heiluvat juostessa kuten ennen hahmomalleja; miekan terä osoittaa leikkaussuuntaan (ylös–alas).
 - **Mega-mallit (v4.71):** kaikilla malleilla on tarkempi versio, myös hahmolla, haarniskoilla, pomoilla, kaloilla ja kaikilla rakennusosilla. Säännöt ja osuma-alueet eivät muutu.
-- **Mega-osion järjestys (v4.76):** Kaikki päälle / pois pysyy ylhäällä vierittäessä, lisäasetukset ryhmissä.
-- **Puhelimen lisäoptimointi (v4.76):** vain puhelimessa, Mega-osion alimpana, merkitty huutomerkillä. Oletus pois; Kevyt, Keski ja Vahva vähentävät kuumenemista ja nykimistä. Vahva: 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
+- **Mega-grafiikan valikko (v4.77):** oma välilehti, neljä tasokorttia kuvineen (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga), ennen ja jälkeen -liukuri ja avattavat osiot. Sama puhelimessa.
+- **Perusasetukset Megan kanssa (v4.77):** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat säätävät myös Gigan omia efektejä ja kasveja.
+- **Keskitalven juhla (v4.77, 20.12.–6.1.):** lumisade päävalikossa ja koristeltu kuusi lähellä aloituspaikkaa. Vain koriste.
+- **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
+- **Puhelimen lisäoptimointi (v4.76):** vain puhelimessa, Mega-sivulla tasokorttien alla, merkitty huutomerkillä. Oletus pois; Kevyt, Keski ja Vahva vähentävät kuumenemista ja nykimistä. Vahva: 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.
 - **Intro (v4.71):** kamera kaartaa pehmeästi hahmon taakse horisontti suorassa (3 s). Pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.

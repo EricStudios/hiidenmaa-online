@@ -133,6 +133,7 @@ function applyGfx(){noptSync();if(typeof BIRCH!=='undefined')BIRCH.u.uBk.value=t
   if(typeof TFINE!=='undefined')terrFineSet(+SET.terrFineX||(SET.terrFine?2:0));   // v2.63 tiheämpi maaston väritys (Extra 4/8/16 ohittaa esiasetuksen 2×)
   deckSoftSet(!!SET.cloudSoft);if(typeof BFOG!=='undefined')BFOG.ultra=!!SET.bossHQ;   /* v4.17 pomoalueen usva; v4.65 omat kytkimet */if(typeof fishLQSet==='function')fishLQSet(!SET.fishHQ);   // v3.29 kalastuksen kevyt ulkoasu Low–Medium+   // v2.49 pehmeä pilvimatto Ultralla
   if(typeof grassDirty!=='undefined')grassDirty=true;   // v1.00 ruohon tiheys vaihtui
+  if(typeof GO!=='undefined'&&(GO.g0!==SET.grass+'|'+SET.detail)){GO.g0=SET.grass+'|'+SET.detail;GO.dirty=true;}   // v4.77 Gigan kasvit seuraavat Ruohoa ja Yksityiskohtia
   for(const k of ['res','fx','dist'])if(!autoOn(k))AUTO[k]=0;if(!autoOn('q')&&typeof QUAL!=='undefined')QUAL.lvl=0;
   const zK=browserZoom(),dpr=(devicePixelRatio||1)/zK,pr=(SET.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*(+SET.res||1))*AUTO_K.res[AUTO.res]*zK*(typeof mgOp==='function'&&megaLvl()<3?MGO.K[mgOp()]:1);   // v3.29 zoom ei muuta piirrettävien pikselien määrää
   if(Math.abs(renderer.getPixelRatio()-pr)>.001){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);}
@@ -184,7 +185,7 @@ addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(te
 
 /* ---------------- ASETUSVALIKKO ---------------- */
 let setTab='keys',capture=null;
-const SET_TABS=[['keys','Näppäimet'],['gfx','Grafiikka'],['xgfx','Extra-grafiikka'],['ctl','Ohjaus'],['snd','Äänet ja musiikki'],['prof','Profiilit'],['save','Tallennus']];
+const SET_TABS=[['keys','Näppäimet'],['gfx','Grafiikka'],['mgfx','Mega-grafiikka'],['xgfx','Extra-grafiikka'],['ctl','Ohjaus'],['snd','Äänet ja musiikki'],['prof','Profiilit'],['save','Tallennus']];
 const row=(l,c,n='')=>`<div class="setRow"><label>${l}</label>${c}<span class="note">${n}</span></div>`;
 const optSel=(id,opts,cur,def)=>`<select id="${id}"${String(cur)===String(def)?' class="isdef"':''}>${opts.map(([v,t])=>{const d=def!==undefined&&String(v)===String(def);return `<option value="${v}"${d?' class="def"':''}${String(v)===String(cur)?' selected':''}>${t}${d?' · oletus':''}</option>`;}).join('')}</select>`;
 // Asetusrivi asetusavaimelle: valikko (opts) tai valintaruutu. Oletusarvo näkyy vaaleana ja merkinnällä "oletus".
@@ -268,7 +269,7 @@ function jbBind(){const el=$('#jbList');if(!el)return;const M=window.__mus;
     r.querySelector('.jbP').onclick=()=>{const st=M.jb.state;if(st.key===r.dataset.k)M.jb.stop();else M.jb.play(r.dataset.k);jbRun();};
     r.querySelector('.jbB').onclick=()=>{M.jb.seek(-M.jb.C.SEEK);jbSync();};r.querySelector('.jbF').onclick=()=>{M.jb.seek(M.jb.C.SEEK);jbSync();};}
   jbRun();}
-function resetPage(page){keyDialog('Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{noptRestore();if(page==='xgfx')SET.noOpt=false;for(const k of SET_PAGES[page])SET[k]=SET_DEF[k];if(page==='xgfx'){for(const k of MEGA_KEYS)SET[k]=false;for(const k of MEGA_X)SET[k]=SET_DEF[k];}saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
+function resetPage(page){keyDialog('Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{noptRestore();if(page==='xgfx')SET.noOpt=false;for(const k of SET_PAGES[page]||[])SET[k]=SET_DEF[k];if(page==='mgfx'){for(const k of MEGA_KEYS)SET[k]=false;for(const k of MEGA_X)SET[k]=SET_DEF[k];if(typeof fxFree==='function')fxFree();}saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
 const resetBtn=`<div class="row" style="margin-top:10px"><button class="btn" id="bPageReset">Palauta sivun oletusasetukset</button></div>`;
 // v1.35 (kohta 19): asetusprofiilit localStorage-avaimessa hmo_profiles = {nimi: {set, bind, at}}.
 function loadProfiles(){try{return JSON.parse(localStorage.getItem('hmo_profiles')||'{}')||{};}catch(e){return {};}}
@@ -277,7 +278,7 @@ function presetOf(set){const i=PRESETS.findIndex(p=>Object.keys(p).every(k=>Stri
 function openSettings(tab){if(tab==='shadow')tab='gfx';if(tab)setTab=tab;$('#settings').hidden=false;renderSettings();}
 /* v2.63 silmäpainike: vain grafiikkasivuilla (SEE_TABS); päällä #menu.seeThru = ei taustaa (peli tai päävalikossa 3D-maailma näkyy läpi).
    Poistuu, kun vaihdetaan muulle sivulle tai suljetaan asetukset. */
-const SEE_TABS=['gfx','xgfx'];let seeThru=false;
+const SEE_TABS=['gfx','mgfx','xgfx'];let seeThru=false;
 function seeThruSet(on){seeThru=!!on;const M=$('#menu'),b=$('#bSeeThru');if(M)M.classList.toggle('seeThru',seeThru);if(b){b.classList.toggle('on',seeThru);b.setAttribute('aria-pressed',String(seeThru));
   b.title=seeThru?'Näytä valikon tausta':'Läpinäkyvä valikko: katso grafiikkamuutokset valikon läpi';const tp=b.querySelector('.seTip');if(tp)tp.textContent=seeThru?'Tausta takaisin':'Läpinäkyvä';}}
 // Käytettävissä vain, kun peli on käynnissä valikon takana (tauko); muuten painike näkyy harmaana (ei käytettävissä).
@@ -377,27 +378,25 @@ function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
     if(NOPT.on)for(const k of SET_PAGES.gfx){const el=$('#s_'+k),r=k in NOPT_OV&&el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');r.style.pointerEvents='none';const n=r.querySelector('.note');if(n)n.textContent='ohitettu: DEV › Kaikki optimointi pois';}
     else if(shUltraOn())for(const k of SHU_OVR){const el=$('#s_'+k),r=el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');if(el.tagName==='SELECT')el.disabled=true;const n=r.querySelector('.note');if(n)n.textContent='ohitettu: erittäin tarkat varjot päällä';}   // v1.80
     bindSld('sPreset',i=>{$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';pvTheme(i);},i=>{applyPreset(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
+  }else if(setTab==='mgfx'){body.innerHTML=megaHTML()+resetBtn;megaBind(body);$('#bPageReset').onclick=()=>resetPage('mgfx');   // v4.77 js/megamenu.js
   }else if(setTab==='xgfx'){
     /* v2.20: Extra-grafiikka – asetukset, jotka ovat oletuksena pois kaikissa esiasetuksissa (eivät kuulu esiasetuksiin, laitetaan käsin).
        Violetti = vaativa, punainen = raskain. */
-    body.innerHTML=`<p class="note">Nämä asetukset eivät kuulu esiasetuksiin, ja ne ovat oletuksena pois. Ne on tarkoitettu tehokkaille koneille: <b style="color:#c8a8ff">violetti</b> = vaativa, <b style="color:#ff8a70">punainen</b> = raskain.</p><div class="xAll"><button class="btn" id="bXMin">Kevyin</button><button class="btn red" id="bXMax">Vaativin</button><span class="note">kaikki tämän sivun asetukset kerralla</span></div><div class="setGrid">${
-      `<h4 class="setSub">Automatiikka</h4>`+
-      xRow('Sammuta kaikki automaattiset grafiikkasäädöt','noAuto',[['false','Sallittu (asetusten mukaan)'],['true','Kaikki pois','']],'päällä grafiikka ei muutu koskaan itsestään: ei automaattista säätöä suorituskyvyn mukaan (resoluutio, piirtoetäisyys, hiukkaset, varjojen taso) eikä käynnistyksen suorituskykytestin esiasetusta – vain sinun valintasi')+
-      `<h4 class="setSub">Varjot</h4>`+ultraShRow()+
-      xRow('Terävät soihtuvarjot','torchSharp',[['false','Pois'],['true','Terävät','red']],'käsisoihdun varjot tarkat (1024 px) ja päivittyvät joka kuva, kantama 7 m – laatu heikkenee matkan kasvaessa')+
-      `<h4 class="setSub">Vesi</h4>`+
-      xRow('Realistinen vesi','waterHQ',[['false','Pois (low poly)'],['true','Realistinen','']],'heijastukset, väreily, läpinäkyvyys ja vaahto – oletuksena kevyt low poly -vesi')+
-      xRow('Mega-aallot','waterMega',[['false','Pois'],['true','Tiheä vesiverkko','red']],'noin 26 000 kärkeä – tarkimmat aallot lähellä')+
-      xRow('Aallot iskevät rantaan','shoreSpray',[['false','Pois'],['true','Roiskeet','']],'isot aallot heittävät vesipisaroita korkealle rannassa (painovoima tuo ne alas)')+
-      xRow('Pehmeä rantaveden väri','waterSmooth',[['false','Pois (portaittain)'],['true','Pehmeä liuku','']],'low poly -veden väri vaihtuu rannasta syvään pehmeästi eikä viidessä portaassa')+
-      `<h4 class="setSub">Maasto</h4>`+
-      xRow('Maaston väritys tarkemmaksi','terrFineX',[['0','Esiasetuksen mukaan'],['4','4×',''],['8','8×','red']],'värit 0,5 m välein (4×); 8× lisää hienon värivaihtelun 0,25 m välein (poikkeaa low poly -tyylistä, kysyy varmistuksen) – lasketaan taustalla')+
-      `<h4 class="setSub">Efektit</h4>`+
-      xRow('Ultra-savut','smokeUltra',[['false','Pois (kevennetty)'],['true','Ultra','red']],'porttien, arkkukivien, raunioiden ja kummun usva ja höyry ilman v2.43:n kevennystä: näkyy jo 60 m päästä, täysi määrä, erilliset spritet')
-    }${megaHTML()}${DEV?`<h4 class="setSub">DEV</h4>`+xRow('Kaikki optimointi pois','noOpt',[['false','Pois'],['true','Kaikki piirretään','red']],(typeof NET!=='undefined'&&NET.mode!=='off'?'ei käytössä moninpelissä. ':'')+'ulkonäköön liittyvät kevennykset pois: puut, kivet, rakennukset ja olennot joka etäisyydeltä tarkkoina, ruoho ja varjot kauas, ei yhdistämistä eikä kaukomalleja. Vain yksinpelissä, erittäin raskas; muut asetuksesi säilyvät'):''}</div>`+resetBtn;
+    const sec=(t,h)=>`<h4 class="setSub">${t}</h4>`+h;
+    body.innerHTML=`<p class="note">Lisää laatua tehokkaille koneille. Nämä eivät kuulu esiasetuksiin ja ovat oletuksena pois. <b style="color:#c8a8ff">Violetti</b> = vaativa, <b style="color:#ff8a70">punainen</b> = raskain.</p><div class="xAll"><button class="btn" id="bXMin">Kevyin</button><button class="btn red" id="bXMax">Vaativin</button><span class="note">kaikki tämän sivun asetukset kerralla</span></div><button type="button" class="mgLink" id="bToMega"><b>Mega-grafiikka</b><span>${mgmLvl()?MGM_LV[mgmLvl()][0]+' käytössä':'uudet mallit, pinnat, sää ja olennot omalla välilehdellään'}</span><i class="mgArr"></i></button><div class="setGrid xGrid">${
+      sec('Vesi',xRow('Realistinen vesi','waterHQ',null,'heijastukset, väreily, läpinäkyvyys ja vaahto')+
+      xRow('Mega-aallot','waterMega',null,'tiheä vesiverkko, tarkimmat aallot lähellä','red')+
+      xRow('Aallot iskevät rantaan','shoreSpray',null,'isot aallot heittävät vesipisaroita rannalla')+
+      xRow('Pehmeä rantaveden väri','waterSmooth',null,'väri vaihtuu rannasta syvään liukuen eikä portaittain'))+
+      sec('Varjot',ultraShRow()+
+      xRow('Terävät soihtuvarjot','torchSharp',null,'soihdun varjot tarkat ja päivittyvät joka kuva, kantama 7 m','red'))+
+      sec('Maasto',xRow('Maaston väritys tarkemmaksi','terrFineX',[['0','Esiasetuksen mukaan'],['4','4×',''],['8','8×','red']],'8× poikkeaa pelin tyylistä ja kysyy varmistuksen; lasketaan taustalla'))+
+      sec('Efektit',xRow('Ultra-savut','smokeUltra',null,'porttien, raunioiden ja kummun usva täytenä määränä jo 60 m päästä','red'))+
+      sec('Automatiikka',xRow('Sammuta kaikki automaattiset grafiikkasäädöt','noAuto',null,'peli ei muuta grafiikkaa koskaan itse, ei edes nykiessä – vain sinun valintasi'))
+    }${DEV?`<h4 class="setSub">DEV</h4>`+xRow('Kaikki optimointi pois','noOpt',[['false','Pois'],['true','Kaikki piirretään','red']],(typeof NET!=='undefined'&&NET.mode!=='off'?'ei käytössä moninpelissä. ':'')+'ulkonäköön liittyvät kevennykset pois: puut, kivet, rakennukset ja olennot joka etäisyydeltä tarkkoina, ruoho ja varjot kauas, ei yhdistämistä eikä kaukomalleja. Vain yksinpelissä, erittäin raskas; muut asetuksesi säilyvät'):''}</div>`+resetBtn;
     $('#bPageReset').onclick=()=>resetPage('xgfx');
     if(NOPT.on)body.querySelectorAll('[data-xk],[data-ush]').forEach(b=>{const k=b.dataset.ush?'shUltra':b.dataset.xk;if(k in NOPT_OV){b.disabled=true;b.closest('.setRow').classList.add('ovr');}});
-    megaBind(body);$('#bXMin').onclick=()=>xgfxAll(false);$('#bXMax').onclick=()=>xgfxAll(true);   // v3.08
+    $('#bToMega').onclick=()=>openSettings('mgfx');$('#bXMin').onclick=()=>xgfxAll(false);$('#bXMax').onclick=()=>xgfxAll(true);   // v3.08
     body.querySelectorAll('[data-ush]').forEach(b=>b.onclick=()=>{SET.shUltra=b.dataset.ush;saveSet();applyGfx();renderSettings();});
     body.querySelectorAll('[data-xk]').forEach(b=>b.onclick=()=>{const k=b.dataset.xk,v=b.dataset.xv,go=()=>{SET[k]=v==='true'?true:v==='false'?false:v;saveSet();applyGfx();renderSettings();};
       if(k==='terrFineX'&&v==='8'&&String(SET.terrFineX)!=='8')keyDialog('Maaston väritys 8× – oletko varma?',[['Vahvista',go],['Peruuta',null]],'Näin tarkka värivaihtelu ei ole pelin low poly -teeman mukainen ulkonäkö. Voit palauttaa asetuksen milloin tahansa.');
@@ -497,8 +496,9 @@ function showAllKeys(){let d=$('#allKeys');if(!d){d=document.createElement('div'
     <div class="akGrid">${ALL_KEYS.map(([h,R])=>`<div class="akCat"><h3>${h}</h3>${R.map(row).join('')}</div>`).join('')}${DEV?`<div class="akCat"><h3>DEV-tila</h3>${[[null,'V (pohjassa)','10× nopeus'],[null,'Ä','DEV-valikko'],[null,'Ö','olennot (luo 3 m eteen) ja pomot (pomohuone, portin eteen, ääriviiva)'],[null,'Å','esineet: pikavalinnat (varusteet, nuolet, pihka, avaimet, juomat) ja esinehaku'],[null,'Välilyönti ×2','lento (jos päällä DEV-valikossa): välilyönti ylös, Shift alas, Ctrl nopeammin']].map(row).join('')}</div>`:''}</div></div>`;
   catHeads(d);d.hidden=false;$('#akClose').onclick=()=>{d.hidden=true;};}
 /* v2.20: Extra-grafiikan valintarivi (napit kuten erittäin tarkoissa varjoissa). opts: [arvo, teksti, luokka]; luokka '' = violetti (vaativa), 'red' = raskain. */
-function xRow(label,key,opts,note){const v=String(SET[key]),on=v!==String(SET_DEF[key]);
-  return `<div class="setRow ultraRow${on?' on':''}"><label>${label}${pfDot(key)}${on?' <span class="ultraBang" title="Vaativa asetus päällä">!</span>':' <span class="defTag">oletus</span>'}</label><div class="ultraOpts">${opts.map(([k,t,c])=>`<button class="uo${String(k)===v?' sel':''}${c?' '+c:''}" data-xk="${key}" data-xv="${k}">${t}</button>`).join('')}</div><span class="note">${note}</span></div>`;}
+/* v4.77 opts puuttuu = päälle/pois-kytkin (red = raskain), muuten valintanapit */
+function xRow(label,key,opts,note,red){const v=String(SET[key]),on=v!==String(SET_DEF[key]);
+  return `<div class="setRow ultraRow${on?' on':''}"><label>${label}${pfDot(key)}${on?' <span class="ultraBang" title="Vaativa asetus päällä">!</span>':' <span class="defTag">oletus</span>'}</label><div class="ultraOpts">${!opts?`<button type="button" class="tgl${on?' on':''}${red?' red':''}" data-xk="${key}" data-xv="${SET[key]!==true}"><i></i><span>${on?'Päällä':'Pois'}</span></button>`:opts.map(([k,t,c])=>`<button class="uo${String(k)===v?' sel':''}${c?' '+c:''}" data-xk="${key}" data-xv="${k}">${t}</button>`).join('')}</div><span class="note">${note}</span></div>`;}
 function ultraShRow(){const v=SET.shUltra||'off',on=v!=='off',O=[['off','Pois'],['sharp','Terävä 8192'],['soft','Terävä + pehmeät reunat'],['wide','Terävä + laaja alue']];
   return `<div class="setRow ultraRow${on?' on':''}"><label>Erittäin tarkat varjot${pfDot('shUltra')}${on?' <span class="ultraBang" title="Erittäin raskas asetus päällä">!</span>':' <span class="defTag">oletus</span>'}</label><div class="ultraOpts">${O.map(([k,t])=>`<button class="uo${k===v?' sel':''}${k==='wide'?' red':''}" data-ush="${k}">${t}</button>`).join('')}</div><span class="note">${on?SHU[v].n+' – ohittaa alla harmaana näkyvät varjoasetukset':'ei kuulu esiasetuksiin – vain hyvin tehokkaille koneille; punainen on raskain'}</span></div>`;}
 /* v2.99 käyttäjä: kehittäjätyökalujen käyttöönotto vaatii salasanan DEV_PW (ei salainen – vain vahinkokäytön esto) */

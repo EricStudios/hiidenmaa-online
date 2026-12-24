@@ -1253,6 +1253,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.77 = m0.35 (24.12., iso versio 3.0, käyttäjän pyynnöstä) – Mega-grafiikan oma valikko, luonnolliset naisen äänet, puhelimen kosketusalueet
+- **Mega-grafiikka omana välilehtenään (`js/megamenu.js`, käyttäjä: "uudelleen järjestä helpommaksi"):** neljä tasokorttia kuvineen (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga; `MGM_LV`, `megaLevel(n)`), yksi napautus riittää.
+  Alla avattavat osiot (`mgmSecs`): Ennen ja jälkeen (liukuri `#mgCmp`, kuvat `img/mega/`), tekstuurien paikat, Gigan lisäasetukset, Koko kuvan efektit. Osion tila ja vierityskohta säilyvät (`MGM.open`), koko rivi on painettava. Vahvistukset ennallaan.
+  Kortin kuormapallo näkyy myös, kun taso on pois (`mgmDot`). Puhelimen lisäoptimointi heti korttien alla. **Extra-grafiikka** tiivistetty: Vesi, Varjot, Maasto, Efektit, Automatiikka, DEV; linkki Mega-sivulle.
+- **Perusasetukset vaikuttavat myös Megan ja Gigan kanssa:** Hiukkaset → Gigan hiukkaset ja kuplat (`gp`, `gbAdd`; silmät `o.keep` aina), Usva → Gigan usva (`gfMistK`), Pilvet → Gigan pilvet (`gsCl`), Valonsäteet pois → myös Gigan säteet pois,
+  Ruoho ja yksityiskohdat → Gigan heinä ja aluskasvit (`goGen`, `GO.dirty` applyGfx:ssä). Vakioarvoilla kuva on sama kuin ennen.
+- **Naisen äänet uusiksi (`tools/naisaani.py`, VER 5b, käyttäjä: "robottimaisuus ja filtteri kuuluu liikaa"):** ei enää äänen osiin purkavaa synteesiä, taajuuskorjaimia eikä säröä. Tilalla nauhan nopeutus 1,15 × (sävel ja ääniväri yhdessä) + Rubber Band R3 (ääniväri säilyy) lopulle,
+  ja alkuperäisen äänen oma hengitys yli 2,4 kHz:n päältä. Äänen luonnollinen epätasaisuus (jitter ja shimmer) lähellä alkuperäistä; vanhassa se oli puolet pienempi. Vaatii `apt install rubberband-cli`. Äänet ovat käyttäjän omia, mitään ei ole generoitu.
+- **Puhelin:** kytkimet, valintalistat, välilehdet ja sulkuruksit olivat 14–25 pikseliä korkeita, koska valikko skaalataan (`--mobK`, `--invK`). Nyt korkeus lasketaan skaalauksen jälkeen (vähintään 34 px valikoissa, 25–32 px paneeleissa). Vain `html.mob`.
+- **Yllätys: keskitalven juhla (`js/juhla.js`, 20.12.–6.1., kokeilu `?juhla=1`):** hiljainen lumisade päävalikon taustoissa ja aloituspaikkaa lähin kuusi koristeltuna 54 lyhdyllä ja tähdellä. Yksi piirtokutsu, ei valoa, ei verkkoa, ei vaikutusta peliin. Ilmoitus kerran vuodessa (`hmo_juhla`).
+
 ### v4.76 = m0.34 (24.12., iso versio 2.0) – kirkkaat päivät, tarkemmat Giga-mallit, kuplat ja puhelimen lisäoptimointi
 - **Vain kuvaa (käyttäjä: "vain visuaalisia muutoksia, eivät saa rasittaa, jos eivät ole päällä"):** ilman Gigaa peli täsmälleen ennallaan (`tools/puhdastesti.mjs`, nyt kaksi osaa: `OSA=1` kytkimet, `OSA=2` paluu Hautakummusta, ulottuvuuksista ja veden alta).
 - **Kirkkaat päivät (`gsKind`/`gsSunny`, gigasky.js):** neljän päivän jaksossa aina vähintään yksi pilvetön, yksi puolipilvinen ja yksi tavallinen. Arvotaan päivän numerosta → sama kaikilla pelaajilla. Sade, myrsky, usva ja Kalmannummi menevät edelle.

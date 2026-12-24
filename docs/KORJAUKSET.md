@@ -1878,3 +1878,18 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** `tools/bktest.mjs` seisoi yli 10 minuuttia kohdassa "vieras palaa uuteen isäntälaitteeseen".
 - **Syy:** ei pelissä. Kolme peliä piirrettiin ohjelmistolla oletusgrafiikalla yhtä aikaa, alle 1 ruutu sekunnissa. Mitattu myös vanha versio: ruutuaika ja kolmiomäärä samat, eli peli ei hidastunut.
 - **Ratkaisu:** testi käyttää Low-esiasetusta kaikilla sivuilla (noin 2 min) ja palauttaa virhekoodin 1, jos jokin kohta kaatuu (ennen aina 0).
+
+## 306. Muunnettu ääni kuulosti robotilta ja filtteriltä (v4.77)
+- **Oire:** naishahmon äänet olivat oikealla korkeudella, mutta metallisia ja tukkoisia.
+- **Syy:** ääni purettiin ja koottiin uudelleen (vocoder), jolloin luonnollinen epätasaisuus puolittui. Päälle tulivat taajuuskorjaimet ja särö.
+- **Ratkaisu:** osa korkeudesta nauhan nopeutuksella, loput Rubber Bandilla niin, että ääniväri säilyy, ja hengitys alkuperäisestä. Älä lisää korjaimia. Mittaa `python3 tools/naisaani.py --mittaa`: jitter, shimmer ja HNR lähelle alkuperäistä.
+- **Huom:** hengitys vasta yli 2,4 kHz. Matalampi raja toi alkuperäisen miesäänen sävelen takaisin.
+
+## 307. Perusgrafiikan asetus ei vaikuttanut Gigaan (v4.77)
+- **Oire:** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat eivät muuttaneet mitään, kun Giga oli päällä.
+- **Syy:** Gigan omat järjestelmät eivät lukeneet näitä `SET`-arvoja.
+- **Ratkaisu:** uusi Giga-efekti kertoo määränsä perusasetuksella (`PF`, `gfMistK`, `gsCl`, `SET.grass`, `SET.detail`). Vakioarvolla kertoimen on oltava 1. Tarkistusrivi v4.77.
+
+## 308. Puhelimen kytkimet liian pieniä sormelle (v4.77)
+- **Syy:** `html.mob`-valikot skaalataan (`zoom:var(--mobK)`), joten 26 pikselin nappi oli näytöllä 14–19 pikseliä.
+- **Ratkaisu:** korkeus muodossa `calc(34px / var(--mobK,1))`, repussa `--invK`. Uusi painike valikkoon → sama kaava, ei pelkkiä pikseleitä.

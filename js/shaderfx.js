@@ -1,6 +1,6 @@
 'use strict';
 /* online 2.0 SHADER-EFEKTIT (BETA, käyttäjä 23.12.: "oikeen shader tyyppisiä asetuksia ja semmoista että blurraantuu muualta hieman paitsi siitä mihin katsoo, silmien efekti, ja kaikkea muitakin efektejä").
-   Extra-grafiikka › Mega-grafiikka-osion alin rivi. Pääkytkin SET.fx, efektit FX_ROWS. Toimii ilman Mega-portaita ja Giga-grafiikan päällä (mega.js gigaRender piirtää silloin FX.a-puskuriin).
+   Mega-grafiikka-välilehden osio Koko kuvan efektit (megamenu.js). Pääkytkin SET.fx, efektit FX_ROWS. Toimii ilman Mega-portaita ja Giga-grafiikan päällä (mega.js gigaRender piirtää silloin FX.a-puskuriin).
    SÄÄNNÖT: päälle vain käsin (MEGA_X: ei esiasetus, ei pikanapit, ei profiili). Vain kuva: peli ei lue näitä. REILUUS: mikään efekti ei vaalenna pimeää eikä piirrä mitään sumun läpi (yhdistelyn loppu, dk),
    eikä kuvan keskikohta (tähtäin) siirry (vääristymät häipyvät keskeltä, cen). HUD ja valikot ovat sivun omia osia, joten ne pysyvät aina terävinä.
    Ketju: kohtaus → tila 1×1 (tarkennus ja silmän kirkkaus, liukuu) → syväterävyys → liikesumennus → taidetyyli → yhdistely (vesi, reunat, hehku, silmä, sävy, rae) → ruutu. */
@@ -94,9 +94,5 @@ function fxPost(D,bl){const M=fxMats(),R=FX.rt,w=FX.w,h=FX.h,now=performance.now
   if(fxV('fxLens')){if(FX.uwO>.05&&uw<=.0)FX.wet=1;FX.uwO=uw;const cp=camera.position,rn=P.inDun||typeof wRain==='undefined'||coverH(cp.x,cp.z)>cp.y?0:clamp(wRain,0,1)*.75;FX.wet=lerp(FX.wet,uw>0?0:rn,kExp(uw>0?8:rn>FX.wet?.5:.45,dt));}else FX.wet=lerp(FX.wet,0,kExp(4,dt));
   const u=M.end.uniforms;u.uPx.value.set(1/w,1/h);u.uAs.value=as;u.tB.value=bl;const b=fxA('fxBloom',[0,.3,.6],dt);u.uBl.value=bl?b:0;u.uEd.value=fxA('fxEdge',[0,.6,1.15],dt);u.uEy.value=fxA('fxEye',[0,1],dt);u.uWet.value=FX.wet<.01?0:FX.wet;u.uUw.value=fxV('fxLens')&&FX.uw>.01?FX.uw:0;u.uTo.value=fxSw('fxTone',dt)?FX.sw.fxTone.v:0;u.uToK.value=FX.sw.fxTone.k;u.uSh.value=fxA('fxSharp',[0,.45,.95],dt);u.uGr.value=fxA('fxGrain',[0,1],dt);u.uT.value=now/1000%1000;u.tC.value=cur.texture;gigaPass(M.end,null);FX.has=true;}
 
-/* ================= ASETUKSET (mega.js megaHTML / megaBind) ================= */
+/* ================= ASETUKSET (valikko: megamenu.js fxHTML / megaBind) ================= */
 function fxSet(k,v){if(k==='fx'){SET.fx=!!v;FX.err=0;if(!SET.fx)fxFree();}else if(FX_ROWS.some(r=>r[0]===k&&r[2].some(o=>o[0]===+v)))SET[k]=+v;else return;saveSet();if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
-function fxHTML(){const on=SET.fx===true,b=(k,v,l,s)=>`<button class="uo${s?' sel':''}" data-fx="${k}" data-fv="${v}"${MG2?'':' disabled'}>${l}</button>`;
-  let h=`<div class="setRow ultraRow xBeta${on?' on':''}"><label>Shader-efektit <span class="betaT">BETA</span>${pfDot('fx')}</label><div class="ultraOpts">${b('fx',0,'Pois',!on)}${b('fx',1,'Päällä',on)}</div><span class="note">${MG2?'koko kuvan efektit, kuten silmän tarkennus. Toimii myös ilman Mega-malleja. Valitse efektit alta':'ei toimi tässä selaimessa (vaatii WebGL2:n)'}</span></div>`;
-  if(on)h+=`<div class="fxRows">${FX_ROWS.map(([k,t,o,d])=>`<div class="fxRow"><b>${t}${d?`<span class="note">${d}${k==='fxBloom'&&SET.giga?'. Giga-grafiikassa on jo oma hehku':''}</span>`:''}</b><div class="mgWh">${o.map(([v,l])=>b(k,v,l,fxV(k)===v)).join('')}</div></div>`).join('')}</div>`;return h;}
-function fxBind(el){el.querySelectorAll('[data-fx]').forEach(x=>x.onclick=()=>{fxSet(x.dataset.fx,+x.dataset.fv);renderSettings();});}
