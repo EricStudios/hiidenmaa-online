@@ -1737,6 +1737,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
 - **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Mega-sivulla tasokorttien alla: liukusäädin Täysi (oletus), Tarkka, Tasapaino, Sujuva, Nopea, Turbo, Kevyin (v4.78) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteilla Vahva ja Suurin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
+- **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
 - **Grafiikka-asetukset (v4.78):** välilehdet Grafiikka, Extra-grafiikka, Mega-grafiikka. Grafiikka-sivulla esiasetus, rasitusmittari ja seitsemän tärkeintä asetusta, muut avattavissa osioissa.
 - **Pororeki (v4.78, 20.12.–6.1.):** lentää kirkkaana yönä kerran taivaan yli, kaikilla pelaajilla yhtä aikaa. Vain koriste.
 - **Filmirae (v4.77):** hento, elävä rae ilman toistuvaa kuviota. **Hahmon vaihto (v4.77):** hahmo näkyy samoilla malleilla ja pinnoilla kuin pelissä.

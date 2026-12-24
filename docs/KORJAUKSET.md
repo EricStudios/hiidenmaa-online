@@ -1922,3 +1922,11 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 315. Uuden puumallin teko nykäisi peliä liikkeessä (v4.78)
 - **Syy:** yksi malli vei 10–40 ms ja syntyi vasta, kun puu tuli näkyviin.
 - **Ratkaisu:** mallit valmiiksi yksi kuvassa heti tason vaihduttua (`mfPre`, noin 0,3 s yhteensä).
+
+## 316. Moninpelitesti: pomon ryntäys kauimmaiseen hylättiin välillä (v4.78)
+- **Syy:** testi oletti kauimmaisen pelaajan, vaikka kaksi pelaajaa oli lähes yhtä kaukana (4,5 ja 4,7 m) ja sijainti tulee viiveellä. Pelin arvonta toimi oikein.
+- **Ratkaisu:** testi mittaa kauimmaisen itse (`nbD`) samasta hetkestä.
+
+## 317. Matalan FPS:n testi: "olento vahingoittaa vierasta" hylättiin välillä (v4.78)
+- **Syy:** isäntä seisoi sattumalta lähempänä kuin vieras, joten olento löi isäntää (kohde on lähin pelaaja). Sama vanhassa versiossa.
+- **Ratkaisu:** testi siirtää isännän 30 metrin päähän ennen taistelua (tools/netfps.mjs).

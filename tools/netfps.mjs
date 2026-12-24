@@ -83,7 +83,7 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{
         ok(tag+' poiminta isännän kautta: reppuun ja pois molemmilta',await W(g,pk=>invCount('puu')>pk[1]&&!NETW.dm.has(pk[0]),pk,10000)&&await W(h,k=>!NETW.dm.has(k),pk[0],10000)||'poiminta '+JSON.stringify(await g.evaluate(k=>[P.dead,P.hp,state,P.pos.toArray().map(v=>+v.toFixed(1)),NETW.dm.has(k)&&NETW.dm.get(k).mesh.position.toArray().map(v=>+v.toFixed(1))],pk[0])));}
       else ok(tag+' poiminta (pudotus ei asettunut)','pudotus ei asettunut 20 s:ssa');}
     // 5. taistelu: isännän olento, vieras lyö ja olento lyö vierasta
-    {const mk=await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;const m=spawnMob('hiisi',x,z);m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;return m.nid;},gid);   /* v4.65 hiisi: sudet ovat päivällä rauhallisia */
+    {const mk=await h.evaluate(gid=>{const g=NP.get(gid);const x=g.f.g.position.x+4,z=g.f.g.position.z;/* v4.78 isäntä kauas: olento valitsee lähimmän pelaajan, joten vieressä seissyt isäntä sai välillä iskut */{const X=x-30;P.pos.set(X,terrainH(X,z),z);P.vel.set(0,0,0);}const m=spawnMob('hiisi',x,z);m.devSpawn=1;if(!m.nid)m.nid=++NMOB.nid;return m.nid;},gid);   /* v4.65 hiisi: sudet ovat päivällä rauhallisia */
       await g.evaluate(()=>{P.hp=maxHp();P.invul=0;P.spawnProt=0;window.__hp0=P.hp;});
       const hurt=await W(g,()=>P.hp<__hp0||P.dead,null,20000);
       await g.evaluate(()=>{if(!P.dead)P.hp=maxHp();});

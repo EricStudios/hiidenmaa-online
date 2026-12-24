@@ -832,10 +832,10 @@ try{
   ok('v4.54 pomon kohde kolmella: lähin oletuksena, yllätysvaihto kumpaan tahansa muuhun',await h6.evaluate(([a,b])=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;m.state='chase';m.sinking=0;const got=new Set();let first=null;
     try{for(let i=0;i<400;i++){m.nbF=null;m.nbSwN=0;m.nbSwCd=0;m.tgId=undefined;m.tgC=null;const T=netBossTgt(m);if(i===0)first=T;if(m.nbF)got.add(m.nbF.id);}}finally{mobRemove(m);if(boss===m)boss=null;}
     return got.has(a)&&got.has(b)||JSON.stringify([...got]);},[gid7,gid3]));
-  ok('v4.54 pomon ryntäys kolmella: noin puolet kauimmaiseen (50 % + arvonnan osuus), loput arvotaan kaikkien kesken',await h6.evaluate(([a,b])=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;m.state='chase';m.sinking=0;const c={};
+  ok('v4.54 pomon ryntäys kolmella: noin puolet kauimmaiseen (50 % + arvonnan osuus), loput arvotaan kaikkien kesken',await h6.evaluate(([a,b])=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;m.state='chase';m.sinking=0;const c={},K=T=>T===P?'h':T.id,fk=K(nbPlayers(m,NB_FAR[1]).reduce((A,T)=>nbD(m,T)>nbD(m,A)?T:A));
     try{for(let i=0;i<600;i++){const T=nbChargeTgt(m,null);const k=T===P?'h':T.id;c[k]=(c[k]|0)+1;}}finally{mobRemove(m);if(boss===m)boss=null;}
-    const far=Math.max(...[P,...NMOB.tg.values()].map(T=>Math.hypot(T.pos.x-P.pos.x-4,T.pos.z-P.pos.z)))>0?(c[b]||0):0;   /* kauimmainen = Liisa (−5,6 m) */
-    return far/600>.55&&far/600<.8&&(c.h|0)>40&&(c[a]|0)>40||JSON.stringify(c);},[gid7,gid3]));
+    const far=c[fk]|0;   /* v4.78 kauimmainen mitataan: Matti ja Liisa ovat lähes yhtä kaukana (4,5 ja 4,7 m), joten sijainnin viive voi vaihtaa järjestyksen */
+    return far/600>.55&&far/600<.8&&Object.keys(c).length===3&&['h',a,b].every(k=>(c[k]|0)>40)||[fk]+' '+JSON.stringify(c);},[gid7,gid3]));
   ok('v4.54 kivisade kolmella: puolet kerroista kaikki kivet yhteen pelaajaan (yksinpelin määrä × 3, laaja alue, ennakoi kävelysuunnan), muuten jokaiselle yksinpelin määrä',await h6.evaluate(()=>{const m=spawnMob('vartija',P.pos.x+4,P.pos.z);m.devSpawn=true;let f=0,ok=true,e='';
     try{for(let i=0;i<300;i++){const p=nbRainPlan(m,7);if(p.focus){f++;if(p.n!==21){ok=false;e='n '+p.n;}}else{const c=new Map();for(const T of p.list)c.set(T,(c.get(T)|0)+1);if(p.n!==21||c.size!==3||[...c.values()].some(v=>v!==7)){ok=false;e='lista';}}}}finally{mobRemove(m);if(boss===m)boss=null;}
     const T={pos:{x:0,z:0},vel:{x:4,z:0}};let sx=0,far=0;for(let i=0;i<21;i++){const q=nbRainSpot(T,i,21);sx+=q[0];if(Math.hypot(q[0]-5.2,q[1])>7.5)far++;}

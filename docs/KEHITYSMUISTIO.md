@@ -1263,6 +1263,8 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Hyvin yksinkertaiset asetukset (käyttäjä):** välilehdet Grafiikka → Extra-grafiikka → Mega-grafiikka. Grafiikka-sivulla heti näkyvissä esiasetus, rasitusmittari ja seitsemän tärkeintä riviä (`SET_MAIN`); muut suljetuissa osioissa (`setFold`, paikat `SET_TO`, järjestys `SET_ORD`). Yhtään asetusta ei poistettu.
   Mega-sivulla vain valitulla tasolla toimivat osiot. **Rasitusmittari** (`gfxLoad`, 0–100) näyttää samalla asteikolla kaikkien kolmen sivun yhteisen arvion; ei muuta mitään.
 - **Kuvat:** korteissa pikkukuvat (`metsa0s.jpg`…, yhteensä 22 kt), vertailukuvat 640 px (440 → 145 kt) vasta, kun osio avataan. Sulkiessa `setFree`: esiasetuksilla alle High ja puhelimessa koko sivu puretaan muistista, muilla isot kuvat.
+- **Malmikivet Mega- ja Giga-grafiikassa ilman piikkejä (käyttäjä: "ota pois malmista piikit, ne on oudot"):** kidekimput ja rautakuutiot poistettu. Malmi on nyt kiven omassa pinnassa kiiltävinä juonina (`mgRocks` `vein`, `MG_VEIN`, varjostin `mOr`): muoto on sama sileä kivi kuin lohkareessa.
+  PÄÄTÖS: malmikiveen ei lisätä irto-osia. Tavallisen pelin yksinkertainen malli, törmäys ja louhinta ennallaan.
 - **Tarkistettu:** esiasetukset nousevat jokaisessa asetuksessa portaittain (tarkistusrivi).
 - **Yllätys: pororeki (`juhReki`, juhla.js):** keskitalven juhlan aikaan kerran yössä lyhdyin valaistu porojen vetämä reki lentää tähtitaivaan yli 46 sekunnissa. Aika maailman kellosta, joten kaikki pelaajat näkevät sen yhtä aikaa. Ei ääntä, valoa, viestiä eikä vaikutusta peliin.
 
