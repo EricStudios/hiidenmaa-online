@@ -1827,3 +1827,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 293. Kuva paloi valkoiseksi pomon kuollessa ulkona (Giga, v4.75)
 - **Syy:** kolme voimakasta valoa, `BOSS_GLOW` ja valkoinen hehku päivänvalon päälle; tarkoitettu pimeisiin saleihin.
 - **Ratkaisu:** `bossDeathAnim`: `ga` = Giga ulkona → valot ja hehku vaimennettu, hiukkaset hoitavat loiston. Uusi valoefekti → katso kuva myös keskipäivällä.
+
+## 294. Moninpelitestin kolmen pelaajan osa kaatui 13 riviin (v4.75, vain testi)
+- **Syy:** osa alkaa yöllä luonnossa ilman suojaa. Kuollut isäntä poistuu unen, pomon kohteiden ja synnytyksen laskuista → "(1/2)" eikä "(2/3)".
+- **Ratkaisu:** kaikille kolmelle `P.invul` osan alussa ja rivi "testin kolme pelaajaa elossa". Vahinkoa tarvitsevat rivit nollaavat suojan itse. Osatestin taimille 40 yötä (14 jätti joskus taimen: 30 % yössä).

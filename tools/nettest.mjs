@@ -774,7 +774,10 @@ try{
   for(let i=0;i<4;i++){try{await g3.evaluate(MC);break;}catch(e){await sleep(1500);await ready(g3);}}
   const gid3=await g3.evaluate(()=>NET.id);
   const sp3=async(p,dx,dz)=>p.evaluate(([dx,dz])=>{const L=LOC.spawn,x=L.x+dx,z=L.z+dz;P.pos.set(x,terrainH(x,z)+.1,z);P.vel.set(0,0,0);P.hp=maxHp();},[dx,dz]);
+  /* v4.75: yö luonnossa – kuollut pelaaja poistuu kaikista laskuista (uni, kohteet, synnytys) ja kaataa 13 riviä (KORJAUKSET 294) */
+  for(const p of [h6,g6,g3])await p.evaluate(()=>{if(P.dead)respawn();P.hp=maxHp();P.invul=1e5;});
   await sp3(h6,0,0);await sp3(g6,2.5,0);await sp3(g3,-2.5,0);
+  {const dd=[];for(const p of [h6,g6,g3])dd.push(await p.evaluate(()=>P.dead));ok('testin kolme pelaajaa elossa',!dd.some(Boolean)||'kuollut: '+dd.join());}
   ok('v4.54 kolme pelaajaa: kaikki näkevät toisensa nimikyltein (myös vieras toisen vieraan), taso välittyy vieraalta vieraalle',await W(h6,([a,b])=>NP.has(a)&&NP.has(b)&&NP.size===2,[gid7,gid3],20000)
     &&await W(g6,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Liisa'&&NP.get(id).f.g.visible,gid3,20000)&&await W(g3,id=>NP.size===2&&NP.has(id)&&NP.get(id).tag.userData.name==='Matti'&&ncLv(id)>1,gid7,20000)
     ||JSON.stringify([await h6.evaluate(()=>[...NP.keys()]),await g6.evaluate(()=>[...NP.values()].map(o=>o.tag.userData.name)),await g3.evaluate(()=>[...NP.values()].map(o=>[o.tag.userData.name,ncLv(o.id)]))]));
