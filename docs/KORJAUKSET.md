@@ -1905,3 +1905,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 311. Hahmon vaihdossa hahmo venyi jättimäiseksi tai kutistui (v4.77)
 - **Syy:** `requestAnimationFrame`-aika voi olla vanhempi kuin `performance.now()`, joten ensimmäinen `dt` oli negatiivinen ja kasvun animaatio sai väärän arvon.
 - **Ratkaisu:** `clamp(…,0,.05)`. Uusi oma animaatiosilmukka → aina alaraja 0.
+
+## 312. Moninpelitesti: "osuma olentoon: veri" hylättiin välillä (v4.77)
+- **Syy:** testin karhu ei pysynyt paikallaan (`DEVF.freeze` vaatii DEV-tilan), joten lyönti tehtiin joskus 4–6 m päästä. Peli toimi oikein.
+- **Ratkaisu:** lyöjä siirtyy olennon viereen juuri ennen iskua (tools/netfps.mjs). `GIGA=2`-suunnat ajetaan yksitellen: rinnakkain kone on niin hidas, että 0,3 s kestävä vana jää näkemättä.
