@@ -45,7 +45,7 @@ const gkPick=old=>`if(uMgBk.x>.5){vec3 bp=mat3(uMgVI)*(-vViewPosition)+(uMgVI[3]
       diffuseColor.rgb*=1.+(mT.b*2.-1.)*mK*mF;mD*=mF;}`;
 /* gfUniforms kutsuu: tyyli ja ladonnan nollakohta ulottuvuuden mukaan */
 const gkOrg=id=>{const R=id!=='dun'&&BUILT[id]&&BUILT[id].grid;return R?[R.cx,DUN.y,R.cz]:[DUN.x,DUN.y,DUN.z];};
-function gkSet(){gkPortal();const id=GX.rl?(P.realm||'dun'):'',s=GK_ST[id];MGU.uMgBk.value.x=s?1:0;if(!s)return;MGU.uMgBk.value.set(1,['dun','portal1','portal2','portal3'].indexOf(id),mgPh()?9:18,s[9]);MGU.uMgBo.value.set(...gkOrg(id));MGU.uMgBa.value.set(s[0],s[1],s[2],s[3]);MGU.uMgBb.value.set(s[4],s[5],s[6],s[7]);MGU.uMgBc.value=s[8];}
+function gkSet(){gkPortal();const id=GX.rl?(P.realm||'dun'):'',s=GK_ST[id];MGU.uMgBk.value.x=s?1:0;if(!s)return;MGU.uMgBk.value.set(1,['dun','portal1','portal2','portal3'].indexOf(id),mgPh()?MGO.B[mgOp()]:18,s[9]);MGU.uMgBo.value.set(...gkOrg(id));MGU.uMgBa.value.set(s[0],s[1],s[2],s[3]);MGU.uMgBb.value.set(s[4],s[5],s[6],s[7]);MGU.uMgBc.value=s[8];}
 /* sama ladonta prosessorilla (tlH, gkH): ulos työntyvät tiilet osuvat täsmälleen kuvion tiilien kohdalle */
 const gkF=v=>v-Math.floor(v),gkHs=(x,y)=>{let a=gkF(x*.1031),b=gkF(y*.1137);const d=a*(b+33.33)+b*(a+33.33);a+=d;b+=d;return gkF((a+b)*a*7.13);};
 function gkCell(s,u,v){const r=Math.floor(v/s[1]),x=u/s[0]+(((r%2)+2)%2)*.5,j=.42*s[3],J=i=>i+(gkHs(i,r)-.5)*j;let i=Math.floor(x);if(x<J(i))i--;else if(x>J(i+1))i++;const o=(((r%2)+2)%2)*.5;return {a:(J(i)-o)*s[0],b:(J(i+1)-o)*s[0],y0:r*s[1],y1:(r+1)*s[1],id:gkHs(i+31,r+17)};}

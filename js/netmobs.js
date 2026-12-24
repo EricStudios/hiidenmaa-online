@@ -165,7 +165,7 @@ function nmDollAdd(r,q,now){const [k,type,sc,fl,mhp,x,y,z,yaw,hp,st,ex,dm]=r;if(
 function nmDollSet(m,r,now,far){const [x,y,z,yaw,hp,st,ex]=r;if(!nwFin(x,y,z,+yaw||0,+hp))return;const B=m.nb,L=B[B.length-1],gap=far?1000*NM_FAR_T:1000/NM_HZ;
   if(L&&now-L.t>gap*2.5)B.push(Object.assign({},L,{t:now-gap}));   /* liikkeelle lähtiessä ei nykäystä */
   B.push({t:now,x,y,z,r:+yaw||0});if(B.length>NM_BUF)B.splice(0,B.length-NM_BUF);m.nFar=far;
-  const pv=m.nHp??hp;if(hp<pv-.01){const dd=pv-hp;if(m.nPd>0)m.nPd=Math.max(0,m.nPd-dd);else if(!m.nBr&&!m.sunBurn){m.flash=.15;m.hurtT=playTime;if(playTime-(m.sndHurt??-9)>.4){m.sndHurt=playTime;creSnd(m,'hurt');}}}
+  const pv=m.nHp??hp;if(hp<pv-.01){const dd=pv-hp;if(m.nPd>0)m.nPd=Math.max(0,m.nPd-dd);else if(!m.nBr&&!m.sunBurn){m.flash=.15;m.hurtT=playTime;if(playTime-(m.sndHurt??-9)>.4){m.sndHurt=playTime;creSnd(m,'hurt');}if(typeof gaSeeHit==='function')gaSeeHit(m,dd);}}
   m.nHp=hp;if(playTime-(m.nPdT??-9)>1)m.nPd=0;m.hp=hp>0?Math.max(.5,hp-(m.nPd||0)):0;m.state=String(st||'idle');nmEx(m,ex,false);}
 function nmEx(m,ex,first){ex=ex&&typeof ex==='object'?ex:{};
   if(ex.k!=null){if(!first&&(ex.k|0)>(m.nAk|0))m.wind=MOB_WIND;m.nAk=ex.k|0;}   /* uusi isku → nostoanimaatio ja huitaisuääni (netMobDolls) */

@@ -153,6 +153,7 @@ const FIRE_SLOTS={nuotio:2,grilli:6},GRILL_COOK_K=1/.7,FIRE_BURN_K={nuotio:2,gri
    Logiikka: emberTick (pot.js), malli coalBed (hehkuva hiilipeti kaikissa tulipaikoissa). */
 const EMBER_T=600,EMBER_COOK_K=.8,EMBER_RAIN_K=3,EMBER_WARM_R=.5;
 const emberOn=p=>!fireLit(p)&&(p.data.ember||0)>0;
+const goTag=(m,k)=>{m.geometry.userData.goB=k;return m;};   /* v4.76 Gigan tarkka malli (gigaprop.js GQ_T) */
 function coalBed(g){const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.07,9),new THREE.MeshStandardMaterial({color:0x2a1a12,emissive:0xff4a14,emissiveIntensity:.8,roughness:1}));m.position.y=.06;m.visible=false;g.add(m);
   for(let i=0;i<5;i++){const a=i*1.3,c=bx(.09,.06,.09,m.material,Math.cos(a)*.17,.1,Math.sin(a)*.17,false);c.rotation.y=a;c.visible=true;m.add(c);c.position.y=.04;}g.userData.coal=m;}
 /* v3.02 KEITTOPATA – malli: kolmijalka + ketju, rautapata (pot), sisältö (soup), kansi (lid: päällä / nojaa kiveen). Tila: potInit/potVis (pot.js). */
@@ -162,11 +163,11 @@ function potModel(g){const W=MAT.wood,top=1.75;
   g.add(bx(.04,.62,.04,mat(0x4a4a4e,{metalness:.6}),0,top-.31,0,false));
   const pot=new THREE.Group();pot.position.y=.5;
   const pts=[];for(const [r,y] of [[0,0],[.2,0],[.29,.06],[.33,.18],[.33,.32],[.31,.4],[.34,.43],[.34,.45],[.3,.45],[.28,.41],[.3,.32],[.3,.18],[.26,.07],[0,.05]])pts.push(new THREE.Vector2(r,y));
-  const body=new THREE.Mesh(new THREE.LatheGeometry(pts,14),POT_MAT);pot.add(body);pot.userData.body=body;
+  const body=goTag(new THREE.Mesh(new THREE.LatheGeometry(pts,14),POT_MAT),'pata');pot.add(body);pot.userData.body=body;
   const hm=mat(0x55565a,{metalness:.7,roughness:.4});const hd=new THREE.Mesh(new THREE.TorusGeometry(.36,.012,4,16,Math.PI),hm);hd.position.y=.46;pot.add(hd);
   const soup=new THREE.Mesh(new THREE.CircleGeometry(.29,14),new THREE.MeshStandardMaterial({color:0x8a5a32,roughness:.35}));soup.rotation.x=-Math.PI/2;soup.position.y=.36;soup.visible=false;pot.add(soup);
   g.add(pot);
-  const lid=new THREE.Group();const ld=new THREE.Mesh(new THREE.CylinderGeometry(.35,.36,.035,14),POT_MAT);lid.add(ld);const kn=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),hm);kn.position.y=.04;lid.add(kn);g.add(lid);
+  const lid=new THREE.Group();const ld=goTag(new THREE.Mesh(new THREE.CylinderGeometry(.35,.36,.035,14),POT_MAT),'patakansi');lid.add(ld);const kn=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),hm);kn.position.y=.04;lid.add(kn);g.add(lid);
   g.userData.pot=pot;g.userData.lid=lid;g.userData.soup=soup;potLidPose(g,false);}
 function potLidPose(g,on){const l=g.userData.lid;if(!l)return;if(on){l.position.set(0,.97,0);l.rotation.set(0,0,0);}else{l.position.set(.7,.42,.12);l.rotation.set(0,.3,1.25);}}
 function potInit(p){const d=p.data;d.pot=d.pot?1:0;d.spo=d.spo?1:0;d.lid=d.lid?1:0;d.job=d.job||null;d.doneT=d.doneT||0;d.cook=d.cook||[];potLidPose(p.mesh,!!d.lid);}
@@ -342,11 +343,11 @@ function buildPieceMesh(t,f=0){
       for(let i=0;i<STEP_N;i++)g.add(bxw(G,.1,d+.02,W,0,h*(i+1)-.05,G/2-d/2-i*d));
       for(const x of[-(G/2-.07),G/2-.07]){const sb=seamLen(bxw(.12,.26,L,W,x,0,0),'d');const gr=new THREE.Group();gr.add(sb);gr.rotation.x=al;gr.position.set(0,gm.rise/2-.22,G/2-gm.run/2);g.add(gr);}break;}
     case 'tyopenkki':g.add(bxw(1.8,.14,.9,MAT.wood,0,.86,0));for(const [x,z] of [[-.8,-.35],[.8,-.35],[-.8,.35],[.8,.35]])g.add(bxw(.14,.8,.14,MAT.wood,x,.4,z));g.add(DET(bx(.5,.08,.2,mat(0x8f8d86),.3,.98,0)));g.add(DET(bxw(.08,.06,.6,MAT.wood,-.4,.96,.1)));break;
-    case 'nuotio':for(let i=0;i<8;i++){const a=i/8*TAU;g.add(bx(.26,.2,.26,mat(0x6a6862),Math.cos(a)*.48,.1,Math.sin(a)*.48));}{const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;g.add(l1,l2);const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.7,5),MAT.flame);f.position.y=.5;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.45,5),MAT.flame2);f2.position.y=.45;g.add(f2);g.userData.flame=[f,f2];}
+    case 'nuotio':for(let i=0;i<8;i++){const a=i/8*TAU;g.add(goTag(bx(.26,.2,.26,mat(0x6a6862),Math.cos(a)*.48,.1,Math.sin(a)*.48),'nkivi'+i%4));}{const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;goTag(l1,'halko0');goTag(l2,'halko1');g.add(l1,l2);const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.7,5),MAT.flame);f.position.y=.5;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.45,5),MAT.flame2);f2.position.y=.45;g.add(f2);g.userData.flame=[f,f2];}
       {const food=[];for(const a of [Math.PI*.25,Math.PI*1.25]){const m=new THREE.Mesh(new THREE.SphereGeometry(.11,8,6),new THREE.MeshStandardMaterial({color:0xc9554e,roughness:.8}));m.position.set(Math.cos(a)*.48,.24,Math.sin(a)*.48);m.scale.set(1.35,.5,1);m.rotation.y=-a;m.visible=false;m.castShadow=true;g.add(m);food.push(m);}g.userData.food=food;}   // v3.00 ruoka kypsyy kivien päällä
       break;
-    case 'grilli':{for(let i=0;i<8;i++){const a=i/8*TAU;g.add(bx(.26,.2,.26,mat(0x6a6862),Math.cos(a)*.48,.1,Math.sin(a)*.48));}
-      const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;g.add(l1,l2);
+    case 'grilli':{for(let i=0;i<8;i++){const a=i/8*TAU;g.add(goTag(bx(.26,.2,.26,mat(0x6a6862),Math.cos(a)*.48,.1,Math.sin(a)*.48),'nkivi'+i%4));}
+      const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;goTag(l1,'halko0');goTag(l2,'halko1');g.add(l1,l2);
       const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.7,5),MAT.flame);f.position.y=.5;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.45,5),MAT.flame2);f2.position.y=.45;g.add(f2);g.userData.flame=[f,f2];
       const im=mat(0x3a3a3a,{metalness:.5,roughness:.5});g.add(bx(.1,1.1,.1,im,-.6,.55,0),bx(.1,1.1,.1,im,.6,.55,0));
       for(const sd of [-1,1])g.add(bx(.07,.07,.42,im,sd*.6,1.08,0));for(const z of [-.17,.17])g.add(bx(1.3,.06,.06,im,0,1.05,z));   // v3.00 kaksi tankoa (6 paikkaa)
@@ -373,8 +374,8 @@ function buildPieceMesh(t,f=0){
       for(const y of [.18,.62]){const r=new THREE.Mesh(new THREE.TorusGeometry(y<.4?.5:.545,.022,5,20),fe);r.position.y=y;r.rotation.x=Math.PI/2;g.add(r);}
       const w=new THREE.Mesh(new THREE.CircleGeometry(.5,18),new THREE.MeshStandardMaterial({color:0x4f8fb8,transparent:true,opacity:.8,roughness:.08,metalness:.1}));w.rotation.x=-Math.PI/2;w.position.y=.08;w.visible=false;g.add(w);g.userData.water=w;
       for(let i=0;i<4;i++){const a=i/4*TAU+.4;g.add(bx(.08,.12,.08,fe,Math.cos(a)*.47,.06,Math.sin(a)*.47));}break;}
-    case 'patanuotio':{for(let i=0;i<9;i++){const a=i/9*TAU;g.add(bx(.3,.22,.3,mat(0x6a6862),Math.cos(a)*.58,.11,Math.sin(a)*.58));}
-      const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;g.add(l1,l2);
+    case 'patanuotio':{for(let i=0;i<9;i++){const a=i/9*TAU;g.add(goTag(bx(.3,.22,.3,mat(0x6a6862),Math.cos(a)*.58,.11,Math.sin(a)*.58),'nkivi'+i%4));}
+      const l1=bxw(.14,.14,.8,MAT.wood,0,.12,0);l1.rotation.y=.6;const l2=bxw(.14,.14,.8,MAT.wood,0,.16,0);l2.rotation.y=-.6;goTag(l1,'halko0');goTag(l2,'halko1');g.add(l1,l2);
       const f=new THREE.Mesh(new THREE.ConeGeometry(.28,.5,5),MAT.flame);f.position.y=.38;g.add(f);const f2=new THREE.Mesh(new THREE.ConeGeometry(.15,.32,5),MAT.flame2);f2.position.y=.34;g.add(f2);g.userData.flame=[f,f2];
       potModel(g);break;}
     case 'sulatin':g.add(bx(1.4,1.1,1.4,MAT.stone,0,.55,0),bx(1.1,1,1.1,MAT.stone,0,1.6,0),bx(.6,.6,.6,MAT.stone,0,2.4,0));{g.add(bx(.7,.1,.1,_chIron,0,.76,.72));const glow=bx(.5,.4,.05,MAT.flame,0,.5,.71,false);g.add(glow);g.userData.glow=glow;}break;
@@ -487,7 +488,7 @@ function buildPieceMesh(t,f=0){
       for(const [x,y,w,h] of [[0,.3,.92,.04],[0,-.3,.92,.04],[-.44,0,.04,.62],[.44,0,.04,.62]])g.add(bx(w,h,.03,gd,x,y,.055));const cv=document.createElement('canvas');cv.width=512;cv.height=320;heroPlaqueDraw(cv);
       const tx=new THREE.CanvasTexture(cv);tx.anisotropy=4;const pl=new THREE.Mesh(new THREE.PlaneGeometry(.82,.52),new THREE.MeshStandardMaterial({map:tx,roughness:.6,metalness:.2}));pl.position.z=.052;g.add(pl);HERO_PLAQ.push({cv,tx,m:pl});if(HERO_PLAQ.length>60)heroPlaqueRefresh(true);
       for(const sd of [-1,1]){const s=new THREE.Mesh(new THREE.SphereGeometry(.04,8,6),gd);s.position.set(sd*.44,.3,.06);g.add(s);}break;}
-    case 'sanky':g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8),bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;
+    case 'sanky':{const pe=bx(1,.12,1.6,mat(0x8a6a4a),0,.36,.2),ty=bx(.8,.14,.35,mat(0xd9cbb0),0,.38,-.8);pe.geometry.userData.goB='peite';ty.geometry.userData.goB='tyyny';g.add(bxw(1.1,.3,2.1,MAT.wood,0,.15,0),pe,ty,bxw(1.1,.6,.12,MAT.wood,0,.3,-1.05));break;}
     case 'arkku':g.add(makeChest(def.stone?'kivi':'wood',1,.7,.65));break;
     case 'roskakori':g.add(packG('roskakori',()=>{const G=new THREE.Group(),N=9;   /* v4.65 lautasaavi puunsyillä, kaksi vannetta, sisällä vähän roskaa – yksinkertainen malli */
         for(let i=0;i<N;i++){const a=i/N*TAU,b=bx(.226,.78,.045,_chW,0,.39,.285),u=b.geometry.attributes.uv,o=(i%4)*.25;for(let k=0;k<u.count;k++){const x=u.getX(k),y=u.getY(k);u.setXY(k,y+i*.37,o+.02+x*.21);}
@@ -495,8 +496,8 @@ function buildPieceMesh(t,f=0){
         for(const y of [.14,.62]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.338,.338,.055,N,1,true),_chIron);c.rotation.y=Math.PI/N;c.position.y=y;G.add(c);}
         G.add(bx(.46,.05,.46,mat(0x2a2018),0,.55,0,false));const s=bx(.2,.14,.18,mat(0x8d7a58),-.08,.62,.05,false);s.rotation.y=.5;const l=bx(.035,.34,.035,_chW,.12,.7,-.04);l.rotation.set(.25,.4,-.4);G.add(s,l);
         return G;}));break;   // v1.41 lankut, rautavanteet, niitit, lukonreikä; v4.39 kiviarkku kivinen
-    case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;g.add(mid);
-      for(const y of[.18,.82]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.07,12),mat(0x3a3a3a));r.position.y=y;g.add(DET(r));}break;}
+    case 'tynnyri':{const b=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,12),W);b.position.y=.5;b.geometry.userData.goB='tyhja';g.add(b);const mid=new THREE.Mesh(new THREE.CylinderGeometry(.46,.46,.9,12),W);mid.position.y=.5;mid.geometry.userData.goB='pBody';g.add(mid);
+      for(const y of[.18,.82]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.47,.47,.07,12),mat(0x3a3a3a));r.position.y=y;r.geometry.userData.goB=y<.5?'pH0':'pH1';g.add(DET(r));}break;}
     case 'soihtuteline':{if(def.stone)g.add(bxw(.34,.3,.34,W,0,.15,0),bxw(.22,1.25,.22,W,0,.9,0),bxw(.3,.1,.3,W,0,1.55,0));else g.add(bxw(.12,1.6,.12,MAT.wood,0,.8,0));   /* v2.83 kivinen soihtupylväs */g.add(bx(def.stone?.24:.17,.1,def.stone?.24:.17,mat(0x2a1a10),0,1.6,0));const fa=flameM(.21,.3,MAT.flame,0,1.76,0),fb=flameM(.12,.19,MAT.flame2,0,1.75,.03);g.add(fa,fb);g.userData.flame=[fa,fb];break;}
     case 'seinasoihtu':{const ir=mat(0x3a3a3a,{metalness:.6,roughness:.5});g.add(bx(.22,.34,.04,ir,0,0,.02),bx(.06,.06,.3,ir,0,-.05,.17),bx(.16,.05,.16,ir,0,.02,.3));
       const st=bx(.08,.55,.08,MAT.wood,0,.22,.32);st.rotation.x=.22;g.add(st);const fa=flameM(.2,.28,MAT.flame,0,.61,.4),fb=flameM(.11,.17,MAT.flame2,0,.6,.44);g.add(fa,fb);g.userData.flame=[fa,fb];break;}

@@ -121,7 +121,7 @@ const PKG=new Map();
 function packG(key,build){let L=PKG.get(key);if(!L){const G=build();if(typeof zfightFix==='function')zfightFix(G,'pk|'+key);G.updateMatrixWorld(true);const M=new Map(),v=new THREE.Vector3(),n3=new THREE.Matrix3();
     G.traverse(o=>{if(!o.isMesh)return;let e=M.get(o.material);if(!e)M.set(o.material,e={P:[],N:[],U:[]});const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv;n3.getNormalMatrix(o.matrixWorld);
       for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);e.P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(n3).normalize();e.N.push(v.x,v.y,v.z);e.U.push(u?u.getX(i):0,u?u.getY(i):0);}});
-    L=[...M].map(([m,e])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(e.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(e.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(e.U,2));return [m,g];});PKG.set(key,L);}
+    L=[...M].map(([m,e])=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(e.P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(e.N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(e.U,2));g.userData.pk=key;return [m,g];});PKG.set(key,L);}
   const R=new THREE.Group();for(const [m,g] of L){const o=new THREE.Mesh(g,m);o.castShadow=!m.isMeshBasicMaterial;o.receiveShadow=true;R.add(o);}return R;}
 function bx(w,h,d,m,x=0,y=0,z=0,shadow=true){const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);me.position.set(x,y,z);me.castShadow=shadow;me.receiveShadow=true;return me;}
 

@@ -120,9 +120,9 @@ function dressFloor(o){const {r,y0}=o,bones=[],skulls=[],jaws=[],stal=[],mites=[
 const BARREL_LOOT=[[['liha',2]],[['nuolet',10]],[['pihka',3]],[['hiili',4]],[['marjat',4]],[['kupari',2]],[['rautamalmi',2]],[['nahka',2]],[['sieni',3]]];
 function buildBarrel(add,cols,its,x,y,z,key,li){
   const g=new THREE.Group();g.position.set(x,y,z);const wd=mat(0x6b4527),ir=mat(0x3a3836,{metalness:.5});
-  const body=new THREE.Mesh(new THREE.CylinderGeometry(.4,.36,1,10),wd);body.position.y=.5;body.castShadow=true;g.add(body);
-  for(const yy of [.22,.78]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.415,.415,.06,10),ir);b.position.y=yy;g.add(b);}
-  const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.06,10),mat(0x5a3a20));lid.position.y=1.02;g.add(lid);add(g);
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(.4,.36,1,10),wd);body.position.y=.5;body.castShadow=true;body.geometry.userData.goB='dBody'+(Math.abs(Math.round(x*3+z*5))%3);g.add(body);
+  for(const yy of [.22,.78]){const b=new THREE.Mesh(new THREE.CylinderGeometry(.415,.415,.06,10),ir);b.position.y=yy;b.geometry.userData.goB=yy<.5?'dH0':'dH1';g.add(b);}
+  const lid=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.06,10),mat(0x5a3a20));lid.position.y=1.02;lid.geometry.userData.goB='dLid';g.add(lid);add(g);
   {const bc=addCircle(x,z,.44,y,y+1.05,'static');bc.ground=1;cols.push(bc);}   // v2.63 tynnyrin päällä voi seistä
   g.userData.lid=lid;lidReg(key,g,'tynnyri');   /* v4.70 kansi sisällön mukaan (landmarks.js) */
   const it={x,y:y+.8,z,r:2.2,label:()=>foundEmpty(key)?'Tynnyri (tyhjä)':'Avaa tynnyri',use:()=>{const first=!fo('rc')[key];

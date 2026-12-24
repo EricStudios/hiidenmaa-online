@@ -1831,3 +1831,27 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 294. Moninpelitestin kolmen pelaajan osa kaatui 13 riviin (v4.75, vain testi)
 - **Syy:** osa alkaa yöllä luonnossa ilman suojaa. Kuollut isäntä poistuu unen, pomon kohteiden ja synnytyksen laskuista → "(1/2)" eikä "(2/3)".
 - **Ratkaisu:** kaikille kolmelle `P.invul` osan alussa ja rivi "testin kolme pelaajaa elossa". Vahinkoa tarvitsevat rivit nollaavat suojan itse. Osatestin taimille 40 yötä (14 jätti joskus taimen: 30 % yössä).
+
+## 295. Kaukaiset vuoret jäivät vaaleiksi myrskyssä (Giga, v4.76)
+- **Syy:** maisema sekoittui sumun väriin, joka oli vaaleampi kuin Gigan tumma myrskypilvi.
+- **Ratkaisu:** kuvankäsittelyn `uDk` tummentaa etäisyyden mukaan myrskyssä. Testiskriptissä kutsu ensin `gigaMats()`, muuten arvo ei ole vielä olemassa ja kuva näyttää vanhalta.
+
+## 296. Kuva kirkastui yhdellä hypyllä illalla (Giga, v4.76)
+- **Syy:** kirkkauden nosto valittiin ehdolla (päivä / pimeä).
+- **Ratkaisu:** `uPw` liukuu `lightK`:n mukaan. Uusi kuva-arvo → aina liukuva, ei ehtoa.
+
+## 297. Osa Gigan malleista latautui hitaasti ja vanhat pallopuut näkyivät kaukana (Mega/Giga, v4.76)
+- **Syy:** valmiiden mallien listasta (`MG_NG`) etsittiin väärällä avaimella (`…+'g'` puuttui) → valmiskin malli laskettiin uudeksi työksi, ja kaukomallin vaihto (`treeLod`) ohitti Gigan kaukopuun.
+- **Ratkaisu:** avain mukaan tarkistukseen ja `im.userData.gF` = Gigan kaukomalli valmis → `updateChunkVis` ei vaihda sitä.
+
+## 298. Asetusten pikanappi siirsi koko sivua (v4.76)
+- **Syy:** `scrollIntoView` vierittää kaikki ylemmätkin elementit.
+- **Ratkaisu:** muuta vain valikon oman säiliön (`.mvBody`) `scrollTop`-arvoa.
+
+## 299. Toisen pelaajan hakkuu, kaivuu ja osumat näkyivät ilman siruja (moninpeli, v4.76)
+- **Syy:** sirut tehtiin vain tekijän koneella; muille kulki pelkkä ääni.
+- **Ratkaisu:** katsojan kone tekee efektin samasta äänitapahtumasta (`gaSee`, gigaact.js; vain Mega 2+). Uusi näkyvä toiminto → lisää haara sinne ja rivi `efektiBody`-testiin (netfps.mjs).
+
+## 300. Liekki näytti kartiolta, jonka kärki oli leikattu suoraan (Mega/Giga, v4.76)
+- **Syy:** liekki piirrettiin pelin viisikulmaiseen kartioon, ja yläosa hylättiin tasakorkeudelta.
+- **Ratkaisu:** Gigassa oma instanssiverkko (gigaflame.js). Kartiot piilotetaan `layers.mask`-arvolla, ei `visible`-arvolla, koska peli ohjaa `visible`-arvoa itse (syttyminen, sammuminen). `gflOff` palauttaa maskin 1.

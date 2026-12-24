@@ -96,7 +96,7 @@ function ncPiClean(i){if(!i||typeof i!=='object')return null;const g=Array.isArr
   return {l:clamp(i.l|0,0,LVL_MAX),g:[it(g[0]),it(g[1]),it(g[2]),it(g[3]),it(g[4]),it(g[5]),g[6]?1:0,g[7]===1||g[7]===2?g[7]:0],pk:clamp(i.pk|0,0,3)};}
 function ncPiApply(id,i){i=ncPiClean(i);if(!i)return;NCH.pi.set(id,i);const o=typeof NP!=='undefined'&&NP.get(id);if(o)ncPiNew(o);if(typeof netMenuRender==='function'&&$('#menu')&&!$('#menu').hidden)netMenuRender();}
 /* hahmo luotu tai tiedot muuttuivat (netplayers.js npGet) */
-function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;
+function ncPiNew(o){const i=NCH.pi.get(o.id);if(!i)return;const F=o.f;if(o.piL&&i.l>o.piL&&typeof gfiLevel==='function'&&F.g.visible)gfiLevel(F.g.position);o.piL=i.l;   /* v4.76 toisen tasonnousu näkyy Gigassa */
   const off=i.g[0],offK=off+'#'+(i.pk|0);if(offK!==(o.offK||'')){if(o.off&&o.off.parent)o.off.parent.remove(o.off);o.off=null;o.offId=off;o.offK=offK;if(off)try{o.off=ITEMS[off].cat==='shield'?makeShield(off):off==='kalapakki'&&typeof tkPakkiHeld==='function'?tkPakkiHeld({id:off,lv:i.pk|0,box:[]}):makeHeld(off);F.handL.add(o.off);}catch(e){o.off=null;}}   /* v4.56 kalapakki tasonsa näköisenä */
   const bk=i.g.slice(1).join('|');if(bk!==(o.bkK||'')){o.bkK=bk;if(!o.bk){o.bk=new THREE.Group();F.rig.add(o.bk);}try{o.bkH=backBuild(o.bk,i.g.slice(1));}catch(e){}}}
 function ncPiTick(){if(!started||(NET.mode==='guest'&&!NETW.ready))return;const i=ncPiMine(),s=JSON.stringify(i);if(s===NCH.my)return;NCH.my=s;

@@ -126,7 +126,7 @@ function barrowCaveTick(light){if(!CAVE.mat)return;const k=lerp(.2,1,light)*(1-w
   for(let i=0;i<3;i++){const sx=ex+1.2+i*1.1,top=y+.3*(3-i)+.05;stoneCol(1.4,top,5.2-i*.5,sx,ez,0,mat(0x6a675f),y-.2);}
   stoneCol(.8,y+.95,5.2,ex+.12,ez,0,mat(0x66635b),y-.2);   // v3.47 tasanne portaalta luolan suulle (ennen 0,7 m kuoppa, johon putosi; KORJAUKSET 110)
   interactables.push({x:ex+.4,y:y+1,z:ez,r:3.2,label:()=>'Astu Hautakumpuun',use:()=>enterDungeon()});
-  for(const s of [-1,1]){const bz=ez+s*3.4,yb=terrainH(ex+3.2,bz);stoneCol(.7,yb+1.05,.7,ex+3.2,bz,0,dk,yb-.2);statics.add(flameM(.32,.5,MAT.flame,ex+3.2,yb+1.32,bz));
+  for(const s of [-1,1]){const bz=ez+s*3.4,yb=terrainH(ex+3.2,bz);stoneCol(.7,yb+1.05,.7,ex+3.2,bz,0,dk,yb-.2);{const f=flameM(.32,.5,MAT.flame,ex+3.2,yb+1.32,bz);f.userData.noMerge=true;statics.add(f);}   /* v4.76 oma kappale: Gigan liekki lukee paikan */
     lightSources.push({x:ex+3.2,y:yb+1.8,z:bz,c:0xff9a40,i:1.5,on:()=>true});
     const ys=terrainH(ex+2,ez+s*5),sl=stoneCol(.35,ys+2.5,1.1,ex+2,ez+s*5,s*.35,mat(0x6a6c70),ys-.2);sl.add(bx(.04,1.5,.5,MAT.glow,.2,0,0,false));
     for(let k=0;k<4;k++){const kx=ex+4+r()*1.2,kz=ez+s*(1.2+r()*.8),sk=bx(.22,.2,.24,mat(0xe7e1cf),kx,terrainH(kx,kz)+.1,kz,false);sk.rotation.y=r()*3;statics.add(sk);}}

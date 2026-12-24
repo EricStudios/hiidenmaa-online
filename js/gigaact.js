@@ -6,7 +6,7 @@
 'use strict';
 const GA={R:[],ri:0,N:14,U:{uRg:{value:[...Array(14)].map(()=>new THREE.Vector4(0,0,99,0))},uRgN:{value:0},uRgR:{value:0}},tr:new WeakMap(),q:[],dc:null,dA:[],di:0,gs:new WeakSet(),g0:true,wt:0};
 Object.assign(WATER_U,GA.U);
-const gaOn=()=>MEGA.lvl>=3,gaK=()=>mgPh()?.55:1;
+const gaOn=()=>MEGA.lvl>=3,gaK=()=>mgPh()?.55*MGO.P[mgOp()]:1;
 /* maan pinta hiukkasille */
 const gaFl=(x,y,z)=>P.inDun?DUN.y:Math.max(terrainH(x,z),y-3);
 function gaSurf(x,z){if(P.inDun)return 'kivi';if(GX.snow>.5&&terrainH(x,z)>8)return 'lumi';const b=zoneAt(x,z);return b==='beach'||b==='kangas'?'hiekka':b==='peak'?'lumi':b==='rakka'||b==='mountain'||b==='tunturi'?'kivi':b==='moor'?'tuhka':'ruoho';}
@@ -61,12 +61,13 @@ function gaSplash(x,z,k){const wy=water.position.y+waveAt(x,z),l=gaL(),c=[.82*l,
   for(let i=0;i<n;i++){const a=i/n*6.28+gfN(-.2,.2),v=gfN(.7,1.5)*q;gp({x:x+Math.cos(a)*.16*q,y:wy+.02,z:z+Math.sin(a)*.16*q,vx:Math.cos(a)*v,vy:gfN(1.6,3.9)*q,vz:Math.sin(a)*v,life:1.6,s:gfN(.014,.05)*(.6+q*.5),s1:.016,c,a:.8,k:10,gr:9.8,in:0,fl:wy-.02,hit:_gfR()<.12?gaTiny:null});}
   for(let i=0;i<2+k*3;i++)gp({x:x+gfN(-.2,.2)*q,y:wy+.15,z:z+gfN(-.2,.2)*q,vx:gfN(-.7,.7)*q,vy:gfN(.5,1.7)*q,vz:gfN(-.7,.7)*q,life:gfN(.5,1),s:.2*q,s1:1.1*q,c,a:.24,k:5,dr:2,w:.1,in:.05});
   for(let i=0;i<3+k*4;i++){const a=gfN(0,6.28),d=gfN(.05,.5)*q;gp({x:x+Math.cos(a)*d,y:wy+.03,z:z+Math.sin(a)*d,vx:Math.cos(a)*.35,vz:Math.sin(a)*.35,life:gfN(1.2,2.6),s:.1*q,s1:.3*q,c,a:.16,k:5,dr:1,in:.1});}
-  if(CAM_UW>0)for(let i=0;i<14*q;i++)gp({x:x+gfN(-.3,.3)*q,y:wy-gfN(.1,1.4)*q,z:z+gfN(-.3,.3)*q,vy:gfN(.3,.9),life:gfN(.7,1.8),s:gfN(.03,.1),c:[.8,.95,1],a:.8,k:4,sw:.25});}
+  gbPlunge(x,z,k);}
 const gaTiny=o=>gaRing(o.x,o.z,.12);
 /* seuraa hahmoja, olentoja, esineitä ja nuolia: pinnan läpäisy, liike pinnassa, valuminen, laskeutuminen, juoksupöly */
 function gaTrack(dt,o,x,y,z,h,r,kind){let e=GA.tr.get(o);if(!e){GA.tr.set(o,e={x,y,z,vy:0,ac:0,st:0,dr:0,in:null});}const wy=water.position.y,dx=x-e.x,dz=z-e.z,d=Math.hypot(dx,dz),wat=gigaOn('gigaWater')&&!P.inDun;if(d>6||Math.abs(y-e.y)>8){e.x=x;e.y=y;e.z=z;e.vy=0;e.in=null;return;}
   const vy=dt>0?(y-e.y)/dt:0,sp=dt>0?d/dt:0;e.sp=lerp(e.sp||0,sp,kExp(9,dt));const T=P.inDun?-99:terrainH(x,z),inn=!P.inDun&&T<wy-.12&&y<wy+(o.mesh?e.in?.85:.42:-.06);   /* pudotettu esine jää pelissä kellumaan pintaan */
   if(wat){if(e.in===false&&inn){const v=Math.max(-e.vy,-vy,e.sp*.3);if(v>.9)gaSplash(x,z,clamp(v/8.5,.12,1.3)*Math.sqrt(r/.38));}
+    if(inn)gbBody(dt,o,e,x,y,z,h,r,kind);
     if(inn&&y+h>wy){e.ac+=d;const stp=.42+r*.5;if(e.ac>stp){e.ac=0;gaRing(x,z,clamp(.16+e.sp*.085,.1,.75)*Math.min(1.4,r/.38));
         if(e.sp>1.7&&kind<2){const c=gaL(),n=Math.round(clamp(e.sp*1.3,2,9)*gaK()),ux=dx/(d||1),uz=dz/(d||1);for(let i=0;i<n;i++){const s=i%2?1:-1;gp({x:x+ux*r-uz*s*r*.7,y:wy+.03,z:z+uz*r+ux*s*r*.7,vx:ux*e.sp*.45-uz*s*gfN(.4,1.5),vy:gfN(.5,1.3)+e.sp*.16,vz:uz*e.sp*.45+ux*s*gfN(.4,1.5),life:1.2,s:gfN(.025,.06),c:[.82*c,.9*c,.95*c],a:.75,k:10,gr:9.8,in:0,fl:wy-.02});}
           for(const s of [-1,1])gp({x:x-ux*r-uz*s*r*.8,y:wy+.025,z:z-uz*r+ux*s*r*.8,vx:-uz*s*.3,vz:ux*s*.3,life:gfN(1.4,2.4),s:.1,s1:.34*Math.min(1.5,r/.38),c:[.85*c,.92*c,.96*c],a:.13,k:5,dr:.6,in:.12});}}
@@ -88,3 +89,22 @@ function gaTick(dt){if(!gaOn()||state==='menu'){gaOff();return;}const U=GA.U,c=c
     if(g.mesh&&g.mesh.visible&&dist2(g.x,g.z,c.x,c.z)<900){if(gfP(dt*1.4))gp({x:g.x+gfN(-.5,.5),y:g.y+gfN(.05,.25),z:g.z+gfN(-.5,.5),vx:gfN(-.05,.05),vy:gfN(.02,.08),vz:gfN(-.05,.05),life:gfN(3,5),s:.5,s1:1.2,c:[.5*gaL(),.56*gaL(),.6*gaL()],a:.07,k:5,in:.4});if((P.inDun||lightK<.35)&&gfP(dt*2.2))gp({x:g.x+gfN(-.35,.35),y:g.y+gfN(.4,1.3),z:g.z+gfN(-.35,.35),vy:gfN(.1,.3),life:gfN(2,3.6),s:gfN(.03,.06),c:[.5,.85,1],a:.8,k:1,add:1,sw:.3,tw:2});}}
   GA.g0=false;}
 function gaOff(){if(GA_SP.size)gaSplatsOff();GA.U.uRgN.value=0;GA.U.uRgR.value=0;GA.q.length=0;GA.g0=true;if(GA.dc){GA.dc.visible=false;GA.dA.length=0;GA.di=0;GA.dc.count=0;}for(const v of GA.U.uRg.value)v.z=99;}
+/* ================= v4.76 MONINPELI: TOISEN PELAAJAN TOIMINTOJEN EFEKTIT =================
+   Muut koneet saavat jo tekijän toimintoäänen ja sen paikan ({t:'pfx'} k 's', netpvp.js). Samasta tapahtumasta tehdään Mega 2+ -koneella täsmälleen ne sirut, pöly ja roiskeet,
+   jotka tekijä näkee itse – ei uusia verkkoviestejä, tavallinen peli ennallaan. (Kaato, kiven hajoaminen, purku, pomot ja nuolet kulkevat jo omissa tapahtumissaan.) */
+const GA_NC={kuparisuoni:0xd9874a,rautasuoni:0x8a4f3c},_gaNr=[];
+function gaSee(o,e){if(MEGA.lvl<2||!o||!e)return;const g=o.f.g.position,Q=Array.isArray(e.q)&&e.q.length===3&&e.q.every(v=>isFinite(+v))&&Math.hypot(+e.q[0]-g.x,+e.q[2]-g.z)<40?e.q:null,c=camera.position;if(dist2(g.x,g.z,c.x,c.z)>3600)return;
+  const ya=o.f.g.rotation.y,fr=d=>[g.x+Math.sin(ya)*d,g.y,g.z+Math.cos(ya)*d],[x,y,z]=Q?Q.map(Number):fr(1.3),k=e.g+'/'+e.ev;
+  if(k==='osumat/osuma_puu')burst(x,y+.2,z,0x8a5a32,5,3);
+  else if(k==='osumat/osuma_kivi'){nodesNear(x,z,1.6,_gaNr);const n=_gaNr.find(q=>GA_NC[q.type]);burst(x,y,z,n?GA_NC[n.type]:0x8f8d86,6,4);}
+  else if(e.g==='maa'){const s=soilAt(x,z);burst(x,y+.1,z,SOIL_C[s==='kallio'?'sora':s]||0x6b4e30,/tasoittaa/.test(e.ev)?5:9,/kaivaa/.test(e.ev)?3.4:2.6);}
+  else if(k==='rakentaminen/asetus')burst(x,y+.5,z,0x8a5a32,6,2);
+  else if(k==='rakentaminen/korjaus')burst(x,y+1,z,0x8a5a32,8,2);
+  else if(k==='lyonnit/torjunta'){const [a,b,d]=fr(.7);burst(a,b+1.2,d,0xffe08a,6,3);}
+  else if(k==='kaytto/juominen'){const d=ITEMS[o.heldId];burst(g.x,g.y+1.2,g.z,d&&d.potion&&d.c?new THREE.Color(d.c).getHex():0x7fc4e8,8,2);}
+  else if(k==='kaytto/vesi_kaato')burst(x,Q?y+.2:y+.7,z,0x7fc4e8,8,1.6);
+  else if(k==='pihka/kaiverrus'){const [a,b,d]=fr(.6);burst(a,b+1.2,d,0x8a5a32,3,2);}
+  else if(k==='onkiminen/loiskahdus'||k==='onkiminen/tarppays'){if(MEGA.lvl>2&&Q&&terrainH(x,z)<water.position.y)gaSplash(x,z,.1);}}
+/* toisen pelaajan (tai isännän) osuma olentoon vieraan koneella: sama veri tai sirut kuin lyöjällä */
+function gaSeeHit(m,d){if(MEGA.lvl<2||!(d>=1)||m.dead||!m.f.g.visible)return;const c=camera.position;if(dist2(m.pos.x,m.pos.z,c.x,c.z)>3600||playTime-(m.gaH??-9)<.12)return;m.gaH=playTime;let q=null,b=36;for(const o of NP.values()){const g=o.f.g.position,s=dist2(g.x,g.z,m.pos.x,m.pos.z);if(s<b){b=s;q=g;}}
+  const l=q?Math.sqrt(b)||1:1,kx=q?(m.pos.x-q.x)/l:0,kz=q?(m.pos.z-q.z)/l:0;bleed(m.pos.x,m.pos.y+Math.min(3,(m.barH||m.def.r*2.4)*.55),m.pos.z,bleedKind(m.type),m.def.r,d,m.dun,kx,kz,5);}

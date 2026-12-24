@@ -229,7 +229,7 @@ function matDropMesh(id){const g=new THREE.Group();   // v2.07 hiekka: pieni kas
 function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
   if(d.potion)return potionMesh(id);
   if(id==='hiekka'||id==='lasi')m=matDropMesh(id);else
-  if(m);else if(d.cat==='shield')m=makeShield(id);else if(d.cat==='armor')m=armorDropMesh(id);else if(DROP3D_CAT.has(d.cat))m=makeHeld(id);
+  if(m);else if(d.cat==='shield')m=makeShield(id);else if(d.cat==='armor'){m=armorDropMesh(id);if(/^nahka|^karhu/.test(id)){m.userData.mgC='esineet';m.userData.mgM=/^karhu/.test(id)?'turkki':'nahka';}}else if(DROP3D_CAT.has(d.cat))m=makeHeld(id);
   else if(/avain$/.test(id))m=keyMesh(id);else m=treasureMesh(id);
   if(!m)return null;m.traverse(o=>{if(o.isMesh)o.castShadow=true;});
   const b=new THREE.Box3().setFromObject(m),sz=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3()),mx=Math.max(sz.x,sz.y,sz.z),k=mx>.8?.8/mx:1;
@@ -241,7 +241,7 @@ function dropModel(id){const d=ITEMS[id];if(!d)return null;let m=null;
 function dropMesh(id){{const m=dropModel(id);if(m)return m;}if(!(typeof SET!=='undefined'&&SET.drop3d!==false)||typeof THREE.CanvasTexture!=='function'){const me=new THREE.Mesh(dropGeo,mat(new THREE.Color(ITEMS[id].c).getHex()));me.castShadow=true;return me;}
   icon(id);let M=_icoMat[id];if(!M){const tx=new THREE.CanvasTexture(ICONC[id]);tx.anisotropy=2;
     M=_icoMat[id]=new THREE.MeshStandardMaterial({map:tx,vertexColors:true,roughness:.75});}
-  const me=new THREE.Mesh(icoExtrude(id),M);me.castShadow=true;me.userData.ico=1;return me;}
+  const me=new THREE.Mesh(icoExtrude(id),M);me.castShadow=true;me.userData.ico=1;if(id==='kupari'||id==='rauta'){me.userData.mgC='esineet';me.userData.mgM='metalli';}return me;}
 /* v3.87 pudotettu esine = kuvakkeen alfasta pursotettu YKSI kappale (ennen 7 kuvatasoa = 7 piirtokutsua, sivulta raot):
    etu- ja takapinta kuvakkeen muotoisina suorakaiderivistöinä + reunapikseleiden sivupalat, joiden väri luetaan samasta
    tekstuurista (UV reunapikselin sisäpuolelle) ja tummennetaan pistevärillä. Ei alphaTestiä → ei välkettä kaukana. Välimuisti lajeittain. */
