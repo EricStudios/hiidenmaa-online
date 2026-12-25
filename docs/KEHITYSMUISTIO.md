@@ -6646,6 +6646,7 @@ liukuvat jäällä. 19. Istutukset ja pellot kasvavat nukkuessa arvonnalla (30 %
   – ideoita, ei vielä tehty. Heiton pituus pidosta – nyt katseen suunta 3–16 m.
 
 #### C. Uusi saari (myöhemmin – älä tee vielä)
+- **Koko suunnitelma: `docs/UUSI_SAARI.md`** (25.12., käyttäjän pyynnöstä, vain suunnitelma): kulku, tekniikka, tallennus, moninpeli, vaiheet, riskit ja 10 kysymystä. Uudet saari-ideat sinne.
 - Nykyiseen karttaan ei isoja muutoksia. **Kalmanvartijan kukistamisen jälkeen alttarille portaali uudelle saarelle**, joka on **3× nykyistä isompi** ja vaihtelee seedin ja
   karttavalinnan mukaan. Uusia biomeita, puita, metsiä, kasvillisuutta, luolia (myös jääluolasto ja tunturijärvet), työpistevariaatioita ja tekemistä; vene ja laituri voivat tulla sinne.
 - **DEV:** portaali auki suoraan / teleporttaus saarelle.

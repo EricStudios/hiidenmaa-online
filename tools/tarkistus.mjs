@@ -404,8 +404,8 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     const pv=SET.biomeBlend;blendApply(0);const raw=terrainColors[soft*3];blendApply(3);const b=Math.abs(terrainColors[hard*3]-TCOL_RAW[hard*3])<1e-6;blendApply(+pv||0);
     const src=renderSettings0.toString()+'';const c=!/\['16','16×'/.test(src)&&/terrFineX'&&v==='8'/.test(src)&&/oletko varma/.test(src);
     return a&&b&&c||`virhe ${a}${b}${c}`;});
-  t('v2.65 silmäpainike: läpinäkyvässä tilassa vain ääriviivat, symbolit ja tekstit (ei pintoja)',()=>{const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText);}catch(e){return [];}}).join(' ');
-    return /#menu\.seeThru \.mView :is\(\.tab/.test(css)&&/background: transparent !important/.test(css)&&/#menu\.seeThru \.mView \.presetBox \.pvFx \{ display: none/.test(css)||'virhe';});
+  t('v2.65 silmäpainike: läpinäkyvässä tilassa vain ääriviivat, symbolit ja tekstit (ei pintoja)',()=>{/* Chromium 159 kirjoittaa transparent → none (KORJAUKSET 324) */const css=[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules].map(r=>r.cssText);}catch(e){return [];}}).join(' ');
+    return /#menu\.seeThru \.mView :is\(\.tab/.test(css)&&/#menu\.seeThru \.mView :is\(\.tab, \.tab\.on[^{]*\{ background: (transparent|none) !important/.test(css)&&/#menu\.seeThru \.mView \.presetBox \.pvFx \{ display: none/.test(css)||'virhe';});
   t('v2.65 Extra: sammuta kaikki automaattiset grafiikkasäädöt (autoOn aina false, autoQuality ei aja, testin esiasetus ohitetaan)',()=>{
     const a=SET_DEF.noAuto===false&&SET_PAGES.xgfx[0]==='noAuto';const pv=[SET.noAuto,SET.autoAll,SET.autoRes,AUTO.res];SET.autoAll=true;SET.autoRes=true;SET.noAuto=true;
     const b=['res','fx','dist','q'].every(k=>!autoOn(k));AUTO.res=2;applyGfx();const c=AUTO.res===0;[SET.noAuto,SET.autoAll,SET.autoRes]=pv;AUTO.res=pv[3];applyGfx();

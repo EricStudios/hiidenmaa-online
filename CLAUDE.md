@@ -1,6 +1,6 @@
 # Hiidenmaa Online – ohjeet Claudelle
 
-**Tämä on moninpeliversio** (`EricStudios/hiidenmaa-online`, kopio yksinpelistä v4.42 = 1.0). Suunnitelma ja vaiheet: `docs/MONINPELI.md` – lue se aina ensin (avoimet tehtävät: kohta "AVOIMET"). Verkkokoodi omiin tiedostoihin (`js/net*.js`); kun `NET.mode==='off'`, peli toimii täsmälleen kuin yksinpeli. Käyttäjän ohje: `docs/ALOITUSOHJE.md`. README on oma julkaisusivu (pääkuva `docs/kuvat/online-yhdessa.jpg`, ei ominaisuuslistoja). Kuvakkeet `icons/` petrooli riimu + maapallo, välilehdellä `favicon.ico`: 16–24 px pelkkä oranssi H ilman ympyrää (`drawH`), 32–256 px pyöreä oranssi + maapallo (`tools/favicon.py`).
+**Tämä on moninpeliversio** (`EricStudios/hiidenmaa-online`, kopio yksinpelistä v4.42 = 1.0). Suunnitelma ja vaiheet: `docs/MONINPELI.md` – lue se aina ensin (avoimet tehtävät: kohta "AVOIMET"). Verkkokoodi omiin tiedostoihin (`js/net*.js`); kun `NET.mode==='off'`, peli toimii täsmälleen kuin yksinpeli. Käyttäjän ohje: `docs/ALOITUSOHJE.md`. Toinen saari = vain suunnitelma `docs/UUSI_SAARI.md` (ei toteuteta ennen käyttäjän pyyntöä). README on oma julkaisusivu (pääkuva `docs/kuvat/online-yhdessa.jpg`, ei ominaisuuslistoja). Kuvakkeet `icons/` petrooli riimu + maapallo, välilehdellä `favicon.ico`: 16–24 px pelkkä oranssi H ilman ympyrää (`drawH`), 32–256 px pyöreä oranssi + maapallo (`tools/favicon.py`).
 
 Hiidenmaa on selaimessa toimiva 3D-selviytymispeli: viikinkihenkinen saari, keräily, valmistus,
 rakentaminen, taistelu, luolasto ja yksi pomo. Valheim on inspiraatio, mutta peli on oma teos:

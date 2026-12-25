@@ -1965,3 +1965,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Ratkaisu:** `netBusy(s,dim)` (net.js) lähettää ennen latausta `{t:'bz'}`, ja muut odottavat ilmoitetun ajan (katkosvahti `netWatch`, poissa-tila `nawTick`). `dim`: ulottuvuuteen siirtyvä vieras on suojassa, kunnes hänen pelinsä taas vastaa. Tavallinen raja on nyt 20 s.
 - **Testi:** `tools/nettauko.mjs` jumittaa kummankin koneen 15 s ilman ilmoitusta ja 24 s ilmoituksen jälkeen ja siirtää vieraan ulottuvuuteen.
 - **Muista:** uusi pitkä lataus pelin aikana → `netBusy` juuri ennen sitä.
+
+## 324. Tarkistus näytti silmäpainikkeen rikkinäiseksi, vaikka peli toimi (25.12., Chromium 159)
+- **Oire:** `tarkistus.mjs` antoi yhden virheen riviltä "v2.65 silmäpainike". Pelin koodi ei ollut muuttunut.
+- **Syy:** rivi vertaa selaimen palauttamaa css-tekstiä. Uusi Chromium kirjoittaa säännön `background:transparent` muodossa `background: none`. Merkitys on sama.
+- **Ratkaisu:** rivi hyväksyy molemmat muodot ja tarkistaa nyt juuri painikkeiden säännön, ei mitä tahansa css:n kohtaa.
+- **Muista:** `cssText` riippuu selaimen versiosta. Käytä uusissa riveissä `getComputedStyle`a tai lue tiedoston teksti suoraan.
