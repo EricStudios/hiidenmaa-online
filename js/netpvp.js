@@ -63,7 +63,7 @@ function pvSend(o,dmg,dt,kx,kz,kb,fr,ar){const p=o.f.g.position,l=Math.hypot(kx,
 function netPvpData(pid,d){if(d.t==='pfx'){const T=NMOB.tg.get(pid);if(T&&Array.isArray(d.l))pvRelay(pid,T.pos,d.l.slice(0,12));return true;}
   if(d.t!=='pv')return false;const T=NMOB.tg.get(pid),g=NET.conns.get(pid);if((typeof ncoPvpOff==='function'&&ncoPvpOff())||!T||T.dead||!g||!nwFin(+d.d,+d.kx,+d.kz,+d.kb))return true;
   const now=performance.now()/1000;T.ptok=Math.min(PV_RATE,(T.ptok??PV_RATE)+(now-(T.ptokT||now))*PV_RATE);T.ptokT=now;if(T.ptok<1)return true;T.ptok-=1;
-  const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
+  const U=d.to===NET.id?P:NMOB.tg.get(d.to);if(!U||U.dead||U!==P&&netBusyProt(NET.conns.get(d.to))||(U===P?netDim():U.dim||'')!==(T.dim||''))return true;   /* v4.52 sama tila (ulkona / luolasto / ulottuvuus) */const dd=Math.hypot(U.pos.x-T.pos.x,U.pos.z-T.pos.z);
   if(d.ar?!(now-T.shotT<NM_SHOT_T&&dd<NM_ARROW_R):dd>NM_MELEE_R)return true;
   pvDeliver(pid,g.name,T.pos.x,T.pos.z,{to:d.to,d:clamp(+d.d,0,PV_DMG_MAX),dt:String(d.dt||'blunt').slice(0,8),kx:+d.kx,kz:+d.kz,kb:clamp(+d.kb,0,80),fr:d.fr?1:0});return true;}
 function pvDeliver(by,name,x,z,e){if(typeof nawAway==='function'&&nawAway(e.to)){nawHit(e.to,clamp(+e.d,0,PV_DMG_MAX),{pv:1,k:'pvp',by,n:name,x,z,kb:clamp(+e.kb||0,0,80)*PV_KB_K,c:e.dt==='blunt'?'murskaus':e.dt==='pierce'?'nuoli':'isku'});return;}   /* v4.62 poissa */const o=Object.assign({t:'pvh',by,n:name,x:nwR(x),z:nwR(z)},e);if(e.to===NET.id)netPvpApply(o);else nwTo(e.to,o);}

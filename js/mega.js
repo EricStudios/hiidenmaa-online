@@ -170,27 +170,27 @@ function mgFall(type){return megaLvl()?mgGeo(type,'fall'):null;}
    Tarkin puumalli MG_HI_D sijasta 14 m:n sisällä, kuvan puskurit enintään MG_PH_W pistettä leveät (muisti). Muilla laitteilla ennallaan. */
 const MG_PH_W=1440,mgPh=()=>MEGA.lvl>=3&&typeof MOB!=='undefined'&&MOB.on===true;
 /* v4.76–4.78 LISÄOPTIMOINTI (käyttäjä: "kaikki maksimilla ja siihen extraoptimointia, monta asteikkoa, ei saa pilata ulkonäköä eikä sammuttaa mitään osa-aluetta kokonaan").
-   SET.mgOpt 0 täysi laatu (oletus) … 6 kevyin (nimet megamenu.js MGO_N; v4.78 kaksi uutta kevyintä astetta). Osa-alueen oma aste SET.mgo* (−1 = seuraa pääastetta). SÄÄNTÖ: mikään aste ei sammuta tehostetta,
+   SET.mgOpt 0 ei optimointia (oletus) … 6 suurin (nimet megamenu.js MGO_N; v4.78 kaksi uutta kevyintä astetta). Osa-alueen oma aste SET.mgo* (−1 = seuraa pääastetta). SÄÄNTÖ: mikään aste ei sammuta tehostetta,
    vain tarkkuus, etäisyys, määrä ja päivitystahti vähenevät. Vaikuttaa vain, kun Mega on päällä – vain kuvaan. Uusi raskas efekti → rivi molempiin tauluihin ja MGO_A:han, luku aina mgV('…').
    v4.78 ESIASETUS MUKAAN: alhainen esiasetus lisää asteen osan (mgPre: Low 1 … Medium .4, High+ ja Ultra 0), luvut liukuvat asteiden välillä. YHTEENSOPIVUUS: MGO_MIN pitää yhdistelmän järkevänä
    (esim. Low 55 % × kevyin aste ei tee kuvasta sumeaa eikä piirtoetäisyydestä alle 55 m).
    W/K kuvan leveys / osuus, U terävöitys pienennettyyn kuvaan, H tarkimpien puiden etäisyys, T kuvioiden etäisyys, L puumallin raja, F näkyvyys, R/C kasvien säde ja ruutu, P hiukkasten määrä,
    B muurien syvyysaskeleet, D nurkkavarjojen ja säteiden jakaja, V peilikuvan jakaja, N varjon ja peilikuvan päivitys joka N. kuvassa, S varjokartan enimmäiskoko, X puu pois, kun siitä näkyy muiden puiden takaa alle tämän,
    Y kaukaisten lehtien pehmeys. CAP = puhelin asteilla 3–6: 30 kuvaa sekunnissa. */
-const MGO={W:[1440,1120,960,800,660,560,480],K:[1,.88,.78,.68,.6,.54,.48],U:[.22,.26,.3,.34,.38,.42,.45],H:[14,11,8.5,6.5,5,4,3],T:[1,.75,.55,.42,.35,.28,.22],L:[1,1,.9,.75,.6,.45,.35],F:[1,1,1,.9,.8,.72,.64],R:[11,9,7.5,6.5,5.5,4.6,3.8],C:[1.1,1.25,1.5,1.7,1.9,2.1,2.3],P:[1,.7,.5,.35,.25,.2,.16],B:[9,7,6,5,4,3,3],D:[2,2,3,4,4,5,6],V:[2,4,4,5,6,7,8],N:[1,1,2,3,4,5,6],S:[8192,4096,2048,2048,1024,1024,1024],X:[.06,.08,.11,.15,.2,.25,.3],Y:[.6,.8,1,1.2,1.5,1.8,2],CAP:30};
-const MGOD={K:[1,.9,.8,.7,.58,.5,.43],U:[.22,.27,.32,.37,.42,.46,.5],H:[26,21,16,12,8,6,4],T:[1,.85,.7,.55,.42,.32,.24],L:[1,.85,.7,.55,.42,.33,.26],F:[1,1,.95,.85,.72,.62,.54],R:[20,17.5,15,12.5,10,8,6.5],C:[.72,.8,.9,1.04,1.25,1.5,1.75],P:[1,.8,.62,.45,.3,.22,.16],B:[18,14,11,8,6,5,4],D:[2,2,3,4,4,5,6],V:[2,3,3,4,5,6,7],N:[1,1,2,3,4,5,6],S:[8192,6144,4096,3072,2048,1536,1024],X:[.03,.05,.08,.12,.17,.22,.28],Y:[.4,.6,.8,1,1.3,1.6,2]};
+const MGO={W:[1440,1120,960,800,660,560,480],K:[1,.88,.78,.68,.6,.54,.48],U:[.22,.26,.3,.34,.38,.42,.45],H:[14,11,8.5,6.5,5,4,3],T:[1,.75,.55,.42,.35,.28,.22],L:[1,1,.9,.75,.6,.45,.35],F:[1,1,1,.9,.8,.72,.64],R:[18,15.5,13,11,9,7.5,6],C:[1.1,1.25,1.5,1.7,1.9,2.1,2.3],P:[1,.7,.5,.35,.25,.2,.16],B:[9,7,6,5,4,3,3],D:[2,2,3,4,4,5,6],V:[2,4,4,5,6,7,8],N:[1,1,2,3,4,5,6],S:[8192,4096,2048,2048,1024,1024,1024],X:[.06,.08,.11,.15,.2,.25,.3],Y:[.6,.8,1,1.2,1.5,1.8,2],CAP:30};
+const MGOD={K:[1,.9,.8,.7,.58,.5,.43],U:[.22,.27,.32,.37,.42,.46,.5],H:[26,21,16,12,8,6,4],T:[1,.85,.7,.55,.42,.32,.24],L:[1,.85,.7,.55,.42,.33,.26],F:[1,1,.95,.85,.72,.62,.54],R:[30,26,22,18.5,15,12,9.5],C:[.72,.8,.9,1.04,1.25,1.5,1.75],P:[1,.8,.62,.45,.3,.22,.16],B:[18,14,11,8,6,5,4],D:[2,2,3,4,4,5,6],V:[2,3,3,4,5,6,7],N:[1,1,2,3,4,5,6],S:[8192,6144,4096,3072,2048,1536,1024],X:[.03,.05,.08,.12,.17,.22,.28],Y:[.4,.6,.8,1,1.3,1.6,2]};
 /* osa-alueet: [asetus, otsikko, selite] */
 const MGO_K=[['mgoRes','Kuvan tarkkuus','vaikuttaa eniten'],['mgoDist','Metsä ja etäisyydet','kaukaiset puut ja pinnat kevyemmin'],['mgoVeg','Heinä ja aluskasvit','kuinka laajalle ja kuinka tiheään'],['mgoPart','Hiukkaset ja liekit','määrä kerralla'],['mgoLight','Varjot, säteet ja peilikuva','tarkkuus ja päivitystahti']];
 const MGO_A={W:0,K:0,U:0,H:1,T:1,L:1,F:1,X:1,Y:1,R:2,C:2,P:3,B:4,D:4,V:4,N:4,S:4},MGO_MAX=6,MGO_INT={B:1,D:1,V:1,N:1,S:1,W:1};
 const mgMob=()=>typeof MOB!=='undefined'&&MOB.on===true;
 /* aste: a = osa-alueen numero (ilman = pääaste). mgOpOwn = jokin osa-alue poikkeaa pääasteesta */
-const mgOpSet=a=>{const v=a==null?-1:SET[MGO_K[a][0]];return clamp(v==null||v<0?SET.mgOpt|0:v|0,0,MGO_MAX);},mgOp=a=>megaLvl()>=1?mgOpSet(a):0,mgOpOwn=()=>MGO_K.some((k,a)=>mgOpSet(a)!==mgOpSet());
+const mgOpSet=(a,S=SET)=>{const v=a==null?-1:S[MGO_K[a][0]];return clamp(v==null||v<0?S.mgOpt|0:v|0,0,MGO_MAX);},mgOp=a=>megaLvl()>=1?mgOpSet(a):0,mgOpOwn=()=>MGO_K.some((k,a)=>mgOpSet(a)!==mgOpSet());
 /* v4.78 esiasetuksen lisäkevennys 0–1 piirtoetäisyydestä (kuuluu jokaiseen esiasetukseen ja toimii myös omilla asetuksilla) */
-const mgPre=()=>NOPT.on?0:clamp((300-(+SET.renderDist||165))/240,0,1);
+const mgPre=(S=SET)=>NOPT.on?0:clamp((300-(+S.renderDist||165))/240,0,1);
 /* arvo asteella s (liukuva väli): kokonaisluvut astetta kohti, muut suhteellisesti */
 function mgAt(k,s){const A=(mgMob()?MGO:MGOD)[k],i=Math.min(MGO_MAX,Math.floor(s)),f=s-i;if(f<=0||i>=MGO_MAX)return A[i];return MGO_INT[k]?A[f>=.5?i+1:i]:A[i]+(A[i+1]-A[i])*f;}
-const MGO_MIN={K:()=>.42/Math.min(1,+SET.res||1),F:()=>55/(+SET.renderDist||165),P:()=>.1/Math.max(.1,+SET.particles||1)};
-function mgV(k){const l=megaLvl(),s=l<1?0:Math.min(MGO_MAX,mgOpSet(MGO_A[k])+(l<1?0:mgPre()*.8)),v=mgAt(k,s),m=MGO_MIN[k];return m&&l>=1?Math.max(v,Math.min(1,m())):v;}
+const MGO_MIN={K:S=>.42/Math.min(1,+S.res||1),F:S=>55/(+S.renderDist||165),P:S=>.1/Math.max(.1,+S.particles||1)};   /* S, l: rasitusmittari laskee saman kaavan muillekin asetuksille (settings.js gfxCost) */
+function mgV(k,S=SET,l=megaLvl()){const s=l<1?0:Math.min(MGO_MAX,mgOpSet(MGO_A[k],S)+mgPre(S)*.8),v=mgAt(k,s),m=MGO_MIN[k];return m&&l>=1?Math.max(v,Math.min(1,m(S))):v;}
 const mgCapped=()=>mgMob()&&mgOp()>=3;
 /* pääaste vie kaikki osa-alueet samaan; a = vain yksi osa-alue */
 function mgOptSet(v,a){v=clamp(v|0,0,MGO_MAX);if(a==null){SET.mgOpt=v;for(const [k] of MGO_K)SET[k]=-1;}else SET[MGO_K[a][0]]=v===mgOpSet()?-1:v;saveSet();if(typeof GO!=='undefined')GO.dirty=true;applyGfx();}
@@ -211,6 +211,8 @@ function mgShadows(on){for(const t of SH_TYPES)for(const k of ['near','fire']){c
 /* ---- kaikki muut kohteet: kohtaus käydään läpi vähitellen, uudet kohteet noin 0,5 s välein ---- */
 const mgSkipM=m=>!m||Array.isArray(m)||!m.isMeshStandardMaterial&&!m.isMeshLambertMaterial&&(!m.isMeshBasicMaterial||m.transparent);
 function mgSkip(o){return !o.isMesh||o.isInstancedMesh||o===terrainMesh||o.userData.merged||o.userData.bmerged||o.userData.shp||o.userData.chunk||mgSkipM(o.material)||!o.geometry||MG_BACK.has(o.geometry)||o.material===FT_MAT||o.material.transparent&&o.geometry.type==='BufferGeometry';}
+/* v4.79 taso odottaa vielä pintojaan (mgTexStart): mitään ei tarkenneta välitason malleilla. Muuten osa kohteista jäisi pysyvästi väärän tason malliin, kun Giga valitaan kesken pelin (KORJAUKSET 322) */
+const mgWait=()=>MEGA.lvl<megaLvl();
 function mgScan(){MEGA.sn++;const lv=MEGA.lvl,fl=gigaOn('gigaObj')&&typeof gflSee==='function';scene.traverse(o=>{if(!o.isMesh)return;if(fl)gflSee(o);if(lv&&!MATH_done(o.material))MEGA.q.push(o);else if(lv>1&&o.material.isMeshStandardMaterial&&!mgTagged(o))MEGA.q.push(o);else if(lv&&!mgSkip(o)&&MG_FWD.get(o.geometry)!==null)MEGA.q.push(o);});}
 const MATH_done=m=>Array.isArray(m)||!m.isMeshStandardMaterial||MEGA.mats.has(m);
 /* yksi osa tarkaksi: materiaali, muoto ja kuvio. true = muoto vaihtui. Myös hahmon vaihdon esikatselu (look.js) */
@@ -361,11 +363,13 @@ function mgInj(kind,giga){const bkK=kind==='bk',F=a=>'float['+a.length+']('+a.ma
   ${gv?GV_FRG:''}
   ${TILE_GLSL}${terr?'\n'+MG_GRASS:''}${giga?'\n'+MG_RIP:''}${bk?'\n'+GK_GLSL:''}
   /* v4.76 optimointi: kohta, jonka paino on nolla, jätetään lukematta (sama kuva). Koordinaatit lasketaan aina ennen haaraa, jotta näytönohjain osaa valita tarkkuustason. */
-  vec4 mgS2(vec2 u,vec2 v,float l,float k){vec4 a=vec4(0.),b=vec4(0.);k=k<.004?0.:k>.996?1.:k;vec3 p=vec3(u,l),q=vec3(v,l);if(k<1.)a=texture(tMg,p);if(k>0.)b=texture(tMg,q);return mix(a,b,k);}
+  float mFb=0.;
+  vec4 mgS2(vec2 u,vec2 v,float l,float k){vec4 a=vec4(0.),b=vec4(0.);k=k<.004?0.:k>.996?1.:k;vec3 p=vec3(u,l),q=vec3(v,l);if(k<1.)a=texture(tMg,p,mFb);if(k>0.)b=texture(tMg,q,mFb);return mix(a,b,k);}
   vec4 mgS(vec2 u,float l){return mgS2(u,u*.83+vec2(.37+l*.13,.71),l,tlK(u*2.+l*3.1));}
   vec4 mgTri(vec3 p,vec3 w,float l,out vec3 d){vec4 a=vec4(.5),b=vec4(.5),c=vec4(.5);w=max(w-.012,vec3(0.));w/=w.x+w.y+w.z;vec2 o=vec2(.37+l*.13,.71),x1=p.zy,x2=x1*.83+o,y1=p.xz,y2=y1*.83+o,z1=p.xy,z2=z1*.83+o;if(w.x>0.)a=mgS2(x1,x2,l,tlK(x1*2.+l*3.1));if(w.y>0.)b=mgS2(y1,y2,l,tlK(y1*2.+l*3.1));if(w.z>0.)c=mgS2(z1,z2,l,tlK(z1*2.+l*3.1));d=w.x*vec3(0.,a.g-.5,a.r-.5)+w.y*vec3(b.r-.5,0.,b.g-.5)+w.z*vec3(c.r-.5,c.g-.5,0.);return a*w.x+b*w.y+c*w.z;}`)
    .replace('#include <alphamap_fragment>',`${gv?GV_BARK+GV_CUT:''}
-  vec4 mT=vec4(.5);vec3 mD=vec3(0.),mTn=vec3(0.,1.,0.);float mK=1.,mLeaf=0.,mUp=mgU,mPu=0.,mGl=0.,mMs=0.,mW=0.,mSh=0.,mRu=0.,mMe=0.,mPr=0.;{vec3 mC=diffuseColor.rgb;${terr?`mTn=texture2D(tMgN,((mgP.xz+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).rgb;mTn=normalize(vec3(mTn.r*2.-1.,mTn.g,mTn.b*2.-1.));mUp=mTn.y;`:''}float mF=(1.-smoothstep(uTexD*.6,uTexD,length(vViewPosition)))*step(-.5,vMgK);mW=mF;if(vMgK>-.5){${base}${bk?gkPick(pick)+'if(false){':`if(mF>.004){${pick}
+  vec4 mT=vec4(.5);vec3 mD=vec3(0.),mTn=vec3(0.,1.,0.);float mK=1.,mLeaf=0.,mUp=mgU,mPu=0.,mGl=0.,mMs=0.,mW=0.,mSh=0.,mRu=0.,mMe=0.,mPr=0.;{vec3 mC=diffuseColor.rgb;${terr?`mTn=texture2D(tMgN,((mgP.xz+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).rgb;mTn=normalize(vec3(mTn.r*2.-1.,mTn.g,mTn.b*2.-1.));mUp=mTn.y;`:''}/* v4.79 käyttäjä (Low + Giga: "outo ympyrä"): kuvio ei lopu renkaaseen – pitkä pehmeä liuku, jonka raja aaltoilee maastossa ja jossa kuvio sumenee ennen katoamistaan (mFb, mgS2) */
+     float mFd=length(vViewPosition)*(1.+.16*sin(mgP.x*.21+sin(mgP.z*.13)*1.7)*sin(mgP.z*.19+1.3)),mFq=clamp((mFd/uTexD-.45)/1.35,0.,1.),mF=(1.-mFq*mFq*(3.-2.*mFq))*step(-.5,vMgK);mFb=mFq*3.2;mW=mF;if(vMgK>-.5){${base}${bk?gkPick(pick)+'if(false){':`if(mF>.004){${pick}
      diffuseColor.rgb*=1.+(mT.b*2.-1.)*mK*mF;mD*=mF;`}
      ${giga&&stat&&kind!==5?`#if defined(USE_INSTANCING)||${kind==='vc'?0:1}
        {float n=texture(tMg,vec3(mgP.xz*.11,4.)).b+texture(tMg,vec3(mgP.xy*.23,3.)).b-1.;mMs=smoothstep(.45,.95,mUp+n*1.1)*(1.-mLeaf)*(1.-mMe)*.6;vec4 g=texture(tMg,vec3(mgP.xz*1.7,3.));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.23,.1)*(.45+g.b*1.1),mMs);mD=mix(mD,vec3(g.r-.5,0.,g.g-.5)*1.6,mMs)*mF;}
@@ -466,11 +470,11 @@ function megaTryMark(on){try{if(on)localStorage.setItem(MG_TRY,'1');else localSt
 addEventListener('pagehide',()=>megaTryMark(false));   /* tavallinen sulkeminen ei ole kaatuminen */
 function megaTick(dt){if(MEGA.note&&state==='play'){MEGA.note=0;msg('Mega-grafiikka laitettiin pois: peli ei käynnistynyt sillä kunnolla.');}
   if(typeof skTick==='function')skTick();if(typeof goTick==='function')goTick();if(!MEGA.lvl)return;if(state==='play'&&MEGA.okT>=0){if(!MEGA.okT)megaTryMark(true);MEGA.okT+=dt;if(MEGA.okT>MG_TRY_T){MEGA.okT=-1;megaTryMark(false);}}
-  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();if(mgPh())MEGA.q.sort((a,b)=>mgCamD(b)-mgCamD(a));}if(MEGA.q.length)mgStep(mgPh()?clamp((performance.now()-MEGA.ft)*.1,4,14):performance.now()-MEGA.t0<4000?10:3);MEGA.ft=performance.now();mgChunksT();
+  MEGA.scanT-=dt;if(MEGA.scanT<=0&&!MEGA.q.length&&!mgWait()){MEGA.scanT=.5;mgScan();if(mgPh())MEGA.q.sort((a,b)=>mgCamD(b)-mgCamD(a));}if(MEGA.q.length)mgStep(mgPh()?clamp((performance.now()-MEGA.ft)*.1,4,14):performance.now()-MEGA.t0<4000?10:3);MEGA.ft=performance.now();mgChunksT();
   if(MEGA.lvl>=2){mgTerrN();MGU.uMgT.value=playTime;MGU.uGvB.value=mgV('Y');MGU.uMgWet.value=lerp(MGU.uMgWet.value,P.inDun||typeof wRain==='undefined'?0:clamp(wRain,0,1),kExp(.25,dt));{const d=P.inDun,T=MGU.uMgTop.value,H=MGU.uMgHor.value;if(d){H.copy(scene.fog.color).multiplyScalar(.35);T.copy(H).multiplyScalar(.6);}else{T.copy(SKY_U.uTop.value).multiplyScalar(.85);H.copy(SKY_U.uHor.value).multiplyScalar(.8);}MGU.uMgGnd.value.copy(H).multiplyScalar(.3);}
   if(typeof mfxTickM==='function')mfxTickM(dt);}if(typeof gfTick==='function')gfTick(dt);}
 /* v4.79 TAUSTATYÖ, KUN 3D:TÄ EI PIIRRETÄ (valikko, asetukset, tauko, latausruutu): valittu taso alkaa valmistua heti asetuksen vaihdosta eikä vasta pelissä. main.js frame ja ldMega kutsuvat */
-function megaBg(ms,dt){if(!megaLvl())return;const t0=performance.now(),L=k=>performance.now()-t0<ms*k;if(typeof skTick==='function')skTick(ms*.45);if(!MEGA.lvl)return;MEGA.scanT-=dt||.05;if(MEGA.scanT<=0&&!MEGA.q.length){MEGA.scanT=.5;mgScan();}
+function megaBg(ms,dt){if(!megaLvl())return;const t0=performance.now(),L=k=>performance.now()-t0<ms*k;if(typeof skTick==='function')skTick(ms*.45);if(!MEGA.lvl)return;MEGA.scanT-=dt||.05;if(MEGA.scanT<=0&&!MEGA.q.length&&!mgWait()){MEGA.scanT=.5;mgScan();}
   if(MEGA.q.length){mgStep(Math.max(1,ms*.8-(performance.now()-t0)));if(!MEGA.q.length&&typeof pause3dDirty!=='undefined')pause3dDirty=true;}if(mfUse()){if(MFO.lv!==MEGA.lvl){MFO.lv=MEGA.lvl;MFO.pre=null;}do mfPre();while(MFO.pre.length&&L(.9));}if(started&&typeof goTick==='function'){do goTick();while(GO.gen&&L(1));}}
 /* valmistelun tila 0–1 (1 = valmis): pinnat, olentomallit, puumallit ja kohteet */
 function megaDone(){const l=megaLvl();if(!l)return 1;const k=[];if(l>=2)k.push([MGT.tex?1:MGT.done/MG_LN,3]);k.push([MEGA.lvl<l?0:1,1],[1-clamp(MEGA.q.length/600,0,1),2]);if(MEGA.lvl>=3&&SKM.on&&gigaOn('gigaMobs'))k.push([1-skLeft()/SK_ORD.length,4]);else if(l>=3&&SET.gigaMobs!==false)k.push([0,4]);if(mfUse())k.push([MFO.pre?1-clamp(MFO.pre.length/40,0,1):0,2]);let a=0,b=0;for(const [v,w] of k){a+=v*w;b+=w;}return a/b;}

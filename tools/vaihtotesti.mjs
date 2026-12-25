@@ -1,0 +1,25 @@
+// v4.79 VAIHTOTESTI: sama grafiikka-asetus suoraan ladattuna ja kesken pelin satunnaisesti vaihtelemalla → täsmälleen sama näkymä (muodot, pinnat, varjostimet; KORJAUKSET 322).
+// Käyttö: palvelin portissa 8977, sitten  THREE=<three.min.js> node tools/vaihtotesti.mjs [ug lg um lm u l]  (u/l = Ultra/Low, g = Giga, m = Mega-tekstuurit; voi ajaa rinnakkain). Tulostaa "VAIHTO OK".
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+let bad=0;const T={ug:[7,3],lg:[0,3],u:[7,0],l:[0,0],um:[7,2],lm:[0,2]};
+const one=async(k)=>{const q=await(await b.newContext({viewport:{width:240,height:140}})).newPage(),E=[];q.on('pageerror',e=>E.push(e.message));q.on('console',m=>m.type()==='error'&&!/ERR_|Failed to load/.test(m.text())&&E.push(m.text().slice(0,200)));
+ await q.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');});
+ await q.route('**/three.min.js',r=>r.fulfill({path:process.env.THREE,contentType:'application/javascript'}));await q.route('**/fonts.googleapis.com/**',r=>r.abort());await q.goto('http://localhost:'+(process.env.PORT||8977)+'/index.html');await q.waitForFunction('window.__game',null,{timeout:120000});
+ const r=await q.evaluate(async([k,T])=>{const W=ms=>new Promise(r=>setTimeout(r,ms)),X=n=>{const [p,L]=T[n];applyPreset(p);SET.autoAll=false;SET.mega=L>0;SET.megaTex=L>1;SET.giga=L>2;applyGfx();};
+  X(k);for(const i of ['loadScr','splash','mobGate']){const l=document.getElementById(i);if(l)l.remove();}newGame();startPlay();mbgShow(false);TUT.hold=0;DEVF.god=1;state='play';spawnFor=()=>{};for(const m of [...mobs])mobRemove(m);
+  let a=0;for(const t of ['karju','hirvi','peura','hiisi','susi','karhu','kalmo']){a+=.9;const m=spawnMob(t,P.pos.x+Math.sin(a)*7,P.pos.z+Math.cos(a)*7,{noBorn:1});if(m)m.devSpawn=true;}
+  invAdd('kirves',1);const u0=update;let fz=false;const x0=P.pos.clone();update=dt=>{dayT=.42;weather.cur='selkea';weather.until=1e9;P.pos.copy(x0);P.vel.set(0,0,0);if(!fz)u0(dt);};updateMobs=()=>{};
+  const RR=renderer.render;renderer.render=()=>{};const GR=gigaRender;gigaRender=()=>true;if(typeof fxRender==='function')fxRender=()=>true;
+  const sett=async()=>{const t0=performance.now();let n=0;while(performance.now()-t0<30000){await W(100);const d=megaDone()>=1&&MEGA.lvl===megaLvl()&&!MEGA.q.length;n=d?n+1:0;if(n>25)break;}return n>25;};
+  const kuva=()=>{const m=new Map(),add=s=>m.set(s,(m.get(s)||0)+1),H=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return h;};
+    const nimi=o=>{for(let p=o;p&&p!==scene;p=p.parent){const mm=mobs.find(q=>q.f&&q.f.g===p);if(mm)return 'olento:'+mm.type;if(P&&typeof player!=='undefined'&&p===player.g)return 'pelaaja';if(p.userData.mgC)return p.userData.mgC;if(p.userData.k||p.name)return p.name||p.userData.k;}return '-';};
+    scene.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position||!o.material)return;let v=true;for(let p=o;p;p=p.parent)if(!p.visible)v=false;if(!v)return;const g=o.geometry,M=[].concat(o.material)[0];
+      add([nimi(o),o.isInstancedMesh?'I':'',g.attributes.position.count,g.index?g.index.count:0,Object.keys(g.attributes).length,M.type,M.color?M.color.getHexString():'',M.map&&M.map.image?M.map.image.width:'',M.transparent?'t':'',M.visible?'':'piilo',H(String(M.onBeforeCompile)),(M.customProgramCacheKey?H(String(M.customProgramCacheKey())):''),o.castShadow?'c':'',o.receiveShadow?'r':''].join(','));});
+    const S={pr:renderer.getPixelRatio(),fog:scene.fog&&Math.round(scene.fog.far),sh:renderer.shadowMap.enabled,sm:sun.shadow.map&&sun.shadow.map.width,far:camera.far,surf:typeof SURF!=='undefined'&&SURF.on,tex:typeof MGT!=='undefined'&&!!MGT.tex,tn:typeof TEXN!=='undefined'?TEXN:0};for(const kk in S)add('ASETUS '+kk+'='+S[kk]);return m;};
+  const s1=await sett();const A=kuva(),out={k,s1,n:A.size};
+  const J=k==='l'||k==='u'?['ug','l','u','lg']:['l','u','lg','ug','um'];for(const n of J.concat([k])){X(n);await W(n===k?50:Math.random()*2500);}
+  /* sama uudelleen valikon kautta (3D ei piirry) */const s2=await sett();await W(1500);const B=kuva(),d=[];for(const [x,n] of A)if((B.get(x)||0)!==n)d.push('-'+n+'/'+(B.get(x)||0)+' '+x);for(const [x,n] of B)if(!A.has(x))d.push('+'+n+' '+x);out.s2=s2;out.d=d.length;out.L=d;return out;},[k,T]);
+ const L=r.L.filter(x=>!/MeshLambertMaterial|ASETUS tex=/.test(x));   /* pilvet liikkuvat, valmis tekstuuri saa jäädä muistiin */
+ if(L.length||!r.s2||E.length||r.n<100){bad++;console.log('XX  '+k+(r.s2?'':' ei valmistunut'),L.length,L.slice(0,6),E.slice(0,3));}else console.log('OK  '+k+': '+r.n+' eri kohdetta samat');};
+await Promise.all((process.argv.slice(2).length?process.argv.slice(2):Object.keys(T)).map(k=>one(k).catch(e=>{bad++;console.log('XX  '+k,e.message.slice(0,300));})));await b.close();console.log(bad?'VIRHEITÄ: '+bad:'VAIHTO OK');process.exit(bad?1:0);

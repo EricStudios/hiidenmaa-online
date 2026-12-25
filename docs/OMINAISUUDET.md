@@ -470,7 +470,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Muut pelaajat** näkyvät hahmoina nimikyltin kanssa (kädessä oleva esine ja panssari, kävely/juoksu/kyykky/hyppy/uinti), liike pehmeästi (100 ms puskuri).
   Vain samassa paikassa (ulkona / sama ulottuvuus). Liittyminen ja poistuminen ilmoitetaan chatissa. Isännän lopettaessa vieras palaa valikkoon.
 - **Eri versio** estää liittymisen ("Eri versio: isännällä X, sinulla Y. Päivittäkää sivu molemmat."). Väärä koodi: "Peliä ei löytynyt koodilla …".
-  Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 10 s:ssa.
+  Yhteys ei auennut 15 s:ssa → "Yhteys ei auennut – kokeilkaa samaa wifiä tai toista verkkoa." Katkos tunnistetaan 20 s:ssa (v4.79).
 - **Chat (v4.45):** Enter avaa (vaihdettavissa), Enter lähettää, Esc sulkee; puhelimella Lisää › Chat. Viesti enintään 100 merkkiä. Rivit vasemmalla häipyvät
   10 s:ssa; avattuna näkyy historia (v4.63: enintään 20 viestiä, vanhin pois ensin; tietokoneella hiiren rulla vierittää). v4.63: Tab sulkee
   kentässä; jos kenttä on menettänyt fokuksen, Esc, P, Tab ja valikkonäppäimet sulkevat chatin, samoin paneelin tai valikon avaus. 10 s liittymisen jälkeen ilmoitus chatin avaamisesta. Yhteys säilyy, vaikka välilehti olisi taustalla tai lataus jumittaisi.
@@ -543,7 +543,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   aina Käynnissä-tilassa (maailma jatkuu); tauko tulee vasta Tila-napista, ja seuraavalla valikkokäynnillä tila on taas Käynnissä. Yksinpelin oma valinta ei muutu.
   Vieraan valikko ei pysäytä peliä: Tila-nappi on harmaa ja siinä lukee "Pyydä isäntää pitämään tauko".
 - **Pelistä putoaminen (v4.46):** vieras ei lataa sivua uudelleen – peli jäätyy, häipyy mustaan ja palaa päävalikkoon (ei maailmaa auki), ilmoitus
-  "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 10 s). Chat-viestistä ilmoitusääni.
+  "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 20 s). Chat-viestistä ilmoitusääni.
 - **Pysyvä koodi (v4.49):** jokaisella moninpelimaailmalla on oma liittymiskoodi, joka säilyy tallennuksessa – sama koodi joka kerta, kun maailmaa
   isännöidään. "Uusi koodi" (maailman kortissa tai pelissä) vaihtaa sen pysyvästi; vanha lakkaa toimimasta. Kopioitu maailma saa oman koodin.
   Jos koodi on hetkellisesti varattu (esim. sivun uudelleenlataus), sitä yritetään uudelleen ennen tilapäistä koodia.
@@ -1735,14 +1735,17 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Perusasetukset Megan kanssa (v4.77):** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat säätävät myös Gigan omia efektejä ja kasveja.
 - **Keskitalven juhla (v4.77, 20.12.–6.1.):** lumisade päävalikossa ja koristeltu kuusi lähellä aloituspaikkaa. Vain koriste.
 - **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
-- **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Mega-sivulla tasokorttien alla: liukusäädin Täysi (oletus), Tarkka, Tasapaino, Sujuva, Nopea, Turbo, Kevyin (v4.78) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteilla Vahva ja Suurin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
+- **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Mega-sivulla tasokorttien alla: liukusäädin Pois (oletus), Hyvin vähän, Vähän, Jonkin verran, Paljon, Hyvin paljon, Suurin (v4.79: nimi kertoo optimoinnin määrän, palkit kuvan tarkkuuden ja pelin nopeuden) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteesta Jonkin verran ylöspäin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
 - **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
-- **Grafiikka-asetukset (v4.78):** välilehdet Grafiikka, Extra-grafiikka, Mega-grafiikka. Grafiikka-sivulla esiasetus, rasitusmittari ja seitsemän tärkeintä asetusta, muut avattavissa osioissa.
+- **Grafiikka-asetukset (v4.78):** välilehdet Grafiikka, Extra-grafiikka, Mega-grafiikka. Grafiikka-sivulla esiasetus, rasitusmittari ja seitsemän tärkeintä asetusta, muut avattavissa osioissa. **Rasitusmittari (v4.79):** 0–100 %, vasen reuna = kevyimmät mahdolliset asetukset, oikea reuna = kaikki raskaimmillaan. Jokainen kuvaan vaikuttava asetus, Mega/Giga, Lisäoptimointi, kuvaefektit ja näytön koko ovat mukana. Mittari liikkuu heti, kun säädintä vetää.
 - **Mallien vaihtuminen (v4.79):** Mega- ja Giga-taso alkaa valmistua heti, kun se valitaan (myös päävalikossa ja tauolla), ja Mega-sivu näyttää edistymisen prosentteina. Latausruutu odottaa mallien valmistumista enintään 20 sekuntia. Olento on aina kokonaan vanhaa tai kokonaan uutta mallia.
+- **Grafiikan vaihto kesken pelin (v4.79):** kun malleja tai pintoja vaihtava asetus muuttuu tauolla, peliin palatessa näkyy tavallinen pyörivä latausrengas, kunnes kaikki uusi on ladattu (enintään 25 s). Yksinpelissä maailma on sen ajan paikallaan. Lyhyessä latauksessa rengasta ei näy. Moninpelissä peli jatkuu, ja ruudulla on vain pieni rengas. Sama rengas näkyy, jos siirtyminen luolastoon tai ulottuvuuteen kestää.
+- **Pitkä lataus moninpelissä (v4.79):** jos isännän tai vieraan peli jumittuu latauksen ajaksi, kukaan ei putoa: muut odottavat jopa 45–60 sekuntia. Ilman ilmoitettua latausta hiljaisuusraja on 20 sekuntia.
+- **Ruoho ja pinnat Megassa (v4.79):** Gigan kasvit näkyvät 1,5 kertaa ja tavallinen ruoho 1,35 kertaa kauempana kuin ennen, harvenevat reunaa kohti ja nousevat maasta pehmeästi. Pintojen kuviot häipyvät pitkällä liu'ulla ilman näkyvää rengasta.
 - **Latausruudun vinkit (v4.79):** jokaisessa latausruudussa on "Tiesitkö?"-vinkki. Myöhemmästä sisällöstä kertovat vinkit näkyvät vasta, kun pelaaja on jo nähnyt asian itse.
 - **Pororeki (v4.78, 20.12.–6.1.):** lentää kirkkaana yönä kerran taivaan yli, kaikilla pelaajilla yhtä aikaa. Vain koriste.
-- **Filmirae (v4.77):** hento, elävä rae ilman toistuvaa kuviota. **Hahmon vaihto (v4.77):** hahmo näkyy samoilla malleilla ja pinnoilla kuin pelissä.
+- **Filmirae (v4.77):** hento, elävä rae ilman toistuvaa kuviota. Pimeässä enemmän, valoisassa paikassa vähemmän (v4.79). **Hahmon vaihto (v4.77):** hahmo näkyy samoilla malleilla ja pinnoilla kuin pelissä.
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.
 - **Intro (v4.71):** kamera kaartaa pehmeästi hahmon taakse horisontti suorassa (3 s). Pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.

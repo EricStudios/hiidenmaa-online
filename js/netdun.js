@@ -35,7 +35,7 @@ function ndAreaLive(a){return netHost()&&ND.live.has(ndAreaDim(a));}
 function ndAreaNear(a,x,z,R){const d=ndAreaDim(a),r2=R*R;if(P.inDun&&String(P.realm||'dun')===d&&dist2(x,z,P.pos.x,P.pos.z)<r2)return true;
   if(!netHost())return false;for(const T of NMOB.tg.values())if(T.dim===d&&!T.dead&&dist2(x,z,T.pos.x,T.pos.z)<r2)return true;return false;}
 function ndHas(d){return mobs.some(m=>m.dun&&!m.dead&&nmMDim(m)===d);}
-function ndLoad(d){if(d==='dun'){dunSpawnAll();return;}if(!REALMS[d])return;const R=ensureRealm(d);if(ndHas(d))return;   /* jo auki (esim. moninpeli avattiin ulottuvuudessa) */
+function ndLoad(d){if(d==='dun'){dunSpawnAll();return;}if(!REALMS[d])return;if(!BUILT[d])netBusy(45);/* v4.79 isännän koneella voi kestää: vieraat odottavat */const R=ensureRealm(d);if(ndHas(d))return;   /* jo auki (esim. moninpeli avattiin ulottuvuudessa) */
   if(R.spw){R.spw.t=SPW_T-2;R.spw.list=[];}spawnRealmMobs(d);}
 function ndUnload(d){for(const m of [...mobs]){if(!m.dun||nmMDim(m)!==d)continue;if(m.def.ai==='rboss'&&!m.dead)delete fo('rbHp')[m.realm];mobRemove(m);}   /* poistuminen parantaa pomon (v1.33) */
   if(d!=='dun')for(const f of FIRELINES)if(f.R===BUILT[d])f.t=0;}

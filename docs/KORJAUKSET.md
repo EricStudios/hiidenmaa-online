@@ -1952,3 +1952,16 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** v4.77 kasvatti kosketusalueen (`min-height` 34 px) näkyvää nappia suurentamalla. Symbolin paikka pysyi 36 px leveänä vasemmassa reunassa. iPhonen oma valintalistan nuoli peitti tekstin lopun.
 - **Ratkaisu:** näkyvä korkeus 27 px, ja kosketusalue jatkuu näkymättömällä `::before`-elementillä 4 px ylös ja alas. Mykistys ja ruksi `justify-content:center`. Sulkuruksit piirretään css:llä, koska kirjaimen ✕ paikka riippuu fontista.
 - **Muista:** kosketusalue kasvatetaan näkymättömästi, ei nappia paksuntamalla.
+
+## 322. Grafiikan vaihto kesken pelin jätti osan malleista ja pinnoista väärälle tasolle (v4.79)
+- **Oire:** kun Low vaihdettiin pelin aikana Ultraan tai Gigaan, osa kohteista jäi vanhan ja uuden välimuotoon, vaikka sama asetus suoraan ladattuna oli kunnossa.
+- **Syy:** Gigan pinnat valmistuvat vasta hetken päästä, ja odottaessa `MEGA.lvl` on 1. `mgScan` tarkensi kohteet jo sillä tasolla ja merkitsi ne valmiiksi, joten oikea taso ei enää koskenut niihin. Lisäksi olennoille jäi `receiveShadow` päälle Gigasta poistuttaessa.
+- **Ratkaisu:** `mgWait()` (`MEGA.lvl<megaLvl()`) estää tarkennuksen, kunnes tavoitetaso on valmis (`megaTick`, `megaBg`). `skOn` tallettaa ja `skOff` palauttaa varjoasetukset.
+- **Testi:** `tools/vaihtotesti.mjs` vertaa näkymän jokaista muotoa, pintaa ja varjostinta suoraan ladattuun. Ennen korjausta 424, 85 ja 52 eroa.
+- **Muista:** kun jokin valmistuu vaiheittain, älä merkitse kohdetta valmiiksi välitasolla.
+
+## 323. Pitkä lataus olisi katkaissut moninpelin (v4.79)
+- **Riski:** ulottuvuuteen astuminen tai grafiikan vaihto voi jumittaa pelin yli 10 sekuntia. Jumissa oleva peli ei lähetä mitään. Muut pitivät yhteyttä katkenneena 10 sekunnin hiljaisuudesta, ja isäntä merkitsi vieraan poissa olevaksi jo 6 sekunnista, jolloin tämä otti osumia.
+- **Ratkaisu:** `netBusy(s,dim)` (net.js) lähettää ennen latausta `{t:'bz'}`, ja muut odottavat ilmoitetun ajan (katkosvahti `netWatch`, poissa-tila `nawTick`). `dim`: ulottuvuuteen siirtyvä vieras on suojassa, kunnes hänen pelinsä taas vastaa. Tavallinen raja on nyt 20 s.
+- **Testi:** `tools/nettauko.mjs` jumittaa kummankin koneen 15 s ilman ilmoitusta ja 24 s ilmoituksen jälkeen ja siirtää vieraan ulottuvuuteen.
+- **Muista:** uusi pitkä lataus pelin aikana → `netBusy` juuri ennen sitä.

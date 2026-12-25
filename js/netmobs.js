@@ -28,7 +28,7 @@ function nmProxy(pid,s){if(!netHost()||!Array.isArray(s))return;const x=+s[0],y=
   const dt=(now-T.t)/1000;T.t=now;
   if(dt>0&&dt<1){T.vel.x+=((x-T.pos.x)/dt-T.vel.x)*.5;T.vel.z+=((z-T.pos.z)/dt-T.vel.z)*.5;}else T.vel.set(0,0,0);
   T.pos.set(x,y,z);T.yaw=+s[3]||0;const f=s[4]|0,cr=!!(f&2);if(T.crouch&&!cr)T.uncrouchT=playTime;
-  T.crouch=cr;T.running=!!(f&1);T.dead=!!(f&16);T.torch=!!(f&32);T.inTent=!!(f&64);T.meat=!!(f&128);T.spawnProt=f&256?1:0;T.onGround=!(f&8);T.unseen=!!(f&2048);   /* v4.49 DEV Näkymätön (netdev.js) */
+  T.crouch=cr;T.running=!!(f&1);T.dead=!!(f&16);T.torch=!!(f&32);T.inTent=!!(f&64);T.meat=!!(f&128);T.spawnProt=f&256||netBusyProt(NET.conns.get(pid))?1:0;T.onGround=!(f&8);T.unseen=!!(f&2048);   /* v4.49 DEV Näkymätön (netdev.js) */
   T.inDun=!!s[7];T.dim=String(s[7]||'');const it=ITEMS[s[5]];T.wcat=it&&it.cat||'';T.hp=s[8]!=null&&isFinite(+s[8])?clamp(+s[8],0,1)*100:100;
   if(playTime-T.zT>1){T.zT=playTime;T.zone=zoneAt(x,z);}}
 function nmPlayerGone(pid){NMOB.tg.delete(pid);}

@@ -223,7 +223,7 @@ document.addEventListener('visibilitychange',()=>{if(typeof NET==='undefined'||N
 function nawTick(dt){if(NET.mode==='guest'){if(NAW.me&&NAW.meT&&performance.now()-NAW.meT>8000)NAW.me=false;   /* vastaus jäi tulematta */
     NAW.iT=(NAW.iT||0)-dt;if(NAW.iT<=0&&started){NAW.iT=2;const m=Math.round(maxHp());if(m!==NAW.mh){NAW.mh=m;nwUp({t:'awi',mh:m});}}return;}
   if(NET.mode!=='host'){NAW.pend.clear();return;}const now=performance.now();
-  for(const g of NET.conns.values()){if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000)nawOn(g,0,1);
+  for(const g of NET.conns.values()){if(g.joined&&!g.aw&&g.s&&now-g.last>NAW_SIL*1000&&now>(g.bz||0))nawOn(g,0,1);   /* v4.79 lataava ei ole poissa (net.js netBusy) */
     if(g.aw&&!g.awDrop&&now-g.aw.t0>NAW_DROP*1000){g.awDrop=1;const id=g.id;try{netSend(g.r,{t:'bye',why:'away'});}catch(e){}setTimeout(()=>netHostDrop(id,'away'),400);}}}   /* v4.63 käyttäjä: poissa yli 20 s → yhteys katki (hahmo + paikka talteen nawGone/ncGone) */
 
 /* ---------------- v4.63 POMOMUSIIKKI YHTÄ AIKAA (käyttäjä 17.12.) ----------------
