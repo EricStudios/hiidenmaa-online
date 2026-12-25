@@ -2031,3 +2031,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** three.js laskee jokaisen valon ja sen varjon jokaiselle pikselille, vaikka valo olisi sammunut.
 - **Ratkaisu:** ehto `directLight.visible && dot(…) > 0` (render.js, `PL_SKIP`). Kuva on sama (ero enintään 1/255 kolmessa väriarvossa 921 600:sta).
 - **Mittaus:** säästö noin 2 % ohjelmallisella piirrolla. Oikealla näytönohjaimella mittaamatta.
+
+## 336. Moninpelitesti luki selaimen jumin kellon hypyksi (v4.81)
+- **Oire:** `nettest.mjs`:n rivi "v4.59 aika: vieraan selain jumissa 5 s" oli punainen (−3,6 s), vaikka kellojen ero oli lopussa 0.
+- **Syy:** rivi vertasi kellon liikettä kuluneeseen aikaan. Jos koko jumi osui yhteen ruutuun, itse jumi näkyi erona. Versio 4.80 antoi saman luvun (4 toistoa kummallakin).
+- **Ratkaisu:** mitataan kellon liike yhdessä ruudussa: aina eteenpäin ja alle 3 s. Oikea 5 s hyppy jää yhä kiinni.
