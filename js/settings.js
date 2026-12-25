@@ -181,7 +181,9 @@ const tglHTML=(id,on,extra='')=>`<button type="button" class="tgl${on?' on':''}"
 // Napsautuksen jälkeen nappi tai valikko ei jää fokukseen (näppäimet menevät peliin); tekstikenttään palatessa vanha teksti valitaan.
 addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button,.tgl');if(b)setTimeout(()=>b.blur(),0);});
 addEventListener('change',e=>{if(e.target&&e.target.tagName==='SELECT')setTimeout(()=>e.target.blur(),0);});
-addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(text|search|number)$/.test(t.type))setTimeout(()=>{try{t.select();}catch(err){}},0);});
+/* v4.80 valinta vain, jos kenttään ei ole ehditty kirjoittaa: hitaalla puhelimella myöhästynyt select() valitsi jo kirjoitetut merkit ja seuraava kirjain korvasi ne (KORJAUKSET 327) */
+function selLater(t){const v=t.value;setTimeout(()=>{if(t.value===v&&document.activeElement===t)try{t.select();}catch(err){}},0);}
+addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(text|search|number)$/.test(t.type))selLater(t);});
 
 /* ---------------- ASETUSVALIKKO ---------------- */
 let setTab='keys',capture=null;

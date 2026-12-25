@@ -91,7 +91,26 @@ function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.i
   explored:btoa(String.fromCharCode.apply(null,packBits(explored))),...(typeof nchrOut==='function'&&nchrOut()?{nchr:nchrOut()}:{})};}   /* v4.61 vieraiden hahmot isännän maailmassa (netchar.js) */
 function packBits(a){const o=new Uint8Array(Math.ceil(a.length/8));for(let i=0;i<a.length;i++)if(a[i])o[i>>3]|=1<<(i&7);return Array.from(o);}
 function saveGame(silent){if(ENDG.noSave||bkLoading)return false;   /* v4.61 varmuuskopion avaus kesken: vanha maailma ei tallennu uuden päälle */   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(typeof ldTipNote==='function')ldTipNote(flags,playerLevel(),NET.mode!=='off');if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
-function loadData(s){bkLoading=false;
+/* v4.80 VIOITTUNUT TALLENNUS (KORJAUKSET 325): yksi väärä kenttä ei saa kaataa latausta (latausruutu jäisi päälle) eikä jättää NaN:ää peliin. svClean tarkistaa
+   jokaisen kentän tyypin ja jättää viallisen pois tai palauttaa sen oletukseen; ehjään tallennukseen se ei koske (testi tools/kriittinen.mjs rikki).
+   Uusi tallennettava lista tai olio → rivi tänne. */
+const SV_OBJ=['disc','runes','ruins','seen','cnt','ach','first','bio'];
+function svClean(s){const O=v=>!!v&&typeof v==='object'&&!Array.isArray(v),N=v=>typeof v==='number'&&isFinite(v),A=v=>Array.isArray(v)?v:[];if(!O(s))s={};
+  const num=(o,k,lo,hi)=>{if(o[k]!==undefined&&!(N(o[k])&&o[k]>=lo&&o[k]<=hi))delete o[k];},row=(k,n)=>{if(s[k]!==undefined)s[k]=A(s[k]).filter(e=>Array.isArray(e)&&e.length>=n);},
+    item=e=>O(e)&&typeof e.id==='string'&&!!ITEMS[e.id]&&N(e.n)&&e.n>0,items=a=>A(a).map(e=>item(e)?e:null);
+  num(s,'v',1,99);num(s,'playTime',0,1e10);num(s,'dayT',0,1);num(s,'dayN',1,1e7);if(s.weather!==undefined){if(!O(s.weather)||typeof s.weather.cur!=='string'||!Object.prototype.hasOwnProperty.call(WEATHERS,s.weather.cur))s.weather={cur:'selkea',until:0};else if(!N(s.weather.until))s.weather.until=0;}
+  if(!O(s.flags))s.flags={};const f=s.flags;num(f,'xp',0,1e15);for(const k of SV_OBJ)if(f[k]!==undefined&&!O(f[k]))delete f[k];if(f.sarc!==undefined&&!Array.isArray(f.sarc))delete f.sarc;for(const k of ['pakit','sap'])if(f[k]!==undefined)f[k]=A(f[k]).filter(O);
+  if(!O(s.P))s.P={};const q=s.P;for(const k of ['x','y','z'])if(!N(q[k])||Math.abs(q[k])>1e4)q[k]=NaN;   /* → aloituspiste (loadData) */
+  if(!(N(q.hp)&&q.hp>0))q.hp=60;if(!(N(q.stam)&&q.stam>=0))q.stam=100;if(!(N(q.hunger)&&q.hunger>=0))q.hunger=60;if(!O(q.buffs))q.buffs={};for(const k in q.buffs)if(!N(q.buffs[k])&&!O(q.buffs[k]))delete q.buffs[k];
+  if(!O(q.spawn)||!N(q.spawn.x)||!N(q.spawn.z))q.spawn=null;for(const k of ['deaths','kills','packLv'])num(q,k,0,1e9);
+  if(!Array.isArray(s.cam)||!N(s.cam[0])||!N(s.cam[1]))delete s.cam;
+  s.inv=items(s.inv);s.vdrops=A(s.vdrops).filter(item);
+  s.pieces=A(s.pieces).filter(p=>O(p)&&typeof p.t==='string'&&!!PIECES[p.t]&&N(p.x)&&N(p.y)&&N(p.z)&&N(p.r));for(const p of s.pieces){if(p.hp!=null&&!N(p.hp))delete p.hp;if(p.d!=null&&!O(p.d))p.d={};if(p.d&&p.d.items!==undefined)p.d.items=items(p.d.items);}
+  s.graves=A(s.graves).filter(g=>O(g)&&N(g.x)&&N(g.y)&&N(g.z));for(const g of s.graves)g.items=items(g.items);
+  for(const [k,n] of [['terra',2],['mud',2],['ft',3],['moved',4],['nodes',2],['planted',4]])row(k,n);
+  if(s.dk!==undefined&&!O(s.dk))delete s.dk;if(s.explored!=null)try{if(typeof s.explored!=='string')throw 0;atob(s.explored);}catch(e){delete s.explored;}
+  return s;}
+function loadData(s){bkLoading=false;s=svClean(s);
   resetWorld();if(typeof nchrIn==='function')nchrIn(s.nchr);   /* v4.61 hahmorekisteri */
   playTime=s.playTime||0;dayT=s.dayT??.3;dayN=s.dayN||1;weather=s.weather||weather;weather.until=Math.min(weather.until,playTime+300);
   flags=Object.assign({disc:{},runes:{},ruins:{},sarc:[0,0,0],boss:0,goal:0,won:0,seen:{},xp:0,cnt:{},ach:{},first:{}},s.flags||{});

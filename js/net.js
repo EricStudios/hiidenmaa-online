@@ -90,9 +90,15 @@ function netLock(on){if(NET.mode!=='host')return;NET.locked=!!on;netSess();msg(o
 function netHostConn(c){
   if(c.label==='u'){c.on('open',()=>NET.uc.set(c.peer,c));c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>{if(NET.uc.get(c.peer)===c)NET.uc.delete(c.peer);});return;}
   c.on('data',d=>{d=netBig(c,d);if(d)netHostData(c.peer,d,c);});c.on('close',()=>netHostDrop(c.peer,'left'));c.on('error',()=>netHostDrop(c.peer,'lost'));}
+/* v4.80 paikan on oltava kolme lukua maailman sisällä (ulottuvuudet x ≤ 1 700): NaN läpäisisi etäisyysrajat, valtava luku jumittaisi olentojen laskennan */
+const NET_POS_MAX=3000,netPosOk=s=>nwFin(s[0],s[1],s[2])&&Math.abs(s[0])<NET_POS_MAX&&Math.abs(s[1])<NET_POS_MAX&&Math.abs(s[2])<NET_POS_MAX;
+/* v4.80 viestin kenttä voi olla mikä tahansa teksti: ITEMS['constructor'] palauttaisi JavaScriptin oman funktion ja läpäisisi tarkistuksen `if(!ITEMS[id])`.
+   Ilman prototyyppiä tuntematon nimi on aina undefined (KORJAUKSET 326, testi tools/kriittinen.mjs verkko/vieras). */
+function netDictSafe(){for(const o of [ITEMS,PIECES,MOBDEF,REALMS,NODE,WEATHERS,LOC,NW_FLM,NW_CL])Object.setPrototypeOf(o,null);}
 function netHostData(pid,d,c){if(!d||typeof d!=='object'||NET.mode!=='host')return;const g=NET.conns.get(pid);if(g){g.last=Math.max(g.last,performance.now());if(g.aw&&g.aw.sil&&d.t!=='aw'&&typeof nawOff==='function')nawOff(g);}   /* v4.62 hiljaisuuden jälkeen viesti = palasi (netcoop.js) */   /* v4.50 ei lyhennä latauksen armonaikaa (KORJAUKSET 210) */
   if(d.t==='bz'){if(g&&g.joined){netBusyIn(g,d);const T=typeof NMOB!=='undefined'&&NMOB.tg.get(pid);if(T&&d.p)T.spawnProt=1;}return;}   /* v4.79 vieras lataa */
-  if(d.t==='p'){if(g&&g.joined&&Array.isArray(d.s)){netBusyState(g);if(typeof nawStateIn==='function'&&!nawStateIn(g,d.s))return;   /* v4.62 poissa: hahmo paikallaan */g.s=d.s;if(typeof npState==='function')npState(pid,d.s,g.name);if(typeof nmProxy==='function')nmProxy(pid,d.s);   /* v4.48 olentojen kohde */if(performance.now()-NET.lastOut>NET_KEEP*1000)netHostSend();}return;}   /* v4.45 isännän välilehti taustalla: vastataan saapuviin */
+  if(d.t==='p'){if(g&&g.joined&&Array.isArray(d.s)&&netPosOk(d.s)){   /* v4.80 vajaa paikka ohitetaan: NaN-etäisyys läpäisisi kaikki isännän etäisyysrajat (KORJAUKSET 326) */
+    netBusyState(g);if(typeof nawStateIn==='function'&&!nawStateIn(g,d.s))return;   /* v4.62 poissa: hahmo paikallaan */g.s=d.s;if(typeof npState==='function')npState(pid,d.s,g.name);if(typeof nmProxy==='function')nmProxy(pid,d.s);   /* v4.48 olentojen kohde */if(performance.now()-NET.lastOut>NET_KEEP*1000)netHostSend();}return;}   /* v4.45 isännän välilehti taustalla: vastataan saapuviin */
   if(d.t==='hello'){
     if(String(d.ver)!==netVer()){netSend(c,{t:'deny',why:'ver',hv:netVer()});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}
     const n=[...NET.conns.values()].filter(x=>x.joined||x.id!==pid).length;if(!g&&n>=NET_MAX-1){netSend(c,{t:'deny',why:'full',max:NET_MAX});setTimeout(()=>{try{c.close();}catch(e){}},400);return;}
@@ -216,7 +222,7 @@ function netGuestData(d){if(!d||typeof d!=='object')return;NET.lastIn=performanc
   if(d.t==='look'){if(typeof lkDataG==='function')lkDataG(d);return;}   /* v4.65 kaikkien ulkonäkö */
   if(d.t==='snap0'){NET.snap={n:d.n,got:0,p:new Array(d.n)};return;}
   if(d.t==='ps'&&Array.isArray(d.l)){if(NET.mode!=='guest')return;if(started&&performance.now()-NET.lastOut>NET_KEEP*1000)netGuestSend();   /* v4.45 vieraan välilehti taustalla */for(const e of d.l)if(Array.isArray(e)&&e[0]!==NET.id&&typeof npState==='function')npState(e[0],e.slice(1),NET.names.get(e[0])||'');return;}
-  if(d.t==='list'&&Array.isArray(d.l)){for(const [id,n] of d.l)if(id!==NET.id)NET.names.set(id,netCleanName(n));return;}
+  if(d.t==='list'&&Array.isArray(d.l)){for(const [id,n] of d.l.filter(Array.isArray))if(typeof id==='string'&&id!==NET.id)NET.names.set(id,netCleanName(n));return;}
   if(d.t==='join'){NET.names.set(d.id,netCleanName(d.name));if(NET.mode==='guest'){msg(`${netCleanName(d.name)} liittyi peliin.`,'loot');chatAdd('',`${netCleanName(d.name)} liittyi peliin.`,true);}return;}
   if(d.t==='chat'){if(NET.mode==='guest'&&!(typeof ncoMuted==='function'&&ncoMuted(d.id)))chatAdd(NET.names.get(d.id)||d.n,d.m);return;}   /* v4.57 mykistys */
   if(d.t==='leave'){const n=NET.names.get(d.id);NET.names.delete(d.id);if(typeof lkGone==='function')lkGone(d.id);if(typeof npRemove==='function')npRemove(d.id);if(n&&NET.mode==='guest'){msg(`${n} poistui pelistä.`);chatAdd('',`${n} poistui pelistä.`,true);}return;}

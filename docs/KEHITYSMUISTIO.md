@@ -1253,6 +1253,14 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.80 = m0.38 (25.12.) – kriittiset testit ja kestävyys
+- Käyttäjä: laajat testit, korjaukset ja suunnitelma toisesta saaresta; sitten "aivan uusien alueiden laajat testit ja kriittiset testit".
+- **Uusi testi `tools/kriittinen.mjs`** (13 osaa): vioittunut tallennus, selaimen tila täynnä, tavaroiden monistuminen, satunnainen syöte, kuolema joka tilassa, rikkinäiset verkkoviestit isännälle ja vieraalle,
+  koko eteneminen kierroksille 1–8, pitkä pelaaminen, html nimissä, oikea sivun lataus + varmuuskopio, näytönohjaimen katkos, outo ruutuaika. Tulostaa `KRIITTINEN OK`.
+- **Korjattu:** vioittunut tallennus (`svClean`, KORJAUKSET 325), verkkoviestien tarkistukset (`netPosOk`, `netDictSafe`, 326), katoavat kirjaimet tekstikentissä (`selLater`, 327), tarkistusrivi Chromium 159:lle (324).
+- Tavaroiden kirjanpito, kuolemat, kierrokset ja täysi tallennustila olivat kunnossa ilman muutoksia.
+- **Suunnitelma** `docs/UUSI_SAARI.md` (ei toteutettu).
+
 ### v4.79 = m0.37 (24.12.) – olennot vaihtuvat aina kokonaan, mallit valmistuvat taustalla
 Käyttäjä: "osa eläimistä oli vanhoilla tekstuureilla … uuden karjun pää syömisasennossa ja alaspäin erillisenä … mallit todella vaihtuu … reaaliaikaisesti ja alkaa jo latautumaan".
 - **Vika oli pysyvä, ei sattuma** (KORJAUKSET 318): syntyvä olento sai vain uuden pään. Korjattu, ja syntyvä olento saa uuden mallin heti ensimmäisessä ruudussa.
@@ -6646,6 +6654,7 @@ liukuvat jäällä. 19. Istutukset ja pellot kasvavat nukkuessa arvonnalla (30 %
   – ideoita, ei vielä tehty. Heiton pituus pidosta – nyt katseen suunta 3–16 m.
 
 #### C. Uusi saari (myöhemmin – älä tee vielä)
+- **Koko suunnitelma: `docs/UUSI_SAARI.md`** (25.12., käyttäjän pyynnöstä, vain suunnitelma): kulku, tekniikka, tallennus, moninpeli, vaiheet, riskit ja 10 kysymystä. Uudet saari-ideat sinne.
 - Nykyiseen karttaan ei isoja muutoksia. **Kalmanvartijan kukistamisen jälkeen alttarille portaali uudelle saarelle**, joka on **3× nykyistä isompi** ja vaihtelee seedin ja
   karttavalinnan mukaan. Uusia biomeita, puita, metsiä, kasvillisuutta, luolia (myös jääluolasto ja tunturijärvet), työpistevariaatioita ja tekemistä; vene ja laituri voivat tulla sinne.
 - **DEV:** portaali auki suoraan / teleporttaus saarelle.
