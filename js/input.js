@@ -154,7 +154,7 @@ const VC_CLR_W=34;
 function vcSearchClear(t){if(!t||t.tagName!=='INPUT'||t.type!=='search'||!t.value)return false;const r=t.getBoundingClientRect(),k=r.width/(t.offsetWidth||r.width)||1;if(VC.x<r.right-VC_CLR_W*k||VC.x>r.right)return false;   // k = HUD-skaala
   t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));return true;}
 addEventListener('mousedown',e=>{if(!e.isTrusted)return;vcSync();if(!VC.on)return;if(vcPend)vcFlush();e.stopImmediatePropagation();e.preventDefault();VC.down={button:e.button,buttons:e.buttons,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey};
-  const t=vcFire('mousedown',e);const ae=document.activeElement;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){t.focus();if(vcSearchClear(t));else if(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type))setTimeout(()=>{try{t.select();}catch(err){}},0);}   /* v1.65: napsautus valitsee tekstin aina (kirjoita päälle); v4.37 hakukentän ruksi tyhjentää */
+  const t=vcFire('mousedown',e);const ae=document.activeElement;if(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){t.focus();if(vcSearchClear(t));else if(t.tagName==='INPUT'&&/^(text|search)$/.test(t.type))selLater(t);}   /* v1.65: napsautus valitsee tekstin aina (kirjoita päälle); v4.37 hakukentän ruksi tyhjentää */
   else if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))ae.blur();},true);
 addEventListener('mouseup',e=>{if(!e.isTrusted)return;if(!VC.on){VC.down=null;return;}if(vcPend)vcFlush();e.stopImmediatePropagation();VC.down=null;vcFire('mouseup',e);
   if(e.button===2)vcFire('contextmenu',e,null,vcAt());},true);   /* v2.32: lukituksessa Chrome ei lähetä contextmenua → oikea vapautus tekee sen itse (valitse + oikea klikkaus ruutuun = puolitus/slider) */

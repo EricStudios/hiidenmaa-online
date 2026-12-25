@@ -38,7 +38,7 @@ function npGet(id,name){let o=NP.get(id);if(o){if(name&&o.tag.userData.name!==na
   const f=makePlayer(typeof lkSkin==='function'?lkSkin(id):0);f.g.userData.np=id;scene.add(f.g);const tag=npTag(name,null,0,npLk(id));f.g.add(tag);
   o={id,f,tag,buf:[],held:null,heldId:'',ar:'',ph:0,spd:0,px:null,pz:0,dead:0};NP.set(id,o);if(typeof ncPiNew==='function')ncPiNew(o);   /* v4.51 kilpi, selkäesineet (netchar.js) */return o;}
 function npDisposeTag(t){if(t.material.map)t.material.map.dispose();t.material.dispose();}
-function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!isFinite(s[0])||!isFinite(s[1])||!isFinite(s[2]))return;const o=npGet(id,name),now=performance.now();
+function npState(id,s,name){if(!Array.isArray(s)||s.length<5||!nwFin(s[0],s[1],s[2]))return;const o=npGet(id,name),now=performance.now();
   /* v4.47 paikallaan ei lähetetä joka kerta: liikkeelle lähtiessä edellinen asento toistetaan juuri ennen uutta → ei nykäystä */
   const L=o.buf[o.buf.length-1];if(L&&now-L.t>2000/NET_HZ)o.buf.push(Object.assign({},L,{t:now-1000/NET_HZ}));
   o.buf.push({t:now,x:+s[0],y:+s[1],z:+s[2],r:+s[3]||0,f:s[4]|0,h:String(s[5]||''),a:String(s[6]||''),d:String(s[7]||''),hp:s[8],e:Array.isArray(s[9])?s[9]:null,k:Array.isArray(s[10])?s[10]:null,hu:s.length>11&&isFinite(s[11])?clamp(+s[11],0,1):null,hx:typeof s[12]==='string'?s[12].slice(0,80):'',fd:Array.isArray(s[13])?s[13]:null,sh:isFinite(s[14])?clamp(+s[14],0,2):0,ins:Array.isArray(s[15])&&s[15].length===5&&s[15].every(v=>isFinite(v))?s[15]:null});if(o.buf.length>NP_BUF)o.buf.shift();if(typeof npWorkEv==='function')npWorkEv(o,s[4]|0,now);}

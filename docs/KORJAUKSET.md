@@ -1971,3 +1971,21 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** rivi vertaa selaimen palauttamaa css-tekstiä. Uusi Chromium kirjoittaa säännön `background:transparent` muodossa `background: none`. Merkitys on sama.
 - **Ratkaisu:** rivi hyväksyy molemmat muodot ja tarkistaa nyt juuri painikkeiden säännön, ei mitä tahansa css:n kohtaa.
 - **Muista:** `cssText` riippuu selaimen versiosta. Käytä uusissa riveissä `getComputedStyle`a tai lue tiedoston teksti suoraan.
+
+## 325. Yksi viallinen kenttä tallennuksessa kaatoi latauksen (v4.80)
+- **Löytyi:** uusi testi `tools/kriittinen.mjs rikki` teki 803 vioittunutta tallennusta. 191 niistä kaatoi latauksen tai jätti NaN-arvoja peliin. Kaatuessa latausruutu olisi jäänyt päälle.
+- **Ratkaisu:** `svClean` (save.js) tarkistaa kentät ennen latausta. Viallinen kohta jää pois tai palautuu oletukseen, muu maailma säilyy. Ehjä tallennus pysyy merkilleen samana (testataan).
+- **Muista:** uusi tallennettava lista tai olio → rivi `svClean`iin.
+
+## 326. Rikkinäinen verkkoviesti ohitti isännän tarkistukset (v4.80)
+- **Löytyi:** `kriittinen.mjs verkko` ja `vieras` lähettävät satunnaisia viestejä kummallekin puolelle.
+- **Syyt:** 1) Vieraan paikasta tarkistettiin vain x. Jos y tai z puuttui, etäisyys oli NaN, ja `NaN > raja` on epätosi: kaikki etäisyysrajat menivät läpi. 2) Valtava paikka tai nopeus jumitti isännän.
+  3) `ITEMS['constructor']` palauttaa JavaScriptin oman funktion, joten `if(!ITEMS[id])` ei hylännyt sitä. 4) Vieraan koneella rivin oletettiin aina olevan taulukko.
+- **Ratkaisu:** `netPosOk` (net.js), nopeuden raja (`drq`), `netDictSafe` poistaa nimitaulukoilta perityt nimet, `NW_ROWS` suodattaa rivit.
+- **Muista:** kirjoita etäisyysraja verkosta tulevalle luvulle vasta `nwFin`in jälkeen. `isFinite([1])` ja `isFinite(null)` ovat tosia, `nwFin` ei hyväksy niitä.
+
+## 327. Tekstikentän ensimmäiset kirjaimet katosivat hitaalla puhelimella (v4.80)
+- **Oire:** liittymiskoodista jäi "AB":n sijaan "B" tai ei mitään. Näkyi `nettest`in mobiilirivillä satunnaisesti.
+- **Syy:** `focusin` valitsi kentän tekstin `setTimeout`illa. Hitaalla laitteella ehti jo kirjoittaa, valinta osui juuri kirjoitettuun, ja seuraava kirjain korvasi sen.
+- **Ratkaisu:** `selLater` (settings.js, myös input.js): valinta vain, jos arvo ei ole muuttunut ja kenttä on yhä aktiivinen.
+- **Muista:** satunnainen punainen rivi ei ole aina testikoneen hitautta. Toista se silmukassa ennen kuin ohitat sen.

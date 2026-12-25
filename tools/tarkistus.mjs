@@ -3214,6 +3214,10 @@ const r=await p.evaluate(()=>{const g=window.__game;g.newGame();g.setState('play
     ck('vain ei-kaloja',/Täällä ei näytä olevan kaloja/.test(fishHud.toString())&&!/Vasen/.test(fishHud.toString()));
     ck('lyhyet',!/solmiaksesi/.test(fishCast.toString())&&/E solmii/.test(fishCast.toString())&&!/ikuisuuden/.test(tkFieldLine.toString()));
     return e.length?'virhe '+e.join(','):true;});
+  t('v4.80 kestävyys: vioittunut tallennus korjautuu, ehjä ennallaan; vajaa paikka ja tuntematon nimi verkosta hylätään; viivästetty valinta ei pyyhi kirjoitettua (tools/kriittinen.mjs)',()=>{const e=[],A=JSON.stringify(serialize());
+    if(JSON.stringify(svClean(JSON.parse(A)))!==A)e.push('svClean muutti ehjää');{const s=svClean({P:{x:null},flags:'x',inv:[{id:'constructor',n:1},{id:'puu',n:2}],pieces:[null,{t:'ei',x:0}],weather:{cur:'x'}});if(s.inv[0]!==null||s.inv[1].n!==2||s.pieces.length||s.weather.cur!=='selkea'||typeof s.flags!=='object')e.push('svClean '+JSON.stringify(s));}
+    if(!/svClean\(s\)/.test(loadData.toString()))e.push('loadData');if(netPosOk([1])||netPosOk([1,NaN,2])||netPosOk([[1],[2],[3]])||netPosOk([1e300,0,0])||!netPosOk([1,2,3])||!netPosOk([DUN.x+3*230,DUN.y,DUN.z]))e.push('netPosOk');
+    for(const o of [ITEMS,PIECES,MOBDEF,REALMS,LOC,NW_FLM,NW_CL])if(o.constructor!==undefined)e.push('nimitaulukko');if(!/t\.value===v/.test(selLater.toString()))e.push('selLater');return e.length?e.join(', '):true;});
   t('Jousi laukeaa hiiren vapautuksesta',()=>{if(typeof onPrimaryUp!=='function')return 'onPrimaryUp puuttuu';const n=projs.length,d=P.drawing,b=P.bowDraw,ai=ammoId,fb=fireBow;let f=0;fireBow=()=>{f++;};ammoId=()=>'nuolet';P.drawing=true;P.bowDraw=.8;P.drawT=1;onPrimaryUp();fireBow=fb;ammoId=ai;P.drawing=d;P.bowDraw=b;return f===1||'ei laukaissut';});
   return chk;});
 // v1.24 (KORJAUKSET 22): karttavaihdon jälkeinen automaattinen aloitus (uudelleenlataus, sessionStorage 'hmo_pending') ei saa kaatua

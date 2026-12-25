@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.79';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.80';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -666,3 +666,4 @@ function wakeTick(ev){const wl=navigator.wakeLock;if(!wl||WAKE.busy)return;const
     .catch(()=>{WAKE.busy=false;WAKE.failT=performance.now()+WAKE_RETRY*1000;});}
 setInterval(()=>wakeTick(),WAKE_DT*1000);document.addEventListener('visibilitychange',()=>wakeTick());
 for(const k of ['pointerdown','keydown','touchend'])addEventListener(k,()=>{if(!WAKE.s&&wakeWant())wakeTick(true);},{capture:true,passive:true});
+if(typeof netDictSafe==='function')netDictSafe();   /* v4.80 net.js: verkkoviestin nimi ei osu JavaScriptin omiin ominaisuuksiin */

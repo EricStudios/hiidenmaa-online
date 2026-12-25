@@ -202,7 +202,7 @@ function netCharDataG(d){if(d.t==='tc'||d.t==='bk'||d.t==='bkr'){nchrDataG(d);re
       else{makeGrave({x,y,z,items:nwItems(items),dim:typeof dim==='string'?dim:'world',own:String(own||''),on:netCleanName(on)});g=graves[graves.length-1];}
       g.gid=k;g.own=String(own||'');g.on=netCleanName(on)||g.on;g.free=!!fr;NCH.gm.set(k,g);}break;
   case 'gvf':for(const e of L){if(!Array.isArray(e))continue;const g=ncGrav(e[0]);if(g)g.free=!!e[1];}break;   /* v4.57 hylätty kasa */
-  case 'gvi':for(const [k,items] of L){const g=ncGrav(k);if(g)g.items=nwItems(items);}break;
+  case 'gvi':for(const [k,items] of L.filter(Array.isArray)){const g=ncGrav(k);if(g)g.items=nwItems(items);}break;
   case 'gv-':for(const k of L){const g=ncGrav(k);NCH.gm.delete(k);if(!g||!graves.includes(g))continue;
       if(g.mesh&&g.mesh.visible&&dist2(g.x,g.z,P.pos.x,P.pos.z)<60*60)graveVanish(g);else removeGrave(g);}break;
   case 'gvk':{NCH.gt=null;const items=nwItems(d.items).filter(Boolean);for(const s of items)nwGive(s.id,s.n,s.q||1);if(items.length){msg('Sait tavarasi takaisin.','loot');sfx('pickup');}ncSave();break;}
