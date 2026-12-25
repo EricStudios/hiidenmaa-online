@@ -1266,7 +1266,9 @@ Käyttäjä: "iso päivitys". Valinnat kysyttiin ennen työtä: vasara tiukasti 
 - **Kaukavalot (`js/gigalight.js`)**, KORJAUKSET 333. **Veden alla** näkyy 6–13 m (ennen 9–30 m, kaikilla grafiikoilla), ja Gigassa kuva pehmenee etäisyyden mukaan.
 - **Vasara** vyölenkissä heilurina (`HAM_BELT`, `hamSwing`), KORJAUKSET 334.
 - **Huomaamaton optimointi:** pistevalot vain osuville pikseleille, KORJAUKSET 335. Prosessorin osuus on jo pieni (1,2–1,7 ms ruudussa), joten sitä ei muutettu.
-- Korjattu lisäksi: KORJAUKSET 328–332.
+- Korjattu lisäksi: KORJAUKSET 328–332, 336 ja 337.
+- **Testit lopullisella koodilla:** tarkistus, nettest, netfps, bktest, nettauko, puhdastesti, mallitesti (myös puhelin), vaihtotesti, full157, osatesti, kriittinen (13 osaa), megatest ja zfight kunnossa. `seedtest`: vanha tunnettu huomio (kartta 1, siemen 777777, rune3 varapaikassa).
+- Mittaukset on tehty ohjelmallisella piirrolla. Oikean näytönohjaimen kuvamääriä ei ole mitattu.
 
 ### v4.80 = m0.38 (25.12.) – kriittiset testit ja kestävyys
 - Käyttäjä: laajat testit, korjaukset ja suunnitelma toisesta saaresta; sitten "aivan uusien alueiden laajat testit ja kriittiset testit".
