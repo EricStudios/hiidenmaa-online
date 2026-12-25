@@ -2036,3 +2036,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** `nettest.mjs`:n rivi "v4.59 aika: vieraan selain jumissa 5 s" oli punainen (−3,6 s), vaikka kellojen ero oli lopussa 0.
 - **Syy:** rivi vertasi kellon liikettä kuluneeseen aikaan. Jos koko jumi osui yhteen ruutuun, itse jumi näkyi erona. Versio 4.80 antoi saman luvun (4 toistoa kummallakin).
 - **Ratkaisu:** mitataan kellon liike yhdessä ruudussa: aina eteenpäin ja alle 3 s. Oikea 5 s hyppy jää yhä kiinni.
+
+## 337. Portin pienet osat vaihtuivat toisen osan malliin, kun Giga laitettiin pois (v4.81)
+- **Löytyi:** `puhdastesti.mjs OSA=1` ennen julkaisua. Pelaajille ei ehtinyt.
+- **Syy:** sama tarkka malli jaettiin usealle osalle, mutta `MG_BACK` muisti alkuperäisen vain ensimmäiselle. Myös tähtäyksen säteet olisivat osuneet väärään muotoon.
+- **Ratkaisu:** `goOwn` (megaobj.js): jokaisella osalla oma kuori, joka käyttää samoja puskureita mutta muistaa oman alkuperäisensä.
+- **Muista:** jaettu malli → alkuperäinen aina osan mukaan.
