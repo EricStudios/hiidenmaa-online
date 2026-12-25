@@ -36,12 +36,12 @@ function validateKey(action,code){
 /* ---------------- ASETUKSET ---------------- */
 // Oletukset = taso, jolla suurin osa pelaa. Varjot: sunRes = auringon varjokartta (px), shDist = auringon varjoalueen säde (m),
 // shRate = varjojen päivitystiheys, ptRes = tulien/soihtujen varjokartta (px). res = 3D-resoluution kerroin ('native' = näytön tarkkuus).
-const SET_DEF={mgOpt:0,mgoRes:-1,mgoDist:-1,mgoVeg:-1,mgoPart:-1,mgoLight:-1,texLod:2,surfTex:true,mega:false,megaTex:false,giga:false,gigaRefl:false,gigaMobs:true,gigaObj:true,gigaWater:true,gigaWx:true,gigaRealm:true,gigaFx:true,megaWhere:127,fx:false,fxDof:1,fxEdge:1,fxEye:1,fxMb:0,fxBloom:1,fxLens:1,fxTone:0,fxStyle:0,fxSharp:0,fxGrain:0,actMsg:true,res:1,shadow:'high',sunRes:2048,shDist:55,shRate:'normal',ptShadow:true,ptRes:384,autoQ:true,sway:true,grass:1,tallGrass:false,weeds:false,particles:1,detail:'high',terrFine:false,biomeBlend:1,bldDetail:true,
+const SET_DEF={anim:'auto',mdl:1,noOpt:false,mgOpt:0,mgoRes:-1,mgoDist:-1,mgoVeg:-1,mgoPart:-1,mgoLight:-1,texLod:2,surfTex:true,mega:false,megaTex:false,giga:false,gigaRefl:false,gigaMobs:true,gigaObj:true,gigaWater:true,gigaWx:true,gigaRealm:true,gigaFx:true,megaWhere:127,fx:false,fxDof:1,fxEdge:1,fxEye:1,fxMb:0,fxBloom:1,fxLens:1,fxTone:0,fxStyle:0,fxSharp:0,fxGrain:0,actMsg:true,res:1,shadow:'high',sunRes:2048,shDist:55,shRate:'normal',ptShadow:true,ptRes:384,autoQ:true,sway:true,grass:1,tallGrass:false,weeds:false,particles:1,detail:'high',terrFine:false,biomeBlend:1,bldDetail:true,
   renderDist:165,lights:6,lightDist:60,lightRange:17,mist:.6,clouds:1,drop3d:true,blood:1,bloodFx:true,keyHints:true,helpTxt:true,actHints:true,alwaysBtnHints:false,oldLoad:false,intro2d:false,introPlain:false,shafts:true,flare:false,forestRays:true,wheelHotbar:false,mobile:'auto',mobIos:'auto',vibGame:true,mobMotion:true,mobHitVib:true,mobTap:true,mobFs:true,zoom:5.5,sound:true,invY:false,
   autoAll:true,autoRes:true,autoFx:true,autoDist:true,fps:'off',terrLod:false,mergeSt:true,shFar:false,treeLod:80,shOpt:true,shLod:40,sens:1,curSens:1,hudMode:0,hudScale:1,chatScale:1,raysQ:1,creVol:1,plVol:1,voiceVol:1,uiVol:1,volMaster:1,musicVol:1,ambVol:1,notifVol:1,btnVol:1,tutNext:false,musicOn:true,sfxOn:true,notifSnd:true,menuBgSnd:true,biomeSnd:true,realmSnd:true,ldSndM:'all',_sv:1,arrowLight:false,menuBg:'img',shUltra:'off',menuAnimKeep:false,waterFx:false,waterOpt:true,uwFx:false,waterMega:false,smokeUltra:false,noAuto:false,terrFineX:0,waterSmooth:false,torchSharp:false,waterHQ:false,shoreSpray:false,npAnim:true,bldLod:45,bossHQ:false,cloudSoft:false,fishHQ:false,noOpt:false};   // hudMode v1.18: 0 molemmat, 1 vain tehtävä, 2 vain tavoite, 3 piilossa   // v1.12 yleinen automaattisäätö (+ osa-alueet) ja FPS-näyttö
 // Asetussivujen avaimet (sivun "Palauta oletukset" palauttaa vain nämä)
 // v1.35 (lista 3, kohta 16): varjot ovat Grafiikka-sivun väliotsikko (ei omaa sivua).
-const SET_PAGES={gfx:['menuBg','res','autoAll','autoRes','renderDist','autoDist','fps','detail','terrFine','biomeBlend','grass','tallGrass','weeds','sway','clouds','lights','lightDist','lightRange','shafts','flare','forestRays','raysQ','arrowLight','particles','mist','autoFx','bldDetail','bldLod','texLod','surfTex','npAnim','bossHQ','cloudSoft','fishHQ','drop3d','blood','bloodFx','waterFx','uwFx','waterOpt','shadow','sunRes','shDist','shRate','autoQ','ptShadow','ptRes','terrLod','mergeSt','shFar','treeLod','shOpt','shLod','intro2d','introPlain'],xgfx:['noAuto','shUltra','waterHQ','waterMega','shoreSpray','waterSmooth','smokeUltra','torchSharp','terrFineX'],ctl:['mobile','mobIos','mobMotion','mobTap','mobFs','wheelHotbar','zoom','sens','curSens','invY','alwaysBtnHints','helpTxt','keyHints','actHints','tutNext','menuAnimKeep','hudScale','chatScale'],snd:['sound','musicOn','sfxOn','volMaster','musicVol','creVol','plVol','voiceVol','uiVol','ambVol','notifVol','btnVol','notifSnd','actMsg','biomeSnd','realmSnd','vibGame','mobHitVib','ldSndM','menuBgSnd']};
+const SET_PAGES={gfx:['mdl','anim','noOpt','menuBg','res','autoAll','autoRes','renderDist','autoDist','fps','detail','terrFine','biomeBlend','grass','tallGrass','weeds','sway','clouds','lights','lightDist','lightRange','shafts','flare','forestRays','raysQ','arrowLight','particles','mist','autoFx','bldDetail','bldLod','texLod','surfTex','npAnim','bossHQ','cloudSoft','fishHQ','drop3d','blood','bloodFx','waterFx','uwFx','waterOpt','shadow','sunRes','shDist','shRate','autoQ','ptShadow','ptRes','terrLod','mergeSt','shFar','treeLod','shOpt','shLod','intro2d','introPlain'],xgfx:['noAuto','shUltra','waterHQ','waterMega','shoreSpray','waterSmooth','smokeUltra','torchSharp','terrFineX'],ctl:['mobile','mobIos','mobMotion','mobTap','mobFs','wheelHotbar','zoom','sens','curSens','invY','alwaysBtnHints','helpTxt','keyHints','actHints','tutNext','menuAnimKeep','hudScale','chatScale'],snd:['sound','musicOn','sfxOn','volMaster','musicVol','creVol','plVol','voiceVol','uiVol','ambVol','notifVol','btnVol','notifSnd','actMsg','biomeSnd','realmSnd','vibGame','mobHitVib','ldSndM','menuBgSnd']};
 /* v1.35 (lista 3, kohta 17): esiasetukset Low … Ultra (8 tasoa, oletus Medium = SET_DEF:n grafiikka). Esiasetus muuttaa kaikki alla
    luetellut asetukset; Low–Medium kytkee automaattisäädön päälle, High–Ultra pois. Ultra ylittää aiemmat maksimit (piirtoetäisyys 520 m,
    ruoho Ultra, varjoalue 140 m, tulien varjot 1024). Jos jotain säädetään käsin, nimi on "Custom".
@@ -60,7 +60,7 @@ const PRESETS=[
    Ultra + NOPT_OV; omat arvot ovat tallessa NOPT.base:ssa ja vain ne tallennetaan (saveSet, profiilit). Kiinteät rajat lukevat NOPT.on: ruudut ja rakenteet joka etäisyydeltä
    (farVis), täysi ruoho NOPT_GRASS_R m, pienet kohteet NOPT_SMALL_R m. Vain ulkonäkö: pelilogiikka ei lue näitä. Uusi ulkonäön kevennys → lisää arvo NOPT_OV:hen tai NOPT.on-ehto. */
 const NOPT={on:false,base:null},NOPT_GRASS_R=120,NOPT_SMALL_R=160,NOPT_OV=Object.assign({},PRESETS[7],{renderDist:990,treeLod:0,shLod:0,shOpt:false,shFar:false,mergeSt:false,terrLod:false,waterOpt:false,lightDist:2000,texLod:4,noAuto:true,smokeUltra:true,torchSharp:true,shUltra:'max'});
-function noptWant(){return DEV&&!!SET.noOpt&&!(typeof NET!=='undefined'&&NET.mode!=='off');}
+function noptWant(){return SET.noOpt===true||SET.noOpt==='true';}   /* v4.81 käyttäjä: kaikille, ei vain DEV. Vain kuva, joten toimii myös moninpelissä */
 function noptBase(){return NOPT.on?Object.assign({},SET,NOPT.base):Object.assign({},SET);}
 function noptRestore(){if(NOPT.on){Object.assign(SET,NOPT.base);NOPT.on=false;NOPT.base=null;}}
 function noptSync(){const w=noptWant();if(w===NOPT.on)return;if(!w){noptRestore();return;}NOPT.base={};for(const k in NOPT_OV)NOPT.base[k]=SET[k];NOPT.on=true;Object.assign(SET,NOPT_OV);}
@@ -156,7 +156,7 @@ function applyGfx(){if(typeof gldMark==='function')gldMark();/* v4.79 grafiikan 
   for(const p of pieces)applyPieceDetail(p.mesh);
   if(typeof water!=='undefined')waterApply();   // v2.18 Mega-aallot, v2.20 low poly / realistinen vesi (Extra-grafiikka)
   if(SET.wheelHotbar)camDist=clamp(SET.zoom,2.2,10);
-  if(typeof surfApply==='function')surfApply();if(typeof megaApply==='function')megaApply();   // v4.65 pintojen tekstuurit (surftex.js) ja Mega-grafiikka (mega.js)
+  if(typeof surfApply==='function')surfApply();if(typeof megaApply==='function')megaApply();if(typeof gfxChanged==='function')gfxChanged();   // v4.65 pintojen tekstuurit (surftex.js) ja Mega-grafiikka (mega.js)
 }
 function applyPieceDetail(mesh){const v=!!SET.bldDetail;mesh.traverse(o=>{if(o.userData&&o.userData.detail)o.visible=v;});}
 
@@ -187,7 +187,7 @@ addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(te
 
 /* ---------------- ASETUSVALIKKO ---------------- */
 let setTab='keys',capture=null;
-const SET_TABS=[['keys','Näppäimet'],['gfx','Grafiikka'],['xgfx','Extra-grafiikka'],['mgfx','Mega-grafiikka'],['ctl','Ohjaus'],['snd','Äänet ja musiikki'],['prof','Profiilit'],['save','Tallennus']];
+const SET_TABS=[['keys','Näppäimet'],['gfx','Grafiikka'],['xgfx','Tarkat säädöt'],['ctl','Ohjaus'],['snd','Äänet ja musiikki'],['prof','Profiilit'],['save','Tallennus']];
 const row=(l,c,n='')=>`<div class="setRow"><label>${l}</label>${c}<span class="note">${n}</span></div>`;
 const optSel=(id,opts,cur,def)=>`<select id="${id}"${String(cur)===String(def)?' class="isdef"':''}>${opts.map(([v,t])=>{const d=def!==undefined&&String(v)===String(def);return `<option value="${v}"${d?' class="def"':''}${String(v)===String(cur)?' selected':''}>${t}${d?' · oletus':''}</option>`;}).join('')}</select>`;
 // Asetusrivi asetusavaimelle: valikko (opts) tai valintaruutu. Oletusarvo näkyy vaaleana ja merkinnällä "oletus".
@@ -208,7 +208,7 @@ const PFK={menuBg:v=>v==='3d'?2:0,res:v=>v==='native'?3:pfT(v,[.7,1]),autoAll:()
   autoQ:()=>0,ptShadow:v=>pfB(v)?2:0,ptRes:v=>pfT(v,[384,1024]),terrLod:v=>pfB(v)?0:1,mergeSt:v=>pfB(v)?0:1,shFar:v=>pfB(v)?0:1,treeLod:v=>+v===0?2:pfT(v,[80,140]),
   shOpt:v=>pfB(v)?0:1,shLod:v=>+v===0?2:pfT(v,[55]),
   noAuto:v=>pfB(v)?1:0,intro2d:v=>pfB(v)?0:1,introPlain:v=>pfB(v)?0:1,   /* v3.13 intron kevennykset */shUltra:v=>v==='off'||!v?0:3,torchSharp:v=>pfB(v)?2:0,waterHQ:v=>pfB(v)?2:0,waterMega:v=>pfB(v)?3:0,
-  shoreSpray:v=>pfB(v)?1:0,waterSmooth:()=>0,smokeUltra:v=>pfB(v)?2:0,terrFineX:v=>pfT(v,[4,8]),mega:v=>pfB(v)?2:0,megaTex:v=>pfB(v)?3:0,giga:v=>pfB(v)?3:0,fx:v=>pfB(v)?2:0,noOpt:v=>pfB(v)?3:0};
+  shoreSpray:v=>pfB(v)?1:0,waterSmooth:()=>0,smokeUltra:v=>pfB(v)?2:0,terrFineX:v=>pfT(v,[4,8]),mega:v=>pfB(v)?2:0,megaTex:v=>pfB(v)?3:0,giga:v=>pfB(v)?3:0,fx:v=>pfB(v)?2:0,noOpt:v=>pfB(v)?3:0,mdl:v=>pfT(v,[.9,1.4,2]),anim:()=>0};
 const PF_X={autoAll:'keventää peliä tarvittaessa',autoRes:'keventää peliä tarvittaessa',autoDist:'keventää peliä tarvittaessa',autoFx:'keventää peliä tarvittaessa',autoQ:'keventää peliä tarvittaessa',
   biomeBlend:'lasketaan kerran, ei hidasta peliä',terrFine:'lasketaan taustalla kerran + yksi tekstuuri',terrFineX:'lasketaan taustalla kerran + iso tekstuuri',
   noAuto:'peli ei kevennä itseään nykiessä',res:'vaikuttaa eniten näytönohjaimen kuormaan'};
@@ -228,7 +228,7 @@ const XGFX_MAX={noAuto:true,shUltra:'wide',waterHQ:true,waterMega:true,shoreSpra
 function xgfxAll(max){const go=()=>{noptRestore();for(const k of SET_PAGES.xgfx)SET[k]=max&&k in XGFX_MAX?XGFX_MAX[k]:SET_DEF[k];saveSet();applyGfx();renderSettings();if(max)mSnd('esiasetus','ultra');};
   let ok=false;try{ok=localStorage.getItem('hmo_xmaxok')==='1';}catch(e){}
   if(!max||ok){go();return;}
-  keyDialog('Kaikki Extra-grafiikka raskaimmilleen?',[['Vahvista',()=>{try{localStorage.setItem('hmo_xmaxok','1');}catch(e){}go();}],['Peruuta',null]],'Vaativin kytkee päälle kaikki tämän sivun raskaat asetukset (erittäin tarkat varjot, mega-aallot, 8× maaston väritys ym.) ja sammuttaa automaattisäädön. Tämä on tarkoitettu vain hyvin tehokkaille koneille – peli voi hidastua selvästi. Kysymme tätä vain kerran.');}
+  keyDialog('Kaikki raskaat lisät päälle?',[['Vahvista',()=>{try{localStorage.setItem('hmo_xmaxok','1');}catch(e){}go();}],['Peruuta',null]],'Vaativin kytkee päälle kaikki raskaat lisät (erittäin tarkat varjot, mega-aallot, 8× maaston väritys ym.) ja sammuttaa automaattisäädön. Tämä on tarkoitettu vain hyvin tehokkaille koneille – peli voi hidastua selvästi. Kysymme tätä vain kerran.');}
 /* v3.08 käyttäjä: OHJEET JA VIHJEET kolmessa portaassa (Asetukset › Ohjaus, oletus kaikki näkyvissä). Ylempi porras piilottaa myös alemmat.
    1 helpTxt: valikkojen .note-ohjetekstit (paitsi .keep) + kertavinkit (tipsTick). 2 keyHints: Sulje/Päävalikko-opasteet, #buildhint-näppäimet, jousen ohje.
    3 actHints: E-kehote (#prompt). Piilotus kysyy varmistuksen (2: punainen, 3: punaisin). Body-luokat noHelp/noKeyH/noActH (hintApply). */
@@ -271,26 +271,30 @@ function jbBind(){const el=$('#jbList');if(!el)return;const M=window.__mus;
     r.querySelector('.jbP').onclick=()=>{const st=M.jb.state;if(st.key===r.dataset.k)M.jb.stop();else M.jb.play(r.dataset.k);jbRun();};
     r.querySelector('.jbB').onclick=()=>{M.jb.seek(-M.jb.C.SEEK);jbSync();};r.querySelector('.jbF').onclick=()=>{M.jb.seek(M.jb.C.SEEK);jbSync();};}
   jbRun();}
-function resetPage(page){keyDialog('Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{noptRestore();if(page==='xgfx')SET.noOpt=false;for(const k of SET_PAGES[page]||[])SET[k]=SET_DEF[k];if(page==='mgfx'){for(const k of MEGA_KEYS)SET[k]=false;for(const k of MEGA_X)SET[k]=SET_DEF[k];if(typeof fxFree==='function')fxFree();}saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
+function resetPage(page){keyDialog(page==='gfx'?'Palautetaanko kaikki grafiikka-asetukset oletuksiin?':'Palautetaanko tämän sivun asetukset oletuksiin?',[['Palauta',()=>{noptRestore();for(const k of SET_PAGES[page]||[])SET[k]=SET_DEF[k];if(page==='gfx'){for(const k of SET_PAGES.xgfx)SET[k]=SET_DEF[k];for(const k of MEGA_KEYS)SET[k]=false;for(const k of MEGA_X)SET[k]=SET_DEF[k];if(typeof fxFree==='function')fxFree();}saveSet();applyGfx();renderSettings();}],['Peruuta',null]]);}
 const resetBtn=`<div class="row" style="margin-top:10px"><button class="btn" id="bPageReset">Palauta sivun oletusasetukset</button></div>`;
 // v1.35 (kohta 19): asetusprofiilit localStorage-avaimessa hmo_profiles = {nimi: {set, bind, at}}.
 function loadProfiles(){try{return JSON.parse(localStorage.getItem('hmo_profiles')||'{}')||{};}catch(e){return {};}}
 function saveProfiles(p){try{localStorage.setItem('hmo_profiles',JSON.stringify(p));}catch(e){}}
 function presetOf(set){const i=PRESETS.findIndex(p=>Object.keys(p).every(k=>String(set[k])===String(p[k])));return i<0?'':PRESET_N[i];}
-/* v4.78 käyttäjä: "tee tosi yksinkertaiset asetuksista". Grafiikka-sivulla näkyvät heti vain esiasetus, kuormamittari ja SET_MAIN-rivit; muut rivit ovat ennallaan suljetuissa osioissa (väliotsikko = osio).
-   Osio avautuu alaspäin, joten yläpuolella olevat rivit pysyvät paikoillaan. Avatut osiot muistetaan istunnon ajan (SETF.open). */
-const SET_MAIN=['res','renderDist','shadow','grass','texLod','autoAll','fps'],SETF={open:{}};
+/* v4.81 KAKSI SIVUA (käyttäjä: "tosi selkeää ja mukavaa vaihtaa, ja erikseen lisävalinnat tosi tarkkoihin säätöihin"):
+   GRAFIIKKA = esiasetus, ulkoasun taso (kortit), rasitusmittari ja SET_MAIN: ne asiat, jotka vaikuttavat kaikkeen. TARKAT SÄÄDÖT = kaikki muut rivit osioissa + haku, raskaat lisät ja Gigan osat.
+   Sama asetus on vain yhdessä paikassa. Uusi asetus: rivi gfxRows():iin oman väliotsikkonsa alle (tai SET_TO) → osio syntyy itsestään. Avatut osiot muistetaan istunnon ajan (SETF.open). */
+const SET_MAIN=['res','mdl','texLod','renderDist','shadow','grass','anim','autoAll','noOpt','fps'],SETF={open:{},q:''};
 /* saman asian rivit samaan osioon; osioiden järjestys SET_ORD */
 const SET_TO={surfTex:'Maasto ja pinnat',terrFine:'Maasto ja pinnat',biomeBlend:'Maasto ja pinnat',terrLod:'Maasto ja pinnat',waterFx:'Vesi',uwFx:'Vesi',waterOpt:'Vesi',fishHQ:'Vesi',autoRes:'Automaattinen säätö',autoDist:'Automaattinen säätö',autoFx:'Automaattinen säätö',autoQ:'Automaattinen säätö',shOpt:'Varjot',shLod:'Varjot',shFar:'Varjot'};
-const SET_ORD=['Luonto','Maasto ja pinnat','Vesi','Valo','Varjot','Partikkelit','Esineet ja rakennukset','Hahmot ja olennot','Suorituskyky','Automaattinen säätö'];
-function setFold(b){const G=b.querySelector('.setGrid');if(!G)return;const main=document.createElement('div');main.className='setGrid setMain';const secs=[];let cur=null;
-  for(const g of [...b.querySelectorAll('.setGrid')]){const pro=g.closest('.proSec');if(pro){const h=pro.querySelector('.setSub');cur={t:h.textContent.split(' (')[0],r:[],pro:1};secs.push(cur);}for(const e of [...g.children]){if(e.classList.contains('setSub')){cur={t:e.textContent,r:[]};secs.push(cur);}else if(cur)cur.r.push(e);}if(pro)pro.remove();else if(g!==G)g.remove();}
-  for(const k of SET_MAIN){const el=b.querySelector('#s_'+k),r=el&&el.closest('.setRow');if(!r)continue;for(const s of secs){const i=s.r.indexOf(r);if(i>=0)s.r.splice(i,1);}main.appendChild(r);}
-  for(const k in SET_TO){const el=b.querySelector('#s_'+k),r=el&&el.closest('.setRow'),o=r&&secs.find(x=>x.r.includes(r));if(!o||o.t===SET_TO[k])continue;o.r.splice(o.r.indexOf(r),1);let q=secs.find(x=>x.t===SET_TO[k]);if(!q)secs.push(q={t:SET_TO[k],r:[]});q.r.push(r);}
-  {const ix=x=>{const i=SET_ORD.indexOf(x.t);return i<0?99:i;};secs.sort((a,b)=>ix(a)-ix(b));}
-  const w=document.createElement('div');w.className='setFolds';for(const s of secs){if(!s.r.length)continue;const o=!!SETF.open[s.t],d=document.createElement('div');d.className='mgSec'+(s.pro?' proSec soft':'')+(o?' open':'');d.dataset.sf=s.t;d.innerHTML=`<div class="mgSecH"><button type="button" class="mgSecB" aria-expanded="${o}"><i class="mgArr"></i><b>${s.t}</b><span>${s.r.length} ${s.r.length===1?'asetus':'asetusta'}</span></button></div><div class="mgSecC setGrid"${o?'':' hidden'}></div>`;
-    const c=d.querySelector('.mgSecC');for(const r of s.r)c.appendChild(r);d.querySelector('.mgSecB').onclick=e=>{const n=SETF.open[s.t]=!SETF.open[s.t];d.classList.toggle('open',n);c.hidden=!n;e.currentTarget.setAttribute('aria-expanded',String(n));};w.appendChild(d);}
-  const h=document.createElement('p');h.className='setMore';h.textContent='Lisää asetuksia';G.replaceWith(main,h,w);}
+const SET_ORD=['Luonto','Maasto ja pinnat','Vesi','Valo','Varjot','Hiukkaset ja usva','Esineet ja rakennukset','Hahmot ja olennot','Kevennykset','Automaattinen säätö','Alkukuva ja valikko'];
+const SET_WHAT={'Luonto':'ruohotupsut, pilvet, tuuli','Maasto ja pinnat':'maan värit ja kuviot','Vesi':'aallot, heijastukset, kalastus','Valo':'tulet, valonsäteet, aurinko','Varjot':'tarkkuus, etäisyys, soihdut','Hiukkaset ja usva':'savu, sade, veri','Esineet ja rakennukset':'yksityiskohdat','Hahmot ja olennot':'eleet, pomojen tehosteet','Kevennykset':'kaukana olevat asiat kevyemmin','Automaattinen säätö':'mitä peli saa itse keventää','Alkukuva ja valikko':'intro ja valikon tausta'};
+/* rivit väliotsikoineen → avattavat osiot */
+function setFold(host,html){const T=document.createElement('div');T.innerHTML=html;const secs=[],get=t=>secs.find(x=>x.t===t)||(secs.push({t,r:[]}),secs[secs.length-1]);let cur=null;
+  for(const e of [...T.children]){if(e.classList.contains('setSub'))cur=get(e.textContent);else if(cur){const m=e.querySelector('[id^=s_]'),k=m&&m.id.slice(2);(k&&SET_TO[k]?get(SET_TO[k]):cur).r.push(e);}}
+  const ix=x=>{const i=SET_ORD.indexOf(x.t);return i<0?99:i;};secs.sort((a,b)=>ix(a)-ix(b));
+  for(const s of secs){if(!s.r.length)continue;const o=!!SETF.open[s.t],d=document.createElement('div');d.className='mgSec'+(o?' open':'');d.dataset.sf=s.t;d.innerHTML=`<div class="mgSecH"><button type="button" class="mgSecB" aria-expanded="${o}"><i class="mgArr"></i><b>${s.t}</b><span>${SET_WHAT[s.t]||s.r.length+' asetusta'}</span></button></div><div class="mgSecC setGrid xGrid"${o?'':' hidden'}></div>`;
+    const c=d.querySelector('.mgSecC');for(const r of s.r)c.appendChild(r);d.querySelector('.mgSecB').onclick=e=>{const n=SETF.open[s.t]=!SETF.open[s.t];d.classList.toggle('open',n);c.hidden=!n;e.currentTarget.setAttribute('aria-expanded',String(n));};host.appendChild(d);}}
+/* haku: vain osuvat rivit näkyvissä, osiot auki haun ajan */
+function setFind(b){const q=SETF.q.trim().toLowerCase();let n=0;for(const d of b.querySelectorAll('.setFolds .mgSec')){const c=d.querySelector('.mgSecC'),k=d.dataset.sf||d.dataset.ms,own=d.dataset.sf?!!SETF.open[k]:!!MGM.open[k];if(!q){d.hidden=false;c.hidden=!own;d.classList.toggle('open',own);for(const r of c.querySelectorAll('.setRow,.fxRow'))r.hidden=false;continue;}
+    let m=0;const t=d.querySelector('.mgSecB b').textContent.toLowerCase().includes(q);for(const r of c.querySelectorAll('.setRow,.fxRow')){const h=t||r.textContent.toLowerCase().includes(q);r.hidden=!h;if(h)m++;}d.hidden=!m;c.hidden=!m;d.classList.toggle('open',!!m);n+=m;}
+  const e=b.querySelector('#setNone');if(e)e.hidden=!q||n>0;}
 /* v4.79 RASITUSMITTARI (käyttäjä: "pienimmät grafiikat ihan vasemmalla, raskaimmat ihan oikeassa päässä, kohtia tosi monta, ottaa kaiken huomioon").
    gfxCost(S,L) = arvioitu aika kuvaa kohti kaikista grafiikka-asetuksista S Mega-tasolla L: jokainen piirtovaihe erikseen (pikselit, maisema, varjot, valot, vesi, hiukkaset, Mega/Giga, koko kuvan efektit), näytön koko mukana.
    Osien suhteet mitattu testiselaimessa ja piirtomääristä (muistio v4.79). Mittari = paikka kevyimmän (LOAD_LO) ja raskaimman (LOAD_HI) mahdollisen yhdistelmän välissä, logaritminen: sama matka = yhtä monta kertaa raskaampi.
@@ -298,17 +302,17 @@ function setFold(b){const G=b.querySelector('.setGrid');if(!G)return;const main=
 const LOAD_N=['Hyvin kevyt','Kevyt','Kohtalainen','Raskas','Hyvin raskas','Äärimmäinen'],LOAD_ST=[17,34,51,68,85];
 const MGO_FREE={mgOpt:0,mgoRes:-1,mgoDist:-1,mgoVeg:-1,mgoPart:-1,mgoLight:-1};
 let LOAD_HI=null,LOAD_LO=null;
-function loadEnds(){if(LOAD_HI)return;LOAD_LO=Object.assign({},SET_DEF,PRESETS[0],MGO_FREE,{res:.4,clouds:0,particles:0,blood:0,raysQ:1,waterOpt:true,shOpt:true});for(const k of SET_PAGES.xgfx)LOAD_LO[k]=SET_DEF[k];
-  LOAD_HI=Object.assign({},SET_DEF,PRESETS[7],XGFX_MAX,MGO_FREE,{terrFineX:8,treeLod:0,shLod:0,shOpt:false,mergeSt:false,waterOpt:false,mega:true,megaTex:true,giga:true,megaWhere:127,fx:true});for(const r of GIGA_SUB)LOAD_HI[r[0]]=true;for(const [k,,o] of FX_ROWS)LOAD_HI[k]=o[o.length-1][0];}
+function loadEnds(){if(LOAD_HI)return;LOAD_LO=Object.assign({},SET_DEF,PRESETS[0],MGO_FREE,{res:.4,mdl:.5,clouds:0,particles:0,blood:0,raysQ:1,waterOpt:true,shOpt:true});for(const k of SET_PAGES.xgfx)LOAD_LO[k]=SET_DEF[k];
+  LOAD_HI=Object.assign({},SET_DEF,PRESETS[7],XGFX_MAX,MGO_FREE,{mdl:3.2,terrFineX:8,treeLod:0,shLod:0,shOpt:false,mergeSt:false,waterOpt:false,mega:true,megaTex:true,giga:true,megaWhere:127,fx:true});for(const r of GIGA_SUB)LOAD_HI[r[0]]=true;for(const [k,,o] of FX_ROWS)LOAD_HI[k]=o[o.length-1][0];}
 /* koko kuvan efektien paino asteittain (sama järjestys kuin FX_ROWS:n vaihtoehdot) */
 const LOAD_FX={fxDof:[0,1.5,1.6,1.7,1.8],fxEdge:[0,.35,.4],fxEye:[0,.08],fxMb:[0,.5,.55],fxBloom:[0,.5,.55],fxLens:[0,.15],fxTone:[0,.04,.04,.04,.04,.04],fxStyle:[0,.35,1.3,.2],fxSharp:[0,.15,.16],fxGrain:[0,.1]};
 function gfxCost(S,L){const n=(k,d)=>S[k]===undefined||S[k]===null||isNaN(+S[k])?d:+S[k],on=k=>S[k]===true||S[k]==='true',V=k=>L?mgV(k,S,L):1,ph=typeof MOB!=='undefined'&&MOB.on===true,dpr=devicePixelRatio||1;
   /* pikselit: näytön koko (1 = 1920 × 1080), tarkkuus ja Megan kuvakoko */
   const pr=S.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*n('res',1),scr=clamp(innerWidth*innerHeight/2073600,.05,4),px=scr*Math.pow(pr*V('K'),2)*(S.res==='native'?1.0001:1);
-  const rd=n('renderDist',165)*V('F'),far=Math.pow(rd/165,1.15),nr=Math.min(1,rd/165),low=S.detail==='low',tl=n('treeLod',0)||400,gr=n('grass',0),pt=n('particles',0)*V('P'),mist=n('mist',0),veg=on('tallGrass')*.5+on('weeds')*.6;
+  const rd=n('renderDist',165)*V('F'),far=Math.pow(rd/165,1.15),nr=Math.min(1,rd/165),low=S.detail==='low',MD=n('mdl',1),tl=(n('treeLod',0)||400)*MD,gr=n('grass',0),pt=n('particles',0)*V('P'),mist=n('mist',0),veg=on('tallGrass')*.5+on('weeds')*.6;
   let c=.55;const A=v=>{c+=v;};
   /* maisema: määrä kasvaa etäisyyden mukaan, kaukomallit ja yhdistäminen keventävät */
-  const tree=(.55+.45*Math.min(1,Math.min(tl,rd)/Math.max(rd,1)*1.4)),scene=far*(.62*tree+(on('terrLod')?.14:.2)+(on('mergeSt')?.1:.2)+(low?.04:.12))+(on('bldDetail')?.12:.04)+n('bldLod',45)/70*.12+(on('sway')?.05:0)+(on('drop3d')?.03:0)+(on('npAnim')?.03:0);A(scene);
+  const tree=(.55+.45*Math.min(1,Math.min(tl,rd)/Math.max(rd,1)*1.4)),scene=far*(.62*tree+(on('terrLod')?.14:.2)+(on('mergeSt')?.1:.2)+(low?.04:.12))+(on('bldDetail')?.12:.04)+n('bldLod',45)*Math.min(MD,2.5)/70*.12+.035*MD+(on('sway')?.05:0)+(on('drop3d')?.03:0)+(on('npAnim')?.03:0);A(scene);
   A(gr*(.12+.05*gr)*nr+veg*.3*nr);
   /* pikselien väritys: perusväritys, kuviot, valot, maaston väri */
   const lights=n('lights',2)*(.05+.03*n('lightRange',17)/32+.02*Math.min(1,n('lightDist',40)/300));A(px*(1+lights+n('texLod',0)*.04+(on('surfTex')&&L<2?.07:0)+(n('terrFineX',0)?.02+n('terrFineX',0)*.004:on('terrFine')?.01:0)+n('biomeBlend',0)*.002+gr*.08+n('clouds',0)*.1+(on('cloudSoft')?.12:0)));
@@ -322,7 +326,7 @@ function gfxCost(S,L){const n=(k,d)=>S[k]===undefined||S[k]===null||isNaN(+S[k])
   /* vesi */
   A((on('waterFx')?.1:0)*(on('waterOpt')?.6:1)+(on('waterOpt')?0:.04)+(on('uwFx')?.03:0)+(on('waterHQ')?.12+px*.32:0)+(on('waterMega')?.5:0)+(on('shoreSpray')?.12:0)+(on('waterSmooth')?.01:0));
   /* Mega: tarkat mallit, kuviot; Giga: puskurit, nurkkavarjot, säteet, vesi, kasvit, muurit */
-  if(L){const wh=n('megaWhere',127);let w=0;for(let i=0;i<7;i++)if(wh&1<<i)w+=[.3,.25,.12,.08,.08,.05,.12][i];const obj=.5*V('L')+.35*V('H')/(ph?14:26);A(far*obj*(.4+.6*w)*.45);
+  if(L){const wh=n('megaWhere',127);let w=0;for(let i=0;i<7;i++)if(wh&1<<i)w+=[.3,.25,.12,.08,.08,.05,.12][i];const obj=(.5*V('L')+.35*V('H')/(ph?14:26))*(.8+.2*MD);A(far*obj*(.4+.6*w)*.45);
     if(L>1)A(px*w*(2+2*V('T'))*(.8+n('texLod',0)*.05)+.25*far*w);
     if(L>2){const g=k=>S[k]!==false&&S[k]!=='false',r=V('R')/(ph?18:30);A(px*(1.5+3/V('D')+.35)+.3);if(g('gigaObj'))A((.9*r*r/Math.max(.6,V('C')/(ph?1.1:.72))+.35*far)*(low?.7:1)*(.35+.65*Math.min(1,.3+gr*.3))+px*.25);if(g('gigaMobs'))A(.3+px*.05);
       if(g('gigaWater'))A(px*.35+.1);if(g('gigaWx'))A(px*(.45+.3*n('clouds',0))+.25*pt+.1);if(g('gigaRealm'))A(px*.15*V('B')/(ph?9:18)+.05);if(g('gigaFx'))A(.25*pt+px*.08);
@@ -339,10 +343,95 @@ function loadPeek(o){const e=$('#gLoad');if(!e)return;const v=gfxLoad(o);e.class
 /* v4.78 suljetut asetukset eivät jää muistiin pelin ajaksi: kevyillä esiasetuksilla (alle High) ja puhelimessa koko sivu kuvineen puretaan, muilla vain isot vertailukuvat (openSettings rakentaa sivun uudelleen) */
 function setFree(){if(!$('#settings').hidden)return;const b=$('#setBody');if(!b)return;const low=(+SET.renderDist||165)<260||typeof MOB!=='undefined'&&MOB.on;if(low)b.innerHTML='';else for(const e of b.querySelectorAll('.mgCmp img'))e.remove();if(typeof MGM!=='undefined')MGM.open.cmp=false;}
 new MutationObserver(()=>{if($('#settings').hidden)setTimeout(setFree,400);}).observe($('#settings'),{attributes:true,attributeFilter:['hidden']});
-function openSettings(tab){if(tab==='shadow')tab='gfx';if(tab)setTab=tab;$('#settings').hidden=false;renderSettings();}
+/* v4.81 pääsivun rivit */
+function gfxMainRows(){return setRow('Kuvan tarkkuus','res',[['native','Terävä (näytön tarkkuus)'],[1,'Normaali'],[.85,'85 %'],[.7,'70 %'],[.55,'55 %'],[.4,'40 %']],'pikselien määrä. Pienempi = pehmeämpi kuva ja nopeampi peli')+
+  setRow('Mallien tarkkuus','mdl',MDL_O.map(([v,t])=>[v,t]),'kuinka kaukaa puut, kivet, kasvit, rakennukset, olennot ja maasto näkyvät tarkkoina')+
+  setRow('Pintojen tarkkuus','texLod',[[4,'Täysi (kaikkialla, terävin)'],[3,'Tarkka (120 m)'],[2,'Normaali (60 m)'],[1,'Kevyt (28 m)'],[0,'Kevyin (14 m, pehmeä)']],'kuinka kauas pintojen kuviot näkyvät (myös Mega)')+
+  setRow('Näkyvyys','renderDist',[[60,'Hyvin lähellä (60 m)'],[90,'Lähellä (90 m)'],[120,'Lyhyt (120 m)'],[165,'Normaali (165 m)'],[210,'Pitkä (210 m)'],[260,'Kaukana (260 m)'],[400,'Äärimmäinen (400 m)'],[520,'Ultra (520 m)']],'kuinka kauas maailma piirretään')+
+  setRow('Varjot','shadow',[['high','Hyvät'],['low','Kevyet'],['off','Pois']],shUltraOn()?'erittäin tarkat varjot ovat päällä':'auringon ja kuun varjot')+
+  setRow('Ruoho','grass',[[3,'Ultra (hyvin tiheä, kauas)'],[2,'Täysi (tiheä)'],[1,'Normaali'],[0,'Pois']],'ruohon määrä')+
+  setRow('Animaatiot','anim',AN_N.map(x=>[x[0],x[1]]),(AN_N.find(x=>x[0]===(SET.anim||'auto'))||[])[2]||'')+
+  setRow('Automaattinen säätö','autoAll',null,SET.noAuto?'pois: Tarkat säädöt › Automaattinen säätö':'keventää, jos peli nykii, ja palauttaa, kun sujuu')+
+  setRow('Ei optimointia','noOpt',null,'kaikki piirretään tarkkana joka etäisyydeltä. Erittäin raskas; muut asetuksesi säilyvät')+
+  setRow('FPS-näyttö','fps',[['off','Pois'],['tr','Oikea yläkulma'],['tl','Vasen yläkulma'],['br','Oikea alakulma'],['bl','Vasen alakulma']],'kuvia sekunnissa');}
+/* Ei optimointia: varmistus, kun laitetaan päälle */
+function gfxNoOptBind(){const el=$('#s_noOpt');if(!el)return;const go=v=>{SET.noOpt=v;saveSet();applyGfx();renderSettings();};el.onclick=()=>{if(noptWant()){go(false);return;}keyDialog('Ei optimointia – oletko varma?',[['Vahvista',()=>go(true)],['Peruuta',null]],'Puut, kivet, rakennukset, ruoho ja varjot piirretään tarkkoina koko näkyvyyden matkalta. Vain hyvin tehokkaalle koneelle. Saat sen pois samasta kohdasta.',2);};}
+/* ohitetut rivit harmaaksi: Ei optimointia tai erittäin tarkat varjot päättävät arvon */
+function gfxOver(){const no=NOPT.on;for(const k of no?SET_PAGES.gfx.concat(SET_PAGES.xgfx):shUltraOn()?SHU_OVR:[]){const el=$('#s_'+k),r=el&&(!no||k in NOPT_OV)&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');if(no)r.style.pointerEvents='none';else if(el.tagName==='SELECT')el.disabled=true;const n=r.querySelector('.note');if(n)n.textContent=no?'ohitettu: Ei optimointia on päällä':'ohitettu: erittäin tarkat varjot päällä';}}   // v1.80
+/* muut rivit: väliotsikko = osio (SET_ORD) */
+function gfxRows(){const sub=t=>`<h4 class="setSub">${t}</h4>`,sec=(t,h)=>sub(t)+h,autoN=k=>SET.noAuto?' (pois: kaikki automaattiset sammutettu)':SET.autoAll?'':' (vaatii: Grafiikka › Automaattinen säätö)';
+  return sub('Alkukuva ja valikko')+
+      (typeof MENU_V2_OFF!=='undefined'&&MENU_V2_OFF?'':setRow('Valikon tausta','menuBg',[['img','Animoidut kuvat (kevyt)'],['3d','3D-kamera (raskas)']],'kuvat eivät kuormita konetta valikossa'))+
+      setRow('– Resoluutio automaattisesti','autoRes',null,'enintään 55 %'+autoN())+
+      setRow('– Piirtoetäisyys automaattisesti','autoDist',null,'enintään −40 %'+autoN())+
+      sub('Maasto ja pinnat')+   /* v4.69 käyttäjä: huomattava asetus tekstuurien piirrolle, muuttuu esiasetuksen mukana */
+      setRow('Pintojen tekstuurit','surfTex',null,'kevyt kuvio kiviin, runkoihin, lehtiin ja maahan (Medium ja ylempänä)')+
+      sub('Luonto')+
+      setRow('Yksityiskohdat (kasvit, pienet esineet)','detail',[['high','Paljon'],['low','Vähän']])+
+      setRow('Tiheämpi maaston väritys','terrFine',[['true','2× tiheämpi (värit eivät erotu ruutuina)'],['false','Tavallinen']],'High+ ja Ultra')+
+      setRow('Biomien sekoitus','biomeBlend',[[3,'Erittäin vahva'],[2,'Vahva'],[1,'Normaali'],[0,'Pois (terävät rajat)']],'maa-, hiekka- ja metsäalueiden värit liukuvat toisiinsa; kivikot ja vuoren juuri pysyvät terävinä (Medium = Normaali, High = Vahva, Ultra = Erittäin vahva)')+
+      setRow('Korkeat ruohotupsut','tallGrass',null,'pitkää ruohoa kasoissa niityillä, koivulehdoissa ja metsänreunoilla – huojuu tuulessa (High+ ja Ultra)')+
+      setRow('Kellertävät rikkaruohot','weeds',null,'korsia ruohon korkeudesta pelaajan korkeuteen niityillä, koivikoissa ja metsänreunoilla – taipuvat, kun kuljet läpi (Ultra)')+
+      setRow('Puiden heiluminen','sway')+
+      setRow('Pilvet','clouds',[[1,'Kaikki'],[.6,'Vähemmän'],[.3,'Vähän'],[0,'Pois']])+
+      setRow('Pehmeä pilvimatto','cloudSoft',null,'pilvipäivinä matalat pilvet pehmeinä kerroksina (Ultra)')+
+      setRow('Kalastuksen tarkkuus','fishHQ',[['true','Tarkka'],['false','Kevyt']],'siiman kaari, renkaat vedessä ja kala siimassa (High ja ylempänä)')+
+      sub('Valo')+
+      setRow('Valonlähteitä yhtä aikaa','lights',[[6,'Paljon (6)'],[4,'Normaali (4)'],[2,'Vähän (2)']],'tulet, soihdut, portaalit')+
+      setRow('Valojen näkyvyysetäisyys','lightDist',[[40,'Lähellä (40 m)'],[60,'Normaali (60 m)'],[90,'Kaukana (90 m)'],[150,'Hyvin kaukana (150 m)'],[300,'Erittäin kaukana (300 m)'],[800,'Koko kartta (Ultra)']],'kuinka kaukaa tulet, soihdut ja tulinuolet valaisevat ja tulinuolen liekki hehkuu')+
+      setRow('Valon kantama','lightRange',[[17,'Normaali (17 m)'],[20,'Pidempi (20 m)'],[24,'Pitkä (24 m)'],[28,'Hyvin pitkä (28 m)'],[32,'Ultra (32 m)']],'kuinka laajalle yksi valo valaisee; tulien varjot ulottuvat yhtä kauas')+
+      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta (Medium ja ylempänä); kääntyvät ja piiloutuvat katsesuunnan mukaan, este edessä piilottaa heti; häikäisy, kun aurinko tulee näkyviin tai tulet pimeästä valoon')+
+      setRow('Metsän valopylväät','forestRays',null,'kirkkaana aamuna ja iltapäivänä valoa puiden latvoista ympärilläsi (30 m), myös vinosti matalalla auringolla; voimakkuus vaihtelee päivittäin (Medium ja ylempänä)')+
+      setRow('Linssiheijastus','flare',null,'renkaat, värihajonnan säteet ja joinain päivinä sateenkaarikaari, kun katsot aurinkoa kohti; ulkonäkö vaihtelee päivittäin, häikäisy myös ilman säteitä (Medium+ ja ylempänä)')+
+      setRow('Säteiden ja heijastuksen tarkkuus','raysQ',[[1,'Kevyt'],[2,'Tarkka'],[3,'Paras']],'auringonsäteet ja linssiheijastus: tarkkuus, pehmeys ja reagointinopeus peittoon (Kevyt Medium–Medium+, Tarkka High–High+, Paras Ultra)')+
+      setRow('Tulinuolten valo','arrowLight',null,'tulinuoli valaisee ympäristöä lentäessään (käyttää valonlähteen)')+
+      sub('Hiukkaset ja usva')+
+      setRow('Hiukkaset (kipinät, sade, lumi)','particles',[[1,'Kaikki'],[.5,'Puolet'],[.25,'Vähän'],[0,'Pois']])+
+      setRow('Usva ja höyry','mist',[[2,'Ultra'],[1,'Korkea'],[.6,'Normaali'],[.3,'Matala'],[0,'Pois']])+
+      setRow('Veri','blood',[[1,'Normaali'],[.5,'Vähän'],[0,'Pois']],'veripisarat, läntit ja haavat')+
+      setRow('Veden efektit','waterFx',[['true','Rantamaininki, vaahtopäät, roiskeet'],['false','Kevyt']],'aallot ja sää vedessä (Medium+ ja ylemmät)')+
+      setRow('Vedenalaiset partikkelit','uwFx',[['true','Kuplat ja leijuvat hiukkaset'],['false','Pois']],'kun kamera on veden alla (High+ ja Ultra)')+
+      setRow('Veden efektien optimointi','waterOpt',[['true','Vain lähellä ja näkyvissä'],['false','Aina']],'roiskeet piiloon kaukana tai metsän takana (pois High+:sta)')+
+      setRow('Veren fysiikka','bloodFx',[['true','Pisarat lentävät ja jäävät maahan'],['false','Kevyt']],'lyönnin suuntaan, lammikko kasvaa (Medium ja ylemmät)')+
+      setRow('– Hiukkaset, usva ja ruoho automaattisesti','autoFx',null,'puolittaa / neljännes, ruoho pois raskaimmillaan'+autoN())+
+      sub('Esineet ja rakennukset')+
+      setRow('Maassa olevat esineet','drop3d',[['true','3D-kuvake (syvyys)'],['false','Kevyt (kuutio)']],'koskee uusia pudotuksia')+
+      setRow('Rakennusten yksityiskohdat','bldDetail')+
+      setRow('Rakennukset kevyemmin alkaen','bldLod',[[70,'Kaukana (70 m)'],[45,'Normaali (45 m)'],[30,'Lähellä (30 m)']],'kauempana rakennukset piirretään yhtenä kappaleena; kevyimmillä myös pienimmät tapit ja naulat jäävät pois')+
+      sub('Hahmot ja olennot')+
+      setRow('Muiden pelaajien animaatiot','npAnim',null,'moninpeli: hengitys, eleet ja esineiden tarkastelu (F). Pois = vain liikkuminen, uinti, kalastus ja taistelu')+
+      setRow('Pomojen tehosteet','bossHQ',[['true','Kaikki (liekit, kivet, usva)'],['false','Kevyt']],'kiertävät kivet, liekit ja sankka usva pomoalueilla (Ultra)')+
+      sub('Varjot')+
+      setRow('Auringon varjojen tarkkuus','sunRes',[[1024,'Matala (1024)'],[2048,'Normaali (2048)'],[4096,'Korkea (4096)']])+
+      setRow('Auringon varjojen etäisyys','shDist',[[35,'Lähellä (35 m)'],[55,'Normaali (55 m)'],[80,'Kaukana (80 m)'],[110,'Hyvin kaukana (110 m)'],[140,'Erittäin kaukana (140 m)'],[160,'Laaja (160 m)'],[220,'Ultra (220 m)']],'kauempana varjot ovat epätarkempia')+
+      setRow('Varjojen päivitystiheys','shRate',[['fast','Nopea'],['normal','Normaali'],['slow','Hidas']],'hidas = kevyempi, varjot liikkuvat nykien')+
+      setRow('Automaattinen varjojen laatu','autoQ',null,'laskee varjojen laatua jos peli nykii'+autoN())+
+      setRow('Tulien ja soihtujen varjot','ptShadow',null,'pimeällä')+
+      setRow('Tulien varjojen tarkkuus','ptRes',[[256,'Matala (256)'],[384,'Normaali (384)'],[768,'Korkea (768)'],[1024,'Ultra (1024)']])+
+      sub('Kevennykset')+
+      setRow('Kaukainen maasto kevennetty','terrLod',null,'yli 100 m päässä maasto piirretään 8 m lohkoina (sumu peittää eron)')+
+      setRow('Staattisten kohteiden yhdistäminen','mergeSt',null,'kivet, rauniot ja linnakkeet yhdistetään – vähemmän piirtokutsuja, ulkoasu sama')+
+      setRow('Auringon varjot harvemmin paikallaan','shFar',null,'kun et liiku, auringon varjot päivittyvät joka 4. kuva (liikkeessä joka kuva)')+
+      setRow('Kaukaiset puut kevyemmin','treeLod',[[0,'Pois'],[140,'Vain hyvin kaukana (140 m)'],[120,'Kaukana (120 m)'],[100,'Normaali kaukana (100 m)'],[80,'Normaali (80 m)'],[70,'Lähempänä (70 m)'],[60,'Lähellä (60 m)']],'koivut, männyt ja aarnipuut ilman ohuita oksia ja rungon taivutusjakoja – muoto ja värit samat')+
+      setRow('Varjojen optimointi','shOpt',null,'varjoon piirretään vain varjoalueen puut ja kivet (ei koko ruutuja); maaston taakse jäävien varjot pois – ulkoasu sama')+
+      setRow('Yksinkertaiset varjot alkaen','shLod',[[0,'Pois (kaikki tarkat)'],[90,'Kaukana (90 m)'],[70,'70 m'],[55,'55 m'],[45,'45 m'],[40,'Normaali (40 m)'],[30,'30 m'],[25,'Lähellä (25 m)']],'kauempana puiden varjot yksinkertaisemmista malleista')+
+      sub('Alkukuva ja valikko')+
+      setRow('Käytä 2D-pilviä intron alussa','intro2d',null,'uuden maailman alussa kevyt 2D-pilviverho 3D-pilvien sijaan')+
+      setRow('Intron usva ja pilvikerrokset pois','introPlain',null,'ei pilvimattoa piirtorajan päällä, ei usvakerroksia syöksyssä eikä rajan sumua – yksinkertaisin ja kevein intro')+
+      sec('Vesi',xRow('Realistinen vesi','waterHQ',null,'heijastukset, väreily, läpinäkyvyys ja vaahto')+
+      xRow('Mega-aallot','waterMega',null,'tiheä vesiverkko, tarkimmat aallot lähellä','red')+
+      xRow('Aallot iskevät rantaan','shoreSpray',null,'isot aallot heittävät vesipisaroita rannalla')+
+      xRow('Pehmeä rantaveden väri','waterSmooth',null,'väri vaihtuu rannasta syvään liukuen eikä portaittain'))+
+      sec('Varjot',ultraShRow()+
+      xRow('Terävät soihtuvarjot','torchSharp',null,'soihdun varjot tarkat ja päivittyvät joka kuva, kantama 7 m','red'))+
+      sec('Maasto ja pinnat',xRow('Maaston väritys tarkemmaksi','terrFineX',[['0','Esiasetuksen mukaan'],['4','4×',''],['8','8×','red']],'8× poikkeaa pelin tyylistä ja kysyy varmistuksen; lasketaan taustalla'))+
+      sec('Hiukkaset ja usva',xRow('Ultra-savut','smokeUltra',null,'porttien, raunioiden ja kummun usva täytenä määränä jo 60 m päästä','red'))+
+      sec('Automaattinen säätö',xRow('Sammuta kaikki automaattiset grafiikkasäädöt','noAuto',null,'peli ei muuta grafiikkaa koskaan itse, ei edes nykiessä – vain sinun valintasi'));}
+const gfxReset='<div class="row" style="margin-top:10px"><button class="btn" id="bPageReset">Palauta kaikki grafiikka-asetukset</button></div>';
+function openSettings(tab){if(tab==='shadow'||tab==='mgfx')tab='gfx';if(tab)setTab=tab;$('#settings').hidden=false;renderSettings();}
 /* v2.63 silmäpainike: vain grafiikkasivuilla (SEE_TABS); päällä #menu.seeThru = ei taustaa (peli tai päävalikossa 3D-maailma näkyy läpi).
    Poistuu, kun vaihdetaan muulle sivulle tai suljetaan asetukset. */
-const SEE_TABS=['gfx','mgfx','xgfx'];let seeThru=false;
+const SEE_TABS=['gfx','xgfx'];let seeThru=false;
 function seeThruSet(on){seeThru=!!on;const M=$('#menu'),b=$('#bSeeThru');if(M)M.classList.toggle('seeThru',seeThru);if(b){b.classList.toggle('on',seeThru);b.setAttribute('aria-pressed',String(seeThru));
   b.title=seeThru?'Näytä valikon tausta':'Läpinäkyvä valikko: katso grafiikkamuutokset valikon läpi';const tp=b.querySelector('.seTip');if(tp)tp.textContent=seeThru?'Tausta takaisin':'Läpinäkyvä';}}
 // Käytettävissä vain, kun peli on käynnissä valikon takana (tauko); muuten painike näkyy harmaana (ei käytettävissä).
@@ -366,99 +455,22 @@ function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
     body.querySelectorAll('.kbtn').forEach(b=>b.onclick=()=>startCapture(b.dataset.a));
     $('#bAllKeys').onclick=showAllKeys;
     $('#bKeysReset').onclick=()=>keyDialog('Palautetaanko kaikki näppäimet oletuksiin?',[['Palauta',()=>{Object.assign(BIND,BIND_DEF);saveBinds();renderSettings();}],['Peruuta',null]]);
-  }else if(setTab==='gfx'){
-    const sub=t=>`<h4 class="setSub">${t}</h4>`,autoN=k=>SET.noAuto?' (POIS: Extra-grafiikka › Sammuta kaikki automaattiset)':SET.autoAll?'':' (vaatii yleisen automaattisäädön)',pi=presetIdx();   // v1.12 väliotsikot
+  }else if(setTab==='gfx'){   /* v4.81 GRAFIIKKA: vain ne valinnat, jotka vaikuttavat kaikkeen (SET_MAIN); loput Tarkat säädöt -sivulla */
+    const pi=presetIdx();
     body.innerHTML=`<div class="presetBox pv${pi<0?'c':pi}" id="presetBox"><canvas class="pvFx"></canvas><div class="presetHead"><b>Esiasetus</b><span id="presetName" class="${pi<0?'custom':''}">${pi<0?'Custom':PRESET_N[pi]}</span></div>
       ${sldHTML('sPreset',0,7,1,pi<0?3:pi)}<div class="presetTicks">${PRESET_N.map((n,i)=>`<span class="${i===pi?'on':''}${i===3?' def':''}">${n}</span>`).join('')}</div>
-      <div class="note">Riittää useimmille: muuttaa kaikki tämän sivun asetukset kerralla.</div></div>
-    ${loadHTML()}<div class="setGrid">${
-      sub('Yleiset')+
-      (typeof MENU_V2_OFF!=='undefined'&&MENU_V2_OFF?'':setRow('Valikon tausta','menuBg',[['img','Animoidut kuvat (kevyt)'],['3d','3D-kamera (raskas)']],'kuvat eivät kuormita konetta valikossa'))+
-      setRow('3D-resoluutio','res',[['native','Terävä (näytön tarkkuus)'],[1,'Normaali'],[.85,'85 %'],[.7,'70 %'],[.55,'55 %'],[.4,'40 %']],'pienempi = kevyempi, käyttöliittymä pysyy terävänä')+
-      setRow('Automaattinen säätö','autoAll',null,'keventää, jos peli nykii, ja palauttaa, kun sujuu'+(SET.noAuto?' – POIS: Extra-grafiikka › Sammuta kaikki automaattiset':''))+
-      setRow('– Resoluutio automaattisesti','autoRes',null,'enintään 55 %'+autoN())+
-      setRow('Piirtoetäisyys','renderDist',[[60,'Hyvin lähellä (60 m)'],[90,'Lähellä (90 m)'],[120,'Lyhyt (120 m)'],[165,'Normaali (165 m)'],[210,'Pitkä (210 m)'],[260,'Kaukana (260 m)'],[400,'Äärimmäinen (400 m)'],[520,'Ultra (520 m)']],'kauempana olevaa ei piirretä eikä animoida')+
-      setRow('– Piirtoetäisyys automaattisesti','autoDist',null,'enintään −40 %'+autoN())+
-      setRow('FPS-näyttö','fps',[['off','Pois'],['tr','Oikea yläkulma'],['tl','Vasen yläkulma'],['br','Oikea alakulma'],['bl','Vasen alakulma']],'kuvia sekunnissa')+
-      sub('Tekstuurit')+   /* v4.69 käyttäjä: huomattava asetus tekstuurien piirrolle, muuttuu esiasetuksen mukana */
-      setRow('Tekstuurien tarkkuus ja etäisyys','texLod',[[4,'Täysi (kaikkialla, terävin)'],[3,'Tarkka (120 m)'],[2,'Normaali (60 m)'],[1,'Kevyt (28 m)'],[0,'Kevyin (14 m, pehmeä)']],'kuinka kauas pintojen kuviot näkyvät (myös Mega)')+
-      setRow('Pintojen tekstuurit','surfTex',null,'kevyt kuvio kiviin, runkoihin, lehtiin ja maahan (Medium ja ylempänä)')+
-      sub('Luonto')+
-      setRow('Yksityiskohdat (kasvit, pienet esineet)','detail',[['high','Paljon'],['low','Vähän']])+
-      setRow('Tiheämpi maaston väritys','terrFine',[['true','2× tiheämpi (värit eivät erotu ruutuina)'],['false','Tavallinen']],'High+ ja Ultra')+
-      setRow('Biomien sekoitus','biomeBlend',[[3,'Erittäin vahva'],[2,'Vahva'],[1,'Normaali'],[0,'Pois (terävät rajat)']],'maa-, hiekka- ja metsäalueiden värit liukuvat toisiinsa; kivikot ja vuoren juuri pysyvät terävinä (Medium = Normaali, High = Vahva, Ultra = Erittäin vahva)')+
-      setRow('Ruoho','grass',[[3,'Ultra (hyvin tiheä, kauas)'],[2,'Täysi (tiheä)'],[1,'Normaali'],[0,'Pois']],'pystyheinä maassa, heiluu tuulessa')+
-      setRow('Korkeat ruohotupsut','tallGrass',null,'pitkää ruohoa kasoissa niityillä, koivulehdoissa ja metsänreunoilla – huojuu tuulessa (High+ ja Ultra)')+
-      setRow('Kellertävät rikkaruohot','weeds',null,'korsia ruohon korkeudesta pelaajan korkeuteen niityillä, koivikoissa ja metsänreunoilla – taipuvat, kun kuljet läpi (Ultra)')+
-      setRow('Puiden heiluminen','sway')+
-      setRow('Pilvet','clouds',[[1,'Kaikki'],[.6,'Vähemmän'],[.3,'Vähän'],[0,'Pois']])+
-      setRow('Pehmeä pilvimatto','cloudSoft',null,'pilvipäivinä matalat pilvet pehmeinä kerroksina (Ultra)')+
-      setRow('Kalastuksen tarkkuus','fishHQ',[['true','Tarkka'],['false','Kevyt']],'siiman kaari, renkaat vedessä ja kala siimassa (High ja ylempänä)')+
-      sub('Valo')+
-      setRow('Valonlähteitä yhtä aikaa','lights',[[6,'Paljon (6)'],[4,'Normaali (4)'],[2,'Vähän (2)']],'tulet, soihdut, portaalit')+
-      setRow('Valojen näkyvyysetäisyys','lightDist',[[40,'Lähellä (40 m)'],[60,'Normaali (60 m)'],[90,'Kaukana (90 m)'],[150,'Hyvin kaukana (150 m)'],[300,'Erittäin kaukana (300 m)'],[800,'Koko kartta (Ultra)']],'kuinka kaukaa tulet, soihdut ja tulinuolet valaisevat ja tulinuolen liekki hehkuu')+
-      setRow('Valon kantama','lightRange',[[17,'Normaali (17 m)'],[20,'Pidempi (20 m)'],[24,'Pitkä (24 m)'],[28,'Hyvin pitkä (28 m)'],[32,'Ultra (32 m)']],'kuinka laajalle yksi valo valaisee; tulien varjot ulottuvat yhtä kauas')+
-      setRow('Auringon valonsäteet','shafts',null,'pehmeät säteet auringosta (Medium ja ylempänä); kääntyvät ja piiloutuvat katsesuunnan mukaan, este edessä piilottaa heti; häikäisy, kun aurinko tulee näkyviin tai tulet pimeästä valoon')+
-      setRow('Metsän valopylväät','forestRays',null,'kirkkaana aamuna ja iltapäivänä valoa puiden latvoista ympärilläsi (30 m), myös vinosti matalalla auringolla; voimakkuus vaihtelee päivittäin (Medium ja ylempänä)')+
-      setRow('Linssiheijastus','flare',null,'renkaat, värihajonnan säteet ja joinain päivinä sateenkaarikaari, kun katsot aurinkoa kohti; ulkonäkö vaihtelee päivittäin, häikäisy myös ilman säteitä (Medium+ ja ylempänä)')+
-      setRow('Säteiden ja heijastuksen tarkkuus','raysQ',[[1,'Kevyt'],[2,'Tarkka'],[3,'Paras']],'auringonsäteet ja linssiheijastus: tarkkuus, pehmeys ja reagointinopeus peittoon (Kevyt Medium–Medium+, Tarkka High–High+, Paras Ultra)')+
-      setRow('Tulinuolten valo','arrowLight',null,'tulinuoli valaisee ympäristöä lentäessään (käyttää valonlähteen)')+
-      sub('Partikkelit')+
-      setRow('Hiukkaset (kipinät, sade, lumi)','particles',[[1,'Kaikki'],[.5,'Puolet'],[.25,'Vähän'],[0,'Pois']])+
-      setRow('Usva ja höyry','mist',[[2,'Ultra'],[1,'Korkea'],[.6,'Normaali'],[.3,'Matala'],[0,'Pois']])+
-      setRow('Veri','blood',[[1,'Normaali'],[.5,'Vähän'],[0,'Pois']],'veripisarat, läntit ja haavat')+
-      setRow('Veden efektit','waterFx',[['true','Rantamaininki, vaahtopäät, roiskeet'],['false','Kevyt']],'aallot ja sää vedessä (Medium+ ja ylemmät)')+
-      setRow('Vedenalaiset partikkelit','uwFx',[['true','Kuplat ja leijuvat hiukkaset'],['false','Pois']],'kun kamera on veden alla (High+ ja Ultra)')+
-      setRow('Veden efektien optimointi','waterOpt',[['true','Vain lähellä ja näkyvissä'],['false','Aina']],'roiskeet piiloon kaukana tai metsän takana (pois High+:sta)')+
-      setRow('Veren fysiikka','bloodFx',[['true','Pisarat lentävät ja jäävät maahan'],['false','Kevyt']],'lyönnin suuntaan, lammikko kasvaa (Medium ja ylemmät)')+
-      setRow('– Hiukkaset, usva ja ruoho automaattisesti','autoFx',null,'puolittaa / neljännes, ruoho pois raskaimmillaan'+autoN())+
-      sub('Esineet ja rakennukset')+
-      setRow('Maassa olevat esineet','drop3d',[['true','3D-kuvake (syvyys)'],['false','Kevyt (kuutio)']],'koskee uusia pudotuksia')+
-      setRow('Rakennusten yksityiskohdat','bldDetail')+
-      setRow('Rakennukset kevyemmin alkaen','bldLod',[[70,'Kaukana (70 m)'],[45,'Normaali (45 m)'],[30,'Lähellä (30 m)']],'kauempana rakennukset piirretään yhtenä kappaleena; kevyimmillä myös pienimmät tapit ja naulat jäävät pois')+
-      sub('Hahmot ja olennot')+
-      setRow('Muiden pelaajien animaatiot','npAnim',null,'moninpeli: hengitys, eleet ja esineiden tarkastelu (F). Pois = vain liikkuminen, uinti, kalastus ja taistelu')+
-      setRow('Pomojen tehosteet','bossHQ',[['true','Kaikki (liekit, kivet, usva)'],['false','Kevyt']],'kiertävät kivet, liekit ja sankka usva pomoalueilla (Ultra)')+
-      sub('Varjot')+
-      setRow('Varjot','shadow',[['high','Hyvät'],['low','Kevyet'],['off','Pois']],shUltraOn()?'Extra-grafiikassa erittäin tarkat varjot päällä':'')+
-      setRow('Auringon varjojen tarkkuus','sunRes',[[1024,'Matala (1024)'],[2048,'Normaali (2048)'],[4096,'Korkea (4096)']])+
-      setRow('Auringon varjojen etäisyys','shDist',[[35,'Lähellä (35 m)'],[55,'Normaali (55 m)'],[80,'Kaukana (80 m)'],[110,'Hyvin kaukana (110 m)'],[140,'Erittäin kaukana (140 m)'],[160,'Laaja (160 m)'],[220,'Ultra (220 m)']],'kauempana varjot ovat epätarkempia')+
-      setRow('Varjojen päivitystiheys','shRate',[['fast','Nopea'],['normal','Normaali'],['slow','Hidas']],'hidas = kevyempi, varjot liikkuvat nykien')+
-      setRow('Automaattinen varjojen laatu','autoQ',null,'laskee varjojen laatua jos peli nykii'+autoN())+
-      setRow('Tulien ja soihtujen varjot','ptShadow',null,'pimeällä')+
-      setRow('Tulien varjojen tarkkuus','ptRes',[[256,'Matala (256)'],[384,'Normaali (384)'],[768,'Korkea (768)'],[1024,'Ultra (1024)']])+
-      sub('Suorituskyky')+
-      setRow('Kaukainen maasto kevennetty','terrLod',null,'yli 100 m päässä maasto piirretään 8 m lohkoina (sumu peittää eron)')+
-      setRow('Staattisten kohteiden yhdistäminen','mergeSt',null,'kivet, rauniot ja linnakkeet yhdistetään – vähemmän piirtokutsuja, ulkoasu sama')+
-      setRow('Auringon varjot harvemmin paikallaan','shFar',null,'kun et liiku, auringon varjot päivittyvät joka 4. kuva (liikkeessä joka kuva)')+
-      setRow('Kaukaiset puut kevyemmin','treeLod',[[0,'Pois'],[140,'Vain hyvin kaukana (140 m)'],[120,'Kaukana (120 m)'],[100,'Normaali kaukana (100 m)'],[80,'Normaali (80 m)'],[70,'Lähempänä (70 m)'],[60,'Lähellä (60 m)']],'koivut, männyt ja aarnipuut ilman ohuita oksia ja rungon taivutusjakoja – muoto ja värit samat')+
-      setRow('Varjojen optimointi','shOpt',null,'varjoon piirretään vain varjoalueen puut ja kivet (ei koko ruutuja); maaston taakse jäävien varjot pois – ulkoasu sama')+
-      setRow('Yksinkertaiset varjot alkaen','shLod',[[0,'Pois (kaikki tarkat)'],[90,'Kaukana (90 m)'],[70,'70 m'],[55,'55 m'],[45,'45 m'],[40,'Normaali (40 m)'],[30,'30 m'],[25,'Lähellä (25 m)']],'kauempana puiden varjot yksinkertaisemmista malleista')+
-      `</div><div class="proSec soft"><h4 class="setSub">Intro (kevennykset – eivät kuulu esiasetuksiin)</h4><div class="setGrid">`+   /* v3.14 käyttäjä: harmaana kuten Ammattilaisille-osio (ei oleellinen) */
-      setRow('Käytä 2D-pilviä intron alussa','intro2d',null,'uuden maailman alussa kevyt 2D-pilviverho 3D-pilvien sijaan')+
-      setRow('Intron usva ja pilvikerrokset pois','introPlain',null,'ei pilvimattoa piirtorajan päällä, ei usvakerroksia syöksyssä eikä rajan sumua – yksinkertaisin ja kevein intro')+'</div></div><div class="setGrid">'
-    }</div><p class="note">Vaaleana näkyvä valinta on oletus. Asetukset tulevat voimaan heti ja tallentuvat selaimeen.</p>`+resetBtn;
-    bindSet(SET_PAGES.gfx);$('#bPageReset').onclick=()=>resetPage('gfx');setFold(body);
-    if(NOPT.on)for(const k of SET_PAGES.gfx){const el=$('#s_'+k),r=k in NOPT_OV&&el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');r.style.pointerEvents='none';const n=r.querySelector('.note');if(n)n.textContent='ohitettu: DEV › Kaikki optimointi pois';}
-    else if(shUltraOn())for(const k of SHU_OVR){const el=$('#s_'+k),r=el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');if(el.tagName==='SELECT')el.disabled=true;const n=r.querySelector('.note');if(n)n.textContent='ohitettu: erittäin tarkat varjot päällä';}   // v1.80
+      <div class="note">Riittää useimmille: säätää kaiken muun paitsi ulkoasun tason.</div></div>
+    ${megaHTML()}<h4 class="setSub">Tärkeimmät säädöt</h4><div class="setGrid setMain">${gfxMainRows()}</div>
+    <button type="button" class="mgLink" id="bFine"><b>Tarkat säädöt</b><span>vesi, valo, varjot, hiukkaset, Gigan osat ja muut yksityiskohdat</span><i class="mgArr"></i></button>
+    ${mgmSecHTML(mgmSecs()[0])}<p class="note">Vaaleana näkyvä valinta on oletus. Asetukset tulevat voimaan heti ja tallentuvat selaimeen.</p>`+gfxReset;
+    bindSet(SET_PAGES.gfx.filter(k=>k!=='noOpt'));gfxNoOptBind();megaBind(body);gfxOver();$('#bPageReset').onclick=()=>resetPage('gfx');$('#bFine').onclick=()=>openSettings('xgfx');
     bindSld('sPreset',i=>{loadPeek(PRESETS[i]);$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';pvTheme(i);},i=>{applyPreset(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
-  }else if(setTab==='mgfx'){body.innerHTML=megaHTML()+resetBtn;megaBind(body);$('#bPageReset').onclick=()=>resetPage('mgfx');   // v4.77 js/megamenu.js
   }else if(setTab==='xgfx'){
-    /* v2.20: Extra-grafiikka – asetukset, jotka ovat oletuksena pois kaikissa esiasetuksissa (eivät kuulu esiasetuksiin, laitetaan käsin).
-       Violetti = vaativa, punainen = raskain. */
-    const sec=(t,h)=>`<h4 class="setSub">${t}</h4>`+h;
-    body.innerHTML=`<p class="note">Lisää laatua tehokkaalle koneelle, oletuksena pois. <b style="color:#c8a8ff">Violetti</b> = vaativa, <b style="color:#ff8a70">punainen</b> = raskain.</p><div class="xAll"><button class="btn" id="bXMin">Kevyin</button><button class="btn red" id="bXMax">Vaativin</button><span class="note">kaikki tämän sivun asetukset kerralla</span></div>${loadHTML()}<div class="setGrid xGrid">${
-      sec('Vesi',xRow('Realistinen vesi','waterHQ',null,'heijastukset, väreily, läpinäkyvyys ja vaahto')+
-      xRow('Mega-aallot','waterMega',null,'tiheä vesiverkko, tarkimmat aallot lähellä','red')+
-      xRow('Aallot iskevät rantaan','shoreSpray',null,'isot aallot heittävät vesipisaroita rannalla')+
-      xRow('Pehmeä rantaveden väri','waterSmooth',null,'väri vaihtuu rannasta syvään liukuen eikä portaittain'))+
-      sec('Varjot',ultraShRow()+
-      xRow('Terävät soihtuvarjot','torchSharp',null,'soihdun varjot tarkat ja päivittyvät joka kuva, kantama 7 m','red'))+
-      sec('Maasto',xRow('Maaston väritys tarkemmaksi','terrFineX',[['0','Esiasetuksen mukaan'],['4','4×',''],['8','8×','red']],'8× poikkeaa pelin tyylistä ja kysyy varmistuksen; lasketaan taustalla'))+
-      sec('Efektit',xRow('Ultra-savut','smokeUltra',null,'porttien, raunioiden ja kummun usva täytenä määränä jo 60 m päästä','red'))+
-      sec('Automatiikka',xRow('Sammuta kaikki automaattiset grafiikkasäädöt','noAuto',null,'peli ei muuta grafiikkaa koskaan itse, ei edes nykiessä – vain sinun valintasi'))
-    }${DEV?`<h4 class="setSub">DEV</h4>`+xRow('Kaikki optimointi pois','noOpt',[['false','Pois'],['true','Kaikki piirretään','red']],(typeof NET!=='undefined'&&NET.mode!=='off'?'ei käytössä moninpelissä. ':'')+'ulkonäköön liittyvät kevennykset pois: puut, kivet, rakennukset ja olennot joka etäisyydeltä tarkkoina, ruoho ja varjot kauas, ei yhdistämistä eikä kaukomalleja. Vain yksinpelissä, erittäin raskas; muut asetuksesi säilyvät'):''}</div>`+resetBtn;
-    $('#bPageReset').onclick=()=>resetPage('xgfx');
+    /* v4.81 TARKAT SÄÄDÖT: kaikki muut grafiikan rivit osioissa. v2.20: SET_PAGES.xgfx = raskaat lisät, jotka ovat pois kaikissa esiasetuksissa. Violetti = vaativa, punainen = raskain. */
+    body.innerHTML=`<p class="note">Näitä ei tarvitse säätää: esiasetus valitsee ne puolestasi. <b style="color:#c8a8ff">Violetti</b> = vaativa lisä, <b style="color:#ff8a70">punainen</b> = raskain.</p>
+      <input id="setQ" class="search" type="text" maxlength="30" placeholder="Etsi asetusta, esim. varjo tai vesi" autocomplete="off"><div class="xAll"><span>Raskaat lisät</span><button class="btn" id="bXMin">Kaikki pois</button><button class="btn red" id="bXMax">Kaikki raskaimmilleen</button></div>${loadHTML()}<div class="setFolds" id="setFolds"></div><p class="note" id="setNone" hidden>Haulla ei löytynyt asetuksia.</p>`+gfxReset;
+    setFold($('#setFolds'),gfxRows());$('#setFolds').insertAdjacentHTML('beforeend',mgmSecs().slice(1).filter(x=>mgmLvl()>=x[2]).map(mgmSecHTML).join(''));
+    bindSet(SET_PAGES.gfx.filter(k=>k!=='noOpt'));megaBind(body);gfxOver();$('#bPageReset').onclick=()=>resetPage('gfx');{const e=$('#setQ');e.value=SETF.q;e.oninput=()=>{SETF.q=e.value;setFind(body);};if(SETF.q)setFind(body);}
     if(NOPT.on)body.querySelectorAll('[data-xk],[data-ush]').forEach(b=>{const k=b.dataset.ush?'shUltra':b.dataset.xk;if(k in NOPT_OV){b.disabled=true;b.closest('.setRow').classList.add('ovr');}});
     $('#bXMin').onclick=()=>xgfxAll(false);$('#bXMax').onclick=()=>xgfxAll(true);   // v3.08
     body.querySelectorAll('[data-ush]').forEach(b=>b.onclick=()=>{SET.shUltra=b.dataset.ush;saveSet();applyGfx();renderSettings();});

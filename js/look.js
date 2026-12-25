@@ -61,7 +61,7 @@ const LKT=new Map(),LK_HY=1.9;   /* pään keskikorkeus */
 function lookScene(w,h,fov){const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight(0xe9eef2,0x5a4630,.8));const d=new THREE.DirectionalLight(0xffe6c4,1.05);d.position.set(2.5,5,5);sc.add(d);const r=new THREE.DirectionalLight(0x9fc4ff,.35);r.position.set(-4,3,-4);sc.add(r);return {sc,cam:new THREE.PerspectiveCamera(fov,w/h,.1,40)};}
 /* fine = tarkennettuna (raskas, yksi kerrallaan lookFramesta); muuten valmis kuva tai tavallinen malli */
 function lookThumb(i,fine){const k=fine?lkKey(i):LKT.has(lkKey(i))?lkKey(i):i;if(LKT.has(k))return LKT.get(k);const W=200,H=140;let url='';
-  try{const {sc,cam}=lookScene(W,H,20),f=makePlayer(i);f.g.rotation.y=-.42;f.armL.rotation.z=.1;f.armR.rotation.z=-.1;if(fine)lkRefine(lkParts(f.g),1e9);sc.add(f.g);cam.position.set(0,LK_HY-.2,4.1);cam.lookAt(0,LK_HY-.42,0);
+  try{const {sc,cam}=lookScene(W,H,20),f=fine&&LKD.tf||makePlayer(i);f.g.rotation.y=-.42;f.armL.rotation.z=.1;f.armR.rotation.z=-.1;if(fine)lkRefine(lkParts(f.g),1e9);sc.add(f.g);cam.position.set(0,LK_HY-.2,4.1);cam.lookAt(0,LK_HY-.42,0);
     const S=2,rt=new THREE.WebGLRenderTarget(W*S,H*S,{encoding:renderer.outputEncoding}),old=renderer.getRenderTarget(),cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha(),sh=renderer.shadowMap.autoUpdate;
     renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(sc,cam);const px=new Uint8Array(W*S*H*S*4);renderer.readRenderTargetPixels(rt,0,0,W*S,H*S,px);
     renderer.setRenderTarget(old);renderer.setClearColor(cc,ca);renderer.shadowMap.autoUpdate=sh;rt.dispose();
@@ -86,17 +86,26 @@ function lookOpen(){let d=$('#lookDlg');if(!d){d=document.createElement('div');d
   d.hidden=false;LKD.on=true;LKD.ry=0;LKD.vy=0;LKD.sp=null;$('#lkName').value=netCleanName(pNameDef());lookDraw();LKD.last=performance.now();cancelAnimationFrame(LKD.raf);LKD.raf=requestAnimationFrame(lookFrame);}
 addEventListener('keydown',e=>{if(!LKD.on)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();lookClose();}else if(e.target.id!=='lkName')e.stopImmediatePropagation();},true);
 function lookClose(){if(!LKD.on)return;const n=$('#lkName');if(n)lookSetName(n.value);LKD.on=false;cancelAnimationFrame(LKD.raf);$('#lookDlg').hidden=true;
-  if(LKD.sc){if(LKD.r)try{LKD.r.dispose();LKD.r.forceContextLoss();}catch(e){}if(LKD.rt)LKD.rt.dispose();LKD.rt=LKD.tc=null;LKD.r=null;LKD.sc=null;LKD.f=null;LKD.sk=-1;const c=$('#lkCv');if(c){const dl=$('#lookDlg');if(dl)dl.remove();}}   /* piirtopinta vapaaksi (puhelimen muisti) */
+  if(LKD.sc){if(LKD.r)try{LKD.r.dispose();LKD.r.forceContextLoss();}catch(e){}lookGpuFree();if(LKD.rt)LKD.rt.dispose();LKD.rt=LKD.tc=null;LKD.r=null;LKD.sc=null;LKD.f=null;LKD.sk=-1;const c=$('#lkCv');if(c){const dl=$('#lookDlg');if(dl)dl.remove();}}   /* piirtopinta vapaaksi (puhelimen muisti) */
   if(typeof netMenuRender==='function')netMenuRender();lookFace();}
 /* väri varattu toiselle pelaajalle (vain pelissä) */
 function lookTaken(i){if(!netOn())return '';for(const [id,q] of NLK.m)if(id!==NET.id&&q.c===i)return id===NET.hostId?NET.hostName:NET.names.get(id)||'toinen pelaaja';return '';}
 function lookPlate(v){const e=$('#lkPlN');if(!e)return;v=netCleanName(v);e.textContent=v||lkAutoName();e.className=v?'':'anon';e.style.color=v?PCOL[lookMyCol()][1]:PCOL_GREY;$('#lkPlN').parentNode.style.setProperty('--pc',PCOL[lookMyCol()][1]);}
+/* v4.81 käyttäjä: "hahmon vaihtovalikko aukeaa nopeammin, tekstuurit piirtyvät koneen nopeuden mukaan". Valikko aukeaa heti; korttien kuvat piirretään yksi kerrallaan näkymän jälkeen (lkThumbStep):
+   ensin tavallinen kuva, sitten Mega-tasolla tarkennettu. Seuraava vasta, kun näytönohjain on tehnyt edellisen (gpuIdle). */
+const lkImg=i=>{const u=LKT.get(lkKey(i))||LKT.get(i);return `<img alt="" class="${u?'':'w'}" src="${u||'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}">`;};
+const lkOrder=()=>[LOOK.s,...SKINS.keys()].filter((v,i,a)=>a.indexOf(v)===i);
+function lkThumbStep(){if(LKD.tb)return;const mg=lkMega()>0,O=lkOrder();let i=O.find(j=>!LKT.has(j)&&!LKT.has(lkKey(j))),fine=false;if(i===undefined&&mg&&LKD.q&&!LKD.q.length&&!LKD.sp&&!LKD.drag){i=O.find(j=>!LKT.has(lkKey(j)));fine=true;}if(i===undefined)return;
+  LKD.tb=true;const put=()=>{const u=lookThumb(i,fine),m=document.querySelector(`#lkSkins [data-i="${i}"] img`);if(m&&u){m.src=u;m.classList.remove('w');}gpuIdle(()=>{LKD.tb=false;});};
+  if(!fine){put();return;}const f=makePlayer(i),L=lkParts(f.g),go=()=>{if(!LKD.on){LKD.tb=false;return;}if(!lkRefine(L,lkMs())){requestAnimationFrame(go);return;}LKD.tf=f;put();LKD.tf=null;};go();}
+/* tarkennusta ruudussa koneen nopeuden mukaan */
+const lkMs=()=>LKD.ms=clamp((LKD.ms||9)*(LKD.rw<.03?1.15:LKD.rw>.05?.8:1),4,40);
 function lookDraw(){if(!LKD.on)return;const c=lookMyCol();lookPlate($('#lkName').value);
-  const sk=$('#lkSkins'),co=$('#lkCols');sk.innerHTML=SKINS.map((q,i)=>`<button class="lkSk${i===LOOK.s?' on':''}" data-i="${i}" title="${esc(q.d)}"><img alt="" src="${lookThumb(i)}"><span>${q.n}</span></button>`).join('');
+  const sk=$('#lkSkins'),co=$('#lkCols');sk.innerHTML=SKINS.map((q,i)=>`<button class="lkSk${i===LOOK.s?' on':''}" data-i="${i}" title="${esc(q.d)}">${lkImg(i)}<span>${q.n}</span></button>`).join('');
   co.innerHTML=PCOL.map((q,i)=>{const t=lookTaken(i);return `<button class="lkC${i===c?' on':''}${t?' tk':''}" data-i="${i}" style="--c:${q[1]}" title="${t?'Käytössä: '+esc(t):q[0]}" aria-label="${q[0]}"${t?' disabled':''}>${t?esc([...t][0].toUpperCase()):''}</button>`;}).join('');
   $('#lkColT').textContent='Värisi kartalla, nimikyltissä ja chatissa.';
   sk.querySelectorAll('button').forEach(b=>b.onclick=()=>{const o=LOOK.s;lookSetSkin(+b.dataset.i);if(LOOK.s!==o)lookSpin();lookDraw();});co.querySelectorAll('button').forEach(b=>b.onclick=()=>{lookSetCol(+b.dataset.i);lookDraw();});}
-function lookFrame(now){if(!LKD.on)return;LKD.raf=requestAnimationFrame(lookFrame);const dt=clamp((now-LKD.last)/1000,0,.05);LKD.last=now;   /* v4.77 ei koskaan negatiivinen (KORJAUKSET 311) */
+function lookFrame(now){if(!LKD.on)return;LKD.raf=requestAnimationFrame(lookFrame);LKD.rw=(now-LKD.last)/1000;const dt=clamp(LKD.rw,0,.05);LKD.last=now;   /* v4.77 ei koskaan negatiivinen (KORJAUKSET 311) */
   const cv=$('#lkCv');if(!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
   if(LKD.main&&now-(LKD.dt0||0)<28){LKD.last=now-dt*1000;return;}LKD.dt0=now;   /* tarkka hahmo: noin 30 kuvaa sekunnissa */
   if(!LKD.sc){LKD.main=lkMega()>0;if(!LKD.main){try{LKD.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});}catch(e){LKD.on=true;return;}LKD.r.outputEncoding=renderer.outputEncoding;LKD.r.toneMapping=renderer.toneMapping;LKD.r.toneMappingExposure=renderer.toneMappingExposure;LKD.r.shadowMap.enabled=true;LKD.r.setPixelRatio(Math.min(2,devicePixelRatio||1));}
@@ -106,12 +115,18 @@ function lookFrame(now){if(!LKD.on)return;LKD.raf=requestAnimationFrame(lookFram
   if(LKD.sk!==LOOK.s){if(LKD.f)LKD.sc.remove(LKD.f.g);LKD.f=makePlayer(LOOK.s);LKD.f.g.traverse(o=>{if(o.isMesh)o.receiveShadow=false;});LKD.sc.add(LKD.f.g);LKD.q=lkParts(LKD.f.g);LKD.sk=LOOK.s;LKD.pop=0;}
   LKD.ring.material.color.set(PCOL[lookMyCol()][1]);LKD.t+=dt;LKD.pop=Math.min(1,(LKD.pop||0)+dt/.35);if(LKD.sp){const S=LKD.sp;S.t+=dt;LKD.ry=S.a+S.d*sstep5(S.t/S.T);if(S.t>=S.T){LKD.sp=null;LKD.ry=0;}}else if(!LKD.drag){LKD.vy=lerp(LKD.vy,0,kExp(2.5,dt));LKD.ry+=LKD.vy*dt;}
   const f=LKD.f,b=Math.sin(LKD.t*TAU/4.2),k=1-Math.pow(1-LKD.pop,3);f.g.rotation.y=LKD.ry;f.g.scale.setScalar(.9+.1*k);f.rig.position.y=b*.006;f.armL.rotation.z=.1+b*.035;f.armR.rotation.z=-.1-b*.035;f.armL.rotation.x=Math.sin(LKD.t*.9)*.06;f.armR.rotation.x=-f.armL.rotation.x;f.elbowL.rotation.x=f.elbowR.rotation.x=-.16;f.head.rotation.y=Math.sin(LKD.t*.55)*.3;LKD.ped.rotation.y=LKD.ry;if(LKD.r)LKD.r.render(LKD.sc,LKD.cam);else lookMain(cv,w,h);
-  if(LKD.main&&lkRefine(LKD.q,9)&&!LKD.sp&&!LKD.drag){const i=SKINS.findIndex((_,j)=>!LKT.has(lkKey(j)));if(i>=0&&now-(LKD.tt||0)>160){LKD.tt=now;const u=lookThumb(i,true),m=document.querySelector(`#lkSkins [data-i="${i}"] img`);if(m&&u)m.src=u;}}}
+  if(LKD.main&&LKD.q.length)lkRefine(LKD.q,lkMs());if((LKD.n=(LKD.n|0)+1)>2)lkThumbStep();}
 /* pelin piirturi → kohdekuva → valikon kangas. Pelin näkymä, varjot ja tyhjennysväri jäävät ennalleen. */
 function lookMain(cv,w,h){const S=Math.min(1.5,devicePixelRatio||1),W=Math.round(w*S),H=Math.round(h*S);if(!LKD.rt||LKD.rt.width!==W||LKD.rt.height!==H){if(LKD.rt)LKD.rt.dispose();const o={encoding:renderer.outputEncoding};LKD.rt=renderer.capabilities.isWebGL2?new THREE.WebGLMultisampleRenderTarget(W,H,o):new THREE.WebGLRenderTarget(W,H,o);cv.width=W;cv.height=H;LKD.tc=document.createElement('canvas');LKD.tc.width=W;LKD.tc.height=H;LKD.im=LKD.tc.getContext('2d').createImageData(W,H);}
   const old=renderer.getRenderTarget(),cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha(),M=renderer.shadowMap,sh=M.autoUpdate,sn=M.needsUpdate;
-  try{M.autoUpdate=false;M.needsUpdate=true;renderer.setRenderTarget(LKD.rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(LKD.sc,LKD.cam);renderer.readRenderTargetPixels(LKD.rt,0,0,W,H,LKD.im.data);}finally{renderer.setRenderTarget(old);renderer.setClearColor(cc,ca);M.autoUpdate=sh;M.needsUpdate=sn;}
-  LKD.tc.getContext('2d').putImageData(LKD.im,0,0);const g=cv.getContext('2d');g.setTransform(1,0,0,-1,0,H);g.clearRect(0,0,W,H);g.drawImage(LKD.tc,0,0);}
+  /* v4.81 kuva luetaan näytönohjaimelta odottamatta (WebGL2-puskuri): edellinen ruutu näytetään, kun se on valmis → valikko ei nyi */
+  const gl=renderer.getContext(),pb=!!gl.fenceSync;if(LKD.fs){if(gl.getSyncParameter(LKD.fs,gl.SYNC_STATUS)!==gl.SIGNALED){if(++LKD.fw<60)return;}gl.deleteSync(LKD.fs);LKD.fs=null;if(LKD.pw===W&&LKD.ph===H){gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LKD.pbo);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,LKD.im.data);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);lookPut(cv,W,H);}}
+  try{M.autoUpdate=false;M.needsUpdate=true;renderer.setRenderTarget(LKD.rt);renderer.setClearColor(0,0);renderer.clear();renderer.render(LKD.sc,LKD.cam);
+    if(!pb){renderer.readRenderTargetPixels(LKD.rt,0,0,W,H,LKD.im.data);lookPut(cv,W,H);}
+    else{const f=renderer.properties.get(LKD.rt);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f.__webglFramebuffer);if(!LKD.pbo)LKD.pbo=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,LKD.pbo);if(LKD.pw!==W||LKD.ph!==H){gl.bufferData(gl.PIXEL_PACK_BUFFER,W*H*4,gl.STREAM_READ);LKD.pw=W;LKD.ph=H;}
+      gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);renderer.state.bindFramebuffer(gl.FRAMEBUFFER,null);LKD.fs=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);LKD.fw=0;gl.flush();}}finally{renderer.setRenderTarget(old);renderer.setClearColor(cc,ca);M.autoUpdate=sh;M.needsUpdate=sn;}}
+function lookPut(cv,W,H){LKD.tc.getContext('2d').putImageData(LKD.im,0,0);const g=cv.getContext('2d');g.setTransform(1,0,0,-1,0,H);g.clearRect(0,0,W,H);g.drawImage(LKD.tc,0,0);}
+function lookGpuFree(){const gl=renderer.getContext();if(LKD.fs){gl.deleteSync(LKD.fs);LKD.fs=null;}if(LKD.pbo){gl.deleteBuffer(LKD.pbo);LKD.pbo=null;}LKD.pw=0;LKD.n=0;LKD.tb=false;}
 
 /* ---------------- valikkojen napit ---------------- */
 function lookCardHtml(id){return `<button class="btn lkCard" id="${id}" type="button" title="Nimi, ulkonäkö ja väri"><i style="background:${PCOL[lookMyCol()][1]}"></i>Muokkaa hahmoa</button>`;}

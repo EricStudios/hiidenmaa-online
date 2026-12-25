@@ -1989,3 +1989,45 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `focusin` valitsi kentän tekstin `setTimeout`illa. Hitaalla laitteella ehti jo kirjoittaa, valinta osui juuri kirjoitettuun, ja seuraava kirjain korvasi sen.
 - **Ratkaisu:** `selLater` (settings.js, myös input.js): valinta vain, jos arvo ei ole muuttunut ja kenttä on yhä aktiivinen.
 - **Muista:** satunnainen punainen rivi ei ole aina testikoneen hitautta. Toista se silmukassa ennen kuin ohitat sen.
+
+## 328. Maassa olevat vaaleat koristeet katosivat (v4.81)
+- **Oire (käyttäjä):** metsässä, ennen kalliolle noustessa, maassa oli vaaleita koristeita, jotka ilmestyivät ja katosivat.
+- **Syy:** Gigan maakasvien (jäkälä, kivikon kasvit) yhteinen yläraja täyttyi tiheässä paikassa. Raja täyttyi ruutujen järjestyksessä, joten uudet kasvit syrjäyttivät vanhoja, kun pelaaja liikkui.
+- **Ratkaisu:** joukko kasvaa tarpeen mukaan (`goGrow`, megaobj.js). `GO_CAP` on vain alkukoko, eikä yhtään kasvia jätetä pois.
+- **Muista:** kiinteä kappaleraja näkyy ilmestymisenä ja katoamisena. Kasvata joukkoa tai karsi kohteen omalla pysyvällä luvulla.
+
+## 329. Lisäoptimointi ei vaikuttanut ulottuvuudessa eikä kesken pelin (v4.81)
+- **Oire (käyttäjä):** aste vaihtui, mutta nopeus ja kuva eivät muuttuneet.
+- **Syy:** säätimet vähensivät pikseleitä ja metsää. Ulottuvuudessa jarru on prosessori: olentojen sadat pienet osat ja niiden varjot (344 piirtokutsua jokaisella asteella).
+- **Ratkaisu:** `gigaperf.js` (`gpfTick`) joka ruutu kaikissa tiloissa: osat, joista näkyisi vain murto-osa kuvapisteestä tai muutama kuvapiste, jäävät pois, pienimmät osat eivät heitä varjoa, ja tulien varjot päivittyvät harvemmin.
+- **Muista:** uusi optimointi → kokeile se ulkona, ulottuvuudessa ja pomotaistelussa, ja vaihda aste kesken pelin.
+
+## 330. Asetuksen vaihto näkyi vasta, kun peli jatkui (v4.81)
+- **Syy:** osa kuvan arvoista liukuu ajan mukana, ja tauolla aika seisoo.
+- **Ratkaisu:** `gfxNow` (gfxload.js) vie liu'ut kerralla loppuun, kun asetus vaihtuu. `gfxNowTick` tekee sen seuraavassa piirrossa.
+- **Muista:** uusi liukuva kuva-arvo, jonka asetus määrää → lisää `gfxNow`iin.
+
+## 331. Yhdistetyt rauniot näkyivät laatikoina (v4.81)
+- **Syy:** `mergeTick` yhdisti kaukaiset rauniot peruslaatikoista, vaikka Giga oli vaihtanut osien mallit.
+- **Ratkaisu:** `mergeSig` (resources.js): yhdistelmä tehdään uudelleen, kun mallien taso vaihtuu.
+
+## 332. Uusi tiedosto jäi kokonaan lataamatta (v4.81)
+- **Oire:** `snowTick is not defined`, vaikka tiedosto oli listassa.
+- **Syy:** `const GN` oli jo world.js:ssä. Kaksi samannimistä ylätason nimeä estää koko jälkimmäisen tiedoston.
+- **Muista:** tarkista uusi nimi ensin: `grep -n "\bNIMI\b" js/*.js`.
+
+## 333. Ulottuvuuden valot ilmestyivät tyhjästä kävellessä (v4.81)
+- **Syy:** oikeita valoja on vain kahdeksan lähintä, ja muut soihdut eivät valaisseet mitään.
+- **Ratkaisu:** `gigalight.js`: kauempana olevat soihdut valaisevat seinät kevyesti samassa varjostimessa (`FL_N` 24, ei varjoja). Lähellä oikea valo varjoineen ottaa vuoron, ja kevyt valo himmenee samaa tahtia.
+- **Mittaus:** piirtoaika sama kaukavaloilla ja ilman (65–66 ms ja 320–325 ms ohjelmallisella piirrolla).
+
+## 334. Vasara meni päällekkäin selkätavaroiden kanssa (v4.81)
+- **Löytyi:** tarkistusrivi "v4.67 selkäesineet" (402 päällekkäisyyttä), kun vasara siirrettiin vyölenkkiin.
+- **Syy:** työkalujen varret ja miekan kärki päättyvät samalle lantiolle, jolle vasara siirtyi.
+- **Ratkaisu:** vasara on vapaalla puolella: tavallisesti toisella kyljellä (`HAM_BELT`), jousen ja keihään kanssa ilman kilpeä vastakkaisella (`HAM_BELT_B`).
+- **Muista:** selkään tai vyölle lisätty esine → aja tarkistusrivi, älä luota yhteen kuvaan.
+
+## 335. Pistevalot laskettiin myös pikseleille, joihin ne eivät osu (v4.81)
+- **Syy:** three.js laskee jokaisen valon ja sen varjon jokaiselle pikselille, vaikka valo olisi sammunut.
+- **Ratkaisu:** ehto `directLight.visible && dot(…) > 0` (render.js, `PL_SKIP`). Kuva on sama (ero enintään 1/255 kolmessa väriarvossa 921 600:sta).
+- **Mittaus:** säästö noin 2 % ohjelmallisella piirrolla. Oikealla näytönohjaimella mittaamatta.

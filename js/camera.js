@@ -52,6 +52,6 @@ function updateCamera(dt){
   // v2.18: kamera menee pinnan läpi; veden alla sumu tihenee ja tummuu syvemmällä (ja yöllä), CAM_UW = syvyys (effects.js updateWaterFx)
   {const cy=camera.position.y,s=P.inDun?-1e9:water.position.y+waveAt(camera.position.x,camera.position.z);CAM_UW=!P.inDun&&(camWS<0||cy<s)?Math.max(.01,s-cy):0;UWF_K=CAM_UW>0?Math.min(1,UWF_K+dt/UWF_T):0;
    if(CAM_UW>0){const k=sstep(0,28,CAM_UW),l=.25+.75*(typeof lightK==='number'?lightK:1);scene.fog.color.setRGB(lerp(.11,.01,k)*l,lerp(.33,.04,k)*l,lerp(.37,.06,k)*l);
-     scene.fog.near=0;scene.fog.far=lerp(30,9,k)*(1+1.6*(1-UWF_K)*(1-UWF_K));scene.background.copy(scene.fog.color);
+     scene.fog.near=0;scene.fog.far=lerp(13,6,k)   /* v4.81 käyttäjä: veden alla sameampaa, vain lähellä olevat asiat erottuvat (ennen 30…9 m); sama kaikilla grafiikoilla */*(1+1.6*(1-UWF_K)*(1-UWF_K));scene.background.copy(scene.fog.color);
      for(const o of [skyDome,horizonBand,stars,moon,sunDisc,sunGlow,cloudDeck,rain,snow])o.visible=false;for(const c of CLOUDS)c.visible=false;}}   // taivas ei näy pinnan läpi (environment palauttaa joka ruutu)
 }

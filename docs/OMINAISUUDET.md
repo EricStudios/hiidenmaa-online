@@ -23,7 +23,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **G-kohdistus:** reuna (oletus) → jatko → ruudukko → puoli → 1 m → 3D → vapaa.
 - **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
 - **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
-- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega-grafiikka BETA (oma välilehti v4.77, vain käsin).
+- **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega- ja Giga-grafiikka BETA (Grafiikka-sivun kortit, vain käsin).
 - **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
 - **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
 - **Online 2.0 Hahmot:** rinta edessä, selkä omana muotonaan (miehillä V-selkä, naisilla isompi rinta), kulmikas tyyli kuten kasvoissa. Osumat, pituus ja nopeus ennallaan. Naishahmolla on omat, naisen ääneksi muunnetut suuäänet (kipu, kuolema, kirous, hengästys, hytinä, syöminen…), samat itselle ja muille.
@@ -1705,7 +1705,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   Kortti: tuplaklikkaus = pelaa (tai jatka), pidä pohjassa 1 s = maailman tallennuskoodi leikepöydälle.
 - **Pelaajan omat äänet** (askeleet, keho, toiminnot) kuuluvat monona keskeltä; ympäristön ja olentojen äänet 3D.
 - **Käynnissä-tila:** päävalikon takana maailma on aito – nälkä, viholliset ja vahinko toimivat, pelaaja voi kuolla (valikko sulkeutuu).
-- **DEV: Kaikki optimointi pois (v4.71):** Extra-grafiikan alin rivi, näkyy vain DEV-tilassa ja toimii vain yksinpelissä: ulkonäön kevennykset pois, kaikki piirretään joka etäisyydeltä. Pelin säännöt eivät muutu.
+- **Ei optimointia (v4.81, ennen DEV):** Grafiikka-sivulla kaikille, myös moninpelissä: ulkonäön kevennykset pois ja kaikki piirretään tarkkana joka etäisyydeltä. Varmistus, kun laitetaan päälle. Muut asetukset säilyvät. Pelin säännöt eivät muutu.
 - **Tarkennus katseeseen (BETA):** terävä vain katsottu kohta, kevyt sumennus muualla. Voimakkuus: Hento, Kevyt, Keski tai Vahva.
 - **Ei toistuvaa kuviota (v4.72):** maan ja hiekan kuvio ei enää näy ruudukkona, tavallisessakaan pelissä.
 - **Mega-tekstuurit (v4.72):** 22 kuviota ilman toistoa, luonnolliset värit (kuivaa ruohoa, multaa, soraa ja kariketta laikkuina), taivaan heijastus joka pinnassa karheuden mukaan, metalli kiiltää ja ruostuu, turkki, luu, iho ja
@@ -1731,18 +1731,26 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Vesi (v4.74, kaikki tasot):** sukeltaessa ja noustessa näkymä ei välähdä, ja veden alta näkee pinnan läpi hieman ylös.
 - **Juoksu ja miekka (v4.74):** kädet heiluvat juostessa kuten ennen hahmomalleja; miekan terä osoittaa leikkaussuuntaan (ylös–alas).
 - **Mega-mallit (v4.71):** kaikilla malleilla on tarkempi versio, myös hahmolla, haarniskoilla, pomoilla, kaloilla ja kaikilla rakennusosilla. Säännöt ja osuma-alueet eivät muutu.
-- **Mega-grafiikan valikko (v4.77):** oma välilehti, neljä tasokorttia kuvineen (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga), ennen ja jälkeen -liukuri ja avattavat osiot. Sama puhelimessa.
+- **Ulkoasu (v4.81):** Grafiikka-sivulla neljä korttia kuvineen (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga) ja ennen ja jälkeen -vertailu. Osat Tarkat säädöt -sivulla.
 - **Perusasetukset Megan kanssa (v4.77):** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat säätävät myös Gigan omia efektejä ja kasveja.
 - **Keskitalven juhla (v4.77, 20.12.–6.1.):** lumisade päävalikossa ja koristeltu kuusi lähellä aloituspaikkaa. Vain koriste.
 - **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
 - **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Mega-sivulla tasokorttien alla: liukusäädin Pois (oletus), Hyvin vähän, Vähän, Jonkin verran, Paljon, Hyvin paljon, Suurin (v4.79: nimi kertoo optimoinnin määrän, palkit kuvan tarkkuuden ja pelin nopeuden) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteesta Jonkin verran ylöspäin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
 - **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
-- **Grafiikka-asetukset (v4.78):** välilehdet Grafiikka, Extra-grafiikka, Mega-grafiikka. Grafiikka-sivulla esiasetus, rasitusmittari ja seitsemän tärkeintä asetusta, muut avattavissa osioissa. **Rasitusmittari (v4.79):** 0–100 %, vasen reuna = kevyimmät mahdolliset asetukset, oikea reuna = kaikki raskaimmillaan. Jokainen kuvaan vaikuttava asetus, Mega/Giga, Lisäoptimointi, kuvaefektit ja näytön koko ovat mukana. Mittari liikkuu heti, kun säädintä vetää.
+- **Grafiikka-asetukset (v4.81):** kaksi sivua. **Grafiikka:** esiasetus, ulkoasu, lisäoptimointi, rasitusmittari ja tärkeimmät: Kuvan tarkkuus, Mallien tarkkuus, Pintojen tarkkuus, Näkyvyys, Varjot, Ruoho, Animaatiot, Automaattinen säätö, Ei optimointia, FPS-näyttö. **Tarkat säädöt:** kaikki muut 11 osiossa ja haku. Vanhemmissa kohdissa mainitut Extra-grafiikan asetukset ovat nyt Tarkat säädöt -sivulla. **Rasitusmittari (v4.79):** 0–100 %, vasen reuna = kevyimmät mahdolliset asetukset, oikea reuna = kaikki raskaimmillaan. Jokainen kuvaan vaikuttava asetus, Mega/Giga, Lisäoptimointi, kuvaefektit ja näytön koko ovat mukana. Mittari liikkuu heti, kun säädintä vetää.
 - **Mallien vaihtuminen (v4.79):** Mega- ja Giga-taso alkaa valmistua heti, kun se valitaan (myös päävalikossa ja tauolla), ja Mega-sivu näyttää edistymisen prosentteina. Latausruutu odottaa mallien valmistumista enintään 20 sekuntia. Olento on aina kokonaan vanhaa tai kokonaan uutta mallia.
 - **Grafiikan vaihto kesken pelin (v4.79):** kun malleja tai pintoja vaihtava asetus muuttuu tauolla, peliin palatessa näkyy tavallinen pyörivä latausrengas, kunnes kaikki uusi on ladattu (enintään 25 s). Yksinpelissä maailma on sen ajan paikallaan. Lyhyessä latauksessa rengasta ei näy. Moninpelissä peli jatkuu, ja ruudulla on vain pieni rengas. Sama rengas näkyy, jos siirtyminen luolastoon tai ulottuvuuteen kestää.
 - **Pitkä lataus moninpelissä (v4.79):** jos isännän tai vieraan peli jumittuu latauksen ajaksi, kukaan ei putoa: muut odottavat jopa 45–60 sekuntia. Ilman ilmoitettua latausta hiljaisuusraja on 20 sekuntia.
 - **Ruoho ja pinnat Megassa (v4.79):** Gigan kasvit näkyvät 1,5 kertaa ja tavallinen ruoho 1,35 kertaa kauempana kuin ennen, harvenevat reunaa kohti ja nousevat maasta pehmeästi. Pintojen kuviot häipyvät pitkällä liu'ulla ilman näkyvää rengasta.
+- **Animaatiot (v4.81):** Automaattinen (Gigassa realistinen, muuten pelin omat), Pelin omat, Hillitty, Realistinen, Elokuvamainen. Vain ulkonäkö: osumat, nopeudet ja ajoitus eivät muutu. Moninpelissä jokainen näkee oman valintansa.
+- **Mallien tarkkuus (v4.81):** Kevyt, Kevyehkö, Normaali, Tarkka, Erittäin tarkka, Paras. Vaikuttaa puihin, kiviin, kasveihin, rakennuksiin, olentoihin, maastoon ja varjoihin.
+- **Lumi (v4.81, Mega ja Giga):** lumisade peittää koko maailman, ja lumi sulaa 1–3 päivässä. Vain ulkonäkö. Muilla grafiikoilla lumi näkyy vuorilla kuten ennen.
+- **Yöt (v4.81, Giga):** kuusi erilaista tähtitaivasta, tähdenlentoja ja usvakuvioita alueittain. Sama yö kaikilla pelaajilla.
+- **Ulottuvuuksien valot (v4.81, Giga):** kaukaiset soihdut valaisevat kevyesti jo kaukaa, lähellä varjoineen.
+- **Veden alla (v4.81):** näkyvyys noin 6–13 m, syvemmällä vähemmän.
+- **Lataukset (v4.81):** ulottuvuuteen ja takaisin ruutu on musta, kunnes kaikki on valmista (enintään 60 s). Uuden maailman ilmakuva on valmis, kun se alkaa.
+- **Vasara (v4.81):** vyölenkissä lantiolla, heilahtaa liikkuessa.
 - **Vioittunut tallennus (v4.80):** jos tallennuksessa on viallinen kohta, vain se jätetään pois ja muu maailma avautuu.
 - **Latausruudun vinkit (v4.79):** jokaisessa latausruudussa on "Tiesitkö?"-vinkki. Myöhemmästä sisällöstä kertovat vinkit näkyvät vasta, kun pelaaja on jo nähnyt asian itse.
 - **Pororeki (v4.78, 20.12.–6.1.):** lentää kirkkaana yönä kerran taivaan yli, kaikilla pelaajilla yhtä aikaa. Vain koriste.

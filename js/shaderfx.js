@@ -104,4 +104,4 @@ function fxPost(D,bl){const M=fxMats(),R=FX.rt,w=FX.w,h=FX.h,now=performance.now
   const u=M.end.uniforms;u.uPx.value.set(1/w,1/h);u.uAs.value=as;u.tB.value=bl;const b=fxA('fxBloom',[0,.3,.6],dt);u.uBl.value=bl?b:0;u.uEd.value=fxA('fxEdge',[0,.6,1.15],dt);u.uEy.value=fxA('fxEye',[0,1],dt);u.uWet.value=FX.wet<.01?0:FX.wet;u.uUw.value=fxV('fxLens')&&FX.uw>.01?FX.uw:0;u.uTo.value=fxSw('fxTone',dt)?FX.sw.fxTone.v:0;u.uToK.value=FX.sw.fxTone.k;u.uSh.value=fxA('fxSharp',[0,.45,.95],dt);u.uGr.value=fxA('fxGrain',[0,1],dt);u.uT.value=now/1000%1000;u.tC.value=cur.texture;gigaPass(M.end,null);FX.has=true;}
 
 /* ================= ASETUKSET (valikko: megamenu.js fxHTML / megaBind) ================= */
-function fxSet(k,v){if(k==='fx'){SET.fx=!!v;FX.err=0;if(!SET.fx)fxFree();}else if(FX_ROWS.some(r=>r[0]===k&&r[2].some(o=>o[0]===+v)))SET[k]=+v;else return;saveSet();if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
+function fxSet(k,v){if(k==='fx'){SET.fx=!!v;FX.err=0;if(!SET.fx)fxFree();}else if(FX_ROWS.some(r=>r[0]===k&&r[2].some(o=>o[0]===+v)))SET[k]=+v;else return;saveSet();gfxChanged();if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}

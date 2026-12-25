@@ -1253,6 +1253,21 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.81 = m0.39, iso versio 4.0 (25.12.) – Gigan animaatiot ja mallit, yöt, lumi, lataukset, asetukset uusiksi
+Käyttäjä: "iso päivitys". Valinnat kysyttiin ennen työtä: vasara tiukasti vyölenkissä, kolme animaatiotyyliä (oletus realistinen), lataus kunnes on valmista, kaikki yhteen PR:ään.
+- **Animaatiot (`js/gigaanim.js`):** `SET.anim` auto / off / soft / real / film (`AN_N`). Lisäys pelin oman asennon päälle juuri ennen piirtoa (`anPose`) ja pois heti sen jälkeen (`anRest`), joten osumat, törmäykset ja verkko eivät näe sitä. Sama koodi omalle hahmolle, muille pelaajille ja olennoille; jokainen näkee oman valintansa.
+- **Mallit (`js/gigamodel.js`, `js/gigasite.js`):** leirit, työpisteet, huonekalut, rakennukset, rauniot, riimukivet, kyltit, löytökohteet ja portit. Osat merkitään `goTag`/`goSt`-merkinnällä, malli taulukossa `GQ_T`. Törmäykset ennallaan.
+- **Puut:** saumaton tarkkuus puu kerrallaan (megaforest.js), kaukana kevyempi portaittain ilman lisää piirtokutsuja.
+- **Mallien tarkkuus `SET.mdl` (`MDL_O`, `mdlK()` gigaperf.js):** yksi kerroin kaikkeen: puut, kivet, kasvit, rakennukset, olennot, maasto, varjot. Tiheimmässä metsässä (Medium+ ja Giga) Kevyt 2,4, Normaali 3,3 ja Paras 7,7 miljoonaa kolmiota, piirtokutsuja sama määrä (478–494). Ei kuulu esiasetuksiin.
+- **Ei optimointia `SET.noOpt`:** kaikille, myös moninpelissä (ennen vain DEV).
+- **Asetusten rakenne:** kaksi sivua. **Grafiikka** = esiasetus, ulkoasun kortit, lisäoptimointi, rasitusmittari ja kymmenen tärkeintä (`SET_MAIN`). **Tarkat säädöt** = kaikki muu 11 osiossa (`SET_ORD`), haku ja Gigan osat. Extra- ja Mega-välilehdet poistuivat. Jokainen asetus on täsmälleen yhdessä paikassa (tarkistusrivi).
+- **Lataukset (gfxload.js, main.js):** ulottuvuuteen ja ulos musta ruutu, kunnes mallit ja pinnat ovat valmiit ja ruudun aika tasainen (enintään 60 s). Uuden maailman ilmakuva piirretään kerran etukäteen latausruudun takana (`ldViews`), joten kuvan aikana ei käännetä mitään. Valikossa vaihdetut asetukset valmistuvat taustalla.
+- **Yöt (`js/giganight.js`):** kuusi tähtitaivasta (`GN_SKY`), usvakuviot alueittain (`GN_FOG`, `GN_BIO`), tähdenlennot. Yö valitaan päivän numerosta, joten kaikilla on sama. **Lumi** `flags.snw` peittää koko maailman Megassa ja Gigassa ja sulaa 1–3 päivässä; katon alla ei lunta. **Portit:** vaalea sumukasa pois Gigassa, tilalla hehku.
+- **Kaukavalot (`js/gigalight.js`)**, KORJAUKSET 333. **Veden alla** näkyy 6–13 m (ennen 9–30 m, kaikilla grafiikoilla), ja Gigassa kuva pehmenee etäisyyden mukaan.
+- **Vasara** vyölenkissä heilurina (`HAM_BELT`, `hamSwing`), KORJAUKSET 334.
+- **Huomaamaton optimointi:** pistevalot vain osuville pikseleille, KORJAUKSET 335. Prosessorin osuus on jo pieni (1,2–1,7 ms ruudussa), joten sitä ei muutettu.
+- Korjattu lisäksi: KORJAUKSET 328–332.
+
 ### v4.80 = m0.38 (25.12.) – kriittiset testit ja kestävyys
 - Käyttäjä: laajat testit, korjaukset ja suunnitelma toisesta saaresta; sitten "aivan uusien alueiden laajat testit ja kriittiset testit".
 - **Uusi testi `tools/kriittinen.mjs`** (13 osaa): vioittunut tallennus, selaimen tila täynnä, tavaroiden monistuminen, satunnainen syöte, kuolema joka tilassa, rikkinäiset verkkoviestit isännälle ja vieraalle,

@@ -67,7 +67,7 @@ function gsTick(dt){const on=gigaOn('gigaWx')&&!P.inDun&&!(CAM_UW>0);if(!on){if(
   if(flash>GSK.fo+.1&&!GSK.bg){const r=mulberry32((Math.round(playTime*3)*7919)>>>0),a=Math.atan2(camera.getWorldDirection(_gsV2).x,_gsV2.z)+(r()-.5)*2.4,e=.18+r()*.4;GSK.fd.set(Math.sin(a)*Math.cos(e),Math.sin(e),Math.cos(a)*Math.cos(e));GSK.ft=0;}GSK.fo=flash;
   GSK.ft=(GSK.ft??9)+dt;const T=GSK.ft,fk=T<.9?Math.max(Math.exp(-T*13),T>.11?.8*Math.exp(-(T-.11)*11):0,T>.29?.6*Math.exp(-(T-.29)*7):0):0;U.uFl.value=fk*(.35+.65*Math.min(1,GSK.cov*1.2));
   if(GSK.bg){const B=GSK.bg,u=B.material.uniforms;B.userData.t+=dt;const t=B.userData.t;u.uG.value=Math.min(1,t/.05);u.uK.value=t<.05?.5:Math.max(Math.exp(-(t-.05)*9),t>.16?.85*Math.exp(-(t-.16)*9):0,t>.33?.7*Math.exp(-(t-.33)*6):0);if(t>.95)gsBoltFree();}
-  GSK.t.visible=true;GSK.m.visible=gsCl()>0;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)gsHide(q);gsHide(cloudDeck);stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);if(stars.material.opacity<.01)gsHide(stars);
+  GSK.t.visible=true;GSK.m.visible=gsCl()>0;GSK.m.position.copy(c);GSK.t.position.copy(c);for(const q of CLOUDS)gsHide(q);gsHide(cloudDeck);stars.renderOrder=-7;stars.material.opacity*=1-sstep(.6,.95,GSK.cov);gnStars(dt,stars.material.opacity);if(stars.material.opacity<.01)gsHide(stars);
   /* aurinkoinen päivä: auringonvalo kirkkaampi (pelin oma pilvimatto himmentää sitä muuten näkymättä). Kerran ruudussa: environment asettaa arvon uudelleen, tauolla ei kertaannu */
   if(sun.intensity!==GSK.si){GSK.s0=sun.intensity;const g=GSK.sn*(1-.7*GSK.sc)*L;sun.intensity*=(1+.1*g)*(1+g*(1/(1-deckRnd*.35)-1));GSK.si=sun.intensity;}
   gsMood(dt,sd);const q=1-.8*GSK.sc;RAYS.k*=q;RAYS.kf*=q;}
@@ -85,4 +85,4 @@ function gsBolt(g){gsBoltFree();const M=g.children;if(!M.length)return;const a=M
 function gsBoltFree(){const o=GSK.bg;if(!o)return;scene.remove(o);o.geometry.dispose();o.material.dispose();GSK.bg=null;}
 /* piilotetut pelin osat muistiin: poiskytkentä palauttaa ne heti (myös tauolla, jolloin environment ei päivity) */
 const gsHide=o=>{if(o.visible){GSK.hid.add(o);o.visible=false;}};
-function gsOff(){if(GSK.hid.size&&!P.inDun&&!(CAM_UW>0)){for(const o of GSK.hid)o.visible=true;GSK.hid.clear();}GSK.on=false;if(GSK.m)GSK.m.visible=GSK.t.visible=false;gsBoltFree();if(GSK.s0!==undefined&&sun.intensity===GSK.si)sun.intensity=GSK.s0;GSK.s0=GSK.si=undefined;GSK.sn=0;stars.renderOrder=0;GSK.mood.ray=1;GSK.mood.gr=[1,1,1];}
+function gsOff(){gnOff();if(GSK.hid.size&&!P.inDun&&!(CAM_UW>0)){for(const o of GSK.hid)o.visible=true;GSK.hid.clear();}GSK.on=false;if(GSK.m)GSK.m.visible=GSK.t.visible=false;gsBoltFree();if(GSK.s0!==undefined&&sun.intensity===GSK.si)sun.intensity=GSK.s0;GSK.s0=GSK.si=undefined;GSK.sn=0;stars.renderOrder=0;GSK.mood.ray=1;GSK.mood.gr=[1,1,1];}

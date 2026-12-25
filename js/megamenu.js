@@ -1,5 +1,5 @@
 /* Hiidenmaa – megamenu.js (v4.77–4.78)
-   ASETUKSET › MEGA-GRAFIIKKA (käyttäjä: "uudelleen järjestä helpommaksi uusi grafiikka"). Oma välilehti (settings.js SET_TABS 'mgfx'):
+   ASETUKSET › GRAFIIKKA: ulkoasun tasokortit; osat Tarkat säädöt -sivulla (v4.81, ennen oma välilehti):
      1. tasokortit Tavallinen – Mega-mallit – Mega-tekstuurit – Giga (yksi napautus, taso sisältää edelliset), 2. lisäoptimointi heti korttien alla (puhelimessa ja tietokoneella omat arvot),
      3. avattavat osiot MGM_SEC: ennen ja jälkeen -kuvat, tekstuurien paikat, Gigan osat, koko kuvan efektit. Osio avautuu alaspäin eikä siirrä yläpuolella olevaa.
    Säännöt ennallaan (mega.js): menee päälle vain täältä, ei esiasetuksista, pikanapeista eikä profiileista; vain ulkonäkö.
@@ -31,17 +31,16 @@ function mgmCmpHTML(){const l=MGM.pic==='metsa'?(mgmLvl()||3):3;return `<div cla
   <div class="mgCmp" id="mgCmp" style="--x:${MGM.x}%"><img src="${mgmImg(MGM.pic,l)}" alt="" draggable="false"><img class="a" src="${mgmImg(MGM.pic,0)}" alt="" draggable="false"><i></i><span class="l">Tavallinen</span><span class="r">${MGM_LV[l][0]}</span></div>`;}
 /* osiot: [tunnus, otsikko, vaadittu taso, tila oikealla, sisältö] */
 function mgmSecs(){const w=SET.megaWhere==null?MG_ALL:+SET.megaWhere,n=MG_WHERE.length,wn=MG_WHERE.reduce((a,_,i)=>a+(w>>i&1),0),gn=GIGA_SUB.filter(r=>mgmGk(r[0])).length,fn=FX_ROWS.filter(r=>fxV(r[0])>0).length,s=(a,b)=>a===b?'kaikki':a?a+' / '+b:'ei mitään';
-  return [['cmp','Ennen ja jälkeen',0,MGM.open.cmp?'vedä viivaa':'katso ero',mgmCmpHTML],['opt','Optimointi osa-alueittain',1,mgOpOwn()?'omat asteet':'',mgOptAreas],['tex','Missä tekstuurit näkyvät',2,s(wn,n),()=>mgWhereHTML()+'<p class="note">Kuinka kauas ja kuinka terävinä: Grafiikka › Tekstuurien tarkkuus ja etäisyys.</p>'],['giga','Mitä Giga uudistaa',3,s(gn,GIGA_SUB.length),gigaSubHTML],['fx','Koko kuvan efektit',-1,SET.fx===true?s(fn,FX_ROWS.length):'',fxHTML]];}
+  return [['cmp','Ennen ja jälkeen',0,MGM.open.cmp?'vedä viivaa':'katso ero',mgmCmpHTML],['opt','Optimointi osa-alueittain',1,mgOpOwn()?'omat asteet':'',mgOptAreas],['tex','Missä tekstuurit näkyvät',2,s(wn,n),()=>mgWhereHTML()+'<p class="note">Kuinka kauas ja kuinka terävinä: Grafiikka › Pintojen tarkkuus.</p>'],['giga','Mitä Giga uudistaa',3,s(gn,GIGA_SUB.length),gigaSubHTML],['fx','Koko kuvan efektit',-1,SET.fx===true?s(fn,FX_ROWS.length):'',fxHTML]];}
 function mgmSecHTML([id,t,lv,st,html]){const L=mgmLvl(),fx=id==='fx',ok=fx?MG2&&SET.fx===true:L>=lv,op=ok&&!!MGM.open[id];
   return `<div class="mgSec${op?' open':''}${ok?'':' off'}" data-ms="${id}"><div class="mgSecH"><button type="button" class="mgSecB" data-mt="${id}"${ok?'':' disabled'} aria-expanded="${op}"><i class="mgArr"></i><b>${t}</b><span>${ok?st:fx?(MG2?'toimii kaikilla tasoilla':'ei toimi tässä selaimessa'):'tasolla '+MGM_LV[lv][0]}</span></button>${fx?mgmTgl(SET.fx===true,`data-fx="fx" data-fv="${SET.fx===true?0:1}"`,!MG2):''}</div><div class="mgSecC"${op?'':' hidden'}>${ok&&(op||id!=='cmp')?html():''}</div></div>`;}   /* vertailun isot kuvat haetaan vasta, kun osio avataan */
-function megaHTML(){const L=mgmLvl(),ph=mgPhone();
-  return `<div class="xBetaBox"><div class="mgHead"><h4 class="setSub">Mega-grafiikka <span class="betaT">BETA</span></h4><div class="betaAll"><span>Kaikki</span><button data-ba="1"${MG2?'':' disabled'}>päälle</button><button data-ba="0">pois</button></div></div>
-  <p class="note keep">Valitse taso. Vain ulkonäkö muuttuu.</p>
+function megaHTML(){const L=mgmLvl();
+  return `<div class="xBetaBox gfxTop"><div class="mgHead"><h4 class="setSub">Ulkoasu <span class="betaT">BETA</span></h4><div class="betaAll"><span>Kaikki</span><button data-ba="1"${MG2?'':' disabled'}>päälle</button><button data-ba="0">pois</button></div></div>
   <div class="mgLv">${MGM_LV.map(([t,d,n])=>{const no=n>1&&!MG2;return `<button type="button" class="mgCard${L===n?' sel':''}" data-lv="${n}"${no?' disabled':''} aria-pressed="${L===n}"><span class="mgPic" style="background-image:url('${mgmImg('metsa',n,'s')}')"></span><b>${t}${mgmDot(n)}</b><span class="mgD">${no?'vaatii uudemman selaimen (WebGL2)':d}</span></button>`;}).join('')}</div><p class="note mgSt keep" id="mgSt">${mgmStat()}</p>
-  ${L?mgOptHTML():''}${loadHTML()}${L||SET.fx===true||MGM.open.cmp?'':'<p class="setMore">Lisää asetuksia</p>'}${mgmSecs().filter(s=>L>=s[2]).map(mgmSecHTML).join('')}</div>`;}
+  ${L?mgOptHTML():''}${loadHTML()}</div>`;}
 /* tila korttien alla: latautuuko valittu taso vielä */
 function mgmStat(){const L=megaLvl(),d=L?megaDone():1;return !L?'':d<1?`Valmistellaan: ${MGM_LV[L][0]}… ${Math.floor(d*100)} %`:`${MGM_LV[L][0]} on käytössä.`;}
-function mgmPoll(){clearInterval(MGM.tm);MGM.tm=setInterval(()=>{const e=$('#mgSt');if(!e||setTab!=='mgfx'||$('#settings').hidden){clearInterval(MGM.tm);MGM.tm=0;return;}const t=mgmStat();if(e.textContent!==t)e.textContent=t;},400);}
+function mgmPoll(){clearInterval(MGM.tm);MGM.tm=setInterval(()=>{const e=$('#mgSt');if(!e||setTab!=='gfx'||$('#settings').hidden){clearInterval(MGM.tm);MGM.tm=0;return;}const t=mgmStat();if(e.textContent!==t)e.textContent=t;},400);}
 /* puhelimessa huutomerkki ja korostettu reunus; v4.77 käyttäjä: myös tietokoneelle (Mega ja Giga huonommalla koneella), omat arvot mega.js MGOD */
 const mgPhone=()=>typeof MOB!=='undefined'&&MOB.on===true;
 /* v4.79 käyttäjä: "nimet voi luulla että toisinpäin" – nimi kertoo optimoinnin MÄÄRÄN (ei laatua eikä nopeutta), ja kaksi palkkia näyttää, mitä siitä seuraa */
