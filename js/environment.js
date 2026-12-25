@@ -162,6 +162,7 @@ function updateEnvironment(dt){
   // Pilvet tummuvat ensin (hitaasti), sade alkaa vasta kun taivas on tarpeeksi tumma.
   wDark=lerp(wDark,W.dark,kExp(.12,dt));wFog=lerp(wFog,W.fog,k);wCloud=lerp(wCloud,W.cloud||0,kExp(.15,dt));
   wRain=lerp(wRain,W.rain*(W.dark>.4?sstep(.6,.92,wDark/W.dark):1),kExp(.4,dt));wSnow=lerp(wSnow,W.snow||0,kExp(.4,dt));wWind=lerp(wWind,W.wind||0,k);
+  snowTick(dt);   /* v4.81 lumipeite (giganight.js) */
   if(typeof netBolt==='function'&&netBolt(W)){}   /* v4.47 moninpeli: salamat kaikilla samaan aikaan ilman viestejä (networld.js) */
   else if(W.storm&&!P.inDun&&playTime>nextBolt){nextBolt=playTime+4+Math.random()*10;flash=.45;const nb=Math.random()<.35;if(nb)strikeBolt();ambThunder(nb?.05+Math.random()*.25:.5+Math.random()*2.5);}   // v2.67 salaman isku 0–3 s (lähellä heti)
   // Myrskyssä tuuli kaataa puun noin 5 s välein jossain 100 m säteellä (ei pelaajan rakennusten lähellä)
@@ -212,7 +213,7 @@ function updateEnvironment(dt){
   moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;if(moon.visible)moonTick(((dayN+(typeof dayT==='number'?dayT:0))%8)/8,-sd.y,sstep(.02,.4,light),clamp(clamp((1-wFog)/.6,0,1)*.8+.35*sstep(.3,.85,wCloud),0,1),1-sstep(.2,.5,wDark));   /* v4.34 uusi kuu (render.js) */
   updateClouds(dt,wCloud,light,el);updateSky(light,sd,el,sunK);
   rain.visible=wRain>.15;if(rain.visible){rain.material.opacity=.45*Math.min(1,wRain);updateRain(dt);}
-  snowK=lerp(snowK,wSnow>.1?sstep(8,13,P.pos.y):0,kExp(.8,dt));snow.visible=snowK>.01;if(snow.visible){snow.material.opacity=.9*Math.min(1,wSnow)*snowK;updateSnow(dt);}   // v3.08 käyttäjä: lumi ilmestyy pehmeästi rajan ylittyessä (ennen heti)
+  snowK=lerp(snowK,wSnow>.1?(MEGA.lvl>=2?1:sstep(8,13,P.pos.y)):0,kExp(.8,dt));snow.visible=snowK>.01;if(snow.visible){snow.material.opacity=.9*Math.min(1,wSnow)*snowK;updateSnow(dt);}   // v3.08 käyttäjä: lumi ilmestyy pehmeästi rajan ylittyessä (ennen heti)
   water.position.y=Math.sin(playTime*.6)*.04;updateWater(dt,sd);
 }
 /* v2.18: veden varjostimen päivitys. Aallon korkeus tuulen mukaan (WV.a: tyyni ~7 cm, 8 m/s ~21 cm, myrsky 15–22 m/s ~0,6–1,3 m), vaiheet

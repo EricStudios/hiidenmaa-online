@@ -409,7 +409,8 @@ function showLore(t,txt){const el=$('#msgs');const d=document.createElement('div
 const BARROW_HP_K=1.3;   /* v4.65 sinettiä kantava Hautakummun ylimys +30 % terveyttä */
 function sinettiCarry(m,hp){m.sinetti=1;if(hp)m.hp=m.maxHp=Math.round(m.maxHp*BARROW_HP_K);const T=m.f&&m.f.torso;if(!T)return;const s=sinettiMesh(.9);s.position.set(.13,-.4,.21);s.rotation.y=.25;s.traverse(o=>{o.castShadow=false;});T.add(s);m.sinMesh=s;}
 const dunKilled={};
-function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacity=1;/* v4.79 siirtymä tilasta toiseen: ilmoitus muille ennen jumia ja latausrengas mustan päällä, jos kestää */if(!hold){if(typeof netBusy==='function')netBusy(45,1);spinOn();}setTimeout(()=>{cb();setTimeout(()=>{if(!hold)spinOff();if(hold)f.style.transition='opacity 1.1s';f.style.opacity=0;},hold||120);},380);}   /* v3.89 hold = musta ruutu pysyy (ms), sitten hidas häivytys (nukkuminen 2 s) */
+function fadeTo(cb,hold){const f=$('#fade');f.style.transition='';f.style.opacity=1;/* v4.79 siirtymä tilasta toiseen: ilmoitus muille ennen jumia ja latausrengas mustan päällä, jos kestää */if(!hold){if(typeof netBusy==='function')netBusy(45,1);spinOn();}setTimeout(()=>{cb();if(!hold&&typeof gldBlack==='function'){spinOn();gldBlack(()=>{spinOff();f.style.opacity=0;});return;}   /* v4.81 kaikki valmiiksi mustan takana (gfxload.js) */
+    setTimeout(()=>{if(hold)f.style.transition='opacity 1.1s';f.style.opacity=0;},hold||120);},380);}   /* v3.89 hold = musta ruutu pysyy (ms), sitten hidas häivytys (nukkuminen 2 s) */
 function enterDungeon(){fadeTo(()=>{P.inDun=true;P.realm=null;P.spawnProt=3.2;P.pos.set(dunEntry.x+.6,DUN.y+.05,dunEntry.z);P.vy=0;camYaw=-Math.PI/2;P.yaw=Math.PI/2;
   if(!(typeof netDunMobs==='function'&&netDunMobs()))dunSpawnAll();   /* v4.52 moninpeli: isäntä lataa, kun joku on sisällä; vieraalla nuket (netdun.js) */
   msg('Hautakumpu. Ilma on kylmää ja seisovaa.');});}

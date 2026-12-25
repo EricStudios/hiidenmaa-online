@@ -452,7 +452,7 @@ function deathPoolAt(x,y,z,dun){const bk=+(SET.blood??1);if(!bk)return null;cons
 function deathVig(o){let el=document.getElementById('deathVig');if(!el){el=document.createElement('div');el.id='deathVig';document.body.appendChild(el);}if(el._o!==o){el._o=o;el.style.opacity=o.toFixed(3);}}
 const _pAshMat=new THREE.MeshStandardMaterial({color:0x111010,roughness:1,emissive:0x000000});
 function endPlayerDeath(){const D=pDeath;pDeath=null;deathVig(0);if(!D)return;
-  if(!D.void&&!D.ash){const c=fig.g.clone(true);c.visible=true;c.rotation.order='YXZ';c.traverse(o=>{o.castShadow=o.castShadow&&o.isMesh;});scene.add(c);corpses.push({o:c,t:0,y0:c.position.y,pool:D.poolS});}
+  if(!D.void&&!D.ash){const c=fig.g.clone(true);c.visible=true;c.rotation.order='YXZ';c.traverse(o=>{o.castShadow=o.castShadow&&o.isMesh;});if(typeof anCorpse==='function')anCorpse(fig,c);scene.add(c);corpses.push({o:c,t:0,y0:c.position.y,pool:D.poolS});}
   else if(D.ash&&D.pile)corpses.push({o:D.pile,t:0,y0:D.pile.position.y,pool:null,pile:true});
   if((D.void||D.ash)&&D.poolS)poolRelease(D.poolS);
   if(D.saved)for(const [o,mt] of D.saved)o.material=mt;

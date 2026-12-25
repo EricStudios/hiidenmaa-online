@@ -32,6 +32,7 @@ const GV_VTX='attribute vec3 gvU;varying vec3 vGv;',GV_FRG='uniform sampler2D tG
 /* mgKitin oksakortti: p juuri, d suunta, side leveyssuunta, bend = kaareutuminen alas, seg pituusjako; nr = pehmeä ulospäin osoittava normaali */
 function gvCard(K,p,d,side,len,wid,cell,c,nr,o={}){const sg=o.seg||1,bend=o.bend||0,k0=o.k0==null?.62:o.k0,k1=o.k1==null?1.12:o.k1,at=t=>K.V(p.x+d.x*len*t,p.y+d.y*len*t-bend*len*t*t,p.z+d.z*len*t);
   if(K.shd){const e=at(1).sub(p),l=e.length();if(l>.01)K.leaf(p,e.normalize(),side,l,wid*.27,c,nr);return;}
+  if(K.cd){const m=at(.5);K.cd.push(K.n()*3,sg,m.x,m.y,m.z);}   /* v4.81 megaforest.js: oksat harvenevat liukuen */
   for(let i=0;i<sg;i++){const t0=i/sg,t1=(i+1)/sg,A=at(t0),B=at(t1),h=wid/2,a=A.clone().addScaledVector(side,-h),b=A.addScaledVector(side,h),e=B.clone().addScaledVector(side,-h),f=B.addScaledVector(side,h),q0=lerp(k0,k1,t0),q1=lerp(k0,k1,t1);
     for(const T of [[a,b,f],[a,f,e],[a,f,b],[a,e,f]])for(const v of T){const top=v===e||v===f;K.gu[0]=v===b||v===f?1:0;K.gu[1]=top?t1:t0;K.gu[2]=cell+1;K.vert(v,nr,c,top?q1:q0);}}K.gu[0]=K.gu[1]=K.gu[2]=0;}
 /* lehvistö: kortteja soikion pinnalla ja sisällä; sisempänä ja alla tummempaa */

@@ -226,7 +226,7 @@ function cullStatics(){const cx=camera.position.x,cz=camera.position.z,f=farVis(
 let statDim='';   // v4.18 tila vaihtui (maailma/luolasto/ulottuvuus) → rakenteiden näkyvyys heti
 function updateChunkVis(){{const dk=P.inDun?'d'+(P.realm||'b'):'w';if(dk!==statDim){statDim=dk;statT=0;}}statT-=1/30;if(statT<=0){statT=.5;cullStatics();mergeTick();if(typeof bmTick==='function')bmTick();}else if(bmDirty&&typeof bmTick==='function')bmTick();terrLodTick();if(FT_P.length)ftLodTick();
   const ie=typeof introEdgeOn==='function'&&introEdgeOn(),cx=ie?P.pos.x:camera.position.x,cz=ie?P.pos.z:camera.position.z,f=ie?1e4:scene.fog.far;   // v3.10 intron pilvimatto: raja pelaajan ympäriltä
-  const lod=+SET.treeLod||0,h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
+  const lod=(+SET.treeLod||0)*mdlK(),h=CHS/2,dy=typeof introLight==='function'&&introLight()?Math.max(0,camera.position.y-P.pos.y):0,dy2=dy*dy;   // v3.10 intro: LOD 3D-etäisyydestä (yläkamerassa kevyt)
   for(const im of CHUNK_IMS){const R=NOPT.on?1e9:Math.min(f,im.userData.vis*RDK*(im.userData.vis<80?DETK:1))+CHS*.72,on=im.count>0&&!P.inDun&&dist2(cx,cz,im.userData.cx,im.userData.cz)<R*R;im.userData.on=on;if(im.userData.mf)continue;   /* v4.78 Mega: puut piirtää megaforest.js */
     const low=im.userData.low;if(!low){im.visible=on;continue;}
     /* v4.76 gF = Gigan oma kaukomalli valmiina (mega.js mgChunks) → ei tavallista kaukomallia */
@@ -267,21 +267,23 @@ function mergeStatics(){unmergeStatics();cullStatics();statics.updateMatrixWorld
     let skip=false;top.traverse(o=>{if(o.userData.lid||o.userData.flame)skip=true;});if(skip)continue;
     top.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.material.transparent||!o.geometry.attributes.position)return;
       for(let q=o;q&&q!==top;q=q.parent)if(!q.visible)return;
-      const m=o.material,uv=!!(m.map&&o.geometry.attributes.uv),col=!!(m.vertexColors&&o.geometry.attributes.color);
+      const m=o.material,uv=!!(m.map&&o.geometry.attributes.uv),col=!!(m.vertexColors&&o.geometry.attributes.color);if(!o.geometry.attributes.position.count)return;
       const key=[Math.floor(c.x/64),Math.floor(c.z/64),m.uuid,o.castShadow?1:0,o.receiveShadow?1:0,uv?1:0,col?1:0].join('|');
       let e=G.get(key);if(!e){e={m,cast:o.castShadow,recv:o.receiveShadow,uv,col,list:[]};G.set(key,e);}e.list.push({o,top});});}
   for(const e of G.values()){if(e.list.length<2)continue;let n=0;const gs=e.list.map(({o})=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry;n+=g.attributes.position.count;return g;});
-    const P3=new Float32Array(n*3),N3=new Float32Array(n*3),U2=e.uv?new Float32Array(n*2):null,C3=e.col?new Float32Array(n*3):null;let off=0;
-    e.list.forEach(({o},i)=>{const g=gs[i],pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ca=g.attributes.color;_n3.getNormalMatrix(o.matrixWorld);
+    const P3=new Float32Array(n*3),N3=new Float32Array(n*3),U2=e.uv?new Float32Array(n*2):null,C3=e.col?new Float32Array(n*3):null,K1=gs.some(g=>g.attributes.mgK)?new Float32Array(n):null;let off=0;
+    e.list.forEach(({o},i)=>{if(K1&&gs[i].attributes.mgK)K1.set(gs[i].attributes.mgK.array,off);const g=gs[i],pa=g.attributes.position,na=g.attributes.normal,ua=g.attributes.uv,ca=g.attributes.color;_n3.getNormalMatrix(o.matrixWorld);
       for(let j=0;j<pa.count;j++){_v.fromBufferAttribute(pa,j).applyMatrix4(o.matrixWorld);P3.set([_v.x,_v.y,_v.z],(off+j)*3);
         if(na){_v.fromBufferAttribute(na,j).applyMatrix3(_n3).normalize();N3.set([_v.x,_v.y,_v.z],(off+j)*3);}
         if(U2&&ua){U2[(off+j)*2]=ua.getX(j);U2[(off+j)*2+1]=ua.getY(j);}if(C3&&ca){C3[(off+j)*3]=ca.getX(j);C3[(off+j)*3+1]=ca.getY(j);C3[(off+j)*3+2]=ca.getZ(j);}}
       off+=pa.count;if(g!==o.geometry)g.dispose();});
-    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));
+    const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.BufferAttribute(P3,3));bg.setAttribute('normal',new THREE.BufferAttribute(N3,3));if(U2)bg.setAttribute('uv',new THREE.BufferAttribute(U2,2));if(C3)bg.setAttribute('color',new THREE.BufferAttribute(C3,3));if(K1)bg.setAttribute('mgL',new THREE.BufferAttribute(K1,1));
     bg.computeBoundingSphere();const mm=new THREE.Mesh(bg,e.m);mm.castShadow=e.cast;mm.receiveShadow=e.recv;mm.matrixAutoUpdate=false;mm.userData.merged=1;mm.raycast=()=>{};   /* v4.67 tähtäyksen säde osuu alkuperäisiin (piilossa, yhä staticsissa) – yhdistetty voi olla Mega-mallista tehty (KORJAUKSET 257) */statics.add(mm);MERGED.push(mm);
     for(const {o,top} of e.list){if(o===top){o.userData.mg=true;MG_HID.push(o);}else{o.visible=false;MG_HID.push(o);}}}
   cullStatics();mergeN=statics.children.length;}
-function mergeTick(){if(!SET.mergeSt){if(MERGED.length)unmergeStatics();return;}if(statics.children.length!==mergeN)mergeStatics();}
+/* v4.81 KORJAUKSET 331: yhdistetty kopio tehtiin ennen Gigan tarkennusta → rauniot jäivät laatikoiksi. Kun tarkennus on valmis (tai se otetaan pois), yhdistetään uudelleen tarkoista malleista. */
+let mergeR='';const mergeSig=()=>typeof MEGA==='undefined'?'':MEGA.q.length?mergeR:[MEGA.lvl,MEGA.wv,MEGA.lvl?MEGA.refS|0:0,gigaOn('gigaObj')].join();
+function mergeTick(){if(!SET.mergeSt){if(MERGED.length)unmergeStatics();return;}const s=mergeSig();if(statics.children.length!==mergeN||s!==mergeR){mergeR=s;mergeStatics();}}
 function initNode(n){n.ox=n.x;n.oz=n.z;n.s0=n.s;n.id=NODE_ID_XT.has(n.type)?NODE_ID_X+(nodeIdX++):nodeIdN++;n.def=NODE[n.type];n.maxHp=(n.def.hp||1)*(n.def.kind==='tree'?n.s*n.s*1.2:1);n.hp=n.maxHp;n.alive=true;n.respawnAt=0;
   setNodeMatrix(n,true);
   if(n.def.kind==='tree')n.col=addCircle(n.x,n.z,(n.def.cr||n.def.r)*n.s,n.y-1,n.y+6*n.s,n);
@@ -411,7 +413,7 @@ const FT_SKIRT=1.2,FT_LOD_R=[45,95],FT_SK=(()=>{const N=FT_NV,o=[];for(let i=0;i
 const FT_LOD=[1,2,4].map(st=>{const N=FT_NV,n=N*N,I=[];for(let j=0;j<N-1;j+=st)for(let i=0;i<N-1;i+=st){const a=j*N+i,b=a+N*st,c=a+st,d=b+st;I.push(a,b,c,c,b,d);}
   for(let q=0;q+st<FT_SK.length;q+=st){const M=FT_SK.length,a=n+q,b=n+q+st,A=a+M,B=b+M;I.push(a,b,A,b,B,A,a,A,b,b,A,B);}return new THREE.BufferAttribute(new Uint16Array(I),1);});
 const FT_SKA=(()=>{const n=FT_NV*FT_NV,M=FT_SK.length,a=new Float32Array(n+M*2);a.fill(.01,n,n+M);a.fill(1,n+M);return new THREE.BufferAttribute(a,1);})();
-function ftLodTick(){const cx=camera.position.x,cz=camera.position.z,S=FT_CS*GS;for(const p of FT_P){const dx=Math.max(0,Math.abs(-HALF+(p.cx+.5)*S-cx)-S/2),dz=Math.max(0,Math.abs(-HALF+(p.cz+.5)*S-cz)-S/2),d=Math.hypot(dx,dz),l=!SET.terrLod||d<FT_LOD_R[0]?0:d<FT_LOD_R[1]?1:2;if(p.lod!==l){p.lod=l;p.mesh.geometry.setIndex(FT_LOD[l]);}}}
+function ftLodTick(){const cx=camera.position.x,cz=camera.position.z,S=FT_CS*GS;for(const p of FT_P){const dx=Math.max(0,Math.abs(-HALF+(p.cx+.5)*S-cx)-S/2),dz=Math.max(0,Math.abs(-HALF+(p.cz+.5)*S-cz)-S/2),d=Math.hypot(dx,dz),l=!SET.terrLod||d<FT_LOD_R[0]*mdlK()?0:d<FT_LOD_R[1]*mdlK()?1:2;if(p.lod!==l){p.lod=l;p.mesh.geometry.setIndex(FT_LOD[l]);}}}
 function ftGeo(p){const g=p.mesh.geometry,pos=g.attributes.position.array,nr=g.attributes.normal.array,N=FT_NV,H=p.h,n=H.length;for(let k=0;k<n;k++)pos[k*3+1]=H[k];
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,i0=i?k-1:k,i1=i<N-1?k+1:k,j0=j?k-N:k,j1=j<N-1?k+N:k,nx=(H[i0]-H[i1])/((i1-i0)*FT_HS),nz=(H[j0]-H[j1])/((j1-j0)/N*FT_HS),l=1/Math.hypot(nx,1,nz);nr[k*3]=nx*l;nr[k*3+1]=l;nr[k*3+2]=nz*l;}
   for(let q=0,M=FT_SK.length;q<M*2;q++){const k=FT_SK[q%M]*3,t=(n+q)*3;pos[t+1]=pos[k+1]-(q<M?.012:FT_SKIRT);nr[t]=nr[k];nr[t+1]=nr[k+1];nr[t+2]=nr[k+2];}
@@ -532,13 +534,14 @@ let grassC={x:1e9,z:1e9},grassIM=null;const GRASS_FADE_W=8;
 const GRASS_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.5,depthWrite:false});   // v1.02 läpikuultava, kevyt
 const GRASS_U={uPl:{value:new V3(0,-999,0)},uGF:{value:new THREE.Vector2(1e4,1e4+1)}};   // v3.24 uGF: ruohon reunahäivytys (alku, loppu) m pelaajasta   // v3.06 pelaajan paikka: ruoho ja rikkaruohot taipuvat kulkijan tieltä
 /* v4.15 pahuuden aalto (cycle.js): nummen ruoho harmaantuu aaltorintaman mukana kuten maa (HEAL_U), ei vihreää ruohoa harmaalla maalla */
-const GRASS_CYC={uGW:{value:0}};
-const grassCompile=sh=>{sh.uniforms.uGW=GRASS_CYC.uGW;sh.uniforms.tMoor=HEAL_U.tMoor;sh.uniforms.uGreyR=HEAL_U.uGreyR;sh.uniforms.uAltar=HEAL_U.uAltar;sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;sh.uniforms.uPl=GRASS_U.uPl;sh.uniforms.uGF=GRASS_U.uGF;
-  sh.fragmentShader='varying float vGF;varying vec2 vGP;uniform float uGW,uGreyR;uniform vec2 uAltar;uniform sampler2D tMoor;\n'+sh.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
+const GRASS_CYC={uGW:{value:0},uSnw:{value:0}};   /* v4.81 uSnw = lumi korsissa (giganight.js) */
+const grassCompile=sh=>{sh.uniforms.uGW=GRASS_CYC.uGW;sh.uniforms.uSnw=GRASS_CYC.uSnw;sh.uniforms.tMoor=HEAL_U.tMoor;sh.uniforms.uGreyR=HEAL_U.uGreyR;sh.uniforms.uAltar=HEAL_U.uAltar;sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;sh.uniforms.uPl=GRASS_U.uPl;sh.uniforms.uGF=GRASS_U.uGF;
+  sh.fragmentShader='varying float vGF;varying vec2 vGP;uniform float uGW,uGreyR,uSnw;varying float vGh;uniform vec2 uAltar;uniform sampler2D tMoor;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(uSnw>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92),uSnw*(.35+.6*smoothstep(.1,.8,vGh)));`).replace('#include <dithering_fragment>',`#include <dithering_fragment>
   gl_FragColor.a*=vGF;
   if(uGW>0.){float gw=texture2D(tMoor,((vGP+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).r*uGW*(1.-clamp((distance(vGP,uAltar)-uGreyR)/14.,0.,1.));if(gw>0.){float gL=dot(gl_FragColor.rgb,vec3(.3333));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(gL)*vec3(1.08,1.,.84),gw);}}`);   // v3.24 reuna häipyy sisään
-  sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;uniform vec3 uPl;uniform vec2 uGF;varying float vGF;varying vec2 vGP;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  vGP=instanceMatrix[3].xz;vGF=1.-smoothstep(uGF.x,uGF.y,length(instanceMatrix[3].xz-uPl.xz));transformed.y*=.3+.7*vGF;
+  sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;uniform vec3 uPl;uniform vec2 uGF;varying float vGF;varying vec2 vGP;uniform float uSnw;varying float vGh;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vGP=instanceMatrix[3].xz;vGF=1.-smoothstep(uGF.x,uGF.y,length(instanceMatrix[3].xz-uPl.xz));transformed.y*=(.3+.7*vGF)*(1.-.4*uSnw);vGh=position.y;
   float gPh=instanceMatrix[3].x*.31+instanceMatrix[3].z*.27;float gh=max(0.,position.y);float gk=gh*gh;
   mat3 gM=mat3(instanceMatrix);vec3 gL=vec3(dot(gM[0],uWDir),dot(gM[1],uWDir),dot(gM[2],uWDir));gL/=max(length(gL),1e-4);
   float gs=(.1+uWind*.25)*sin(uTime*2.3+gPh)+min(uLean,1.2)*(.35+.12*sin(uTime*1.7+gPh*1.3));

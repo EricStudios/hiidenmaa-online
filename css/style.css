@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.80';
+:root{--css-v:'4.81';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -1771,6 +1771,7 @@ b.anon,.anon{font-style:italic;font-weight:600}
 .lkSkins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:560px}
 .lkSk{padding:0 0 8px;border-radius:5px;border:1px solid #5a3a1e;background:linear-gradient(180deg,rgba(58,38,22,.55),rgba(20,13,8,.75));color:#d9ccb4;font:700 14px 'Cinzel',serif;cursor:pointer;overflow:hidden;transition:border-color .2s}
 .lkSk img{display:block;height:clamp(70px,calc(var(--vh,1vh)*17),130px);width:100%;object-fit:cover;object-position:50% 20%}.lkSk:hover{border-color:rgba(232,164,74,.6)}.lkSk.on{border-color:#e8a44a;color:#f1e6cc;box-shadow:inset 0 0 0 1px #e8a44a}
+.lkSk img.w{opacity:0}.lkSk img{transition:opacity .25s}
 .lkCols{display:flex;flex-wrap:wrap;gap:10px}
 .lkC{width:32px;height:32px;border-radius:50%;border:2px solid #2a1a0c;background:var(--c);color:#1a120b;font:700 14px 'Alegreya Sans',sans-serif;cursor:pointer;padding:0}.lkC.on{box-shadow:0 0 0 2px #e8a44a}.lkC.tk{opacity:.35;cursor:not-allowed}
 @media (max-width:760px){:where(html:not(.rot)) .lkMain{grid-template-columns:1fr;grid-template-rows:minmax(180px,.8fr) 1.2fr;padding:0 14px 12px}}
@@ -1845,8 +1846,6 @@ html.mob .fxRow.two{grid-template-columns:minmax(0,1fr) auto}
 .mgCmp i::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#2a1b0d;border:2px solid #ffd28a;box-sizing:border-box}
 .mgCmp span{position:absolute;bottom:8px;padding:3px 9px;border-radius:4px;background:rgba(15,10,5,.75);color:#f1e6cf;font:600 13px var(--font-b);pointer-events:none}.mgCmp .l{left:8px}.mgCmp .r{right:8px}
 .mgFoot{display:flex;align-items:center;gap:12px;margin-top:12px}.mgFoot .btn{flex:none}
-.mgLink{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(240,184,96,.55);border-radius:8px;background:rgba(232,164,74,.1);color:var(--bone);font:400 13px var(--font-b);text-align:left;cursor:pointer}
-.mgLink b{font-size:15px;color:#ffd28a}.mgLink .mgArr{margin-left:auto}.mgLink:hover{background:rgba(232,164,74,.2)}
 /* Extra-grafiikka tiiviinä: nimi, kytkin, lyhyt selitys */
 .xGrid .setRow.ultraRow{margin:0;border-style:solid;border-color:rgba(190,140,255,.22)}
 .xGrid .setRow.ultraRow.on{border-color:rgba(255,120,90,.7)}
@@ -1913,3 +1912,9 @@ html.mob .panel .close{font-size:0;color:transparent;padding:0}html.mob .panel .
 #spin i{display:block;box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spinR .9s linear infinite;will-change:transform}
 #spin.net{left:auto;right:calc(20px + var(--sar,env(safe-area-inset-right,0px)));top:auto;bottom:calc(60px + var(--sab,env(safe-area-inset-bottom,0px)));width:26px;height:26px}#spin.net i{border-width:3px}html.mob #spin.net{right:auto;left:50%;bottom:auto;top:calc(var(--vh,1vh)*26)}
 @keyframes spinR{to{transform:rotate(360deg)}}@keyframes spinIn{to{opacity:1}}
+
+/* v4.81 Grafiikka-sivu: kaikki tärkein yhdellä silmäyksellä, tarkat säädöt omalla sivullaan */
+.gfxTop{margin-top:14px}.gfxTop .mgHead{position:static;background:none;border:0;margin:0;padding:0 0 4px}#settings .gfxTop .setSub{color:var(--bone)}
+.mgLink{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 6px;padding:12px 14px;text-align:left;color:var(--bone);background:rgba(201,138,60,.12);border:1px solid rgba(201,138,60,.7);border-radius:8px;font:400 13px var(--font-b);cursor:pointer}
+.mgLink b{font-size:16px;color:#ffd28a;white-space:nowrap}.mgLink span{color:#c9bfa9}.mgLink .mgArr{margin-left:auto}.mgLink:hover{background:rgba(201,138,60,.24)}
+#setQ{width:100%;max-width:none;box-sizing:border-box;margin:8px 0 4px}.setFolds [hidden]{display:none!important}.xAll span{color:#c9bfa9}.setFolds .xGrid{margin-top:0}

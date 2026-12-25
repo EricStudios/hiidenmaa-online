@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.80';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.81';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -330,14 +330,30 @@ function ldWarmSprites(){const W=[],fw=camera.getWorldDirection(new V3());
 /* v4.71 KORJAUKSET 278: varjostimet käännetään latausruudussa materiaali kerrallaan (enintään LD_CP_MS / pala, välissä viestit ja ruudut). Ennen kaikki yhdellä kertaa → hidas kone jumittui
    yli 10 s ja isäntä katkaisi liittyvän pelaajan yhteyden. renderer.compile saa kerralla yhden kohteen (traverse), valot luetaan koko maailmasta. Lopuksi done() → ldPrewarm löytää kaiken valmiina. */
 /* v4.79 latausruutu odottaa, että valitun Mega-tason mallit ja pinnat ovat valmiit (enintään LD_MG_MAX): peli alkaa valmiilla ulkonäöllä eikä vanhat ja uudet mallit sekaisin. Loput valmistuvat pelissä taustalla */
-const LD_MG_MAX=20000;
-function ldMega(done){const fin=()=>ldCompile(done);if(SET.oldLoad||typeof megaBg!=='function'||!megaLvl()){fin();return;}const t0=performance.now();let sc=0;const step=()=>{if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);try{megaBg(60,.6);}catch(e){console.warn('ldMega',e);fin();return;}
-    const d=megaDone();if(d>=1)sc++;if(sc>2||!megaLvl()||performance.now()-t0>LD_MG_MAX){if(window.__ldNote)window.__ldNote('Maailma herää…');fin();return;}if(window.__ldNote)window.__ldNote('Valmistellaan grafiikkaa… '+Math.floor(d*100)+' %');setTimeout(step,0);};step();}
+const LD_MG_MAX=60000;   /* v4.81 käyttäjä: odotetaan, kunnes valmista (yläraja, ettei peli jää jumiin) */
+function ldMega(done){const fin=()=>ldCompile(()=>ldViews(done));if(SET.oldLoad||typeof megaBg!=='function'||!megaLvl()){fin();return;}const t0=performance.now();let sc=0;const step=()=>{if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);try{updateChunkVis();updateGrass();megaBg(60,.6);}catch(e){console.warn('ldMega',e);fin();return;}
+    const d=megaDone();if(d>=1&&gldReady())sc++;if(sc>2||!megaLvl()||performance.now()-t0>LD_MG_MAX){if(window.__ldNote)window.__ldNote('Maailma herää…');fin();return;}if(window.__ldNote)window.__ldNote((megaLvl()>=3?'Piirretään Giga-maailmaa… ':'Piirretään Mega-maailmaa… ')+Math.floor(d*100)+' %');setTimeout(step,0);};step();}
 const LD_CP_MS=90;
-function ldCompile(done){if(SET.oldLoad){done();return;}let W=[],L=[];try{W=ldWarmSprites();const S=new Set();scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m.uuid+(o.isInstancedMesh?'i':'');if(!S.has(k)){S.add(k);L.push(o);break;}}});}catch(e){console.warn('ldCompile',e);}
-  const fin=()=>{done();for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}},step=()=>{const t0=performance.now();if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);
-    try{while(L.length&&performance.now()-t0<LD_CP_MS){const o=L.pop();scene.traverse=cb=>cb(o);try{renderer.compile(scene,camera);}finally{delete scene.traverse;}}}catch(e){console.warn('ldCompile',e);L.length=0;}
-    if(L.length)setTimeout(step,0);else fin();};step();}
+/* v4.81 käyttäjä: "ilmakuvassa normaalit mallit ja sitten latautuu kuvan aikana paremmat – ei ole hieno ja lagaa". Kaikki, mitä ilmakuvassa, syöksyssä ja pelin alussa näkyy, piirretään kerran latausruudun takana
+   samalla piirtotavalla kuin pelissä (Mega, Giga, kuvaefektit): yläkamera, syöksyn vaiheet ja neljä suuntaa hahmon kohdalla. Yksi näkymä kerrallaan → ei jäätymistä. Lopuksi odotetaan, että ruudun aika tasaantuu. */
+const LD_VT=[0,1.5,3,4,4.6,5.1,5.6,6.1,6.6,7],LD_CALM=24;
+function ldDraw(){if(typeof megaTick==='function')megaTick(.02);if(!(typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender()))renderer.render(scene,camera);}
+function ldViews(done){if(SET.oldLoad||!started){done();return;}const S=[],it=intro&&intro.t,dsc=intro&&intro.dsc;let n=0;const lev=typeof megaLvl==='function'&&megaLvl();
+  if(intro)for(const t of lev?LD_VT:[0,4+INTRO_DIVE*.45])S.push(()=>{updateCamera(0);intro.dsc=1;intro.t=t;const h=intro.hold;intro.hold=true;introCam(0);intro.hold=h;updateChunkVis();ldDraw();});
+  for(let k=0;k<(lev?4:1);k++)S.push(()=>{updateCamera(0);updateChunkVis();if(k)gldLook(k);else ldDraw();});GLD.fr=[];
+  const end=()=>{if(intro){intro.t=it||0;intro.dsc=dsc;updateCamera(0);introCam(0);updateChunkVis();}done();},step=()=>{if(ldActive())window.__ldBusy=Date.now();P.spawnProt=Math.max(P.spawnProt||0,4);const t0=performance.now();let ok=true;
+    try{if(S.length)S.shift()();else{if(intro){intro.t=0;updateCamera(0);introCam(0);}else updateCamera(0);ldDraw();renderer.getContext().flush();ok=gldCalm((performance.now()-t0)/1000)||++n>LD_CALM;}}catch(e){console.warn('ldViews',e);S.length=0;ok=true;}
+    if(S.length||!ok||n===0&&GLD.fr.length<4&&lev)gpuIdle(step);else gpuIdle(end);};step();}
+/* v4.81 käyttäjä: "ei jäätymisriskiä, asteittaiset lataukset". Varjostimet käännetään näytönohjaimen omissa säikeissä (KHR_parallel_shader_compile): ensin pyynnöt, sitten odotetaan ruutu kerrallaan, kunnes
+   ajuri on valmis (peli ja valikko pyörivät koko ajan), ja vasta sitten luetaan tulokset. Ennen jokainen käännös pysäytti selaimen. Ilman laajennusta sama järjestys pienin viipalein. Virheet tarkistetaan lopuksi. */
+const LD_CP_WAIT=20000,LD_CP_N=24;
+function ldCompile(done,ms=0){if(SET.oldLoad){done();return;}let W=[],L=[];const gl=renderer.getContext(),ex=renderer.extensions.has('KHR_parallel_shader_compile')?gl.getExtension('KHR_parallel_shader_compile'):null,old=new Set((renderer.info.programs||[]).map(p=>p.program)),ok=new Set(),dbg=renderer.debug,T0=performance.now();
+  try{W=ldWarmSprites();const S=new Set(),all=!ms;scene.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){const k=m.uuid+(o.isInstancedMesh?'i':'')+(o.receiveShadow?'r':'')+(all?'':'m');if(!S.has(k)){S.add(k);L.push(o);break;}}});}catch(e){console.warn('ldCompile',e);}
+  const lim=ms||LD_CP_MS,fresh=()=>(renderer.info.programs||[]).filter(p=>!old.has(p.program)&&!ok.has(p.program)),ready=p=>!ex||gl.getProgramParameter(p.program,ex.COMPLETION_STATUS_KHR);
+  const fin=()=>{done();for(const sp of W){scene.remove(sp);if(!sp.userData.warm)sp.material.dispose();}},step=()=>{const t0=performance.now(),L_=()=>performance.now()-t0<lim;if(ldActive())window.__ldBusy=Date.now();if(started)P.spawnProt=Math.max(P.spawnProt||0,4);let F=fresh();
+    try{if(ex)dbg.checkShaderErrors=false;while(L.length&&L_()&&(!ex||F.length<LD_CP_N)){const o=L.pop();scene.traverse=cb=>cb(o);try{renderer.compile(scene,camera);}finally{delete scene.traverse;}if(ex)F=fresh();}}catch(e){console.warn('ldCompile',e);L.length=0;}finally{dbg.checkShaderErrors=true;}
+    try{for(const p of F){if(!L_())break;if(!ready(p)&&performance.now()-T0<LD_CP_WAIT)continue;if(ex&&!gl.getProgramParameter(p.program,gl.LINK_STATUS))console.error('varjostin ei käänny: '+p.name+' '+gl.getProgramInfoLog(p.program));else p.getUniforms();ok.add(p.program);}}catch(e){console.warn('ldCompile',e);L.length=0;fin();return;}
+    if(L.length||fresh().length){if(ex)setTimeout(step,L.length?0:6);else gpuIdle(step);}else fin();};step();}
 function ldPrewarm(){if(SET.oldLoad)return 0;const t0=performance.now();
   try{const dsc=intro&&intro.dsc,it=intro&&intro.t;
     update(1/60);statT=0;updateChunkVis();if(typeof terrLodTick==='function')terrLodTick();if(typeof shpTick==='function')shpTick();   // pelikamera (update laski sen) ja normaali sumu
@@ -584,10 +600,11 @@ function frame(now){
   if(state==='ui'&&typeof VC!=='undefined'&&VC.on){const mv=now-(VC.mvT||0)<UI3D_MOVE_HOLD;if(now-ui3dT<(mv?Math.min(UI3D_GAP_MAX,Math.max(UI3D_GAP_MOVE,ui3dCost*UI3D_COST_K)):UI3D_GAP))skip3d=true;else ui3dT=now;}   // v1.76/v3.25: paneelin takana 3D harvemmin → osoitin sulava
   if(skip3d&&state!=='ui'&&state!=='paused'&&RAYS.clr){RAYS.g.clearRect(0,0,RAYS.W,RAYS.H);RAYS.clr=false;}   // v2.35 valikon kuvissa ei vanhoja säteitä
   try{glareTick(dt);}catch(err){if(!GLARE.err){GLARE.err=1;console.error(err);}}   // v4.32 häikäisy (render.js)
-  if(gldSkip)skip3d=true;
-  if(skip3d&&!hold&&typeof megaBg==='function'&&!ldActive())try{megaBg(state==='ui'?4:state==='menu'?6:12,dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.79 valittu Mega-taso valmistuu jo valikossa */
-  if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();if(typeof gflTick==='function')gflTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   // v2.43 liekit pystyyn ennen piirtoa
-    RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}}
+  if(gldSkip||typeof LKD!=='undefined'&&LKD.on&&(state==='paused'||state==='menu'))skip3d=true;   /* v4.81 hahmovalikko peittää näkymän */
+  if(skip3d&&!hold&&typeof megaBg==='function'&&!ldActive())try{megaBg(state==='ui'||typeof LKD!=='undefined'&&LKD.on?4:state==='menu'?6:12,dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.79 valittu Mega-taso valmistuu jo valikossa */
+  if(!skip3d){if(typeof megaTick==='function')try{megaTick(dt);gfxNowTick();}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   /* v4.65 Mega-grafiikka */try{flameUpTick();if(typeof gflTick==='function')gflTick(dt);}catch(err){if(!MEGA.err){MEGA.err=1;console.error(err);}}   // v2.43 liekit pystyyn ennen piirtoa
+    try{anPose();}catch(err){if(!AN.err){AN.err=1;console.error(err);}}   /* v4.81 animaatiot vain piirron ajaksi (gigaanim.js) */
+    RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}finally{anRest();}}
 }
 updateLights();applyGfx();refreshKeyHints();
 perfApply();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
