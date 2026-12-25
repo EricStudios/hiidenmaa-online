@@ -179,7 +179,7 @@ Jokainen vaihe on oma PR-eränsä, ja peli toimii jokaisen vaiheen jälkeen myö
 Toteutus (v4.44): `js/net.js`, `js/netplayers.js`, `js/netmenu.js`, kirjasto `js/lib/peerjs.min.js` (PeerJS 1.5.5, ladataan vasta Moninpeli-toiminnoissa).
 Sijainnit 15/s (v4.46: 20/s liikkeessä, 5/s paikallaan), piirto 100 ms jäljessä interpoloiden. Vieraalle tilannekuva ilman isännän reppua (vieraan reppu tyhjä vaiheeseen 4 asti).
 Vieras näkee vielä oman paikallisen versionsa olennoista, kellonajasta ja säästä (yhteiset vasta vaiheissa 2–3). Enintään 4 pelaajaa.
-Katkoksen tunnistus: 10 s ilman viestejä. Testi `tools/nettest.mjs` (22 tarkistusta).
+Katkoksen tunnistus: 20 s ilman viestejä (v4.79), ilmoitetussa latauksessa (`netBusy`) enintään 60 s. Testi `tools/nettest.mjs` (22 tarkistusta).
 
 **Hallinta (v4.46, m0.03, käyttäjä 15.12.):** isännän Uusi koodi (`netNewCode`: uusi PeerJS-tunnus, vanha irti palvelimesta `disconnect()`, yhteydet säilyvät)
 ja Lukitse (`netLock`, vieras saa `deny lock`; liittymislippu `tk` päästää jo aloittaneen uudelleenlatauksen jälkeen). Nimi pakollinen, vaihto `{t:'name'}`.

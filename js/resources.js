@@ -629,12 +629,12 @@ const _gbL=[];function grassBuilt(x,z,y){if(!GBC.size||!GBC.has(gbKey(x,z)))retu
 function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grassDirty=false;if(AUTO.fx>=2)lv=0;else if(AUTO.fx>=1&&lv>=2)lv=1;   /* v1.12 automaattisäätö */
   const freeOld=()=>{for(const g0 of [grassIM,tallIM,...weedIMs])grassFree(g0);grassIM=null;tallIM=null;weedIMs=[];weedIM=null;};if(!lv||P.inDun){freeOld();return;}
   const tall=!!SET.tallGrass&&!(AUTO.fx>=1),weed=!!SET.weeds&&!(AUTO.fx>=1);let tn=0,TI=null;const WN0=[0,0,0];let WIs=null;
-  const NO=NOPT.on,R=NO?NOPT_GRASS_R:lv>=3?54:lv>=2?40:30,C=lv>=3?1.45*(NO?1:GRASS_ULTRA_C):lv>=2?1.8:2.6,UD=lv>=3&&!NO?GRASS_ULTRA_D:1,cx=P.pos.x,cz=P.pos.z,N=Math.ceil(Math.PI*R*R/(C*C))*6+10;
+  const NO=NOPT.on,R0=NO?NOPT_GRASS_R:lv>=3?54:lv>=2?40:30,mgK=NO||typeof mgV!=='function'||megaLvl()<1?0:mgV('R')/(mgMob()?MGO:MGOD).R[0],R=R0*(1+.35*mgK)/* v4.79 Mega ja Giga: ruoho kauemmas (R0 = tavallisen pelin säde), uusi reuna-alue harvempana */,C=lv>=3?1.45*(NO?1:GRASS_ULTRA_C):lv>=2?1.8:2.6,UD=lv>=3&&!NO?GRASS_ULTRA_D:1,cx=P.pos.x,cz=P.pos.z,N=Math.ceil(Math.PI*R*R/(C*C))*6+10;
   const im=new THREE.InstancedMesh(GRASS_GEO,GRASS_MAT,N);im.castShadow=false;im.receiveShadow=true;im.frustumCulled=false;const TN=tall?Math.ceil(N/3)+8:0;
   if(tall){TI=new THREE.InstancedMesh(TALL_GEO,GRASS_MAT,TN);TI.castShadow=false;TI.receiveShadow=true;TI.frustumCulled=false;}
   const WN=weed?Math.ceil(N/2)+8:0;if(weed)WIs=WEED_GEOS.map(g=>{const m=new THREE.InstancedMesh(g,WEED_MAT,WN);m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;return m;});
   grassCells(cx,cz,R);let n=0;const i0=Math.floor((cx-R)/C),i1=Math.ceil((cx+R)/C),j0=Math.floor((cz-R)/C),j1=Math.ceil((cz+R)/C);
-  for(let j=j0;j<=j1&&n<N-6;j++){if(budget&&performance.now()-gT>budget){yield 0;gT=performance.now();}for(let i=i0;i<=i1&&n<N-6;i++){const ox=(i+grassHash(i,j))*C,oz=(j+grassHash(j+7919,i-104729))*C;if((ox-cx)**2+(oz-cz)**2>R*R)continue;
+  for(let j=j0;j<=j1&&n<N-6;j++){if(budget&&performance.now()-gT>budget){yield 0;gT=performance.now();}for(let i=i0;i<=i1&&n<N-6;i++){const ox=(i+grassHash(i,j))*C,oz=(j+grassHash(j+7919,i-104729))*C;{const d2=(ox-cx)**2+(oz-cz)**2;if(d2>R*R||mgK&&d2>R0*R0*.64&&grassHash(i+211,j-157)>.62)continue;}
     const gi=Math.round((ox+HALF)/GS),gj=Math.round((oz+HALF)/GS);if(gi<0||gj<0||gi>=HN||gj>=HN)continue;const k=gj*HN+gi,bi=TBIOME[k];if(bi===255)continue;const D=GRASS_DEF[bi];
     const pv=vnoise(ox*.06+13,oz*.06-7)*.7+vnoise(ox*.23,oz*.23)*.3,patch=sstep(.38,.64,pv);if(patch<=0||grassHash(i*3+1,j*5+2)>D[0]*patch*.82||mudAt(ox,oz)>.22)continue;   /* v3.06 käyttäjä: vähemmän kasoissa – enemmän pienempiä, harvempia ryhmiä */
     const nt=2+Math.floor(grassHash(i+11,j-13)*3);
@@ -655,7 +655,7 @@ function* grassGen(budget){let gT=performance.now();let lv=+(SET.grass??1);grass
   // GRASS_MAT on jo käännetty instanssiväreillä, joten three.js r128 kaatui piirrossa ("Script error"). Tyhjää ei lisätä näkymään.
   freeOld();const LK=lv>=3&&!NO?R*GRASS_LOD_K:1e9;   // v3.25 Ultra: kaukaiset kevyemmällä mallilla
   if(WIs)WIs.forEach((WI,k)=>{const wn=WN0[k];if(wn){const g0=grassSplit(WI,wn,'w'+k,WEED_GEOS_LOW[k],cx,cz,LK);weedIMs.push(g0);if(!weedIM||wn>weedIM.count)weedIM=g0;}WI.dispose();});   // KORJAUKSET 28: tyhjää ei lisätä
-  grassC={x:cx,z:cz};GRASS_U.uGF.value.set(R-GRASS_FADE_W-8,R-8);   /* v3.24 käyttäjä: uloin reuna (uudelleenrakennus 6 m välein) häipyy ja kasvaa näkyviin GRASS_FADE_W m:n matkalla – ei äkillistä ilmestymistä */if(TI){if(tn)tallIM=grassSplit(TI,tn,'t',TALL_GEO_LOW,cx,cz,LK);TI.dispose();}   // KORJAUKSET 28: tyhjää ei lisätä
+  grassC={x:cx,z:cz};GRASS_U.uGF.value.set(R-GRASS_FADE_W*(1+mgK)-8,R-8);   /* v3.24 käyttäjä: uloin reuna (uudelleenrakennus 6 m välein) häipyy ja kasvaa näkyviin GRASS_FADE_W m:n matkalla – ei äkillistä ilmestymistä */if(TI){if(tn)tallIM=grassSplit(TI,tn,'t',TALL_GEO_LOW,cx,cz,LK);TI.dispose();}   // KORJAUKSET 28: tyhjää ei lisätä
   if(n)grassIM=grassSplit(im,n,'g',GRASS_GEO_LOW,cx,cz,LK);im.dispose();}
 function updateGrass(){GRASS_U.uPl.value.set(P.pos.x,P.pos.y,P.pos.z);if(P.inDun){if(grassIM)grassIM.visible=false;if(tallIM)tallIM.visible=false;for(const w of weedIMs)w.visible=false;return;}if(grassIM)grassIM.visible=true;if(tallIM)tallIM.visible=true;for(const w of weedIMs)w.visible=true;
   if(grassDirty&&GB.gen)GB.gen=null;   // asetus muuttui kesken → aloitetaan alusta

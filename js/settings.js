@@ -126,7 +126,7 @@ function hudK(){const z=browserZoom(),k0=clamp(+SET.hudScale||1,.6,1.5),k=k0>1?M
 function hudScaleApply(){const k=hudK();document.documentElement.style.setProperty('--hudK',String(+k.toFixed(3)));document.documentElement.style.setProperty('--chatK',String(clamp(+SET.chatScale||1,.6,1.6)));}   // v2.99 --chatK: viestit (chat) ja ilmoitukset
 let zoomLast=1;addEventListener('resize',()=>{hudScaleApply();const z=browserZoom();if(z!==zoomLast){zoomLast=z;if(typeof renderer!=='undefined'&&started)applyGfx();}});   // v3.29 zoomin muutos → resoluutio
 let SUN_SH_AUTO=true;   // v4.18 auringon varjon automaattipäivitys asetuksista (ai.js sunShadowGate)
-function applyGfx(){noptSync();if(typeof BIRCH!=='undefined')BIRCH.u.uBk.value=typeof megaLvl==='function'&&megaLvl()>=1?0:1;if(typeof pause3dDirty!=='undefined')pause3dDirty=true;   /* v4.49 pysäytetyn pelin valikko piirtää muutoksen heti */if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
+function applyGfx(){if(typeof gldMark==='function')gldMark();/* v4.79 grafiikan vaihto kesken pelin (gfxload.js) */noptSync();if(typeof BIRCH!=='undefined')BIRCH.u.uBk.value=typeof megaLvl==='function'&&megaLvl()>=1?0:1;if(typeof pause3dDirty!=='undefined')pause3dDirty=true;   /* v4.49 pysäytetyn pelin valikko piirtää muutoksen heti */if(typeof hintApply==='function')hintApply();   /* v3.08 */if(typeof mobApply==='function')mobApply();   /* v3.49 */
   hudScaleApply();
   if(typeof blendApply==='function')blendApply(+SET.biomeBlend||0);   // v2.65 biomien sekoitus
   if(+SET.terrFineX>8)SET.terrFineX='8';   // v2.65 16× poistettu (vanha tallennettu arvo → 8×)
@@ -289,12 +289,51 @@ function setFold(b){const G=b.querySelector('.setGrid');if(!G)return;const main=
   const w=document.createElement('div');w.className='setFolds';for(const s of secs){if(!s.r.length)continue;const o=!!SETF.open[s.t],d=document.createElement('div');d.className='mgSec'+(s.pro?' proSec soft':'')+(o?' open':'');d.dataset.sf=s.t;d.innerHTML=`<div class="mgSecH"><button type="button" class="mgSecB" aria-expanded="${o}"><i class="mgArr"></i><b>${s.t}</b><span>${s.r.length} ${s.r.length===1?'asetus':'asetusta'}</span></button></div><div class="mgSecC setGrid"${o?'':' hidden'}></div>`;
     const c=d.querySelector('.mgSecC');for(const r of s.r)c.appendChild(r);d.querySelector('.mgSecB').onclick=e=>{const n=SETF.open[s.t]=!SETF.open[s.t];d.classList.toggle('open',n);c.hidden=!n;e.currentTarget.setAttribute('aria-expanded',String(n));};w.appendChild(d);}
   const h=document.createElement('p');h.className='setMore';h.textContent='Lisää asetuksia';G.replaceWith(main,h,w);}
-/* v4.78 KUORMAMITTARI: arvio nykyisten grafiikka-asetusten yhteisestä rasituksesta 0–100 samalla asteikolla Grafiikka-, Extra- ja Mega-sivulla. Suhteet mitattu testiselaimessa (metsä ja aukea); vain tieto, ei muuta mitään. */
-const LOAD_N=['Kevyt','Kohtalainen','Raskas','Erittäin raskas'];
-function gfxLoad(){const S=SET,L=typeof megaLvl==='function'?megaLvl():0,V=k=>L&&typeof mgV==='function'?mgV(k):1,res=S.res==='native'?1.15:+S.res||1,px=Math.pow(res*V('K'),2),rd=(+S.renderDist||165)*V('F'),sh=shUltraOn()?1.5:S.shadow==='off'?0:(S.shadow==='low'?.35:.6)*(.5+(+S.shDist||55)/160)*(.6+(+S.sunRes||2048)/5000);
-  let v=2+px*7+rd/520*14+sh*9+(+S.grass||0)*2+(S.tallGrass?1.5:0)+(S.weeds?2:0)+(+S.texLod||0)*.6+(+S.particles||0)*1.5+(+S.mist||0)*.8+(S.shafts?1:0)+(S.flare?1:0)+(S.ptShadow?2:0);
-  for(const [k,c] of [['waterHQ',4],['waterMega',7],['shoreSpray',1],['smokeUltra',3],['torchSharp',3]])if(S[k])v+=c;if(L)v+=[0,6,12+px*9,17+px*24][L]*(.45+.55*V('L'));if(L>2&&S.gigaRefl===true)v+=9*(2/V('V'))/Math.sqrt(V('N'));if(S.fx===true&&typeof FX_ROWS!=='undefined')v+=FX_ROWS.filter(r=>fxV(r[0])>0).length*px;return clamp(Math.round(v),0,100);}
-function loadHTML(){const v=gfxLoad(),l=v<22?0:v<42?1:v<66?2:3;return `<div class="gLoad l${l}" id="gLoad" title="Arvio kaikista grafiikka-asetuksista yhteensä"><span>Rasitus yhteensä</span><i><b style="width:${Math.max(3,v)}%"></b></i><strong>${LOAD_N[l]}</strong></div>`;}
+/* v4.79 RASITUSMITTARI (käyttäjä: "pienimmät grafiikat ihan vasemmalla, raskaimmat ihan oikeassa päässä, kohtia tosi monta, ottaa kaiken huomioon").
+   gfxCost(S,L) = arvioitu aika kuvaa kohti kaikista grafiikka-asetuksista S Mega-tasolla L: jokainen piirtovaihe erikseen (pikselit, maisema, varjot, valot, vesi, hiukkaset, Mega/Giga, koko kuvan efektit), näytön koko mukana.
+   Osien suhteet mitattu testiselaimessa ja piirtomääristä (muistio v4.79). Mittari = paikka kevyimmän (LOAD_LO) ja raskaimman (LOAD_HI) mahdollisen yhdistelmän välissä, logaritminen: sama matka = yhtä monta kertaa raskaampi.
+   Vain tieto, ei muuta mitään. Uusi raskas asetus → rivi gfxCost:iin + ääriarvo LOAD_LO/LOAD_HI:hin. */
+const LOAD_N=['Hyvin kevyt','Kevyt','Kohtalainen','Raskas','Hyvin raskas','Äärimmäinen'],LOAD_ST=[17,34,51,68,85];
+const MGO_FREE={mgOpt:0,mgoRes:-1,mgoDist:-1,mgoVeg:-1,mgoPart:-1,mgoLight:-1};
+let LOAD_HI=null,LOAD_LO=null;
+function loadEnds(){if(LOAD_HI)return;LOAD_LO=Object.assign({},SET_DEF,PRESETS[0],MGO_FREE,{res:.4,clouds:0,particles:0,blood:0,raysQ:1,waterOpt:true,shOpt:true});for(const k of SET_PAGES.xgfx)LOAD_LO[k]=SET_DEF[k];
+  LOAD_HI=Object.assign({},SET_DEF,PRESETS[7],XGFX_MAX,MGO_FREE,{terrFineX:8,treeLod:0,shLod:0,shOpt:false,mergeSt:false,waterOpt:false,mega:true,megaTex:true,giga:true,megaWhere:127,fx:true});for(const r of GIGA_SUB)LOAD_HI[r[0]]=true;for(const [k,,o] of FX_ROWS)LOAD_HI[k]=o[o.length-1][0];}
+/* koko kuvan efektien paino asteittain (sama järjestys kuin FX_ROWS:n vaihtoehdot) */
+const LOAD_FX={fxDof:[0,1.5,1.6,1.7,1.8],fxEdge:[0,.35,.4],fxEye:[0,.08],fxMb:[0,.5,.55],fxBloom:[0,.5,.55],fxLens:[0,.15],fxTone:[0,.04,.04,.04,.04,.04],fxStyle:[0,.35,1.3,.2],fxSharp:[0,.15,.16],fxGrain:[0,.1]};
+function gfxCost(S,L){const n=(k,d)=>S[k]===undefined||S[k]===null||isNaN(+S[k])?d:+S[k],on=k=>S[k]===true||S[k]==='true',V=k=>L?mgV(k,S,L):1,ph=typeof MOB!=='undefined'&&MOB.on===true,dpr=devicePixelRatio||1;
+  /* pikselit: näytön koko (1 = 1920 × 1080), tarkkuus ja Megan kuvakoko */
+  const pr=S.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*n('res',1),scr=clamp(innerWidth*innerHeight/2073600,.05,4),px=scr*Math.pow(pr*V('K'),2)*(S.res==='native'?1.0001:1);
+  const rd=n('renderDist',165)*V('F'),far=Math.pow(rd/165,1.15),nr=Math.min(1,rd/165),low=S.detail==='low',tl=n('treeLod',0)||400,gr=n('grass',0),pt=n('particles',0)*V('P'),mist=n('mist',0),veg=on('tallGrass')*.5+on('weeds')*.6;
+  let c=.55;const A=v=>{c+=v;};
+  /* maisema: määrä kasvaa etäisyyden mukaan, kaukomallit ja yhdistäminen keventävät */
+  const tree=(.55+.45*Math.min(1,Math.min(tl,rd)/Math.max(rd,1)*1.4)),scene=far*(.62*tree+(on('terrLod')?.14:.2)+(on('mergeSt')?.1:.2)+(low?.04:.12))+(on('bldDetail')?.12:.04)+n('bldLod',45)/70*.12+(on('sway')?.05:0)+(on('drop3d')?.03:0)+(on('npAnim')?.03:0);A(scene);
+  A(gr*(.12+.05*gr)*nr+veg*.3*nr);
+  /* pikselien väritys: perusväritys, kuviot, valot, maaston väri */
+  const lights=n('lights',2)*(.05+.03*n('lightRange',17)/32+.02*Math.min(1,n('lightDist',40)/300));A(px*(1+lights+n('texLod',0)*.04+(on('surfTex')&&L<2?.07:0)+(n('terrFineX',0)?.02+n('terrFineX',0)*.004:on('terrFine')?.01:0)+n('biomeBlend',0)*.002+gr*.08+n('clouds',0)*.1+(on('cloudSoft')?.12:0)));
+  /* varjot */
+  const u=SHU[S.shUltra],sh=u?1.5+u.d/110:S.shadow==='off'?0:(S.shadow==='low'?.55:.8)*(.35+n('shDist',55)/170)*(.55+Math.pow(n('sunRes',2048)/4096,1.3)*.6)*(S.shRate==='fast'?1.25:S.shRate==='slow'?.6:1)*(on('shFar')?.85:1);
+  A(sh*2.3*(on('shOpt')?.85:1.1)*(.8+.35*Math.min(1,(n('shLod',0)||120)/120))/Math.pow(V('N'),.7)*(.6+.4*Math.min(1,V('S')/4096)));A(sh?px*(S.shadow==='low'&&!u?.08:u&&S.shUltra!=='sharp'?.34:.2):0);
+  A((on('ptShadow')?.25+.3*n('ptRes',256)/1024:0)+(on('torchSharp')?.6:0));
+  /* valonsäteet, sumu, hiukkaset, veri */
+  A((on('shafts')?.12:0)*(.7+.3*n('raysQ',1))+(on('flare')?.06:0)*(.7+.3*n('raysQ',1))+(on('forestRays')?.05+px*.05:0)+(on('arrowLight')?.03:0));
+  A(pt*.3+pt*px*.1+mist*(.05+px*.09)+(on('smokeUltra')?.2+px*.3:0)+n('blood',0)*.03+(on('bloodFx')?.05:0)+(on('bossHQ')?.1:0)+(on('fishHQ')?.02:0));
+  /* vesi */
+  A((on('waterFx')?.1:0)*(on('waterOpt')?.6:1)+(on('waterOpt')?0:.04)+(on('uwFx')?.03:0)+(on('waterHQ')?.12+px*.32:0)+(on('waterMega')?.5:0)+(on('shoreSpray')?.12:0)+(on('waterSmooth')?.01:0));
+  /* Mega: tarkat mallit, kuviot; Giga: puskurit, nurkkavarjot, säteet, vesi, kasvit, muurit */
+  if(L){const wh=n('megaWhere',127);let w=0;for(let i=0;i<7;i++)if(wh&1<<i)w+=[.3,.25,.12,.08,.08,.05,.12][i];const obj=.5*V('L')+.35*V('H')/(ph?14:26);A(far*obj*(.4+.6*w)*.45);
+    if(L>1)A(px*w*(2+2*V('T'))*(.8+n('texLod',0)*.05)+.25*far*w);
+    if(L>2){const g=k=>S[k]!==false&&S[k]!=='false',r=V('R')/(ph?18:30);A(px*(1.5+3/V('D')+.35)+.3);if(g('gigaObj'))A((.9*r*r/Math.max(.6,V('C')/(ph?1.1:.72))+.35*far)*(low?.7:1)*(.35+.65*Math.min(1,.3+gr*.3))+px*.25);if(g('gigaMobs'))A(.3+px*.05);
+      if(g('gigaWater'))A(px*.35+.1);if(g('gigaWx'))A(px*(.45+.3*n('clouds',0))+.25*pt+.1);if(g('gigaRealm'))A(px*.15*V('B')/(ph?9:18)+.05);if(g('gigaFx'))A(.25*pt+px*.08);
+      if(S.gigaRefl===true)A((scene*.8+px*.9*4/(V('V')*V('V')))/Math.sqrt(V('N'))+.2);}}
+  if(S.fx===true){let f=L>2?.15:.8;for(const k in LOAD_FX)f+=LOAD_FX[k][n(k,0)]||0;A(px*f*2.2+.12);}
+  /* automaattinen säätö keventää itse, kun peli nykii */
+  if(!on('noAuto')&&on('autoAll'))for(const k of ['autoRes','autoFx','autoDist','autoQ'])if(on(k))c*=.985;return c;}
+/* 0–100 yhden desimaalin tarkkuudella; o = kokeiltavat arvot nykyisten päälle (liukusäädintä vedettäessä) */
+function gfxLoad(o){loadEnds();const S=o?Object.assign({},SET,o):SET,L=typeof megaLvl==='function'?megaLvl():0,a=Math.log(gfxCost(LOAD_LO,0)),b=Math.log(gfxCost(LOAD_HI,MG2?3:1));return clamp(Math.round((Math.log(gfxCost(S,L))-a)/(b-a)*1000)/10,0,100);}
+const loadLv=v=>LOAD_ST.filter(x=>v>=x).length,loadTxt=v=>LOAD_N[loadLv(v)]+' '+Math.round(v)+' %';
+function loadHTML(){const v=gfxLoad();return `<div class="gLoad l${loadLv(v)}" id="gLoad" title="Arvio kaikista grafiikka-asetuksista yhteensä: vasen reuna = kevyimmät, oikea reuna = raskaimmat mahdolliset"><span>Rasitus yhteensä</span><i style="--v:${v/100}"><b></b></i><strong>${loadTxt(v)}</strong></div>`;}
+/* säädintä vedettäessä mittari näyttää heti, mihin rasitus asettuisi */
+function loadPeek(o){const e=$('#gLoad');if(!e)return;const v=gfxLoad(o);e.className='gLoad l'+loadLv(v);e.querySelector('i').style.setProperty('--v',v/100);e.querySelector('strong').textContent=loadTxt(v);}
 /* v4.78 suljetut asetukset eivät jää muistiin pelin ajaksi: kevyillä esiasetuksilla (alle High) ja puhelimessa koko sivu kuvineen puretaan, muilla vain isot vertailukuvat (openSettings rakentaa sivun uudelleen) */
 function setFree(){if(!$('#settings').hidden)return;const b=$('#setBody');if(!b)return;const low=(+SET.renderDist||165)<260||typeof MOB!=='undefined'&&MOB.on;if(low)b.innerHTML='';else for(const e of b.querySelectorAll('.mgCmp img'))e.remove();if(typeof MGM!=='undefined')MGM.open.cmp=false;}
 new MutationObserver(()=>{if($('#settings').hidden)setTimeout(setFree,400);}).observe($('#settings'),{attributes:true,attributeFilter:['hidden']});
@@ -400,7 +439,7 @@ function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
     bindSet(SET_PAGES.gfx);$('#bPageReset').onclick=()=>resetPage('gfx');setFold(body);
     if(NOPT.on)for(const k of SET_PAGES.gfx){const el=$('#s_'+k),r=k in NOPT_OV&&el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');r.style.pointerEvents='none';const n=r.querySelector('.note');if(n)n.textContent='ohitettu: DEV › Kaikki optimointi pois';}
     else if(shUltraOn())for(const k of SHU_OVR){const el=$('#s_'+k),r=el&&el.closest('.setRow');if(!r)continue;r.classList.add('ovr');if(el.tagName==='SELECT')el.disabled=true;const n=r.querySelector('.note');if(n)n.textContent='ohitettu: erittäin tarkat varjot päällä';}   // v1.80
-    bindSld('sPreset',i=>{$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';pvTheme(i);},i=>{applyPreset(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
+    bindSld('sPreset',i=>{loadPeek(PRESETS[i]);$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';pvTheme(i);},i=>{applyPreset(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
   }else if(setTab==='mgfx'){body.innerHTML=megaHTML()+resetBtn;megaBind(body);$('#bPageReset').onclick=()=>resetPage('mgfx');   // v4.77 js/megamenu.js
   }else if(setTab==='xgfx'){
     /* v2.20: Extra-grafiikka – asetukset, jotka ovat oletuksena pois kaikissa esiasetuksissa (eivät kuulu esiasetuksiin, laitetaan käsin).
@@ -450,8 +489,8 @@ function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
     for(const k of ['volMaster','musicVol','creVol','plVol','voiceVol','uiVol','ambVol','notifVol','btnVol'])bindSld('sv_'+k,v=>{SET[k]=+v;$('#sv_'+k+'V').textContent=Math.round(SET[k]*100)+' %';if(window.__mus)window.__mus.apply();if(typeof plVolApply==='function')plVolApply();},()=>saveSet());
   }else if(setTab==='ctl'){
     /* v3.30 käyttäjä ("missä nimen päättäminen"): Seikkailija-osio sivun ylimpänä ja aina näkyvissä – myös päävalikossa (oletusnimi uusille maailmoille, pNameDef) */
-    body.innerHTML=`<h4 class="setSub">Seikkailija</h4><div class="setGrid">${row('Seikkailijan nimi',`<button class="btn sm" id="s_angler">${(started?pName():pNameDef())?esc(started?pName():pNameDef())+' – vaihda':'Aseta nimi'}</button> <button class="btn sm" id="s_anglerDel"${(started?pName():pNameDef())?'':' hidden'}>🗑 Pyyhi</button>`,started?'nimesi tässä maailmassa – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa':'oletusnimi kaikille maailmoille – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa')}${typeof lookOpen==='function'?row('Hahmo ja väri','<button class="btn sm" id="s_look">Muokkaa hahmoa</button>','ulkoasu ja väri – väri näkyy moninpelissä kartalla, pelaajalistassa, nimikyltissä ja chatissa'):''}</div><h4 class="setSub">Ohjaus</h4><div class="setGrid">${setRow('Mobiiliversio (kosketusohjaus)','mobile',[['auto','Automaattinen'+(typeof MOB!=='undefined'&&MOB.det?' (puhelin tunnistettu)':'')],['on','Päällä'],['off','Pois']],'puhelimella ja tabletilla näytölle tulevat joystick ja napit, valikot sovitetaan näytölle; automaattinen = päälle, kun laite tunnistetaan puhelimeksi')+
-      (typeof MOB!=='undefined'&&MOB.on?setRow('iPhone-sovitus','mobIos',[['auto','Automaattinen'+(MOB.iosDet?' (iPhone tunnistettu)':'')],['on','Päällä'],['off','Pois']],'iPhonen näytölle: lovi, Dynamic Island ja kotipalkki huomioidaan, ja koot pysyvät samoina myös aloitusnäytöltä avattuna; automaattinen = päälle iPhonessa'):'')+
+    body.innerHTML=`<h4 class="setSub">Seikkailija</h4><div class="setGrid">${row('Seikkailijan nimi',`<span class="ctl2"><button class="btn sm" id="s_angler">${(started?pName():pNameDef())?esc(started?pName():pNameDef())+' – vaihda':'Aseta nimi'}</button> <button class="btn sm" id="s_anglerDel"${(started?pName():pNameDef())?'':' hidden'}>Pyyhi</button></span>`,started?'nimesi tässä maailmassa – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa':'oletusnimi kaikille maailmoille – näkyy naulakon kultaisessa laatassa ja kalakirjan palkintolaatassa')}${typeof lookOpen==='function'?row('Hahmo ja väri','<button class="btn sm" id="s_look">Muokkaa hahmoa</button>','ulkoasu ja väri – väri näkyy moninpelissä kartalla, pelaajalistassa, nimikyltissä ja chatissa'):''}</div><h4 class="setSub">Ohjaus</h4><div class="setGrid">${setRow('Mobiiliversio (kosketusohjaus)','mobile',[['auto','Automaattinen'],['on','Päällä'],['off','Pois']],'puhelimella ja tabletilla näytölle tulevat joystick ja napit, valikot sovitetaan näytölle; automaattinen = päälle, kun laite tunnistetaan puhelimeksi')+
+      (typeof MOB!=='undefined'&&MOB.on?setRow('iPhone-sovitus','mobIos',[['auto','Automaattinen'],['on','Päällä'],['off','Pois']],'iPhonen näytölle: lovi, Dynamic Island ja kotipalkki huomioidaan, ja koot pysyvät samoina myös aloitusnäytöltä avattuna; automaattinen = päälle iPhonessa'):'')+
       (typeof MOB!=='undefined'&&MOB.on&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'?setRow('Liikeanturi (180° kääntö)','mobMotion',null,'iPhone pystylukituksella: pelinäkymä kääntyy toisin päin, kun käännät puhelimen ympäri. Pois = lupaa ei kysytä'):'')+(typeof MOB!=='undefined'&&MOB.on?setRow('Napautus kohteeseen','mobTap',null,'lyhyt napautus pelinäkymään kääntää kohteeseen ja käyttää sitä (arkku, ovi, poiminta) tai lyö / rakentaa')+''+(MOB.ios?'':setRow('Koko näyttö pelissä','mobFs',null,'peli siirtyy koko näytölle ja vaaka-asentoon ensimmäisestä kosketuksesta')):'')+
       (typeof MOB!=='undefined'&&MOB.on?'':setRow('Hiiren rulla vaihtaa pikapaikkaa','wheelHotbar',null,'rulla vaihtaa pikapaikkaa zoomin sijaan (zoom säädetään alta); vasen klikkaus syö, juo tai pukee valitun esineen'))+   /* v3.49 hiiren rivit pois mobiilista */
       row('Kameran etäisyys'+defTagH('zoom'),sldHTML('sZoom',2.2,10,.1,SET.zoom),`<span id="sZoomV">${(+SET.zoom).toFixed(1)} m</span>`)+

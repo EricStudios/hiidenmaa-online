@@ -55,9 +55,11 @@ function skKit(seed=1){const R=mulberry32(seed),pos=[],nor=[],col=[],lay=[],idx=
   K.cn=(x,y,z,X,Y,Z,r,q,o={})=>K.tb([[x,y,z],[(x+X)/2+(o.bx||0),(y+Y)/2+(o.by||0),(z+Z)/2+(o.bz||0)],[X,Y,Z]],[r,r*.62,.001],q,Object.assign({st:4},o));
   K.bx=(x,y,z,w,h,d,q,o={})=>{const g=new THREE.BoxGeometry(w,h,d);g.rotateX(o.rx||0);g.rotateY(o.ry||0);g.rotateZ(o.rz||0);const p=g.attributes.position,n=g.attributes.normal,b=pos.length/3;for(let i=0;i<p.count;i++)v(p.getX(i)+x,p.getY(i)+y,p.getZ(i)+z,n.getX(i),n.getY(i),n.getZ(i),q,o.l??13);for(let i=0;i<g.index.count;i++)idx.push(b+g.index.getX(i));K.li=idx.length;return K;};
   K.xf=(a,b,c,d,b0=0)=>{for(let i=b0*3;i<pos.length;i+=3){pos[i]*=a;pos[i+1]=pos[i+1]*b+d;pos[i+2]*=c;}return K;};
-  K.geo=(s=1)=>{const g=new THREE.BufferGeometry(),p=new Float32Array(pos);if(s!==1)for(let i=0;i<p.length;i++)p[i]*=s;g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col.map(c=>clamp(c*SK_LUM,0,1)),3));g.setAttribute('mgL',new THREE.Float32BufferAttribute(lay,1));g.setIndex(idx);g.userData.sk=1;return g;};
+  K.pack=(s=1)=>{const n=pos.length/3,p=new Float32Array(pos),c=new Float32Array(col);if(s!==1)for(let i=0;i<p.length;i++)p[i]*=s;for(let i=0;i<c.length;i++)c[i]=Math.max(0,Math.min(1,col[i]*SK_LUM));return {p,n:new Float32Array(nor),c,l:new Float32Array(lay),i:n>65535?new Uint32Array(idx):new Uint16Array(idx)};};
+  K.geo=(s=1)=>skGeo(K.pack(s));
   return K;}
 const skS=f=>{f(-1);f(1);};
+function skGeo(q){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.BufferAttribute(q.n,3));g.setAttribute('color',new THREE.BufferAttribute(q.c,3));g.setAttribute('mgL',new THREE.BufferAttribute(q.l,1));g.setIndex(new THREE.BufferAttribute(q.i,1));g.userData.sk=1;return g;}
 
 /* ================= NELIJALKAISET ================= */
 /* mitat yksikkökoossa (s = 1) samoissa nivelissä kuin makeAnimal (models.js) */
@@ -189,11 +191,13 @@ function* skHuman(f,type){const D=SK_HUM[type],o=f.o,w=o.wide||1,hs=o.headS||1,t
 const SK_FUSE=['head','torso','arm','elbow','hand','leg','knee'];
 function skFuseOk(o){const g=skBase(o.geometry),t=g.type;return !(o.material.metalness>.25)&&(t==='SphereGeometry'||t==='IcosahedronGeometry'||t==='CylinderGeometry'||t==='ConeGeometry'||t==='BoxGeometry')&&g.parameters&&!(t==='CylinderGeometry'&&g.parameters.openEnded);}
 function skIs(o,f){const c=o.material.color;return c?[c.r,c.g,c.b]:[.5,.5,.5];}
-function* skFuse(f,type,M){const rock=type!=='aarnihirvio',s=f.s;let n=0;for(const nm of SK_FUSE){const G=(skGroups(f,nm)[0]||[]).filter(o=>o.userData.hb||skFuseOk(o));if(!G.length)continue;const K=skKit(91+n++),qv=new THREE.Quaternion(),sz=new THREE.Vector3(),bb=new THREE.Box3(),ce=new THREE.Vector3(),m9=new THREE.Matrix4(),par=G[0].parent;
-    for(const o of G){const g=skBase(o.geometry),p=g.parameters||{},t=g.type,q=skIs(o,f),gr=q[1]>Math.max(q[0],q[2])*1.05;o.updateMatrix();const e=o.matrix.elements,P=o.position;g.computeBoundingBox();bb.copy(g.boundingBox).getSize(sz);bb.getCenter(ce);ce.applyMatrix4(o.matrix).multiplyScalar(1/s);sz.set(sz.x*Math.abs(o.scale.x),sz.y*Math.abs(o.scale.y),sz.z*Math.abs(o.scale.z)).multiplyScalar(.5/s);qv.copy(o.quaternion);m9.makeRotationFromQuaternion(qv);const r=m9.elements,Mx=[r[0],r[1],r[2],r[4],r[5],r[6],r[8],r[9],r[10]],sm=Math.min(sz.x,sz.y,sz.z),l=gr?3:rock?17:6;
-      const kk=Math.max(.012,Math.min(.05,sm*.35));if(t==='ConeGeometry'){const a=new THREE.Vector3(0,-sz.y,0).applyQuaternion(qv).add(ce),b=new THREE.Vector3(0,sz.y*.92,0).applyQuaternion(qv).add(ce),R=(sz.x+sz.z)/2;K.c(a.x,a.y,a.z,R*.95,b.x,b.y,b.z,Math.max(.008,R*.18),q,{l,k:kk});}
-      else if(t==='BoxGeometry'||t==='CylinderGeometry')K.b(ce.x,ce.y,ce.z,sz.x,sz.y,sz.z,t==='BoxGeometry'?sm*.35:sm*.72,q,{l,k:kk,M:Mx});else K.e(ce.x,ce.y,ce.z,sz.x,sz.y,sz.z,q,{l,k:kk,M:Mx});}
-    if(nm==='head')for(const e of f.eyes||[])K.e(e.position.x/s,e.position.y/s,e.position.z/s+.03,.05,.036,.075,null,{cut:1,k:.02});
+/* v4.79 osien mitat ensin luvuiksi (skFuseD, pääsäie), muotoilu niistä (skFuse, myös taustasäie) */
+function skFuseD(f,type){const rock=type!=='aarnihirvio',s=f.s,D=[];for(const nm of SK_FUSE){const G=(skGroups(f,nm)[0]||[]).filter(o=>o.userData.hb||skFuseOk(o));if(!G.length)continue;const E=[],qv=new THREE.Quaternion(),sz=new THREE.Vector3(),bb=new THREE.Box3(),ce=new THREE.Vector3(),m9=new THREE.Matrix4();
+    for(const o of G){const g=skBase(o.geometry),t=g.type,q=skIs(o,f),gr=q[1]>Math.max(q[0],q[2])*1.05;o.updateMatrix();g.computeBoundingBox();bb.copy(g.boundingBox).getSize(sz);bb.getCenter(ce);ce.applyMatrix4(o.matrix).multiplyScalar(1/s);sz.set(sz.x*Math.abs(o.scale.x),sz.y*Math.abs(o.scale.y),sz.z*Math.abs(o.scale.z)).multiplyScalar(.5/s);qv.copy(o.quaternion);m9.makeRotationFromQuaternion(qv);const r=m9.elements,Mx=[r[0],r[1],r[2],r[4],r[5],r[6],r[8],r[9],r[10]],sm=Math.min(sz.x,sz.y,sz.z),l=gr?3:rock?17:6;
+      const kk=Math.max(.012,Math.min(.05,sm*.35));if(t==='ConeGeometry'){const a=new THREE.Vector3(0,-sz.y,0).applyQuaternion(qv).add(ce),b=new THREE.Vector3(0,sz.y*.92,0).applyQuaternion(qv).add(ce),R=(sz.x+sz.z)/2;E.push(['c',a.x,a.y,a.z,R*.95,b.x,b.y,b.z,Math.max(.008,R*.18),q,{l,k:kk}]);}
+      else if(t==='BoxGeometry'||t==='CylinderGeometry')E.push(['b',ce.x,ce.y,ce.z,sz.x,sz.y,sz.z,t==='BoxGeometry'?sm*.35:sm*.72,q,{l,k:kk,M:Mx}]);else E.push(['e',ce.x,ce.y,ce.z,sz.x,sz.y,sz.z,q,{l,k:kk,M:Mx}]);}
+    if(nm==='head')for(const e of f.eyes||[])E.push(['e',e.position.x/s,e.position.y/s,e.position.z/s+.03,.05,.036,.075,null,{cut:1,k:.02}]);D.push([nm,E]);}return D;}
+function* skFuse(f,type,M){const rock=type!=='aarnihirvio';let n=0;for(const [nm,E] of f.fuse||skFuseD(f,type)){const K=skKit(91+n++);for(const [k,...a] of E)K[k](...a);
     const cell=(nm==='torso'?.034:nm==='head'?.026:.026)*(type==='vartija'?.86:1),ms=rock?[.24,.34,.13]:[.24,.38,.12];
     yield*K.sculpt(cell,{amp:.04,pad:.03,cb:.03,disp:rock?(x,y,z)=>{const c=skCell(x*7.5+n,y*7.5,z*7.5),e=c[1]-c[0];return .02*skSm(.14,.0,e)-(c[2]-.5)*.03+(skNo(x*24,y*24,z*24)-.5)*.01;}:(x,y,z)=>{const a=Math.atan2(x,z);return Math.abs(skNo(a*4+x*9,y*3.2+n,z*9)-.5)*.075-.018;},
       shade:(x,y,z,c,N)=>{const u=N[1]>.3&&skNo(x*6,y*6,z*6+n)>.42,k=.78+.4*skNo(x*14,y*14,z*14);if(rock){const w=skCell(x*7.5+n,y*7.5,z*7.5),e=w[1]-w[0],d=.55+.45*skSm(.02,.16,e);c[0]*=k*d*(.9+.25*w[2]);c[1]*=k*d*(.9+.22*w[2]);c[2]*=k*d*(.9+.2*w[2]);}else{const a=Math.atan2(x,z),r=.55+.9*Math.abs(skNo(a*4+x*9,y*3.2+n,z*9)-.5)*1.6;c[0]*=k*(1.25-r*.4);c[1]*=k*(1.2-r*.4);c[2]*=k*(1.2-r*.4);if(c[1]>c[0]*1.05){c[0]=c[0]*.6+.14*k;c[1]=c[1]*.62+.1*k;c[2]=c[2]*.6+.05*k;}}if(u){c[0]=ms[0]*k;c[1]=ms[1]*k;c[2]=ms[2]*k;return 3;}return rock?17:2;}});
@@ -216,7 +220,7 @@ const SK_HIDE={hiisi:{head:1,torso:1,arm:1},suonakki:{head:1,torso:1,hand:1},jaa
 const SK_HUM_FUSE=new Set(['kivivartija','vartija','aarnihirvio']);
 
 /* ================= KÄYTTÖÖNOTTO ================= */
-const SKM={T:{},b:null,on:false,n:0,R:80,empty:new WeakMap(),err:0};
+const SKM={T:{},J:{},on:false,n:0,empty:new WeakMap(),err:0};   /* T = valmiit mallit, J = työn alla (v4.79) */
 const skBase=g=>MG_BACK.get(g)||g;
 /* korvattava osa: tavallinen (ei hehkuva, ei metallinen) materiaali */
 const skFlesh=o=>o.isMesh&&o.material&&!o.material.transparent&&(o.material.isMeshStandardMaterial||o.material.isMeshBasicMaterial&&SK_DARK.has(o.material.color.getHex()));   /* vanhat mustat kuonot, suut ja silmäkuopat */
@@ -231,21 +235,56 @@ function skGroups(f,n){const kids=(g,q)=>g?g.children.filter(o=>skFlesh(o)&&(!q|
   if(f.quad&&f.o){if(n==='body')return [[...kids(f.body),...kids(f.g)]];if(n==='neck'){const nt=f.nkRig.nt;return [[nt,...kids(f.nk).filter(o=>o!==nt)]];}if(n==='head')return [deep(f.head)];if(n==='tail')return [deep(f.tail)];const F=n.endsWith('F');return f.legs.filter(l=>!!l.userData.front===F).map(l=>kids(n[0]==='l'?l:l.userData.knee));}
   if(typeof skGroups2==='function')return skGroups2(f,n,kids,deep);return [];}
 function skMaker(m){const f=m.f;f.sk0=m.type;if(f.quad&&f.o)return skAnimal(f,m.type);return typeof skMaker2==='function'?skMaker2(m):null;}
-/* rakennetaan yksi osa kerrallaan (ei nykäystä) */
-/* v4.74 malli syntyy pienissä paloissa (sculpt antaa vuoron kerroksittain): enintään SK_MS ruudussa, ei nykäystä uuden olentolajin kohdalla */
-const SK_MS=5,SK_MS_MAX=40;let skT0=0;   /* v4.76 hitaalla koneella osuus ruudun kestosta (8 %), muuten malli valmistuisi vasta minuutin päästä */
-function skBuildStep(){const B=SKM.b,t0=performance.now(),ms=clamp((t0-skT0)*.08,SK_MS,SK_MS_MAX);skT0=t0;try{let r;do r=B.it.next();while(!r.done&&!r.value&&performance.now()-t0<ms);if(!r.done&&!r.value)return;if(r.done){SKM.T[B.type]={parts:B.parts};SKM.b=null;return;}const [n,K,o]=r.value;B.parts.push({n,geo:K.geo(B.s),bk:new Map(),o:o||{}});}catch(e){console.error(e);SKM.T[B.type]={parts:[],bad:1};SKM.b=null;SKM.err++;}}
+/* v4.79 MALLIT VALMIIKSI TAUSTALLA (käyttäjä: "osa eläimistä vanhoja, osa uusia … alkaa jo latautumaan eikä vasta kun alat pelaamaan"). Joka lajin malli lasketaan taustasäikeissä heti, kun
+   Giga laitetaan päälle: ensin lähellä olevat lajit, sitten kaikki muut (SK_ORD). Säikeessä ei ole pelin tilaa: se saa vain hahmon mitat (skData). Selaimessa ilman säikeitä
+   lasketaan pääsäikeessä paloina (skStep). Lopuksi osat sovitetaan niveliin mallihahmolla (skBake, osa kerrallaan), jolloin vaihto itsessään on yhden ruudun työ eikä nykäise. */
+const SK_ORD=['karju','peura','janis','kettu','susi','metso','hiisi','emakko','porsas','poro','hirvi','ilves','ahma','karhu','hiidenkarhu','hiidenhirvi','kalmasusi','suonakki','kalmo','ylimys','routasusi','kivivartija','jaajattari','kalmaherra','vartija','aarnihirvio'];
+const SK_FUSED=new Set(['kivivartija','vartija','aarnihirvio']),SKW={W:null,idle:[],n:0,dead:false,how:''};
+function skData(f){const o={};for(const k in f.o||{}){const v=f.o[k];o[k]=v&&typeof v==='object'&&!Array.isArray(v)?true:v;}return {o,s:f.s,quad:!!f.quad,bird:!!f.bird,human:!!f.human,nkRig:f.nkRig?{hy:f.nkRig.hy,hz:f.nkRig.hz}:null,fuse:SK_FUSED.has(f.sk0)?skFuseD(f,f.sk0):null};}
+function skWorkers(){if(SKW.dead||SKW.W)return;try{const F={skRGB,skMix,skMul,skSm,skHash,skNo,skCell,skKit,skS,skAnimal,skBoneC,skSkull,skFuse,skHuman,skBird,mulberry32,clamp,lerp},
+    src=`'use strict';importScripts(${JSON.stringify(new URL(window.__GJS[0],location.href).href)});const TAU=Math.PI*2,SK_LUM=${SK_LUM},_skc=[0,0,0],_skw=[0,0,0],SK_HUM=${JSON.stringify(SK_HUM)};const ${Object.keys(F).map(k=>k+'='+F[k]).join(',\n')};
+onmessage=e=>{const [t,f]=e.data,P=[],B=[];try{const it=f.quad?skAnimal(f,t):f.bird?skBird(f):skHuman(f,t);for(let r=it.next();!r.done;r=it.next())if(r.value){const [n,K,o]=r.value,q=K.pack(f.s||1);P.push([n,q,o||{}]);for(const k in q)B.push(q[k].buffer);}postMessage([t,P],B);}catch(err){postMessage([t,null,String(err)]);}};postMessage(['ok']);`;
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),n=clamp((navigator.hardwareConcurrency||4)-1,1,3);SKW.how=n+' säiettä';SKW.W=[...Array(n)].map(()=>{const w=new Worker(url);w.onmessage=e=>skMsg(w,e.data);w.onerror=e=>{e.preventDefault();skWorkerFail();};return w;});SKW.url=url;SKW.t0=performance.now();}catch(e){skWorkerFail();}}
+/* säie ei toimi (esto, vanha selain, verkko) → pääsäie paloina; keskeneräiset työt alkavat alusta */
+function skWorkerFail(){if(SKW.dead)return;SKW.dead=true;SKW.how='pääsäie';skWorkerEnd();for(const t in SKM.J)if(SKM.J[t].st==='w')SKM.J[t].st='q';}
+function skWorkerEnd(){for(const w of SKW.W||[])w.terminate();SKW.W=null;SKW.idle.length=0;if(SKW.url)URL.revokeObjectURL(SKW.url);SKW.url=null;}
+function skMsg(w,d){if(d[0]!=='ok'){const J=SKM.J[d[0]];if(J&&J.st==='w'){if(d[1]){J.parts=d[1].map(([n,q,o])=>({n,geo:skGeo(q),bk:new Map(),o}));J.st='b';}else{console.warn('malli',d[0],d[2]);J.st='q';J.main=true;}}}SKW.idle.push(w);}
+/* uusi työ: lajin mallihahmo (samat mitat ja päällekkäisyyskorjaus kuin spawnMob) */
+function skJob(t){if(SKM.T[t]||SKM.J[t]||!MOBDEF[t])return;const f=MOBDEF[t].fig();f.sk0=t;if(typeof zfightFix==='function')zfightFix(f.g,'m|'+t);const m={type:t,f},it=skMaker(m);if(!it){SKM.T[t]={parts:[]};return;}SKM.J[t]={t,f,it,parts:[],st:'q'};}
+/* ms = aikaa tällä kertaa. Palauttaa true, jos työtä jäi */
+function skStep(ms){const t0=performance.now(),L=()=>performance.now()-t0<ms;let left=false;
+  if(!SKW.dead&&!SKW.W)skWorkers();if(SKW.W&&!SKW.dead&&!SKW.idle.length&&performance.now()-SKW.t0>15000&&!Object.values(SKM.T).length&&!Object.values(SKM.J).some(J=>J.st==='b'))skWorkerFail();
+  const near=[];for(const m of mobs)if(m.f&&!m.sk&&!SKM.T[m.type]&&!SKM.J[m.type]&&!near.includes(m.type))near.push(m.type);
+  const nJ=()=>Object.keys(SKM.J).length;for(const t of near.concat(SK_ORD)){if(nJ()>=5)break;if(!SKM.T[t]&&!SKM.J[t]){skJob(t);left=true;if(!L())break;}}
+  for(const t in SKM.J){const J=SKM.J[t];left=true;if(J.st==='q'&&!J.main&&!SKW.dead){if(SKW.idle.length){J.st='w';SKW.idle.pop().postMessage([t,skData(J.f)]);}}}
+  for(const t in SKM.J){const J=SKM.J[t];if(!L())break;try{
+      if(J.st==='q'&&(J.main||SKW.dead)){while(L()){const r=J.it.next();if(r.done){J.st='b';break;}if(r.value){const [n,K,o]=r.value;J.parts.push({n,geo:K.geo(J.f.s||1),bk:new Map(),o:o||{}});}}}
+      if(J.st==='b'){if(!J.plan){J.plan=skPlan({f:J.f,type:t},J);J.k=0;if(!J.plan)throw new Error('osat puuttuvat: '+t);}while(J.k<J.plan.length&&L()){const [P,,h]=J.plan[J.k++];skBake(P,h,J.f);}if(J.k>=J.plan.length){SKM.T[t]={parts:J.parts,ng:skNeed(J.plan)};delete SKM.J[t];}}
+    }catch(e){console.error(e);SKM.err++;SKM.T[t]={parts:[],bad:1};delete SKM.J[t];}}
+  if(!left&&SKW.W)skWorkerEnd();   /* kaikki valmiina → säikeet pois muistista */return left;}
+/* montako lajia on vielä kesken (0–SK_ORD.length); vain = 'lähellä' → nyt maailmassa olevat lajit */
+function skLeft(near){if(!SKM.on)return 0;let n=0;for(const t of near?new Set(mobs.map(m=>m.type)):SK_ORD)if(MOBDEF[t]&&!SKM.T[t])n++;return n;}
+/* VAIHTO ON AINA KAIKKI TAI EI MITÄÄN (KORJAUKSET 318): suunnitelma ensin, eikä mitään muuteta, jos yksikin osa puuttuu. Uusi osa kiinnitetään vain tavalliseen näkyvään osaan (skHost) – ei koskaan sieraimeen tai
+   suuhun, joiden oma asento on eri (karjun pää jäi irralleen ja osoitti alas). */
+function skHost(G){let h=null,d=99;for(const o of G){if(!o.material.isMeshStandardMaterial)continue;let n=0;for(let p=o.parent;p&&n<9;p=p.parent)n++;if(n<d){d=n;h=o;}}return h;}
+function skPlan(m,T){const R=[];for(const P of T.parts)for(const G of skGroups(m.f,P.n)){if(!G.length)continue;const h=skHost(G);if(!h)return null;R.push([P,G,h]);}return !R.length||T.ng&&skNeed(R)<T.ng?null:R;}
+const skNeed=R=>R.reduce((n,[P])=>n+(P.n==='hand'?0:1),0);   /* puukkohiideltä puuttuu nyrkki (mobs.js) → käsi ei ole pakollinen */
 const _skM=new THREE.Matrix4(),_skP=new THREE.Vector3();
 function skBake(P,h,f){h.updateMatrix();const M=_skM.copy(h.matrix);if(f.nkRig&&h===f.nkRig.nt)M.compose(_skP.set(0,f.nkRig.ty0,f.nkRig.tz0),h.quaternion,new THREE.Vector3(1,1,1));const k=M.elements.map(e=>e.toFixed(4)).join();let g=P.bk.get(k);if(!g){g=P.geo.clone();g.userData.sk=1;g.applyMatrix4(M.clone().invert());if(M.determinant()<0){const I=g.index.array;for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t;}}g.computeBoundingSphere();MG_FWD.set(g,null);P.bk.set(k,g);}return g;}
-function skOn(m,T){const f=m.f;f.sk0=m.type;const L=[],mt={};for(const P of T.parts){const mk=P.o.m||'liha';if(!mt[mk]){mt[mk]=new THREE.MeshStandardMaterial(Object.assign({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:.92,metalness:0},SK_MAT[mk]));m.mats.push(mt[mk]);}
-    for(const G of skGroups(f,P.n)){if(!G.length)continue;const h=G[0],g=skBake(P,h,f);if(!MG_BACK.has(g))MG_BACK.set(g,skBase(h.geometry));L.push([h,skBase(h.geometry),h.material]);h.geometry=g;h.material=mt[mk];h.castShadow=true;h.receiveShadow=true;for(let i=1;i<G.length;i++){const o=G[i];L.push([o,skBase(o.geometry),o.material]);o.geometry=skEmpty(skBase(o.geometry));}}}
+function skOn(m,T){const f=m.f;f.sk0=m.type;const R=skPlan(m,T);if(!R)return false;const L=[],mt={},H=[];for(const [P,G,h] of R){const mk=P.o.m||'liha';if(!mt[mk]){mt[mk]=new THREE.MeshStandardMaterial(Object.assign({color:0xffffff,vertexColors:true,side:THREE.DoubleSide,roughness:.92,metalness:0},SK_MAT[mk]));m.mats.push(mt[mk]);}
+    const g=skBake(P,h,f);if(!MG_BACK.has(g))MG_BACK.set(g,skBase(h.geometry));L.push([h,skBase(h.geometry),h.material,h.castShadow,h.receiveShadow]);h.geometry=g;h.material=mt[mk];h.castShadow=true;h.receiveShadow=true;H.push(h);for(const o of G){if(o===h)continue;L.push([o,skBase(o.geometry),o.material]);o.geometry=skEmpty(skBase(o.geometry));}}
   if(f.sway&&f.human)for(const {m:o} of f.sway){if(!skFlesh(o))continue;const g=skSway(o,m.type==='suonakki'||m.type==='hiisi');if(!g)continue;L.push([o,skBase(o.geometry),o.material]);if(!MG_BACK.has(g))MG_BACK.set(g,skBase(o.geometry));o.geometry=g;if(o.material.side!==THREE.DoubleSide){o.material.side=THREE.DoubleSide;o.material.needsUpdate=true;}}
   if(typeof geOn==='function')geOn(m,L);
-  m.sk=L;SKM.n++;if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
+  m.sk=L;m.skM=Object.values(mt);SKM.n++;f.g.traverse(o=>{if(o.isMesh&&o.material)mgOne(o);});   /* v4.79 kuviot samassa ruudussa: ei hetkeäkään ilman turkkia */if(typeof pause3dDirty!=='undefined')pause3dDirty=true;return true;}
 const SK_MAT={liha:{},iho:{roughness:.62},marka:{roughness:.42},luu:{roughness:.7},kivi:{roughness:.95},jaa:{roughness:.24}};
-function skOff(m){if(typeof geOff==='function')geOff(m);for(const [o,g,mt] of m.sk||[]){o.geometry=g;o.material=mt;}m.sk=null;}
-function skAllOff(){if(!SKM.n)return;SKM.n=0;SKM.on=false;for(const m of mobs)if(m.sk)skOff(m);}
-/* megaTick kutsuu joka ruutu; enintään yksi rakennusaskel tai yksi vaihto ruudussa */
-function skTick(){const on=gigaOn('gigaMobs');if(!on){if(SKM.n)skAllOff();return;}SKM.on=true;if(SKM.b){skBuildStep();return;}
-  const c=camera.position;let best=null,bd=SKM.R*SKM.R;for(const m of mobs){if(m.sk||m.dead||m.born||m.flash>0||m.gone||m.rz||!m.f||!m.f.g.parent)continue;const T=SKM.T[m.type];if(T&&!T.parts.length)continue;const d=dist2(m.pos.x,m.pos.z,c.x,c.z);if(d<bd){bd=d;best=m;}}
-  if(!best)return;const T=SKM.T[best.type];if(T){skOn(best,T);return;}const it=skMaker(best);if(it)SKM.b={type:best.type,it,parts:[],s:best.f.s||1};else SKM.T[best.type]={parts:[]};}
+function skOff(m){if(typeof geOff==='function')geOff(m);for(const [o,g,mt,cs,rs] of m.sk||[]){o.geometry=g;o.material=mt;if(cs!==undefined){o.castShadow=cs;o.receiveShadow=rs;}}m.sk=null;for(const q of m.skM||[]){const i=m.mats.indexOf(q);if(i>=0)m.mats.splice(i,1);megaForget([q]);q.dispose();}m.skM=null;}
+function skAllOff(){skWorkerEnd();for(const t in SKM.J)if(SKM.J[t].st==='w')SKM.J[t].st='q';if(!SKM.on)return;SKM.n=0;SKM.on=false;for(const m of mobs)if(m.sk){skOff(m);if(megaLvl()>=3&&MEGA.lvl>=3)m.f.g.traverse(o=>{if(o.isMesh&&o.material)mgOne(o);});}if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
+/* olennon saa vaihtaa: ei kuollut, ei nousemassa (syntymän ensimmäisessä ruudussa m.born on 0 → vertaa undefinediin) */
+const skCan=m=>!m.sk&&!m.dead&&m.born===undefined&&!m.gone&&!m.rz&&!!m.f&&!!m.f.g.parent;
+/* mobs.js spawnMob kutsuu ennen syntyhäivytystä: olento syntyy suoraan uudella mallilla */
+function skSpawn(m){if(!SKM.on||!gigaOn('gigaMobs'))return;const T=SKM.T[m.type];if(T&&T.parts.length&&skCan(m))try{skOn(m,T);}catch(e){skBad(m,e);}}
+function skBad(m,e){console.error(e);SKM.err++;const T=SKM.T[m.type];if(T)T.parts=[];}
+/* megaTick ja megaBg (valikko, tauko, lataus) kutsuvat. ms = laskenta-aika; valmiin lajin kaikki olennot vaihtuvat samassa ruudussa */
+let skT0=0;const SK_MS=4,SK_MS_MAX=16;
+function skTick(ms){const on=gigaOn('gigaMobs');if(!on){if(SKM.on)skAllOff();return;}SKM.on=true;const now=performance.now();if(ms===undefined)ms=clamp((now-skT0)*.1,SK_MS,SK_MS_MAX);skT0=now;
+  if(skLeft()||Object.keys(SKM.J).length||SKW.W)skStep(ms);const R=(farVis()+12)**2,c=camera.position;for(const m of [...mobs]){if(m.sk||!skCan(m))continue;const T=SKM.T[m.type];if(!T||!T.parts.length||!P.inDun&&!m.dun&&dist2(m.pos.x,m.pos.z,c.x,c.z)>R)continue;try{if(!skOn(m,T)&&!m.skW){m.skW=1;console.warn('malli ei sovi',m.type);}}catch(e){skBad(m,e);}}}

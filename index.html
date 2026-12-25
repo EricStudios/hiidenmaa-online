@@ -18,10 +18,11 @@
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Hiidenmaa Online – selviytymisseikkailu"><meta name="twitter:description" content="Moninpeliselviytyminen suomalaisen kansanuskon saarella: kutsu kaverit samaan maailmaan, rakentakaa ja kohdatkaa Kalmanvartija yhdessä. Pelaa ilmaiseksi selaimessa."><meta name="twitter:image" content="https://ericstudios.github.io/hiidenmaa-online/img/esikatselu.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Uncial+Antiqua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=4.78c">
+<link rel="stylesheet" href="css/style.css?v=4.79">
 </head>
 <body>
 
+<script src="js/ldtips.js?v=4.79"></script>
 <div id="loadScr" class="loading">
   <div class="lsMist m1"></div><div class="lsMist m2"></div>
   <div class="lsCenter"><div class="lsGlow"></div>
@@ -42,6 +43,7 @@
   <div class="lsVerse" id="lsVerse"></div>
   <div class="lsBar"><i id="lsBarI"></i></div>
   <div class="lsNote" id="lsNote">Riimut heräävät…</div>
+  <div class="lsTip" id="lsTip"><b>Tiesitkö?</b><span></span></div>
 </div>
 <script>
 /* v1.43 (lista 4, kohta 10): latausnäyttö. Riimut syttyvät sitä mukaa kuin skriptit latautuvat (load-tapahtuma kaapataan dokumentista).
@@ -56,6 +58,7 @@
   var V=['Kivi muistaa myrskyn äänen,<br>juuret juoksun vanhan veden.','Yhdeksän on talven taakka,<br>yksi tuli yötä vastaan.',
     'Ken on riimut herättävä,<br>sen on saari kantava.','Sumu nousee suon povesta,<br>vanha kumpu kuiskaa nimen.','Kirves kalskaa, kipinä lentää –<br>vielä rantaan venhe saapuu.'];
   document.getElementById('lsVerse').innerHTML=V[Math.random()*V.length|0];
+  if(window.ldTipShow)window.ldTipShow();   /* v4.79 vinkit (js/ldtips.js) */
   window.__ldNote=function(t){var e=document.getElementById('lsNote');if(e)e.textContent=t;};
   /* v1.45: sivujen partikkelit – vasemmalla ja oikealla nousevia hiillospilkkuja ja leijuvaa tuhkaa (CSS, satunnaiset arvot) */
   (function(){var L=document.getElementById('loadScr');for(var side=0;side<2;side++){var d=document.createElement('div');d.className='lsSide '+(side?'r':'l');
@@ -64,7 +67,7 @@
   /* v1.45: lataus valmis → 0,8 s riimut syttyvät lähes valkoisiksi ja kirkastuvat voimakkaasti (.done), sitten häivytys */
   window.__ldHTML=document.getElementById('loadScr').outerHTML;   // v1.52: pohja uudelleennäyttöön (sivupartikkelit mukana)
   window.__ldShow=function(note){window.__ldBusy=Date.now();try{var J=window.__mus&&window.__mus.jb,js=J&&J.state;if(js&&(js.on||js.wait))J.stop();}catch(e){}   /* v4.17 musiikkilista loppuu häivyttäen latausruudussa */   /* v3.20 hahmo ei liiku latausruudun aikana (input.js ldBusy) */var o=document.getElementById('loadScr');if(o)o.parentNode.removeChild(o);var d=document.createElement('div');d.innerHTML=window.__ldHTML;var s=d.firstChild;
-    s.classList.remove('done','out');s.classList.add('loading');s.dataset.later='1';document.body.appendChild(s);window.__ldSet(0);if(note)window.__ldNote(note);var V=['Kivi muistaa myrskyn äänen,<br>juuret juoksun vanhan veden.','Yhdeksän on talven taakka,<br>yksi tuli yötä vastaan.','Ken on riimut herättävä,<br>sen on saari kantava.','Sumu nousee suon povesta,<br>vanha kumpu kuiskaa nimen.','Kirves kalskaa, kipinä lentää –<br>vielä rantaan venhe saapuu.'];var v=document.getElementById('lsVerse');if(v)v.innerHTML=V[Math.random()*V.length|0];};
+    s.classList.remove('done','out');s.classList.add('loading');s.dataset.later='1';document.body.appendChild(s);window.__ldSet(0);if(note)window.__ldNote(note);var V=['Kivi muistaa myrskyn äänen,<br>juuret juoksun vanhan veden.','Yhdeksän on talven taakka,<br>yksi tuli yötä vastaan.','Ken on riimut herättävä,<br>sen on saari kantava.','Sumu nousee suon povesta,<br>vanha kumpu kuiskaa nimen.','Kirves kalskaa, kipinä lentää –<br>vielä rantaan venhe saapuu.'];var v=document.getElementById('lsVerse');if(v)v.innerHTML=V[Math.random()*V.length|0];if(window.ldTipShow)window.ldTipShow();};
   /* v1.60: valmis → kaksi ruutua odotusta (selain ehtii hengähtää), sitten vaalea leimahdus ja koristepartikkelit (.done, vain opacity/transform),
      1,7 s myöhemmin häivytys. Latauksen aikana (.loading) näkyy vain riimujen oranssi täyttyminen ja palkki. */
   window.__ldDone=function(){window.__ldSet(1);var s=document.getElementById('loadScr');if(!s||s.classList.contains('done')||s.dataset.fin)return;s.dataset.fin='1';
@@ -91,58 +94,58 @@
 </div>
 <script>/* v1.60: pelin skriptit (latausjärjestys!) ladataan js/boot.js:ssä vasta aloitusjakson ja testin jälkeen. Ensimmäinen = three.js. */
 window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
-  'js/core.js?v=4.78',
-  'js/world.js?v=4.78',
-  'js/render.js?v=4.78',
-  'js/zfight.js?v=4.78',
-  'js/collision.js?v=4.78',
-  'js/items.js?v=4.78',
-  'js/audio.js?v=4.78',
-  'js/held.js?v=4.78',
-  'js/models.js?v=4.78',
-  'js/skins.js?v=4.78',
-  'js/bossmodels.js?v=4.78',
-  'js/resources.js?v=4.78',
-  'js/landmarks.js?v=4.78',
-  'js/pieces.js?v=4.78',
-  'js/mobs.js?v=4.78',
-  'js/dungeons.js?v=4.78',
-  'js/story.js?v=4.78',
-  'js/state.js?v=4.78',
-  'js/effects.js?v=4.78',
-  'js/settings.js?v=4.78',
-  'js/input.js?v=4.78',
-  'js/actions.js?v=4.78',
-  'js/resin.js?v=4.78',
-  'js/pot.js?v=4.78',
-  'js/farm.js?v=4.78',
-  'js/smelt.js?v=4.78','js/trash.js?v=4.78',
-  'js/fish.js?v=4.78',
-  'js/tackle.js?v=4.78',
-  'js/fishbook.js?v=4.78',
-  'js/fishphys.js?v=4.78',
-  'js/inspect.js?v=4.78',
-  'js/building.js?v=4.78',
-  'js/environment.js?v=4.78',
-  'js/forestrays.js?v=4.78',
-  'js/poses.js?v=4.78','js/workpose.js?v=4.78',
-  'js/player.js?v=4.78',
-  'js/surftex.js?v=4.78','js/mega.js?v=4.78','js/megafx.js?v=4.78','js/megamobs.js?v=4.78','js/gigasky.js?v=4.78','js/gigabrick.js?v=4.78','js/gigafx.js?v=4.78','js/gigaact.js?v=4.78','js/gigabub.js?v=4.78','js/gigafight.js?v=4.78','js/gigaflame.js?v=4.78','js/gigaveg.js?v=4.78','js/megaforest.js?v=4.78','js/megaobj.js?v=4.78','js/gigaprop.js?v=4.78','js/gigaarmor.js?v=4.78','js/gigacloth.js?v=4.78','js/shaderfx.js?v=4.78','js/megamenu.js?v=4.78','js/juhla.js?v=4.78',
-  'js/mobrules.js?v=4.78',
-  'js/ai.js?v=4.78',
-  'js/camera.js?v=4.78',
-  'js/caticons.js?v=4.78',
-  'js/ui.js?v=4.78',
-  'js/buildinfo.js?v=4.78',
-  'js/progress.js?v=4.78',
-  'js/tutorial.js?v=4.78','js/oddhints.js?v=4.78',
-  'js/save.js?v=4.78',
-  'js/menubg.js?v=4.78',
-  'js/ending.js?v=4.78','js/cycle.js?v=4.78',
-  'js/net.js?v=4.78','js/netchat.js?v=4.78','js/netplayers.js?v=4.78','js/networld.js?v=4.78','js/netmobs.js?v=4.78','js/netdev.js?v=4.78','js/netpvp.js?v=4.78','js/netboss.js?v=4.78','js/netchar.js?v=4.78','js/netdun.js?v=4.78','js/netend.js?v=4.78','js/netcoop.js?v=4.78','js/netmenu.js?v=4.78b','js/netqr.js?v=4.78','js/look.js?v=4.78',
-  'js/mobile.js?v=4.78',
-  'js/main.js?v=4.78'];</script>
-<script src="js/boot.js?v=4.78c"></script>
+  'js/core.js?v=4.79',
+  'js/world.js?v=4.79',
+  'js/render.js?v=4.79',
+  'js/zfight.js?v=4.79',
+  'js/collision.js?v=4.79',
+  'js/items.js?v=4.79',
+  'js/audio.js?v=4.79',
+  'js/held.js?v=4.79',
+  'js/models.js?v=4.79',
+  'js/skins.js?v=4.79',
+  'js/bossmodels.js?v=4.79',
+  'js/resources.js?v=4.79',
+  'js/landmarks.js?v=4.79',
+  'js/pieces.js?v=4.79',
+  'js/mobs.js?v=4.79',
+  'js/dungeons.js?v=4.79',
+  'js/story.js?v=4.79',
+  'js/state.js?v=4.79',
+  'js/effects.js?v=4.79',
+  'js/settings.js?v=4.79',
+  'js/input.js?v=4.79',
+  'js/actions.js?v=4.79',
+  'js/resin.js?v=4.79',
+  'js/pot.js?v=4.79',
+  'js/farm.js?v=4.79',
+  'js/smelt.js?v=4.79','js/trash.js?v=4.79',
+  'js/fish.js?v=4.79',
+  'js/tackle.js?v=4.79',
+  'js/fishbook.js?v=4.79',
+  'js/fishphys.js?v=4.79',
+  'js/inspect.js?v=4.79',
+  'js/building.js?v=4.79',
+  'js/environment.js?v=4.79',
+  'js/forestrays.js?v=4.79',
+  'js/poses.js?v=4.79','js/workpose.js?v=4.79',
+  'js/player.js?v=4.79',
+  'js/surftex.js?v=4.79','js/mega.js?v=4.79','js/megafx.js?v=4.79','js/megamobs.js?v=4.79','js/gigasky.js?v=4.79','js/gigabrick.js?v=4.79','js/gigafx.js?v=4.79','js/gigaact.js?v=4.79','js/gigabub.js?v=4.79','js/gigafight.js?v=4.79','js/gigaflame.js?v=4.79','js/gigaveg.js?v=4.79','js/megaforest.js?v=4.79','js/megaobj.js?v=4.79','js/gigaprop.js?v=4.79','js/gigaarmor.js?v=4.79','js/gigacloth.js?v=4.79','js/shaderfx.js?v=4.79','js/megamenu.js?v=4.79','js/gfxload.js?v=4.79','js/juhla.js?v=4.79',
+  'js/mobrules.js?v=4.79',
+  'js/ai.js?v=4.79',
+  'js/camera.js?v=4.79',
+  'js/caticons.js?v=4.79',
+  'js/ui.js?v=4.79',
+  'js/buildinfo.js?v=4.79',
+  'js/progress.js?v=4.79',
+  'js/tutorial.js?v=4.79','js/oddhints.js?v=4.79',
+  'js/save.js?v=4.79',
+  'js/menubg.js?v=4.79',
+  'js/ending.js?v=4.79','js/cycle.js?v=4.79',
+  'js/net.js?v=4.79','js/netchat.js?v=4.79','js/netplayers.js?v=4.79','js/networld.js?v=4.79','js/netmobs.js?v=4.79','js/netdev.js?v=4.79','js/netpvp.js?v=4.79','js/netboss.js?v=4.79','js/netchar.js?v=4.79','js/netdun.js?v=4.79','js/netend.js?v=4.79','js/netcoop.js?v=4.79','js/netmenu.js?v=4.79b','js/netqr.js?v=4.79','js/look.js?v=4.79',
+  'js/mobile.js?v=4.79',
+  'js/main.js?v=4.79'];</script>
+<script src="js/boot.js?v=4.79"></script>
 <div id="game"></div>
 <div id="bossDark"></div><div id="uwTint"></div><div id="drownV"></div><div id="hurt"></div>
 <div id="introT" hidden><b>Hiidenmaa</b><i></i><small id="introMap"></small><span class="skip">Ohita: napsauta hiirellä</span></div>
@@ -267,7 +270,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <div id="menuFade"></div>
 <div id="menu" class="screen" data-view="main">
   <!-- v3.02 käyttäjä: Poistu pelistä = himmeä ruksi oikeassa alakulmassa, teksti hiiren ollessa päällä, pidä pohjassa 1 s -->
-  <button id="bQuit" class="quitX" aria-label="Poistu pelistä (pidä pohjassa 1 s)"><span class="qFill" aria-hidden="true"></span><span class="qTxt">Poistu pelistä <small>pidä pohjassa 1 s</small></span><span class="qX" aria-hidden="true">✕</span></button>
+  <button id="bQuit" class="quitX" aria-label="Poistu pelistä (pidä pohjassa 1 s)"><span class="qFill" aria-hidden="true"></span><span class="qTxt">Poistu pelistä <small>pidä pohjassa 1 s</small></span><span class="qX" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></span></button>
   <!-- v3.60 käyttäjä: mykistys Poistu-ruksin yläpuolella kaikilla alustoilla = kaikkien äänten voimakkuus (master) 0 % ja takaisin; toisto ei muutu -->
   <button id="bMute" class="muteX" aria-label="Mykistä äänet" aria-pressed="false"><span class="qTxt">Mykistä äänet</span><span class="qX" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9h4l5-4v14l-5-4h-4z" fill="currentColor" stroke="none"/><path class="mW" d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.6 6a8.5 8.5 0 0 1 0 12"/><path class="mN" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></span></button>
   <canvas id="menuFx"></canvas>
@@ -331,7 +334,7 @@ window.__GJS=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 <script>
 /* v1.26 käynnistysvahti: näyttää virheet ruudulla (versio mukana) ja ohjeen, jos peli ei käynnisty 20 s:ssa.
    Syy: v1.23:ssa peli kaatui käynnistyksessä hiljaa (musta ruutu); raw.githack/selain voi myös näyttää vanhaa versiota välimuistista. */
-window.HV='4.78';window.HVM='m0.36';window.HVB='3.0';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);
+window.HV='4.79';window.HVM='m0.37';window.HVB='3.0';(function(){function box(t){var b=document.getElementById('bootErr');if(!b){b=document.createElement('div');b.id='bootErr';b.style.cssText='position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:99999;max-width:min(calc(var(--vw,1vw)*92),720px);padding:10px 14px;background:rgba(60,12,10,.94);border:1px solid #e0614f;border-radius:4px;color:#f3e6d8;font:600 13px/1.4 sans-serif;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);
     /* v3.78 käyttäjä: 4 napautusta / klikkausta 2 s:n sisällä piilottaa ruudun (ettei se peitä peliä); uusi virhe tuo sen takaisin */
     var tp=[];b.addEventListener('pointerdown',function(ev){ev.stopPropagation();var n0=Date.now();tp.push(n0);while(tp.length&&n0-tp[0]>2000)tp.shift();if(tp.length>=4){tp=[];b.hidden=true;b.dataset.m='';}},true);
     b.addEventListener('click',function(ev){ev.stopPropagation();},true);}
