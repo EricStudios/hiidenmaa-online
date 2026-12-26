@@ -2042,3 +2042,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** sama tarkka malli jaettiin usealle osalle, mutta `MG_BACK` muisti alkuperäisen vain ensimmäiselle. Myös tähtäyksen säteet olisivat osuneet väärään muotoon.
 - **Ratkaisu:** `goOwn` (megaobj.js): jokaisella osalla oma kuori, joka käyttää samoja puskureita mutta muistaa oman alkuperäisensä.
 - **Muista:** jaettu malli → alkuperäinen aina osan mukaan.
+
+## 338. Esiasetusliukurin hiukkaset lentivät väärässä kohdassa (v4.82)
+- **Oire:** puhelimella Ultran ja High+:n hiukkaset loppuivat kauas ennen nuppia (Ultra: noin 180 px) ja leijuivat radan yläpuolella. Tason nimi ei osunut nupin kohdalle (enintään 16 px), ja nuppi oli kaikissa liukureissa 2 px sivussa.
+- **Syy:** `getBoundingClientRect` antaa skaalatut pikselit (`zoom:var(--mobK)`), mutta kangas piirretään laatikon omissa pikseleissä. Nimet jaettiin tasavälein tekstien leveyden mukaan, ei tason paikan. Nupin reunus (2 px) puuttui marginaalista.
+- **Ratkaisu:** `pvPos(box)` (settings.js) jakaa mitat skaalauksella, ja nimet ovat kohdissa i/7. Kangas on yhtä tarkka kuin näyttö. Tason vaihtuessa vanhat hiukkaset poistetaan.
+- **Muista:** zoomatun valikon sisällä piirtävä kangas → jaa mitat luvulla `rect.width/offsetWidth`.

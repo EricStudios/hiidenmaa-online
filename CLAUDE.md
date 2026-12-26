@@ -191,7 +191,7 @@ fysiikan arvot ovat viiteoppaassa `docs/OMINAISUUDET.md`. Toistuvat viat ja niid
 - Käyttäjä työskentelee yleensä pilvisessiossa. Kun erä on valmis ja testattu: commit, push ja
   pull request `main`-haaraan. Kerro käyttäjälle lyhyesti mitä muuttui ja muistuta yhdistämään PR
   (Merge), jos et voi tehdä sitä itse.
-- **Kolme versiolukua (käyttäjä 23.12., kaikki index.html):** juokseva versio `window.HV` (4.70 …, **nosta joka erässä**) ja moninpelin versio `window.HVM` (m0.28 …, joka erässä): `sh tools/bump.sh 4.81 4.82 m0.39 m0.40`; iso versio `window.HVB` (4.0) ja `.mVer` **vain käyttäjän pyynnöstä**. Päävalikossa vain iso versio, kaikki kolme asetusten alareunassa (`#setVer`). Koodimerkinnät v4.xx. Nosto päivittää `window.HV` (käynnistysvahti), versiotarkistuksen merkit
+- **Kolme versiolukua (käyttäjä 23.12., kaikki index.html):** juokseva versio `window.HV` (4.70 …, **nosta joka erässä**) ja moninpelin versio `window.HVM` (m0.28 …, joka erässä): `sh tools/bump.sh 4.82 4.83 m0.40 m0.41`; iso versio `window.HVB` (4.0) ja `.mVer` **vain käyttäjän pyynnöstä**. Päävalikossa vain iso versio, kaikki kolme asetusten alareunassa (`#setVer`). Koodimerkinnät v4.xx. Nosto päivittää `window.HV` (käynnistysvahti), versiotarkistuksen merkit
   (`window.__JSV` core.js, `window.__JSV2` main.js, `--css-v` style.css, `window.__BJV` boot.js; KORJAUKSET 31) ja versioloki samalla.
 - **Välimuisti:** nosta samalla `index.html`:n kaikkien `<script src>`- ja `css`-linkkien `?v=X`, muuten
   raw.githack/selain voi näyttää vanhoja JS-tiedostoja. Anna testilinkki myös commit-SHA:lla.

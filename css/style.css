@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.81';
+:root{--css-v:'4.82';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -319,8 +319,8 @@ input.isdef{filter:brightness(1.25)}
 .presetBox{border:1px solid var(--line);background:rgba(0,0,0,.22);padding:10px 12px;margin-bottom:12px;border-radius:3px}
 .presetHead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}.presetHead b{font-size:15px}
 #presetName{font-family:var(--font-d);font-size:22px;color:var(--ember)}#presetName.custom{color:var(--frost)}
-#sPreset{width:100%;accent-color:var(--ember)}
-.presetTicks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin:2px 0 6px}.presetTicks span.on{color:var(--ember);font-weight:800}.presetTicks span.def::after{content:' •'}
+
+.presetBox .sld,.presetTicks{margin:0 14px}.presetTicks{position:relative;height:15px;font-size:11px;color:var(--dim);margin-top:2px;margin-bottom:6px}.presetTicks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.presetTicks span.on{color:var(--ember);font-weight:800}.presetTicks span.def::after{content:' •';position:absolute;white-space:pre}
 .profRow{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:6px 8px;margin-top:6px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
 
 /* v1.36 maailmalista */
@@ -346,7 +346,7 @@ button:focus,select:focus{outline:none}
 .sld{position:relative;height:22px;min-width:160px;cursor:pointer;user-select:none}
 .sld .sldT{position:absolute;left:0;right:0;top:9px;height:5px;border-radius:3px;background:rgba(0,0,0,.45);box-shadow:inset 0 0 0 1px #6e4a28;display:block}
 .sld .sldT b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#a8622a,#e8a44a)}
-.sld s{position:absolute;top:3px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#f3e6c4;border:2px solid #7a4b1c;box-shadow:0 1px 3px rgba(0,0,0,.6);text-decoration:none}
+.sld s{position:absolute;top:1.5px;width:16px;height:16px;margin-left:-10px;border-radius:50%;background:#f3e6c4;border:2px solid #7a4b1c;box-shadow:0 1px 3px rgba(0,0,0,.6);text-decoration:none}
 .sld.vh s,.sld:hover s{background:#fff6dc}
 .tgl{display:inline-flex;align-items:center;gap:7px;background:rgba(0,0,0,.35);border:1px solid var(--line2);border-radius:12px;padding:3px 10px 3px 4px;color:var(--dim);font-weight:700;font-size:12px;cursor:pointer}
 .tgl i{width:26px;height:14px;border-radius:7px;background:#3a2a1c;position:relative;display:inline-block;transition:background .15s}

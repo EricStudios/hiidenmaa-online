@@ -24,12 +24,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Maalajit:** kalliota ei voi kaivaa, päälle voi nostaa maata ja tehdä polun; nostetun maan voi kaivaa pois. Istutuksen jälkeen 1 s tauko.
 - **Hahmo:** 6 ulkoasua, 8 väriä (samassa pelissä kaikilla eri), nimi. Ei vaikuta osumiin eikä nopeuteen.
 - **Grafiikka:** Pintojen tekstuurit (Medium→, oma kytkin); Mega- ja Giga-grafiikka BETA (Grafiikka-sivun kortit, vain käsin).
-- **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Tekstuurit, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
+- **v4.69 Tekstuurien tarkkuus ja etäisyys** (Grafiikka › Pintojen tarkkuus, `SET.texLod`): 14 m, 28 m, 60 m, 120 m tai rajaton; seuraa esiasetusta. Pienempi = kevyempi.
 - **v4.69 Mega-tekstuurit joka pinnalle**, paikat valittavissa erikseen (maa, kasvit, rakennukset, esineet, olennot, hahmot, paikat). Esiasetus ei koskaan laita BETA-osiota päälle eikä pois.
 - **Online 2.0 Hahmot:** rinta edessä, selkä omana muotonaan (miehillä V-selkä, naisilla isompi rinta), kulmikas tyyli kuten kasvoissa. Osumat, pituus ja nopeus ennallaan. Naishahmolla on omat, naisen ääneksi muunnetut suuäänet (kipu, kuolema, kirous, hengästys, hytinä, syöminen…), samat itselle ja muille.
 - **Online 2.0 Viitta:** viitallisen haarniskan kanssa selkä on oletuksena tyhjä; repun haarniskakohdasta valitaan vain kilpi tai kilpi ja ase.
 - **Online 2.0 Työliikkeet:** kaivuulla, polulla, kuokalla, istutuksella, madolla ja kastelulla on omat animaatiot, jotka näkyvät myös muille. Kesto ja säännöt ennallaan.
-- **Online 2.0 Shader-efektit (BETA, Mega-grafiikka › Koko kuvan efektit):** tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi, sävyt, tyylit, terävöitys ja rakeisuus. Vain käsin, oletus pois. Pienet napit kaikille BETA-asetuksille, kaksi varmistusta.
+- **Online 2.0 Shader-efektit (BETA, Tarkat säädöt › Koko kuvan efektit):** tarkennus katseeseen, reunapehmennys, silmien sopeutuminen, liikesumennus, hehku, linssi, sävyt, tyylit, terävöitys ja rakeisuus. Vain käsin, oletus pois. Pienet napit kaikille BETA-asetuksille, kaksi varmistusta.
 - **v4.69 Työkalut ja aseet** (js/held.js): yhteinen tyyli, mitat ja arvot ennallaan.
 
 ## 1. Maailma
@@ -54,7 +54,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   aallot tuulen mukaan (tyyni ~7 cm, myrsky ~1,3 m). Medium+: rantamaininki, vaahtopäät ja myrskyroiskeet (optimointi: roiskeet vain lähellä
   eikä metsän takana; pois High+:sta). Veden alla (kamera pinnan alla): sininen sumu tummuu syvemmällä, High+: kuplat ja leijuvat hiukkaset.
   Koko pelaaja veden alla → kamera lähimpään zoomiin, rulla ei zoomaa.
-- **Vesi (v2.20):** oletuksena kevyt low poly -vesi (tahkot, ~4 200 kärkeä). Asetukset › Extra-grafiikka: Realistinen vesi (heijastukset,
+- **Vesi (v2.20):** oletuksena kevyt low poly -vesi (tahkot, ~4 200 kärkeä). Asetukset › Tarkat säädöt: Realistinen vesi (heijastukset,
   väreily), Mega-aallot (tiheä verkko, raskain) ja Aallot iskevät rantaan (myrskyssä pisaroita korkealle, putoavat painovoimalla).
 - **Rinteet (v2.20):** ylämäki hidastaa pelaajaa ja kaikkia olentoja: nopeus × (1 − 0,5 · kulma/90°) (45° = 75 %, 90° = 50 %), alamäki ei.
   Kivet, malmit, poimittavat ja pensaat kallistuvat maan muodon mukaan; puut pysyvät pystyssä, tyvi upotettuna rinteeseen.
@@ -433,15 +433,15 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## 15. Asetukset ja näppäimet (settings.js)
 - **v2.68 suorituskykymerkit:** jokaisen grafiikka-asetuksen perässä väripallo nykyisen valinnan vaikutuksesta suorituskykyyn (vihreä pieni,
-  keltainen kohtalainen, oranssi suuri, punainen erittäin suuri) ja vihje hiiren alla. **Biomien sekoitus** on Grafiikka-sivulla ja esiasetuksissa
+  keltainen kohtalainen, oranssi suuri, punainen erittäin suuri) ja vihje hiiren alla. **Biomien sekoitus** on Tarkat säädöt -sivulla ja esiasetuksissa
   (Low/Low+ pois, Medium-…Medium+ normaali, High/High+ vahva, Ultra erittäin vahva). Sekoituksen vaihto ei enää poista tarkempaa väritystä (4×/8×).
-- **v2.63:** Grafiikka › Tiheämpi maaston väritys (High+ ja Ultra: värit 1 m välein, värineliöt eivät erotu). Extra-grafiikka › Maaston väritys
+- **v2.63:** Tarkat säädöt › Tiheämpi maaston väritys (High+ ja Ultra: värit 1 m välein, värineliöt eivät erotu). Tarkat säädöt › Maaston väritys
   tarkemmaksi (4× / 8× / 16×) ja Pehmeä rantaveden väri. Ohjaus › HUD › HUD:n koko 60–150 % (oletus 100 %; koko pelin HUD, osat kasvavat
   reunoiltaan, yli 100 % rajoittuu näytön koon mukaan, ettei mikään mene päällekkäin).
-- **v2.65:** Extra-grafiikka › Sammuta kaikki automaattiset grafiikkasäädöt (ylin rivi): päällä grafiikka ei muutu koskaan itsestään (ei suorituskyvyn
-  mukaista säätöä eikä käynnistystestin esiasetusta). Extra-grafiikka › Biomien sekoitus (Pois / Normaali = oletus / Vahva / Erittäin vahva): maa-, hiekka- ja metsäalueiden värit liukuvat toisiinsa,
+- **v2.65:** Tarkat säädöt › Sammuta kaikki automaattiset grafiikkasäädöt (ylin rivi): päällä grafiikka ei muutu koskaan itsestään (ei suorituskyvyn
+  mukaista säätöä eikä käynnistystestin esiasetusta). Tarkat säädöt › Biomien sekoitus (Pois / Normaali = oletus / Vahva / Erittäin vahva): maa-, hiekka- ja metsäalueiden värit liukuvat toisiinsa,
   kivikot ja vuoren juuri pysyvät terävinä. Maaston väritys tarkemmaksi: 4× tai 8× (8× kysyy varmistuksen; 16× poistettu).
-- **v2.64 silmäpainike:** Grafiikka- ja Extra-grafiikka-sivun reunassa; pelin aikana (tauko) valikko muuttuu läpinäkyväksi, jolloin muutokset näkyvät
+- **v2.64 silmäpainike:** Grafiikka- ja Tarkat säädöt -sivun reunassa; pelin aikana (tauko) valikko muuttuu läpinäkyväksi, jolloin muutokset näkyvät
   pelissä suoraan. Päävalikossa (ei peliä käynnissä) painike on harmaa eikä toimi. v2.65: näkyvissä vain ääriviivat, symbolit ja tekstit.
 
 - **Näppäimet** vaihdettavissa vahvistuksella (ei varattuja eikä päällekkäisiä); oletus mm. WASD, Shift juoksu, Välilyönti hyppy, C kyykky,
@@ -584,7 +584,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Nimikyltti (v4.52):** toisen pelaajan nimi ja terveys (v4.55: ei tasoa) näkyvät vain, kun häntä katsoo (tähtäin / ruudun keskikohta hahmon päällä, ei seinän läpi);
   muuten kyltti häipyy 1 sekunnissa. Kyltti on hieman pienempi ja ylempänä pään yllä. **v4.55 kylläisyys:** terveyspalkin alla ohut oranssi palkki, kun sen
   pelaajan kylläisyys on alle puolen; kun se nousee yli puolen, palkki häipyy 2 sekunnissa.
-- **Nimikyltti (v4.63):** terveyspalkki aina saman pituinen; vain nimen laatikko venyy. **Elävä seisonta (High+ ja Ultra):** muiden hengitys, AFK-eleet ja F-tarkastelu näkyvät.
+- **Nimikyltti (v4.63):** terveyspalkki aina saman pituinen; vain nimen laatikko venyy. **Elävä seisonta (Medium- ja ylempänä, Tarkat säädöt › Muiden pelaajien animaatiot):** muiden hengitys, AFK-eleet ja F-tarkastelu näkyvät.
 - **Muut näkevät (v4.56):** vavan osat (kela, siima, koho tai viehe, mato), heitetyn kohon tai vieheen oikeanlaisena, koukussa roikkuvan saaliin, kädessä olevan
   kalan oikean kokoisena, virvelin vasemmassa kädessä ja kalapakin tasonsa näköisenä (lisäksi aiemmin: selkäesineet, panssarin koristelu, kilpi, käsiesineet).
 - **Sankarin laatta moninpelissä (v4.56):** näyttää rakentajan nimen, tason ja nimikkeen kaikille (ennen jokainen näki oman nimensä); taso päivittyy.
@@ -692,8 +692,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Maassa olevat esineet näkyvät kuvakkeina, joilla on paksuutta (asetus).
 
 ## Asetukset v1.35
-- Grafiikka-sivun ylälaidassa esiasetusliukusäädin Low → Ultra (8 tasoa, oletus Medium); käsin säädettynä "Custom".
-- Varjot ovat Grafiikka-sivun väliotsikko. Uudet: Veri (Normaali/Vähän/Pois), Maassa olevat esineet (3D-kuvake/kevyt), Ultra-tasot.
+- Grafiikka-sivun ylälaidassa esiasetusliukusäädin Low → Ultra (8 tasoa, oletus Medium); käsin säädettynä "Custom". Nuppi, tason nimi ja tason hiukkaset ovat aina samassa kohdassa (v4.82). Esiasetus ei muuta ulkoasun tasoa, mallien tarkkuutta, animaatioita eikä raskaita lisiä.
+- Varjot päälle ja pois Grafiikka-sivulla, tarkkuus ja etäisyys Tarkat säädöt › Varjot. Tarkat säädöt -sivulla myös: Veri (Normaali/Vähän/Pois), Maassa olevat esineet (3D-kuvake/kevyt), Ultra-tasot.
 - Usva ja höyry: Ultra / Korkea / Normaali (oletus, kevyempi kuin ennen) / Matala / Pois.
 - Profiilit-välilehti: kaikki asetukset ja näppäimet tallennetaan nimellä, otetaan käyttöön tai poistetaan.
 - Muutokset näkyvät heti myös tauolla. Automaattitallennus 2 min välein. Lumisade kulkee tuulen mukana.
@@ -757,7 +757,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Uusi alue löytyy vasta hieman syvemmällä (~6 m); löytöotsikot häivyttyvät hitaasti eivätkä tule päällekkäin (jono).
 
 ## Lista 4, erä F (v1.44)
-- Grafiikka › Suorituskyky: kaukainen maasto kevennetty (yli 100 m), staattisten kohteiden yhdistäminen, auringon varjot harvemmin paikallaan.
+- Tarkat säädöt › Kevennykset: kaukainen maasto kevennetty (yli 100 m), staattisten kohteiden yhdistäminen, auringon varjot harvemmin paikallaan.
   Esiasetukset: Low–Medium- kaikki päällä, Medium–Ultra vain yhdistäminen.
 - **v2.59:** tallennuksen jatkaminen näyttää latausnäytön (riimukivi, leimahdus ja pehmeä häivytys peliin) eikä jäädytä näyttöä;
   latausnäytön ääni soi vain myöhemmissä latauksissa (pelin käynnistyksessä vain asetuksella Latausnäytön ääni aina).
@@ -793,12 +793,12 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **v2.47:** pilvimatto noin joka toinen päivä; linssiheijastuksen voimakkuus vaihtelee päivittäin ±10 %; 3D-pilviä noin 70 %:na päivistä (muulloin
   selkeällä taivas tyhjä, ellei tuuli, myrsky tai sade tuo pilviä); pilvet ovat korkeammalla (3 omaa korkeuttaan) ja selkeällä 10 % läpinäkyvämpiä.
 - **v2.46:** repun ruudut eivät enää vilku soihtu kädessä, ja puolitus klikkaamalla toimii aina. Pilvet ovat pehmeämpiä ja vaihtelevampia (isoja ja korkeita kumpupilviä). Hukkuessa soi hukkumiskuoleman ääni.
-- **v2.45:** Extra-grafiikka › Terävät soihtuvarjot: käsisoihdun varjot selvärajaiset (1024 px), päivittyvät joka kuva ja ulottuvat 7 m; laatu heikkenee matkan kasvaessa.
+- **v2.45:** Tarkat säädöt › Terävät soihtuvarjot: käsisoihdun varjot selvärajaiset (1024 px), päivittyvät joka kuva ja ulottuvat 7 m; laatu heikkenee matkan kasvaessa.
 - **v2.44:** joinakin päivinä (noin joka neljäs) taivaalla on läpikuultava pilvimatto millä säällä tahansa; se tulee ja menee päivän aikana ja himmentää aurinkoa hieman.
 - **v2.43:** Hautakummun kumpu jatkuu portin taakse (ei rakoa). Porttien, arkkukivien, raunioiden ja kummun usva ja höyry ilmestyvät vasta
-  lähestyttäessä (28 m → täysi 18 m, 80 % entisestä) ja piirretään kevyesti; Extra-grafiikka › Ultra-savut palauttaa entisen (60 m, täysi määrä).
+  lähestyttäessä (28 m → täysi 18 m, 80 % entisestä) ja piirretään kevyesti; Tarkat säädöt › Ultra-savut palauttaa entisen (60 m, täysi määrä).
   Soihtujen ja tulinuolten liekit osoittavat aina ylöspäin.
-- **v2.41 optimoinnit** (Grafiikka › Suorituskyky; ulkoasu ennallaan, Ultra lähes täysin):
+- **v2.41 optimoinnit** (Tarkat säädöt › Kevennykset; ulkoasu ennallaan, Ultra lähes täysin):
   - **Kaukaiset puut kevyemmin** (`treeLod`): koivut, männyt ja aarnipuut kaukana ilman ohuita oksia ja rungon taivutusjakoja (muoto ja värit samat).
     Etäisyys esiasetuksen mukaan: Low/Low+ 60 m, Medium- 70, Medium 80, Medium+/High 100, High+ 120, Ultra 140 m; Pois = aina täysi malli.
   - **Varjojen optimointi** (`shOpt`, oletus päällä): varjoon piirretään vain varjoalueella olevat puut ja kivet (ennen kokonaiset 70 m ruudut);
@@ -877,7 +877,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Suorituskykytestin aikana (ei tulosruudussa) yläreunassa kerrotaan, että testi on heikompia koneita varten ja grafiikan voi nostaa itse (Asetukset › Grafiikka).
 - Näppäinlistassa myös kaikki kiinteät näppäimet (I, Q repussa, Enter, ohitus, DEV-näppäimet).
 - Asetukset › Näppäimet: "Näytä kaikki toiminnot" avaa listan kaikista näppäin- ja hiiritoiminnoista tilanteittain (oletusnäppäimet, vaihdettu näkyy "nyt: X").
-- Tulinuolten valo kuuluu High+- ja Ultra-esiasetuksiin. Erittäin tarkat varjot (3 tasoa) valitaan erikseen Grafiikka › Varjot (punainen = raskain, päällä "!").
+- Tulinuolten valo kuuluu High+- ja Ultra-esiasetuksiin. Erittäin tarkat varjot (3 tasoa) valitaan erikseen Tarkat säädöt › Varjot (punainen = raskain, päällä "!").
 - Valikon partikkelit ja animaatiot pysähtyvät pelin ajaksi ja häivyttyvät esiin valikossa (asetus: älä pysäytä).
 - Shift pohjassa: esinetiedot näkyvät heti osoittimen alla olevasta esineestä.
 - Jousi käteen / lataus: hotbarin yläpuolella käytössä oleva nuoli ja määrä (tai "Ei nuolia").
@@ -909,7 +909,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **v3.02 Villikaura:** poimittava kasvi niityillä ja koivulehdoissa (2–3 kpl, uusiutuu 10 min). Risottoon ja puuroon.
 - **v3.02 Rakennusvalikon tietoikkuna:** kun hiiri on saman rakennusosan päällä 2 s, valikon vasemmalle puolelle aukeaa ikkuna: pyörivä 3D-kuva, nimi, hinta, kestävyys,
   ominaisuudet ja avattava "Miten toimii?" -selostus. Kortissa näkyy myös tasovaatimus (esim. keittopatanuotio taso 10).
-- **v3.02 Korkeat ruohotupsut:** High+ ja Ultra (asetus Grafiikka › Korkeat ruohotupsut): pitkää ruohoa kasoissa niityillä, koivulehdoissa ja metsänreunoilla, huojuu tuulessa.
+- **v3.02 Korkeat ruohotupsut:** High+ ja Ultra (asetus Tarkat säädöt › Luonto › Korkeat ruohotupsut): pitkää ruohoa kasoissa niityillä, koivulehdoissa ja metsänreunoilla, huojuu tuulessa.
 - **v3.02 Vinkit:** jokainen vinkki näytetään pelaajalle kerran kaikkien maailmojen yli (uusi pelaaja saa kaikki ensimmäisessä maailmassaan); toistuvat vain, kun alun opastus
   on laitettu erikseen päälle eikä sitä ohiteta. Puukon pihkavinkki on lyhyt ja ohjaa esineen tietoihin repussa.
 - **v3.02 Äänet:** pihkan tippuminen kulhoon kuuluu hiljaa aivan läheltä (6 m). Pihkankeräyksen äänet ovat `sounds/extra/raw/pihka/`.
@@ -1132,7 +1132,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Onkivapa:** kärki taipuu kalan vetäessä, koukku kärjessä; vavoissa korkkikahva, kela ja renkaat, onki on yksinkertainen.
 - **Valikot:** rakennusvalikkoon Säilytys, Ruoanlaitto, Viljely ja kalastus; valmistukseen Nuolet, Pataruoat, Kalastus, Viljely. Haku löytää myös kategoriat ja yleissanat
   (esim. kilpi, kala, keitto, kirves, siemen, valo, ruoka, ase, työkalu, juoma, tuli, säilytys, ovi, katto, puolustus, metalli). Nimiosumat ensin.
-- **Extra-grafiikka:** napit Kevyin (kaikki pois) ja Vaativin (kaikki raskaimmilleen + automaattisäätö pois; varmistus ensimmäisellä kerralla). Intron varjot eivät välky.
+- **Tarkat säädöt › Raskaat lisät:** napit Kaikki pois ja Kaikki raskaimmilleen (samalla + automaattisäätö pois; varmistus ensimmäisellä kerralla). Intron varjot eivät välky.
 - **Olkahihna:** kun selässä on kilpi, jousi tai työkalu – vasemmalta olalta oikealle lantiolle; puukilpi vaalea, muut tumma, rautakilpi nahka + metallisolki.
 - **Ohjeet ja vihjeet (Asetukset › Ohjaus):** 1 ohjetekstit (valikkojen selitykset + kertavinkit), 2 näppäinvihjeet (Sulje/Päävalikko, rakentamisen näppäimet, B-vihje, jousi),
   3 kaikki toimintovihjeet (E-kehotteet). Ylempi porras piilottaa myös alemmat; piilotus kysyy varmistuksen (2 punainen, 3 "Oletko IHAN varma?").
@@ -1250,7 +1250,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Metsissä (kuusikko, koivikko, kangas, Aarnimetsä) aina, muualla puiden luona osassa alueista; ei merellä, nummella eikä huipuilla. 80 % kirkkaista päivistä, kohtalainen tuuli ei estä.
 - **Pimeässä kirkkaampi:** mitä tiheämpi puusto 12 m säteellä (ja Aarnimetsässä), sitä voimakkaampi valo (enintään noin 2×).
 - Vain maan tasolla (häviää 14–30 m korkeudessa); DEV-lennossa näkyy aina ja piirtomatka kasvaa lentokorkeuden verran.
-- Asetus Grafiikka › Metsän valopylväät: päällä esiasetuksissa Medium … Ultra (oletus päällä).
+- Asetus Tarkat säädöt › Valo › Metsän valopylväät: päällä esiasetuksissa Medium … Ultra (oletus päällä).
 
 ## v4.24 – Poistu sulkee oikeasti sovelluksena
 - Selain sulkee pelin välilehden itse vain, jos välilehdellä ei ole aiempaa historiaa (Uusi välilehti -sivukin lasketaan). Muuten näkyy sulkuruutu.
@@ -1280,7 +1280,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Harvinainen tunnelma koivulehdoissa: kirkkaana ja tyynenä päivänä, kun aurinko on noin 25–65 asteen korkeudella (kirkkaimmillaan 45 asteessa), puiden latvojen reunoilta ja oksien väleistä laskeutuu läpikuultavia kellertäviä valopylväitä vinosti auringon suunnasta maahan.
 - Valoa on vain yhdessä kohdassa kerrallaan, noin kymmenessä puussa: voimakkaimmin lehdon keskellä, ja se hiipuu reunoille. Jokaisella kartalla on muutama tällainen lehto, ja ilmiö näkyy vain osana päivistä.
 - Säteet kirkastuvat ja levenevät, kun katsot vastavaloon. Läheltä ja kaukaa katsottuna ne häipyvät.
-- Asetus: Grafiikka › Metsän valopylväät. Oletuksena päällä High-, High+- ja Ultra-esiasetuksilla. Kevyt: yksi piirto.
+- Asetus: Tarkat säädöt › Valo › Metsän valopylväät. Oletuksena päällä High-, High+- ja Ultra-esiasetuksilla. Kevyt: yksi piirto.
 
 ## v4.19 – hiljaisuus veden alla, valaat
 - Kun kamera menee veden alle, musiikki häipyy pois eikä veden alla ala uutta kappaletta. Tunnelmaäänet, valaat ja ääniefektit kuuluvat edelleen.
@@ -1735,7 +1735,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Perusasetukset Megan kanssa (v4.77):** Hiukkaset, Usva, Pilvet, Valonsäteet, Ruoho ja Yksityiskohdat säätävät myös Gigan omia efektejä ja kasveja.
 - **Keskitalven juhla (v4.77, 20.12.–6.1.):** lumisade päävalikossa ja koristeltu kuusi lähellä aloituspaikkaa. Vain koriste.
 - **Naishahmon äänet (v4.77):** luonnollisemmat, ilman robottimaisuutta.
-- **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Mega-sivulla tasokorttien alla: liukusäädin Pois (oletus), Hyvin vähän, Vähän, Jonkin verran, Paljon, Hyvin paljon, Suurin (v4.79: nimi kertoo optimoinnin määrän, palkit kuvan tarkkuuden ja pelin nopeuden) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteesta Jonkin verran ylöspäin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
+- **Lisäoptimointi (v4.76, tietokoneelle v4.77, 7 astetta v4.78):** Grafiikka-sivulla ulkoasukorttien alla: liukusäädin Pois (oletus), Hyvin vähän, Vähän, Jonkin verran, Paljon, Hyvin paljon, Suurin (v4.79: nimi kertoo optimoinnin määrän, palkit kuvan tarkkuuden ja pelin nopeuden) sekä oma aste kuvan tarkkuudelle, etäisyyksille, kasveille, hiukkasille ja varjoille. Mikään tehoste ei sammu kokonaan. *Etsi sopiva* hakee asteen pelin aikana. Alhainen esiasetus keventää lisäksi hieman. Puhelimessa asteesta Jonkin verran ylöspäin 30 kuvaa sekunnissa. Muuttaa vain kuvaa.
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
 - **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
 - **Grafiikka-asetukset (v4.81):** kaksi sivua. **Grafiikka:** esiasetus, ulkoasu, lisäoptimointi, rasitusmittari ja tärkeimmät: Kuvan tarkkuus, Mallien tarkkuus, Pintojen tarkkuus, Näkyvyys, Varjot, Ruoho, Animaatiot, Automaattinen säätö, Ei optimointia, FPS-näyttö. **Tarkat säädöt:** kaikki muut 11 osiossa ja haku. Vanhemmissa kohdissa mainitut Extra-grafiikan asetukset ovat nyt Tarkat säädöt -sivulla. **Rasitusmittari (v4.79):** 0–100 %, vasen reuna = kevyimmät mahdolliset asetukset, oikea reuna = kaikki raskaimmillaan. Jokainen kuvaan vaikuttava asetus, Mega/Giga, Lisäoptimointi, kuvaefektit ja näytön koko ovat mukana. Mittari liikkuu heti, kun säädintä vetää.
@@ -1758,7 +1758,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Giga-grafiikka puhelimella (v4.71):** maailma tarkentuu lähimmästä kauimpaan vähän kerrallaan; tavallinen malli näkyy, kunnes tarkka on valmis.
 - **Häikäisy (v4.71):** 1,5 × vahvempi, ja syttyy heti, kun astut varjosta aurinkoon tai käännyt kohti aurinkoa. Puun tai seinän takana oleva aurinko ei häikäise. Väliä vähintään 3,5 s.
 - **Intro (v4.71):** kamera kaartaa pehmeästi hahmon taakse horisontti suorassa (3 s). Pidempi ja pehmeämmin hidastuva syöksy, kamera laskeutuu ohuiden usvakerrosten läpi, 3D-pilvet kaikilla esiasetuksilla.
-  Grafiikka › Intro: *Käytä 2D-pilviä intron alussa*, *Intron usva ja pilvikerrokset pois* (oletus pois, eivät kuulu esiasetuksiin).
+  Tarkat säädöt › Alkukuva ja valikko: *Käytä 2D-pilviä intron alussa*, *Intron usva ja pilvikerrokset pois* (oletus pois, eivät kuulu esiasetuksiin).
 - **Suolammet** syntyvät nyt oikein (ruutana, suonsilmä, suutari); isoista soisista järvistä saa myös suokaloja. Kalastuksen tilastot: `docs/testit/KALASTUS_SIMULAATIO.md`.
 
 ## v3.11–v3.12 – intron pilvet
