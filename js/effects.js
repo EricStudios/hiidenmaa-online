@@ -81,11 +81,13 @@ function bleed(x,y,z,kind,size,dmg,dun,hx,hz,kb){if(typeof gfiHit==='function')g
 // Haava: tummanpunainen läikkä mobin pintaan (enint. 6), häviää ruumiin mukana.
 const _wGeo=new THREE.BoxGeometry(1,1,1),_wMat=new THREE.MeshStandardMaterial({color:0x3a0505,roughness:.6,metalness:.05}),_wSap=new THREE.MeshStandardMaterial({color:0x223812,roughness:.5});
 function addWound(m,force){if(!(+(SET.blood??1))||(m.wounds|0)>=(force?11:6))return null;const kind=bleedKind(m.type);if(kind!=='blood'&&kind!=='sap')return null;
-  const ms=[];m.f.g.traverse(o=>{if(o.isMesh&&o.geometry&&!o.userData.wound&&!(m.fireFx&&isChildOf(o,m.fireFx))&&o.material&&o.material.isMeshStandardMaterial)ms.push(o);});if(!ms.length)return null;
-  const o=ms[Math.random()*ms.length|0];if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,ax=Math.random()*3|0,sg=Math.random()<.5?-1:1;
-  const p=new THREE.Vector3(lerp(b.min.x,b.max.x,.2+Math.random()*.6),lerp(b.min.y,b.max.y,.2+Math.random()*.6),lerp(b.min.z,b.max.z,.2+Math.random()*.6));p.setComponent(ax,sg>0?b.max.getComponent(ax):b.min.getComponent(ax));
+  const ms=[];m.f.g.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.userData.sk!==2/* v4.84 Gigan piilotettu osa on tyhjä → haava NaN-paikkaan (KORJAUKSET 343) */&&!o.userData.wound&&!(m.fireFx&&isChildOf(o,m.fireFx))&&o.material&&o.material.isMeshStandardMaterial)ms.push(o);});if(!ms.length)return null;
+  const o=ms[Math.random()*ms.length|0];if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,sk=o.geometry.userData.sk===1?woundSpot(o.geometry):null,ax=sk?sk.ax:Math.random()*3|0,sg=Math.random()<.5?-1:1;
+  const p=new THREE.Vector3(lerp(b.min.x,b.max.x,.2+Math.random()*.6),lerp(b.min.y,b.max.y,.2+Math.random()*.6),lerp(b.min.z,b.max.z,.2+Math.random()*.6));if(sk)p.copy(sk.p);else p.setComponent(ax,sg>0?b.max.getComponent(ax):b.min.getComponent(ax));
   const ws=o.getWorldScale(new THREE.Vector3()),sz=(.05+Math.random()*.06)*(m.def.r>.9?1.6:1);const w=new THREE.Mesh(_wGeo,kind==='sap'?_wSap:_wMat);w.userData.wound=1;
   w.scale.set(sz/ws.x,sz/ws.y,sz/ws.z);w.scale.setComponent(ax,.012/ws.getComponent(ax));w.position.copy(p);w.userData.ax=ax;o.add(w);m.wounds=(m.wounds|0)+1;return w;}
+/* v4.84 Gigan muotoiltu malli: haava oikeaan pinnan kohtaan (ei laatikon reunaan ilmaan eikä karvan kärkeen) */
+function woundSpot(g){const q=g.attributes.position,n=g.attributes.normal,h=g.attributes.mgS;let i=0;for(let k=0;k<24;k++){i=Math.random()*q.count|0;if(!h||!h.array[i*4+3])break;}const N=[n.getX(i),n.getY(i),n.getZ(i)].map(Math.abs);return {p:new THREE.Vector3(q.getX(i),q.getY(i),q.getZ(i)),ax:N[0]>=N[1]&&N[0]>=N[2]?0:N[1]>=N[2]?1:2};}
 function isChildOf(o,p){for(let a=o;a;a=a.parent)if(a===p)return true;return false;}
 
 /* ---------------- SAVU (kohta 36) ---------------- */
