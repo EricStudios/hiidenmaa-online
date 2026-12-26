@@ -1253,6 +1253,26 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.84 = m0.42 (26.12.) – Gigan karvat ja kaulat luonnollisiksi, neljä uutta pomoa
+Käyttäjä: "kun eläimet tai hirviö kääntää kehon osaa niin tulee rumia elementtejä: pitkät karvat nousee pystyyn, selässä piikki … tee gigassa bosseille luontevammat uudistetut ulkonäöt, vain hieman nykyisen ulkonäön vaikutteella".
+- **Kaula taipuu** (`skNeck`): ennen koko kaula kääntyi jäykkänä ja tyvi nousi selästä kyttyräksi. Nyt tyvi pysyy rungossa ja kaula kaartuu.
+- **Karvat ja riekaleet roikkuvat** (`mgS` + `SK_HANG`): säikeen kärki putoaa alaspäin, vaikka raaja nousee. Turkki on siloisempi ja karjun harjas matalampi (KORJAUKSET 341).
+- **Pomot muotoiltu kokonaan uudelleen** (`js/gigaboss.js`, KORJAUKSET 342): Kalmanvartija = vuoresta noussut kivijätti riimupaasineen, Jäätär = pakkasen kuningatar huurrehiuksineen ja jääpuikkokruunuineen, Kalmaherra = kuivunut kuningas sarvineen, turkishartioineen ja ruostuneine miekkoineen, Aarnihirviö = juurista kasvanut metsän vanhin. Vanhasta jäävät silmät, hehkun syke ja teemavärit. Kovareunaiset hohtopallot pois, aavekallojen tilalla oikeat kallot.
+- 84 000–107 000 kolmiota pomoa kohti tietokoneella, puhelimessa karkeampi ruutu (`ph`). Osumat, iskut ja nopeudet ennallaan.
+- **Haava ei enää mene rikki** (KORJAUKSET 343): vika oli Gigassa jo aiemmin.
+- Testit: `tools/mallitesti.mjs` uudet osat `kaula` ja `pomot`. `vaihtotesti` ohittaa malliin jäävän käyttämättömän kuviotiedon `mgK`.
+- Testitulokset lopullisella pelikoodilla: tarkistus, osatesti, puhdastesti, mallitesti (myös puhelin), vaihtotesti, megatest, zfight, kriittinen, full157, asetustesti, nettest, netfps (myös Giga ja molemmat suunnat), bktest ja nettauko kunnossa. `netfps` GIGA=2 SUUNTA=2: vedenläiskytys jäi kerran neljästä näkymättä ajoituksen takia. `seedtest`: vanha tunnettu huomio (kartta 1, siemen 777777). Nopeutta ei mitattu oikealla puhelimella.
+
+### v4.83 = m0.41 (26.12.) – Grafiikka-asetukset selkeiksi, Gigan tarkat mallit puhelimeen
+Käyttäjä: "grafiikan asetukset vieläkin hyvin epäselvät, tee paremmat … katso että kaikki haluamani pelissä ja puhelinversiolla".
+- **Grafiikka-sivu neljänä kohtana:** 1 Laatu (esiasetus, selitys, omat muutokset, rasitus), 2 Ulkoasu (kortit), 3 Sujuvuus (`SMO`), 4 Säädä itse (`stepRow`-säätimet: vasen kevyin, oikea hienoin, viiva radalla = esiasetuksen arvo).
+- **Yksi asia yhdessä kohdassa:** Sujuvuus korvaa kytkimet Automaattinen säätö ja Ei optimointia. Korjasi samalla High–Ultran säädön (KORJAUKSET 339).
+- **"Custom" pois:** lähin esiasetus ja muutokset nimeltä (`presetNear`), esim. "High + 2 omaa", ja nappi, joka palauttaa esiasetuksen.
+- **Tarkat säädöt:** osiot aiheittain kahdessa sarakkeessa (`SET_GRP`), muutettujen määrä osion otsikossa, väripallojen selitys, sivu avautuu aina ylhäältä. Giga ja kuvaefektit kaikki päälle / pois on nyt täällä.
+- **Puhelin:** Gigan tarkat esineet, leirit, portit, riimukivet, haarniskat ja vaatteet mukaan kevennettyinä (`mgLite`, KORJAUKSET 340).
+- **Toivelista käyty läpi puhelintilassa käynnissä olevassa pelissä:** vasara, realistiset animaatiot ja kuolema, tarkat mallit, portin renkaat, tähtitaivaat, usva, lumi, ulottuvuuden valot, musta lataus, vedenalainen sumu, mallien tarkkuus ja lisäoptimointi.
+- **Testit lopullisella koodilla:** tarkistus, asetustesti (uusi: oikeat painallukset hiirellä ja sormella), nettest, netfps (myös Giga ja molemmat suunnat), bktest, nettauko, puhdastesti, mallitesti (myös puhelin), vaihtotesti, full157 (6 karttaa), osatesti, kriittinen (13 osaa), megatest ja zfight kunnossa. `seedtest`: vanha tunnettu huomio (kartta 1, siemen 777777, rune3 varapaikassa). Nopeutta ei mitattu oikealla puhelimella.
+
 ### v4.82 = m0.40 (26.12.) – Esiasetusliukurin animaatiot paikalleen, asetusten tarkistus
 Käyttäjä: "preset sliderissä animaatiot väärässä kohdassa, tarkista pikaisesti asetusten toimivuus ja ajankohtaisuus".
 - **Liukuri:** hiukkaset, nuppi ja tason nimi samaan kohtaan tietokoneella ja puhelimessa (`pvPos`, KORJAUKSET 338). Kaikkien liukureiden nuppi keskelle.

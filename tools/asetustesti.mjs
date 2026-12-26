@@ -1,0 +1,22 @@
+// v4.83 asetussivu oikeilla painalluksilla: jokainen kohta hiirellä ja puhelintilassa sormella. Palvelin portissa 8977.
+// Käyttö: THREE=…/three.min.js PW=…/playwright/index.mjs node tools/asetustesti.mjs   (tulostaa ASETUSTESTI OK)
+const {chromium}=await import(process.env.PW||'playwright');let paha=0;
+async function boot(w,h,mob){const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),q=await(await b.newContext({viewport:{width:w,height:h},...(mob?{isMobile:true,hasTouch:true}:{})})).newPage();q.E=[];q.on('pageerror',e=>q.E.push(e.stack.slice(0,400)));
+ await q.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};});await q.route('**/three.min.js',r=>r.fulfill({path:process.env.THREE,contentType:'application/javascript'}));await q.route('**/fonts.googleapis.com/**',r=>r.abort());await q.goto('http://localhost:8977/index.html');await q.waitForFunction('window.__game',null,{timeout:120000});
+ await q.evaluate(()=>{applyPreset(3);SET.noAuto=false;applyGfx();for(const i of ['loadScr','splash','mobGate']){const l=document.getElementById(i);if(l)l.remove();}});q.b=b;return q;}
+async function aja(mob){const q=await boot(mob?844:1280,mob?390:800,mob),e=[],W=n=>new Promise(r=>setTimeout(r,n));
+await q.evaluate(()=>{setMenuView('settings');openSettings('gfx');});await W(400);
+const vie=s=>q.evaluate(s=>{document.querySelector(s).scrollIntoView({block:'center'});},s);
+const kohta=async(s,f=.5)=>{await vie(s);await W(120);const r=await q.evaluate(([s,f])=>{const b=document.querySelector(s).getBoundingClientRect(),x=b.left+b.width*f,y=b.top+b.height/2,h=document.elementFromPoint(x,y);return {x,y,osuu:!!(h&&h.closest(s)),b:[b.left,b.right,innerWidth]};},[s,f]);if(!r.osuu)e.push('peitossa '+s);return r;};
+const paina=async(s,f=.5)=>{const r=await kohta(s,f);if(mob)await q.touchscreen.tap(r.x,r.y);else await q.mouse.click(r.x,r.y);await W(250);};
+const G=f=>q.evaluate(f);
+for(const [k,n] of [['auto','auto'],['norm','norm'],['auto','auto']]){await paina(`[data-smo="${k}"]`);if(await G(()=>smoNow())!==n)e.push('sujuvuus '+k);}
+await paina('[data-smo="max"]');if(await G(()=>document.querySelector('#keyDlg').hidden))e.push('paras kuva ei kysy');await G(()=>{[...document.querySelectorAll('#keyDlg button')].find(b=>/Vahvista/.test(b.textContent)).click();});await W(300);if(await G(()=>smoNow())!=='max')e.push('paras kuva');await paina('[data-smo="norm"]');if(await G(()=>smoNow())!=='norm')e.push('takaisin');
+for(const k of await G(()=>Object.keys(STEP))){const n=await G(`STEP['${k}'].length`);for(const i of [0,n-1]){await paina('#s_'+k,i?.998:.002);const v=await G(`[String(SET['${k}']),String(STEP['${k}'][${i}][0]),document.querySelector('#stv_${k}').textContent===STEP['${k}'][${i}][1]].join()`);const [a,b,c]=v.split(',');if(a!==b||c!=='true')e.push('säädin '+k+' '+v);}}
+const near=await G(()=>document.querySelector('.preChg')?document.querySelector('.preChg').textContent:'');if(!near)e.push('omat muutokset ei näy');await paina('#bPreBack');if(await G(()=>presetNear().ch.length))e.push('palautus');
+for(let i=0;i<8;i++){await paina('#sPreset',i/7*.996+.002);if(await G(()=>presetIdx())!==i&&await G(()=>presetNear().i)!==i)e.push('laatu '+i);}
+for(const l of [1,2,0]){await paina(`[data-lv="${l}"]`);await W(300);if(await G(()=>mgmLvl())!==l)e.push('ulkoasu '+l);if(l===2){await paina('#sMgOpt',.5);if(await G(()=>mgOpSet())!==3)e.push('lisäoptimointi '+await G(()=>mgOpSet()));}}
+await paina('#bFine');if(await G(()=>setTab)!=='xgfx')e.push('tarkat säädöt');
+const osiot=await G(()=>[...document.querySelectorAll('.setFolds .mgSec[data-sf]')].map(x=>x.dataset.sf));for(const s of osiot){await paina(`[data-sf="${s}"] .mgSecB`,.15);const r=await G(`(()=>{const c=document.querySelector('[data-sf="${s}"] .mgSecC');const B=document.querySelector('#setBody').getBoundingClientRect();const y=[...c.querySelectorAll('*')].filter(x=>x.getBoundingClientRect().right>B.right+2&&!x.closest('.pfTip')).length;return [c.hidden,y,c.querySelectorAll('.setRow').length].join();})()`);if(r.startsWith('true')||r.split(',')[1]!=='0'||r.endsWith(',0'))e.push('osio '+s+' '+r);await paina(`[data-sf="${s}"] .mgSecB`,.15);}
+e.push(...q.E);if(e.length)paha++;console.log(mob?'puhelin':'tietokone',osiot.length+' osiota',e.length?'VIRHE '+e.join('; '):'ok');await q.b.close();}
+await Promise.all([aja(0),aja(1)]);console.log(paha?'ASETUSTESTI VIRHE':'ASETUSTESTI OK');process.exit(paha?1:0);

@@ -1,5 +1,5 @@
 /* Hiidenmaa – gigaarmor.js (v4.76)
-   GIGAN HAARNISKAT (SET.gigaObj, ei puhelimessa): jokaisella haarniskan osalla oma tarkka malli. models.js buildArmorBase merkitsee osan (geometry.userData.goA = [osa, tyyli, …mitat]),
+   GIGAN HAARNISKAT (SET.gigaObj; puhelimessa samat mallit kevennettynä, mgLite): jokaisella haarniskan osalla oma tarkka malli. models.js buildArmorBase merkitsee osan (geometry.userData.goA = [osa, tyyli, …mitat]),
    goRefine (megaobj.js) vaihtaa muodon tähän ja mgRestore palauttaa tavallisen. Materiaalit, värit ja paikat ovat pelin omat.
    Tyylit: lt nahka, be karhuntalja, cu kupari (suomupanssari), fe rauta (levy ja rengasverho), hi Hiiden panssari (lohkottu kivi, jonka raoista hohtaa valo).
    VAIN ULKONÄKÖ: ei törmäystä, ei suojaa, ei verkkoviestejä. Oma satunnaislähde (mulberry32). */
@@ -133,5 +133,5 @@ const GAR_T={
   tyhja(){return 'tyhja';}};
 
 /* yksi muoto per osa ja mitat (kaikille pelaajille yhteinen) */
-function garRefine(g){const a=g.userData.goA;if(!a||mgPh())return null;const key=a.join('|');if(GAR.C.has(key))return GAR.C.get(key);let r=null;try{const K=garKit(key.length*911+key.charCodeAt(key.length-1)*37+5),f=GAR_T[a[0]],q=f&&f(K,a[1],a.slice(2),g);r=q==='tyhja'?skEmpty(g):q&&q.isBufferGeometry?q:f?K.end():null;if(r&&!r.attributes.position.count&&q!=='tyhja')r=null;}catch(e){console.error('garRefine',key,e);r=null;}
-  if(r)GAR.n++;GAR.C.set(key,r);return r;}
+function garRefine(g){const a=g.userData.goA;if(!a)return null;const key=a.join('|');if(GAR.C.has(key))return GAR.C.get(key);let r=null;try{const K=garKit(key.length*911+key.charCodeAt(key.length-1)*37+5),f=GAR_T[a[0]],q=f&&f(K,a[1],a.slice(2),g);r=q==='tyhja'?skEmpty(g):q&&q.isBufferGeometry?q:f?K.end():null;if(r&&!r.attributes.position.count&&q!=='tyhja')r=null;}catch(e){console.error('garRefine',key,e);r=null;}
+  if(r&&mgPh())r=mgLite(r);if(r)GAR.n++;GAR.C.set(key,r);return r;}

@@ -2048,3 +2048,33 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `getBoundingClientRect` antaa skaalatut pikselit (`zoom:var(--mobK)`), mutta kangas piirretään laatikon omissa pikseleissä. Nimet jaettiin tasavälein tekstien leveyden mukaan, ei tason paikan. Nupin reunus (2 px) puuttui marginaalista.
 - **Ratkaisu:** `pvPos(box)` (settings.js) jakaa mitat skaalauksella, ja nimet ovat kohdissa i/7. Kangas on yhtä tarkka kuin näyttö. Tason vaihtuessa vanhat hiukkaset poistetaan.
 - **Muista:** zoomatun valikon sisällä piirtävä kangas → jaa mitat luvulla `rect.width/offsetWidth`.
+
+## 339. "Automaattinen säätö" ei tehnyt mitään High-tasosta ylöspäin (v4.83)
+- **Oire:** kytkin näytti Päällä, mutta peli ei keventänyt mitään, kun se nyki.
+- **Syy:** High, High+ ja Ultra pitävät säädön osat (`autoRes`, `autoDist`, `autoFx`, `autoQ`) pois. Pelkkä `autoAll` ei riittänyt, ja `noAuto` saattoi lisäksi estää kaiken.
+- **Ratkaisu:** Sujuvuus-valinta `smoSet` (settings.js) asettaa kaikki kerralla: Automaattinen, Tasainen tai Paras kuva.
+- **Muista:** useasta kytkimestä riippuva asia → yksi valinta, joka asettaa ne kaikki.
+
+## 340. Gigan tarkat esineet ja haarniskat puuttuivat puhelimesta (v4.83)
+- **Oire:** leirit, työpisteet, riimukivet, kyltit, portit, arkut, tynnyrit, haarniskat, vaatteet ja jouset olivat puhelimen Gigassa tavallisia malleja. Asiaa ei kerrottu 4.81:n julkaisussa.
+- **Syy:** `goProp` ja `garRefine` palasivat heti, jos `mgPh()`. v4.81:n uudet mallit lisättiin samaan taulukkoon, joten nekin jäivät pois.
+- **Ratkaisu:** samat mallit kevennettynä `mgLite` (megaobj.js): lähekkäiset kärjet yhdistetään, 350 mallin kärjet 1 110 000 → 195 000. Sama näkymä 618 000 → 712 000 kolmiota ja 280 → 288 piirtokutsua.
+- **Muista:** uusi Giga-asia → katso se myös puhelintilassa ennen kuin se merkitään valmiiksi.
+
+## 341. Gigassa karvat nousivat pystyyn ja selkään tuli piikki, kun olento kääntyi (v4.84)
+- **Oire:** kun eläin laski päänsä maahan, selästä nousi kyttyrä tai piikki. Pitkät karvat, sammal ja riekaleet osoittivat ylös, kun raaja nousi.
+- **Syy:** Gigan malli on jaettu osiin, ja jokainen osa kääntyy jäykkänä. Kaulan tyvi on leveä, joten se kääntyi ulos rungosta. Karvat olivat osa samaa jäykkää palaa.
+- **Ratkaisu:** `skNeck` (megamobs.js) taivuttaa kaulan kärjet vähitellen tyvestä päähän, laskenta vain kulman muuttuessa. Jokaisella karvalla on tieto juuresta (`mgS`: suunta ja pehmeys), ja varjostin `SK_HANG` (mega.js) kääntää sen alaspäin.
+- **Muista:** uusi pitkä säie → `K.tb(…,{so:0–1})`; kangas → `K.hr` negatiivisella pehmeydellä. Osaa käännettäessä myös `mgS` käännetään (`skBake`), muuten karvat venyvät. Kaulan kopio vapautetaan (`skNeckOff`, myös `mobRemove`).
+
+## 342. Pomon uusi osa ilman pohjamallia putosi ikuisesti (v4.84)
+- **Oire:** kuollut Kalmanvartija ja Aarnihirviö eivät maatuneet ennen 40 sekunnin varmistusta.
+- **Syy:** kuoleman putoavat osat mitataan alkuperäisestä mallista (`MG_BACK`). Uudella lantio-osalla pohja oli tyhjä, joten sillä ei ollut alareunaa, joka osuu maahan.
+- **Ratkaisu:** lisäosalla on laatikkopohja `sbHip`, osumat pois (`raycast`), poisto `skOff`:ssa.
+- **Muista:** `skBossPlan` piilottaa kaikki vanhat osat paitsi `sbKeep`. Uusi osa tarvitsee isännän samasta nivelestä. `skSm(a,b,x)` ei toimi laskevana (a > b) → `sbSm`. Kahden kuviokerroksen raja samassa pinnassa näkyy viivoina, jos kerrosnumerot ovat kaukana toisistaan (17 ↔ 3).
+
+## 343. Haava meni NaN-paikkaan Gigassa (v4.84)
+- **Oire:** noin joka kolmas pomon kuolema jäi kesken varmistukseen asti, yksi osa katosi. Koski kaikkia Gigan olentoja jo ennen.
+- **Syy:** `addWound` arpoi olennon osan, ja Gigassa piilotettu vanha osa on tyhjä. Tyhjän mallin rajat ovat äärettömät → paikka NaN → koko nivelen mitat NaN.
+- **Ratkaisu:** tyhjä osa (`userData.sk===2`) ohitetaan, ja muotoillussa mallissa haava asetetaan oikeaan pinnan kohtaan `woundSpot`.
+- **Muista:** olennon osia läpi käyvä koodi ohittaa `geometry.userData.sk===2` -osat.
