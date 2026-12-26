@@ -1253,6 +1253,12 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.82 = m0.40 (26.12.) – Esiasetusliukurin animaatiot paikalleen, asetusten tarkistus
+Käyttäjä: "preset sliderissä animaatiot väärässä kohdassa, tarkista pikaisesti asetusten toimivuus ja ajankohtaisuus".
+- **Liukuri:** hiukkaset, nuppi ja tason nimi samaan kohtaan tietokoneella ja puhelimessa (`pvPos`, KORJAUKSET 338). Kaikkien liukureiden nuppi keskelle.
+- **Toimivuus:** jokainen Grafiikka- ja Tarkat säädöt -sivun valinta muuttaa asetusta, ja kaikki 8 esiasetusta näkyvät valinnoissa oikein. Selitteiden tasot (esim. "High+ ja Ultra") vastaavat esiasetuksia.
+- **Tekstit ajan tasalle:** esiasetuksen selite kertoo, mitä se ei muuta; profiilin selite: ulkoasun taso vaihtuu vain korteista; metrirajoissa näkyy Mallien tarkkuuden kerroin (`mdN`); vanhat Extra-grafiikan polut ja nappien nimet korjattu (myös OMINAISUUDET).
+
 ### v4.81 = m0.39, iso versio 4.0 (25.12.) – Gigan animaatiot ja mallit, yöt, lumi, lataukset, asetukset uusiksi
 Käyttäjä: "iso päivitys". Valinnat kysyttiin ennen työtä: vasara tiukasti vyölenkissä, kolme animaatiotyyliä (oletus realistinen), lataus kunnes on valmista, kaikki yhteen PR:ään.
 - **Animaatiot (`js/gigaanim.js`):** `SET.anim` auto / off / soft / real / film (`AN_N`). Lisäys pelin oman asennon päälle juuri ennen piirtoa (`anPose`) ja pois heti sen jälkeen (`anRest`), joten osumat, törmäykset ja verkko eivät näe sitä. Sama koodi omalle hahmolle, muille pelaajille ja olennoille; jokainen näkee oman valintansa.
