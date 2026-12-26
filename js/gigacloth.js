@@ -1,5 +1,5 @@
 /* Hiidenmaa – gigacloth.js (v4.76)
-   GIGAN KANKAAT JA ESINEET (SET.gigaObj, ei puhelimessa): lisää osia gigaarmor.js:n GAR_T-listaan. Pelaajan vaatteissa laskokset syntyvät siellä, missä kangas oikeasti kerääntyy:
+   GIGAN KANKAAT JA ESINEET (SET.gigaObj; puhelimessa kevennettynä): lisää osia gigaarmor.js:n GAR_T-listaan. Pelaajan vaatteissa laskokset syntyvät siellä, missä kangas oikeasti kerääntyy:
    vyön ympärillä poimut, vyötäröllä vaakarypyt, kainaloista säteittäin vetävät laskokset, kyynärtaipeessa ja polvessa nippu ryppyjä. Villassa karvatupsut, saappaissa pohja, varressa hihnat.
    Esineet: sorvattu kulho ja väreilevä vesi, nahkakantinen kirja (lehdet erottuvat), kolmesta säikeestä kierretty naruvyyhti, oksainen nuija, soihdun käärityt rievut, kilven laudat, kahva ja hihna.
    VAIN ULKONÄKÖ: samat paikat ja päämitat kuin tavallisessa mallissa; laskos painuu enimmäkseen sisään, joten haarniska ei mene läpi. Kerrokset (K.ly): 7 kangas, 9 karva, 10 nahka, 14 neule, 16 köysi, 6 puu. */

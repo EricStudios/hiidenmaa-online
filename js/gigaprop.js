@@ -1,7 +1,7 @@
 /* Hiidenmaa – gigaprop.js (v4.76)
    GIGAN TARKAT ESINEET (SET.gigaObj): arkut, hautakirstut, tynnyrit ja roskakori lauta laudalta sekä rakennusosien seinät, lattiat ja ovet oikeina lautoina ja lohkoina
    (goRelief: urat veistetty sisäänpäin, pinta ei nouse mitoista). megaobj.js goRefine kutsuu goProp/goRelief, materiaalit pysyvät pelin omina.
-   VAIN ULKONÄKÖ: ei törmäystä, ei säteitä; kannet, sisältö ja lukot toimivat kuten ennen. Puhelimessa kevyemmät mallit (mgPh). Oma satunnaislähde (mulberry32). */
+   VAIN ULKONÄKÖ: ei törmäystä, ei säteitä; kannet, sisältö ja lukot toimivat kuten ennen. Puhelimessa samat mallit kevennettynä (mgLite, v4.83). Oma satunnaislähde (mulberry32). */
 'use strict';
 const GQ={C:new Map(),n:0};
 
@@ -104,7 +104,7 @@ const GQ_T={dBody0:K=>gqBarrel(K,0),dBody1:K=>gqBarrel(K,1),dBody2:K=>gqBarrel(K
   pBody:K=>GQ_BA.body(K,16,GQ_L.p,.955,.035),pH0:K=>{GQ_BA.hoop(K,GQ_L.p,.07,.05,2);GQ_BA.hoop(K,GQ_L.p,.25,.055,2);},pH1:K=>{GQ_BA.hoop(K,GQ_L.p,.93,.05,2);GQ_BA.hoop(K,GQ_L.p,.75,.055,2);}};
 /* osan oma keskikohta mallissa (kappaleen position.y) */
 const GQ_Y={dBody0:.5,dBody1:.5,dBody2:.5,dH0:.22,dH1:.78,pBody:.5,pH0:.18,pH1:.82};
-function goProp(o){const g=o.geometry,u=g.userData;if(mgPh()||!u||!u.goB&&!u.pk)return undefined;const m=o.material,key=u.goB&&(u.goD?u.goB+u.goD.map(v=>v.toFixed(3)):u.goH?u.goB+u.goH.toFixed(2):u.goB)||GM_PK[u.pk]&&u.pk+'|'+m.uuid||u.pk+'|'+(m===_chW?'W':m===_chIron?'I':m===_chS?'S':m===_chS2?'T':'');if(GQ.C.has(key))return GQ.C.get(key);let r;try{const K=gqKit(u.goD?Math.round((u.goD[0]*913+u.goD[1]*7717+u.goD[2]*331)*10):key.length*613+7);if(u.goB==='tyhja'){r=skEmpty(g);}else if(u.goB){if(GQ_T[u.goB]){GQ_T[u.goB](K,u.goH,u.goD);r=K.end();r.translate(0,-(GQ_Y[u.goB]||0),0);if(/Body/.test(u.goB))r.userData.mgV=1;if(u.goB==='peite'||u.goB==='tyyny')r.setAttribute('mgL',new THREE.BufferAttribute(new Float32Array(r.attributes.position.count).fill(7),1));   /* kangas, ei puu */r.computeBoundingSphere();}}
+function goProp(o){const g=o.geometry,u=g.userData;if(!u||!u.goB&&!u.pk)return undefined;const m=o.material,key=u.goB&&(u.goD?u.goB+u.goD.map(v=>v.toFixed(3)):u.goH?u.goB+u.goH.toFixed(2):u.goB)||GM_PK[u.pk]&&u.pk+'|'+m.uuid||u.pk+'|'+(m===_chW?'W':m===_chIron?'I':m===_chS?'S':m===_chS2?'T':'');if(GQ.C.has(key))return GQ.C.get(key);let r;try{const K=gqKit(u.goD?Math.round((u.goD[0]*913+u.goD[1]*7717+u.goD[2]*331)*10):key.length*613+7);if(u.goB==='tyhja'){r=skEmpty(g);}else if(u.goB){if(GQ_T[u.goB]){GQ_T[u.goB](K,u.goH,u.goD);r=K.end();r.translate(0,-(GQ_Y[u.goB]||0),0);if(/Body/.test(u.goB))r.userData.mgV=1;if(u.goB==='peite'||u.goB==='tyyny')r.setAttribute('mgL',new THREE.BufferAttribute(new Float32Array(r.attributes.position.count).fill(7),1));   /* kangas, ei puu */r.computeBoundingSphere();}}
     else{const a=u.pk.split('|'),I=m===_chIron,W=m===_chW,S=m===_chS,T=m===_chS2;let f=null;if(GM_PK[u.pk])f=()=>GM_PK[u.pk](K,m);else if(a[0]==='c'){const [w,h,d]=[+a[2],+a[3],+a[4]],b=a[5]==='b';if(a[1]==='wood'){if(W||I)f=()=>GQ_CH[b?'wb':'wl'](K,W,w,h,d);}else if(S)f=()=>GQ_CH[b?'sb':'sl'](K,true,w,h,d);else if(I&&b)f=()=>GQ_CH.sb(K,false,w,h,d);else if(T&&b)f=()=>GQ_CH.sb2(K,true,w,h,d);}
       else if(a[0]==='sarc'){if(S)f=()=>GQ_CH[a[1]==='b'?'cb':'cl'](K);else if(T)f=()=>GQ_CH[a[1]==='b'?'cb2':'cl2'](K);}if(f){f();r=K.end();}}}catch(e){console.error('goProp',key,e);r=undefined;}
-  GQ.C.set(key,r);return r;}
+  if(r&&mgPh())r=mgLite(r);GQ.C.set(key,r);return r;}

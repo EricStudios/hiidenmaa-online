@@ -2048,3 +2048,15 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `getBoundingClientRect` antaa skaalatut pikselit (`zoom:var(--mobK)`), mutta kangas piirretään laatikon omissa pikseleissä. Nimet jaettiin tasavälein tekstien leveyden mukaan, ei tason paikan. Nupin reunus (2 px) puuttui marginaalista.
 - **Ratkaisu:** `pvPos(box)` (settings.js) jakaa mitat skaalauksella, ja nimet ovat kohdissa i/7. Kangas on yhtä tarkka kuin näyttö. Tason vaihtuessa vanhat hiukkaset poistetaan.
 - **Muista:** zoomatun valikon sisällä piirtävä kangas → jaa mitat luvulla `rect.width/offsetWidth`.
+
+## 339. "Automaattinen säätö" ei tehnyt mitään High-tasosta ylöspäin (v4.83)
+- **Oire:** kytkin näytti Päällä, mutta peli ei keventänyt mitään, kun se nyki.
+- **Syy:** High, High+ ja Ultra pitävät säädön osat (`autoRes`, `autoDist`, `autoFx`, `autoQ`) pois. Pelkkä `autoAll` ei riittänyt, ja `noAuto` saattoi lisäksi estää kaiken.
+- **Ratkaisu:** Sujuvuus-valinta `smoSet` (settings.js) asettaa kaikki kerralla: Automaattinen, Tasainen tai Paras kuva.
+- **Muista:** useasta kytkimestä riippuva asia → yksi valinta, joka asettaa ne kaikki.
+
+## 340. Gigan tarkat esineet ja haarniskat puuttuivat puhelimesta (v4.83)
+- **Oire:** leirit, työpisteet, riimukivet, kyltit, portit, arkut, tynnyrit, haarniskat, vaatteet ja jouset olivat puhelimen Gigassa tavallisia malleja. Asiaa ei kerrottu 4.81:n julkaisussa.
+- **Syy:** `goProp` ja `garRefine` palasivat heti, jos `mgPh()`. v4.81:n uudet mallit lisättiin samaan taulukkoon, joten nekin jäivät pois.
+- **Ratkaisu:** samat mallit kevennettynä `mgLite` (megaobj.js): lähekkäiset kärjet yhdistetään, 350 mallin kärjet 1 110 000 → 195 000. Sama näkymä 618 000 → 712 000 kolmiota ja 280 → 288 piirtokutsua.
+- **Muista:** uusi Giga-asia → katso se myös puhelintilassa ennen kuin se merkitään valmiiksi.

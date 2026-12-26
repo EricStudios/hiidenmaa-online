@@ -1253,6 +1253,15 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.83 = m0.41 (26.12.) – Grafiikka-asetukset selkeiksi, Gigan tarkat mallit puhelimeen
+Käyttäjä: "grafiikan asetukset vieläkin hyvin epäselvät, tee paremmat … katso että kaikki haluamani pelissä ja puhelinversiolla".
+- **Grafiikka-sivu neljänä kohtana:** 1 Laatu (esiasetus, selitys, omat muutokset, rasitus), 2 Ulkoasu (kortit), 3 Sujuvuus (`SMO`), 4 Säädä itse (`stepRow`-säätimet: vasen kevyin, oikea hienoin, viiva radalla = esiasetuksen arvo).
+- **Yksi asia yhdessä kohdassa:** Sujuvuus korvaa kytkimet Automaattinen säätö ja Ei optimointia. Korjasi samalla High–Ultran säädön (KORJAUKSET 339).
+- **"Custom" pois:** lähin esiasetus ja muutokset nimeltä (`presetNear`), esim. "High + 2 omaa", ja nappi, joka palauttaa esiasetuksen.
+- **Tarkat säädöt:** osiot aiheittain kahdessa sarakkeessa (`SET_GRP`), muutettujen määrä osion otsikossa, väripallojen selitys, sivu avautuu aina ylhäältä. Giga ja kuvaefektit kaikki päälle / pois on nyt täällä.
+- **Puhelin:** Gigan tarkat esineet, leirit, portit, riimukivet, haarniskat ja vaatteet mukaan kevennettyinä (`mgLite`, KORJAUKSET 340).
+- **Toivelista käyty läpi puhelintilassa käynnissä olevassa pelissä:** vasara, realistiset animaatiot ja kuolema, tarkat mallit, portin renkaat, tähtitaivaat, usva, lumi, ulottuvuuden valot, musta lataus, vedenalainen sumu, mallien tarkkuus ja lisäoptimointi.
+
 ### v4.82 = m0.40 (26.12.) – Esiasetusliukurin animaatiot paikalleen, asetusten tarkistus
 Käyttäjä: "preset sliderissä animaatiot väärässä kohdassa, tarkista pikaisesti asetusten toimivuus ja ajankohtaisuus".
 - **Liukuri:** hiukkaset, nuppi ja tason nimi samaan kohtaan tietokoneella ja puhelimessa (`pvPos`, KORJAUKSET 338). Kaikkien liukureiden nuppi keskelle.
