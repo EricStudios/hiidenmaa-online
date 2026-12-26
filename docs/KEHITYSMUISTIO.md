@@ -1261,6 +1261,7 @@ Käyttäjä: "grafiikan asetukset vieläkin hyvin epäselvät, tee paremmat … 
 - **Tarkat säädöt:** osiot aiheittain kahdessa sarakkeessa (`SET_GRP`), muutettujen määrä osion otsikossa, väripallojen selitys, sivu avautuu aina ylhäältä. Giga ja kuvaefektit kaikki päälle / pois on nyt täällä.
 - **Puhelin:** Gigan tarkat esineet, leirit, portit, riimukivet, haarniskat ja vaatteet mukaan kevennettyinä (`mgLite`, KORJAUKSET 340).
 - **Toivelista käyty läpi puhelintilassa käynnissä olevassa pelissä:** vasara, realistiset animaatiot ja kuolema, tarkat mallit, portin renkaat, tähtitaivaat, usva, lumi, ulottuvuuden valot, musta lataus, vedenalainen sumu, mallien tarkkuus ja lisäoptimointi.
+- **Testit lopullisella koodilla:** tarkistus, asetustesti (uusi: oikeat painallukset hiirellä ja sormella), nettest, netfps (myös Giga ja molemmat suunnat), bktest, nettauko, puhdastesti, mallitesti (myös puhelin), vaihtotesti, full157 (6 karttaa), osatesti, kriittinen (13 osaa), megatest ja zfight kunnossa. `seedtest`: vanha tunnettu huomio (kartta 1, siemen 777777, rune3 varapaikassa). Nopeutta ei mitattu oikealla puhelimella.
 
 ### v4.82 = m0.40 (26.12.) – Esiasetusliukurin animaatiot paikalleen, asetusten tarkistus
 Käyttäjä: "preset sliderissä animaatiot väärässä kohdassa, tarkista pikaisesti asetusten toimivuus ja ajankohtaisuus".
