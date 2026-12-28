@@ -15,6 +15,13 @@ function ladderReach(p,pos,zc){const a=p.rot*Math.PI/4,tx=p.x+zc*Math.sin(a),tz=
   return true;}
 const _qh=new THREE.Quaternion(),_qf=new THREE.Quaternion(),_qd=new THREE.Quaternion(),_qt=new THREE.Quaternion(),_eb=new THREE.Euler();
 let torchFl=null,torchBarT=0,torchIgn=0,shDark=0;const torchPh=[Math.random()*TAU,Math.random()*TAU];
+/* v4.90 käyttäjä: "sateessa soihdun valo sammui ja syttyi monta kertaa sekunnissa … sateen alla siitä ei tule mitään valoa". SYYT (KORJAUKSET 362): soihtu paloi tihkussa ja sammui vasta kovassa sateessa,
+   ja kylmän tärinä (gestures.js) heilutti valoa käden mukana kolme senttiä ruudussa. Nyt mikä tahansa sade sammuttaa sen (sama raja ja 2 s muisti kuin palavalla pelaajalla, effects.js rainOnPlayer),
+   valo syttyy ja sammuu häivyttäen (TL_IN, TL_OUT) ja seuraa kättä pehmeästi (TL_FOLLOW), joten nopea tärinä ei liikuta varjoja. */
+const TL_IN=6,TL_OUT=9,TL_FOLLOW=7,_tlO=new V3(),_tlT=new V3();let tlK=0,tlSet=false;
+const torchWet=()=>!P.inDun&&(P.inWater||rainOnPlayer());
+/* valon paikka: käden yläpuolella, tasoitettuna pelaajan suhteen (juostessa valo ei jää jälkeen) */
+function torchFollow(dt){fig.handL.getWorldPosition(_tlT);_tlT.y+=.6;_tlT.sub(P.pos);if(!tlSet||_tlT.distanceToSquared(_tlO)>2.2){_tlO.copy(_tlT);tlSet=true;}else _tlO.lerp(_tlT,kExp(TL_FOLLOW,dt));torchLight.position.copy(P.pos).add(_tlO);torchFill.position.copy(torchLight.position);}
 const OVER_STAM=5;   // v2.67 ylikuorman kestävyyskulutus (/s)
 const SHIELD_STAM=1,SHIELD_REST=20;   // v2.85 kilven pito 1/s, uupuneena nosto vasta 20 kestävyydellä
 const AFK_NOSTR_INSP=.3;   // v2.99 esine oikeassa kädessä: rapsutuksen tilalla 30 % F-tarkastelu, 70 % hengitys ja pään pyörittely
@@ -249,24 +256,25 @@ function updatePlayer(dt){
   const ts=torchSlot();let torch=false;
   if(ts){if(ts.fuel===undefined)ts.fuel=torchMax(ts);if(ts.lit===undefined)ts.lit=true;
     if(ts.lit&&ts.fuel>0){ts.fuel-=dt*timeSpd()*(P.running?1.2:1);
-      if(wRain>.5&&!shelterCache&&!P.inDun){ts.lit=false;msg('Sade sammutti soihdun – sytytä toisesta liekistä.','warn');sfx('hit');}
-      else if(P.inWater&&!P.inDun){ts.lit=false;msg('Vesi sammutti soihdun – sytytä toisesta liekistä.','warn');sfx('hit');}
+      if(torchWet()){const w=P.inWater;ts.lit=false;msg(w?'Vesi sammutti soihdun – sytytä toisesta liekistä.':'Sade sammutti soihdun – sytytä katon alla toisesta liekistä.','warn');sfx('hit');if(offMesh&&fig.g.visible){offMesh.localToWorld(_tmpV.set(0,.14,.6));smokePuff(_tmpV.x,_tmpV.y,_tmpV.z,2,.22);}}
       else if(ts.fuel<=0){ts.fuel=0;ts.lit=false;msg('Soihtu paloi loppuun – lisää pihkaa repussa (Tab).','warn');invDirty=true;}}
     else if(ts.fuel>0){// v1.41 (lista 4, kohdat 21–22): uudelleensytytys alle 2,5 m nuotiosta, soihtutelineestä, seinäsoihdusta tai
       // ulottuvuuden/Hautakummun soihdusta; heti viesti "Pysy paikallasi hetki…", 1–1,5 s paikallaan → syttyy (liike nollaa).
       let near=false;const R2=2.5*2.5;for(const p of pieces){if(isFirePiece(p.t)?fireLit(p):isTorch(p.t)&&p.data.burn>0){if(dist2(p.x,p.z,P.pos.x,P.pos.z)<R2&&Math.abs((p.y||0)-P.pos.y)<3){near=true;break;}}}
       if(!near&&P.inDun){const dim=curDim();for(const f of FLAMES)if(f.dim===dim&&dist2(f.x,f.z,P.pos.x,P.pos.z)<R2&&Math.abs(f.y-P.pos.y-1.5)<2.5){near=true;break;}}
       const still=Math.hypot(P.vel.x,P.vel.z)<.6;
-      if(near&&!P.inWater&&!(wRain>.5&&!shelterCache&&!P.inDun)){if(torchIgn<=0){msg('Pysy paikallasi hetki – soihtu syttyy…');P.ignNeed=1+Math.random()*.5;}if(still)torchIgn+=dt;else torchIgn=Math.max(.001,torchIgn-dt);if(torchIgn>=(P.ignNeed||1.2)){ts.lit=true;torchIgn=0;msg('Sytytit soihdun!','loot');sfx('pickup');}}else torchIgn=0;}
+      if(near&&!torchWet()){if(torchIgn<=0){msg('Pysy paikallasi hetki – soihtu syttyy…');P.ignNeed=1+Math.random()*.5;}if(still)torchIgn+=dt;else torchIgn=Math.max(.001,torchIgn-dt);if(torchIgn>=(P.ignNeed||1.2)){ts.lit=true;torchIgn=0;msg('Sytytit soihdun!','loot');sfx('pickup');}}else torchIgn=0;}
     // Käsisoihdun varjo vain pimeässä (yö, sisällä, luolasto, synkkä sää, Aarnimetsä); päivänvalossa varjokameran kantama kutistuu nollaan (liukuu pois), pimeässä 2.4 m
     {const dk=P.inDun?1:Math.max(1-lightK,indoorK,aarniK*.9,wDark>.55?.7:0);shDark+=(dk-shDark)*kExp(2.5,dt);const far=.3+Math.max(0,shDark-.25)/.75*(torchSharpOn()?6.7:2.1);   /* v2.45 terävät: kantama 7 m */if(Math.abs(torchLight.shadow.camera.far-far)>.02){torchLight.shadow.camera.far=far;torchLight.shadow.camera.updateProjectionMatrix();}}
-    torch=!!torchSlot()&&ts.lit&&ts.fuel>0;torchBarT-=dt;if(torchBarT<=0){torchBarT=1;invBarDirty=true;}   /* v2.46: vain palkit paikallaan (ei koko repun uudelleenpiirtoa) */
-    const fl0=offMesh&&offMesh.userData.flame;if(fl0)for(const f of fl0)f.visible=torch;}
-  if(torch){const u=torchFl||(torchFl={cur:1,target:1,t:0}),s=1+(flick(u,dt)-1)*.52+(Math.sin(playTime*1.7+torchPh[0])+Math.sin(playTime*3.1+torchPh[1]))*.02;{const kf=torchSharpOn()?.25:QUAL.pointShadow?.45:0;   /* v2.45: terävillä vähemmän täytevaloa */torchLight.intensity=2.6*s*(1-kf);torchFill.intensity=2.6*s*kf;}fig.handL.getWorldPosition(torchLight.position);torchLight.position.y+=.6;torchFill.position.copy(torchLight.position);
+    torch=!!torchSlot()&&ts.lit&&ts.fuel>0&&!wakeHid();torchBarT-=dt;if(torchBarT<=0){torchBarT=1;invBarDirty=true;}   /* v2.46: vain palkit paikallaan (ei koko repun uudelleenpiirtoa) */
+    const fl0=offMesh&&offMesh.userData.flame;if(fl0)for(const f of fl0)f.visible=torch||tlK>.06;}
+  else tlK=0;   /* soihtu pois kädestä: valo pois heti */
+  tlK=lerp(tlK,torch?1:0,kExp(torch?TL_IN:TL_OUT,dt));if(!torch&&tlK<.02)tlK=0;
+  if(torch||tlK>0){const u=torchFl||(torchFl={cur:1,target:1,t:0}),s=1+(flick(u,dt)-1)*.52+(Math.sin(playTime*1.7+torchPh[0])+Math.sin(playTime*3.1+torchPh[1]))*.02;{const kf=torchSharpOn()?.25:QUAL.pointShadow?.45:0;   /* v2.45: terävillä vähemmän täytevaloa */torchLight.intensity=2.6*s*(1-kf)*tlK;torchFill.intensity=2.6*s*kf*tlK;}torchFollow(dt);
     // Liekit elävät, kipinöitä ja savua lähtee satunnaisesti kärjestä
-    const fl=offMesh&&offMesh.userData.flame;if(fl){fl[0].scale.set(.95+s*.05,.9+s*.2,.95+s*.05);fl[1].scale.set(1,.9+s*.15,1);fl[2].scale.set(1,.85+s*.2,1);fl[3].material.opacity=.2+s*.06;fl[3].scale.setScalar(.92+s*.12);offMesh.rotation.z=Math.sin(playTime*3.1)*.04;}
-    if(fig.g.visible){_tmpV.set(0,.4,.62);if(offMesh)offMesh.localToWorld(_tmpV);if(Math.random()<dt*7)emitEmber(_tmpV.x+(Math.random()-.5)*.08,_tmpV.y,_tmpV.z+(Math.random()-.5)*.08,'spark');if(Math.random()<dt*1.6)emitEmber(_tmpV.x,_tmpV.y+.1,_tmpV.z,'smoke');}}
-  else{torchLight.intensity=0;torchFill.intensity=0;}
+    const fl=offMesh&&offMesh.userData.flame;if(fl){const q=.25+.75*tlK;fl[0].scale.set((.95+s*.05)*q,(.9+s*.2)*q,(.95+s*.05)*q);fl[1].scale.set(q,(.9+s*.15)*q,q);fl[2].scale.set(q,(.85+s*.2)*q,q);fl[3].material.opacity=(.2+s*.06)*tlK;fl[3].scale.setScalar((.92+s*.12)*q);offMesh.rotation.z=Math.sin(playTime*3.1)*.04;}
+    if(torch&&fig.g.visible){_tmpV.set(0,.4,.62);if(offMesh)offMesh.localToWorld(_tmpV);if(Math.random()<dt*7)emitEmber(_tmpV.x+(Math.random()-.5)*.08,_tmpV.y,_tmpV.z+(Math.random()-.5)*.08,'spark');if(Math.random()<dt*1.6)emitEmber(_tmpV.x,_tmpV.y+.1,_tmpV.z,'smoke');}}
+  else{torchLight.intensity=0;torchFill.intensity=0;tlSet=false;}
 }
 // Isku: nosto ylävasemmalle, isku alaoikealle (osuma iskun lopussa). Palautus lepoon, tai jos
 // lyöntinappi on pohjassa, suoraan seuraavan iskun nostoasentoon (käsi pysyy aseessa).

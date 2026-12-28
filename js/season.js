@@ -98,6 +98,6 @@ function seaInj1(sh){sh.uniforms.uSeB=SEA_B1;sh.uniforms.uLv=SN_LV[0];sh.uniform
   #endif
    ${SEA_SNW}}`);}
 /* render.js terrHook: maan väri (ennen kolmioiden valoa) */
-const SEA_TERR=`if(uSeB.x+uSeB.z+uSeB.w>.004){${SEA_WP}diffuseColor.rgb=seaGrs(diffuseColor.rgb,vTW,smoothstep(.98,1.12,diffuseColor.g/max(max(diffuseColor.r,diffuseColor.b),.02)),uSeB);${SEA_SNW}}`;
+const SEA_TERR=`if(uSeB.x+uSeB.z+uSeB.w>.004){${SEA_WP}diffuseColor.rgb=seaGrs(diffuseColor.rgb,vTW,smoothstep(.98,1.12,diffuseColor.g/max(max(diffuseColor.r,diffuseColor.b),.02)),uSeB);${SEA_SNW.replace('sS*.94','sS*uSnK')}}`;
 /* ruohotupsut (resources.js grassCompile: porras 1; megafx.js mfxGrassInj: Mega-tekstuurit ja Giga). Lumen valkoista ei värjätä */
 const SEA_BLADE=u=>`if(${u}.x+${u}.z>.004){float sM=max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)),sm=min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b));diffuseColor.rgb=seaGrs(diffuseColor.rgb,vGP,smoothstep(.06,.22,(sM-sm)/max(sM,.01)),${u});}`;

@@ -194,17 +194,17 @@ function ftBurn(x,y,z,H,r,dt,k,g){const nr=ftNear(x,z,45);if(g){g.visible=!nr;if
 function ftMob(m,dt){let e=FT.mb.get(m);if(!e){FT.mb.set(m,e={w:m.wind||0,d:!!m.dead,at:0});if(m.dead)return;}const big=m.def.ai==='boss'||m.def.ai==='rboss',nr=ftNear(m.pos.x,m.pos.z,big?70:45);
   if(m.dead){if(!e.d){e.d=true;if(nr&&m.f.g.visible)ftDeath(m);}if(big&&nr)ftBossDie(m,e,dt);return;}
   if(!nr)return;if(big&&m.state==='rise'){ftRise(m,e,dt);return;}if(!m.f.g.visible)return;e.rz=0;
-  if(big)ftBoss(m,e,dt);else{if(e.w>0&&!(m.wind>0)&&m.state==='chase'&&!m.def.bow)ftClaw(m);e.w=m.wind||0;if(m.lunge&&!e.l&&m.f.animal)ftDust(m.pos.x,m.pos.y,m.pos.z,5,.3,1.4,GA_SC[P.inDun?'kivi':gaSurf(m.pos.x,m.pos.z)],{s:.35});e.l=!!m.lunge;}
+  if(big)ftBoss(m,e,dt);else{if(e.w>0&&!(m.wind>0)&&m.state==='chase'&&!m.def.bow&&!(DU_WPN[m.type]&&duOwn(m.f)))ftClaw(m);e.w=m.wind||0;if(m.lunge&&!e.l&&m.f.animal)ftDust(m.pos.x,m.pos.y,m.pos.z,5,.3,1.4,GA_SC[P.inDun?'kivi':gaSurf(m.pos.x,m.pos.z)],{s:.35});e.l=!!m.lunge;}
   if(m.burnT>0&&m.fireFx)ftBurn(m.pos.x,m.pos.y,m.pos.z,m.barH||m.def.r*2.6,m.def.r*.75,dt,1,m.fireFx);}
 
 /* ================= PELAAJAT JA MUU ================= */
 /* taso nousi (progress.js addXp) */
 function gfiLevel(p){if(!ftOn()||!p&&P.dead)return;p=p||P.pos;const x=p.x,y=p.y,z=p.z,c=[1,.78,.32];ftDecal(x,y,z,1.7,3,c,2.4);for(let i=0;i<ftN(46);i++){const u=i/46,a=u*18.8;gp({x:x+Math.cos(a)*.8,y:y+.05+u*.4,z:z+Math.sin(a)*.8,vx:-Math.sin(a)*2.2-Math.cos(a)*.7,vy:1+u*2.2,vz:Math.cos(a)*2.2-Math.sin(a)*.7,life:gfN(1,1.9),s:gfN(.05,.11),s1:.01,c:gfP(.3)?[1,1,.9]:c,a:1,k:1,add:1,dr:.6,sw:.2,tw:8,in:.02});}ftWave(x,y+1,z,3.5,.5,.45);}
-function ftPlayers(dt){const e=FT.me;if(!P.dead){const A=P.atk;if(A&&heldMesh){if(A.t>A.hitAt*.5&&A.t<A.hitAt+.17)ftSwing('P',heldMesh,heldId,.42);}
+function ftPlayers(dt){const e=FT.me;if(!P.dead){const A=P.atk;if(A&&heldMesh&&!duOwn(fig)){if(A.t>A.hitAt*.5&&A.t<A.hitAt+.17)ftSwing('P',heldMesh,heldId,.42);}
     if(P.burnT>0)ftBurn(P.pos.x,P.pos.y,P.pos.z,1.6,.32,dt,.7,P.fireFx);
     if(P.heal>0&&gfP(dt*7)){const a=gfN(0,6.28);gp({x:P.pos.x+Math.sin(a)*.45,y:P.pos.y+gfN(.1,1.2),z:P.pos.z+Math.cos(a)*.45,vy:gfN(.3,.8),life:gfN(.8,1.5),s:gfN(.04,.08),s1:.01,c:[.55,1,.5],a:.8,k:1,add:1,sw:.25,tw:5});}
     const sp=(P.spawnProt||0)>0;if(sp&&!e.sp)ftDecal(P.pos.x,P.pos.y,P.pos.z,1.4,3,[.5,.85,1],2.4);if(sp&&gfP(dt*16)){const a=playTime*3+gfN(-.3,.3);gp({x:P.pos.x+Math.sin(a)*.6,y:P.pos.y+gfN(.1,1.7),z:P.pos.z+Math.cos(a)*.6,vy:.4,life:.9,s:.07,s1:.01,c:[.5,.85,1],a:.8,k:1,add:1});}e.sp=sp;}
-  for(const o of NP.values()){const g=o.f.g;if(!g.visible||!ftNear(g.position.x,g.position.z,45))continue;const S=o.sg;if(S&&o.held&&S.t>S.hit*.5&&S.t<S.hit+.17)ftSwing(o,o.held,o.heldId,.42);if(o.fire)ftBurn(g.position.x,g.position.y,g.position.z,1.6,.32,dt,.7,o.fire);}
+  for(const o of NP.values()){const g=o.f.g;if(!g.visible||!ftNear(g.position.x,g.position.z,45))continue;const S=o.sg;if(S&&o.held&&!duOwn(o.f)&&S.t>S.hit*.5&&S.t<S.hit+.17)ftSwing(o,o.held,o.heldId,.42);if(o.fire)ftBurn(g.position.x,g.position.y,g.position.z,1.6,.32,dt,.7,o.fire);}
   /* sulatusuunin piippu ja tulilinjat */
   for(const f of FIRELINES){if(!P.inDun||f.R!==BUILT[P.realm])continue;const k=Math.min(1,f.t),L=Math.hypot(f.x1-f.x0,f.z1-f.z0);for(let i=0;i<ftN(dt*L*16*k);i++)if(gfP(.9)){const u=_gfR();ftFlame(lerp(f.x0,f.x1,u)+gfN(-.2,.2),f.y+gfN(.1,.4),lerp(f.z0,f.z1,u)+gfN(-.2,.2),gfN(.6,1.2)*k);}if(gfP(dt*9*k)){const u=_gfR();ftSmoke(lerp(f.x0,f.x1,u),f.y+1.2,lerp(f.z0,f.z1,u),.8,.2);}if(gfP(dt*22*k)){const u=_gfR();gp({x:lerp(f.x0,f.x1,u),y:f.y+.4,z:lerp(f.z0,f.z1,u),vx:gfN(-.5,.5),vy:gfN(1.5,3.4),vz:gfN(-.5,.5),life:gfN(.7,1.5),s:.05,s1:.01,c:[1,.5,.14],a:1,k:1,add:1,sw:.6,tw:10});}}
   if((FT.st=(FT.st||0)-dt)<0){FT.st=1;FT.ov=P.inDun?[]:pieces.filter(p=>p.data&&(p.t==='sulatin'&&smBurning(p)||isFirePiece(p.t)&&fireLit(p))&&ftNear(p.x,p.z,22)).slice(0,8);}

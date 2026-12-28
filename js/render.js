@@ -222,16 +222,18 @@ const FT_SEAM=.04,FT_SEAM_PX=1.6;   /* v4.65: kaista vähintään FT_SEAM_PX pik
 const FTM=(function(){const d=new Uint8Array(FT_CN*FT_CN*4),t=new THREE.DataTexture(d,FT_CN,FT_CN,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;return {d,t,u:{value:t}};})();
 /* v3.61 KALMANUMMEN PARANTUMINEN (ending.js moorHealSet): nummen maski tMoor (kärkiruudukko HN × HN, reuna sumennettu 2 × säde 3) ja uHeal 0–1 →
    nummen maa vaalenee ja muuttuu tummanvihreäksi varjostimessa (kärkivärit ja tallennus ennallaan; flags.moorHeal pysyvä). */
+/* v4.90 purkauksen valorintama: kirkas reuna aallon kärjessä, perässä hiipuvat juovat (d = matka aallon reunasta, vihreä sama kuin valopatsaassa) */
+const GLO_GLSL='vec3 gloW(vec2 w,float d){float e=d>0.?exp(-d*1.5):exp(d*.2);if(e<.01)return vec3(0.);float n=tfN(w*1.15),v=1.-abs(n*2.-1.);v=smoothstep(.72,.98,v)*.9+smoothstep(.35,.9,tfN(w*.32+9.))*.35;return vec3(.09,.74,.4)*uGlo*(exp(-abs(d)*1.1)*(.45+.7*n)+e*v*.8);}';
 const HEAL_U=(function(){const N=HN,mi=GRASS_BIOMES.indexOf('moor');let a=new Float32Array(N*N),b=new Float32Array(N*N);for(let i=0;i<N*N;i++)a[i]=TBIOME[i]===mi&&HGT[i]>.2?1:0;
   for(let pass=0;pass<4;pass++){const hz=pass%2===0;for(let z=0;z<N;z++)for(let x=0;x<N;x++){let s=0,n=0;for(let d=-3;d<=3;d++){const xx=hz?x+d:x,zz=hz?z:z+d;if(xx<0||zz<0||xx>=N||zz>=N)continue;s+=a[zz*N+xx];n++;}b[z*N+x]=s/n;}const t=a;a=b;b=t;}
   const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=Math.round(clamp(a[i]*1.4-.2,0,1)*255);d[i*4+3]=255;}
   const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
-  return {uHeal:{value:0},tMoor:{value:t},uGreyR:{value:-1e4},uAltar:{value:new THREE.Vector2(LOC.circle.x,LOC.circle.z)}};})();   // v3.89 uGreyR: harmaa aalto alttarilta (cycle.js)
-function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{uSeB:SEA_B1,tSnC:SNW.T,uSnC:SNW.U,tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
+  return {uHeal:{value:0},tMoor:{value:t},uGreyR:{value:-1e4},uAltar:{value:new THREE.Vector2(LOC.circle.x,LOC.circle.z)},uGlo:{value:0}};})();   // v4.90 uGlo: purkauksen valorintama maassa (circlefx.js, vain Mega ja Giga; muuten 0)  v3.89 uGreyR: harmaa aalto alttarilta (cycle.js)
+function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{uSeB:SEA_B1,uSnK:SNW.K,tSnC:SNW.T,uSnC:SNW.U,tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vTW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTW=position.xz;');
   sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;vec2 fw=fwidth(cc)*${FT_SEAM_PX.toFixed(1)};float ee=clamp(max(fw.x,fw.y),${(FT_SEAM/(GS*FT_CS)).toFixed(5)},.12);if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
     if(cf.x<ee&&texture2D(tFtMask,(ci+vec2(-.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.x>1.-ee&&texture2D(tFtMask,(ci+vec2(1.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;
-    if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform vec4 uSeB;'+SEA_GLSL+SNW_GLSL+'\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}')
+    if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform vec4 uSeB;'+SNK_GLSL+SEA_GLSL+SNW_GLSL+'\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR,uGlo;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}\n'+GLO_GLSL)
     .replace('#include <color_fragment>',`#ifdef USE_COLOR
   vec3 tcol=vColor;if(uFine>.5){vec2 fu=((vTW+vec2(${HALF.toFixed(1)}))/uFS+.5)/uFN;tcol+=(texture2D(tFine,fu).rgb-.5)*.5;
     if(uDet>0.)tcol*=1.+(tfN(vTW*uDet)-.5)*.09+(tfN(vTW*uDet*2.3+17.)-.5)*.05;}
@@ -239,7 +241,8 @@ function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{uS
     tcol=mix(tcol,vec3(.22,.37,.15)*(.82+hL*.55)*(.9+.2*tfN(vTW*.31)+.08*tfN(vTW*1.7+5.)),hw);}}   /* v3.61 parantunut nummi */
   diffuseColor.rgb*=tcol;
 #endif
-${SEA_TERR}`);};};
+${SEA_TERR}
+if(uGlo>0.)totalEmissiveRadiance+=gloW(vTW,distance(vTW,uAltar)-uGreyR);`);};};
 terrainMesh.material.onBeforeCompile=terrHook(true);
 terrainMesh.material.customProgramCacheKey=()=>'terrFine';
 function terrFineRows(ms){const F=TFINE.F,N=TFINE.N,D=TFINE.data,B=TFINE.base,hs=GS/F,H=(x,z)=>terrainH(x,z),v=(ix,iz,k)=>B[(Math.min(iz,GN)*HN+Math.min(ix,GN))*3+k],t0=performance.now();

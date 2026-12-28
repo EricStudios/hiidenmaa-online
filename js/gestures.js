@@ -55,7 +55,7 @@ const _geT=new V3(),_geI={cold:0,spd:0,storm:0,R:false,L:false,ok:false,T:null,f
 const gesStorm=()=>(wRain>.5||wSnow>.45)&&wWind>.35&&!shelterCache&&!P.inDun?1:0;
 const gesCold=()=>P.cold&&!P.dead&&!P.inDun||typeof seaCold==='function'&&seaCold()?1:0;
 function gesPoseMe(dt){
-  if(WK.on){wakePose(fig,GSM,WK.G,clamp((WK.t-WK_PV)/WK_UP,0,1),WK.t);return;}
+  if(WK.on){const v=clamp((WK.t-WK_PV)/WK_UP,0,1);wakePose(fig,GSM,WK.G,v,WK.t);wakeHands(heldMesh,offMesh,v,true);return;}
   const I=_geI,fs=typeof FS!=='undefined'&&FS.st&&FS.st!=='idle',busy=P.atk||P.blocking||P.drawing||P.swim||P.insp||P.work||P.carve||P.flying||P.crouch||fs||P.gripK>.2||P.drawK>.05||P.chopW>.05||!P.onGround||typeof NEND!=='undefined'&&NEND.in||heldId&&ITEMS[heldId]&&(ITEMS[heldId].cat==='bow'||ITEMS[heldId].cat==='rod');
   I.cold=gesCold();I.spd=Math.hypot(P.vel.x,P.vel.z);I.storm=gesStorm();I.ok=!busy&&!P.sit&&!P.running&&!P.dead;I.R=!heldId;I.L=!offId;
   const u=RUT.on&&RUT.t<1.7&&!busy&&I.spd<1.2;I.T=u&&(I.R||I.L)?gesTouchPt(RUT.on,P.pos.x,P.pos.y,P.pos.z,_geT):null;if(u&&RUT.t<.6&&I.spd<.4)P.yaw=lerpAngle(P.yaw,Math.atan2(RUT.on.x-P.pos.x,RUT.on.z-P.pos.z),kExp(7,dt));
@@ -67,8 +67,10 @@ const gesFlags=()=>(gesCold()?GS_COLD:0)|(WK.on?GS_WAKE|(WK.G&&WK.G.b?GS_BED:0):
 /* ---------- MUUT PELAAJAT (netplayers.js npTick, asentojen lopuksi) ---------- */
 const _geNT=new V3(),_geN={cold:0,spd:0,storm:0,R:false,L:false,ok:false,T:null,fl:0,fa:null};
 function npGesture(o,st,dt){const fl=st.f,S=o.gS||(o.gS={}),F=o.f,g=F.g,p=g.position;if(fl&16){S.sv=null;o.wkT=null;o.gT=null;return;}
-  if(fl&GS_WAKE){if(o.wkT==null){o.wkT=0;const b=fl&GS_BED?wakeBedAt(p.x,p.z):null;o.wkG=wakeGeo(b,p.x,p.y,p.z,g.rotation.y);}else o.wkT+=dt;g.userData.wk=1;wakePose(F,S,o.wkG,clamp((o.wkT-WK_PV)/WK_UP,0,1),o.wkT);return;}
-  o.wkT=null;const rk=!!(fl&GS_TOUCH);if(rk&&!o.gT){const s=runeNear(p.x,p.z);if(s){o.gT=s;runeIgnite(s);}}else if(!rk)o.gT=null;
+  if(fl&GS_WAKE){if(o.wkT==null){o.wkT=0;const b=fl&GS_BED?wakeBedAt(p.x,p.z):null;o.wkG=wakeGeo(b,p.x,p.y,p.z,g.rotation.y);}else o.wkT+=dt;g.userData.wk=1;const v=clamp((o.wkT-WK_PV)/WK_UP,0,1);wakePose(F,S,o.wkG,v,o.wkT);wakeHands(o.held,o.off,v,true);o.wkH=1;o.wkE=0;return;}
+  /* v4.90 pelaaja ehti jo ylös, mutta tämä kone on jäljessä (matala FPS tai verkko): nousu viedään nopeasti loppuun hänen kohdallaan, ei hypätä seisomaan (KORJAUKSET 363) */
+  if(o.wkH&&o.wkT!=null&&WK_T-o.wkT>.06&&dist2(p.x,p.z,o.wkG.x,o.wkG.z)<9){if(!o.wkE)o.wkE=Math.max(1,(WK_T-Math.max(o.wkT,WK_PV))/.95);o.wkT=Math.max(o.wkT,WK_PV)+dt*o.wkE;const x=p.x-o.wkG.x,y=p.y-o.wkG.y,z=p.z-o.wkG.z,v=clamp((o.wkT-WK_PV)/WK_UP,0,1);wakePose(F,S,o.wkG,v,o.wkT);p.x+=x;p.y+=y;p.z+=z;g.updateMatrixWorld(true);wakeHands(o.held,o.off,v,true);return;}
+  if(o.wkH){o.wkH=0;wakeHands(o.held,o.off,1,false);}o.wkT=null;const rk=!!(fl&GS_TOUCH);if(rk&&!o.gT){const s=runeNear(p.x,p.z);if(s){o.gT=s;runeIgnite(s);}}else if(!rk)o.gT=null;
   const I=_geN,hd=o.heldId&&ITEMS[o.heldId],busy=!!(fl&(4|8|512|1024|16384|65536|131072|(7<<WORK_BIT)))||!!o.ins||!!(o.wk||o.sg)||!!(st.e||st.fd)||hd&&(hd.cat==='bow'||hd.cat==='rod');
   I.cold=fl&GS_COLD?1:0;I.spd=o.spd;I.storm=(wRain>.5||wSnow>.45)&&wWind>.35&&!P.inDun?1:0;I.ok=!busy&&!(fl&(1|2|32768));I.R=!o.heldId;I.L=!o.offId&&!(fl&32);I.T=o.gT&&!busy&&(I.R||I.L)?gesTouchPt(o.gT,p.x,p.y,p.z,_geNT):null;
   I.fl=_geHit&&!busy?gesFlinch(p.x,p.z):0;I.fa=I.fl>0?gesBoltDir(p.x,p.z,g.rotation.y):null;gesPose(F,S,I,dt);}
@@ -96,18 +98,26 @@ function wakePose(F,S,G,v,t){S.sv=null;gesSave(F,S);const g=F.g,R=F.rig,B=G.b?WK
     const f0=Math.min(.42,D-G.ed),wF=G.ed+f0,on=sstep(.42,.58,v),aL=sstep(.7,.86,v),aR=sstep(.82,.98,v),wl=lerp(wF,D,aL)-s,wr=lerp(wF,D,aR)-s;fL=lerp(lerp(.79,.6,sstep(.12,.34,v)),wl,on);fR=lerp(lerp(.77,.62,sstep(.05,.3,v)),wr,on);yL=lerp(ly-.03,0,sstep(.46,.6,v))+.12*Math.sin(Math.PI*aL);yR=lerp(ly-.03,0,sstep(.44,.58,v))+.12*Math.sin(Math.PI*aR);}
   g.position.set(x,G.y,z);g.rotation.y=yaw;R.rotation.set(A,0,0);R.position.set(0,hy-.8*Math.cos(A),-.8*Math.sin(A));gesLeg(F.legL,F.kneeL,R,yL,fL,1);gesLeg(F.legR,F.kneeR,R,yR,fR,1);
   const zz=K('z'),e=K('e');F.armR.rotation.set(K('rx'),0,-zz);F.armL.rotation.set(K('lx'),0,zz);F.elbowR.rotation.x=e;F.elbowL.rotation.x=e*.9;F.head.rotation.set(K('hx')-st,K('hy'),0);
+  /* v4.90 (käyttäjä: "herääminen vakaa ja hieno"): lopussa asento liukuu siihen seisontaan, jonka peli piirtää seuraavaksi (gesSaven talletus) → ei nytkähdystä, kun herääminen päättyy (KORJAUKSET 363) */
+  {const w=sstep(WK_MIX,1,v);if(w>0){const b=S.sv,u=b.v;F.armR.quaternion.slerp(b.q[0],w);F.armL.quaternion.slerp(b.q[1],w);F.head.quaternion.slerp(b.q[2],w);F.elbowR.rotation.x=lerp(F.elbowR.rotation.x,u[0],w);F.elbowL.rotation.x=lerp(F.elbowL.rotation.x,u[1],w);
+    R.position.y=lerp(R.position.y,u[5],w);R.position.z=lerp(R.position.z,u[6],w);R.rotation.x=lerp(R.rotation.x,u[7],w);R.rotation.z=lerp(R.rotation.z,u[8],w);R.rotation.y=lerp(R.rotation.y,u[13],w);F.legL.rotation.x=lerp(F.legL.rotation.x,u[9],w);F.legR.rotation.x=lerp(F.legR.rotation.x,u[10],w);F.kneeL.rotation.x=lerp(F.kneeL.rotation.x,u[11],w);F.kneeR.rotation.x=lerp(F.kneeR.rotation.x,u[12],w);}}
   F.g.updateMatrixWorld(true);S.wk=1;}
+const WK_MIX=.8,WK_HAND=.62;
+/* käsiesineet otetaan käteen vasta noustessa (makaavan vatsan päällä ei sojota soihtu tai miekka); koko kasvaa hetkessä, näkyvyys palautuu aina */
+function wakeHands(a,b,v,on){for(const m of [a,b])if(m){const k=on?sstep(WK_HAND,WK_HAND+.1,v):1;m.visible=k>.02;if(m._wkS===undefined)m._wkS=m.scale.x;m.scale.setScalar(m._wkS*Math.max(.02,k));if(!on)delete m._wkS;}}
+/* oma käsi vapaa: soihdun valo pois siksi aikaa (player.js) */
+const wakeHid=()=>WK.on&&(WK.t-WK_PV)/WK_UP<WK_HAND;
 const wakeOn=()=>WK.on;
 /* bed = sänky tai null; wait = musta ruutu ensin (s) */
 function wakeStart(bed,wait=0){if(P.dead||P.inDun||typeof ENDG!=='undefined'&&ENDG.lock)return;if(P.sit&&typeof sitStand==='function')sitStand();if(P.insp&&typeof inspectStop==='function')inspectStop();
   if(!bed)P.yaw=camYaw+Math.PI;WK.on=true;WK.t=-wait;WK.G=wakeGeo(bed,P.pos.x,P.pos.y,P.pos.z,bed?Math.atan2(P.pos.x-bed.x,P.pos.z-bed.z):P.yaw);if(bed)P.yaw=WK.G.yaw;WK.x=P.pos.x;WK.y=P.pos.y;WK.z=P.pos.z;WK.hp=P.hp;WK.snd=0;
-  P.spawnProt=Math.max(P.spawnProt||0,wait+WK_T+.6);if(typeof NETPV!=='undefined'&&typeof pvNow==='function')NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T);P.atk=null;P.drawing=false;P.vel.set(0,0,0);P.crouch=false;wakeLids();}
-function wakeEnd(){if(!WK.on)return;WK.on=false;gesRestore(fig,GSM);GSM.sv=null;fig.rig.position.z=0;fig.g.position.copy(P.pos);fig.g.rotation.y=P.yaw;wakeLids();}
+  P.spawnProt=Math.max(P.spawnProt||0,wait+WK_T+.6);if(typeof NETPV!=='undefined'&&typeof pvNow==='function')NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T);P.atk=null;P.drawing=false;P.vel.set(0,0,0);P.crouch=false;shakeAmt=0;   /* kuoleman tärähdys ei jatku herätessä (KORJAUKSET 371) */wakeLids();}
+function wakeEnd(){if(!WK.on)return;WK.on=false;wakeHands(heldMesh,offMesh,1,false);gesRestore(fig,GSM);GSM.sv=null;fig.rig.position.z=0;fig.g.position.copy(P.pos);fig.g.rotation.y=P.yaw;wakeLids();}
 /* player.js updatePlayer: paikka pysyy; kesken jää, jos jokin muu siirtää pelaajan tai hän kuolee */
 function wakeHold(dt){if(!WK.on)return;WK.t+=dt;if(P.dead||P.inDun||P.swim||Math.hypot(P.pos.x-WK.x,P.pos.z-WK.z)>.6||Math.abs(P.pos.y-WK.y)>1.2||typeof ENDG!=='undefined'&&ENDG.lock||WK.t>=WK_T||WK.G.b&&!pieces.includes(WK.G.b)){wakeEnd();return;}
-  P.pos.x=WK.x;P.pos.z=WK.z;P.vel.set(0,0,0);P.kbx=P.kbz=0;P.crouch=false;P.yaw=WK.G.yaw;WK.G.y=P.pos.y;if(!WK.snd&&WK.t>.2){WK.snd=1;plSnd('tarina','heraaminen',{v:.6});}}
+  P.pos.x=WK.x;P.pos.z=WK.z;P.vel.set(0,0,0);P.kbx=P.kbz=0;P.crouch=false;P.yaw=WK.G.yaw;WK.G.y=P.pos.y;P.afkT=0;if(!WK.snd&&WK.t>.2){WK.snd=1;plSnd('tarina','heraaminen',{v:.6});}}
 /* silmäluomet ja tarkentuminen (#gsLids index.html): aukeaminen, siristys, räpäytys, auki */
-const WKL=[[0,0],[.22,0],[.62,.5],[.8,.16],[1.2,.9],[1.34,.9],[WK_PV,0],[WK_PV+.42,1]],WKF=[[0,16],[.6,11],[1.2,3.5],[WK_PV,2.5],[WK_PV+.5,0]];
+const WKL=[[0,0],[.22,0],[.62,.5],[.8,.16],[1.18,.9],[1.32,.9],[WK_PV-.05,0],[WK_PV+.05,0],[WK_PV+.46,1]],WKF=[[0,16],[.6,11],[1.2,3.5],[WK_PV,2.5],[WK_PV+.5,0]];
 const WKE={k:-1,b:-1};
 function wakeLids(){const E=$('#gsLids');if(!E)return;const t=WK.t,on=WK.on&&t<WK_PV+.55&&!P.dead,k=on?Math.round(gesCv(WKL,t)*200)/200:1,b=on&&!(typeof MOB!=='undefined'&&MOB.on)?Math.round(gesCv(WKF,t)*4)/4:0;
   if(!on){if(!E.hidden){E.hidden=true;WKE.k=WKE.b=-1;}return;}if(E.hidden)E.hidden=false;
@@ -117,7 +127,11 @@ function wakeLids(){const E=$('#gsLids');if(!E)return;const t=WK.t,on=WK.on&&t<W
 function wakeCam(){if(!WK.on||WK.t>=WK_PV)return false;const t=Math.max(0,WK.t),G=WK.G,yw=G.b?G.by:G.yaw;fig.head.updateWorldMatrix(true,false);camera.position.setFromMatrixPosition(fig.head.matrixWorld);camera.position.y+=.16;
   const a=yw+Math.sin(t*1.7)*.16,u=.66+.05*Math.sin(t*2.1),q=.7+.35*sstep(.3,1.4,t);_geA.set(camera.position.x+Math.sin(a)*q,camera.position.y+u,camera.position.z+Math.cos(a)*q);camera.up.set(0,1,0);camera.lookAt(_geA);camera.rotateZ(Math.sin(t*1.3)*.05);
   camera.fov=60;camera.updateProjectionMatrix();fig.g.visible=false;camD=null;camTY=null;return true;}
-const wakeOrbit=()=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));};
+const wakeOrbit=()=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));},
+  /* v4.90 kamera alkaa läheltä ja loittonee pelaajan omaan etäisyyteen */
+  /* ja katsoo ensin makaavaa hahmoa, sitten nousee sen mukana (m alaspäin) */
+  wakeLow=()=>!WK.on||WK.t<WK_PV?0:(WK.G.b?.5:.95)*(1-sstep(.28,.92,(WK.t-WK_PV)/WK_UP)),
+  wakeZoom=()=>!WK.on||WK.t<WK_PV?1:lerp(.52,1,sstep(.08,.95,(WK.t-WK_PV)/WK_UP));
 /* herätys kuoleman jälkeen: oma sänky, jos hahmo syntyy sen viereen (player.js respawnPos), muuten maasta */
 function wakeRespBed(){return P.spawn&&pieces.find(p=>p.t==='sanky'&&p.x===P.spawn.x&&p.z===P.spawn.z)||null;}
 /* yksinpelin uni (player.js sleepAt): nousu siihen, missä pelaaja seisoi mennessään nukkumaan; liian kaukana → vapaa paikka sängyn vieressä */

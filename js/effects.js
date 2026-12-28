@@ -70,7 +70,7 @@ function updateDrips(dt){for(let i=drips.length-1;i>=0;i--){const d=drips[i];d.v
   if(q.y<=g+.02){scene.remove(d.m);drips.splice(i,1);splat(q.x,g,q.z,.05+Math.random()*.07,d.c,10,.9);}
   else if(pointBlocked(q.x,q.y,q.z,false,true)){scene.remove(d.m);drips.splice(i,1);const l=Math.hypot(d.vx,d.vz)||1;splat(q.x-d.vx/l*.05,q.y,q.z-d.vz/l*.05,.04+Math.random()*.05,d.c,10,.9,-d.vx/l,-d.vz/l);}   // seinään tai esineen kylkeen
   else if((d.t=(d.t||0)+dt)>3){scene.remove(d.m);drips.splice(i,1);}}}
-function bleed(x,y,z,kind,size,dmg,dun,hx,hz,kb){if(typeof gfiHit==='function')gfiHit(x,y,z,kind,size,dmg,hx,hz);   /* v4.75 Giga */const k=+(SET.blood??1);const C=BLEED_C[kind]||BLEED_C.blood;
+function bleed(x,y,z,kind,size,dmg,dun,hx,hz,kb){if(typeof duHit==='function')duHit(x,y,z,kind,size,dmg);   /* v4.90 elokuvamainen osuma (duel.js) */if(typeof gfiHit==='function')gfiHit(x,y,z,kind,size,dmg,hx,hz);   /* v4.75 Giga */const k=+(SET.blood??1);const C=BLEED_C[kind]||BLEED_C.blood;
   const U=SET.bloodFx&&bloodUltra()?2:1;   // v1.56: Ultra – veri lentää tuplasti rajummin ja hiukkasia 2×
   if(k&&SET.bloodFx&&(kind==='blood'||kind==='sap')&&(hx||hz)){const l=Math.hypot(hx,hz)||1,ux=hx/l,uz=hz/l,n=Math.round(clamp((4+dmg*.25)*(.6+size)*k*U,3,22*U));
     for(let i=0;i<n&&drips.length<120*U;i++){const m=new THREE.Mesh(_drGeo,dripMat(C[i%2]));m.position.set(x,y,z);scene.add(m);const sp=(1.7+clamp((kb||8)/25,0,1)*6.6)*(.55+Math.random()*.45)*(U>1?1.45:1);   /* lentomatka ~1–5 m tönäisyn mukaan */
