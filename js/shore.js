@@ -21,7 +21,7 @@ const LAU=(function(){const S={ok:0,x:0,y:0,z:0,ry:0,g:null},L=LOC.spawn,tmp=[];
   for(let i=0;i<7;i++){const len=[3.1,3.5,3.3,3.55,2.5,3.4,3.0][i],r=.15+R()*.025,o=put(tg(new THREE.Mesh(new THREE.CylinderGeometry(r,r*.94,len,7),wd[i%3]),'lttukki',[r,len,i+1]));o.rotation.x=Math.PI/2;o.rotation.y=0;o.rotation.z=(R()-.5)*.035;o.position.set((i-3)*.325,(R()-.5)*.03,[.02,-.05,.06,0,-.42,.1,-.06][i]);}
   for(const z of [-1.05,.95]){const o=put(bx(2.42,.1,.15,dk,0,.2,z,true));o.rotation.y=(R()-.5)*.05;}
   /* köydet: tavallisesti nauhoina, Gigassa punottuina */
-  for(const z of [-1.05,.95])for(const x of [-.98,-.33,.33,.98])put(tg(bx(.11,.3,.2,rp,x,.1,z,false),'ltkoysi',[.11,.3,.2]));
+  for(const z of [-1.05,.95])for(const x of [-.98,-.33,.33,.98])put(tg(bx(.11,.33,.2,rp,x,.115,z,false),'ltkoysi',[.11,.33,.2]));
   /* katkennut masto ja repeytynyt purje */
   const st=put(tg(new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,.9,7),wd[1]),'ltmasto',[.083,.9,1]));st.position.set(.05,.52,.1);st.rotation.set(.16,0,-.12);
   const ms=put(tg(new THREE.Mesh(new THREE.CylinderGeometry(.055,.08,2.6,7),wd[2]),'ltmasto',[.068,2.6,2]));ms.position.set(-.55,.36,-.2);ms.rotation.set(1.5,0,.42);
