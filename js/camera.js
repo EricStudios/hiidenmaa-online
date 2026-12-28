@@ -41,8 +41,8 @@ function camUwTick(dt,own){
      for(const o of [skyDome,horizonBand,stars,moon,sunDisc,sunGlow,cloudDeck,rain,snow])o.visible=false;for(const c of CLOUDS)c.visible=false;}}   // taivas ei näy pinnan läpi (environment palauttaa joka ruutu)
 }
 function updateCamera(dt){
-  if(typeof pDeath!=='undefined'&&pDeath&&!pDeath.water&&pDeath.c){deathCam(dt);camUwTick(dt,true);return;}   // v2.73
-  if(wakeCam()){camUwTick(dt,true);return;}const wkO=wakeOrbit();camYaw+=wkO;   /* v4.85 herääminen: ensin silmistä, sitten kierto selän taakse (gestures.js) */
+  if(typeof pDeath!=='undefined'&&pDeath&&!pDeath.water&&pDeath.c){deathCam(dt);camUwTick(dt,true);shakeAmt=Math.max(0,shakeAmt-dt*1.5);return;}   // v2.73; v4.90 tärähdys kuluu myös täällä (KORJAUKSET 371)
+  if(wakeCam()){camUwTick(dt,true);shakeAmt=Math.max(0,shakeAmt-dt*1.5);return;}const wkO=wakeOrbit();camYaw+=wkO;   /* v4.85 herääminen: ensin silmistä, sitten kierto selän taakse (gestures.js) */
   /* v2.18: kun pelaaja on kokonaan veden alla (P.subm), kamera liukuu pehmeästi lähimpään zoomiin (2,2 m) ja palaa, kun pää nousee pinnalle */
   P.uwZoomK=lerp(P.uwZoomK||0,P.subm&&!P.inDun?1:0,kExp(2.2,dt));
   const aim=P.drawing,wz=wakeZoom(),ds0=lerp(aim?2.4:camDist,2.2,P.uwZoomK),dist=wz<1?Math.max(Math.min(ds0,2.6),ds0*wz):ds0;

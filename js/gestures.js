@@ -111,7 +111,7 @@ const wakeOn=()=>WK.on;
 /* bed = sänky tai null; wait = musta ruutu ensin (s) */
 function wakeStart(bed,wait=0){if(P.dead||P.inDun||typeof ENDG!=='undefined'&&ENDG.lock)return;if(P.sit&&typeof sitStand==='function')sitStand();if(P.insp&&typeof inspectStop==='function')inspectStop();
   if(!bed)P.yaw=camYaw+Math.PI;WK.on=true;WK.t=-wait;WK.G=wakeGeo(bed,P.pos.x,P.pos.y,P.pos.z,bed?Math.atan2(P.pos.x-bed.x,P.pos.z-bed.z):P.yaw);if(bed)P.yaw=WK.G.yaw;WK.x=P.pos.x;WK.y=P.pos.y;WK.z=P.pos.z;WK.hp=P.hp;WK.snd=0;
-  P.spawnProt=Math.max(P.spawnProt||0,wait+WK_T+.6);if(typeof NETPV!=='undefined'&&typeof pvNow==='function')NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T);P.atk=null;P.drawing=false;P.vel.set(0,0,0);P.crouch=false;wakeLids();}
+  P.spawnProt=Math.max(P.spawnProt||0,wait+WK_T+.6);if(typeof NETPV!=='undefined'&&typeof pvNow==='function')NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T);P.atk=null;P.drawing=false;P.vel.set(0,0,0);P.crouch=false;shakeAmt=0;   /* kuoleman tärähdys ei jatku herätessä (KORJAUKSET 371) */wakeLids();}
 function wakeEnd(){if(!WK.on)return;WK.on=false;wakeHands(heldMesh,offMesh,1,false);gesRestore(fig,GSM);GSM.sv=null;fig.rig.position.z=0;fig.g.position.copy(P.pos);fig.g.rotation.y=P.yaw;wakeLids();}
 /* player.js updatePlayer: paikka pysyy; kesken jää, jos jokin muu siirtää pelaajan tai hän kuolee */
 function wakeHold(dt){if(!WK.on)return;WK.t+=dt;if(P.dead||P.inDun||P.swim||Math.hypot(P.pos.x-WK.x,P.pos.z-WK.z)>.6||Math.abs(P.pos.y-WK.y)>1.2||typeof ENDG!=='undefined'&&ENDG.lock||WK.t>=WK_T||WK.G.b&&!pieces.includes(WK.G.b)){wakeEnd();return;}

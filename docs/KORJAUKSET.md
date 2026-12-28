@@ -2216,3 +2216,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Peuran jälkiä ei löydy (`lumitesti` OSA=4):** peura juoksi hangen alueen ulkopuolelle ennen mittausta. Liikkuva kohde mitataan liikkeen aikana.
 - **Susi "hyppää" (`kohtaustesti` OSA=2):** isännän kone jumittui kuormassa puoli sekuntia. Sallittu matka lasketaan ruudun kestosta ja viestien välistä, ei kiinteänä.
 - **Aikaraja täynnä (`mallitesti`, `vaihtotesti`):** kolme raskasta testiä yhtä aikaa neljällä ytimellä on liikaa. Aja Gigaa lataavat testit yksin tai enintään kaksi rinnakkain.
+
+## 371. Kuoleman tärähdys purkautui vasta herätessä (v4.90)
+- **Oire:** ruutu heilahti jopa 1,2 m heti heräämisen jälkeen, kun hahmo oli kuollut pomon tömistykseen. Löytyi, kun heräämisen tarkistusrivi kaatui yhden kerran kolmesta ajosta.
+- **Syy:** `shakeAmt` pienenee vain tavallisessa kamerassa. Kuolin- ja heräämiskamera palaavat ennen sitä, joten tärähdys jäi odottamaan.
+- **Korjaus:** jokainen kamera kuluttaa tärähdystä, ja `wakeStart` nollaa sen.
+- **Sääntö:** satunnaisesti kaatuva rivi selvitetään aina. Se oli tässäkin oikea vika.
