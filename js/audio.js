@@ -507,7 +507,11 @@ function plVolApply(){if(PLV.gain)PLV.gain.gain.value=volK('pl');if(PLV.gainV)PL
    käsitoimet (mato koukkuun, siiman/koukun vaihto) = hiljainen pyyhkäisy, pienet nykäykset = hiljainen korkea loiskahdus, kalan sätkintä = pomppu.
    [ryhmä, ääni, voimakkuuskerroin, sävelkerroin, lisäasetukset] */
 /* v4.65 maanmuokkaus: omat äänipaikat sounds2/maa/raw (käyttäjä tuo), siihen asti askeläänet ja kiviosuma hiljaa */
-const PL_ALIAS={'maa/lapio_kaivaa':['askeleet','askel_hiekka',.9,.8],'maa/lapio_polku':['askeleet','askel_hiekka',.75,.95],'maa/kuokka_nostaa':['askeleet','askel_ruoho',.9,.78],'maa/kuokka_tasoittaa':['askeleet','askel_ruoho',.8,.95],'maa/lapio_kallio':['osumat','osuma_kivi',.55,1.2],
+/* v4.85 INTRON ÄÄNET (käyttäjä: "merkkaa ne niin, että niistä pääsee helposti eroon"): kahdeksan CC0-ääntä introvideosta omassa kansiossaan sounds2/intro (tunnus p/intro/…). Kaikki pois kerralla:
+   poista kansio ja aja tools/process_sounds.py (ohje sounds2/intro/POISTO.md), tai väliaikaisesti INTRO_SND_ON=false. Puuttuva ääni = hiljaisuus. Jokainen kone soittaa itse (loc), joten moninpelissä ei tule tuplia. */
+const INTRO_SND_ON=true;
+function introSnd(ev,o){return INTRO_SND_ON?plSnd('intro',ev,Object.assign({loc:1},o||{})):false;}
+const PL_ALIAS={'tarina/heraaminen':['keho','haukkoo_henkea',.45,1,{until:1.6}],'maa/lapio_kaivaa':['askeleet','askel_hiekka',.9,.8],'maa/lapio_polku':['askeleet','askel_hiekka',.75,.95],'maa/kuokka_nostaa':['askeleet','askel_ruoho',.9,.78],'maa/kuokka_tasoittaa':['askeleet','askel_ruoho',.8,.95],'maa/lapio_kallio':['osumat','osuma_kivi',.55,1.2],
   'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/virveli_heitto':['lyonnit','huitaisu',.55,1.05],
   'onkiminen/kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/virveli_kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/kelan_raikka':['kalastus','jarru_nykii',.8,1],
   'kalastus/mato_koukkuun':['valikot','siirto',.35,1.1],'kalastus/siiman_vaihto':['valikot','siirto',.35,.95],'kalastus/koukun_vaihto':['valikot','siirto',.3,1.2],

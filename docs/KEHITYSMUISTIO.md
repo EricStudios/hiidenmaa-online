@@ -1253,6 +1253,22 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.86 = m0.44 (28.12.) – Introvideosta peliin, erä 2: kivikarhu, kiertävät sudet, maasta nousevat kalmot, poron silmät
+- **Kivikarhu** (`js/stonebear.js`, `STB`): yksi kartassa, paikka maailman seedistä (vähintään 150 m aloituspaikasta, kaukana muista kohteista). Näyttää sammaleiselta kiveltä, hengittää hiljaa. Herää, kun pelaaja tulee liian lähelle (hiipien `STB_WAKE.crouch` 2,7 m, kävellen 4,9 m, juosten 6,6 m) tai ottaa viereisen säkin. Karhun kaaduttua alta paljastuu kätkö (`STB_LOOT`). Lisätehtävä = saavutus "Kivi joka hengittää" (terveys +5; ei kantokykyä, jotta 200:n katto pysyy). Karhu jää kiveksi, jos pelaajat lähtevät kauemmas kuin `STB_FAR` 42 m.
+- **Tila** `flags.sb` = {s,l} on maailman yhteinen (`NW_FLM.sb`), säkki lunastetaan kerran (`NW_CL.sbl`), omat merkinnät `sbS`/`sbK` (`NCH_PF`). Pahuuden herätys nollaa sen.
+- **Sudet kiertävät** (`wolfCircle`, mobrules.js): kun pelaaja on luonnonkivellä ulottumattomissa 1,1 s, sudet kiertävät jonossa 20–30 s, kääntyvät yksi kerrallaan ja kävelevät 10 s poispäin. Sitten taas tavalliset säännöt. Yksikin susi riittää. Ei koske pelaajan rakennuksia.
+- **Kalmot nousevat maasta** (`js/moorfx.js`, `grave*`): vain Kalmannummella maan pinnalla, sama 2,5 s kuin tavallinen synty. Käsi ensin, sitten vartalo, multakasa painuu kiinni. Mega ja Giga: irtomultaa, pölyä ja vihreää hehkua.
+- **Poron vihreät silmät** (`deerEyes*`): vain Mega ja Giga, yöllä nummella ja sen reunoilla. Ei vaikuta käytökseen.
+- **Korjattu samalla:** heräämisen suoja muita pelaajia vastaan oli laskettu millisekunteina (KORJAUKSET 346); löytyi `nettest`istä.
+
+### v4.85 = m0.43 (28.12.) – Introvideosta peliin, erä 1: riimukivet, herääminen, eleet ja äänet
+Käyttäjä valitsi introvideosta 14 asiaa peliin (erät v4.85–v4.88). Ei tehdä: uusi alkukohtaus, laivan hylky, saaren kertojaääni, haavoittunut asento.
+- **Riimukivet** (`js/runestone.js`): vanha hehkuva suorakaide pois, tilalle neljä oikeaa riimua. Pelaaja laskee käden kiveen, riimut syttyvät alhaalta ylös ja teksti tulee 1,05 s kuluttua (`RST_TXT`). Luettu kivi hehkuu hieman kirkkaammin. Megassa ja Gigassa lisäksi valohiukkasia.
+- **Herääminen** (`js/gestures.js`, `WK`): sängystä ja kuoleman jälkeen 1,5 s silmäluomet (`WK_PV`), sitten 2,6 s nousu makuulta seisomaan (`WK_UP`). Liike ja napit lukossa, suoja päällä koko ajan (`P.spawnProt`). Pelaajan paikka on heti lopullinen paikka, vain hahmon malli nousee – törmäykset ja verkko eivät muutu.
+- **Kylmä:** hahmo halaa itseään, tärisee ja kävelee kumarassa, kun sillä on kylmä (`P.cold`) eikä se tee mitään muuta. Myrskyssä käsi nousee välillä kasvojen eteen. **Salama** säikäyttää (`gesBolt`). Vain ulkonäkö.
+- **Moninpeli:** eleet kulkevat tilan lippubiteissä 27–30 (`GS_COLD`, `GS_WAKE`, `GS_BED`, `GS_TOUCH`), ei uusia viestejä.
+- **Intron äänet** (8 kpl, CC0) omassa kansiossa `sounds2/intro/`, kutsu aina `introSnd`. Poisto: `sounds2/intro/POISTO.md`. Paikkamerkit käyttäjän äänille: `sounds2/tarina/`.
+
 ### v4.84 = m0.42 (26.12.) – Gigan karvat ja kaulat luonnollisiksi, neljä uutta pomoa
 Käyttäjä: "kun eläimet tai hirviö kääntää kehon osaa niin tulee rumia elementtejä: pitkät karvat nousee pystyyn, selässä piikki … tee gigassa bosseille luontevammat uudistetut ulkonäöt, vain hieman nykyisen ulkonäön vaikutteella".
 - **Kaula taipuu** (`skNeck`): ennen koko kaula kääntyi jäykkänä ja tyvi nousi selästä kyttyräksi. Nyt tyvi pysyy rungossa ja kaula kaartuu.

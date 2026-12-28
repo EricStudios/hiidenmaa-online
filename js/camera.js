@@ -28,6 +28,7 @@ function camWaterSide(th){const c=camera.position,s=water.position.y+waveAt(c.x,
   const q=d*camWS;if(q<CAM_WS_R)c.y=s+camWS*(m+Math.max(0,q)*(1-m/CAM_WS_R));}
 function updateCamera(dt){
   if(typeof pDeath!=='undefined'&&pDeath&&!pDeath.water&&pDeath.c){deathCam(dt);return;}   // v2.73
+  if(wakeCam())return;const wkO=wakeOrbit();camYaw+=wkO;   /* v4.85 herääminen: ensin silmistä, sitten kierto selän taakse (gestures.js) */
   /* v2.18: kun pelaaja on kokonaan veden alla (P.subm), kamera liukuu pehmeästi lähimpään zoomiin (2,2 m) ja palaa, kun pää nousee pinnalle */
   P.uwZoomK=lerp(P.uwZoomK||0,P.subm&&!P.inDun?1:0,kExp(2.2,dt));
   const aim=P.drawing;const dist=lerp(aim?2.4:camDist,2.2,P.uwZoomK);
@@ -48,7 +49,7 @@ function updateCamera(dt){
   camera.lookAt(tgt.x-dir.x,tgt.y-dir.y,tgt.z-dir.z);
   if(shakeAmt>0){camera.position.x+=(Math.random()-.5)*shakeAmt;camera.position.y+=(Math.random()-.5)*shakeAmt;shakeAmt=Math.max(0,shakeAmt-dt*1.5);}
   camera.fov=lerp(camera.fov,aim?52:65,dt*8);camera.updateProjectionMatrix();
-  fig.g.visible=d>1.2;
+  fig.g.visible=d>1.2;camYaw-=wkO;
   // v2.18: kamera menee pinnan läpi; veden alla sumu tihenee ja tummuu syvemmällä (ja yöllä), CAM_UW = syvyys (effects.js updateWaterFx)
   {const cy=camera.position.y,s=P.inDun?-1e9:water.position.y+waveAt(camera.position.x,camera.position.z);CAM_UW=!P.inDun&&(camWS<0||cy<s)?Math.max(.01,s-cy):0;UWF_K=CAM_UW>0?Math.min(1,UWF_K+dt/UWF_T):0;
    if(CAM_UW>0){const k=sstep(0,28,CAM_UW),l=.25+.75*(typeof lightK==='number'?lightK:1);scene.fog.color.setRGB(lerp(.11,.01,k)*l,lerp(.33,.04,k)*l,lerp(.37,.06,k)*l);

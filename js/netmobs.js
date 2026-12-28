@@ -79,7 +79,7 @@ function netKillCredit(m){return NET.mode==='host'&&!!m.hitBy&&m.hitBy!==NET.id&
 
 /* ---------------- ISÄNTÄ: tila vieraille ---------------- */
 function nmRec(m){if(m._nmT===NMOB.sTick)return m._nmR;const ex={};
-  if(m.nAk)ex.k=m.nAk;if(m.lunge&&typeof lungeLive==='function'&&lungeLive(m))ex.l=nwR(m.lunge.t);if(playTime-(m.hdT??-9)<.25)ex.h=1;if(m.eatT>0)ex.e=1;if(m.fly)ex.f=1;
+  if(m.nAk)ex.k=m.nAk;if(m.lunge&&typeof lungeLive==='function'&&lungeLive(m))ex.l=nwR(m.lunge.t);if(playTime-(m.hdT??-9)<.25)ex.h=1;if(m.eatT>0)ex.e=1;if(m.fly)ex.f=1;if(m.wc||m.wcOut>WC_OUT-1.6)ex.w=1;
   if(typeof nbRec==='function')nbRec(m,ex);   /* v4.50 pomo (netboss.js) */if(m.born!==undefined)ex.b=nwR(m.born);if(m.burnT>0)ex.r=1;if(m.sunBurn)ex.s=1;if(m.actSnd&&playTime-(m.actT??-9)<.3)ex.a=m.actSnd;
   const r=[nwR2(m.pos.x),nwR2(m.pos.y),nwR2(m.pos.z),nwR2(m.yaw),Math.round(m.hp*10)/10,m.state||'idle',Object.keys(ex).length?ex:0];
   m._nmT=NMOB.sTick;m._nmR=r;m._nmS=JSON.stringify(r);return r;}
@@ -95,7 +95,7 @@ function nmHostTick(dt){const now=performance.now();for(const T of NMOB.tg.value
       if(nmMDim(m)!==T.dim){if(e){K.delete(m.nid);mr.push(m.nid);}continue;}   /* v4.52 vain vieraan omasta tilasta */const d2=dist2(m.pos.x,m.pos.z,T.pos.x,T.pos.z);
       if(d2>NM_FAR*NM_FAR){if(e&&d2>(NM_FAR+10)**2){K.delete(m.nid);mr.push(m.nid);}if(!e||d2>(NM_FAR+10)**2)continue;}
       const r=nmRec(m),s=m._nmS;
-      if(!e){K.set(m.nid,{s,t:now,r:1});mc.push([m.nid,m.type,nwR(m.f.g.scale.x),(m.def.knife?1:0)|(m.archer?2:0)|(m.sinetti?4:0),Math.round(m.maxHp),...r,nmMDim(m)]);continue;}   /* v4.52 12 = tila; 4 = sinetti vyöllä */
+      if(!e){K.set(m.nid,{s,t:now,r:1});mc.push([m.nid,m.type,nwR(m.f.g.scale.x),(m.def.knife?1:0)|(m.archer?2:0)|(m.sinetti?4:0)|(m.stoneB?8:0),Math.round(m.maxHp),...r,nmMDim(m)]);continue;}   /* v4.52 12 = tila; 4 = sinetti vyöllä */
       const near=d2<NM_NEAR*NM_NEAR;if(!near&&now-e.t<NM_FAR_T*1000)continue;
       if(s===e.s){if(!e.r){e.r=1;st.push([m.nid,...r]);}continue;}   /* pysähtyi: viimeinen tila kerran luotettavasti */
       e.s=s;e.t=now;e.r=0;(near?ms:mf).push([m.nid,...r]);}
@@ -159,7 +159,7 @@ function nmDollAdd(r,q,now){const [k,type,sc,fl,mhp,x,y,z,yaw,hp,st,ex,dm]=r;if(
   if(dim&&dim!=='dun')realmize(m,dim,1);   /* v4.52 ulottuvuuden ulkoasu (silmät, teema); jousi tulee isännältä */if((fl&4)&&typeof sinettiCarry==='function'){sinettiCarry(m);if(typeof cycScale==='function')cycScale(m);}   /* v4.53 herätetyn kierroksen ylimys: kerroin (XP) myös nukella */
   const s=clamp(+sc||1,.3,3);m.f.g.scale.setScalar(s);if(m.barH)m.barH*=s;
   Object.assign(m,{nid:k,doll:1,nq:q,yaw:+yaw||0,hp:+hp,nHp:+hp,maxHp:Math.max(1,+mhp||m.maxHp),state:String(st||'idle'),nb:[{t:now,x,y,z,r:+yaw||0}],ndl:NM_DL_NEAR,nFar:0});
-  if((fl&2)&&typeof makeArcher==='function')makeArcher(m);
+  if((fl&2)&&typeof makeArcher==='function')makeArcher(m);if((fl&8)&&typeof stbTint==='function')stbTint(m);   /* v4.86 kivikarhu */
   if(ex&&ex.b!=null&&typeof bornStart==='function'){bornStart(m);m.born=+ex.b||0;}
   nmEx(m,ex,true);if(typeof nbDollAdd==='function')nbDollAdd(m,ex);NMOB.dolls.set(k,m);}
 function nmDollSet(m,r,now,far){const [x,y,z,yaw,hp,st,ex]=r;if(!nwFin(x,y,z,+yaw||0,+hp))return;const B=m.nb,L=B[B.length-1],gap=far?1000*NM_FAR_T:1000/NM_HZ;
@@ -170,7 +170,7 @@ function nmDollSet(m,r,now,far){const [x,y,z,yaw,hp,st,ex]=r;if(!nwFin(x,y,z,+ya
 function nmEx(m,ex,first){ex=ex&&typeof ex==='object'?ex:{};
   if(ex.k!=null){if(!first&&(ex.k|0)>(m.nAk|0))m.wind=MOB_WIND;m.nAk=ex.k|0;}   /* uusi isku → nostoanimaatio ja huitaisuääni (netMobDolls) */
   m.nLg=ex.l!=null;if(m.nLg){if(!m.lunge)m.lunge={t:+ex.l||0,at:playTime};else m.lunge.t=Math.max(m.lunge.t,+ex.l||0);}
-  m.nHd=!!ex.h;m.nEat=!!ex.e;m.fly=ex.f?(m.fly||{}):null;m.nBr=!!ex.r;m.sunBurn=ex.s?1:0;
+  m.nHd=!!ex.h;m.nEat=!!ex.e;m.nWc=!!ex.w;m.fly=ex.f?(m.fly||{}):null;m.nBr=!!ex.r;m.sunBurn=ex.s?1:0;
   if(ex.a){m.actSnd=String(ex.a).slice(0,20);m.actT=playTime;}else if(m.actSnd)m.actT=-9;
   if(ex.b!=null&&m.born!==undefined)m.born=Math.max(m.born,+ex.b||0);if(typeof nbDollEx==='function')nbDollEx(m,ex);}
 /* vieraan updateMobs: isännän olennot nukkeina */
@@ -188,7 +188,7 @@ function netMobDolls(dt){if(!netGuest())return false;const now=performance.now()
     if(m.lunge){if(m.nLg){m.lunge.t+=dt;m.lunge.at=playTime;}else m.lunge=null;}
     if(m.nHd&&typeof headDown==='function')headDown(m);
     animMob(m,dt);if(m.nEat&&m.f.head)m.f.head.rotation.x+=(m.f.nk?0:.65)+Math.sin(playTime*7)*.09;
-    if(m.archer)archerPose(m,dt);}
+    if(m.nWc||m.wcY)wolfLook(m,dt,!!m.nWc);if(m.archer)archerPose(m,dt);}
   return true;}
 function nmInterp(m,now,dt){const B=m.nb;if(!B||!B.length)return;m.ndl+=((m.nFar?NM_DL_FAR:NM_DL_NEAR)-m.ndl)*kExp(2,dt);const T=now-m.ndl*1000;let a=B[0],b=B[0];
   for(let i=B.length-1;i>=0;i--)if(B[i].t<=T){a=B[i];b=B[Math.min(i+1,B.length-1)];break;}
@@ -200,7 +200,7 @@ function nmInterp(m,now,dt){const B=m.nb;if(!B||!B.length)return;m.ndl+=((m.nFar
 function netDeadStep(dt){if(typeof NET==='undefined'||!(netGuest()||NET.mode==='host'&&nwAny()))return;const fz=devOn('freeze'),lk=fz||devOn('lockTW'),td=dt*timeSpd();
   playTime+=dt;if(!lk){dayT+=td/DAY_LEN;if(dayT>=1){dayT-=1;dayN++;}}if(fz)return;
   updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);
-  if(drips.length)updateDrips(dt);updateBleeders(dt);updatePuffs(dt);corpseTick(dt);updateWeather();updateEnvironment(dt);if(typeof ndDeadStep==='function')ndDeadStep(dt);}
+  if(drips.length)updateDrips(dt);updateBleeders(dt);updatePuffs(dt);corpseTick(dt);updateWeather();updateEnvironment(dt);sagaTick(dt);if(typeof ndDeadStep==='function')ndDeadStep(dt);}
 function netMobsTick(dt){if(typeof ndTick==='function')ndTick(dt);   /* v4.52 luolasto ja ulottuvuudet (netdun.js) */if(NET.mode==='host'){nmHostTick(dt);if(typeof nbTick==='function')nbTick();}}
 function nmReset(){if(typeof nbReset==='function')nbReset();if(typeof ndReset==='function')ndReset();NMOB.tg.clear();NMOB.ids.clear();NMOB.dolls.clear();NMOB.buf=[];NMOB.by=null;NMOB.vis=0;}
 

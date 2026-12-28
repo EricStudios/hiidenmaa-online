@@ -1096,6 +1096,33 @@ _by = {x[0]: x for x in _g}
 P_CFGS.append({'part': 0, 'title': 'Maanmuokkaus (sounds2)', 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', 'maa', 'raw'), 'out': os.path.join(ROOT, 'sounds2', 'maa', 'valmiit'),
                'pre': 'p', 'proj': '../sounds2/maa', 'single': True, 'flat': True, 'act': set(), 'list': os.path.join(ROOT, 'sounds2', 'maa', 'AANILISTA_MAA.csv'),
                'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
+# v4.85 INTRO (sounds2/intro): introvideosta peliin tuodut CC0-äänet, avaimet p/intro/<ääni>_<n> (peli: audio.js introSnd). TARKOITUKSELLA OMASSA PAIKASSAAN: kaikki saa pois
+# kerralla poistamalla kansion sounds2/intro ja ajamalla tämän työkalun (ohje sounds2/intro/POISTO.md). Peli toimii ilman niitä (hiljaisuus).
+INTRO_EV = [('rajahdys', 'pahuus herää uuteen kierrokseen: räjähdys ja pölyaalto (Mega ja Giga)', 'explosion, dust wave rumble', (8.0, -19)),
+            ('kalmo_maasta', 'luuranko kaivautuu maasta Kalmanummella', 'digging out of dirt, soil', (3.2, -23)),
+            ('riimut', 'riimukivi luetaan: riimut syttyvät', 'magic runes ignite, gong shimmer', (5.5, -23)),
+            ('kivikarhu', 'kivikarhu herää', 'soil falling, heartbeat', (4.6, -20)),
+            ('jattikasi', 'jättikäsi meressä', 'deep underwater hit, gong, heartbeat', (7.4, -21)),
+            ('syksy', 'syksy alkaa', 'dry leaves, twig snap', (3.6, -26)),
+            ('kevat', 'kevät alkaa', 'snow melting, drips', (4.4, -27)),
+            ('aarre', 'kivikarhun aarre', 'coins, treasure', (4.4, -23))]
+# v4.85 TARINA (sounds2/tarina): paikkamerkit uusille kohtauksille, käyttäjä tuo äänet
+TARINA_EV = [('heraaminen', 'hahmo herää sängystä tai kuoleman jälkeen (hengenveto, vaatteiden kahina)', 'waking up gasp, deep breath, cloth rustle', (2.2, -25)),
+             ('saikahdys', 'hahmo säikähtää salamaa', 'startled gasp, short breath in', (.8, -26)),
+             ('valopatsas', 'SILMUKKA: vihreän valopatsaan humina alttarilla', 'mystic energy beam hum loop', (12.0, -27)),
+             ('kivikarhu_uni', 'kivikarhu hengittää unissaan (hiljaa)', 'huge animal sleeping breath, low', (4.0, -28)),
+             ('susi_kierto', 'susi murisee kiertäessään saarrettua pelaajaa', 'wolf low growl circling', (2.5, -25))]
+for _p, _t, _emo, _EV, _csv in (('intro', 'Intro (sounds2, CC0)', '🎬', INTRO_EV, 'AANILISTA_INTRO.csv'), ('tarina', 'Tarina (sounds2)', '📜', TARINA_EV, 'AANILISTA_TARINA.csv')):
+    if not os.path.isdir(os.path.join(ROOT, 'sounds2', _p)):
+        continue
+    for _e, _m, _k, (_L, _lu) in _EV:
+        P_EV[(_p, _e)] = (_m, _k)
+        T_PROF[_e] = (_L, _L, min(.5, round(_L / 8, 2)), _lu)
+    _g = [(_p, _t.split(' (')[0], _emo, ['peli'], [e[0] for e in _EV], False)]
+    _by = {x[0]: x for x in _g}
+    P_CFGS.append({'part': 0, 'title': _t, 'groups': _g, 'by': _by, 'raw': os.path.join(ROOT, 'sounds2', _p, 'raw'), 'out': os.path.join(ROOT, 'sounds2', _p, 'valmiit'),
+                   'pre': 'p', 'proj': '../sounds2/' + _p, 'single': True, 'flat': True, 'act': {'valopatsas'} & {e[0] for e in _EV}, 'list': os.path.join(ROOT, 'sounds2', _p, _csv),
+                   'allowed': (lambda by: (lambda g: list(by[g][4])))(_by), 'xlsx': 'menu'})
 T_PROF.update({e: (900.0, 900.0, 1.5, -20) for e in MUSIC_EV})   # v2.66 musiikki
 T_PROF['valisoitto'] = (900.0, 900.0, 1.5, -26, 'qsin', 0.8)   # v3.73 käyttäjä: välisoitto hiljaisempi (−6 dB) ja häivytykset molempiin päihin (alku 0,8 s, loppu 1,5 s; ääntä ~6,6 s)
 T_PROF.update({'ilmoitus': (.8, .8, .1, -25),

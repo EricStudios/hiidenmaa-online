@@ -79,7 +79,7 @@ function netPvpApply(e){if(!pvOn()||P.dead||pvProt()||!nwFin(+e.d,+e.x,+e.z,+e.k
 /* v4.51 käyttäjä: TAUSTAVÄLILEHTI. Kun ruutuja ei piirretä (välilehti taustalla tai peli jumissa), net.js:n ajastin kutsuu tätä
    oikean kellon mukaan: suoja-ajat kuluvat (muuten P.invul jää päälle → hahmo kuolematon, KORJAUKSET 214) ja tönäisy siirtää hahmoa
    heti koko matkansa (kb/4,5 m, seinät huomioiden). Vahinko ja kuolema tulevat jo hurtPlayer:sta. Muut näkevät uuden paikan netTickistä. */
-function netBgStep(dt){if(typeof NET==='undefined'||NET.mode==='off'||!started||!(dt>0))return;dt=Math.min(dt,1);
+function netBgStep(dt){if(typeof NET==='undefined'||NET.mode==='off'||!started||!(dt>0))return;dt=Math.min(dt,1);if(wakeOn())wakeEnd();   /* v4.85 herääminen ei jää kesken muiden silmissä */
   P.invul=Math.max(0,(P.invul||0)-dt);P.stagger=Math.max(0,(P.stagger||0)-dt);P.hurtFlash=Math.max(0,(P.hurtFlash||0)-dt);if(P.spawnProt>0)P.spawnProt=Math.max(0,P.spawnProt-dt);
   if(P.dead||!(P.kbx||P.kbz))return;const kx=P.kbx/4.5,kz=P.kbz/4.5,n=Math.max(1,Math.ceil(Math.hypot(kx,kz)/.25)),feet=P.pos.y;P.kbx=P.kbz=0;
   if(devOn('noclip')){P.pos.x+=kx;P.pos.z+=kz;return;}

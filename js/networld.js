@@ -363,6 +363,7 @@ const NW_FLM={
   campX:{g:()=>fo('campX'),on:()=>campSync()},
   sap:{kl:1,g:()=>sapList(),id:e=>e.x+','+e.z,on:()=>farmSync(true)},   /* listat rivi kerrallaan (tunniste = paikka) – ei koko listan ylikirjoitusta */
   pakit:{kl:1,g:()=>pakkiList(),id:e=>e.x+','+e.z,on:()=>{PKW.f=null;tkPakkiSync();}},
+  sb:{l:1,g:()=>{const f=stbF();return {s:f.s|0,l:f.l|0};},s:v=>{if(v&&typeof v==='object')flags.sb={s:clamp(v.s|0,0,2),l:v.l?1:0};}},   /* v4.86 kivikarhu (stonebear.js) */
   sunk:{l:1,g:()=>({o:fishF().sunkO|0}),s:v=>{if(v&&v.o)fishF().sunkO=1;}}};
 function nwFlE(m){const D=NW_FLM[m];if(D.kl){const o={};for(const e of D.g())if(e)o[D.id(e)]=e;return o;}return D.l?{'*':D.g()}:D.g();}
 function nwFlSet(m,k,v){const D=NW_FLM[m];if(D.kl){const A=D.g(),i=A.findIndex(e=>e&&D.id(e)===k);if(v==null){if(i>=0)A.splice(i,1);}else if(i>=0)A[i]=v;else A.push(v);return;}if(D.l)D.s(v);else{const o=D.g();if(v==null)delete o[k];else o[k]=v;}}
@@ -405,6 +406,7 @@ function netPieceTx(p,run){if(typeof NET==='undefined'||NET.mode==='off'||!p||!p
   nwLockReq(k,{p,run});return true;}
 const NW_CL={
   rack:k=>{const F=fo('campX');if(F[k])return null;F[k]=1;campSync();return 1;},
+  sbl:()=>stbTake(),   /* v4.86 seikkailijan säkki */
   sunk:()=>{const F=fishF();if(F.sunkO)return null;F.sunkO=1;return 1;},
   pdone:k=>{const F=fo('campX'),q='pdone:'+k;if(F[q])return null;F[q]=1;return 1;},
   rd:k=>{const e=resinStore()[k];if(!e||!e.b)return null;const n=Math.floor(e.acc||0);e.acc-=n;e.b=0;return {n};},

@@ -68,7 +68,7 @@ function nsSleepRun(dn){const me=NEND.in,host=NET.mode==='host';
     else{flags.sleptN=nightId();dayT=.23;dayN=dn;}};
   if(!me){if(host)world();NEND.go=false;return;}
   const sh=HOME.inside&&!HOME.grey?(HOME.lvl===2?.2:HOME.lvl===1?.1:0):0;P.lockT=playTime+2.9;
-  fadeTo(()=>{world();nsWake('',true);NEND.go=false;bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);
+  fadeTo(()=>{world();const wb=NEND.bed;nsWake('',true);NEND.go=false;wakeStart(wb||null,2);   /* v4.85 kaikki heräävät yhtä aikaa (gestures.js) */bump('nights');if(!flags.dream){flags.dream=1;setTimeout(dreamHint,3200);}P.buffs.levannyt=420;P.hunger=Math.max(20,P.hunger-15);
     const h0=P.hp;P.hp=Math.min(maxHp(),P.hp+maxHp()*sh);if(P.hp>h0+.5)setTimeout(()=>msg(`Nukuit ${sh>=.2?'lämpimässä kodissa':'mukavassa lämmössä'}: terveys +${Math.round(P.hp-h0)}.`,'loot'),900);
     msg(`Päivä ${dayN} alkaa.`+(host&&NEND.gw?' Metsä on kasvanut yön aikana.':''));},2000);}
 

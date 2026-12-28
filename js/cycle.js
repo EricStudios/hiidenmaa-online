@@ -47,7 +47,7 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
     else if(c.key.startsWith('poi:')){const k=c.key.slice(4);delete fo('poi')[k];}
     else if(c.key.startsWith('sarc:')){const i=+c.key.slice(5);flags.sarc[i]=0;}}
   syncChests();planLoot(false);
-  for(const k in dunKilled)delete dunKilled[k];
+  for(const k in dunKilled)delete dunKilled[k];if(flags.sb&&flags.sb.s===2){delete flags.sb;delete fc[STB_KEY];}   /* v4.86 kivikarhu nukkuu taas */
   delete flags.qi;questKey='';goalShown=-1;
   {const sm=new THREE.MeshBasicMaterial({color:0x2a3a39});circleStones.forEach(r=>r.material=sm);}   /* v4.15 yksi materiaali kaikille */syncAltar();
   CYC_W.on=true;CYC_W.t=0;flags.moorHeal=0;

@@ -2078,3 +2078,29 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `addWound` arpoi olennon osan, ja Gigassa piilotettu vanha osa on tyhjä. Tyhjän mallin rajat ovat äärettömät → paikka NaN → koko nivelen mitat NaN.
 - **Ratkaisu:** tyhjä osa (`userData.sk===2`) ohitetaan, ja muotoillussa mallissa haava asetetaan oikeaan pinnan kohtaan `woundSpot`.
 - **Muista:** olennon osia läpi käyvä koodi ohittaa `geometry.userData.sk===2` -osat.
+
+## 344. Hahmon ele jäi päälle, kun se purettiin väärässä kohdassa (v4.85)
+- **Oire:** kylmissään kävelevän hahmon jalat eivät liikkuneet ja pää jäi kääntyneeksi.
+- **Syy:** ele palautettiin (`gesRestore`) vasta jalkojen ja rungon laskennan jälkeen, joten palautus kirjoitti edellisen ruudun jalat uusien päälle.
+- **Ratkaisu:** `gesRestore(fig,GSM)` heti, kun `updatePlayer` alkaa asettaa mallia, ja `gesPoseMe` aivan lopuksi `limbCapture`n jälkeen (törmäys ei näe elettä).
+- **Muista:** uusi päälle lisättävä asento → pura ensin, laske tavallinen asento, lisää lopuksi. Sama järjestys muille pelaajille (`npGesture`).
+
+## 345. Staattisen kohteen yhdistäminen piilottaa muuttuvan osan (v4.85)
+- **Oire:** riimukiven oma hehku olisi kadonnut kaukaa, koska `mergeStatics` piilottaa yhdistetyn kiven ja kaikki sen lapset.
+- **Ratkaisu:** `userData.noMerge=true` koko kivelle.
+- **Muista:** staattinen malli, jonka materiaali tai osa muuttuu pelin aikana → `noMerge`.
+
+## 346. PvP-suoja kesti tunnin eikä sekunteja (v4.86)
+- **Oire:** heränneeseen pelaajaan ei voinut enää osua (nettest: "PvP vieraalta toiselle vieraalle", kilpi ja lyöntietäisyys). Yksinpelissä ei näkynyt mitään.
+- **Syy:** `NETPV.protU` ja `pvNow()` ovat **sekunteja**, mutta `wakeStart` lisäsi millisekunteja (`*1000`).
+- **Korjaus:** `NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T)`. Tarkistusrivi "v4.85 herääminen" mittaa suojan keston.
+- **Sääntö:** ajat pelissä sekunteina. Uusi suoja tai lukko → tarkista myös sen **yläraja**, ei vain että se on päällä.
+
+## 347. Uuden saavutuksen palkinto rikkoo kantokyvyn katon (v4.86)
+- **Oire:** tarkistusrivi "v3.06 iso päivitys": kantokyky. Reppu, tasot ja saavutukset yhteensä = tasan 200.
+- **Korjaus:** uudelle saavutukselle ei `b:{w:…}`-palkintoa. Käytä terveyttä (`hp`) tai esineitä.
+
+## 348. Muuttuvan mallin näkyvyys vaihtuu itsestään (v4.86)
+- **Oire:** kivikarhun pesä näkyi kiven alta, vaikka `visible=false`.
+- **Syy:** `statics`-ryhmän lapsille näkyvyyden laskee ruudukon rajaus.
+- **Korjaus:** oma muuttuva malli `scene.add(g)` ja `userData.noMerge=true`, ei `statics`iin.

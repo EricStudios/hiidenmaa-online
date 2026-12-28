@@ -50,6 +50,7 @@ const ACH=[
   {id:'rakentaja',n:'Rakentaja',d:'Rakenna 50 osaa.',pr:()=>[cnt('built'),50],b:{spd:1}},
   {id:'kokki',n:'Kokki',d:'Kypsennä 10 ruokaa tulella.',pr:()=>[cnt('cooked'),10],b:{hp:3}},
   {id:'keraaja',n:'Marjastaja',d:'Poimi 15 kasvia.',pr:()=>[cnt('picked'),15],b:{stam:5}},
+  {id:'kivikarhu',n:'Kivi joka hengittää',get d(){return flags.sbS||flags.sbK?'Kaada saaren kivikarhu ja katso, mitä se vartioi.':'Yksi saaren kivistä ei ole kivi.';},pr:()=>[flags.sbK?1:0,1],b:{hp:5}},   /* v4.86 lisätehtävä (stonebear.js) */
   {id:'kuparikausi',n:'Kuparikausi',d:'Omista kupariharkko.',pr:()=>[flags.seen&&flags.seen.kupari?1:0,1],b:{w:5}},
   {id:'rautamies',n:'Rautamies',d:'Omista rautaharkko.',pr:()=>[flags.seen&&flags.seen.rauta?1:0,1],b:{w:10}},
   {id:'selviytyja',n:'Selviytyjä',d:'Selviä 5 päivää.',pr:()=>[Math.min(5,dayN-1),5],b:{hp:3}},

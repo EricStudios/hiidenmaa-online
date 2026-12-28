@@ -500,7 +500,7 @@ const BASE_PIECE_R=15;
 /* v3.80 käyttäjä: uusiutuva puu, kivi tai poimittava ei synny pelaajan toiminnan jäljen lähelle (TRACE_R m): pelaaja itse, maassa olevat esineet,
    haudat, lapiolla/kuokalla muokattu maa (TERRA, tarkat laikut FT_P) ja polut (MUD); kivelle myös pelaajan tekemä solmu (istutettu taimi, kaadettu tukki) samassa kohdassa – luonnolliset naapurit eivät estä. */
 const TRACE_R=3;
-function traceNear(x,z,self){const r=TRACE_R,r2=r*r;if(dist2(P.pos.x,P.pos.z,x,z)<(r+2)*(r+2))return true;
+function traceNear(x,z,self){const r=TRACE_R,r2=r*r;if(typeof STB!=='undefined'&&STB.ok&&dist2(STB.x,STB.z,x,z)<12)return true;   /* v4.86 kivikarhun kohta pysyy vapaana (stonebear.js) */if(dist2(P.pos.x,P.pos.z,x,z)<(r+2)*(r+2))return true;
   for(const d of drops)if(d.mesh&&(d.dim||'world')==='world'&&dist2(d.mesh.position.x,d.mesh.position.z,x,z)<r2)return true;
   for(const g of graves)if(g&&(g.dim||'world')==='world'&&dist2(g.x,g.z,x,z)<r2)return true;
   const i0=Math.max(0,Math.floor((x-r+HALF)/GS)),i1=Math.min(GN,Math.ceil((x+r+HALF)/GS)),j0=Math.max(0,Math.floor((z-r+HALF)/GS)),j1=Math.min(GN,Math.ceil((z+r+HALF)/GS));
