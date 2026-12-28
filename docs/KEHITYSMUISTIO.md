@@ -1261,6 +1261,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Talvella sade **näyttää ja kuulostaa** lumelta (`seaR`, `seaS`). Säännöt lukevat yhä `wRain`-arvoa: sade kastelee, sammuttaa tulet ja täyttää veden kerääjän kuten ennenkin. Älä käytä `seaR`/`seaS`-arvoja pelilogiikassa.
 - Talvella hahmo hieroo välillä käsiään ulkona (`seaCold` → gestures.js). Ei kylmyyttä.
 - DEV › Aika: Vuodenaika-napit (vain näkymä, `SEA.dev`).
+- Testit löysivät ja korjattiin ennen julkaisua: `Vector4`:n oletusarvo (KORJAUKSET 353), lautan köydet samassa tasossa poikkipuiden kanssa (zfight `EXTRA=1`), `nettauko` OSA=2 katkaisi yhteyden latausluvan ollessa vielä voimassa (testi odottaa nyt sen loppua; sama virhe oli jo v4.84:ssä).
 
 ### v4.87 = m0.45 (28.12.) – Introvideosta peliin, erä 3: valopatsas, purkaus, merisumu, lautta
 - **Valopatsas** (`js/circlefx.js`, `PIL`): vihreä valo alttarin päällä, kunnes Kalmanvartija kaatuu. Kaikki grafiikat. Näkyy, kun kamera on alle 185–255 m kehästä (`PIL_NEAR`/`PIL_FAR`), eli käytännössä nummella. Yksi varjostin laskee valon määrän kaavalla katseen matkalta, joten sama kappale toimii ulkoa ja sisältä (sumupilvi). Kaukana kevyempi laskenta (`uLod`). Mega ja Giga: kierteet, pyörivä pilvirengas ja säteet maassa. Taistelussa himmeämpi (0,42), jotta iskut näkyvät. Kaadon jälkeen valo nousee taivaalle 6 s:ssa, uusi kierros sytyttää sen uudelleen.

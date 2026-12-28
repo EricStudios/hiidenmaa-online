@@ -19,7 +19,7 @@ Yhden äänen saa pois poistamalla sen `raw/`-kansiosta, tai vaihdettua korvaama
 | kalmo_maasta | luuranko kaivautuu maasta Kalmanummella | impactMining_000–004, impactSoft_medium_000–004 |
 | riimut | riimukivi luetaan | 011-reverse-whoosh, 180-gong, 143-sparkle |
 | kivikarhu | kivikarhu herää | impactSoft_medium_000–004, heartbeat-1 |
-| jattikasi | jättikäsi meressä | heartbeat-1, 023-hit-cinematic, 180-gong |
+| jattikasi | harvinainen salaisuus (ei kerrota pelaajille) | heartbeat-1, 023-hit-cinematic, 180-gong |
 | syksy | syksy alkaa | leaves-2, twig_snap-1 |
 | kevat | kevät alkaa | drip-1–3 |
 | aarre | kivikarhun aarre | chips-stack-2, chips-handle-3, 107-coins-pour, 104-coin |
