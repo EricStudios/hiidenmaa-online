@@ -2210,3 +2210,9 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** pahuuden purkauksessa pölypatsas oli yöllä likaisen ruskea, vaikka sen keskellä loistaa vihreä valo.
 - **Syy:** hiukkasten varjostin luki vain auringon ja taivaan valon.
 - **Korjaus:** valopatsas ja leimahdus annetaan varjostimelle (`uG`: paikka ja kaksi voimakkuutta). Pöly kirkastuu patsaan puolelta. Maassa etenee valorintama (`gloW` render.js, `uGlo`), joka on 0 aina, kun purkausta ei ole.
+
+## 370. Moninpelitestin mittaus kaatuu ilman pelin vikaa (v4.90)
+- **Lyönnin vana puuttuu (`netfps` GIGA=2):** `js/duel.js` piirtää vanan itse (`duTrail`), eikä `ftSwing`iä enää kutsuta Realistisessa ja Elokuvamaisessa. Testi laskee nyt kummankin. Kun korvaat funktion toisella, etsi vanha nimi myös `tools/`-kansiosta.
+- **Peuran jälkiä ei löydy (`lumitesti` OSA=4):** peura juoksi hangen alueen ulkopuolelle ennen mittausta. Liikkuva kohde mitataan liikkeen aikana.
+- **Susi "hyppää" (`kohtaustesti` OSA=2):** isännän kone jumittui kuormassa puoli sekuntia. Sallittu matka lasketaan ruudun kestosta ja viestien välistä, ei kiinteänä.
+- **Aikaraja täynnä (`mallitesti`, `vaihtotesti`):** kolme raskasta testiä yhtä aikaa neljällä ytimellä on liikaa. Aja Gigaa lataavat testit yksin tai enintään kaksi rinnakkain.
