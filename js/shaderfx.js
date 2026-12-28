@@ -100,7 +100,7 @@ function fxPost(D,bl){const M=fxMats(),R=FX.rt,w=FX.w,h=FX.h,now=performance.now
   FX.pv.copy(FX.vp);FX.pc.copy(camera.position);
   if(fxSw('fxStyle',dt)){const u=Zs(M.sty);u.uS.value=FX.sw.fxStyle.v;u.uK.value=FX.sw.fxStyle.k;u.uH.value=Math.max(1,px*1.4);u.uFg.value.set(scene.fog?scene.fog.near:1e4,scene.fog?scene.fog.far:2e4);go(M.sty);}
   /* linssi kastuu sateessa ja vedestä noustessa, kuivuu itsestään */
-  if(fxV('fxLens')){if(FX.uwO>.05&&uw<=.0)FX.wet=1;FX.uwO=uw;const cp=camera.position,rn=P.inDun||typeof wRain==='undefined'||coverH(cp.x,cp.z)>cp.y?0:clamp(wRain,0,1)*.75;FX.wet=lerp(FX.wet,uw>0?0:rn,kExp(uw>0?8:rn>FX.wet?.5:.45,dt));}else FX.wet=lerp(FX.wet,0,kExp(4,dt));
+  if(fxV('fxLens')){if(FX.uwO>.05&&uw<=.0)FX.wet=1;FX.uwO=uw;const cp=camera.position,rn=P.inDun||typeof wRain==='undefined'||coverH(cp.x,cp.z)>cp.y?0:clamp(seaR(),0,1)*.75;FX.wet=lerp(FX.wet,uw>0?0:rn,kExp(uw>0?8:rn>FX.wet?.5:.45,dt));}else FX.wet=lerp(FX.wet,0,kExp(4,dt));
   const u=M.end.uniforms;u.uPx.value.set(1/w,1/h);u.uAs.value=as;u.tB.value=bl;const b=fxA('fxBloom',[0,.3,.6],dt);u.uBl.value=bl?b:0;u.uEd.value=fxA('fxEdge',[0,.6,1.15],dt);u.uEy.value=fxA('fxEye',[0,1],dt);u.uWet.value=FX.wet<.01?0:FX.wet;u.uUw.value=fxV('fxLens')&&FX.uw>.01?FX.uw:0;u.uTo.value=fxSw('fxTone',dt)?FX.sw.fxTone.v:0;u.uToK.value=FX.sw.fxTone.k;u.uSh.value=fxA('fxSharp',[0,.45,.95],dt);u.uGr.value=fxA('fxGrain',[0,1],dt);u.uT.value=now/1000%1000;u.tC.value=cur.texture;gigaPass(M.end,null);FX.has=true;}
 
 /* ================= ASETUKSET (valikko: megamenu.js fxHTML / megaBind) ================= */

@@ -19,8 +19,8 @@ const RUNES=[
   {k:'rune3',t:'Riimukivi – Tunturin juuri',txt:()=>`”Kalmankehä on ${dirText(LOC.rune3,'circle')}. Kun kolme Kalmankruunun sirpaletta kohtaa sen alttarin, vartija herää. Sirpaleet lepäävät viimeisen portin takana. Kivinen iho kestää terän, mutta nuija murskaa sen. Kupari kasvaa metsän vanhoissa lohkareissa.”`,reveal:'circle'},
 ];
 for(const R of RUNES){const L=LOC[R.k],y=terrainH(L.x,L.z);const me=goSt(stoneBox(.9,2.6,.5,L.x,y+1.1,L.z,.3,mat(0x6f6c66)),'riimukivi');
-  const glyph=goSt(bx(.5,1.6,.04,MAT.glow,0,0,.26,false),'riimu');me.add(glyph);
-  interactables.push({x:L.x,y:y+1,z:L.z,r:2.6,label:()=>'Lue riimukivi',use:()=>readRune(R)});}
+  const glyph=goSt(bx(.5,1.6,.04,MAT.glow,0,0,.26,false),'riimu');me.add(glyph);runeStone(R.k,me,[glyph]);   /* v4.85 runestone.js */
+  interactables.push({x:L.x,y:y+1,z:L.z,r:2.6,label:()=>'Lue riimukivi',use:()=>runeUse(R.k,()=>readRune(R))});}
 function readRune(R){showLore(R.t,typeof R.txt==='function'?R.txt():R.txt);if(R.reveal&&!flags.disc[R.reveal]){flags.disc[R.reveal]=1;msg(`${LOC[R.reveal].name} merkittiin karttaan.`,'loot');}flags.runes[R.k]=1;}
 /* v1.41 (lista 4, kohta 24): arkkumalli. kind 'wood' = lankkuarkku rautavantein ja niitein, 'stone' = kaiverrettu kiviarkku riimuin.
    Runko on ontto (pohja + 4 seinää, tumma sisus), edessä lukkolevy ja lukonreikä; kansi saranoitu takareunaan (g.userData.lid),

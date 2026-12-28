@@ -141,7 +141,7 @@ function loadData(s){bkLoading=false;s=svClean(s);
   if(!flags.wl)planLoot(true);else if(!flags.wlCap){capWlMetals(flags.wl);flags.wlCap=1;}   /* v2.99 arkkujen metallit */for(const d of s.vdrops||[])if(ITEMS[d.id])relocateValuable(d.id,d.n,d.q);   // v1.34: arvoesineiden suunnitelma ja maassa olleet arvoesineet arkkuun
   resetFog();invDirty=true;updateGear();goalShown=-1;syncAltar();ensureCamps();syncChests();
 }
-function resetWorld(){endPlayerDeath();if(P.gearLock&&typeof gearUnlock==='function')gearUnlock();   /* v3.08 kuoleman varustelukko pois (lataus/uusi peli kuolleena) */for(const s of [...splats]){scene.remove(s.m);}splats.length=0;
+function resetWorld(){endPlayerDeath();wakeEnd();RUT.on=RUT.cb=null;if(P.gearLock&&typeof gearUnlock==='function')gearUnlock();   /* v3.08 kuoleman varustelukko pois (lataus/uusi peli kuolleena) */for(const s of [...splats]){scene.remove(s.m);}splats.length=0;
   for(const p of [...pieces])removePiece(p);for(const m of [...mobs])mobRemove(m);for(const d of [...drops])removeDrop(d);drops=[];for(const g of [...graves])removeGrave(g);graves=[];
   clearLogs();unplantAll();resetTerra();for(const n of nodes)restoreNode(n);for(const k in dunKilled)delete dunKilled[k];resetRealms();for(const m of [...mobs])mobRemove(m);explored.fill(0);
   for(const p of projs)scene.remove(p.m);projs.length=0;

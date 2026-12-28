@@ -89,9 +89,9 @@ for(const k in XRUNES){const R=XRUNES[k],L=LOC[k],y=terrainH(L.x,L.z),v=k.charCo
   else if(v===1){me=goSt(stoneBox(1.1,2.2,.55,L.x,y+1,L.z,r()*3,mat(0x706a62)),'riimukivi');me.rotation.z=.12;goSt(stoneBox(.5,.7,.5,L.x+1.2,y+.3,L.z+.4,1,mat(0x5b5853)),'lohkare');}
   else if(v===2){me=goSt(stoneBox(.7,3.2,.5,L.x,y+1.5,L.z,r()*3,mat(0x5f6a66)),'riimukivi');goSt(stoneBox(.5,2,.4,L.x+.9,y+.9,L.z-.3,r()*3,mat(0x66706c)),'paasi');}
   else{me=goSt(stoneBox(1.3,1.9,.6,L.x,y+.8,L.z,r()*3,mat(0x78726a)),'riimukivi');me.add(goSt(bx(1.0,.3,.64,mossM,0,.9,0,false),'sammal'));}
-  const gl=goSt(bx(.4,.9+v*.2,.04,MAT.glow,0,0,.26,false),'riimu');me.add(gl);
-  interactables.push({x:L.x,y:y+1,z:L.z,r:2.6,label:()=>'Lue riimukivi',use:()=>{showLore(R.t,R.txt(L));flags.runes[k]=1;
-    for(const t of R.reveal)if(!flags.disc[t]){flags.disc[t]=1;msg(`${LOC[t].name} merkittiin karttaan.`,'loot');}}});}
+  const gl=goSt(bx(.4,.9+v*.2,.04,MAT.glow,0,0,.26,false),'riimu');me.add(gl);runeStone(k,me,[gl]);   /* v4.85 runestone.js */
+  interactables.push({x:L.x,y:y+1,z:L.z,r:2.6,label:()=>'Lue riimukivi',use:()=>runeUse(k,()=>{showLore(R.t,R.txt(L));flags.runes[k]=1;
+    for(const t of R.reveal)if(!flags.disc[t]){flags.disc[t]=1;msg(`${LOC[t].name} merkittiin karttaan.`,'loot');}})});}
 
 /* ---------------- TEHTÄVÄT ---------------- */
 // Jokainen tehtävä on kuvaus + ehto; näytetään ensimmäinen suorittamaton. at = kartalle merkitty kohde, jonka suunta ja etäisyys näytetään.
@@ -348,13 +348,13 @@ const KEEPER_T=900;
 // malli: tumma 4 m kivipaasi hehkuvine riimuineen, viisi pienempää kiveä kehänä, leijuva kristalli ja violetti valo
 const KEEPER={fx:null};
 (function(){const L=LOC.runeK,y=terrainH(L.x,L.z),r=mulberry32(7331+MAP_ID*31),gl=new THREE.MeshBasicMaterial({color:0xb89aff});
-  const me=goSt(stoneBox(1.25,4.2,.75,L.x,y+1.9,L.z,r()*3,mat(0x3e3a46)),'riimukivi');for(const [sx,sz,ry] of [[0,.39,0],[0,-.39,Math.PI]])for(let i=0;i<4;i++){const g=goSt(bx(.22+(i%2)*.12,.34,.02,gl,(i%2?.18:-.16),-.9+i*.75,sz,false),'riimu');g.rotation.y=ry;me.add(g);}
+  const me=goSt(stoneBox(1.25,4.2,.75,L.x,y+1.9,L.z,r()*3,mat(0x3e3a46)),'riimukivi'),G=[];for(const [sx,sz,ry] of [[0,.39,0],[0,-.39,Math.PI]])for(let i=0;i<4;i++){const g=goSt(bx(.22+(i%2)*.12,.34,.02,gl,(i%2?.18:-.16),-.9+i*.75,sz,false),'riimu');g.rotation.y=ry;me.add(g);G.push(g);}
   me.add(goSt(bx(1.32,.25,.82,mossM,0,2.05,0,false),'sammal'));
   for(let i=0;i<5;i++){const a=i/5*TAU+r()*.3,d=3.4,x=L.x+Math.cos(a)*d,z=L.z+Math.sin(a)*d,h=1+r()*.9,s=goSt(stoneBox(.55,h,.45,x,terrainH(x,z)+h/2-.15,z,a,mat(0x55505c)),'paasij');s.add(goSt(bx(.2,.2,.02,gl,0,h*.15,.23,false),'riimu'));}
   const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),new THREE.MeshBasicMaterial({color:0xd8c8ff,transparent:true,opacity:.85}));cr.position.set(L.x,y+4.85,L.z);statics.add(cr);KEEPER.fx=cr;KEEPER.y=y+4.85;
   lightSources.push({x:L.x,y:y+4.6,z:L.z,c:0xb89aff,i:1.6,on:()=>true});
-  interactables.push({x:L.x,y:y+1.2,z:L.z,r:2.8,label:()=>'Lue riimukivi – Avaimen kätkijä',use:()=>{const h=keeperHint();showLore('Avaimen kätkijä',h.txt);flags.runes.runeK=1;flags.kpRead=h.sig+'|'+h.tier;
-    if(!flags.disc.runeK){flags.disc.runeK=1;msg('Löysit paikan: Avaimen kätkijä','loot');}}});})();
+  interactables.push({x:L.x,y:y+1.2,z:L.z,r:2.8,label:()=>'Lue riimukivi – Avaimen kätkijä',use:()=>runeUse('runeK',()=>{const h=keeperHint();showLore('Avaimen kätkijä',h.txt);flags.runes.runeK=1;flags.kpRead=h.sig+'|'+h.tier;
+    if(!flags.disc.runeK){flags.disc.runeK=1;msg('Löysit paikan: Avaimen kätkijä','loot');}})});runeStone('runeK',me,G,{c:0xb89aff});})();
 const ylimysDead=()=>{const i=dunSpawns.findIndex(s=>s.type==='ylimys');return i>=0&&!!dunKilled[i];};
 function sinettiHint(){return 'Kalmon sinettiä kantaa Hautakummun ylimys – se hohtaa sen vyöllä haudan pimeydessä.';}
 const placeWord=k=>!k?'vanhassa':k.startsWith('stash:')?'kiviröykkiön':k.startsWith('poi:poiK')?'kivilinnakkeen':k.startsWith('sarc')?'kuolleiden':'raunioiden';

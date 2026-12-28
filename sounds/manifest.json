@@ -2784,6 +2784,78 @@
    "fw": "naishahmo/f_ihmettely/wow_1.mp3",
    "fh": "5b71113eb0"
   },
+  "p/intro/aarre_0": {
+   "h": "bcbb6359d9",
+   "src": "13677d31cd33",
+   "dur": 4.38,
+   "pv": "9q5",
+   "gain": -4.5,
+   "raw": 4.64,
+   "f": "../sounds2/intro/valmiit/intro_valmis/aarre_0.mp3"
+  },
+  "p/intro/jattikasi_0": {
+   "h": "594f105a3d",
+   "src": "8874423de72c",
+   "dur": 5.48,
+   "pv": "9q5",
+   "gain": -0.2,
+   "raw": 5.51,
+   "f": "../sounds2/intro/valmiit/intro_valmis/jattikasi_0.mp3"
+  },
+  "p/intro/kalmo_maasta_0": {
+   "h": "1c33ba0ecf",
+   "src": "9626f9c5a1c9",
+   "dur": 2.79,
+   "pv": "9q5",
+   "gain": -1.5,
+   "raw": 2.8,
+   "f": "../sounds2/intro/valmiit/intro_valmis/kalmo_maasta_0.mp3"
+  },
+  "p/intro/kevat_0": {
+   "h": "d6148c2474",
+   "src": "6a223c1b8ac3",
+   "dur": 4.25,
+   "pv": "9q5",
+   "gain": -5.1,
+   "raw": 4.28,
+   "f": "../sounds2/intro/valmiit/intro_valmis/kevat_0.mp3"
+  },
+  "p/intro/kivikarhu_0": {
+   "h": "13d0d2ae53",
+   "src": "09547c2c60ad",
+   "dur": 3.84,
+   "pv": "9q5",
+   "gain": -0.4,
+   "raw": 3.84,
+   "f": "../sounds2/intro/valmiit/intro_valmis/kivikarhu_0.mp3"
+  },
+  "p/intro/rajahdys_0": {
+   "h": "982f3dd9b1",
+   "src": "02e7333e1e8e",
+   "dur": 5.77,
+   "pv": "9q5",
+   "gain": 2.2,
+   "raw": 5.8,
+   "f": "../sounds2/intro/valmiit/intro_valmis/rajahdys_0.mp3"
+  },
+  "p/intro/riimut_0": {
+   "h": "91968c36fd",
+   "src": "ddc523b5a135",
+   "dur": 2.61,
+   "pv": "9q5",
+   "gain": -4.9,
+   "raw": 2.62,
+   "f": "../sounds2/intro/valmiit/intro_valmis/riimut_0.mp3"
+  },
+  "p/intro/syksy_0": {
+   "h": "03743f9db2",
+   "src": "f5d4bdbb0bcc",
+   "dur": 2.24,
+   "pv": "9q5",
+   "gain": -5.8,
+   "raw": 2.25,
+   "f": "../sounds2/intro/valmiit/intro_valmis/syksy_0.mp3"
+  },
   "p/jousi/laukaus_0": {
    "h": "079f47aa49",
    "src": "a16f4291fb72",

@@ -111,7 +111,7 @@ function nwHostScan(full){
   if(full){if(!NETW.flP)nwFlPrime();else{const fl=[];for(const m in NW_FLM)nwFlDiff(m,full===2,fl);if(fl.length)nwAll({t:'fv',l:fl});}}
   nwFlushNodes();}
 function nwDropNew(d,list,o,c){d.nid=++NETW.dn;NETW.dm.set(d.nid,d);d._nn=d.n;d._nr=d.rest?1:0;list.push(nwDropRec(d,o,c));}
-function nwEnv(j){return {t:'env',dt:nwR(dayT),dn:dayN,T:+(dayN+dayT).toFixed(6),j:j?1:0,lk:nwTimeLk(),hs:nwHs(),w:weather.cur,wd:typeof windState==='function'?windState():null,ts:timeSpd()};}   /* v4.49 ts = isännän DEV-ajan nopeus */
+function nwEnv(j){return {t:'env',dt:nwR(dayT),dn:dayN,T:+(dayN+dayT).toFixed(6),j:j?1:0,lk:nwTimeLk(),hs:nwHs(),w:weather.cur,wd:typeof windState==='function'?windState():null,ts:timeSpd(),sn:Array.isArray(flags.snw)?flags.snw.map(v=>+(+v).toFixed(4)):0};}   /* v4.49 ts = isännän DEV-ajan nopeus; v4.89 sn = lumipeite (giganight.js), sama kaikilla */
 /* v4.47 sää tapahtumina: isäntä arpoo säätilan ja tuulen kohteet yksinpelin säännöillä ja lähettää vain muutokset; salamat, ukkonen,
    puuskat ja sateen määrä syntyvät kunkin koneella samoilla todennäköisyyksillä (environment.js). Kello käy kummallakin itse:
    tasaus NW_ENV_SYNC s välein ja heti, jos aika hyppää (nukkuminen). */
@@ -267,7 +267,7 @@ function nwDropAdd(r){const [k,id,n,q,x,y,z,vx,vy,vz,dim,ex,by,hold,o,c,bc,rv]=r
 function nwPieceAdd(r){const [k,t,x,y,z,rot,f,hp,d]=r;if(NETW.pm.has(k)||!PIECES[t]||!nwFin(x,y,z,rot))return;const p=addPiece(t,x,y,z,rot,nwFin(hp)?hp:undefined,d&&typeof d==='object'?d:{},f);p.nid=k;NETW.pm.set(k,p);nwMark(p);}
 function nwPieceDel(k){const p=NETW.pm.get(k);NETW.pm.delete(k);if(!p)return;if(NETW.mine&&NETW.mine.p===p){NETW.mine=null;if(openPanel)closePanels();}NETW.touch.delete(p);
   if(pieces.includes(p)){removePiece(p);burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);}}
-function nwEnvApply(e){if(!e)return;NETW.ts=e.ts>0&&e.ts<=100?+e.ts:1;if(typeof e.dt==='number'){const T=isFinite(e.T)?+e.T:(e.dn|0)+e.dt;nwTkApply({T,ts:e.ts,lk:e.lk,hs:e.hs},!!e.j||NETW.tc.T==null);}
+function nwEnvApply(e){if(!e)return;if(e.sn===0)flags.snw=0;else if(Array.isArray(e.sn)&&e.sn.length===3&&nwFin(...e.sn)&&e.sn[2]>0&&e.sn[2]<=9)flags.snw=[e.sn[0],clamp(e.sn[1],0,1),e.sn[2]];NETW.ts=e.ts>0&&e.ts<=100?+e.ts:1;if(typeof e.dt==='number'){const T=isFinite(e.T)?+e.T:(e.dn|0)+e.dt;nwTkApply({T,ts:e.ts,lk:e.lk,hs:e.hs},!!e.j||NETW.tc.T==null);}
   if(typeof e.w==='string'&&WEATHERS[e.w]&&weather.cur!==e.w){weather.cur=e.w;if(started&&!P.inDun&&WMSG[e.w])msg(WMSG[e.w]);}weather.until=playTime+1e6;   /* vieraan oma säänvaihto pois */
   if(e.wd&&typeof e.wd==='object'&&typeof windState==='function'){const w=windState();for(const k of ['a','a0','ta','hold','turn','dur','spd','st','sT'])if(typeof e.wd[k]==='number'&&isFinite(e.wd[k]))w[k]=e.wd[k];}}
 /* vieras: maailman lataus tilannekuvasta (kutsutaan netWorldTickistä heti, kun loadData + startPlay ovat valmiit) */
@@ -363,6 +363,7 @@ const NW_FLM={
   campX:{g:()=>fo('campX'),on:()=>campSync()},
   sap:{kl:1,g:()=>sapList(),id:e=>e.x+','+e.z,on:()=>farmSync(true)},   /* listat rivi kerrallaan (tunniste = paikka) – ei koko listan ylikirjoitusta */
   pakit:{kl:1,g:()=>pakkiList(),id:e=>e.x+','+e.z,on:()=>{PKW.f=null;tkPakkiSync();}},
+  sb:{l:1,g:()=>{const f=stbF();return {s:f.s|0,l:f.l|0};},s:v=>{if(v&&typeof v==='object')flags.sb={s:clamp(v.s|0,0,2),l:v.l?1:0};}},   /* v4.86 kivikarhu (stonebear.js) */
   sunk:{l:1,g:()=>({o:fishF().sunkO|0}),s:v=>{if(v&&v.o)fishF().sunkO=1;}}};
 function nwFlE(m){const D=NW_FLM[m];if(D.kl){const o={};for(const e of D.g())if(e)o[D.id(e)]=e;return o;}return D.l?{'*':D.g()}:D.g();}
 function nwFlSet(m,k,v){const D=NW_FLM[m];if(D.kl){const A=D.g(),i=A.findIndex(e=>e&&D.id(e)===k);if(v==null){if(i>=0)A.splice(i,1);}else if(i>=0)A[i]=v;else A.push(v);return;}if(D.l)D.s(v);else{const o=D.g();if(v==null)delete o[k];else o[k]=v;}}
@@ -405,6 +406,7 @@ function netPieceTx(p,run){if(typeof NET==='undefined'||NET.mode==='off'||!p||!p
   nwLockReq(k,{p,run});return true;}
 const NW_CL={
   rack:k=>{const F=fo('campX');if(F[k])return null;F[k]=1;campSync();return 1;},
+  sbl:()=>stbTake(),   /* v4.86 seikkailijan säkki */
   sunk:()=>{const F=fishF();if(F.sunkO)return null;F.sunkO=1;return 1;},
   pdone:k=>{const F=fo('campX'),q='pdone:'+k;if(F[q])return null;F[q]=1;return 1;},
   rd:k=>{const e=resinStore()[k];if(!e||!e.b)return null;const n=Math.floor(e.acc||0);e.acc-=n;e.b=0;return {n};},

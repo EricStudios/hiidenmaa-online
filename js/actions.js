@@ -8,7 +8,7 @@ const FIST_W={n:'Nyrkit',dmg:3,dt:'blunt',range:1.8,st:4,spd:.45};
 function curWeapon(){const w=equipped('weapon');if(!w)return{...FIST_W,id:null,q:1};const d=ITEMS[w.id]||{};const o={...d,id:w.id,q:w.q||1};for(const k of['dmg','range','st','spd'])if(!(typeof o[k]==='number'&&isFinite(o[k])))o[k]=FIST_W[k];if(!o.dt)o.dt='blunt';return o;}
 let lastStamMsgT=-99;
 function onPrimary(){
-  if(P.dead||P.stagger>0)return;
+  if(P.dead||P.stagger>0||wakeOn())return;
   const w=curWeapon();
   if(w.cat==='bowl'){bowlUse();return;}   // v2.91 kulho / vesikulho
   if(w.cat==='fish'){const s=equipped('weapon');if(s){eat(s);updateGear();}return;}   // v3.42 kala kädessä: myös vasen syö (ei lyöntiä)
@@ -57,7 +57,7 @@ function bowCancel(){if(playTime-(P.bowCancelMsg||-99)>4){P.bowCancelMsg=playTim
 function onPrimaryUp(){if(P.drawing){P.drawing=false;if((P.drawT||0)<BOW_MIN_T)bowCancel();else if(P.bowDraw>.15&&ammoId())fireBow();P.bowDraw=0;P.drawT=0;}}
 function onSecondary(){const w=curWeapon();if(w.cat==='fish'){const s=equipped('weapon');if(s){eat(s);updateGear();}return;}   /* v3.27 kala kädessä: oikea syö */if(w.cat==='hammer'){togglePanel('build');}else if(w.cat==='shovel')useTool(true);}
 function startAttack(){
-  if(P.atk||P.inWater&&P.swim)return;
+  if(P.atk||wakeOn()||P.inWater&&P.swim)return;
   const w=curWeapon();
   const stc=w.st*matStamK(w.id);if(P.stam<stc){if(playTime-lastStamMsgT>1.2){msg('Liian uupunut.','warn');lastStamMsgT=playTime;}return;}
   P.stam-=stc;P.stamDelay=1;P.atk={t:0,dur:(w.spd+.2)/PCOMBAT,hitAt:w.spd*.55/PCOMBAT,done:false,w,offBusy:!!equipped('offhand')};plSnd('lyonnit','lataus',{v:.8});   /* v2.25 iskun alku */
@@ -182,7 +182,7 @@ function killMob(m){m.dead=true;m.deadT=0;m.ashDeath=m.burnT>0||!!m.fireHit;if(m
   onMobKilled(m);
 }
 /* v4.48 tapon tilastot ja XP omana funktionaan (moninpelin vieras saa omansa isännän kuolinviestistä 'mk') */
-function mobKillStats(m){P.kills++;bump('kills');bump('k_'+m.type);oddEv('kill',m);cycKillXp(m);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);}
+function mobKillStats(m){stbKilled(m);P.kills++;bump('kills');bump('k_'+m.type);oddEv('kill',m);cycKillXp(m);addXp(Math.round(m.def.hp/(m.type==='vartija'?2:5))+3,m.def.n);}
 // Jousi: täysi vetoaika 1,6 s (laatu 2: 1,3 s, laatu 3: 1,07 s). Vajaa veto = vähemmän vahinkoa, hitaampi nuoli ja jyrkempi kaari; laatu suoristaa ja pidentää lentoa.
 /* v1.23 (lista 2, kohdat 15–17) jouset ja nuolet:
    BOW_STATS: veto (s), nuolen nopeus- ja tarkkuuskerroin. Hiidenjousi vetää 1,15 s, nuoli +25 % nopeampi, hajonta ×0,7.
@@ -322,8 +322,9 @@ function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(P
   case 'ahjo':return 'Käytä ahjoa';
   default:return null;}}
 const E_ANIM_T=.42;   // v3.06 E-toiminnon käsiliike (player.js)
-function interact(){if(ENDG.lock)return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
-  if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
+function interact(){if(ENDG.lock||wakeOn())return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
+  if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(t&&t.kind==='it'&&t.it.info)return;   /* v4.87 vain teksti (lautta, shore.js) */
+  if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
   if(t.kind==='resin'){resinInteract(t.n);return;}   // v2.91
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js
   if(t.kind==='node'&&typeof netPickG==='function'&&netPickG(t.n))return;   /* v4.47 vieras: poiminta isännän kautta (networld.js) */

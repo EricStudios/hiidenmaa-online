@@ -18,7 +18,7 @@ const body=async ({h,g,gid,hid,W,ok,sleep})=>{const osa=+process.env.OSA||1,S=os
   ok('ei vahinkoa latauksen aikana, rengas pois',await g.evaluate(h=>P.hp>=h-1&&(!GLD.el||GLD.el.hidden),hp)||await g.evaluate(()=>P.hp+' '+(GLD.el&&GLD.el.hidden)));
   await g.evaluate(()=>exitRealm());ok('ja takaisin ulos',await W(g,()=>!P.inDun,null,30000)&&(await sleep(1500),await elossa())||'ulos');
   /* todellinen katkos huomataan yhä */
-  if(osa===2){await g.evaluate(()=>{netSend=()=>{};});ok('oikea katkos huomataan noin 20 s:ssa',!(await W(h,k=>!NET.conns.has(k),gid,15000))&&await W(h,k=>!NET.conns.has(k),gid,20000)||'ei huomattu / liian aikaisin');}
+  if(osa===2){ok('latausilmoitus umpeutuu ulos tultua',await W(h,k=>!NET.conns.get(k).bz,gid,12000)||'jäi päälle');   /* v4.88 muuten 45 s:n latauslupa on yhä voimassa ja katkos huomataan vasta sen jälkeen */await g.evaluate(()=>{netSend=()=>{};});ok('oikea katkos huomataan noin 20 s:ssa',!(await W(h,k=>!NET.conns.has(k),gid,15000))&&await W(h,k=>!NET.conns.has(k),gid,20000)||'ei huomattu / liian aikaisin');}
 };
 
 const { chromium } = await import(process.env.PW||'playwright');

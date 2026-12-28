@@ -227,18 +227,19 @@ const HEAL_U=(function(){const N=HN,mi=GRASS_BIOMES.indexOf('moor');let a=new Fl
   const d=new Uint8Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=Math.round(clamp(a[i]*1.4-.2,0,1)*255);d[i*4+3]=255;}
   const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;
   return {uHeal:{value:0},tMoor:{value:t},uGreyR:{value:-1e4},uAltar:{value:new THREE.Vector2(LOC.circle.x,LOC.circle.z)}};})();   // v3.89 uGreyR: harmaa aalto alttarilta (cycle.js)
-function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
+function terrHook(mask){return sh=>{Object.assign(sh.uniforms,TFINE.u,HEAL_U,{uSeB:SEA_B1,tSnC:SNW.T,uSnC:SNW.U,tFtMask:FTM.u,uFtOn:{value:mask?1:0}});
   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vTW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTW=position.xz;');
   sh.fragmentShader=sh.fragmentShader.replace('void main() {',`void main() {\n  if(uFtOn>.5){vec2 cc=(vTW+vec2(${HALF.toFixed(1)}))/${(GS*FT_CS).toFixed(4)},ci=floor(cc),cf=cc-ci;vec2 fw=fwidth(cc)*${FT_SEAM_PX.toFixed(1)};float ee=clamp(max(fw.x,fw.y),${(FT_SEAM/(GS*FT_CS)).toFixed(5)},.12);if(texture2D(tFtMask,(ci+.5)/${FT_CN.toFixed(1)}).r>.5){bool kp=false;
     if(cf.x<ee&&texture2D(tFtMask,(ci+vec2(-.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.x>1.-ee&&texture2D(tFtMask,(ci+vec2(1.5,.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;
-    if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}')
+    if(cf.y<ee&&texture2D(tFtMask,(ci+vec2(.5,-.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(cf.y>1.-ee&&texture2D(tFtMask,(ci+vec2(.5,1.5))/${FT_CN.toFixed(1)}).r<.5)kp=true;if(!kp)discard;}}`).replace('#include <common>','#include <common>\nuniform vec4 uSeB;'+SEA_GLSL+SNW_GLSL+'\nuniform sampler2D tFine,tFtMask,tMoor;uniform float uFine,uFN,uFS,uDet,uFtOn,uHeal,uGreyR;uniform vec2 uAltar;varying vec2 vTW;\nfloat tfH(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat tfN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tfH(i),tfH(i+vec2(1,0)),f.x),mix(tfH(i+vec2(0,1)),tfH(i+vec2(1,1)),f.x),f.y);}')
     .replace('#include <color_fragment>',`#ifdef USE_COLOR
   vec3 tcol=vColor;if(uFine>.5){vec2 fu=((vTW+vec2(${HALF.toFixed(1)}))/uFS+.5)/uFN;tcol+=(texture2D(tFine,fu).rgb-.5)*.5;
     if(uDet>0.)tcol*=1.+(tfN(vTW*uDet)-.5)*.09+(tfN(vTW*uDet*2.3+17.)-.5)*.05;}
   if(uHeal>0.){float hw=texture2D(tMoor,((vTW+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).r*uHeal*clamp((distance(vTW,uAltar)-uGreyR)/14.,0.,1.);if(hw>0.){float hL=dot(tcol,vec3(.3333));
     tcol=mix(tcol,vec3(.22,.37,.15)*(.82+hL*.55)*(.9+.2*tfN(vTW*.31)+.08*tfN(vTW*1.7+5.)),hw);}}   /* v3.61 parantunut nummi */
   diffuseColor.rgb*=tcol;
-#endif`);};};
+#endif
+${SEA_TERR}`);};};
 terrainMesh.material.onBeforeCompile=terrHook(true);
 terrainMesh.material.customProgramCacheKey=()=>'terrFine';
 function terrFineRows(ms){const F=TFINE.F,N=TFINE.N,D=TFINE.data,B=TFINE.base,hs=GS/F,H=(x,z)=>terrainH(x,z),v=(ix,iz,k)=>B[(Math.min(iz,GN)*HN+Math.min(ix,GN))*3+k],t0=performance.now();
@@ -276,7 +277,7 @@ const WV={a:.07,K:[.2856,.4833,.8976],S:[1.674,2.177,2.967],D:[[.8,.6],[-.45,.89
 function waveAt(x,z){const dep=water.position.y-terrainH(x,z),a=WV.a*sstep(.2,7,dep);if(a<.001)return 0;let h=0;
   for(let i=0;i<3;i++){const D=WV.D[i];h+=WV.W[i]*Math.sin((D[0]*x+D[1]*z)*WV.K[i]+WV.ph[i]);}return a*h;}
 const WATER_U=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uDep:{value:WATER_DEP},uPh:{value:new THREE.Vector3()},uAmp:{value:.07},uFar:{value:260},
-  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},   /* v4.72 Giga: peilikuva vedessä (megafx.js) */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
+  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},uGold:{value:new THREE.Vector4(1,.7,.4,0)},   /* v4.72 Giga: peilikuva vedessä (megafx.js); v4.87 uGold = auringon kimallus (shore.js), 0 = ei mitään */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
   uShal:{value:new THREE.Color(0x2f8f8c)},uDeep:{value:new THREE.Color(0x06222e)},uFoam:{value:0},uCap:{value:0},uT:{value:0},uSmooth:{value:0},uW:{value:new THREE.Vector3(.62,.38,0)}});
 const WATER_GLSL=`uniform sampler2D uDep;uniform vec3 uPh,uW;uniform float uAmp;
   const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
@@ -299,7 +300,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK,uRgN,uRgR;uniform vec4 uRg[14];uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
+    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK,uRgN,uRgR;uniform vec4 uRg[14],uGold;uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
       #include <fog_pars_fragment>
       float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -347,6 +348,9 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         body*=.82+.3*max(dot(N,normalize(uSun)),0.)*step(0.,uSun.y);spec*=.35;fres*=.6;
         #endif
         vec3 col=mix(body,sky,fres*.85)+spec;
+        /* v4.87 kultainen kimallus: tie aurinkoa kohti, lähellä leveä, kaukana kapea; välkkyy aaltojen tahdissa */
+        if(uGold.w>0.){vec2 gd=normalize(vW.xz-cameraPosition.xz);float ga=max(dot(gd,normalize(uSun.xz)),0.),gw=mix(16.,130.,smoothstep(2.,150.,cd)),gz=pow(ga,gw),gc=9./(5.+cd*.28);
+          vec2 gp=vW.xz*gc;float gs=vn(gp*1.9+vec2(uT*1.3,uT*.6))*vn(gp*4.3-vec2(uT*1.9,-uT*1.1)),gt=smoothstep(.3,.62,gs);col+=uGold.rgb*uGold.w*gz*(gt*1.55+.13+.12*smoothstep(60.,240.,cd))*smoothstep(.2,1.4,d);}
         alpha=max(alpha,fres*.8);
         float n1=vn(vW.xz*.12);
         float foam=0.;
@@ -746,5 +750,5 @@ function strikeBolt(aw,dw,at){if(boltGrp){scene.remove(boltGrp);boltGrp=null;}  
       const L=Math.hypot(nx-px,ny-py,nz-pz),seg=new THREE.Mesh(new THREE.BoxGeometry(w,L,w),bm);seg.position.set((px+nx)/2,(py+ny)/2,(pz+nz)/2);seg.lookAt(nx,ny,nz);seg.rotateX(Math.PI/2);g.add(seg);px=nx;py=ny;pz=nz;}return[px,py,pz];};
   chain(bx0,top,bz0,bx0+(rnd()-.5)*20,bot,bz0+(rnd()-.5)*20,1.1,14);
   for(let b=0;b<2;b++){const sy=top-(.2+rnd()*.5)*(top-bot);chain(bx0,sy,bz0,bx0+(rnd()-.5)*60,sy-30-rnd()*30,bz0+(rnd()-.5)*60,.6,5);}
-  scene.add(g);boltGrp=g;boltT=.28;return{x:bx0,z:bz0};}
+  scene.add(g);boltGrp=g;boltT=.28;if(typeof gesBolt==='function')gesBolt(bx0,bz0);return{x:bx0,z:bz0};}
 const rain=(function(){const N=900,g=new THREE.BufferGeometry(),p=new Float32Array(N*6);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(N*6).fill(1),3));const l=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.45,vertexColors:true}));l.frustumCulled=false;l.visible=false;scene.add(l);const r=mulberry32(9);for(let i=0;i<N;i++){const x=(r()-.5)*50,y=r()*30,z=(r()-.5)*50;p.set([x,y,z,x+.05,y+.7,z],i*6);}return l;})();

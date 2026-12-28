@@ -212,8 +212,8 @@ function updateEnvironment(dt){
   sunDisc.position.set(camera.position.x+sd.x*380,camera.position.y+sd.y*380,camera.position.z+sd.z*380);sunDisc.visible=el>-.1&&wDark<.3;if(sunDisc.visible)sunSoftTick();   // v4.33 pehmeä reuna, kääntyy kameraan
   moon.position.set(camera.position.x-sd.x*370,camera.position.y-sd.y*370,camera.position.z-sd.z*370);moon.visible=-sd.y>-.08&&wDark<.5;if(moon.visible)moonTick(((dayN+(typeof dayT==='number'?dayT:0))%8)/8,-sd.y,sstep(.02,.4,light),clamp(clamp((1-wFog)/.6,0,1)*.8+.35*sstep(.3,.85,wCloud),0,1),1-sstep(.2,.5,wDark));   /* v4.34 uusi kuu (render.js) */
   updateClouds(dt,wCloud,light,el);updateSky(light,sd,el,sunK);
-  rain.visible=wRain>.15;if(rain.visible){rain.material.opacity=.45*Math.min(1,wRain);updateRain(dt);}
-  snowK=lerp(snowK,wSnow>.1?(MEGA.lvl>=2?1:sstep(8,13,P.pos.y)):0,kExp(.8,dt));snow.visible=snowK>.01;if(snow.visible){snow.material.opacity=.9*Math.min(1,wSnow)*snowK;updateSnow(dt);}   // v3.08 käyttäjä: lumi ilmestyy pehmeästi rajan ylittyessä (ennen heti)
+  rain.visible=seaR()>.15;if(rain.visible){rain.material.opacity=.45*Math.min(1,seaR());updateRain(dt);}
+  snowK=lerp(snowK,seaS()>.1?(MEGA.lvl>=1?1:sstep(8,13,P.pos.y)):0,kExp(.8,dt));snow.visible=snowK>.01;if(snow.visible){snow.material.opacity=.9*Math.min(1,seaS())*snowK;updateSnow(dt);}   // v3.08 käyttäjä: lumi ilmestyy pehmeästi rajan ylittyessä (ennen heti)
   water.position.y=Math.sin(playTime*.6)*.04;updateWater(dt,sd);
 }
 /* v2.18: veden varjostimen päivitys. Aallon korkeus tuulen mukaan (WV.a: tyyni ~7 cm, 8 m/s ~21 cm, myrsky 15–22 m/s ~0,6–1,3 m), vaiheet

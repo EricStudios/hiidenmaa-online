@@ -1253,6 +1253,51 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.89 = m0.47 (28.12.) – Lumi kertyy hitaasti, kolmiulotteinen hanki, vuodenajat moninpelissä
+**PÄÄTÖS (käyttäjä):** lumisade tekee kaikesta lumista hiljaa ja tasaisesti, ja kun lunta on eniten, se on maassa kolmiulotteista.
+- **Kertyminen** (`js/giganight.js`): täysi lumi noin 180 s:n lumisateesta (`SNW_V` .0056, ennen .014), aina samaan tahtiin. Kaksi vaihetta: määrään `SNW_P` .62 asti pinnat valkenevat (`snwPaint`), määrästä `HK_LO` .52 alkaen hanki paksunee. Sama Mega-malleissa, Mega-tekstuureissa ja Gigassa: maa, ruoho, puut, kivet, katot ja muurit. Olennoilla (`userData.live`, mobs.js) ja vaatteilla vain huntu (varjostimen arvo `uLv`, ei omaa varjostinta: olennon ilmestyminen ei vaadi uutta kääntöä).
+- **Hanki** (`js/hanki.js`, `HK`): enintään 25 cm paksu lumipinta pelaajan ympärillä (`hkSize`, enintään 48 m), sama kolmiojako kuin maastossa. Ei katon alla, vedessä, jyrkässä rinteessä eikä palavan tulen vieressä; ohuempi poimittavien, puiden ja tavaroiden kohdalla. Pelaajat ja olennot jättävät jäljet, jotka uusi lumisade täyttää. **Vain ulkonäkö:** ei törmäystä, hidastusta, tallennusta eikä verkkoviestejä. Laskenta 0,06–0,15 ms ruudussa.
+- **Lumen peittokartta** (`SNC`/`sncAt`): oma tarkka kartta (0,25 m) rakennuksista. `COVER` (sateen suoja) jäi ennalleen; sen varmuusvara jätti talojen ympärille vihreän reunan. Palava tuli sulattaa lumen ympäriltään.
+- **Lumi näkyy vasta, kun pinnat on ladattu** (`snwRdy`), ja Gigassa hanki vasta puiden lumen mukana.
+- **Moninpeli:** isännän lumimäärä (`flags.snw`) kulkee säätiedoissa (`nwEnv` `sn`), joten se on kaikilla sama. Vuodenaika lasketaan yhä päivän numerosta. Vaihtumisen ilmoitus tulee täsmälleen kerran: kellon pieni korjaus ei toista sitä, ja unen, kuoleman tai valikon aikana se odottaa.
+- **Uusi testi `tools/lumitesti.mjs`** (OSA 1–4, oikea isäntä ja vieras): vuodenajan vaihtuminen, liittyminen kesken talven, uni vaihtumisen yli, lumisade, hanki, jäljet, sulaminen, grafiikan vaihto.
+- `mallitesti.mjs` ajaa nyt enintään kolme sivua yhtä aikaa. Kuusi rinnakkain ylitti joskus aikarajat neljän ytimen koneella.
+- Kaatuva puu pudottaa talvella lunta ja syksyllä keltaisia lehtiä (`gaLf`, vain Giga).
+
+### v4.88 = m0.46 (28.12.) – Introvideosta peliin, erä 4: vuodenajat
+- **Vuodenajat** (`js/season.js`, `SEA`, `SET.season`, vain Mega ja Giga): kesä → syksy → talvi → kevät. Jokainen `SEA_D` 10 päivää, vaihtuminen `SEA_X` 2 päivää. Päivä 1 on kesän alku, koko kierto 48 päivää. **PÄÄTÖS (käyttäjä):** vain ulkonäkö, oma kytkin (Asetukset › Tarkat säädöt › Vuodenajat).
+- Kaikki lasketaan päivän numerosta ja kellosta (`seaAt`). Ei tallennusta, ei verkkoviestejä: moninpelissä kaikilla sama vuodenaika.
+- Neljä arvoa: `x` ruska, `y` pudonneet lehdet, `z` kevään vihreä, `w` lumi. Mega-mallit lukevat `uSeB`:n (`SEA_B1`), Mega-tekstuurit ja Giga `uSea`:n (`SEA_U`). Talven lumi kulkee v4.81:n lumipeitteen kautta (`snwSee` ottaa suuremman).
+- Puu vaihtuu omaan tahtiinsa ja sävyynsä (arpa paikasta). Gigan oksakorteissa vain lehdet värjäytyvät ja putoavat, punaruskeat oksat jäävät. Paljaan koivun varjo on runko ja oksat (`seaShadow`).
+- Talvella sade **näyttää ja kuulostaa** lumelta (`seaR`, `seaS`). Säännöt lukevat yhä `wRain`-arvoa: sade kastelee, sammuttaa tulet ja täyttää veden kerääjän kuten ennenkin. Älä käytä `seaR`/`seaS`-arvoja pelilogiikassa.
+- Talvella hahmo hieroo välillä käsiään ulkona (`seaCold` → gestures.js). Ei kylmyyttä.
+- DEV › Aika: Vuodenaika-napit (vain näkymä, `SEA.dev`).
+- Testit löysivät ja korjattiin ennen julkaisua: `Vector4`:n oletusarvo (KORJAUKSET 353), lautan köydet samassa tasossa poikkipuiden kanssa (zfight `EXTRA=1`), `nettauko` OSA=2 katkaisi yhteyden latausluvan ollessa vielä voimassa (testi odottaa nyt sen loppua; sama virhe oli jo v4.84:ssä).
+
+### v4.87 = m0.45 (28.12.) – Introvideosta peliin, erä 3: valopatsas, purkaus, merisumu, lautta
+- **Valopatsas** (`js/circlefx.js`, `PIL`): vihreä valo alttarin päällä, kunnes Kalmanvartija kaatuu. Kaikki grafiikat. Näkyy, kun kamera on alle 185–255 m kehästä (`PIL_NEAR`/`PIL_FAR`), eli käytännössä nummella. Yksi varjostin laskee valon määrän kaavalla katseen matkalta, joten sama kappale toimii ulkoa ja sisältä (sumupilvi). Kaukana kevyempi laskenta (`uLod`). Mega ja Giga: kierteet, pyörivä pilvirengas ja säteet maassa. Taistelussa himmeämpi (0,42), jotta iskut näkyvät. Kaadon jälkeen valo nousee taivaalle 6 s:ssa, uusi kierros sytyttää sen uudelleen.
+- **Purkaus ja pölyaalto** (`BLA`, vain Mega ja Giga): pahuuden herätyksessä leimahdus, pölypatsas ja harmaan aallon (`CYC_W`) reunassa kulkeva pöly. Yksi instanssipiirto. Ei vahinkoa, tavallinen grafiikka ennallaan.
+- **Lautta** (`js/shore.js`, `LAU`): lähin sopiva merenranta aloituspaikasta. Vain teksti (`info:true` = ei E-kehotetta eikä toimintoa). **PÄÄTÖS (käyttäjä):** pelissä ei kerrota, mitä sillä voi myöhemmin tehdä.
+- **Kultainen merisumu ja kimallus** (`MER`, Mega ja Giga): voimakkuus auringon korkeudesta (`merWin`), ei kynnyksiä. Usva vain veden päällä syvyyskartan mukaan. Kimallus veden varjostimessa `uGold` (0 = ei mitään).
+- **Harvinainen salaisuus** merellä (`HND`): ei kerrota pelin teksteissä eikä käyttäjän ohjeissa. Todennäköisyys `HND_P`, vain ulkonäkö.
+- `circTick` kutsutaan `healTick`istä (jokaisessa tilassa, myös lopputeksteissä), `shoreTick` `sagaTick`istä.
+
+### v4.86 = m0.44 (28.12.) – Introvideosta peliin, erä 2: kivikarhu, kiertävät sudet, maasta nousevat kalmot, poron silmät
+- **Kivikarhu** (`js/stonebear.js`, `STB`): yksi kartassa, paikka maailman seedistä (vähintään 150 m aloituspaikasta, kaukana muista kohteista). Näyttää sammaleiselta kiveltä, hengittää hiljaa. Herää, kun pelaaja tulee liian lähelle (hiipien `STB_WAKE.crouch` 2,7 m, kävellen 4,9 m, juosten 6,6 m) tai ottaa viereisen säkin. Karhun kaaduttua alta paljastuu kätkö (`STB_LOOT`). Lisätehtävä = saavutus "Kivi joka hengittää" (terveys +5; ei kantokykyä, jotta 200:n katto pysyy). Karhu jää kiveksi, jos pelaajat lähtevät kauemmas kuin `STB_FAR` 42 m.
+- **Tila** `flags.sb` = {s,l} on maailman yhteinen (`NW_FLM.sb`), säkki lunastetaan kerran (`NW_CL.sbl`), omat merkinnät `sbS`/`sbK` (`NCH_PF`). Pahuuden herätys nollaa sen.
+- **Sudet kiertävät** (`wolfCircle`, mobrules.js): kun pelaaja on luonnonkivellä ulottumattomissa 1,1 s, sudet kiertävät jonossa 20–30 s, kääntyvät yksi kerrallaan ja kävelevät 10 s poispäin. Sitten taas tavalliset säännöt. Yksikin susi riittää. Ei koske pelaajan rakennuksia.
+- **Kalmot nousevat maasta** (`js/moorfx.js`, `grave*`): vain Kalmannummella maan pinnalla, sama 2,5 s kuin tavallinen synty. Käsi ensin, sitten vartalo, multakasa painuu kiinni. Mega ja Giga: irtomultaa, pölyä ja vihreää hehkua.
+- **Poron vihreät silmät** (`deerEyes*`): vain Mega ja Giga, yöllä nummella ja sen reunoilla. Ei vaikuta käytökseen.
+- **Korjattu samalla:** heräämisen suoja muita pelaajia vastaan oli laskettu millisekunteina (KORJAUKSET 346); löytyi `nettest`istä.
+
+### v4.85 = m0.43 (28.12.) – Introvideosta peliin, erä 1: riimukivet, herääminen, eleet ja äänet
+Käyttäjä valitsi introvideosta 14 asiaa peliin (erät v4.85–v4.88). Ei tehdä: uusi alkukohtaus, laivan hylky, saaren kertojaääni, haavoittunut asento.
+- **Riimukivet** (`js/runestone.js`): vanha hehkuva suorakaide pois, tilalle neljä oikeaa riimua. Pelaaja laskee käden kiveen, riimut syttyvät alhaalta ylös ja teksti tulee 1,05 s kuluttua (`RST_TXT`). Luettu kivi hehkuu hieman kirkkaammin. Megassa ja Gigassa lisäksi valohiukkasia.
+- **Herääminen** (`js/gestures.js`, `WK`): sängystä ja kuoleman jälkeen 1,5 s silmäluomet (`WK_PV`), sitten 2,6 s nousu makuulta seisomaan (`WK_UP`). Liike ja napit lukossa, suoja päällä koko ajan (`P.spawnProt`). Pelaajan paikka on heti lopullinen paikka, vain hahmon malli nousee – törmäykset ja verkko eivät muutu.
+- **Kylmä:** hahmo halaa itseään, tärisee ja kävelee kumarassa, kun sillä on kylmä (`P.cold`) eikä se tee mitään muuta. Myrskyssä käsi nousee välillä kasvojen eteen. **Salama** säikäyttää (`gesBolt`). Vain ulkonäkö.
+- **Moninpeli:** eleet kulkevat tilan lippubiteissä 27–30 (`GS_COLD`, `GS_WAKE`, `GS_BED`, `GS_TOUCH`), ei uusia viestejä.
+- **Intron äänet** (8 kpl, CC0) omassa kansiossa `sounds2/intro/`, kutsu aina `introSnd`. Poisto: `sounds2/intro/POISTO.md`. Paikkamerkit käyttäjän äänille: `sounds2/tarina/`.
+
 ### v4.84 = m0.42 (26.12.) – Gigan karvat ja kaulat luonnollisiksi, neljä uutta pomoa
 Käyttäjä: "kun eläimet tai hirviö kääntää kehon osaa niin tulee rumia elementtejä: pitkät karvat nousee pystyyn, selässä piikki … tee gigassa bosseille luontevammat uudistetut ulkonäöt, vain hieman nykyisen ulkonäön vaikutteella".
 - **Kaula taipuu** (`skNeck`): ennen koko kaula kääntyi jäykkänä ja tyvi nousi selästä kyttyräksi. Nyt tyvi pysyy rungossa ja kaula kaartuu.

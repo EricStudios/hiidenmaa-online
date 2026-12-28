@@ -141,7 +141,7 @@ function updateHUD(dt){
    const il=$('#invLvl');if(il&&openPanel==='inv'){const t=`<i class="lvlT">${lvlTitle(li.L)}</i><b>Taso ${li.L}</b>`;if(il._h!==t){il._h=t;il.innerHTML=t;}}}
   const wt=invWeight();const we=$('#weight');we.textContent=`Paino ${wt.toFixed(0)}/${MAXW}`;we.classList.toggle('over',wt>MAXW);
   const t=lookTarget,pr=$('#prompt');
-  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;htmlIf(pr,`<kbd>E</kbd>${l}`);}else htmlIf(pr,'');   // v3.08 porras 3: ei E-kehotteita
+  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;htmlIf(pr,t.kind==='it'&&t.it.info?`<i>${l}</i>`:`<kbd>E</kbd>${l}`);}else htmlIf(pr,'');   // v3.08 porras 3: ei E-kehotteita
   // status chips
   const fxs=effects();htmlIf($('#status'),fxs.map(e=>`<div class="chip ${e.kind}" title="${e.desc}"><b></b>${e.name}${e.t?' '+fmtT(e.t):''}</div>`).join(''));
   if(openPanel==='inv'&&performance.now()-fxAt>400){fxAt=performance.now();renderEffects(fxs);}
@@ -163,6 +163,7 @@ function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=d
     <button class="btn devBigB act" data-heal="1"><b>Terveys täyteen</b><span>Terveys, kestävyys ja kylläisyys täyteen, palaminen pois</span></button>${typeof netDevRowHTML==='function'?netDevRowHTML():''}</div>
   </div><div class="devSec" data-sec="aika">${gst?'<div class="devRow"><small class="devNote">Vieraana kello, sää ja nopeudet tulevat isännältä (moninpeli).</small></div>':`<div class="devRow"><b>Sää</b><div class="devBtns">${Object.entries(WEATHERS).map(([k,w])=>`<button class="btn${weather.cur===k?' on':''}" data-w="${k}">${w.n}</button>`).join('')}</div></div>
   <div class="devRow"><b>Aika <span id="devClk">${clk()}</span></b>${sldHTML('devT',0,1,.005,dayT)}<div class="devBtns">${[['Aamu',.28],['Päivä',.5],['Ilta',.74],['Yö',.95]].map(([n,v])=>`<button class="btn" data-t="${v}">${n}</button>`).join('')}</div></div>
+  ${MEGA.lvl>=1?`<div class="devRow"><b>Vuodenaika</b><div class="devBtns">${[['Kello',null],...SEA_N.map((n,i)=>[n,i])].map(([n,v])=>`<button class="btn${SEA.dev===v?' on':''}" data-sean="${v==null?'':v}">${n}</button>`).join('')}</div><small class="devNote">Vain näkymä (Mega ja Giga). Kello = päivän numeron mukaan.</small></div>`:''}
   <div class="devRow"><b>Maailman nopeus <span>${worldSpd()}×</span></b><div class="devBtns">${WSPD.map(v=>`<button class="btn${worldSpd()===v?' on':''}" data-spd="${v}">${String(v).replace('.',',')}×</button>`).join('')}</div></div>
   <div class="devRow"><b>Pelin ajan nopeus <span>${timeSpd()}×</span></b><div class="devBtns">${WSPD.map(v=>`<button class="btn${timeSpd()===v?' on':''}" data-tspd="${v}">${String(v).replace('.',',')}×</button>`).join('')}</div><small class="devNote">Vain kello ja siihen sidottu: vuorokausi, sää, nälkä ja tehosteet, tulet ja soihdut, ruoka, sulatus, pihka. Liike ja olennot normaalisti.</small></div>
   `}</div><div class="devSec" data-sec="pelaaja"><div class="devRow"><b>Terveys <span id="devHpV">${Math.round(P.hp)} / ${maxHp()}</span></b>${sldHTML('devHp',1,maxHp(),1,Math.round(P.hp))}</div>
@@ -177,6 +178,7 @@ function renderDev(){const B=$('#devBody');if(!B)return;const clk=()=>{const h=d
   <div class="devRow"><b>Varusteet</b><div class="devBtns"><button class="btn" id="devTackle">Anna kaikki kalastusvarusteet</button></div><small class="devNote">Vavat, kaikki osat ja vieheet, pakki, kirja ja 50 matoa.</small></div>
   </div><div class="devSec" data-sec="anim"><div class="devRow"><b>Tarkasteluanimaatiot (F)</b><div class="devBtns">${INSP_ANIMS.map(a=>`<button class="btn devInsp" data-insp="${a.id}" title="Toimii parhaiten: ${a.best}">${a.n}<small>${a.best}</small></button>`).join('')}</div><small class="devNote">Käynnistyy 0,2 s kuluttua, kun valikko on suljettu. Pieni teksti = esine, jolle animaatio on tehty (toimii millä tahansa, ei vasara eikä jousi).</small></div></div>`;devTabsBind(B);
   B.querySelectorAll('[data-insp]').forEach(b=>b.onclick=()=>{const id=b.dataset.insp;closePanels();setTimeout(()=>{if(!inspectStart(id))msg('DEV: tarkastelu ei käynnisty.','warn');},200);});   // v2.98
+  B.querySelectorAll('[data-sean]').forEach(b=>b.onclick=()=>{SEA.dev=b.dataset.sean===''?null:+b.dataset.sean;renderDev();});
   B.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{weather.cur=b.dataset.w;weather.until=playTime+600;renderDev();});
   B.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{dayT=+b.dataset.t;renderDev();});
   B.querySelectorAll('[data-spd]').forEach(b=>b.onclick=()=>{DEVF.spd=+b.dataset.spd;msg(`DEV: maailman nopeus ${String(DEVF.spd).replace('.',',')}×${DEVF.spd===1?' (normaali)':''}.`,'loot');renderDev();});   // v2.93

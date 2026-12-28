@@ -18,7 +18,7 @@ const mfxFlame=sh=>{sh.uniforms.uMgT=MGU.uMgT;sh.vertexShader=sh.vertexShader.re
    #include <alphamap_fragment>`);};
 const mfxSnow=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <alphatest_fragment>','{float r=length(gl_PointCoord-.5);diffuseColor.a*=1.-smoothstep(.12,.5,r);}\n#include <alphatest_fragment>');};
 /* ruoho samaan sävyyn kuin maa (mega.js MG_GRASS) */
-const mfxGrassInj=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+TILE_GLSL+'\n'+MG_GRASS).replace('#include <alphamap_fragment>','diffuseColor.rgb=mgGrass(diffuseColor.rgb,vGP);\n#include <alphamap_fragment>');};
+const mfxGrassInj=sh=>{sh.uniforms.uSea=SEA_U;sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n#ifndef SEA_UN\n#define SEA_UN\nuniform vec4 uSea;\n#endif\n'+SEA_GLSL+TILE_GLSL+'\n'+MG_GRASS).replace('#include <alphamap_fragment>','diffuseColor.rgb=mgGrass(diffuseColor.rgb,vGP);'+SEA_BLADE('uSea')+'\n#include <alphamap_fragment>');};
 const mfxMats=()=>[[MAT.flame,'mgF',mfxFlame],[MAT.flame2,'mgF',mfxFlame],[FLAME_CORE,'mgF',mfxFlame],[snow.material,'mgSn',mfxSnow],[GRASS_MAT,'mgGr',mfxGrassInj]];
 function mfxOn(on){for(const [m,t,f] of mfxMats())if(on)matHook(m,t,f);else if(((MATH.get(m)||{}).tag||'')===t)matUnhook(m);if(typeof waterApply==='function')waterApply();}
 function mfxTickM(){}

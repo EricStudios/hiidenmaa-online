@@ -117,6 +117,7 @@ function updateMobs(dt){
     if(d.regen){if(playTime-m.lastHit>d.regen.after&&m.hp<m.maxHp)m.hp=Math.min(m.maxHp,m.hp+m.maxHp*d.regen.rate*dt);}
     else if((MOB_SKULL[m.type]||0)>=3&&playTime-m.lastHit>30&&m.hp<m.maxHp)m.hp=Math.min(m.maxHp,m.hp+m.maxHp*.01*dt);
     if(d.stalk){if(stalkAI(m,dt,dx,dz,dist,hurt))continue;}
+    if(wolfCircle(m,dt,dx,dz,dist))continue;   /* v4.86 sudet kiertävät kiveä (mobrules.js) */
     if(d.temper){if(temperAI(m,dt,dx,dz,dist,hurt,night))continue;}
     else if(m.mom&&!m.mom.dead&&m.state!=='flee'&&dist2(m.pos.x,m.pos.z,m.mom.pos.x,m.mom.pos.z)>16){m.wander={x:m.mom.pos.x+(Math.random()-.5)*3,z:m.mom.pos.z+(Math.random()-.5)*3};m.t=1.5;}  // porsas seuraa emoa
     else if(m.orphan&&m.state!=='flee'){const L=mobs.find(o=>o.orphan===m.orphan&&!o.dead);if(L&&L!==m&&dist2(m.pos.x,m.pos.z,L.pos.x,L.pos.z)>9){m.wander={x:L.pos.x+(Math.random()-.5)*2.5,z:L.pos.z+(Math.random()-.5)*2.5};m.t=1.5;}}   // v2.14: orvot pysyvät laumana (seuraavat ensimmäistä)
@@ -207,7 +208,7 @@ function stalkAI(m,dt,dx,dz,dist,hurt){const d=m.def;
   if(m.riseT!==undefined&&m.riseT<2){m.riseT+=dt;const g=terrainH(m.pos.x,m.pos.z);m.pos.y=g-2.4*(1-Math.min(1,m.riseT/2));if(Math.random()<dt*12)burst(m.pos.x,g+.2,m.pos.z,0x3a3020,3,2);m.yaw=lerpAngle(m.yaw,Math.atan2(dx,dz),dt*2);m.f.g.position.copy(m.pos);m.f.g.rotation.y=m.yaw;return true;}
   if(d.mist&&m.f.g.visible&&Math.random()<dt*8){const h=m.f.head;h.getWorldPosition(_tmpV);emitEmber(_tmpV.x+(Math.random()-.5)*1.4,_tmpV.y+.8+Math.random()*.6,_tmpV.z+(Math.random()-.5)*1.4,'smoke');}
   if(m.forgetT>0)m.forgetT-=dt;
-  if(!isNight()&&m.state!=='chase'&&dist>45&&!m.dun){mobRemove(m);return true;}   // aamun tullen katoaa (kun ei jahtaa ja on kaukana)
+  if(!isNight()&&m.state!=='chase'&&dist>45&&!m.dun&&!m.stoneB){mobRemove(m);return true;}   // aamun tullen katoaa (kun ei jahtaa ja on kaukana)
   if(m.leaveT>0){if(hurt&&playTime-m.lastHit<.2){m.leaveT=0;m.stalkT=30+Math.random()*30;m.state='chase';return false;}
     m.leaveT-=dt;m.state='flee';moveMob(m,-dx,-dz,d.run*.8,dt);animMob(m,dt);if(m.leaveT<=0){m.state='idle';m.forgetT=2;m.wander=null;}return true;}
   if(m.state==='chase'){if(!(m.stalkT>0)){m.stalkT=30+Math.random()*30;if(!m.helloed&&d.hello){m.helloed=1;tpMsg(d.hello,'warn');if(TP===P){sfx('roar',.5,.8);shake(.2);}}}
@@ -412,7 +413,7 @@ function moorFightBlock(type,x,z){const L=LOC.circle;return MOOR_UNDEAD.has(type
 function sunExposed(m){if(lightK<.55||wDark>.35||wRain>.25)return false;const b=biomeHere(m.pos.x,m.pos.z);if(SUN_SHADE[b]||b==='sea')return false;
   return roofTopAt(m.pos.x,m.pos.z)<m.pos.y+1;}
 const SUN_BURN_T=5.2;   // v4.22 auringossa palavan olennon kesto (s)
-function sunBurnAI(m,dt){const d=m.def;
+function sunBurnAI(m,dt){if(m.stoneB)return false;   /* v4.86 kivikarhu herää myös päivällä */const d=m.def;
   if(!m.sunBurn){if(m.boss||m.guard||d.ai==='boss'||d.ai==='rboss'||!(SUN_BURN.has(m.type)||d.stalk))return false;
     m.sunChk=(m.sunChk||Math.random()*.5)-dt;if(m.sunChk>0)return false;m.sunChk=.5;if(MOOR_UNDEAD.has(m.type)&&biomeHere(m.pos.x,m.pos.z)==='moor')return false;if(!sunExposed(m))return false;
     m.sunBurn=1;m.sunT=0;m.sunHp0=Math.max(1,m.hp);m.wind=0;m.act=null;igniteMob(m);m.burnT=99;sfx('roar',1.3,.6);burst(m.pos.x,m.pos.y+1,m.pos.z,0xff9a3a,14,4);}
@@ -615,7 +616,7 @@ let spawnT=0;
 const SPAWN={
   meadow:{day:[['peura',.4],['karju',.25],['janis',.22],['emakko',.13]],night:[['susi',.4],['hiisi',.22],['peura',.2],['kettu',.18]]},
   forest:{day:[['hiisi',.34],['peura',.16],['karju',.14],['metso',.12],['hirvi',.08],['ilves',.06],['emakko',.08],['karhu',.04]],night:[['hiisi',.4],['susi',.34],['kettu',.1],['ilves',.08],['peura',.04],['karhu',.04]]},
-  moor:{day:[['kalmo',.9],['karju',.1]],night:[['kalmo',.7],['susi',.3]]},
+  moor:{day:[['kalmo',.9],['karju',.1]],night:[['kalmo',.66],['susi',.28],['poro',.06]]},
   mountain:{day:[['susi',.12],['peura',.44],['poro',.44]],night:[['susi',1]]},
   beach:{day:[['karju',.5],['peura',.5]],night:[['susi',.6],['hiisi',.4]]},
   aarni:{day:[['hiisi',.46],['susi',.1],['peura',.4],['janis',.2],['karhu',.06]],night:[['susi',.5],['hiisi',.5]]},

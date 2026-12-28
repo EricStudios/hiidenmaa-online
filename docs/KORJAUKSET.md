@@ -2078,3 +2078,87 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `addWound` arpoi olennon osan, ja Gigassa piilotettu vanha osa on tyhjä. Tyhjän mallin rajat ovat äärettömät → paikka NaN → koko nivelen mitat NaN.
 - **Ratkaisu:** tyhjä osa (`userData.sk===2`) ohitetaan, ja muotoillussa mallissa haava asetetaan oikeaan pinnan kohtaan `woundSpot`.
 - **Muista:** olennon osia läpi käyvä koodi ohittaa `geometry.userData.sk===2` -osat.
+
+## 344. Hahmon ele jäi päälle, kun se purettiin väärässä kohdassa (v4.85)
+- **Oire:** kylmissään kävelevän hahmon jalat eivät liikkuneet ja pää jäi kääntyneeksi.
+- **Syy:** ele palautettiin (`gesRestore`) vasta jalkojen ja rungon laskennan jälkeen, joten palautus kirjoitti edellisen ruudun jalat uusien päälle.
+- **Ratkaisu:** `gesRestore(fig,GSM)` heti, kun `updatePlayer` alkaa asettaa mallia, ja `gesPoseMe` aivan lopuksi `limbCapture`n jälkeen (törmäys ei näe elettä).
+- **Muista:** uusi päälle lisättävä asento → pura ensin, laske tavallinen asento, lisää lopuksi. Sama järjestys muille pelaajille (`npGesture`).
+
+## 345. Staattisen kohteen yhdistäminen piilottaa muuttuvan osan (v4.85)
+- **Oire:** riimukiven oma hehku olisi kadonnut kaukaa, koska `mergeStatics` piilottaa yhdistetyn kiven ja kaikki sen lapset.
+- **Ratkaisu:** `userData.noMerge=true` koko kivelle.
+- **Muista:** staattinen malli, jonka materiaali tai osa muuttuu pelin aikana → `noMerge`.
+
+## 346. PvP-suoja kesti tunnin eikä sekunteja (v4.86)
+- **Oire:** heränneeseen pelaajaan ei voinut enää osua (nettest: "PvP vieraalta toiselle vieraalle", kilpi ja lyöntietäisyys). Yksinpelissä ei näkynyt mitään.
+- **Syy:** `NETPV.protU` ja `pvNow()` ovat **sekunteja**, mutta `wakeStart` lisäsi millisekunteja (`*1000`).
+- **Korjaus:** `NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T)`. Tarkistusrivi "v4.85 herääminen" mittaa suojan keston.
+- **Sääntö:** ajat pelissä sekunteina. Uusi suoja tai lukko → tarkista myös sen **yläraja**, ei vain että se on päällä.
+
+## 347. Uuden saavutuksen palkinto rikkoo kantokyvyn katon (v4.86)
+- **Oire:** tarkistusrivi "v3.06 iso päivitys": kantokyky. Reppu, tasot ja saavutukset yhteensä = tasan 200.
+- **Korjaus:** uudelle saavutukselle ei `b:{w:…}`-palkintoa. Käytä terveyttä (`hp`) tai esineitä.
+
+## 348. Muuttuvan mallin näkyvyys vaihtuu itsestään (v4.86)
+- **Oire:** kivikarhun pesä näkyi kiven alta, vaikka `visible=false`.
+- **Syy:** `statics`-ryhmän lapsille näkyvyyden laskee ruudukon rajaus.
+- **Korjaus:** oma muuttuva malli `scene.add(g)` ja `userData.noMerge=true`, ei `statics`iin.
+
+## 349. Kulmasta laskettu kuvio repeää keskeltä (v4.87)
+- **Oire:** valopatsaan keskellä pystysauma: vasen ja oikea puoli eri kuviota.
+- **Syy:** `atan`-kulma hyppää puoli kierrosta, kun katse ylittää akselin.
+- **Korjaus:** kohina tason koordinaateista `q` (jatkuva akselin yli). Kulmaa saa käyttää vain parillisella kertoimella (`sin(an*2.)`).
+
+## 350. `window.HV` ja muut lyhyet nimet testeissä (v4.87)
+- **Oire:** oma testiskripti antoi mustan kuvan: `dayT` muuttui tekstiksi.
+- **Syy:** `VT`, `HV` ym. ovat jo pelin muuttujia.
+- **Korjaus:** testien muuttujat pitkillä nimillä (`window.DT_`), ja tarkista `typeof` ennen käyttöä.
+
+## 351. Sama apufunktio kahdesti varjostimessa (v4.88)
+- **Oire:** maa ja ruoho mustana Megassa, konsolissa "function already has a body".
+- **Syy:** maan perusvarjostin (render.js `terrHook`) ja Megan lisäys (mega.js `mgInj`) liittivät molemmat saman GLSL-pätkän.
+- **Korjaus:** yhteiset pätkät (`SEA_GLSL`, `SNW_GLSL`) ja `uniform vec4 uSea` vahdin sisään: `#ifndef SEA_DEF` … `#endif`, jokainen omalla rivillään.
+
+## 352. Uuden lehden väri aluskasveissa vääristyy (v4.88)
+- **Oire:** heinätupsut hehkuivat oransseina syksyllä.
+- **Syy:** värisuhteesta tunnistava koodi luuli keltavihreää heinää koivuksi.
+- **Korjaus:** aluskasveilla oma pätkä (`SEA_GO`, megaobj.js `goMat`), värisuhdetta käytetään vain puiden materiaalissa (`kind==='vc'`).
+
+## 353. `new THREE.Vector4()` ei ole nolla (v4.88)
+- **Oire:** tavalliseen grafiikkaan olisi tullut lunta heti käynnistyksessä (huomattiin tarkistusrivillä ennen julkaisua).
+- **Syy:** three.js:n Vector4:n neljäs arvo on oletuksena 1.
+- **Korjaus:** anna kaikki neljä arvoa: `new THREE.Vector4(0,0,0,0)`. Testaa uusi varjostinarvo aina myös ilman, että Mega on ollut päällä.
+
+## 354. Oma varjostin mustana Megassa (v4.89)
+- **Oire:** uusi lumipinta oli täysin musta Mega-tekstuureilla ja Gigassa.
+- **Syy:** `mgMat` lisäsi Megan kuviot myös materiaaliin, jolla on jo oma varjostin.
+- **Korjaus:** oman varjostimen materiaalille `userData.mgNo=1`. `mgKind` ohittaa sen.
+
+## 355. Uusi pintaefekti näkyy ennen kuin muut pinnat on ladattu (v4.89)
+- **Oire:** valkoinen hanki vihreiden puiden ja kesäisen ruohon keskellä, kun Giga oli vielä latautumassa (löytyi moninpelitestin kuvasta).
+- **Syy:** Megan pinnat vaihtuvat vasta, kun kuviot on laskettu. `MEGA.lvl` nousee jo ennen sitä.
+- **Korjaus:** pelkkä `MEGA.lvl` ei riitä. Tarkista myös, että maan pinta on ladattu (`snwRdy`).
+
+## 356. Vieraan lumi eri tahdissa kuin isännän (v4.89)
+- **Oire:** vieraalla oli eri määrä lunta kuin isännällä.
+- **Syy:** `flags.snw` tuli vain liittyessä, ja sen jälkeen jokainen kone laski omaansa.
+- **Korjaus:** määrä säätietojen mukana (`nwEnv` `sn`, tarkistus `nwFin`). `snwLevel` sietää kellon pienen korjauksen taaksepäin.
+
+## 357. Kertailmoitus katoaa tai toistuu (v4.89)
+- **Oire:** vuodenajan ilmoitus jäi tulematta, jos vaihtuminen osui uneen tai valikkoon. Moninpelissä kellon korjaus vaihtumisen kohdalla olisi voinut toistaa sen.
+- **Korjaus:** avain on kasvava järjestysnumero. Se merkitään nähdyksi vasta, kun ilmoitus on näytetty, eikä pieni askel taaksepäin muuta sitä.
+
+## 358. Verkkotestissä suljettu selain jää "lataamaan" (v4.89)
+- **Oire:** uni ei käynnistynyt testissä: isäntä laski mukaan pelaajan, jonka selain oli jo suljettu.
+- **Syy:** testi sulki selaimen heti grafiikan vaihdon jälkeen. Latausluvan (`netBusy`) aikana isäntä odottaa pelaajaa tarkoituksella.
+- **Korjaus:** testissä pelaaja lähtee pelistä oikein (`netStop()`) ennen selaimen sulkemista. Hitaalla testikoneella odota ehtoa, älä kiinteää aikaa.
+
+## 359. Pieni ero pinnassa teki uuden varjostimen (v4.89)
+- **Oire:** (huomattiin ennen julkaisua) eläinten ohuempi lumi `#define`illa olisi kaksinkertaistanut olentojen varjostimet, ja olennon ilmestyminen olisi voinut nykäistä.
+- **Korjaus:** ero arvona: sama koodi ja sama `matHook`-tunniste, `sh.uniforms.uLv` materiaalin mukaan (three.js kutsuu `onBeforeCompile`n jokaiselle materiaalille, vaikka varjostin on yhteinen). Anna arvo aina molemmille, muuten edellisen materiaalin arvo jää voimaan.
+
+## 360. `netfps` GIGA=2: vedenläiskytys jää joskus näkymättä (v4.89)
+- **Oire:** rivi "veteen hyppy: läiskytys ja kuplat" kaatui noin kerran neljästä ajosta.
+- **Syy:** testi, ei peli. Hyppääjä pantiin veden ylle ennen laskurien nollausta, joten hän ehti joskus pudota veteen ennen mittausta.
+- **Korjaus:** mitattava tapahtuma käynnistetään vasta nollauksen jälkeen (`N`:n oma funktio), ei valmistelussa.

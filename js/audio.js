@@ -507,7 +507,11 @@ function plVolApply(){if(PLV.gain)PLV.gain.gain.value=volK('pl');if(PLV.gainV)PL
    käsitoimet (mato koukkuun, siiman/koukun vaihto) = hiljainen pyyhkäisy, pienet nykäykset = hiljainen korkea loiskahdus, kalan sätkintä = pomppu.
    [ryhmä, ääni, voimakkuuskerroin, sävelkerroin, lisäasetukset] */
 /* v4.65 maanmuokkaus: omat äänipaikat sounds2/maa/raw (käyttäjä tuo), siihen asti askeläänet ja kiviosuma hiljaa */
-const PL_ALIAS={'maa/lapio_kaivaa':['askeleet','askel_hiekka',.9,.8],'maa/lapio_polku':['askeleet','askel_hiekka',.75,.95],'maa/kuokka_nostaa':['askeleet','askel_ruoho',.9,.78],'maa/kuokka_tasoittaa':['askeleet','askel_ruoho',.8,.95],'maa/lapio_kallio':['osumat','osuma_kivi',.55,1.2],
+/* v4.85 INTRON ÄÄNET (käyttäjä: "merkkaa ne niin, että niistä pääsee helposti eroon"): kahdeksan CC0-ääntä introvideosta omassa kansiossaan sounds2/intro (tunnus p/intro/…). Kaikki pois kerralla:
+   poista kansio ja aja tools/process_sounds.py (ohje sounds2/intro/POISTO.md), tai väliaikaisesti INTRO_SND_ON=false. Puuttuva ääni = hiljaisuus. Jokainen kone soittaa itse (loc), joten moninpelissä ei tule tuplia. */
+const INTRO_SND_ON=true;
+function introSnd(ev,o){return INTRO_SND_ON?plSnd('intro',ev,Object.assign({loc:1},o||{})):false;}
+const PL_ALIAS={'tarina/heraaminen':['keho','haukkoo_henkea',.45,1,{until:1.6}],'maa/lapio_kaivaa':['askeleet','askel_hiekka',.9,.8],'maa/lapio_polku':['askeleet','askel_hiekka',.75,.95],'maa/kuokka_nostaa':['askeleet','askel_ruoho',.9,.78],'maa/kuokka_tasoittaa':['askeleet','askel_ruoho',.8,.95],'maa/lapio_kallio':['osumat','osuma_kivi',.55,1.2],
   'onkiminen/heitto':['lyonnit','huitaisu',.45,1.15],'kalastus/virveli_heitto':['lyonnit','huitaisu',.55,1.05],
   'onkiminen/kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/virveli_kelaus':['kalastus','veivaus',.7,1,{until:.55}],'kalastus/kelan_raikka':['kalastus','jarru_nykii',.8,1],
   'kalastus/mato_koukkuun':['valikot','siirto',.35,1.1],'kalastus/siiman_vaihto':['valikot','siirto',.35,.95],'kalastus/koukun_vaihto':['valikot','siirto',.3,1.2],
@@ -684,16 +688,16 @@ const BIRD_V=.85,LOKKI_V=.35;
 function ambTargets(dt){const t={};if(typeof state==='undefined'||(state!=='play'&&state!=='ui'&&state!=='paused')||P.dead)return t;
   if(P.inDun){t['tunnelma/tunnelma_'+ambPlace()]=AMB_V.tunnelma*(AMB_PLACE_V[ambPlace()]||1);return t;}
   const W=WEATHERS[weather.cur]||WEATHERS.selkea,cur=weather.cur;
-  if(W.storm){const sk=clamp(wRain/1.4,0,1);t['saa/myrsky']=sk*AMB_V.myrsky;t['saa/ukkonen']=sk*AMB_V.ukkonen;}else if(cur==='tihku')t['saa/tihku']=clamp(wRain/.35,0,1)*AMB_V.tihku;else t['saa/sade']=clamp(wRain,0,1)*AMB_V.sade;
+  if(W.storm){const sk=clamp(seaR()/1.4,0,1);t['saa/myrsky']=sk*AMB_V.myrsky;t['saa/ukkonen']=sk*AMB_V.ukkonen;}else if(cur==='tihku')t['saa/tihku']=clamp(seaR()/.35,0,1)*AMB_V.tihku;else t['saa/sade']=clamp(seaR(),0,1)*AMB_V.sade;
   if(!W.storm)t['saa/tuuli']=clamp((WIND.spd-6)/8,0,1)*AMB_V.tuuli;
-  t['saa/lumi']=(P.pos.y>10?clamp(wSnow,0,1):0)*AMB_V.lumi;t['saa/sumu']=(cur==='sumu'?clamp((1-wFog)/.85,0,1):0)*AMB_V.sumu;
+  t['saa/lumi']=(P.pos.y>10||SEA.w>.02?clamp(seaS(),0,1):0)*AMB_V.lumi;t['saa/sumu']=(cur==='sumu'?clamp((1-wFog)/.85,0,1):0)*AMB_V.sumu;
   // luonto
   const b=biomeHere(P.pos.x,P.pos.z),night=isNight(),dry=wRain<.1&&wSnow<.1,nv=AMB_V.luonto*(1-clamp(wRain,0,1)*.7);
   /* v2.86 linnunlaulu: pitkä (10 min) soi koko päivän yhtenä jaksona (alku satunnaisesta kohdasta, vähintään BIRD_DAY s jäljellä), häivytys
      BIRD_FADE; muut versiot (linnunlaulu_1, _2) hiljaisina satunnaisina jaksoina päälle. Heinäsirkat ja puiden humina: omat ajastimet (cricketTick, humTick). */
   const birdOk=!night&&dry&&WIND.spd<7&&!NAT_NOBIRD.has(b)&&P.pos.y<30;
-  t['luonto/linnunlaulu']=(birdOk?1:0)*nv*BIRD_V;t['luonto/linnunlaulu_lisa']=natEp('lin2',birdOk,dt)*nv*BIRD_EXTRA_V*BIRD_V;   /* v2.99 BIRD_V linnunlaulu −15 % */
-  AMB.crOk=night&&dry&&!NAT_NOCRICKET.has(b);AMB.humOk=NAT_TREES.has(b)&&WIND.spd>6&&!W.storm;AMB.nv=nv;
+  t['luonto/linnunlaulu']=(birdOk?1:0)*nv*BIRD_V*(1-.6*SEA.w);t['luonto/linnunlaulu_lisa']=natEp('lin2',birdOk,dt)*nv*BIRD_EXTRA_V*BIRD_V;   /* v2.99 BIRD_V linnunlaulu −15 % */
+  AMB.crOk=night&&dry&&!NAT_NOCRICKET.has(b)&&SEA.w<.3;   /* v4.88 ei heinäsirkkoja hangella */AMB.humOk=NAT_TREES.has(b)&&WIND.spd>6&&!W.storm;AMB.nv=nv;
   for(const bb in NAT_BIO)for(const tt of ['paiva','yo']){const k='biomit/'+NAT_BIO[bb]+'_'+tt;const v=natEp(k,b===bb&&night===(tt==='yo'),dt);if(v>0||AMB.L[k])t[k]=v*nv;}
   const k=(1-.55*(indoorK||0))*(CAM_UW>0?.25:1);for(const n in t)t[n]*=k;AMB.k=k;
   /* v2.86 RANTA: aallot lyövät rantaan, kun rannan raja on alle SHORE_R m (pelaaja maalla → etäisyys veteen, vedessä → etäisyys maahan). Tyynellä

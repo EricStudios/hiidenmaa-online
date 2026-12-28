@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.84';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.89';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -463,7 +463,7 @@ function update(dt){
   updatePlayer(dt);updateEffects(dt);updateDungeons(dt);updateStory(dt);oddTick(dt);   /* v3.89 Hiiden koetukset */
   if(!fz){updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);survival(td);resinTick(dt,td);fishTick(dt);tkTick(dt);farmAimTick(dt);}   /* v3.06 onkiminen (fish.js) */
   if(!lkT){if(td>dt)weather.until-=td-dt;updateWeather();}else weather.until=Math.max(weather.until,playTime+1);
-  updateEnvironment(dt);updateCamera(dt);updateBenchRings();updateChunkVis();updateGrass();
+  updateEnvironment(dt);gesTick(dt);   /* v4.85 riimukivet, salaman säikähdys, silmäluomet (gestures.js) */sagaTick(dt);   /* v4.86 kivikarhu ja Kalmanummen kohtaukset (moorfx.js) */updateCamera(dt);updateBenchRings();updateChunkVis();updateGrass();
   if(state==='play'){lookTarget=findInteract();updateGhost();}else if(ghost)ghost.visible=false;repairTick(dt);   /* v3.97 korjattavan kohteen ääriviiva (building.js) */
   lightT-=dt;if(lightT<=0){lightT=.4;updateLights();}
   slowT-=dt;if(slowT<=0){slowT=1;exploreTick();updateGoals();pickFarTick(1);mobRespawnTick();   /* v3.00 */farmSync();   /* v3.06 taimet ja pellot (uusiutuminen: nukkuessa, pickFarTick) */}
