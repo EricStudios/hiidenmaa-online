@@ -9,7 +9,7 @@ Object.assign(WATER_U,GA.U);
 const gaOn=()=>MEGA.lvl>=3,gaK=()=>(mgPh()?.55:1)*mgV('P');
 /* maan pinta hiukkasille */
 const gaFl=(x,y,z)=>P.inDun?DUN.y:Math.max(terrainH(x,z),y-3);
-function gaSurf(x,z){if(P.inDun)return 'kivi';if(GX.snow>.5&&terrainH(x,z)>8)return 'lumi';const b=zoneAt(x,z);return b==='beach'||b==='kangas'?'hiekka':b==='peak'?'lumi':b==='rakka'||b==='mountain'||b==='tunturi'?'kivi':b==='moor'?'tuhka':'ruoho';}
+function gaSurf(x,z){if(P.inDun)return 'kivi';if(GX.snow>.5&&terrainH(x,z)>.6)return 'lumi';const b=zoneAt(x,z);return b==='beach'||b==='kangas'?'hiekka':b==='peak'?'lumi':b==='rakka'||b==='mountain'||b==='tunturi'?'kivi':b==='moor'?'tuhka':'ruoho';}
 const GA_SC={ruoho:[.3,.23,.14],hiekka:[.72,.6,.4],kivi:[.42,.4,.37],lumi:[.9,.93,.98],tuhka:[.25,.24,.24]};
 const gaL=()=>P.inDun?.42:.2+.8*lightK;
 function gaPuff(x,y,z,c,k,n){const l=gaL(),w=!P.inDun&&GX.wet>.4?.35:1;for(let i=0;i<n;i++)gp({x:x+gfN(-.3,.3)*k,y:y+gfN(.03,.2),z:z+gfN(-.3,.3)*k,vx:gfN(-1,1)*k*1.6,vy:gfN(.15,.7)*k,vz:gfN(-1,1)*k*1.6,life:gfN(.8,1.9),s:.22*k+.08,s1:gfN(.8,1.5)*k+.2,c:[c[0]*l,c[1]*l,c[2]*l],a:.24*w,k:5,dr:2.4,w:.12,in:.08});}
@@ -47,10 +47,11 @@ function gaSplats(){for(const s of splats){const m=s.m.material;if(!GA_SP.has(s)
 function gaSplatsOff(){for(const [s,m] of GA_SP)if(splats.includes(s))matUnhook(m);else MATH.delete(m);GA_SP.clear();}
 
 /* ================= PUUN KAATUMINEN (state.js fallTree) ================= */
-const GA_LF={kuusi:[[.17,.3,.16],[.22,.36,.18],[.42,.3,.16]],koivu:[[.48,.62,.26],[.58,.68,.3],[.72,.66,.24]],manty:[[.22,.38,.2],[.27,.42,.22],[.45,.32,.17]],aarnipuu:[[.14,.27,.15],[.18,.32,.19]],kelo:[]};
-function gaTreeFall(n,a,k,H,dt){if(!gaOn()||k<.12||k>=1)return;const C=GA_LF[n.type]||[];if(!C.length||dist2(n.x,n.z,camera.position.x,camera.position.z)>3600)return;const th=Math.pow(k,2.6)*Math.PI/2,q=dt*(18+90*k)*gaK()*Math.min(2,n.s);for(let i=0;i<q;i++){if(!gfP(Math.min(1,q-i)))break;const h=H*gfN(.3,1),s=Math.sin(th)*h,w=(1-h/H)*1.5*n.s+.3;gaLeaves(n.x+Math.sin(a)*s+gfN(-w,w),n.y+Math.cos(th)*h,n.z+Math.cos(a)*s+gfN(-w,w),1.9,.8,C);}
+const gaLf=n=>{const L=GA_LF[n.type]||[];return !L.length?L:GX.snow>.45?GA_LF.lumi:SEA.x>.45&&n.type==='koivu'?GA_LF.ruska:L;};   /* v4.89 talvella puusta putoaa lunta, syksyllä koivusta keltaisia lehtiä */
+const GA_LF={lumi:[[.84,.89,.96],[.93,.95,1],[.76,.82,.92]],ruska:[[.8,.6,.16],[.74,.42,.14],[.62,.4,.2]],kuusi:[[.17,.3,.16],[.22,.36,.18],[.42,.3,.16]],koivu:[[.48,.62,.26],[.58,.68,.3],[.72,.66,.24]],manty:[[.22,.38,.2],[.27,.42,.22],[.45,.32,.17]],aarnipuu:[[.14,.27,.15],[.18,.32,.19]],kelo:[]};
+function gaTreeFall(n,a,k,H,dt){if(!gaOn()||k<.12||k>=1)return;const C=gaLf(n);if(!C.length||dist2(n.x,n.z,camera.position.x,camera.position.z)>3600)return;const th=Math.pow(k,2.6)*Math.PI/2,q=dt*(18+90*k)*gaK()*Math.min(2,n.s);for(let i=0;i<q;i++){if(!gfP(Math.min(1,q-i)))break;const h=H*gfN(.3,1),s=Math.sin(th)*h,w=(1-h/H)*1.5*n.s+.3;gaLeaves(n.x+Math.sin(a)*s+gfN(-w,w),n.y+Math.cos(th)*h,n.z+Math.cos(a)*s+gfN(-w,w),1.9,.8,C);}
   if(k<.45&&gfP(dt*14))gaBits(n.x,n.y+.5,n.z,2,2.4,8,[[.78,.6,.38],[.42,.3,.2]],.06,.16);}
-function gaTreeHit(n,a,H){if(!gaOn()||dist2(n.x,n.z,camera.position.x,camera.position.z)>6400)return;const C=GA_LF[n.type]||[],q=Math.min(2.2,n.s),wy=water.position.y;for(let i=0;i<9;i++){const t=(i+.7)/9*H,x=n.x+Math.sin(a)*t,z=n.z+Math.cos(a)*t,y=terrainH(x,z);if(y<wy-.15){if(gigaOn('gigaWater')&&i%2)gaSplash(x,z,.9*q);continue;}const s=gaSurf(x,z);
+function gaTreeHit(n,a,H){if(!gaOn()||dist2(n.x,n.z,camera.position.x,camera.position.z)>6400)return;const C=gaLf(n),q=Math.min(2.2,n.s),wy=water.position.y;for(let i=0;i<9;i++){const t=(i+.7)/9*H,x=n.x+Math.sin(a)*t,z=n.z+Math.cos(a)*t,y=terrainH(x,z);if(y<wy-.15){if(gigaOn('gigaWater')&&i%2)gaSplash(x,z,.9*q);continue;}const s=gaSurf(x,z);
     for(const e of [-1,1])gp({x:x+Math.cos(a)*e*.4,y:y+.15,z:z-Math.sin(a)*e*.4,vx:Math.cos(a)*e*gfN(1.4,3.2)*q,vy:gfN(.3,1),vz:-Math.sin(a)*e*gfN(1.4,3.2)*q,life:gfN(1.6,3),s:.5*q,s1:gfN(1.8,3)*q,c:GA_SC[s].map(v=>v*gaL()),a:GX.wet>.4?.12:.34,k:5,dr:2,w:.2,in:.05});
     gaBits(x,y+.2,z,3,3.6,9,[GA_SC[s],GA_SC[s].map(v=>v*.7)],.04,.1);if(i>2&&C.length)gaLeaves(x,y+.5,z,7*q,2.6,C);if(i>1)gaBits(x,y+.4,z,2,3.4,8,[[.42,.3,.2],[.76,.58,.36]],.09,.26);}}
 

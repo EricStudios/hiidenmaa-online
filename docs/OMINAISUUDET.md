@@ -1759,7 +1759,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Karvat, viitat ja kaulat Gigassa (v4.84):** kaula kaartuu, kun eläin laskee päänsä. Pitkät karvat, sammal ja riekaleet roikkuvat alaspäin asennosta riippumatta.
 - **Animaatiot (v4.81):** Automaattinen (Gigassa realistinen, muuten pelin omat), Pelin omat, Hillitty, Realistinen, Elokuvamainen. Vain ulkonäkö: osumat, nopeudet ja ajoitus eivät muutu. Moninpelissä jokainen näkee oman valintansa.
 - **Mallien tarkkuus (v4.81):** Kevyt, Kevyehkö, Normaali, Tarkka, Erittäin tarkka, Paras. Vaikuttaa puihin, kiviin, kasveihin, rakennuksiin, olentoihin, maastoon ja varjoihin.
-- **Lumi (v4.81, Mega ja Giga):** lumisade peittää koko maailman, ja lumi sulaa 1–3 päivässä. Vain ulkonäkö. Muilla grafiikoilla lumi näkyy vuorilla kuten ennen.
+- **Lumi (v4.81/v4.89, Mega ja Giga):** lumisade peittää koko maailman hitaasti ja tasaisesti: ensin ohut huntu, sitten valkoinen maa, puut, kivet ja katot, ja noin kolmen minuutin sateen jälkeen paksu hanki. Hanki on kolmiulotteinen (enintään 25 cm), ja pelaajat ja olennot jättävät siihen jäljet, jotka uusi lumisade täyttää. Katon alla ja palavan tulen ympärillä ei ole lunta. Lumi sulaa 1–3 päivässä. Vain ulkonäkö: ei hidasta eikä vaikuta osumiin. Moninpelissä lunta on kaikilla yhtä paljon. Muilla grafiikoilla lumi näkyy vuorilla kuten ennen.
 - **Yöt (v4.81, Giga):** kuusi erilaista tähtitaivasta, tähdenlentoja ja usvakuvioita alueittain. Sama yö kaikilla pelaajilla.
 - **Ulottuvuuksien valot (v4.81, Giga):** kaukaiset soihdut valaisevat kevyesti jo kaukaa, lähellä varjoineen.
 - **Veden alla (v4.81):** näkyvyys noin 6–13 m, syvemmällä vähemmän.

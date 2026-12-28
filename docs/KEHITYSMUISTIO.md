@@ -1253,6 +1253,17 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.89 = m0.47 (28.12.) – Lumi kertyy hitaasti, kolmiulotteinen hanki, vuodenajat moninpelissä
+**PÄÄTÖS (käyttäjä):** lumisade tekee kaikesta lumista hiljaa ja tasaisesti, ja kun lunta on eniten, se on maassa kolmiulotteista.
+- **Kertyminen** (`js/giganight.js`): täysi lumi noin 180 s:n lumisateesta (`SNW_V` .0056, ennen .014), aina samaan tahtiin. Kaksi vaihetta: määrään `SNW_P` .62 asti pinnat valkenevat (`snwPaint`), määrästä `HK_LO` .52 alkaen hanki paksunee. Sama Mega-malleissa, Mega-tekstuureissa ja Gigassa: maa, ruoho, puut, kivet, katot ja muurit. Olennoilla (`userData.live`, mobs.js) ja vaatteilla vain huntu (varjostimen arvo `uLv`, ei omaa varjostinta: olennon ilmestyminen ei vaadi uutta kääntöä).
+- **Hanki** (`js/hanki.js`, `HK`): enintään 25 cm paksu lumipinta pelaajan ympärillä (`hkSize`, enintään 48 m), sama kolmiojako kuin maastossa. Ei katon alla, vedessä, jyrkässä rinteessä eikä palavan tulen vieressä; ohuempi poimittavien, puiden ja tavaroiden kohdalla. Pelaajat ja olennot jättävät jäljet, jotka uusi lumisade täyttää. **Vain ulkonäkö:** ei törmäystä, hidastusta, tallennusta eikä verkkoviestejä. Laskenta 0,06–0,15 ms ruudussa.
+- **Lumen peittokartta** (`SNC`/`sncAt`): oma tarkka kartta (0,25 m) rakennuksista. `COVER` (sateen suoja) jäi ennalleen; sen varmuusvara jätti talojen ympärille vihreän reunan. Palava tuli sulattaa lumen ympäriltään.
+- **Lumi näkyy vasta, kun pinnat on ladattu** (`snwRdy`), ja Gigassa hanki vasta puiden lumen mukana.
+- **Moninpeli:** isännän lumimäärä (`flags.snw`) kulkee säätiedoissa (`nwEnv` `sn`), joten se on kaikilla sama. Vuodenaika lasketaan yhä päivän numerosta. Vaihtumisen ilmoitus tulee täsmälleen kerran: kellon pieni korjaus ei toista sitä, ja unen, kuoleman tai valikon aikana se odottaa.
+- **Uusi testi `tools/lumitesti.mjs`** (OSA 1–4, oikea isäntä ja vieras): vuodenajan vaihtuminen, liittyminen kesken talven, uni vaihtumisen yli, lumisade, hanki, jäljet, sulaminen, grafiikan vaihto.
+- `mallitesti.mjs` ajaa nyt enintään kolme sivua yhtä aikaa. Kuusi rinnakkain ylitti joskus aikarajat neljän ytimen koneella.
+- Kaatuva puu pudottaa talvella lunta ja syksyllä keltaisia lehtiä (`gaLf`, vain Giga).
+
 ### v4.88 = m0.46 (28.12.) – Introvideosta peliin, erä 4: vuodenajat
 - **Vuodenajat** (`js/season.js`, `SEA`, `SET.season`, vain Mega ja Giga): kesä → syksy → talvi → kevät. Jokainen `SEA_D` 10 päivää, vaihtuminen `SEA_X` 2 päivää. Päivä 1 on kesän alku, koko kierto 48 päivää. **PÄÄTÖS (käyttäjä):** vain ulkonäkö, oma kytkin (Asetukset › Tarkat säädöt › Vuodenajat).
 - Kaikki lasketaan päivän numerosta ja kellosta (`seaAt`). Ei tallennusta, ei verkkoviestejä: moninpelissä kaikilla sama vuodenaika.

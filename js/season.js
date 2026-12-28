@@ -32,10 +32,11 @@ function seaTick(dt){const w=seaWant(),out=!P.inDun&&started;
   const d=seaDay(),T=SEA.dev!=null?seaAt(SEA.dev*SEA_L+5,SEA_T):seaAt(d,SEA_T),k=SEA.snap||!dt?1:kExp(1.1,dt),off=!w;SEA.on=true;SEA.snap=false;SEA.i=T.i;SEA.u=T.u;SEA.left=T.left;
   let sum=0;for(const q of ['x','y','z','w']){SEA[q]+=((off?0:T[q])-SEA[q])*k;if(off&&SEA[q]<.004)SEA[q]=0;sum+=SEA[q];}
   SEA.ice=sstep(.4,.85,SEA.w);SEA.fl+=((off?0:seaFlurry(d,T))-SEA.fl)*kExp(.5,dt);if(SEA.fl<.004)SEA.fl=0;
-  const L=MEGA.lvl;SEA_U.value.set(L>=2?SEA.x:0,L>=2?SEA.y:0,L>=2?SEA.z:0,L>=2?SEA.w:0);SEA_B1.value.set(L===1?SEA.x:0,L===1?SEA.y:0,L===1?SEA.z:0,L===1?seaSnow():0);seaShadow(SEA.y>.6);
+  const L=MEGA.lvl;SEA_U.value.set(L>=2?SEA.x:0,L>=2?SEA.y:0,L>=2?SEA.z:0,L>=2?SEA.w:0);SEA_B1.value.set(L===1?SEA.x:0,L===1?SEA.y:0,L===1?SEA.z:0,L===1?snwPaint(seaSnow()):0);seaShadow(SEA.y>.6);
   if(off){if(!sum){SEA.on=false;SEA.ice=SEA.fl=0;}return;}
   /* vuodenajan vaihtuessa lyhyt ilmoitus ja ääni */
-  if(SEA.dev==null){const key=T.i+(T.u>0?.5:0);if(SEA.key!==null&&key!==SEA.key&&T.u>0&&state==='play'&&!P.dead){msg(['Syksy saapuu saarelle.','Ensilumi leijailee saarelle.','Kevät saapuu, lumi sulaa.','Kesä saapuu saarelle.'][T.i]);const s=['syksy',null,'kevat',null][T.i];if(s)introSnd(s,{v:.6});}SEA.key=key;}}
+  /* v4.89 avain = vaihtumisen järjestysnumero: ilmoitus täsmälleen kerran. Unen, kuoleman tai valikon aikana se odottaa, eikä moninpelin kellon pieni korjaus taaksepäin toista sitä */
+  if(SEA.dev==null){const key=Math.floor(d/SEA_L)+(T.u>0?.5:0),K=SEA.key;if(K===null||key<K-.5||key>K&&!T.u)SEA.key=key;else if(key>K&&state==='play'&&!P.dead&&!NEND.in){SEA.key=key;msg(['Syksy saapuu saarelle.','Ensilumi leijailee saarelle.','Kevät saapuu, lumi sulaa.','Kesä saapuu saarelle.'][T.i]);const s=['syksy',null,'kevat',null][T.i];if(s)introSnd(s,{v:.6});}}}
 /* talvella hahmo hieroo välillä käsiään ulkona (gestures.js gesCold): vain ele, ei kylmyyttä */
 const seaCold=()=>SEA.ice>.6&&!P.dead&&!P.inDun&&!shelterCache&&!P.swim&&!fireCache&&!(HOME.lvl===2&&HOME.inside);
 const seaTxt=()=>{const T=seaAt(seaDay(),{}),n=Math.ceil(T.left);return T.u>0?`${SEA_N[T.i].toLowerCase()} vaihtuu: ${SEA_N[(T.i+1)%4].toLowerCase()}`:`nyt ${SEA_N[T.i].toLowerCase()}, vielä ${n} ${n===1?'päivä':'päivää'}`;};
@@ -67,24 +68,30 @@ const seaSolid=(v,w,u)=>SEA_SOLID.replace('SEA_CUT',SEA_CUT).replace('SEA_V',v).
 /* Mega-mallit (porras 1): kuviottomat materiaalit, maa ja ruoho */
 const SEA_WP='vec3 sW=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;';
 const SEA_SNW=`if(uSeB.w>.01){
+  #ifndef SN_LIVE
+  #define SN_LIVE 0.
+  #endif
+   vec2 sLm=mix(vec2(mix(.34,.1,uSeB.w),mix(.74,.46,uSeB.w)),vec2(.55,1.1),SN_LIVE);float sLk=1.-.5*SN_LIVE;   /* olennot: vain huntu */
   #ifdef FLAT_SHADED
    vec3 sNn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));
   #else
    vec3 sNn=normalize(vNormal);
   #endif
-   float sU=dot(sNn,viewMatrix[1].xyz),sD=seaN(sW.xz*1.9+sW.y)*.6+seaN(sW.xz*7.3)*.4,sS=uSeB.w*snCov(sW)*smoothstep(.3,.7,sU+(sD-.5)*.4)*smoothstep(.1,.55,sD+uSeB.w*.75-.2);
+   float sU=dot(sNn,viewMatrix[1].xyz),sD=seaN(sW.xz*1.9+sW.y)*.6+seaN(sW.xz*7.3)*.4,sS=uSeB.w*snCov(sW)*smoothstep(sLm.x,sLm.y,sU+(sD-.5)*.4)*sLk*smoothstep(.1,.55,sD+uSeB.w*.75-.2);
   #ifdef USE_COLOR
    if(vColor.g<.16&&vColor.g>vColor.r&&vColor.b>vColor.g*.7)sS=0.;   /* suon silmäke jää avoimeksi */
   #endif
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92)*(.9+.12*sD),sS*.92);}`;
+   diffuseColor.rgb=mix(diffuseColor.rgb,${SNW_C2}*(.9+.12*sD),sS*.94);}`;
 /* talvella koivun runko suippenee latvaan (lehtien alta paljastuu muuten tylppä tolppa) */
 const seaTrunk=u=>`#include <begin_vertex>
   #if defined(USE_INSTANCING)&&defined(USE_COLOR)
   if(${u}.y>.2&&position.y>1.6&&color.b>.8*color.r&&color.r>.8)transformed.xz*=mix(1.,clamp(1.-(position.y-1.6)/3.3,.12,1.),smoothstep(.2,.9,${u}.y));
   #endif`;
-function seaInj1(sh){sh.uniforms.uSeB=SEA_B1;sh.uniforms.tSnC=SNW.T;sh.uniforms.uSnC=SNW.U;
+/* olennon oma pinta (userData.live, mobs.js) */
+function seaInj1L(sh){seaInj1(sh);sh.uniforms.uLv=SN_LV[1];}
+function seaInj1(sh){sh.uniforms.uSeB=SEA_B1;sh.uniforms.uLv=SN_LV[0];sh.uniforms.tSnC=SNW.T;sh.uniforms.uSnC=SNW.U;
   sh.vertexShader='uniform vec4 uSeB;\n'+sh.vertexShader.replace('#include <begin_vertex>',seaTrunk('uSeB'));
-  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uSeB;\n'+SEA_GLSL+SNW_GLSL).replace('#include <color_fragment>',`#include <color_fragment>
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec4 uSeB;uniform highp float uLv;\n#define SN_LIVE uLv\n'+SEA_GLSL+SNW_GLSL).replace('#include <color_fragment>',`#include <color_fragment>
   if(uSeB.x+uSeB.y+uSeB.z+uSeB.w>.004){${SEA_WP}
   #ifdef USE_COLOR
    ${seaSolid('seaN(sW.xz*.13+2.)','vec2(sW.x+sW.y*.7,sW.z-sW.y*.6)','uSeB')}

@@ -2129,3 +2129,31 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** tavalliseen grafiikkaan olisi tullut lunta heti käynnistyksessä (huomattiin tarkistusrivillä ennen julkaisua).
 - **Syy:** three.js:n Vector4:n neljäs arvo on oletuksena 1.
 - **Korjaus:** anna kaikki neljä arvoa: `new THREE.Vector4(0,0,0,0)`. Testaa uusi varjostinarvo aina myös ilman, että Mega on ollut päällä.
+
+## 354. Oma varjostin mustana Megassa (v4.89)
+- **Oire:** uusi lumipinta oli täysin musta Mega-tekstuureilla ja Gigassa.
+- **Syy:** `mgMat` lisäsi Megan kuviot myös materiaaliin, jolla on jo oma varjostin.
+- **Korjaus:** oman varjostimen materiaalille `userData.mgNo=1`. `mgKind` ohittaa sen.
+
+## 355. Uusi pintaefekti näkyy ennen kuin muut pinnat on ladattu (v4.89)
+- **Oire:** valkoinen hanki vihreiden puiden ja kesäisen ruohon keskellä, kun Giga oli vielä latautumassa (löytyi moninpelitestin kuvasta).
+- **Syy:** Megan pinnat vaihtuvat vasta, kun kuviot on laskettu. `MEGA.lvl` nousee jo ennen sitä.
+- **Korjaus:** pelkkä `MEGA.lvl` ei riitä. Tarkista myös, että maan pinta on ladattu (`snwRdy`).
+
+## 356. Vieraan lumi eri tahdissa kuin isännän (v4.89)
+- **Oire:** vieraalla oli eri määrä lunta kuin isännällä.
+- **Syy:** `flags.snw` tuli vain liittyessä, ja sen jälkeen jokainen kone laski omaansa.
+- **Korjaus:** määrä säätietojen mukana (`nwEnv` `sn`, tarkistus `nwFin`). `snwLevel` sietää kellon pienen korjauksen taaksepäin.
+
+## 357. Kertailmoitus katoaa tai toistuu (v4.89)
+- **Oire:** vuodenajan ilmoitus jäi tulematta, jos vaihtuminen osui uneen tai valikkoon. Moninpelissä kellon korjaus vaihtumisen kohdalla olisi voinut toistaa sen.
+- **Korjaus:** avain on kasvava järjestysnumero. Se merkitään nähdyksi vasta, kun ilmoitus on näytetty, eikä pieni askel taaksepäin muuta sitä.
+
+## 358. Verkkotestissä suljettu selain jää "lataamaan" (v4.89)
+- **Oire:** uni ei käynnistynyt testissä: isäntä laski mukaan pelaajan, jonka selain oli jo suljettu.
+- **Syy:** testi sulki selaimen heti grafiikan vaihdon jälkeen. Latausluvan (`netBusy`) aikana isäntä odottaa pelaajaa tarkoituksella.
+- **Korjaus:** testissä pelaaja lähtee pelistä oikein (`netStop()`) ennen selaimen sulkemista. Hitaalla testikoneella odota ehtoa, älä kiinteää aikaa.
+
+## 359. Pieni ero pinnassa teki uuden varjostimen (v4.89)
+- **Oire:** (huomattiin ennen julkaisua) eläinten ohuempi lumi `#define`illa olisi kaksinkertaistanut olentojen varjostimet, ja olennon ilmestyminen olisi voinut nykäistä.
+- **Korjaus:** ero arvona: sama koodi ja sama `matHook`-tunniste, `sh.uniforms.uLv` materiaalin mukaan (three.js kutsuu `onBeforeCompile`n jokaiselle materiaalille, vaikka varjostin on yhteinen). Anna arvo aina molemmille, muuten edellisen materiaalin arvo jää voimaan.

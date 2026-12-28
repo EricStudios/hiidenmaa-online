@@ -538,7 +538,7 @@ const GRASS_CYC={uGW:{value:0},uSnw:{value:0}};   /* v4.81 uSnw = lumi korsissa 
 const grassCompile=sh=>{sh.uniforms.uGW=GRASS_CYC.uGW;sh.uniforms.uSnw=GRASS_CYC.uSnw;sh.uniforms.uSeB=SEA_B1;sh.uniforms.tMoor=HEAL_U.tMoor;sh.uniforms.uGreyR=HEAL_U.uGreyR;sh.uniforms.uAltar=HEAL_U.uAltar;sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;sh.uniforms.uPl=GRASS_U.uPl;sh.uniforms.uGF=GRASS_U.uGF;
   sh.fragmentShader='varying float vGF;varying vec2 vGP;uniform float uGW,uGreyR,uSnw;varying float vGh;uniform vec2 uAltar;uniform sampler2D tMoor;uniform vec4 uSeB;\n'+SEA_GLSL+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   ${SEA_BLADE('uSeB')}
-  if(uSnw>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.8,.85,.92),uSnw*(.35+.6*smoothstep(.1,.8,vGh)));`).replace('#include <dithering_fragment>',`#include <dithering_fragment>
+  if(uSnw>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.71,.79),uSnw*(.35+.6*smoothstep(.1,.8,vGh)));`).replace('#include <dithering_fragment>',`#include <dithering_fragment>
   gl_FragColor.a*=vGF;
   if(uGW>0.){float gw=texture2D(tMoor,((vGP+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).r*uGW*(1.-clamp((distance(vGP,uAltar)-uGreyR)/14.,0.,1.));if(gw>0.){float gL=dot(gl_FragColor.rgb,vec3(.3333));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(gL)*vec3(1.08,1.,.84),gw);}}`);   // v3.24 reuna häipyy sisään
   sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;uniform vec3 uPl;uniform vec2 uGF;varying float vGF;varying vec2 vGP;uniform float uSnw;varying float vGh;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>

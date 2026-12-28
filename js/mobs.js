@@ -153,7 +153,7 @@ const HIISI_KNIFE=.2;
 function spawnMob(type,x,z,opts={}){
   const def=MOBDEF[type],f=def.fig();const y=opts.y??terrainH(x,z);if(typeof zfightFix==='function')zfightFix(f.g,'m|'+type);   // v3.98 päällekkäiset pinnat (zfight.js; välimuisti tyypin ja osien määrän mukaan)
   f.g.userData.mgC='olennot';f.g.userData.mgM=type;f.g.position.set(x,y,z);scene.add(f.g);if(typeof creLoad==='function')creLoad(type);   // v1.84 olentojen äänet ladataan laiskasti
-  const mats=[],cl=new Map();f.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){let c=cl.get(m.material);if(!c){c=m.material.clone();cl.set(m.material,c);mats.push(c);}m.material=c;}});
+  const mats=[],cl=new Map();f.g.traverse(m=>{if(m.isMesh&&m.material.isMeshStandardMaterial){let c=cl.get(m.material);if(!c){c=m.material.clone();c.userData.live=1;   /* v4.89 olento: lumesta vain huntu (mega.js) */cl.set(m.material,c);mats.push(c);}m.material=c;}});
   /* v2.91 puukkohiisi (20 % sammalhiisistä): isku +50 %, hieman nopeampi tahti, mutta ulottuu vain aivan lähelle (range 0,9);
      nuija vaihtuu puukkoon kädessä; puukko ei putoa kuollessa. Oma def-kopio (prototyyppinä alkuperäinen). */
   let def2=def;if(type==='hiisi'&&!opts.noKnife&&(opts.knife||Math.random()<HIISI_KNIFE)){def2=Object.assign(Object.create(def),{dmg:def.dmg*1.5,range:.9,cd:def.cd*.85,knife:1});
