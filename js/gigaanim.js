@@ -6,7 +6,7 @@
    joten eri asetuksilla voi pelata samassa pelissä. Ei satunnaislukuja pelin arvonnasta, ei verkkoviestejä, ei lue eikä muuta nopeuksia.
    Osat: 1) jousitettu keho (kiihdytys, jarrutus, kaarre, alastulo, osuma, tönäisy, lyönnin kierto), 2) jalat maahan rinteessä, 3) kaatuminen nivelpisteillä (Verlet), 4) nelijalkaiset. */
 const AN={st:new WeakMap(),S:[],n:0,cam:null,fr:0},AN_N=[['auto','Automaattinen','Gigassa realistinen, Megassa hillitty, muuten pelin omat'],['off','Pelin omat','kevein'],['soft','Hillitty','pienet ja rauhalliset liikkeet'],['real','Realistinen','keholla on paino ja jalat astuvat maahan'],['film','Elokuvamainen','isot liikkeet ja näyttävä taistelu']];
-const AN_K={soft:.5,real:1,film:1.65},AN_R=45;
+const AN_K={soft:.5,real:1,film:1.65},AN_R=45,anR0=()=>typeof MOB!=='undefined'&&MOB.on?28:AN_R;   /* v4.90 puhelimessa vain lähellä (pieneltä näytöltä ei erota kauempaa) */
 const anMode=()=>{const v=SET.anim||'auto';return v==='auto'?(typeof megaLvl!=='function'||megaLvl()<1?'off':megaLvl()>=3?'real':'soft'):v;},anK=()=>AN_K[anMode()]||0;
 const _aq=new THREE.Quaternion(),_aq2=new THREE.Quaternion(),_aq3=new THREE.Quaternion(),_av=new V3(),_av2=new V3(),_av3=new V3(),_aX=new V3(),_aY=new V3(),_aZ=new V3(),_aM=new THREE.Matrix4(),_aE=new THREE.Euler();
 let _anSd=7;const anR=()=>(_anSd=(_anSd*16807)%2147483647)/2147483647;   /* oma arvonta */
@@ -102,7 +102,7 @@ function anQuadDeath(m,f,K){const t=m.deadT,g=f.g,D=m.da;if(!D||t>7)return;const
 /* mihin eläin katsoo: jahdatessa ja vahtiessa lähin pelaaja (maailman kulma), muuten null */
 function anPrey(m){if(m.wc||m.state!=='chase'&&m.state!=='watch')return null;let b=null,d=16*16;const t=(p)=>{const q=(p.x-m.pos.x)**2+(p.z-m.pos.z)**2;if(q<d){d=q;b=p;}};if(!P.dead)t(P.pos);if(typeof NP!=='undefined')for(const o of NP.values())if(o.f.g.visible&&!o.dD)t(o.f.g.position);return b?Math.atan2(b.x-m.pos.x,b.z-m.pos.z):null;}
 /* ---------------- KUKA JA MITÄ (joka piirto) ---------------- */
-function anPose(){const K=anK();if(AN.S.length)anRest();duBegin();if(!K||!started||state==='menu'){duEnd(0);return;}AN.fr=(AN.fr%1e9)+1;const c=camera.position,near=(p,r)=>(p.x-c.x)**2+(p.z-c.z)**2<r*r;
+function anPose(){const K=anK();if(AN.S.length)anRest();duBegin();if(!K||!started||state==='menu'){duEnd(0);return;}AN.fr=(AN.fr%1e9)+1;const R=anR0(),c=camera.position,near=(p,r)=>(p.x-c.x)**2+(p.z-c.z)**2<r*r;
   /* oma hahmo */
   if(typeof fig!=='undefined'){const f=fig,D=typeof pDeath!=='undefined'?pDeath:null,s0=AN.st.get(f),I={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:f.g.rotation.y,air:!P.onGround&&!P.swim&&!P.flying,vy:P.vy,ph:P.walkPh,rk:1.8*(1-.28*(P.runKs||0)),run:P.runKs||0,crouch:P.crouchK>.3,me:1,near:1,dun:P.inDun,sit:!!P.sit,arm:P.atk||P.drawing||P.blocking||P.carve||P.insp||P.work||P.sit||P.swim||P.gripK>.3||P.drawK>.05||gesArms(GSM)||typeof FS!=='undefined'&&FS.st&&FS.st!=='idle'?0:1};
     if(D&&P.dead){const sk=.85*.62;I.dead=D.water||D.void||D.ash?{skip:1}:{dx:D.fx,dz:D.fz,s:clamp((D.w0-.45)/1.6,.2,1.2),t:D.t,tx:P.pos.x+D.fx*sk,tz:P.pos.z+D.fz*sk};I.yaw=D.yaw;I.y=D.y;}
@@ -110,12 +110,12 @@ function anPose(){const K=anK();if(AN.S.length)anRest();duBegin();if(!K||!starte
       const hp=P.hp,o=s0&&s0.hp;if(o!=null&&hp<o-1.5&&P.push&&playTime-P.push.t<.3)I.hit={x:P.push.x,z:P.push.z,s:clamp((o-hp)/22,.3,1.3)+(Math.hypot(P.kbx||0,P.kbz||0)>2?.5:0)};if(K>=.99&&!P.flying){duPlayer(I);I.du=1;}}
     if((!P.swim&&!P.flying||I.dead)&&!wakeOn())anFigure(f,f.rig,I,K);else if(s0){s0.x=P.pos.x;s0.y=P.pos.y;s0.z=P.pos.z;s0.t=playTime;}{const s=AN.st.get(f);if(s)s.hp=P.hp;}}
   /* muut pelaajat */
-  if(typeof NP!=='undefined')for(const o of NP.values()){const f=o.f,g=f.g;if(!g.visible||!near(g.position,AN_R)||!o.buf.length)continue;const st=o.buf[o.buf.length-1],fl=st.f,D=o.dD,s0=AN.st.get(f),I={x:g.position.x,y:g.position.y,z:g.position.z,yaw:g.rotation.y,air:!!(fl&8)&&!(fl&4),ph:o.ph,rk:fl&1?1.45:1.9,run:o.rK||0,crouch:(o.cK||0)>.3,near:near(g.position,16),dun:P.inDun,arm:fl&(4|512|1024|32768)||o.ins||gesArms(o.gS)?0:1};if(fl&(4|GS_WAKE)&&!D)continue;
+  if(typeof NP!=='undefined')for(const o of NP.values()){const f=o.f,g=f.g;if(!g.visible||!near(g.position,R)||!o.buf.length)continue;const st=o.buf[o.buf.length-1],fl=st.f,D=o.dD,s0=AN.st.get(f),I={x:g.position.x,y:g.position.y,z:g.position.z,yaw:g.rotation.y,air:!!(fl&8)&&!(fl&4),ph:o.ph,rk:fl&1?1.45:1.9,run:o.rK||0,crouch:(o.cK||0)>.3,near:near(g.position,16),dun:P.inDun,arm:fl&(4|512|1024|32768)||o.ins||gesArms(o.gS)?0:1};if(fl&(4|GS_WAKE)&&!D)continue;
     if(D){const sk=.53;I.dead=D.kind?{skip:1}:{dx:D.fx,dz:D.fz,s:clamp((D.w-.45)/1.6,.2,1.2),t:D.t,tx:g.position.x+D.fx*sk,tz:g.position.z+D.fz*sk};I.y=D.y;}
     else{if(o.at>0)I.atk=o.at<.18?-o.at/.18:Math.max(0,1-(o.at-.18)/.35);if(s0&&s0.hp!=null&&st.hp<s0.hp-1.5){const v=Math.hypot(s0.vx,s0.vz);I.hit=v>1?{x:s0.vx/v,z:s0.vz/v,s:.6}:{x:-Math.sin(I.yaw),z:-Math.cos(I.yaw),s:.45};}if(K>=.99){duOther(o,I,fl);I.du=1;}}
     anFigure(f,f.rig,I,K);{const s=AN.st.get(f);if(s)s.hp=st.hp;}}
   /* olennot (pomoilla omat liikkeensä) */
-  for(const m of mobs){const f=m.f;if(!f||!f.g.visible||m.def.ai==='boss'||m.def.ai==='rboss'||m.born!==undefined||m.sinking||!near(m.pos,AN_R))continue;
+  for(const m of mobs){const f=m.f;if(!f||!f.g.visible||m.def.ai==='boss'||m.def.ai==='rboss'||m.born!==undefined||m.sinking||!near(m.pos,R))continue;
     if(m.dead){if(!m._dK){m._dK=1;duKill(m);}if(m.da&&m.da.ash||m.ashDeath)continue;if(f.biped&&anRagOk(f)&&f.g.parent){const s0=AN.st.get(f),v=s0?Math.hypot(s0.vx,s0.vz):0,h=m._anH||{x:v>.2?s0.vx/v:Math.sin(m.yaw),z:v>.2?s0.vz/v:Math.cos(m.yaw),s:.6};
         const y0=m.da?m.da.y0:m.pos.y,sink=m.deadT>7?(m.deadT-7)*.35:0;anFigure(f,f.g,{x:m.pos.x,y:y0,z:m.pos.z,yaw:m.yaw,dun:m.dun,dead:{dx:h.x,dz:h.z,s:h.s,t:0}},K);if(sink)f.g.position.y-=sink;}
       else if(m.da)anQuadDeath(m,f,K);continue;}

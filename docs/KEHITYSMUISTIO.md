@@ -1266,6 +1266,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
   - "palauta" näkyy vain muutetulla rivillä (`rstH`). Esiasetuksen rivi palaa esiasetuksen arvoon.
   - Haku kaikista asetuksista jokaisella sivulla (`#setFind`, `sfFind`). Uusi asetus löytyy itsestään, omat hakusanat `SET_KW`.
 - **Purkaus** (KORJAUKSET 369): patsaan valo osuu pölyyn, ja maassa etenee valorintama.
+- **Nopeus** (sama kohtaus, 10 olentoa lähellä, vertailu v4.89:ään): tavallinen grafiikka ja Giga samat. Mega-tasolla automaattinen animaatio on nyt hillitty, ja se vie puhelimessa noin 0,1–0,2 ms ruudussa testikoneella. Puhelimessa animaatiot lasketaan vain 28 m:n sisällä (`anR0`), tietokoneella 45 m. *Pelin omat* poistaa tämänkin.
 - **Uusi testi `tools/kohtaustesti.mjs`** (OSA 1–3, oikea isäntä ja vieras): videosta tuodut kohtaukset molemmilla koneilla, toisen pelaajan herääminen, soihtu ja miekkailu. `KUVA=<kansio>` tallentaa kuvat.
 
 ### v4.89 = m0.47 (28.12.) – Lumi kertyy hitaasti, kolmiulotteinen hanki, vuodenajat moninpelissä
