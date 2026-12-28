@@ -2124,3 +2124,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** heinätupsut hehkuivat oransseina syksyllä.
 - **Syy:** värisuhteesta tunnistava koodi luuli keltavihreää heinää koivuksi.
 - **Korjaus:** aluskasveilla oma pätkä (`SEA_GO`, megaobj.js `goMat`), värisuhdetta käytetään vain puiden materiaalissa (`kind==='vc'`).
+
+## 353. `new THREE.Vector4()` ei ole nolla (v4.88)
+- **Oire:** tavalliseen grafiikkaan olisi tullut lunta heti käynnistyksessä (huomattiin tarkistusrivillä ennen julkaisua).
+- **Syy:** three.js:n Vector4:n neljäs arvo on oletuksena 1.
+- **Korjaus:** anna kaikki neljä arvoa: `new THREE.Vector4(0,0,0,0)`. Testaa uusi varjostinarvo aina myös ilman, että Mega on ollut päällä.

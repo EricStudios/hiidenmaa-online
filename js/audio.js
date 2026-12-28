@@ -696,8 +696,8 @@ function ambTargets(dt){const t={};if(typeof state==='undefined'||(state!=='play
   /* v2.86 linnunlaulu: pitkä (10 min) soi koko päivän yhtenä jaksona (alku satunnaisesta kohdasta, vähintään BIRD_DAY s jäljellä), häivytys
      BIRD_FADE; muut versiot (linnunlaulu_1, _2) hiljaisina satunnaisina jaksoina päälle. Heinäsirkat ja puiden humina: omat ajastimet (cricketTick, humTick). */
   const birdOk=!night&&dry&&WIND.spd<7&&!NAT_NOBIRD.has(b)&&P.pos.y<30;
-  t['luonto/linnunlaulu']=(birdOk?1:0)*nv*BIRD_V;t['luonto/linnunlaulu_lisa']=natEp('lin2',birdOk,dt)*nv*BIRD_EXTRA_V*BIRD_V;   /* v2.99 BIRD_V linnunlaulu −15 % */
-  AMB.crOk=night&&dry&&!NAT_NOCRICKET.has(b);AMB.humOk=NAT_TREES.has(b)&&WIND.spd>6&&!W.storm;AMB.nv=nv;
+  t['luonto/linnunlaulu']=(birdOk?1:0)*nv*BIRD_V*(1-.6*SEA.w);t['luonto/linnunlaulu_lisa']=natEp('lin2',birdOk,dt)*nv*BIRD_EXTRA_V*BIRD_V;   /* v2.99 BIRD_V linnunlaulu −15 % */
+  AMB.crOk=night&&dry&&!NAT_NOCRICKET.has(b)&&SEA.w<.3;   /* v4.88 ei heinäsirkkoja hangella */AMB.humOk=NAT_TREES.has(b)&&WIND.spd>6&&!W.storm;AMB.nv=nv;
   for(const bb in NAT_BIO)for(const tt of ['paiva','yo']){const k='biomit/'+NAT_BIO[bb]+'_'+tt;const v=natEp(k,b===bb&&night===(tt==='yo'),dt);if(v>0||AMB.L[k])t[k]=v*nv;}
   const k=(1-.55*(indoorK||0))*(CAM_UW>0?.25:1);for(const n in t)t[n]*=k;AMB.k=k;
   /* v2.86 RANTA: aallot lyövät rantaan, kun rannan raja on alle SHORE_R m (pelaaja maalla → etäisyys veteen, vedessä → etäisyys maahan). Tyynellä

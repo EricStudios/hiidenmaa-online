@@ -7,7 +7,7 @@
 const SEA_N=['Kesä','Syksy','Talvi','Kevät'],SEA_D=10,SEA_X=2,SEA_L=SEA_D+SEA_X;
 /* x = ruska, y = lehdet pudonneet, z = kevään vihreä, w = lumi (kaikki 0–1); i = vuodenaika, u = vaihtuminen seuraavaan 0–1, left = päiviä vaihtumisen alkuun */
 const SEA={x:0,y:0,z:0,w:0,ice:0,fl:0,i:0,u:0,left:0,dev:null,on:false,snap:true,key:null};
-const SEA_U=MGU.uSea={value:new THREE.Vector4()},SEA_B1={value:new THREE.Vector4()};   /* uSea = Mega-tekstuurit ja Giga, uSeB = Mega-mallit (kuviottomat varjostimet) */
+const SEA_U=MGU.uSea={value:new THREE.Vector4(0,0,0,0)},SEA_B1={value:new THREE.Vector4(0,0,0,0)};   /* uSea = Mega-tekstuurit ja Giga, uSeB = Mega-mallit (kuviottomat varjostimet) */
 function seaAt(d,o={}){const Y=SEA_L*4,p=((d%Y)+Y)%Y,i=Math.floor(p/SEA_L),q=p-i*SEA_L,s=(a,b)=>sstep(a,b,p),L=SEA_L,D=SEA_D;o.i=i;o.u=clamp((q-D)/SEA_X,0,1);o.left=Math.max(0,D-q);
   o.x=(.78*s(D,L)+.22*s(L,2*L))*(1-s(2*L+D+.2,3*L-.7));                                   /* ruska alkaa kesän lopussa, väistyy lumen sulaessa */
   o.y=.16*s(L-.6,L+2)*(1-s(2*L+D+1.1,3*L))+.84*s(L+D,2*L-.5)*(1-s(2*L+D+.8,3*L));   /* syksyllä harvempi latvus, talveksi paljaaksi */
