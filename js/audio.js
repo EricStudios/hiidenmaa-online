@@ -688,9 +688,9 @@ const BIRD_V=.85,LOKKI_V=.35;
 function ambTargets(dt){const t={};if(typeof state==='undefined'||(state!=='play'&&state!=='ui'&&state!=='paused')||P.dead)return t;
   if(P.inDun){t['tunnelma/tunnelma_'+ambPlace()]=AMB_V.tunnelma*(AMB_PLACE_V[ambPlace()]||1);return t;}
   const W=WEATHERS[weather.cur]||WEATHERS.selkea,cur=weather.cur;
-  if(W.storm){const sk=clamp(wRain/1.4,0,1);t['saa/myrsky']=sk*AMB_V.myrsky;t['saa/ukkonen']=sk*AMB_V.ukkonen;}else if(cur==='tihku')t['saa/tihku']=clamp(wRain/.35,0,1)*AMB_V.tihku;else t['saa/sade']=clamp(wRain,0,1)*AMB_V.sade;
+  if(W.storm){const sk=clamp(seaR()/1.4,0,1);t['saa/myrsky']=sk*AMB_V.myrsky;t['saa/ukkonen']=sk*AMB_V.ukkonen;}else if(cur==='tihku')t['saa/tihku']=clamp(seaR()/.35,0,1)*AMB_V.tihku;else t['saa/sade']=clamp(seaR(),0,1)*AMB_V.sade;
   if(!W.storm)t['saa/tuuli']=clamp((WIND.spd-6)/8,0,1)*AMB_V.tuuli;
-  t['saa/lumi']=(P.pos.y>10?clamp(wSnow,0,1):0)*AMB_V.lumi;t['saa/sumu']=(cur==='sumu'?clamp((1-wFog)/.85,0,1):0)*AMB_V.sumu;
+  t['saa/lumi']=(P.pos.y>10||SEA.w>.02?clamp(seaS(),0,1):0)*AMB_V.lumi;t['saa/sumu']=(cur==='sumu'?clamp((1-wFog)/.85,0,1):0)*AMB_V.sumu;
   // luonto
   const b=biomeHere(P.pos.x,P.pos.z),night=isNight(),dry=wRain<.1&&wSnow<.1,nv=AMB_V.luonto*(1-clamp(wRain,0,1)*.7);
   /* v2.86 linnunlaulu: pitkä (10 min) soi koko päivän yhtenä jaksona (alku satunnaisesta kohdasta, vähintään BIRD_DAY s jäljellä), häivytys

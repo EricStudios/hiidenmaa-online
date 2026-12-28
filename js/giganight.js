@@ -12,12 +12,17 @@ const snwNow=()=>(typeof dayN==='number'?dayN:0)+(typeof dayT==='number'?dayT:0)
 function snwLevel(){const s=flags&&flags.snw;if(!Array.isArray(s)||!(isFinite(s[0])&&isFinite(s[1])&&s[2]>0))return 0;const a=snwNow()-s[0];return a<-.01||a>=s[2]?0:clamp(s[1]*(1-a/s[2]),0,1);}
 function snowTick(dt){let k=snwLevel();if(wSnow>.12){k=Math.min(1,k+dt*.014*Math.min(1,wSnow));flags.snw=[snwNow(),k,snwMeltT(snwNow())];}else if(wRain>.3&&k>0&&dt>0)flags.snw[1]=Math.max(0,flags.snw[1]-dt*.0035*wRain);SNW.k=k;}
 /* näkyvä peitto 0–1: ensin ohut huntu, sulaessa kauan laikkuina */
-const snwSee=()=>SNW.k<=0?0:Math.pow(SNW.k,.75);
+const snwSee=()=>Math.max(SNW.k<=0?0:Math.pow(SNW.k,.75),seaSnow());   /* v4.88 talven hanki (season.js) */
 /* katon alla ei lunta: suojakartta (environment.js COVER) varjostimelle, korkeus kahdessa tavussa (−50…150 m) */
 function snwCover(dt){const C=COVER;coverTick(dt);if(!SNW.tex){const t=SNW.tex=new THREE.DataTexture(new Uint8Array(C.n*C.n*4),C.n,C.n,THREE.RGBAFormat,THREE.UnsignedByteType);t.magFilter=t.minFilter=THREE.NearestFilter;t.generateMipmaps=false;SNW.T.value=t;SNW.cx=null;}
   if(SNW.cx===C.cx&&SNW.cz===C.cz&&SNW.ct<=C.t&&SNW.any===C.any){SNW.ct=C.t+1e-4+dt;return;}SNW.cx=C.cx;SNW.cz=C.cz;SNW.ct=C.t+dt;SNW.any=C.any;if(C.any){const D=SNW.tex.image.data;for(let i=0;i<C.h.length;i++){const v=C.h[i]<-49?0:Math.round(clamp((C.h[i]+50)/200,0,1)*65535);D[i*4]=v>>8;D[i*4+1]=v&255;D[i*4+3]=255;}SNW.tex.needsUpdate=true;}SNW.U.value.set(C.x0,C.z0,C.any?C.n*C.cs:0);}
 /* varjostin (mega.js mgInj): lumi ylöspäin oleville pinnoille, ohut reuna sulaa ensin; ei veden alla eikä katon alla */
-const SNW_GLSL=`uniform sampler2D tSnC;uniform vec3 uSnC;float snCov(vec3 p){float w=smoothstep(.12,.5,p.y);if(uSnC.z>1.){vec2 q=(p.xz-uSnC.xy)/uSnC.z;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec2 t=texture2D(tSnC,q).rg;float H=(t.r*65280.+t.g*255.)/65535.*200.-50.;if(H>-49.)w*=smoothstep(H-.55,H-.3,p.y);}}return w;}`;
+const SNW_GLSL=`
+#ifndef SNW_DEF
+#define SNW_DEF
+uniform sampler2D tSnC;uniform vec3 uSnC;float snCov(vec3 p){float w=smoothstep(.12,.5,p.y);if(uSnC.z>1.){vec2 q=(p.xz-uSnC.xy)/uSnC.z;if(q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec2 t=texture2D(tSnC,q).rg;float H=(t.r*65280.+t.g*255.)/65535.*200.-50.;if(H>-49.)w*=smoothstep(H-.55,H-.3,p.y);}}return w;}
+#endif
+`;
 
 /* ================= TÄHTITAIVAS ================= */
 /* tyyppi: [tähtien määrä, pienten osuus, Linnunrata, sumujen voima, sumun värit a ja b, tähtien sävy, tähdenlentoja] */
@@ -90,5 +95,5 @@ function gnPortals(dt){const on=GX.wx&&!P.inDun&&!(CAM_UW>0);if(!on){gnPortOff()
   const B=LOC.barrow,bx_=B.x+10.8,d=Math.hypot(bx_-c.x,B.z-c.z);if(d<42&&gfP(dt*4.5)){const y=terrainH(bx_,B.z),l=.25+.75*lightK;gp({x:bx_-.3,y:y+gfN(.9,1.6),z:B.z+gfN(-1.2,1.2),vx:gfN(.35,.8),vy:-.16,vz:gfN(-.25,.25),life:gfN(4,7),s:1.1,s1:3.6,c:[.10*l,.105*l,.115*l],a:.3,k:5,w:.12,in:.35,g:y});}}
 function gnPortOff(){for(const [id,e] of GNT.pf)if(e.G[0].visible){for(const m of e.G)m.visible=false;const p=PORTALS.find(q=>q.id===id);if(p)p.plane.visible=true;}}
 /* gfTickin perässä (gigafx.js): lumi myös pelkillä Mega-tekstuureilla */
-function gnTick(dt){const m2=MEGA.lvl>=2&&!P.inDun,s=m2?snwSee():0;GRASS_CYC.uSnw.value=s;if(s>0)snwCover(dt);if(MEGA.lvl===2)MGU.uMgDt.value.set(s,0,0,0);gnPortals(dt);flTick(dt);}
+function gnTick(dt){const m2=MEGA.lvl>=2&&!P.inDun,s=m2?snwSee():MEGA.lvl===1&&!P.inDun?seaSnow():0;GRASS_CYC.uSnw.value=s;if(s>0)snwCover(dt);if(MEGA.lvl===2)MGU.uMgDt.value.set(s,0,0,0);gnPortals(dt);flTick(dt);}
 function gnOff(){if(GNT.m)GNT.m.visible=false;gnPortOff();GRASS_CYC.uSnw.value=0;GNT.F.splice(0,5,1,1,.25,0,2.1);}

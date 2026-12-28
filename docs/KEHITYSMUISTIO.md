@@ -1253,6 +1253,15 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.88 = m0.46 (28.12.) – Introvideosta peliin, erä 4: vuodenajat
+- **Vuodenajat** (`js/season.js`, `SEA`, `SET.season`, vain Mega ja Giga): kesä → syksy → talvi → kevät. Jokainen `SEA_D` 10 päivää, vaihtuminen `SEA_X` 2 päivää. Päivä 1 on kesän alku, koko kierto 48 päivää. **PÄÄTÖS (käyttäjä):** vain ulkonäkö, oma kytkin (Asetukset › Tarkat säädöt › Vuodenajat).
+- Kaikki lasketaan päivän numerosta ja kellosta (`seaAt`). Ei tallennusta, ei verkkoviestejä: moninpelissä kaikilla sama vuodenaika.
+- Neljä arvoa: `x` ruska, `y` pudonneet lehdet, `z` kevään vihreä, `w` lumi. Mega-mallit lukevat `uSeB`:n (`SEA_B1`), Mega-tekstuurit ja Giga `uSea`:n (`SEA_U`). Talven lumi kulkee v4.81:n lumipeitteen kautta (`snwSee` ottaa suuremman).
+- Puu vaihtuu omaan tahtiinsa ja sävyynsä (arpa paikasta). Gigan oksakorteissa vain lehdet värjäytyvät ja putoavat, punaruskeat oksat jäävät. Paljaan koivun varjo on runko ja oksat (`seaShadow`).
+- Talvella sade **näyttää ja kuulostaa** lumelta (`seaR`, `seaS`). Säännöt lukevat yhä `wRain`-arvoa: sade kastelee, sammuttaa tulet ja täyttää veden kerääjän kuten ennenkin. Älä käytä `seaR`/`seaS`-arvoja pelilogiikassa.
+- Talvella hahmo hieroo välillä käsiään ulkona (`seaCold` → gestures.js). Ei kylmyyttä.
+- DEV › Aika: Vuodenaika-napit (vain näkymä, `SEA.dev`).
+
 ### v4.87 = m0.45 (28.12.) – Introvideosta peliin, erä 3: valopatsas, purkaus, merisumu, lautta
 - **Valopatsas** (`js/circlefx.js`, `PIL`): vihreä valo alttarin päällä, kunnes Kalmanvartija kaatuu. Kaikki grafiikat. Näkyy, kun kamera on alle 185–255 m kehästä (`PIL_NEAR`/`PIL_FAR`), eli käytännössä nummella. Yksi varjostin laskee valon määrän kaavalla katseen matkalta, joten sama kappale toimii ulkoa ja sisältä (sumupilvi). Kaukana kevyempi laskenta (`uLod`). Mega ja Giga: kierteet, pyörivä pilvirengas ja säteet maassa. Taistelussa himmeämpi (0,42), jotta iskut näkyvät. Kaadon jälkeen valo nousee taivaalle 6 s:ssa, uusi kierros sytyttää sen uudelleen.
 - **Purkaus ja pölyaalto** (`BLA`, vain Mega ja Giga): pahuuden herätyksessä leimahdus, pölypatsas ja harmaan aallon (`CYC_W`) reunassa kulkeva pöly. Yksi instanssipiirto. Ei vahinkoa, tavallinen grafiikka ennallaan.

@@ -2114,3 +2114,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** oma testiskripti antoi mustan kuvan: `dayT` muuttui tekstiksi.
 - **Syy:** `VT`, `HV` ym. ovat jo pelin muuttujia.
 - **Korjaus:** testien muuttujat pitkillä nimillä (`window.DT_`), ja tarkista `typeof` ennen käyttöä.
+
+## 351. Sama apufunktio kahdesti varjostimessa (v4.88)
+- **Oire:** maa ja ruoho mustana Megassa, konsolissa "function already has a body".
+- **Syy:** maan perusvarjostin (render.js `terrHook`) ja Megan lisäys (mega.js `mgInj`) liittivät molemmat saman GLSL-pätkän.
+- **Korjaus:** yhteiset pätkät (`SEA_GLSL`, `SNW_GLSL`) ja `uniform vec4 uSea` vahdin sisään: `#ifndef SEA_DEF` … `#endif`, jokainen omalla rivillään.
+
+## 352. Uuden lehden väri aluskasveissa vääristyy (v4.88)
+- **Oire:** heinätupsut hehkuivat oransseina syksyllä.
+- **Syy:** värisuhteesta tunnistava koodi luuli keltavihreää heinää koivuksi.
+- **Korjaus:** aluskasveilla oma pätkä (`SEA_GO`, megaobj.js `goMat`), värisuhdetta käytetään vain puiden materiaalissa (`kind==='vc'`).
