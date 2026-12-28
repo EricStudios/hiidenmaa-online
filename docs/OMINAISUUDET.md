@@ -1746,6 +1746,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Riimukivet (v4.85):** kiveen koskiessa hahmo laskee kätensä kiveen, neljä riimua syttyy alhaalta ylös ja teksti aukeaa noin sekunnin päästä. Kuolema tai poistuminen peruu lukemisen. Luettu kivi hehkuu kirkkaammin. Kaikki grafiikat, Mega ja Giga lisäävät hiukkasia.
 - **Herääminen (v4.85):** sängystä nukkumisen jälkeen ja kuoleman jälkeen silmät aukeavat ja hahmo nousee makuulta (yhteensä 4,1 s). Sen aikana ei voi liikkua eikä lyödä, eikä hahmoon satu. Muut pelaajat näkevät nousun.
 - **Kylmän eleet ja säikähdys (v4.85):** kylmissään hahmo halaa itseään ja tärisee, myrskyssä suojaa kasvojaan ja salamaniskusta säpsähtää. Eivät hidasta eivätkä vaikuta osumiin.
+- **Valopatsas (v4.87):** Kalmankehän alttarista nousee vihreä valo, kunnes Kalmanvartija on kaatunut. Näkyy nummella ja sen lähellä kaikilla grafiikoilla. Valon sisään voi kävellä, ja siellä on kuin sumupilvessä. Pahuuden herättäminen sytyttää valon uudelleen.
+- **Purkaus (v4.87, Mega ja Giga):** pahuuden herättäminen räjäyttää kehältä pölypatsaan ja pölyaallon saaren yli. Ei vahinkoa.
+- **Lautta (v4.87):** pelaajan lautta makaa merenrannan hiekalla. Sillä ei voi tehdä mitään; katsottaessa näkyy teksti "Sinut tänne tuonut lautta. Tulossa pian…".
+- **Kultainen merisumu ja kimallus (v4.87, Mega ja Giga):** auringon noustessa ja laskiessa meren päällä on ohut kultainen usva ja aurinko piirtää veteen kimaltavan tien. Sateella ja pilvisellä heikompi. Usva ei tule maalle.
 - **Kivikarhu (v4.86):** yksi saaren sammaleisista kivistä hengittää. Se herää, jos sen viereen kävelee tai ottaa seikkailijan säkin. Hiipien pääsee lähemmäs. Kaadetun karhun alla on kätkö, ja kaatamisesta saa saavutuksen "Kivi joka hengittää" (terveys +5). Ei näy kartalla. Uusi kierros palauttaa karhun.
 - **Sudet kiven ympärillä (v4.86):** kun pelaaja on kiven päällä turvassa, sudet kiertävät kiveä jonossa 20–30 s ja kävelevät sitten 10 s poispäin. Alas tultaessa hyökkäys jatkuu.
 - **Kalmot nousevat maasta (v4.86):** Kalmannummella käsi puhkaisee mullan ensin. Kesto sama kuin ennen (2,5 s), Megassa ja Gigassa lisää multaa ja pölyä.

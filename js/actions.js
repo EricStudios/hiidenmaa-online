@@ -323,7 +323,8 @@ function pieceLabel(p){if(SEATS[p.t])return P.sit?null:'Istu';   /* v3.89 */if(P
   default:return null;}}
 const E_ANIM_T=.42;   // v3.06 E-toiminnon käsiliike (player.js)
 function interact(){if(ENDG.lock||wakeOn())return;   /* v3.61 loppujakso */if(P.insp)inspectStop();
-  if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
+  if(P.dead)return;if(P.sit){sitStand();return;}   /* v3.89 E nousee */const t=lookTarget;if(t&&t.kind==='it'&&t.it.info)return;   /* v4.87 vain teksti (lautta, shore.js) */
+  if(!t){if(typeof fishRelease==='function'&&fishRelease())return;   /* v3.27 kala kädessä veden äärellä → vapautus */if(typeof tkNoTarget==='function'&&tkNoTarget())return;resinNoTarget();return;}   /* v3.14 mato koukkuun vapa kädessä */P.eT=playTime;
   if(t.kind==='resin'){resinInteract(t.n);return;}   // v2.91
   if(t.kind==='care'){careInteract(t);return;}   // v3.08 farm.js
   if(t.kind==='node'&&typeof netPickG==='function'&&netPickG(t.n))return;   /* v4.47 vieras: poiminta isännän kautta (networld.js) */

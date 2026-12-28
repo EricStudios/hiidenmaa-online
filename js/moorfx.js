@@ -1,7 +1,7 @@
 'use strict';
 /* Hiidenmaa Online – moorfx.js (v4.86) KALMANNUMMEN KOHTAUKSET (käyttäjä, introvideosta): kalmot kaivautuvat maasta käsi edellä ja porojen silmät hehkuvat vihreinä.
    Vain näkymä: synnytyspaikat, ajat (BORN_T 2,5 s) ja säännöt ovat ennallaan. sagaTick = näiden ja kivikarhun yhteinen kutsu (main.js, netmobs.js netDeadStep). */
-function sagaTick(dt){stbTick(dt);graveTick(dt);deerEyesTick(dt);}
+function sagaTick(dt){stbTick(dt);graveTick(dt);deerEyesTick(dt);shoreTick(dt);}
 
 /* ---------------- KALMO NOUSEE HAUDASTA ----------------
    effects.js: bornStart → graveStart, bornPose → gravePose, bornEnd → graveEnd. Malli laskeutuu maan alle ja nousee: käsi → toinen käsi ja pää → punnerrus → polvi → seisoo.

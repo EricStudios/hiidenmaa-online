@@ -141,7 +141,7 @@ function updateHUD(dt){
    const il=$('#invLvl');if(il&&openPanel==='inv'){const t=`<i class="lvlT">${lvlTitle(li.L)}</i><b>Taso ${li.L}</b>`;if(il._h!==t){il._h=t;il.innerHTML=t;}}}
   const wt=invWeight();const we=$('#weight');we.textContent=`Paino ${wt.toFixed(0)}/${MAXW}`;we.classList.toggle('over',wt>MAXW);
   const t=lookTarget,pr=$('#prompt');
-  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;htmlIf(pr,`<kbd>E</kbd>${l}`);}else htmlIf(pr,'');   // v3.08 porras 3: ei E-kehotteita
+  if(t&&!P.dead&&hintL3()){const l=t.kind==='it'?t.it.label():t.label;htmlIf(pr,t.kind==='it'&&t.it.info?`<i>${l}</i>`:`<kbd>E</kbd>${l}`);}else htmlIf(pr,'');   // v3.08 porras 3: ei E-kehotteita
   // status chips
   const fxs=effects();htmlIf($('#status'),fxs.map(e=>`<div class="chip ${e.kind}" title="${e.desc}"><b></b>${e.name}${e.t?' '+fmtT(e.t):''}</div>`).join(''));
   if(openPanel==='inv'&&performance.now()-fxAt>400){fxAt=performance.now();renderEffects(fxs);}

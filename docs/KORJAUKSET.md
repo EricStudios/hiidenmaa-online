@@ -2104,3 +2104,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** kivikarhun pesä näkyi kiven alta, vaikka `visible=false`.
 - **Syy:** `statics`-ryhmän lapsille näkyvyyden laskee ruudukon rajaus.
 - **Korjaus:** oma muuttuva malli `scene.add(g)` ja `userData.noMerge=true`, ei `statics`iin.
+
+## 349. Kulmasta laskettu kuvio repeää keskeltä (v4.87)
+- **Oire:** valopatsaan keskellä pystysauma: vasen ja oikea puoli eri kuviota.
+- **Syy:** `atan`-kulma hyppää puoli kierrosta, kun katse ylittää akselin.
+- **Korjaus:** kohina tason koordinaateista `q` (jatkuva akselin yli). Kulmaa saa käyttää vain parillisella kertoimella (`sin(an*2.)`).
+
+## 350. `window.HV` ja muut lyhyet nimet testeissä (v4.87)
+- **Oire:** oma testiskripti antoi mustan kuvan: `dayT` muuttui tekstiksi.
+- **Syy:** `VT`, `HV` ym. ovat jo pelin muuttujia.
+- **Korjaus:** testien muuttujat pitkillä nimillä (`window.DT_`), ja tarkista `typeof` ennen käyttöä.

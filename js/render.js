@@ -276,7 +276,7 @@ const WV={a:.07,K:[.2856,.4833,.8976],S:[1.674,2.177,2.967],D:[[.8,.6],[-.45,.89
 function waveAt(x,z){const dep=water.position.y-terrainH(x,z),a=WV.a*sstep(.2,7,dep);if(a<.001)return 0;let h=0;
   for(let i=0;i<3;i++){const D=WV.D[i];h+=WV.W[i]*Math.sin((D[0]*x+D[1]*z)*WV.K[i]+WV.ph[i]);}return a*h;}
 const WATER_U=Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uDep:{value:WATER_DEP},uPh:{value:new THREE.Vector3()},uAmp:{value:.07},uFar:{value:260},
-  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},   /* v4.72 Giga: peilikuva vedessä (megafx.js) */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
+  uSun:{value:new THREE.Vector3(0,1,0)},uSunC:{value:new THREE.Color(1,1,1)},uAmbC:{value:new THREE.Color(.5,.5,.5)},uRef:{value:null},uRefM:{value:new THREE.Matrix4()},uRefK:{value:0},uGold:{value:new THREE.Vector4(1,.7,.4,0)},   /* v4.72 Giga: peilikuva vedessä (megafx.js); v4.87 uGold = auringon kimallus (shore.js), 0 = ei mitään */uSkyTop:{value:new THREE.Color(0x3d6fa8)},uSkyHor:{value:new THREE.Color(0x8fbfe0)},
   uShal:{value:new THREE.Color(0x2f8f8c)},uDeep:{value:new THREE.Color(0x06222e)},uFoam:{value:0},uCap:{value:0},uT:{value:0},uSmooth:{value:0},uW:{value:new THREE.Vector3(.62,.38,0)}});
 const WATER_GLSL=`uniform sampler2D uDep;uniform vec3 uPh,uW;uniform float uAmp;
   const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
@@ -299,7 +299,7 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         vec4 mvPosition=viewMatrix*w;gl_Position=projectionMatrix*mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK,uRgN,uRgR;uniform vec4 uRg[14];uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
+    fragmentShader:WATER_GLSL+`uniform vec3 uSun,uSunC,uAmbC,uSkyTop,uSkyHor,uShal,uDeep;uniform float uFoam,uCap,uT,uSmooth,uRefK,uRgN,uRgR;uniform vec4 uRg[14],uGold;uniform sampler2D uRef;uniform mat4 uRefM;varying vec3 vW;varying vec2 vG;varying float vH;
       #include <fog_pars_fragment>
       float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
@@ -347,6 +347,9 @@ function waterMat(low){return new THREE.ShaderMaterial({uniforms:WATER_U,transpa
         body*=.82+.3*max(dot(N,normalize(uSun)),0.)*step(0.,uSun.y);spec*=.35;fres*=.6;
         #endif
         vec3 col=mix(body,sky,fres*.85)+spec;
+        /* v4.87 kultainen kimallus: tie aurinkoa kohti, lähellä leveä, kaukana kapea; välkkyy aaltojen tahdissa */
+        if(uGold.w>0.){vec2 gd=normalize(vW.xz-cameraPosition.xz);float ga=max(dot(gd,normalize(uSun.xz)),0.),gw=mix(16.,130.,smoothstep(2.,150.,cd)),gz=pow(ga,gw),gc=9./(5.+cd*.28);
+          vec2 gp=vW.xz*gc;float gs=vn(gp*1.9+vec2(uT*1.3,uT*.6))*vn(gp*4.3-vec2(uT*1.9,-uT*1.1)),gt=smoothstep(.3,.62,gs);col+=uGold.rgb*uGold.w*gz*(gt*1.55+.13+.12*smoothstep(60.,240.,cd))*smoothstep(.2,1.4,d);}
         alpha=max(alpha,fres*.8);
         float n1=vn(vW.xz*.12);
         float foam=0.;

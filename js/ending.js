@@ -125,7 +125,7 @@ function healTick(dt){let k;
   if(END.healT>=0&&END.ph){END.healT+=dt;k=sstep(0,END_T.heal,END.healT);if(END.healT>=END_T.heal)flags.moorHeal=1;}
   else k=flags&&flags.moorHeal||CYC_W.on?1:0;   // v3.89 harmaa aalto (cycle.js) pitää parantuneen tilan, kunnes aalto on mennyt
   if(k!==END.healK){END.healK=k;HEAL_U.uHeal.value=k;MOOR_HEAL=k;const gm=GRASS_BIOMES.indexOf('moor'),gw=k>=.5?GRASS_MOOR1:GRASS_MOOR0;if(GRASS_DEF[gm]!==gw){GRASS_DEF[gm]=gw;grassDirty=true;}}
-  flowerTick(END.healT>=0&&END.ph?END.healT*END_FL_SPAN/END_WH.flower:k>0?1e3:-1);cycGreyTick(dt);}   // v3.70 kukat 30 s:ssa
+  flowerTick(END.healT>=0&&END.ph?END.healT*END_FL_SPAN/END_WH.flower:k>0?1e3:-1);cycGreyTick(dt);if(typeof circTick==='function')circTick(dt);}   // v3.70 kukat 30 s:ssa
 // alttarin ympärille kukkia (vartta + 5-terälehtinen kukinto, instanssit), kasvavat alttarilta ulospäin parantumisen aikana
 function flowerGeo(){const g=new THREE.BufferGeometry(),p=[],c=[],N=10;const cx=[1,.93,.6];
   for(let i=0;i<N;i++){const a0=i/N*TAU,a1=(i+1)/N*TAU,r0=i%2?.034:.1,r1=(i+1)%2?.034:.1,y0=i%2?0:.03,y1=(i+1)%2?0:.03;

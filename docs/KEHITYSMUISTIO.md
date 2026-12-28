@@ -1253,6 +1253,14 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.87 = m0.45 (28.12.) – Introvideosta peliin, erä 3: valopatsas, purkaus, merisumu, lautta
+- **Valopatsas** (`js/circlefx.js`, `PIL`): vihreä valo alttarin päällä, kunnes Kalmanvartija kaatuu. Kaikki grafiikat. Näkyy, kun kamera on alle 185–255 m kehästä (`PIL_NEAR`/`PIL_FAR`), eli käytännössä nummella. Yksi varjostin laskee valon määrän kaavalla katseen matkalta, joten sama kappale toimii ulkoa ja sisältä (sumupilvi). Kaukana kevyempi laskenta (`uLod`). Mega ja Giga: kierteet, pyörivä pilvirengas ja säteet maassa. Taistelussa himmeämpi (0,42), jotta iskut näkyvät. Kaadon jälkeen valo nousee taivaalle 6 s:ssa, uusi kierros sytyttää sen uudelleen.
+- **Purkaus ja pölyaalto** (`BLA`, vain Mega ja Giga): pahuuden herätyksessä leimahdus, pölypatsas ja harmaan aallon (`CYC_W`) reunassa kulkeva pöly. Yksi instanssipiirto. Ei vahinkoa, tavallinen grafiikka ennallaan.
+- **Lautta** (`js/shore.js`, `LAU`): lähin sopiva merenranta aloituspaikasta. Vain teksti (`info:true` = ei E-kehotetta eikä toimintoa). **PÄÄTÖS (käyttäjä):** pelissä ei kerrota, mitä sillä voi myöhemmin tehdä.
+- **Kultainen merisumu ja kimallus** (`MER`, Mega ja Giga): voimakkuus auringon korkeudesta (`merWin`), ei kynnyksiä. Usva vain veden päällä syvyyskartan mukaan. Kimallus veden varjostimessa `uGold` (0 = ei mitään).
+- **Harvinainen salaisuus** merellä (`HND`): ei kerrota pelin teksteissä eikä käyttäjän ohjeissa. Todennäköisyys `HND_P`, vain ulkonäkö.
+- `circTick` kutsutaan `healTick`istä (jokaisessa tilassa, myös lopputeksteissä), `shoreTick` `sagaTick`istä.
+
 ### v4.86 = m0.44 (28.12.) – Introvideosta peliin, erä 2: kivikarhu, kiertävät sudet, maasta nousevat kalmot, poron silmät
 - **Kivikarhu** (`js/stonebear.js`, `STB`): yksi kartassa, paikka maailman seedistä (vähintään 150 m aloituspaikasta, kaukana muista kohteista). Näyttää sammaleiselta kiveltä, hengittää hiljaa. Herää, kun pelaaja tulee liian lähelle (hiipien `STB_WAKE.crouch` 2,7 m, kävellen 4,9 m, juosten 6,6 m) tai ottaa viereisen säkin. Karhun kaaduttua alta paljastuu kätkö (`STB_LOOT`). Lisätehtävä = saavutus "Kivi joka hengittää" (terveys +5; ei kantokykyä, jotta 200:n katto pysyy). Karhu jää kiveksi, jos pelaajat lähtevät kauemmas kuin `STB_FAR` 42 m.
 - **Tila** `flags.sb` = {s,l} on maailman yhteinen (`NW_FLM.sb`), säkki lunastetaan kerran (`NW_CL.sbl`), omat merkinnät `sbS`/`sbK` (`NCH_PF`). Pahuuden herätys nollaa sen.
