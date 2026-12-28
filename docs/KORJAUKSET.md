@@ -2157,3 +2157,8 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 ## 359. Pieni ero pinnassa teki uuden varjostimen (v4.89)
 - **Oire:** (huomattiin ennen julkaisua) eläinten ohuempi lumi `#define`illa olisi kaksinkertaistanut olentojen varjostimet, ja olennon ilmestyminen olisi voinut nykäistä.
 - **Korjaus:** ero arvona: sama koodi ja sama `matHook`-tunniste, `sh.uniforms.uLv` materiaalin mukaan (three.js kutsuu `onBeforeCompile`n jokaiselle materiaalille, vaikka varjostin on yhteinen). Anna arvo aina molemmille, muuten edellisen materiaalin arvo jää voimaan.
+
+## 360. `netfps` GIGA=2: vedenläiskytys jää joskus näkymättä (v4.89)
+- **Oire:** rivi "veteen hyppy: läiskytys ja kuplat" kaatui noin kerran neljästä ajosta.
+- **Syy:** testi, ei peli. Hyppääjä pantiin veden ylle ennen laskurien nollausta, joten hän ehti joskus pudota veteen ennen mittausta.
+- **Korjaus:** mitattava tapahtuma käynnistetään vasta nollauksen jälkeen (`N`:n oma funktio), ei valmistelussa.
