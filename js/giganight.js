@@ -7,11 +7,11 @@
 
 /* ================= LUMIPEITE ================= */
 /* flags.snw = [hetki päivinä, peitto silloin, sulamisaika päivinä]; peitto lasketaan siitä → säilyy tallennuksessa ja etenee myös nukkuessa */
-const SNW={k:0,t:0,tex:null,U:MGU.uSnC={value:new THREE.Vector3()},T:MGU.tSnC};
+const SNW={k:0,t:0,tex:null,U:MGU.uSnC={value:new THREE.Vector3()},T:MGU.tSnC,K:MGU.uSnK={value:.94}};   /* K = maan lumen peitto: paksulla hangella täysi (hanki.js) */
 const snwNow=()=>(typeof dayN==='number'?dayN:0)+(typeof dayT==='number'?dayT:0),snwMeltT=n=>1+2*mulberry32(Math.imul(Math.floor(n)+401,2654435761)^0x6a09e667)();
 function snwLevel(){const s=flags&&flags.snw;if(!Array.isArray(s)||!(isFinite(s[0])&&isFinite(s[1])&&s[2]>0))return 0;const a=Math.max(0,snwNow()-s[0]);return snwNow()<s[0]-.5||a>=s[2]?0:clamp(s[1]*(1-a/s[2]),0,1);}
 /* v4.89 käyttäjä: lumi kertyy hiljaa ja tasaisesti – täysi hanki noin kolmen minuutin lumisateesta (ennen reilussa minuutissa, alku nopeimmin) */
-const SNW_V=.0056,SNW_C='vec3(.6,.65,.735)',SNW_C2='vec3(.72,.77,.855)',SNW_P=.62;   /* lumen väri: Giga ja muut (Gigan sävytys kirkastaa); SNW_P = lumen määrä, jolla kaikki on valkoista – sen jälkeen hanki paksunee (hanki.js) */
+const SNW_V=.0056,SNW_C='vec3(.52,.605,.785)',SNW_C2='vec3(.72,.77,.855)',SNW_P=.62;   /* lumen väri: Giga ja muut (Gigan sävytys kirkastaa); SNW_P = lumen määrä, jolla kaikki on valkoista – sen jälkeen hanki paksunee (hanki.js) */
 function snowTick(dt){let k=snwLevel();if(wSnow>.12){k=Math.min(1,k+dt*SNW_V*Math.min(1,wSnow));flags.snw=[snwNow(),k,snwMeltT(snwNow())];}else if(wRain>.3&&k>0&&dt>0)flags.snw[1]=Math.max(0,flags.snw[1]-dt*.0035*wRain);SNW.k=k;}
 /* näkyvä peitto 0–1: kasvaa suoraan lumen määrän mukaan (ei nopeaa alkua) */
 const snwSee=()=>Math.max(SNW.k,seaSnow()),snwPaint=s=>Math.min(1,s/SNW_P);   /* v4.88 talven hanki (season.js) */
@@ -29,6 +29,7 @@ function snwCover(dt){const C=SNC,cx=camera.position.x,cz=camera.position.z,mv=M
   if((C.t-=dt)>0&&!mv)return;C.t=.6;const g=mv?[cx,cz]:[C.cx,C.cz],sg=g[0].toFixed(2)+'|'+g[1].toFixed(2)+'|'+sncBuild(g[0],g[1]);if(sg===C.sg)return;C.sg=sg;
   if(C.any){const D=SNW.tex.image.data;for(let i=0;i<C.h.length;i++){const v=C.h[i]<-49?0:Math.round(clamp((C.h[i]+50)/200,0,1)*65535);D[i*4]=v>>8;D[i*4+1]=v&255;D[i*4+2]=C.m[i];D[i*4+3]=255;}SNW.tex.needsUpdate=true;}SNW.U.value.set(C.x0,C.z0,C.any?C.n*C.cs:0);}
 /* varjostin (mega.js mgInj): lumi ylöspäin oleville pinnoille, ohut reuna sulaa ensin; ei veden alla eikä katon alla */
+const SNK_GLSL='\n#ifndef SNK_DEF\n#define SNK_DEF\nuniform float uSnK;\n#endif\n';
 const SNW_GLSL=`
 #ifndef SNW_DEF
 #define SNW_DEF
@@ -109,5 +110,5 @@ function gnPortOff(){for(const [id,e] of GNT.pf)if(e.G[0].visible){for(const m o
 /* gfTickin perässä (gigafx.js): lumi myös pelkillä Mega-tekstuureilla */
 /* lunta ei näytetä ennen kuin maan oma lumipinta on ladattu (muuten valkoinen hanki vihreiden puiden keskellä) */
 const snwRdy=()=>{if(MEGA.lvl<2)return MEGA.lvl>0;const t=MATH.get(terrainMesh.material);return !!t&&/^mg/.test(t.tag);};
-function gnTick(dt){const q=MEGA.lvl&&!P.inDun&&snwRdy()?snwSee():0,s=snwPaint(q);GRASS_CYC.uSnw.value=s;if(s>0)snwCover(dt);hkTick(dt,MEGA.lvl>=3&&s>0?q*Math.min(1,GX.snow/s):q);   /* Gigassa hanki vasta puiden ja maan lumen mukana */if(MEGA.lvl===1)SEA_B1.value.w=s;   /* v4.89 lumisade myös Mega-malleissa */if(MEGA.lvl===2)MGU.uMgDt.value.set(s,0,0,0);gnPortals(dt);flTick(dt);}
-function gnOff(){if(GNT.m)GNT.m.visible=false;gnPortOff();hkOff();GRASS_CYC.uSnw.value=SEA_B1.value.w=MGU.uMgDt.value.x=0;GNT.F.splice(0,5,1,1,.25,0,2.1);}
+function gnTick(dt){const q=MEGA.lvl&&!P.inDun&&snwRdy()?snwSee():0,s=snwPaint(q);GRASS_CYC.uSnw.value=s;GRASS_CYC.uSnD.value=sstep(HK_LO,1,q);if(s>0)snwCover(dt);hkTick(dt,MEGA.lvl>=3&&s>0?q*Math.min(1,GX.snow/s,MGU.uMgDt.value.x/s*1.02):q);   /* Gigassa hanki vasta puiden ja maan lumen mukana */if(MEGA.lvl===1)SEA_B1.value.w=s;   /* v4.89 lumisade myös Mega-malleissa */if(MEGA.lvl===2)MGU.uMgDt.value.set(s,0,0,0);gnPortals(dt);flTick(dt);}
+function gnOff(){if(GNT.m)GNT.m.visible=false;gnPortOff();hkOff();GRASS_CYC.uSnD.value=GRASS_CYC.uSnw.value=SEA_B1.value.w=MGU.uMgDt.value.x=0;GNT.F.splice(0,5,1,1,.25,0,2.1);}

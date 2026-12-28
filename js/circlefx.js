@@ -96,11 +96,13 @@ const BLA={on:false,seen:false,t:0,m:null,L:[],N:0,fl:null,H:new Float32Array(97
 function blaMesh(){if(BLA.m)return BLA.m;const N=BLA_N[3],pl=new THREE.PlaneGeometry(1,1),g=new THREE.InstancedBufferGeometry(),at=n=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(N*n),n);a.setUsage(THREE.DynamicDrawUsage);return a;};
   g.index=pl.index;g.setAttribute('position',pl.attributes.position);g.setAttribute('uv',pl.attributes.uv);BLA.ip=at(4);BLA.ia=at(4);g.setAttribute('iP',BLA.ip);g.setAttribute('iA',BLA.ia);g.instanceCount=0;
   /* pehmeä pölypilvi: kohinasta muotoiltu, valo ylhäältä, lähellä kameraa häipyy */
-  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uL:{value:new THREE.Color(1,1,1)},uFC:{value:new THREE.Color(1,1,1)},uFN:{value:new THREE.Vector2(20,200)}},transparent:true,depthWrite:false,
-    vertexShader:`attribute vec4 iP,iA;uniform vec2 uFN;varying vec2 vU;varying vec4 vA;varying float vF,vG;void main(){vU=uv*2.-1.;vA=iA;vec4 mv=viewMatrix*vec4(iP.xyz,1.);float c=cos(iA.z),s=sin(iA.z);mv.xy+=mat2(c,s,-s,c)*(position.xy*vec2(iA.y>1.5?1.75:1.,1.))*iP.w;vF=smoothstep(1.5,9.,-mv.z);vG=smoothstep(uFN.x,uFN.y,-mv.z);gl_Position=projectionMatrix*mv;}`,
-    fragmentShader:`uniform vec3 uL,uFC;varying vec2 vU;varying vec4 vA;varying float vF,vG;float ph(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1.,0.)),f.x),mix(ph(i+vec2(0.,1.)),ph(i+vec2(1.,1.)),f.x),f.y);}
+  const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{uG:{value:new THREE.Vector4(LOC.circle.x,LOC.circle.z,0,0)},uL:{value:new THREE.Color(1,1,1)},uFC:{value:new THREE.Color(1,1,1)},uFN:{value:new THREE.Vector2(20,200)}},transparent:true,depthWrite:false,
+    vertexShader:`attribute vec4 iP,iA;uniform vec2 uFN;uniform vec4 uG;varying vec2 vU;varying vec4 vA;varying float vF,vG;varying vec3 vP;void main(){vec2 qv=iP.xz-uG.xy;float qd=length(qv);vP=vec3((viewMatrix*vec4(-qv.x/max(qd,.5),0.,-qv.y/max(qd,.5),0.)).xy,exp(-qd/(iA.y>1.5?15.:9.)));vU=uv*2.-1.;vA=iA;vec4 mv=viewMatrix*vec4(iP.xyz,1.);float c=cos(iA.z),s=sin(iA.z);mv.xy+=mat2(c,s,-s,c)*(position.xy*vec2(iA.y>1.5?1.75:1.,1.))*iP.w;vF=smoothstep(1.5,9.,-mv.z);vG=smoothstep(uFN.x,uFN.y,-mv.z);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform vec3 uL,uFC;uniform vec4 uG;varying vec3 vP;varying vec2 vU;varying vec4 vA;varying float vF,vG;float ph(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1.,0.)),f.x),mix(ph(i+vec2(0.,1.)),ph(i+vec2(1.,1.)),f.x),f.y);}
       void main(){float r=length(vU);if(r>1.)discard;float g=vA.y>1.5?vA.y-2.:vA.y;vec2 q=vU*vec2(vA.y>1.5?2.6:1.5,1.5)+vA.w*17.;float n=pn(q)*.5+pn(q*2.2+4.)*.3+pn(q*5.1+9.)*.2,d=smoothstep(.02,.62,(1.-r)*1.35-(1.-n)*.72);float c=cos(-vA.z),s=sin(-vA.z),up=(mat2(c,s,-s,c)*vU).y;
-        vec3 col=mix(vec3(.60,.56,.49),vec3(.22,.74,.5),g)*(.5+.3*clamp(up+.35,0.,1.)+.42*n)*uL;gl_FragColor=vec4(mix(col,uFC,vG*.85),d*vA.x*vF*(1.-vG*.7));}`}));
+        vec3 col=mix(vec3(.60,.56,.49),vec3(.22,.74,.5),g)*(.5+.3*clamp(up+.35,0.,1.)+.42*n)*uL;
+        float ls=clamp(dot(mat2(c,s,-s,c)*vU,vP.xy)*.75+.5,0.,1.);col+=(vec3(.10,.78,.44)*uG.z+vec3(.62,1.,.8)*uG.w)*vP.z*ls*(.35+.8*n);   /* v4.90 patsaan ja leimahduksen valo osuu pölyyn patsaan puolelta */
+        gl_FragColor=vec4(mix(col,uFC,vG*.85),d*vA.x*vF*(1.-vG*.7));}`}));
   m.frustumCulled=false;m.renderOrder=5;m.raycast=()=>{};m.visible=false;m.userData.noMerge=true;m.userData.mg=1;BLA.m=m;scene.add(m);
   const fm=new THREE.ShaderMaterial({uniforms:{uK:{value:0}},transparent:true,depthWrite:false,depthTest:true,fog:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec2 vU;void main(){vU=position.xy*2.;vec4 mv=modelViewMatrix*vec4(0.,0.,0.,1.);mv.xy+=position.xy*length(modelMatrix[0].xyz);mv.z+=4.;gl_Position=projectionMatrix*mv;}',
     fragmentShader:'uniform float uK;varying vec2 vU;void main(){float r=length(vU);if(r>1.)discard;float a=pow(1.-r,2.2);gl_FragColor=vec4(mix(vec3(.12,.8,.45),vec3(.85,1.,.92),pow(1.-r,5.))*a*uK,1.);}'});
@@ -112,7 +114,7 @@ function blaStart(){BLA.lv=Math.min(3,MEGA.lvl);BLA.on=true;BLA.t=CYC_W.t;BLA.sn
   shake(clamp(1.5-PIL.d/140,.1,1.3));}
 function blaTick(dt){const w=CYC_W.on&&started&&!P.inDun;
   if(w&&!BLA.seen){BLA.seen=true;if(typeof MEGA!=='undefined'&&MEGA.lvl>=1&&CYC_W.t<2.5&&PIL.d<420)blaStart();}else if(!CYC_W.on)BLA.seen=false;
-  if(!BLA.on)return;if(P.inDun||!started||MEGA.lvl<1||BLA.t>BLA_T){BLA.on=false;BLA.L.length=0;BLA.m.visible=BLA.fl.visible=false;return;}
+  if(!BLA.on)return;if(P.inDun||!started||MEGA.lvl<1||BLA.t>BLA_T){BLA.on=false;BLA.L.length=0;BLA.m.visible=BLA.fl.visible=false;HEAL_U.uGlo.value=0;return;}
   BLA.t+=dt;const T=BLA.t,C=LOC.circle,m=blaMesh(),ip=BLA.ip.array,ia=BLA.ia.array;
   if(!BLA.snd&&T>PIL.d/340){BLA.snd=true;introSnd('rajahdys',{v:clamp(1.15-PIL.d/420,.15,1),big:1});}
   /* leimahdus */
@@ -121,7 +123,9 @@ function blaTick(dt){const w=CYC_W.on&&started&&!P.inDun;
   /* maan korkeus renkaalla: 96 suuntaa, joka ruudussa kolmasosa */
   for(let i=(BLA.hi=((BLA.hi||0)+1)%3);i<HN_;i+=3){const a=i/HN_*TAU;BLA.H[i]=Math.max(water.position.y,terrainH(C.x+Math.cos(a)*(R+3),C.z+Math.sin(a)*(R+3)));}
   const gh=a=>{const u=((a/TAU)%1+1)%1*HN_,i=u|0;return lerp(BLA.H[i],BLA.H[(i+1)%HN_],u-i);};
-  {const l=clamp(.16+sun.intensity*.62+hemi.intensity*.34,.12,1.05);const u=m.material.uniforms;u.uL.value.setRGB(l,l,l*1.01);u.uFC.value.copy(scene.fog.color);u.uFN.value.set(scene.fog.near,scene.fog.far*1.25);}
+  {const l=clamp(.16+sun.intensity*.62+hemi.intensity*.34,.12,1.05);const u=m.material.uniforms;u.uL.value.setRGB(l,l,l*1.01);u.uFC.value.copy(scene.fog.color);u.uFN.value.set(scene.fog.near,scene.fog.far*1.25);
+    const nt=1-.72*sstep(.3,.95,l);u.uG.value.z=PIL.k*PIL.up*1.25*nt;u.uG.value.w=(T<.09?T/.09:Math.exp(-(T-.09)*1.7))*1.5*nt;}   /* päivällä auringon valo peittää patsaan */
+  HEAL_U.uGlo.value=CYC_W.on?(BLA.lv>=3?1.15:BLA.lv>1?.85:.6)*sstep(1,5,R)*(1-sstep(70,185,R)):0;   /* valorintama maassa aallon mukana (render.js gloW) */
   const wk=sstep(0,.03,p)*(1-sstep(.8,1,p));let n=0;const cx=camera.position.x,cz=camera.position.z;
   for(const o of BLA.L){let x,y,z,s,al;if(o.k===0){const t=T-o.d;if(t<=0)continue;const e=1-Math.exp(-t*1.15),life=1-sstep(6.5,13,t);if(life<=0)continue;const rr=o.r*(.35+.65*e)*(1+t*.05)+Math.max(0,o.h-26)*.32*e;x=C.x+Math.cos(o.a+t*.1)*rr+WIND.x*t*.25;z=C.z+Math.sin(o.a+t*.1)*rr+WIND.z*t*.25;y=PIL_Y+o.h*e-t*.25;s=o.s*(.45+.9*e+t*.07);al=o.o*life*sstep(0,.18,t);}
     else{if(wk<=0)continue;const rr=Math.max(3,R+o.j);x=C.x+Math.cos(o.a)*rr;z=C.z+Math.sin(o.a)*rr;const q=Math.min(1,.45+R/60);y=gh(o.a)+o.h*q+o.s*.2+Math.sin(T*1.4+o.q*20)*.4;s=o.s*q*(1+.007*R);al=o.o*wk*(1-.45*sstep(20,200,R));if((x-cx)**2+(z-cz)**2>240*240)continue;}

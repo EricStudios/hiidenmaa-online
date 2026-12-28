@@ -534,15 +534,15 @@ let grassC={x:1e9,z:1e9},grassIM=null;const GRASS_FADE_W=8;
 const GRASS_MAT=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,transparent:true,opacity:.5,depthWrite:false});   // v1.02 läpikuultava, kevyt
 const GRASS_U={uPl:{value:new V3(0,-999,0)},uGF:{value:new THREE.Vector2(1e4,1e4+1)}};   // v3.24 uGF: ruohon reunahäivytys (alku, loppu) m pelaajasta   // v3.06 pelaajan paikka: ruoho ja rikkaruohot taipuvat kulkijan tieltä
 /* v4.15 pahuuden aalto (cycle.js): nummen ruoho harmaantuu aaltorintaman mukana kuten maa (HEAL_U), ei vihreää ruohoa harmaalla maalla */
-const GRASS_CYC={uGW:{value:0},uSnw:{value:0}};   /* v4.81 uSnw = lumi korsissa (giganight.js) */
-const grassCompile=sh=>{sh.uniforms.uGW=GRASS_CYC.uGW;sh.uniforms.uSnw=GRASS_CYC.uSnw;sh.uniforms.uSeB=SEA_B1;sh.uniforms.tMoor=HEAL_U.tMoor;sh.uniforms.uGreyR=HEAL_U.uGreyR;sh.uniforms.uAltar=HEAL_U.uAltar;sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;sh.uniforms.uPl=GRASS_U.uPl;sh.uniforms.uGF=GRASS_U.uGF;
+const GRASS_CYC={uGW:{value:0},uSnw:{value:0},uSnD:{value:0}};   /* v4.81 uSnw = lumi korsissa (giganight.js) */
+const grassCompile=sh=>{sh.uniforms.uGW=GRASS_CYC.uGW;sh.uniforms.uSnw=GRASS_CYC.uSnw;sh.uniforms.uSnD=GRASS_CYC.uSnD;sh.uniforms.uSeB=SEA_B1;sh.uniforms.tMoor=HEAL_U.tMoor;sh.uniforms.uGreyR=HEAL_U.uGreyR;sh.uniforms.uAltar=HEAL_U.uAltar;sh.uniforms.uTime=SWAY.uTime;sh.uniforms.uWind=SWAY.uWind;sh.uniforms.uWDir=SWAY.uWDir;sh.uniforms.uLean=SWAY.uLean;sh.uniforms.uPl=GRASS_U.uPl;sh.uniforms.uGF=GRASS_U.uGF;
   sh.fragmentShader='varying float vGF;varying vec2 vGP;uniform float uGW,uGreyR,uSnw;varying float vGh;uniform vec2 uAltar;uniform sampler2D tMoor;uniform vec4 uSeB;\n'+SEA_GLSL+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   ${SEA_BLADE('uSeB')}
   if(uSnw>.01)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.71,.79),uSnw*(.35+.6*smoothstep(.1,.8,vGh)));`).replace('#include <dithering_fragment>',`#include <dithering_fragment>
   gl_FragColor.a*=vGF;
   if(uGW>0.){float gw=texture2D(tMoor,((vGP+vec2(${HALF.toFixed(1)}))/${GS.toFixed(4)}+.5)/${HN.toFixed(1)}).r*uGW*(1.-clamp((distance(vGP,uAltar)-uGreyR)/14.,0.,1.));if(gw>0.){float gL=dot(gl_FragColor.rgb,vec3(.3333));gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(gL)*vec3(1.08,1.,.84),gw);}}`);   // v3.24 reuna häipyy sisään
-  sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;uniform vec3 uPl;uniform vec2 uGF;varying float vGF;varying vec2 vGP;uniform float uSnw;varying float vGh;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-  vGP=instanceMatrix[3].xz;vGF=1.-smoothstep(uGF.x,uGF.y,length(instanceMatrix[3].xz-uPl.xz));transformed.y*=(.3+.7*vGF)*(1.-.4*uSnw);vGh=position.y;
+  sh.vertexShader='uniform float uTime;uniform float uWind;uniform vec3 uWDir;uniform float uLean;uniform vec3 uPl;uniform vec2 uGF;varying float vGF;varying vec2 vGP;uniform float uSnw,uSnD;varying float vGh;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+  vGP=instanceMatrix[3].xz;vGF=1.-smoothstep(uGF.x,uGF.y,length(instanceMatrix[3].xz-uPl.xz));transformed.y*=(.3+.7*vGF)*(1.-.4*uSnw)*(1.-.55*uSnD);vGh=position.y;
   float gPh=instanceMatrix[3].x*.31+instanceMatrix[3].z*.27;float gh=max(0.,position.y);float gk=gh*gh;
   mat3 gM=mat3(instanceMatrix);vec3 gL=vec3(dot(gM[0],uWDir),dot(gM[1],uWDir),dot(gM[2],uWDir));gL/=max(length(gL),1e-4);
   float gs=(.1+uWind*.25)*sin(uTime*2.3+gPh)+min(uLean,1.2)*(.35+.12*sin(uTime*1.7+gPh*1.3));

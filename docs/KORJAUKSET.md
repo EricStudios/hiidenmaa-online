@@ -2162,3 +2162,51 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** rivi "veteen hyppy: läiskytys ja kuplat" kaatui noin kerran neljästä ajosta.
 - **Syy:** testi, ei peli. Hyppääjä pantiin veden ylle ennen laskurien nollausta, joten hän ehti joskus pudota veteen ennen mittausta.
 - **Korjaus:** mitattava tapahtuma käynnistetään vasta nollauksen jälkeen (`N`:n oma funktio), ei valmistelussa.
+
+## 361. Herätessä ruudulle jäi vedenalainen sinisyys ja kuplat (v4.90)
+- **Oire:** hahmo hukkui tai kuoli veden lähellä, ja heräämisen jälkeen ruutu oli yhä sinertävä ja kuplia näkyi.
+- **Syy:** kuolinkamera ja heräämiskamera palasivat `updateCamera`sta ennen riviä, joka laskee `CAM_UW`:n. Arvo jäi siihen, mitä se oli kuollessa.
+- **Korjaus:** oma funktio `camUwTick`, jota jokainen kamera kutsuu (kuolema, herääminen, istuminen, tavallinen). Kun kamera siirtyy kerralla yli `CAM_JUMP`, `uwReset` tyhjentää kuplat ja sävyn heti. Uusi kamera → kutsu `camUwTick`iä.
+
+## 362. Soihdun valo vilkkui sateessa (v4.90)
+- **Oire:** valo sammui ja syttyi monta kertaa sekunnissa sateessa.
+- **Syyt:** (1) soihtu paloi tihkussa ja sammui vasta kovassa sateessa, ja sateen määrä heilui rajan molemmin puolin. (2) Kylmän tärinä liikutti valoa käden mukana kolme senttiä ruudussa, jolloin varjot välkkyivät.
+- **Korjaus:** `torchWet()`: mikä tahansa sade taivasalla sammuttaa soihdun, sama raja ja 2 s muisti kuin palavalla pelaajalla (`rainOnPlayer`). Sateessa se ei syty uudelleen edes tulen vieressä, katon alla syttyy. Valo häivytetään (`TL_IN`, `TL_OUT`) ja se seuraa kättä pehmeästi (`torchFollow`).
+- **Sääntö:** valon tai tehosteen kytkin ei saa riippua suoraan heiluvasta arvosta. Tarvitaan muisti tai kaksi eri rajaa.
+
+## 363. Heräämisen loppu nytkähti (v4.90)
+- **Oire:** noustessa hahmo hypähti juuri ennen kuin sai ohjauksen. Miekka tai soihtu sojotti makaavan hahmon vatsasta.
+- **Korjaus:** lopussa asento liukuu siihen seisontaan, jonka peli piirtää seuraavaksi (`WK_MIX`), ja käsiesineet otetaan käteen vasta noustessa (`wakeHands`, `WK_HAND`).
+- **Muut pelaajat:** hitaalla koneella toisen pelaajan nousu jäi kesken, kun hän itse oli jo ylhäällä, ja hahmo hyppäsi seisomaan (löytyi `kohtaustesti` OSA=3:lla). Nyt nousu viedään loppuun alle sekunnissa hänen kohdallaan (`o.wkE`). Sama koskee kaikkia lippubitillä ohjattuja asentoja: bitin sammuminen ei saa katkaista asentoa kesken.
+
+## 364. Kolmiulotteisen hangen reuna näkyi ympyränä (v4.90)
+- **Oire:** hanki loppui jyrkkään reunaan pelaajan ympärillä, ja sen jälkeen lumi oli litteää ja eri sävyistä.
+- **Syy:** paksuus päättyi lyhyellä matkalla, ja maan lumi peitti vain 94 % eri värillä kuin hanki.
+- **Korjaus:** hanki ohenee pitkällä matkalla epäsäännöllisesti (`hkE`, kohina) ja painuu maan sisään. Kun hanki on paksu, maan lumi saa saman värin ja täyden peiton (`SNW.K`). Verkko on tiheä vain lähellä (`hkGeo`, `HK_F`), kauempana joka toinen kärki, ja rajalla kolmio puolitetaan, joten rakoja ei jää. Kolmioita kolmasosa entisestä (50 562 → 16 016).
+- **Testissä:** jäljet viedään näytönohjaimelle enintään 15 kertaa sekunnissa (`HK.up`, oikea kello). Nopeasti ajetussa testissä pitää asettaa `HK.up=-1e9;HK.db=true;hkTick(0,1)` ennen kuvaa, muuten jäljet näyttävät puuttuvan.
+
+## 365. Vihreät tupsut hangessa ja kaksi eri lumen väriä (v4.90)
+- **Oire:** pienet heinätupsut jäivät vihreiksi keskellä hankea, ja lumen sävy vaihteli pinnasta toiseen.
+- **Syy:** pienten kasvien materiaali (`goMat`) ei lukenut lumen määrää. Lumen väri oli kirjoitettu jokaiseen varjostimeen erikseen.
+- **Korjaus:** `GO_SNW` kasveille ja yhteinen väri `SNW_C`. Uusi luminen pinta → käytä niitä.
+
+## 366. Nappi `<label>`in sisällä painuu itsestään (v4.90)
+- **Oire:** asetuksen nimeä napauttaessa asetus palautui oletukseen.
+- **Syy:** `label` välittää napautuksensa ensimmäiselle sisällään olevalle napille.
+- **Korjaus:** palauta-merkki on `<span class="rst" data-rst>`, ja sen painallus kuunnellaan yhdestä paikasta (`rowReset`).
+
+## 367. Jalat liukuivat maassa (v4.90)
+- **Oire:** eläinten tassut ja hahmon jalat liukuivat kävellessä ja juostessa.
+- **Syy:** jalka heilui kiinteässä tahdissa eikä vauhti vaikuttanut askeleen pituuteen.
+- **Korjaus:** askeleen pituus lasketaan vauhdista (`js/gaits.js`). Tassu pysyy paikallaan niin kauan kuin se kantaa painoa, ja askellaji (käynti, ravi, laukka) valitaan vauhdin ja koon mukaan. Liuku on testissä 1–2 % vauhdista.
+- **Testissä:** jokaisen jalan maakosketus mitataan sen omasta alimmasta kohdasta, ei kaikkien jalkojen alimmasta (muuten pienen suden laukasta jäi välillä liian vähän mitattavaa).
+
+## 368. Taisteluanimaatio ei saa muuttaa osumia (v4.90)
+- **Vaarat, jotka löytyivät tehdessä:** (1) käden asento jäi piirron jälkeen voimaan → seuraava isku lähti väärästä paikasta, (2) nolla etäisyys antoi `NaN`-kulman ja hahmo katosi, (3) keihään kärki osoitti sivulle, koska sen ote on eri kuin miekan.
+- **Korjaus:** asento lasketaan vain piirron ajaksi (`anPose` → `anRest`), `duLimbs` tarkistaa luvut, ja keihäällä on oma ranteen kierto. Terä on suoraan edessä täsmälleen pelin osumahetkellä.
+- **Tarkistus:** sama taistelu ajetaan neljällä animaatiolla: vahingon hetki ja määrä, paikka ja kestävyys ovat täsmälleen samat.
+
+## 369. Pöly jäi tummaksi kirkkaan valon vieressä (v4.90)
+- **Oire:** pahuuden purkauksessa pölypatsas oli yöllä likaisen ruskea, vaikka sen keskellä loistaa vihreä valo.
+- **Syy:** hiukkasten varjostin luki vain auringon ja taivaan valon.
+- **Korjaus:** valopatsas ja leimahdus annetaan varjostimelle (`uG`: paikka ja kaksi voimakkuutta). Pöly kirkastuu patsaan puolelta. Maassa etenee valorintama (`gloW` render.js, `uGlo`), joka on 0 aina, kun purkausta ei ole.

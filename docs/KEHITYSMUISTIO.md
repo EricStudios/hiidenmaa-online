@@ -1253,6 +1253,21 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.90 = m0.48 (28.12.) – Käyttäjän palaute: herääminen, hanki, eläimet, taistelu, asetukset, soihtu
+- **Herääminen** (KORJAUKSET 361, 363): vedenalainen sinisyys ja kuplat häviävät heti (`camUwTick`, `uwReset`). Nousu liukuu pelin omaan asentoon. Muilla koneilla nousu viedään aina loppuun.
+- **Hanki** (`js/hanki.js`, KORJAUKSET 364–365): ei näkyvää reunaa. Koko `hkSize`: Giga 44 m, Ei optimointia 64 m, optimoituna ja puhelimessa pienempi. Kolmioita kolmasosa entisestä, laskenta 0,02–0,13 ms ruudussa.
+- **Eläinten askellajit** (`js/gaits.js`): käynti, ravi ja laukka kaikilla grafiikoilla. Hillitty, Realistinen ja Elokuvamainen lisäävät rungon painon, maaston muodon ja katseen.
+- **Elokuvamainen taistelu** (`js/duel.js`): neljä eri miekaniskua vuorotellen, keihään pisto, nyrkit, taisteluasento, terän jälki, osuman pysäytys, kipinät ja kameran pieni liike. Sama koodi omalle hahmolle, muille pelaajille ja aseellisille olennoille. Toimii tiloissa Realistinen ja Elokuvamainen. **Vain ulkonäkö:** vahinko, hetki, paikka ja kestävyys ovat täsmälleen samat kaikilla animaatioilla (tarkistusrivi).
+- **PÄÄTÖS (käyttäjä): sateen alla käsisoihdusta ei tule valoa.** Mikä tahansa sade taivasalla sammuttaa sen (ennen vain kova sade).
+- **PÄÄTÖS (käyttäjä): asetusvalikko mahdollisimman yksinkertainen.** Rakenne:
+  - Grafiikka: 1 Laatu, 2 Ulkoasu (+ Animaatiot), 3 Sujuvuus (+ FPS-näyttö). 4 Säädä itse on kiinni, siellä ovat kuusi liukusäädintä ja linkki Tarkkoihin säätöihin. Tarkoilla säädöillä ei ole omaa välilehteä.
+  - Ääni ja ohjaus: tavallisimmat näkyvissä, harvoin tarvittavat suljetuissa osioissa (`foldHTML`).
+  - Lyhyet valinnat näkyvinä nappeina (`segRow`, enintään 4 kohtaa). Jokainen rivi samaa mallia (`setRow`, `segRow`, `sldRow`).
+  - "palauta" näkyy vain muutetulla rivillä (`rstH`). Esiasetuksen rivi palaa esiasetuksen arvoon.
+  - Haku kaikista asetuksista jokaisella sivulla (`#setFind`, `sfFind`). Uusi asetus löytyy itsestään, omat hakusanat `SET_KW`.
+- **Purkaus** (KORJAUKSET 369): patsaan valo osuu pölyyn, ja maassa etenee valorintama.
+- **Uusi testi `tools/kohtaustesti.mjs`** (OSA 1–3, oikea isäntä ja vieras): videosta tuodut kohtaukset molemmilla koneilla, toisen pelaajan herääminen, soihtu ja miekkailu. `KUVA=<kansio>` tallentaa kuvat.
+
 ### v4.89 = m0.47 (28.12.) – Lumi kertyy hitaasti, kolmiulotteinen hanki, vuodenajat moninpelissä
 **PÄÄTÖS (käyttäjä):** lumisade tekee kaikesta lumista hiljaa ja tasaisesti, ja kun lunta on eniten, se on maassa kolmiulotteista.
 - **Kertyminen** (`js/giganight.js`): täysi lumi noin 180 s:n lumisateesta (`SNW_V` .0056, ennen .014), aina samaan tahtiin. Kaksi vaihetta: määrään `SNW_P` .62 asti pinnat valkenevat (`snwPaint`), määrästä `HK_LO` .52 alkaen hanki paksunee. Sama Mega-malleissa, Mega-tekstuureissa ja Gigassa: maa, ruoho, puut, kivet, katot ja muurit. Olennoilla (`userData.live`, mobs.js) ja vaatteilla vain huntu (varjostimen arvo `uLv`, ei omaa varjostinta: olennon ilmestyminen ei vaadi uutta kääntöä).

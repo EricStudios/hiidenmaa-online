@@ -125,7 +125,8 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   const burn=!!(fl&4096)&&!dead;if(burn&&!o.fire){const G=new THREE.Group();for(let i=0;i<7;i++){const a=i/7*TAU,c=new THREE.Mesh(new THREE.ConeGeometry(.12,.45+Math.random()*.25,6),i%2?MAT.flame2:MAT.flame);c.position.set(Math.cos(a)*.22,.5+Math.random()*.9,Math.sin(a)*.18);G.add(c);}g.add(G);o.fire=G;}
   else if(!burn&&o.fire){g.remove(o.fire);o.fire=null;}
   if(o.fire){o.fire.children.forEach((c,i)=>{c.scale.y=.7+.5*Math.abs(Math.sin(playTime*11+i*1.3));});if(Math.random()<dt*12)emitEmber(g.position.x+(Math.random()-.5)*.5,g.position.y+.4+Math.random()*1.4,g.position.z+(Math.random()-.5)*.5,'spark');}
-  /* soihdun ja palamisen valo */
+  /* soihdun ja palamisen valo; v4.90 sammunut soihtu näkyy muillekin ilman liekkiä (ulottuvuudessa soihtu palaa aina, siellä ei sada) */
+  if(o.off&&o.offId==='soihtu'){const v=!!(fl&32)||P.inDun;if(o.tfl!==v||o.tfm!==o.off){o.tfl=v;o.tfm=o.off;for(const f of o.off.userData.flame||[])f.visible=v;}}
   const lit=(fl&32||burn)&&!dead;if(lit&&!o.L){o.L={x:0,y:0,z:0,c:burn?0xff7a2a:0xffa24a,i:burn?2.2:1.7,on:()=>true,move:true};lightSources.push(o.L);updateLights();}
   else if(!lit&&o.L)npLightOff(o);if(o.L){o.L.x=g.position.x;o.L.y=g.position.y+1.6;o.L.z=g.position.z;}
   /* asennot muiden päälle (npAnim asetti perusliikkeen) */
