@@ -678,7 +678,17 @@ function sndStream(a,name,dest,o){o=o||{};const e=CRE.man[name];if(!e)return nul
   const iv=o.loop?setInterval(tick,200):0;
   return {src:{stop:w=>{dead=true;if(iv)clearInterval(iv);setTimeout(()=>{for(const q of pl){try{q.el.pause();q.el.removeAttribute('src');q.el.load();}catch(er){}try{q.s.disconnect();q.g2.disconnect();}catch(er){}}try{gn.disconnect();}catch(er){}},Math.max(0,((w||0)-a.currentTime)*1000));}},
     g:gn,get el(){return cur.el;},name,stream:1};}
-function ambLoad(){if(AMB.ld||!CRE.ok)return;AMB.ld=1;for(const n in CRE.man)if(n.startsWith('a/')&&!sndLong(n))creBuf(n);}
+/* v4.93 PUHELIN (KORJAUKSET 389): sään ja luonnon äänet ovat purettuina yli 100 Mt, ja ennen ne kaikki purettiin heti. Nyt puhelimella puretaan vain se, mitä juuri nyt tarvitaan (yksi arvottu
+   versio), ja AMB_KEEP s soimatta ollut ääni poistuu muistista. Äänet ja tasot ovat samat; tietokoneella mikään ei muutu. */
+const AMB_KEEP=120,AMB_LT={t:0,s:0,u:{}};
+function ambLite(){return typeof phMem==='function'&&phMem();}
+function ambUse(n){AMB_LT.u[n]=performance.now();}
+function ambGet(L0){const L=L0.filter(n=>!sndLong(n));if(L.length&&!L.some(n=>CRE.load[n]&&!CRE.buf[n])){const n=L[Math.random()*L.length|0];ambUse(n);creBuf(n);}}
+function ambLiteTick(){const now=performance.now();if(now<AMB_LT.t)return;AMB_LT.t=now+2000;const need=(g,ev,k)=>{const L=mRes(g,ev,'a');if(!L)return;let h=0;for(const n of L)if(CRE.buf[n]||CRE.load[n]){ambUse(n);h++;}for(const n of L)if(h<k&&!CRE.load[n]&&!sndLong(n)){ambUse(n);creBuf(n);h++;}};
+  const W=WEATHERS[weather.cur];if(W&&W.storm&&!P.inDun)need('saa','salama',2);if(P.inDun){need('satunnaiset','satunnainen_'+ambPlace(),1);need('satunnaiset','satunnainen_yhteinen',1);}else if(CAM_UW>0)need('satunnaiset','valas',1);
+  for(const k in AMB.L){const h=AMB.L[k].h;if(h&&h.name)ambUse(h.name);}
+  for(const n in CRE.buf)if(n.startsWith('a/')&&CRE.buf[n].duration>1&&now-(AMB_LT.u[n]||(AMB_LT.u[n]=now))>AMB_KEEP*1000){delete CRE.buf[n];delete CRE.load[n];delete AMB_LT.u[n];}}
+function ambLoad(){if(AMB.ld||!CRE.ok)return;if(ambLite()){if(!AMB_LT.s){AMB_LT.s=1;for(const n in CRE.man)if(n.startsWith('a/')&&(CRE.man[n].dur||0)<=1)creBuf(n);}ambLiteTick();return;}AMB.ld=1;for(const n in CRE.man)if(n.startsWith('a/')&&!sndLong(n))creBuf(n);}
 function ambPlace(){return P.realm?AMB_REALM[P.realm]||'hautakumpu':'hautakumpu';}
 // luonnon jakso: ehto täyttyy → tauon jälkeen soi NAT_LEN s; palauttaa tavoitetason 0–1 (nousu/lasku hoidetaan häivytysajalla AMB.L[k].fd)
 function natEp(k,ok,dt){dt=+dt||0;const N=AMB.nat[k]||(AMB.nat[k]={on:false,t:nRnd(NAT_FIRST),fd:nRnd(NAT_FADE)});
@@ -715,7 +725,7 @@ function ambStart(key){const al=AMB_ALIAS[key],[g,ev]=al?al:key.split('/'),pre=a
   if(!AMB.gain){AMB.gain=actx.createGain();AMB.gain.connect(sndBus(actx));}
   {const lg=L0.filter(sndLong);if(lg.length&&(lg.length===L0.length||Math.random()<lg.length/L0.length)){const nm=lg[Math.random()*lg.length|0],d=CRE.man[nm].dur||0;
     return sndStream(actx,nm,AMB.gain,{loop:true,off:Math.random()*Math.max(0,d-BIRD_DAY)});}}
-  const L=L0.filter(n=>CRE.buf[n]&&!sndLong(n));if(!L.length){ambLoad();if(pre==='m')mLoad();return null;}
+  const L=L0.filter(n=>CRE.buf[n]&&!sndLong(n));if(!L.length){ambLoad();if(pre==='m')mLoad();else if(ambLite())ambGet(L0);return null;}
   const a=actx,name=L[Math.random()*L.length|0],src=a.createBufferSource(),gn=a.createGain();const lp=loopSrc(src,CRE.buf[name],LOOP_X_AMB,name);   /* v4.07 saumaton silmukka */
   if(!AMB.gain){AMB.gain=a.createGain();AMB.gain.connect(sndBus(a));}gn.gain.value=0;src.connect(gn);gn.connect(AMB.gain);src.start(0,Math.random()*Math.max(0,lp[1]-lp[0]-.1));return {src,g:gn,name};}
 /* v2.86 RANTA: rannan raja 0,5 s välein – 12 suuntaa × 4 etäisyyttä. Pelaaja maalla: lähin vesi; vedessä: lähin maa. 1 = alle 5 m, 0 = SHORE_R. */
@@ -741,7 +751,7 @@ const HUM={h:null,gap:2};
 function humTick(dt,ok){const a=actx,H=HUM;
   if(!ok){if(H.h){const g=H.h.g.gain,t=a.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+HUM_STOP);H.h.src.stop(t+HUM_STOP+.1);}catch(e){}H.h=null;}H.gap=Math.min(H.gap,4);return;}
   if(H.h){if(H.h.end<a.currentTime)H.h=null;return;}H.gap-=dt;if(H.gap>0)return;
-  const L0=mRes('luonto','puiden_humina','a');if(!L0)return;const L=L0.filter(n=>CRE.buf[n]);if(!L.length){ambLoad();H.gap=2;return;}
+  const L0=mRes('luonto','puiden_humina','a');if(!L0)return;const L=L0.filter(n=>CRE.buf[n]);if(!L.length){ambLoad();if(ambLite())ambGet(L0);H.gap=2;return;}
   if(!AMB.gain){AMB.gain=a.createGain();AMB.gain.connect(sndBus(a));}
   const B=CRE.buf[L[Math.random()*L.length|0]],src=a.createBufferSource(),g=a.createGain(),t=a.currentTime,d=B.duration,v=AMB_V.luonto*(AMB.nv??1)*(AMB.k??1)*HUM_V*volK('amb');src.buffer=B;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(HUM_FIN,d/3));g.gain.setValueAtTime(v,t+Math.max(d/3,d-HUM_FOUT));g.gain.linearRampToValueAtTime(0,t+d);
@@ -769,7 +779,7 @@ function ambTick(dt){const a=actx;if(!a||a.state!=='running'||!soundOn||!CRE.ok)
   {const w=pl==='w'&&live&&!P.dead;cricketTick(dt,w&&AMB.crOk);humTick(dt,w&&AMB.humOk);}   // v2.86
   for(const k in T)if(!AMB.L[k]&&T[k]>.002)AMB.L[k]={h:null,cur:0,retry:0,fast:pl!=='w'||k==='tunnelma/tunnelma_vedenalla'};
   for(const k in AMB.L){const L=AMB.L[k],tg=T[k]||0,st=dt/(L.fast&&L.cur<tg?(k==='tunnelma/tunnelma_vedenalla'?AMB_UW_FADE:AMB_HOLD):ambFade(k));L.cur=L.cur<tg?Math.min(tg,L.cur+st):Math.max(tg,L.cur-st);
-    if(!L.h&&tg>.002){L.retry-=dt;if(L.retry<=0){L.h=ambStart(k);L.retry=2;}}
+    if(!L.h&&tg>.002){L.retry-=dt;if(L.retry<=0){L.h=ambStart(k);L.retry=ambLite()?.4:2;}}
     if(L.h)L.h.g.gain.setTargetAtTime(L.cur*vol,now,.08);
     if(L.cur<=.001&&tg<=.002){ambStop(L.h);delete AMB.L[k];}}
   if(AMB.thT>0){AMB.thT-=dt;if(AMB.thT<=0){AMB.thT=-1;if(live&&!P.inDun&&typeof rumble==='function')rumble('thunder',.2+.8*clamp((AMB.thV-.45)/.55,0,1));if(live&&!P.inDun)mSnd('saa','salama',{pre:'a',cat:'amb',v:AMB_V.salama*AMB.thV*(1-.45*(indoorK||0))*(CAM_UW>0?.4:1),pj:.08});}}

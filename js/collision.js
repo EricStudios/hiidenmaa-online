@@ -25,7 +25,11 @@ function colR(c,dx,dz,y0,y1){const s=c.sh;if(!s)return c.r;if(!s.T)nodeShape(c);
   for(let k=Math.ceil(k0);k<=k1;k++){const v=T[p+k]*(1-f)+T[q+k]*f;if(v>r)r=v;}return r;}
 /* kiven yläpinnan korkeus kohdassa (dx,dz) keskeltä, −Infinity = ei kiveä */
 function colTop(c,dx,dz){const s=c.sh;if(!s.T)nodeShape(c);const H=s.H,T=s.T,d=Math.hypot(dx,dz);if(d>c.r)return -Infinity;let a=Math.atan2(dz,dx)*(RS_N/TAU);if(a<0)a+=RS_N;let i=Math.floor(a);const f=a-i;i%=RS_N;const p=i*H,q=((i+1)%RS_N)*H;let up=0;
-  for(let k=H-1;k>=0;k--){const v=T[p+k]*(1-f)+T[q+k]*f;if(v>=d&&v>0)return s.y0+s.dy*(k===H-1?k:k+(v-d)/Math.max(1e-6,v-up));up=v;}return -Infinity;}
+  for(let k=H-1;k>=0;k--){const v=T[p+k]*(1-f)+T[q+k]*f;if(v>=d&&v>0){const t=s.y0+s.dy*(k===H-1?k:k+(v-d)/Math.max(1e-6,v-up));return Math.min(t,Math.max(shTop(s.V,dx,dz),t-COL_DIP));}up=v;}return -Infinity;}
+/* pinta suoraan kolmioista: säde-taulukko täyttää kuopat (jalat leijuivat kuopan päällä enintään 0,7 m). Enintään COL_DIP alemmas, ettei kuopan reuna (yli STEPUP) työnnä seisojaa ulos kivestä */
+const COL_DIP=.45;
+function shTop(V,x,z){let y=-Infinity;for(let t=0;t<V.length;t+=9){const ax=V[t]-x,az=V[t+2]-z,bx=V[t+3]-x,bz=V[t+5]-z,cx=V[t+6]-x,cz=V[t+8]-z;if(ax>0&&bx>0&&cx>0||ax<0&&bx<0&&cx<0||az>0&&bz>0&&cz>0||az<0&&bz<0&&cz<0)continue;
+  const u=bx*cz-bz*cx,v=cx*az-cz*ax,w=ax*bz-az*bx;if((u<0||v<0||w<0)&&(u>0||v>0||w>0))continue;const S=u+v+w;if(Math.abs(S)<1e-9)continue;const h=(V[t+1]*u+V[t+4]*v+V[t+7]*w)/S;if(h>y)y=h;}return y;}
 /* laatikon lähin piste → _bn (sisällä: piste itse) */
 function boxNear(c,x,z){const o=c.o;if(!o){_bn.x=clamp(x,c.minX,c.maxX);_bn.z=clamp(z,c.minZ,c.maxZ);return _bn;}
   const dx=x-o.x,dz=z-o.z,lx=clamp(dx*o.c-dz*o.s,-o.w,o.w),lz=clamp(dx*o.s+dz*o.c,-o.d,o.d);_bn.x=o.x+lx*o.c+lz*o.s;_bn.z=o.z-lx*o.s+lz*o.c;return _bn;}

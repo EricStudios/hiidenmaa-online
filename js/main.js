@@ -176,7 +176,7 @@ function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=perform
   if(started&&(state==='play'||state==='ui')&&M.uw){const uw=musUwTick(dt);M.uw(uw);if(uw){jbGameStop(M);if(c==='tauko')M.set(musicCtx(dt));return;}}   // v4.19 veden alla musiikki tauolla
   if(started&&(state==='play'||state==='ui')){jbGameStop(M);M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
-function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;ntEvent();{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
+function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;PAGE.n++;ntEvent();{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
 function pauseGame(){if(state!=='play'||openPanel||P.dead||ENDG.lock)return;try{ptSave();}catch(e){}if(typeof tipDismiss==='function')tipDismiss();QUIT.saved=false;state='paused';if(typeof NET!=='undefined'&&NET.mode==='host')pauseRun=true;   /* v4.51 käyttäjä: moninpelissä isännän valikko aukeaa aina Käynnissä-tilassa – tauko vasta Tila-napista (pysähtyy kaikilla) */pause3dDirty=true;pausedAt=performance.now();$('#menu').hidden=false;$('#settings').hidden=true;setMenuView('main');if(typeof logoRandom==='function')logoRandom();/* v1.48: uusi logoteema joka valikkokäynnillä */$('#hud').hidden=true;refreshMenu();mouseL=mouseR=false;P.drawing=false;}
 addEventListener('beforeunload',e=>{if(started&&!flags.won&&!reloading&&!QUIT.closing){   /* v4.23 Poistu-napin sulku: tallennettu jo, ei kyselyä (muuten selain estää/kysyy window.close():ssa) */ e.preventDefault();e.returnValue='';}});
 // Maailma rakennetaan skriptien latautuessa, joten kartan vaihto = sivun uudelleenlataus.
@@ -186,11 +186,11 @@ function switchMap(id,pending,data,seed){try{localStorage.setItem('hmo_map',Stri
 /* v2.69 uusi maailma: uusi seed ja satunnainen kartta → uudelleenlataus. Tuore (käyttämätön) ladattu maailma käytetään sellaisenaan (ensikäynti). */
 function worldFresh(){try{return localStorage.getItem('hmo_fresh')===MAP_ID+':'+SEED;}catch(e){return false;}}
 function startNewGame(o){o=o||{};const fresh=worldFresh()&&!o.seed&&!netDirty(),id=fresh?MAP_ID:Math.floor(Math.random()*MAPS.length),sd=o.seed||(fresh?SEED:newSeed());
-  if((id!==MAP_ID||sd!==SEED||netDirty())&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hmo_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
+  if((id!==MAP_ID||sd!==SEED||netDirty()||pageStale())&&switchMap(id,'new',null,sd))return;try{localStorage.removeItem('hmo_fresh');}catch(e){}worldLoad(()=>{newGame();tutOnNewWorld();startPlay();saveGame(true);msg(`Kartta: ${MAP.name}`);startIntro(true);});}
 /* v4.46 vieraana ollut maailma on yhä muistissa (net.js NET.dirty) → seuraava maailma aina uudelleenlatauksella */
 function netFrozenM(){return typeof netFrozen==='function'&&netFrozen();}
 function netDirty(){return typeof NET!=='undefined'&&!!NET.dirty;}
-function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();setCurSlot(f<0?0:f);}const mid=s.mapId||0,sd=s.seed|0;if((mid!==MAP_ID||sd!==SEED||netDirty())&&switchMap(mid,'load',JSON.stringify(s),sd))return;saveLoad(s,welcome);}
+function playSave(s,welcome){if(curSlot<0){setCurList('sp');const f=freeSlot();setCurSlot(f<0?0:f);}const mid=s.mapId||0,sd=s.seed|0;if((mid!==MAP_ID||sd!==SEED||netDirty()||pageStale())&&switchMap(mid,'load',JSON.stringify(s),sd))return;saveLoad(s,welcome);}
 /* v2.59 TALLENNUKSEN JATKAMINEN LATAUSNÄYTÖLLÄ (ennen loadData jäädytti näytön): riimukivi (__ldShow) → lataus seuraavassa ruudussa → muutama
    ruutu varjostimille → valmis-leimahdus, häivytys peliin (__ldDone). Pelaaja suojassa (P.spawnProt) latausnäytön ajan. */
 const SAVE_LD_FRAMES=20;
@@ -217,8 +217,9 @@ $('#bWinCont').onclick=()=>{$('#winS').hidden=true;$('#hud').hidden=false;state=
 refreshMenu();scrollHints($("#menu"));
 // Kartanvaihdon jälkeinen jatko: aloita uusi peli tai lataa tallennus automaattisesti.
 (function(){let p=null,d=null;try{p=sessionStorage.getItem('hmo_pending');d=sessionStorage.getItem('hmo_data');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_data');}catch(e){}
+  if(p==='new'||p==='load'&&d)window.__ldGo=1;   /* v4.93 latausruutu odottaa myös uudelleenlatauksen jälkeen, että valittu grafiikka on valmis (KORJAUKSET 391) */
   if(p==='new'){window.__ldSndOnce=1;try{localStorage.removeItem('hmo_fresh');}catch(e){}newGame();tutOnNewWorld();startPlay();saveGame(true);setTimeout(()=>msg(`Kartta: ${MAP.name}`),300);startIntro(true);introVeil(true);window.__ldAfter=introRelease;}
-  else if(p==='load'&&d){window.__ldSndOnce=1;try{loadData(JSON.parse(d));startPlay();setTimeout(()=>msg('Tervetuloa takaisin.','loot'),300);}catch(e){}}
+  else if(p==='load'&&d){window.__ldSndOnce=1;try{loadData(JSON.parse(d));startPlay();P.spawnProt=Math.max(P.spawnProt||0,4);setTimeout(()=>msg('Tervetuloa takaisin.','loot'),300);}catch(e){}}
   else if(p==='net'&&typeof netGuestResume==='function'){window.__ldSndOnce=1;window.__ldNet=1;setTimeout(()=>{if(!netGuestResume()){try{sessionStorage.removeItem('hmo_netjoin');}catch(e){}window.__ldNet=0;if(window.__ldDone)window.__ldDone();}},60);}   /* v4.44 vieras liittyy (net.js) */
   {let m=null;try{m=sessionStorage.getItem('hmo_netmsg');sessionStorage.removeItem('hmo_netmsg');}catch(e){}if(m)setTimeout(()=>{setMenuView('net');if(typeof netStatus==='function')netStatus(m);},400);}})();   /* v4.44 vieras palasi valikkoon: syy näkyviin */
 
@@ -443,7 +444,7 @@ function update(dt){
   if(state==='play'){lookTarget=findInteract();updateGhost();}else if(ghost)ghost.visible=false;repairTick(dt);   /* v3.97 korjattavan kohteen ääriviiva (building.js) */
   lightT-=dt;if(lightT<=0){lightT=.4;updateLights();}
   slowT-=dt;if(slowT<=0){slowT=1;exploreTick();updateGoals();pickFarTick(1);mobRespawnTick();   /* v3.00 */farmSync();   /* v3.06 taimet ja pellot (uusiutuminen: nukkuessa, pickFarTick) */}
-  saveT+=dt;if(saveT>120){saveT=0;saveGame(true);ptSave();}   // v1.35 (kohta 21): automaattitallennus 2 min välein
+  saveT+=dt;if(saveT>(phMem()?60:120)){saveT=0;saveGame(true);ptSave();}   // v1.35 (kohta 21): automaattitallennus 2 min välein
   updateZone(dt);updateHUD(dt);if(DEV)devLiveTick(dt);   // v2.96 DEV-valikon elävät arvot
 }
 /* v1.15 (lista 2, kohta 6): valikon taustakamera näyttää satunnaisia kohteita lähikuvina: luontokohteet (biomit, järvi), hylätty
@@ -551,7 +552,7 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */
   let gldSkip=false;if(typeof gldTick==='function')try{gldSkip=gldTick(raw);}catch(err){console.error(err);gldOff();}const hold=typeof gldHold==='function'&&gldHold();   /* v4.79 grafiikan vaihto kesken pelin: maailma odottaa latauksen ajan */
-  if(state==='play'&&!hold&&!MGA.on&&SET.autoAll&&!SET.noAuto)autoQuality(cap?Math.max(.001,raw-.0167):raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);if(MGA.on)mgAutoTick(raw);ptTick(raw);if(DEV)perfTick(raw);musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
+  if(state==='play'&&!hold&&!MGA.on&&SET.autoAll&&!SET.noAuto)autoQuality(cap?Math.max(.001,raw-.0167):raw);   /* v2.65 noAuto: ei mitään automaattista säätöä */updateFps(raw);if(MGA.on)mgAutoTick(raw);ptTick(raw);if(DEV)perfTick(raw);runTick(raw);   /* v4.93 merkki kaatumisen varalta (muisti.js) */musicTick();if(typeof endTick==='function')try{endTick(raw);}catch(err){console.error(err);}   /* v3.61 loppujakso */if(typeof gameSndTick==='function')gameSndTick();   /* v2.83 valikossa pelin äänet häipyvät */try{ambTick(raw);}catch(err){}   /* v2.61 sää ja tunnelma */
   try{
     if((state==='play'||state==='ui')&&!hold&&!netFrozenM())worldStep(Math.min(wstepMax(),raw));   // v4.46 isäntä pitää taukoa → vieraalla pysähdys   // v2.93 DEV maailman nopeus
     if(typeof oddHintTick==='function')oddHintTick(dt);
@@ -584,7 +585,8 @@ function frame(now){
     RAYS.dt=dt;try{drawRays(dt);}catch(err){if(!RAYS.err){RAYS.err=1;console.error(err);}}const rt0=state==='ui'?performance.now():0;let gg=false;try{gg=typeof gigaRender==='function'&&gigaRender()||typeof fxRender==='function'&&fxRender();if(!gg)renderer.render(scene,camera);if(rt0)ui3dCost=lerp(ui3dCost||8,performance.now()-rt0,.3);   /* v4.22 piirron hinta paneelin aikana */if(SHOT.want)shotGrab();   /* v3.61 kuvakaappaus heti piirron jälkeen */if(!gg)try{raysPeek();}catch(e2){}}catch(err){console.error(err);if(!frameErrShown&&window.__bootBox){frameErrShown=true;window.__bootBox('Virhe piirrossa: '+(err&&err.message||err));}}finally{anRest();}}
 }
 updateLights();applyGfx();refreshKeyHints();
-perfApply();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
+perfApply();pageGfx();if(window.__ldNet){if(window.__ldNote)window.__ldNote('Yhdistetään isäntään…');if(window.__ldSet)window.__ldSet(.3);}else if(window.__ldGo&&!SET.oldLoad)setTimeout(()=>ldMega(()=>{ldPrewarm();if(window.__ldDone)window.__ldDone();}),60);   /* v4.93: ennen Giga valmistui vasta pelin aikana, kun maailmaan mentiin sivun uudelleenlatauksella */
+  else if(window.__ldDone)window.__ldDone();   // v1.60: testi tehty jo ennen latausta (boot.js); v4.59 vieras: sama latausnäyttö jatkuu yhdistämiseen (ldActive)
 requestAnimationFrame(frame);
 window.__game={renderer,keys,G,WH,get ghost(){return{sel:buildSel,ok:ghostOk,pos:ghostPos,why:lastInvalid}},placeBuild,openChest,scene,camera,P,get mobs(){return mobs},inv:()=>inv,pieces:()=>pieces,invAdd,addPiece,spawnMob,newGame,startPlay,flags:()=>flags,saveGame,serialize,loadData,setState:s=>state=s,get state(){return state},update,interact,togglePanel,useSlot,craft,RECIPE_BY,setBuildSel,enterDungeon,exitDungeon,camYaw:v=>camYaw=v,doMeleeHit,startAttack,nodes,setDay:v=>dayT=v};
 

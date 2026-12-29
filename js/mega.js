@@ -14,7 +14,7 @@ function megaLvl(){return MEGA.fail||!SET.mega?0:!MG2||!SET.megaTex?1:!SET.giga?
 
 /* ================= 1. MALLIT ================= */
 /* parannettu geometria → alkuperäinen. Raycast (rakentaminen, suoja, kamera) käyttää aina alkuperäistä → pelattavuus ei muutu. */
-const MG_BACK=new WeakMap(),MG_FWD=new WeakMap(),MG_KEY=new Map();
+const MG_BACK=new WeakMap(),MG_KEY=new Map();let MG_FWD=new WeakMap();function mgFwdNew(){MG_FWD=new WeakMap();}   /* v4.93 muisti.js memFree: tarkennetut mallit unohtuvat, kun Mega laitetaan pois */
 const mgBase=g=>MG_BACK.get(g)||g;
 {const rc=THREE.Mesh.prototype.raycast;THREE.Mesh.prototype.raycast=function(r,h){const g=this.geometry,b=g&&MG_BACK.get(g);if(!b)return rc.call(this,r,h);this.geometry=b;try{rc.call(this,r,h);}finally{this.geometry=g;}};
  /* v4.67 myös mitat (Box3.setFromObject: palkin korkeus, tähtäyslieriö barH, pudotetun esineen lepokorkeus) aina alkuperäisestä mallista */
@@ -271,7 +271,7 @@ function mgLayerPx(L,Q,S){const n=S*S,H=new Float32Array(n),A=new Float32Array(n
   for(let j=0;j<S;j++)for(let i=0;i<S;i++){const k=j*S+i,dx=H[j*S+(i+1)%S]-H[j*S+(i+S-1)%S],dy=H[((j+1)%S)*S+i]-H[((j+S-1)%S)*S+i],nx=-dx*L.k,ny=-dy*L.k,l=Math.hypot(nx,ny,1);D[k*4]=(nx/l*.5+.5)*255;D[k*4+1]=(ny/l*.5+.5)*255;D[k*4+2]=Math.max(0,Math.min(1,A[k]+m))*255;}return D;}
 /* v4.69 kerrokset lasketaan taustasäikeissä (enintään 4): peli ei nyi, ja 16 kerrosta valmistuu 1–2 sekunnissa. Ei säikeitä (vanha selain, esto) → pääsäie, kerros kerrallaan. */
 function mgTexStart(done){if(MGT.tex){done();return;}if(MGT.busy)return;MGT.busy=true;const S=MG_TS,D=new Uint8Array(S*S*4*MG_LN),t0=performance.now(),got=new Set();MGT.done=0;
-  const put=(l,px)=>{if(got.has(l)||!MGT.busy)return;got.add(l);D.set(px,l*S*S*4);MGT.done=got.size;if(got.size<MG_LN)return;const X=new THREE.DataTexture2DArray(D,S,S,MG_LN);X.format=THREE.RGBAFormat;X.type=THREE.UnsignedByteType;X.wrapS=X.wrapT=THREE.RepeatWrapping;X.magFilter=THREE.LinearFilter;X.minFilter=THREE.LinearMipmapLinearFilter;X.generateMipmaps=true;X.anisotropy=Math.min(TEX_LOD[texLodN()].a,renderer.capabilities.getMaxAnisotropy());X.needsUpdate=true;MGT.tex=X;MGU.tMg.value=X;MGT.busy=false;MGT.ms=performance.now()-t0;done();};
+  const put=(l,px)=>{if(got.has(l)||!MGT.busy)return;got.add(l);D.set(px,l*S*S*4);MGT.done=got.size;if(got.size<MG_LN)return;const X=new THREE.DataTexture2DArray(D,S,S,MG_LN);X.format=THREE.RGBAFormat;X.type=THREE.UnsignedByteType;X.wrapS=X.wrapT=THREE.RepeatWrapping;X.magFilter=THREE.LinearFilter;X.minFilter=THREE.LinearMipmapLinearFilter;X.generateMipmaps=true;X.anisotropy=Math.min(TEX_LOD[texLodN()].a,renderer.capabilities.getMaxAnisotropy());X.needsUpdate=true;mgSlim(X);MGT.tex=X;MGU.tMg.value=X;MGT.busy=false;MGT.ms=performance.now()-t0;done();};
   const main=()=>{let Q=null;MGT.how='pääsäie';const step=()=>{if(!MGT.busy)return;let l=0;while(got.has(l))l++;put(l,mgLayerPx(MG_LAYERS[l],Q||(Q=mgNoiseP(8841)),S));if(MGT.busy)setTimeout(step,30);};step();};
   try{const src=`'use strict';const TAU=Math.PI*2,lerp=${lerp},clamp=${clamp},sstep=${sstep};${mulberry32}\n${mgNoiseP}\n${mgLayerPx}\nconst L=[${MG_LAYERS.map(q=>`{k:${q.k},f:${q.f}}`).join(',')}],Q=mgNoiseP(8841);onmessage=e=>{const [l,S]=e.data,d=mgLayerPx(L[l],Q,S);postMessage([l,d],[d.buffer]);};`,
       url=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),n=clamp((navigator.hardwareConcurrency||4)-1,1,4);let next=0,dead=false;MGT.how=n+' säiettä';
@@ -479,7 +479,7 @@ function megaApply(){const l=megaLvl(),o=MEGA.lvl;if(l===o){return;}if(l<3){if(t
   if(o)mgMatsOff();if(l<1)mgRestore();MEGA.lvl=l;MEGA.scanT=0;GIGA.on=false;
   if(l>=1){mgShadows(true);if(o<1)MEGA.t0=performance.now();}
   if(l<2){mgOldTex(false);if(typeof mfxOn==='function')mfxOn(false);}else{MEGA.lvl=1;mgTexStart(()=>{if(megaLvl()<2)return;mgMatsOff();MEGA.lvl=megaLvl();mgTerrN();mgOldTex(true);if(typeof mfxOn==='function')mfxOn(true);if(typeof surfApply==='function')surfApply();MEGA.scanT=0;GIGA.on=MEGA.lvl>=3;if(MEGA.lvl>=3){mfOff();mgChunks(false);mgShadows(false);mgShadows(true);}});}
-  if(l<3){gigaFree();if(typeof mgReflFree==='function')mgReflFree();}if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
+  if(l<3){gigaFree();if(typeof mgReflFree==='function')mgReflFree();}if(o>l&&typeof memSoon==='function')memSoon();   /* v4.93 vanhat mallit ja kuviot oikeasti pois muistista */if(typeof pause3dDirty!=='undefined')pause3dDirty=true;}
 /* kaatumisvahti: jos peli ei ehdi piirtää MG_TRY_T s Mega-tason käynnistyksen jälkeen (näytönohjain kaatuu), seuraava käynnistys laittaa sen pois – ei kaatumissilmukkaa */
 const MG_TRY='hmo_megatry',MG_TRY_T=6;
 function megaTryMark(on){try{if(on)localStorage.setItem(MG_TRY,'1');else localStorage.removeItem(MG_TRY);}catch(e){}}

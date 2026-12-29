@@ -16,7 +16,7 @@ function nodeShape(c){const n=c.owner,s=c.sh,H=s.H,G=SHG[n.type]||(SHG[n.type]=(
       for(let e=0;e<3;e++){const i=t+e*3,j=t+(e+1)%3*3,ya=V[i+1],yb=V[j+1];if((ya<y)===(yb<y))continue;const u=(y-ya)/(yb-ya),x=V[i]+(V[j]-V[i])*u,z=V[i+2]+(V[j+2]-V[i+2])*u;if(m++){bx=x;bz=z;}else{ax=x;az=z;}}
       if(m<2)continue;put(ax,az,k);put(bx,bz,k);let w0=Math.atan2(az,ax),d=Math.atan2(bz,bx)-w0;d-=Math.round(d/TAU)*TAU;if(d<0){w0+=d;d=-d;}const vx=bx-ax,vz=bz-az;
       for(let i=Math.ceil(w0/q-1e-6);i*q<=w0+d+1e-6;i++){const cx=Math.cos(i*q),cz=Math.sin(i*q),D=vx*cz-vz*cx;if(Math.abs(D)<1e-9)continue;const u=clamp((az*cx-ax*cz)/D,0,1),r=(ax+vx*u)*cx+(az+vz*u)*cz,o=(((i%RS_N)+RS_N)%RS_N)*H+k;if(r>T[o]){T[o]=r;if(r>rm)rm=r;}}}}
-  s.y0=y0;s.dy=dy;s.T=T;c.maxY=y1;c.minY=Math.min(n.y-1,y0);c.rm=rm;}
+  s.y0=y0;s.dy=dy;s.T=T;s.V=V;c.maxY=y1;c.minY=Math.min(n.y-1,y0);c.rm=rm;}
 /* etäisyys keskeltä pintaan pelaajan suunnassa (louhinnan ulottuma): kivelle näkyvä pinta, muille ennallaan */
 function nodeRad(n,x,z){if(n.isLog)return n.rad;const c=n.col;return c&&c.sh?Math.max(n.def.r*n.s,colR(c,x-n.x,z-n.z,n.y,n.y+1.8)):n.def.r*n.s;}
 const _ndQ=new THREE.Quaternion(),_ndS=new THREE.Vector3(),_ndP=new THREE.Vector3(),_ndE=new THREE.Euler(),_ndM=new THREE.Matrix4();   /* omat apumuuttujat: osumamuoto voidaan laskea kesken muun koodin */

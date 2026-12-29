@@ -8,6 +8,16 @@ window.__BJV='4.93';
   var Q=location.search,wd=!!navigator.webdriver;
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  /* v4.93 PALUU KAATUMISEN JÄLKEEN (js/muisti.js, KORJAUKSET 390): peli kirjoittaa pelatessa merkin hmo_run, ja tavallinen sulkeminen pyyhkii sen. Jos merkki on jäljellä samassa välilehdessä,
+     selain sulki sivun kesken pelin → sama maailma aukeaa heti (hmo_pending, sama polku kuin kartan vaihto). Kolmas kaatuminen 10 minuutissa → valikkoon, ettei synny silmukkaa. */
+  window.__crash=null;window.__crashQ=0;
+  (function(){var r=null,same=false,now=Date.now(),S=sessionStorage,L=localStorage;try{r=JSON.parse(L.getItem('hmo_run')||'null');same=S.getItem('hmo_play')==='1';L.removeItem('hmo_run');S.removeItem('hmo_play');
+      if(!r||typeof r!=='object'||S.getItem('hmo_pending'))return;var age=now-(+r.t||0);if(!(age>=0&&age<(r.v?6e5:18e5)))return;if(!same){if(r.v)window.__crashQ=1;return;}
+      var c=[];if(r.v){try{c=JSON.parse(L.getItem('hmo_crash')||'[]').filter(function(t){return now-t<6e5;});}catch(e){c=[];}c.push(now);L.setItem('hmo_crash',JSON.stringify(c));}
+      var C=window.__crash={v:r.v?1:0,n:c.length,back:false,lite:false};if(c.length>2)return;
+      if(r.m==='guest'){if(S.getItem('hmo_netjoin')){S.setItem('hmo_pending','net');C.back=true;}else window.__crash=r.v?C:null;return;}
+      var d=/^hmo_/.test(r.k)?L.getItem(r.k):null,s=d?JSON.parse(d):null;if(!s||typeof s!=='object')return;
+      L.setItem('hmo_map',String(s.mapId||0));L.setItem('hmo_seed',String(s.seed|0));S.setItem('hmo_cur',String(r.s));S.setItem('hmo_list',r.l==='mp'?'mp':'sp');S.setItem('hmo_data',d);S.setItem('hmo_pending','load');C.back=true;}catch(e){}})();
   var pend=false;try{pend=!!sessionStorage.getItem('hmo_pending');}catch(e){}
   /* v3.50 MOBIILI jo käynnistyksessä (sama tunnistus kuin mobile.js mobDetect + asetukset Mobiiliversio ja iPhone-sovitus): html.mobB = puhelimen
      aloitusjakso ja aloitusnappi, html.iosB = iPhone. Tietokoneella tämä ei tee mitään. */

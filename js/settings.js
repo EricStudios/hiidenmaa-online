@@ -140,7 +140,7 @@ function applyGfx(){if(typeof gldMark==='function')gldMark();/* v4.79 grafiikan 
   for(const k of ['res','fx','dist'])if(!autoOn(k))AUTO[k]=0;if(!autoOn('q')&&typeof QUAL!=='undefined')QUAL.lvl=0;
   const zK=browserZoom(),dpr=(devicePixelRatio||1)/zK,pr=(SET.res==='native'?Math.min(dpr,2):Math.min(dpr,1.5)*(+SET.res||1))*AUTO_K.res[AUTO.res]*zK*(typeof mgOp==='function'&&megaLvl()<3?mgV('K'):1);   // v3.29 zoom ei muuta piirrettävien pikselien määrää
   if(Math.abs(renderer.getPixelRatio()-pr)>.001){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight);}
-  {const ps=+SET.ptRes||384,l=LIGHTS[0];if(l.shadow.mapSize.x!==ps){l.shadow.mapSize.set(ps,ps);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}l.shadow.needsUpdate=true;}}
+  {const ps=phPt(+SET.ptRes||384),l=LIGHTS[0];if(l.shadow.mapSize.x!==ps){l.shadow.mapSize.set(ps,ps);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null;}l.shadow.needsUpdate=true;}}
   SUN_SH_AUTO=(shUltraOn()||SET.shRate!=='slow'&&!SET.shFar)&&!(typeof mgOp==='function'&&mgV('N')>1);sun.shadow.autoUpdate=SUN_SH_AUTO&&!(typeof P!=='undefined'&&P.inDun);   // v4.18 ulottuvuudessa ei auringon varjoa (sunShadowGate)   // v1.44 shFar: ai.js päivittää itse; v1.80 shUltra: joka ruutu
   /* v1.76: erittäin tarkat varjot (shUltra, ei esiasetuksissa): sharp = 8192 kartta, soft = 8192 + pehmeät reunat (PCF, säde 3,5),
      wide = 8192 + 1,6× alue näkymän suuntaan sovitettuna + päivitys joka ruutu (raskain, punainen). Kartan koko render.js setQuality. */
@@ -159,7 +159,7 @@ function applyGfx(){if(typeof gldMark==='function')gldMark();/* v4.79 grafiikan 
   for(const p of pieces)applyPieceDetail(p.mesh);
   if(typeof water!=='undefined')waterApply();   // v2.18 Mega-aallot, v2.20 low poly / realistinen vesi (Extra-grafiikka)
   if(SET.wheelHotbar)camDist=clamp(SET.zoom,2.2,10);
-  if(typeof surfApply==='function')surfApply();if(typeof megaApply==='function')megaApply();if(typeof gfxChanged==='function')gfxChanged();   // v4.65 pintojen tekstuurit (surftex.js) ja Mega-grafiikka (mega.js)
+  if(typeof surfApply==='function')surfApply();if(typeof megaApply==='function')megaApply();if(typeof gfxChanged==='function')gfxChanged();if(typeof PAGE!=='undefined'&&PAGE.l>=0)pageGfx();   // v4.65 pintojen tekstuurit (surftex.js) ja Mega-grafiikka (mega.js)
 }
 function applyPieceDetail(mesh){const v=!!SET.bldDetail;mesh.traverse(o=>{if(o.userData&&o.userData.detail)o.visible=v;});}
 
@@ -531,14 +531,14 @@ function renderSettings0(){const t=$('#setTabs');t.innerHTML='';
   }else if(setTab==='gfx'){   /* v4.83 neljä kohtaa: Laatu, Ulkoasu, Sujuvuus, Säädä itse. Loput Tarkat säädöt -sivulla */
     const N=SPN=presetNear(),pi=N.i,ch=N.ch.length;
     try{body.innerHTML=`${gStep(1,'Laatu','yksi säädin säätää lähes kaiken')}<div class="presetBox pv${pi}" id="presetBox"><canvas class="pvFx"></canvas><div class="presetHead"><b id="presetD">${presetTxt(pi)}</b><span id="presetName" class="${ch?'custom':''}">${PRESET_N[pi]}${ch?` + ${ch} omaa`:''}</span></div>
-      ${sldHTML('sPreset',0,7,1,pi)}<div class="presetTicks">${PRESET_N.map((n,i)=>`<span class="${i===pi?'on':''}${i===3?' def':''}" style="left:${i/7*100}%">${n}</span>`).join('')}</div>${presetChgHTML(N)}${loadHTML()}</div>
+      ${sldHTML('sPreset',0,7,1,pi)}<div class="presetTicks">${PRESET_N.map((n,i)=>`<span class="${i===pi?'on':''}${i===3?' def':''}" style="left:${i/7*100}%">${n}</span>`).join('')}</div>${presetChgHTML(N)}${lookHTML()}${loadHTML()}</div>
     ${gStep(2,'Ulkoasu','miltä maailma näyttää')}${megaHTML()}${mgmSecHTML(mgmSecs()[0])}<div class="setGrid setTop">${animRow()}</div>
     ${gStep(3,'Sujuvuus','mitä peli tekee, jos se nykii')}${smoHTML()}${mgmLvl()?mgOptHTML():''}<div class="setGrid setTop">${fpsRow()}</div>
     ${gStepFold(4,'Säädä itse','tarkkuus, näkyvyys, varjot ja ruoho','main',`<p class="note">Vasen on aina kevyin, oikea hienoin. Viiva radalla on laadun ${PRESET_N[pi]} arvo.</p><div class="setGrid setMain">${gfxMainRows()}</div>${pfLegend()}
     <button type="button" class="mgLink" id="bFine"><b>Tarkat säädöt</b><span>vesi, valo, varjot, hiukkaset, Gigan osat ja muut yksityiskohdat</span><i class="mgArr"></i></button>`+gfxReset)}
     <p class="note setAuto">Muutokset tulevat voimaan heti ja tallentuvat itsestään.</p>`;}finally{SPN=null;}
-    bindSet(SET_TOP);foldBind(body);stepBind();smoBind(body);megaBind(body);gfxOver();$('#bPageReset').onclick=()=>resetPage('gfx');$('#bFine').onclick=()=>openSettings('xgfx');if($('#bPreBack'))$('#bPreBack').onclick=()=>{applyPreset(pi);renderSettings();};
-    bindSld('sPreset',i=>{loadPeek(PRESETS[i]);$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';$('#presetD').textContent=presetTxt(i);pvTheme(i);},i=>{applyPreset(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
+    bindSet(SET_TOP);foldBind(body);stepBind();smoBind(body);megaBind(body);gfxOver();$('#bPageReset').onclick=()=>resetPage('gfx');$('#bFine').onclick=()=>openSettings('xgfx');if($('#bPreBack'))$('#bPreBack').onclick=()=>{presetPick(pi);renderSettings();};if($('#bLookBack'))$('#bLookBack').onclick=()=>{lookBack();renderSettings();};
+    bindSld('sPreset',i=>{loadPeek(PRESETS[i]);$('#presetName').textContent=PRESET_N[i];$('#presetName').className='';$('#presetD').textContent=presetTxt(i);pvTheme(i);},i=>{presetPick(i);renderSettings();if(+i===7)mSnd('esiasetus','ultra');});pvFxStart();
   }else if(setTab==='xgfx'){
     /* v4.81 TARKAT SÄÄDÖT: kaikki muut grafiikan rivit osioissa. v2.20: SET_PAGES.xgfx = raskaat lisät, jotka ovat pois kaikissa esiasetuksissa. Violetti = vaativa, punainen = raskain. */
     SPN=presetNear();try{body.innerHTML=`<div class="subH"><button type="button" class="btn" id="bFineBack">‹ Grafiikka</button><b>Tarkat säädöt</b><span class="note">Näitä ei tarvitse säätää: Laatu valitsee ne puolestasi.</span></div>
