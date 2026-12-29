@@ -2269,3 +2269,10 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** uuden maailman kartalla oli heti oransseja merkkejä pilvien päällä.
 - **Syy:** leirien sängyt ovat tavallisia rakennusosia, ja kartta merkitsi kaikki sängyt ja työpenkit tutkimisesta välittämättä.
 - **Korjaus:** `mapMarkers` (ui.js) piirtää sängyn ja työpenkin vain tutkitulla alueella (`isExplored`). Oma sänky näkyy aina, koska pelaaja on käynyt sen luona.
+
+## 381. Moninpelissä herääminen katkesi, kun kuva pätkähti (v4.91)
+- **Oire:** hahmo hyppäsi kesken heräämisen seisomaan, eivätkä muut välttämättä nähneet nousua lainkaan. Näkyi hitaalla koneella ja puhelimella juuri uudelleen syntyessä.
+- **Syy:** kun ruutua ei piirretä puoleen sekuntiin, moninpelin ajastin (`netBgStep`) olettaa pelin olevan taustalla ja lopetti heräämisen heti. Sama ajastin käy myös näkyvissä olevassa pelissä, joka vain pätkii.
+- **Korjaus:** `wakeBg` (gestures.js): heti loppu vain, kun sivu on oikeasti piilossa (`document.hidden`). Muuten nousun kello etenee pätkän verran ja animaatio jatkuu.
+- **Opetus:** `netBgStep` ei tarkoita, että peli on taustalla. Tarkista `document.hidden`, jos jokin pitää keskeyttää.
+- **Testi:** `kohtaustesti.mjs` osa 3 mittaa vieraan oman nousun keston ja sen, milloin nousu loppuu isännän näkymässä.

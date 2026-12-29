@@ -1264,7 +1264,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Paneelit** (`js/panels.js`): **sääntö:** pitkä ohje aina suljettuun *Ohjeet*-kohtaan (`hlpFold`), sama syy sanotaan kerran eikä joka rivillä, seuraava askel näkyvissä ja loput avattavissa.
   - Reppu: *Käytössä nyt* tyhjällä tietoalueella. Rakennus: kuva jokaisesta osasta (`pthFill`, yksi kuva per ruutu, välimuisti), työpenkin puute kerran. Taso (J): nykyinen ja kolme seuraavaa tavoitetta, viisi lähintä saavutusta, kolme seuraavaa tasoa. Uuni, pata, kalastajan pöytä ja arkku: vähemmän tekstiä.
   - Muu näyttö väistyy paneelin takaa (`pnlSync`, body `pnl`).
-- **Korjatut viat:** KORJAUKSET 372–380.
+- **Korjatut viat:** KORJAUKSET 372–381.
 - **Uudet testit:** `introtesti.mjs` (3 osaa), `valikkotesti.mjs` (9 osaa: jokainen näkymä 7 näytöllä, painallukset hiirellä ja sormella), `puhelintesti.mjs` (4 osaa: sauva, katse, jokainen nappi, kolme sormea yhtä aikaa, taustalle meno, ruudun kääntö) ja `vakaustesti.mjs` (4 osaa: satunnainen pelaaja yksin ja kahdestaan, uusi maailma kesken yhteispelin).
 
 ### v4.90 = m0.48 (28.12.) – Käyttäjän palaute: herääminen, hanki, eläimet, taistelu, asetukset, soihtu
