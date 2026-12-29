@@ -36,7 +36,7 @@ function seaTick(dt){const w=seaWant(),out=!P.inDun&&started;
   if(off){if(!sum){SEA.on=false;SEA.ice=SEA.fl=0;}return;}
   /* vuodenajan vaihtuessa lyhyt ilmoitus ja ääni */
   /* v4.89 avain = vaihtumisen järjestysnumero: ilmoitus täsmälleen kerran. Unen, kuoleman tai valikon aikana se odottaa, eikä moninpelin kellon pieni korjaus taaksepäin toista sitä */
-  if(SEA.dev==null){const key=Math.floor(d/SEA_L)+(T.u>0?.5:0),K=SEA.key;if(K===null||key<K-.5||key>K&&!T.u)SEA.key=key;else if(key>K&&state==='play'&&!P.dead&&!NEND.in){SEA.key=key;msg(['Syksy saapuu saarelle.','Ensilumi leijailee saarelle.','Kevät saapuu, lumi sulaa.','Kesä saapuu saarelle.'][T.i]);const s=['syksy',null,'kevat',null][T.i];if(s)introSnd(s,{v:.6});}}}
+  if(SEA.dev==null){const key=Math.floor(d/SEA_L)+(T.u>0?.5:0),K=SEA.key;if(K===null||key<K-.5||key>K&&!T.u)SEA.key=key;else if(key>K&&state==='play'&&!P.dead&&!NEND.in){SEA.key=key;msgA(['Syksy saapuu saarelle.','Ensilumi leijailee saarelle.','Kevät saapuu, lumi sulaa.','Kesä saapuu saarelle.'][T.i],'',{bg:1,ttl:1e9,ok:()=>SEA.key===key});const s=['syksy',null,'kevat',null][T.i];if(s)introSnd(s,{v:.6});}}}
 /* talvella hahmo hieroo välillä käsiään ulkona (gestures.js gesCold): vain ele, ei kylmyyttä */
 const seaCold=()=>SEA.ice>.6&&!P.dead&&!P.inDun&&!shelterCache&&!P.swim&&!fireCache&&!(HOME.lvl===2&&HOME.inside);
 const seaTxt=()=>{const T=seaAt(seaDay(),{}),n=Math.ceil(T.left);return T.u>0?`${SEA_N[T.i].toLowerCase()} vaihtuu: ${SEA_N[(T.i+1)%4].toLowerCase()}`:`nyt ${SEA_N[T.i].toLowerCase()}, vielä ${n} ${n===1?'päivä':'päivää'}`;};

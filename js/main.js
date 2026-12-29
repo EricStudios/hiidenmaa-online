@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.91';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.92';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -176,7 +176,7 @@ function musicTick(){const M=window.__mus;if(!M||!M.set)return;const now=perform
   if(started&&(state==='play'||state==='ui')&&M.uw){const uw=musUwTick(dt);M.uw(uw);if(uw){jbGameStop(M);if(c==='tauko')M.set(musicCtx(dt));return;}}   // v4.19 veden alla musiikki tauolla
   if(started&&(state==='play'||state==='ui')){jbGameStop(M);M.set(musicCtx(dt));if(M.kick)musKickTick(M,dt);if(M.endSoon)musFitTick(M,dt);return;}
   if(c==='tauko'&&state!=='paused')M.set(null);}
-function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
+function startPlay(){if(window.__mus)window.__mus.stop();if(typeof menuClear==='function')menuClear();if(typeof mbgShow==='function'&&MBG.cv)mbgShow(false);setTimeout(()=>{if(typeof applyHudMode==='function')applyHudMode();},50);{const f=$('#menuFade');if(f)f.style.opacity=0;}fig.g.visible=true;started=true;ntEvent();{const h=$('#pcHint');if(h&&!h.hidden){h.classList.add('fade');setTimeout(()=>h.hidden=true,1600);}}state='play';$('#menu').hidden=true;$('#hud').hidden=false;requestLock();invDirty=true;}
 function pauseGame(){if(state!=='play'||openPanel||P.dead||ENDG.lock)return;try{ptSave();}catch(e){}if(typeof tipDismiss==='function')tipDismiss();QUIT.saved=false;state='paused';if(typeof NET!=='undefined'&&NET.mode==='host')pauseRun=true;   /* v4.51 käyttäjä: moninpelissä isännän valikko aukeaa aina Käynnissä-tilassa – tauko vasta Tila-napista (pysähtyy kaikilla) */pause3dDirty=true;pausedAt=performance.now();$('#menu').hidden=false;$('#settings').hidden=true;setMenuView('main');if(typeof logoRandom==='function')logoRandom();/* v1.48: uusi logoteema joka valikkokäynnillä */$('#hud').hidden=true;refreshMenu();mouseL=mouseR=false;P.drawing=false;}
 addEventListener('beforeunload',e=>{if(started&&!flags.won&&!reloading&&!QUIT.closing){   /* v4.23 Poistu-napin sulku: tallennettu jo, ei kyselyä (muuten selain estää/kysyy window.close():ssa) */ e.preventDefault();e.returnValue='';}});
 // Maailma rakennetaan skriptien latautuessa, joten kartan vaihto = sivun uudelleenlataus.
@@ -213,7 +213,7 @@ $('#bSave').onclick=()=>{const ok=saveGame(true);if(ok)QUIT.saved=true;refreshMe
 $('#bMenuToggle').onclick=()=>{if(!$('#settings').hidden){$('#settings').hidden=true;return;}openSettings(setTab);};
 $('#bSetClose').onclick=()=>{$('#settings').hidden=true;};
 $('#bRespawn').onclick=respawn;
-$('#bWinCont').onclick=()=>{$('#winS').hidden=true;$('#hud').hidden=false;state='play';requestLock();};
+$('#bWinCont').onclick=()=>{$('#winS').hidden=true;$('#hud').hidden=false;state='play';requestLock();ntEvent();};   /* v4.92 voittoruudun jälkeen hetki rauhaa ennen muita ilmoituksia */
 refreshMenu();scrollHints($("#menu"));
 // Kartanvaihdon jälkeinen jatko: aloita uusi peli tai lataa tallennus automaattisesti.
 (function(){let p=null,d=null;try{p=sessionStorage.getItem('hmo_pending');d=sessionStorage.getItem('hmo_data');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_data');}catch(e){}
@@ -428,12 +428,13 @@ addEventListener('touchstart',()=>{if(state==='intro'&&introCanSkip())endIntro()
 function perfApply(){try{const r=JSON.parse(localStorage.getItem('hmo_perf')||'null');if(!r||!r.pend)return;if(SET.noAuto){r.pend=0;localStorage.setItem('hmo_perf',JSON.stringify(r));return;}   /* v2.65 noAuto: testin esiasetusta ei oteta käyttöön */applyPreset(clamp(r.idx|0,0,7));r.pend=0;localStorage.setItem('hmo_perf',JSON.stringify(r));}catch(e){}}
 /* ---------------- MAIN LOOP ---------------- */
 let last=performance.now(),slowT=0,saveT=0,lightT=0,menuA=0;
+function dayMsg(){const n=dayN;msgA(`Päivä ${n}`,'',{bg:1,ttl:45,ok:()=>dayN===n});}   /* v4.92 (notices.js) */
 function update(dt){
   if(typeof TUT!=='undefined'&&TUT.hold){tutHoldUpdate(dt);return;}   // v2.71 opastus: peli seis omalla tilallaan (ei DEV freeze)
   // v1.92 DEV: freeze = maailma seis (vain pelaaja, kamera ja käyttöliittymä päivittyvät), lockTW = kello ja sää pysyvät
   const fz=devOn('freeze'),lkT=fz||devOn('lockTW');
   const td=dt*timeSpd();   // v2.93 pelin ajan nopeus
-  playTime+=dt;if(!lkT){dayT+=td/DAY_LEN;if(dayT>=1){dayT-=1;dayN++;msg(`Päivä ${dayN}`);}}
+  playTime+=dt;if(!lkT){dayT+=td/DAY_LEN;if(dayT>=1){dayT-=1;dayN++;dayMsg();}}
   const wasNight=isNight();
   updatePlayer(dt);updateEffects(dt);updateDungeons(dt);updateStory(dt);oddTick(dt);   /* v3.89 Hiiden koetukset */
   if(!fz){updateMobs(dt);creTick(dt);updateProjs(dt);updateDrops(dt);updateFx(dt);updateStations(td);doorTick(dt);spawner(dt);survival(td);resinTick(dt,td);fishTick(dt);tkTick(dt);farmAimTick(dt);}   /* v3.06 onkiminen (fish.js) */

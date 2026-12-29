@@ -58,7 +58,7 @@ function endManDur(k,d){try{const m=window.__mus&&window.__mus._bs&&window.__mus
 /* ---------------- käynnistys ---------------- */
 function endFonts(){try{if(document.fonts&&document.fonts.load){document.fonts.load('500 14px "EB Garamond"');document.fonts.load('800 16px "Cinzel"');document.fonts.load('600 10px "Cinzel"');}}catch(e){}}   // v3.61 fontit ladataan ennen tekstejä (ei vaihtoa kesken rullauksen)
 function endBegin(m){if(END.ph)return;endFonts();END.skip=!!flags.won;if(typeof cycFlowerReset==='function')cycFlowerReset();END.ph=1;   /* v3.89 uudet kierrokset: lopputekstit ohitettavissa */END.t=0;END.healT=-1;END.seen=false;END.tv=0;END.peace=false;END.prev=false;END.saved=false;END.post=null;
-  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];END.tl=null;END.wx=null;END.tlOn=false;END.bm=m||null;
+  ENDG.god=1;ENDG.lock=1;ENDG.noSave=1;ENDG.mute=1;ENDG.q=[];ntToEnd();END.tl=null;END.wx=null;END.tlOn=false;END.bm=m||null;
   if(typeof weather!=='undefined'){weather.cur='selkea';weather.until=playTime+240+Math.random()*120;}   // v3.70 käyttäjä: kuolema → selkeä sää heti
   if(openPanel)closePanels(true);if(typeof tipDismiss==='function')tipDismiss();P.hp=Math.max(P.hp,1);
   // v3.64 voittokappale käynnistyy aina (ennen vain jos pomopalkki oli ehtinyt rekisteröidä pomon – nopea kaato jätti kappaleen soimatta, KORJAUKSET 132)
@@ -113,8 +113,8 @@ function endTick(raw){const dt=Math.min(.1,raw||0);healTick(dt);shotTick(dt);
 
 // voittoruudun jälkeen: jonon ilmoitukset ja muistutus keräämättömistä saaliista (10 s pelin jatkuttua)
 function endPostTick(dt){const Q=END.post;if(!Q||state!=='play'||!$('#winS').hidden)return;Q.t+=dt;
-  if(!Q.q&&Q.t>=1.5){Q.q=true;ENDG.q.splice(0).forEach(([t,c],i)=>setTimeout(()=>msg(t,c),i*1200));}
-  if(Q.t>=END_T.remind){END.post=null;if(drops.some(d=>d.endL))msg('Kalmanvartijan saaliit ovat yhä keräämättä Kalmankehällä.','loot');}}
+  if(!Q.q&&Q.t>=1.5){Q.q=true;for(const [t,c] of ENDG.q.splice(0))msgA(t,c);}   /* v4.92 vuorotellen ja vasta hetken kuluttua (notices.js) */
+  if(Q.t>=END_T.remind){END.post=null;if(drops.some(d=>d.endL))msgA('Kalmanvartijan saaliit ovat yhä keräämättä Kalmankehällä.','loot');}}
 
 function endAutoSave(){flags.won=1;if(typeof jbWon==='function')jbWon();   /* v4.00 musiikkilista avautuu kaikille maailmoille */flags.endPend=1;if(END.healT>=0)flags.moorHeal=1;ENDG.noSave=0;try{saveGame(true);}catch(e){console.error(e);}ENDG.noSave=1;}
 

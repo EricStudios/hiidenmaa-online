@@ -29,11 +29,12 @@ const WEATHERS={
 const WMSG={sade:'Alkaa sataa.',tihku:'Alkaa tihuttaa.',myrsky:'Myrsky nousee!',lumi:'Alkaa sataa lunta.',sumu:'Sumu nousee.',tuuli:'Tuuli yltyy.'};
 let snowK=0;
 function highGround(){return !P.inDun&&(P.pos.y>20||biomeHere(P.pos.x,P.pos.z)==='mountain');}
+function wxMsg(w){msgA(WMSG[w],'',{bg:1,ttl:45,ok:()=>weather.cur===w&&!P.inDun});}   /* v4.92 sää vaihtui: ilmoitus vain, jos sää on yhä sama (notices.js) */
 function updateWeather(){if(playTime<weather.until)return;const r=Math.random(),prev=weather.cur;
   let w=r<.34?'selkea':r<.54?'pilvi':r<.64?'tuuli':r<.74?'tihku':r<.86?'sade':r<.92?'myrsky':'sumu';
   if(highGround()&&(w==='sade'||w==='tihku'||w==='myrsky'))w='lumi';
   weather.cur=w;weather.until=playTime+(w==='myrsky'?90+Math.random()*90:150+Math.random()*180);
-  if(w!==prev&&!P.inDun&&WMSG[w])msg(WMSG[w]);}
+  if(w!==prev&&!P.inDun&&WMSG[w])wxMsg(w);}
 const cSkyDay=new THREE.Color(0x87a9c2),cSkyDusk=new THREE.Color(0xc98a64),cSkyNight=new THREE.Color(0x070b14),cGrey=new THREE.Color(0x7d858c),cFlash=new THREE.Color(0xe8f0ff),cTmp=new THREE.Color(),cSun=new THREE.Color(),cSunLow=new THREE.Color(0xffa060);
 /* v2.42: toteutus vaihtui – ks. hmLift (render.js); alla alkuperäinen kuvaus. v2.33: avoimet biomit (niitty, ranta, nummi, tunturi, rakka, vuori, huiput, suo, meri): varjot 40 % vaaleammat. Osa auringosta siirtyy
    aurinkoväriseksi tasaiseksi valoksi (shAmb), joten valaistu maa pysyy yhtä kirkkaana. Metsissä (koivu, korpi, kangas, aarni) ennallaan. Häivytys hidas. */
@@ -374,8 +375,8 @@ function homeTick(dt){const H=HOME;H.chk-=dt;
     if(ok||H.miss>=2||!H.inside){H.inside=ok;H.doorOpen=ok&&door;H.dist=closed;H.heatNow=ok&&homeHeat(closed);}}
   if(H.inside){H.doorT=H.doorOpen?H.doorT+dt:0;const active=!H.doorOpen||H.doorT<20;H.grey=!active;
     if(H.heatNow&&active){H.heatT+=dt;H.heatOff=0;}else{H.heatOff+=dt;if(H.heatOff>=30)H.heatT=0;}
-    const lvl=active?(H.heatT>=5&&H.heatOff<30?2:1):0;if(lvl&&H.lvl!==lvl)msg(lvl===2?'Lämmin koti: talo on suljettu ja lämmönlähde palaa.':'Mukava lämpötila: talo on suljettu.','loot');
-    if(!active&&H.lvl&&!H.greyMsg){H.greyMsg=1;msg('Ovesi on auki – kodin lämpö karkaa. Sulje ovi.','warn');}if(active)H.greyMsg=0;
+    const lvl=active?(H.heatT>=5&&H.heatOff<30?2:1):0;if(lvl&&H.lvl!==lvl)msgA(lvl===2?'Lämmin koti: talo on suljettu ja lämmönlähde palaa.':'Mukava lämpötila: talo on suljettu.','loot',{bg:1,ok:()=>H.inside&&H.lvl===lvl});
+    if(!active&&H.lvl&&!H.greyMsg){H.greyMsg=1;msgA('Ovesi on auki – kodin lämpö karkaa. Sulje ovi.','warn',{bg:1,ok:()=>!!H.greyMsg});}if(active)H.greyMsg=0;
     H.lvl=lvl;H.k=1;if(lvl){H.linger=20;H.lvlL=lvl;}H.lastLvl=lvl||H.lastLvl;}
   else{H.grey=false;H.doorT=0;H.heatOff+=dt;if(H.linger>0){H.linger=Math.max(0,H.linger-dt);H.lvl=H.lvlL;H.k=H.linger/20;if(H.linger<=0)H.lvl=0;}else{H.lvl=0;H.k=1;}if(H.linger<=0){H.heatOff=99;H.heatT=0;}}}   // v2.83: lämpölaskuri säilyy hiipumisen ajan (lyhyt katkos ei nollaa 5 s:n odotusta)
 function homeHealRate(){return HOME.lvl===2?1*HOME.k:HOME.lvl===1?.5*HOME.k:0;}
@@ -393,7 +394,7 @@ function survival(dt){if(P.buffs.vihainen&&P._stP!=null&&P.stam<P._stP)P.stam=Ma
   const snowing=wSnow>.5&&P.pos.y>10&&!P.inDun&&!shelterCache;
   const cold=!fireCache&&!warmHome&&((P.wetT>0)||!!P.buffs.kylmavesi||snowing||(isNight()&&!P.inDun&&!(armor&&ITEMS[armor.id].warm)&&!shelterCache));
   P.cold=cold;
-  if(fireCache&&shelterCache){P.restT+=dt;if(P.restT>12&&!P.buffs.levannyt){P.buffs.levannyt=360;flags.rested=1;msg('Olet levännyt. Kestävyys palautuu nopeammin.','loot');}}else P.restT=0;
+  if(fireCache&&shelterCache){P.restT+=dt;if(P.restT>12&&!P.buffs.levannyt){P.buffs.levannyt=360;flags.rested=1;msgA('Olet levännyt. Kestävyys palautuu nopeammin.','loot',{bg:1,ok:()=>P.buffs.levannyt>0});}}else P.restT=0;
   for(const k in P.buffs){P.buffs[k]-=dt*(k==='vatsakipu'&&P.vatsaFast?5:1);if(P.buffs[k]<=0){delete P.buffs[k];if(k==='vatsakipu')P.vatsaFast=false;}}   // v2.91 vesikulho: vatsakipu 5× nopeammin
   calcFx();
   P.crampT-=dt;if(P.buffs.vatsakipu&&P.crampT<=0){P.crampT=8+Math.random()*6;plSnd('keho','mahakipu');P.stam=Math.max(0,P.stam-12);P.stamDelay=Math.max(P.stamDelay,1);floatText('Auts!',P.pos.x,P.pos.y+2,P.pos.z,'#c9a66b');}

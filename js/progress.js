@@ -29,10 +29,10 @@ const LVL_REW={2:{w:10},3:{hp:10,w:8},4:{stam:5},5:{hp:10},8:{stam:5},10:{hp:15}
 const lvlRew=L=>L<2||L>LVL_REW_MAX?{}:LVL_REW[L]||{w:LVL_W};   // v3.16 tason 30 jälkeen ei palkintoja
 function lvlBon(L){const o={hp:0,stam:0,w:0};for(let i=2;i<=Math.min(LVL_REW_MAX,L||playerLevel());i++){const r=lvlRew(i);for(const k in r)o[k]+=r[k];}return o;}
 function addXp(n,why){if(!n||P.dead)return;fixFlags();const b=playerLevel(),h0=maxHp();flags.xp+=n;const a=playerLevel();if(maxHp()>h0)P.hp+=maxHp()-h0;   /* v1.20: terveyslisä heti */
-  if(n>=10&&why)msg(`+${n} XP · ${why}`,'xp');
-  if(a>b){if(typeof gfiLevel==='function')gfiLevel();sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');
-    for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msg(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
-    for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msg(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
+  if(n>=10&&why)msgA(`+${n} XP · ${why}`,'xp',{xp:n});   /* v4.92 ison hetken jälkeen vasta viiveellä (notices.js) */
+  if(a>b){if(typeof gfiLevel==='function')gfiLevel();sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msgA(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msgA(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msgA(`Uusia ohjeita: ${un.join(', ')}`,'loot');
+    for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msgA(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
+    for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msgA(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
     if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}}
 function xpFirst(key,n,why){fixFlags();if(flags.first[key])return;flags.first[key]=1;addXp(n,why);}
 const recipeOpen=r=>!r.lvl||playerLevel()>=r.lvl;
@@ -77,7 +77,7 @@ function recalcMaxW(){MAXW=W_BASE+W_PACK*P.packLv+BON.w+lvlBon().w;}   // v2.70 
 function recalcBon(){fixFlags();BON.hp=BON.stam=BON.w=BON.spd=0;for(const a of ACH)if(flags.ach[a.id])for(const k in a.b)BON[k]+=a.b[k];recalcMaxW();}
 const bonText=b=>Object.entries(b).map(([k,v])=>({hp:`+${v} enimmäisterveys`,stam:`+${v} enimmäiskestävyys`,w:`+${v} kantokyky`,spd:`+${v} % nopeus`}[k])).join(', ')||'kunniamaininta';   // v3.15 kalakirjan saavutukset ilman bonusta
 function checkAch(){fixFlags();let any=false;
-  for(const a of ACH){if(flags.ach[a.id])continue;const [c,m]=a.pr();if(c>=m){flags.ach[a.id]=1;any=true;msg(`Saavutus: ${a.n} (${bonText(a.b)})`,'loot');addXp(50,'saavutus');sfx('craft');}}
+  for(const a of ACH){if(flags.ach[a.id])continue;const [c,m]=a.pr();if(c>=m){flags.ach[a.id]=1;any=true;msgA(`Saavutus: ${a.n} (${bonText(a.b)})`,'loot');addXp(50,'saavutus');sfx('craft');}}
   if(any)recalcBon();}
 
 /* ---------------- TAVOITTEET ---------------- */
@@ -138,7 +138,7 @@ function migrateProgress(){fixFlags();
   xpMigrate();recalcBon();}
 let goalShown=-1;
 function updateGoals(){fixFlags();
-  while(flags.goal<GOALS.length-1&&GOALS[flags.goal].ok()){const g=GOALS[flags.goal];flags.goal++;msg('Tavoite saavutettu!','loot');sfx('craft');addXp(g.xp,g.t);}
+  while(flags.goal<GOALS.length-1&&GOALS[flags.goal].ok()){const g=GOALS[flags.goal];flags.goal++;msgA('Tavoite saavutettu!','loot');sfx('craft');addXp(g.xp,g.t);}
   checkAch();
   if(goalShown!==flags.goal){goalShown=flags.goal;const g=GOALS[flags.goal];$('#goalT').textContent=g.t;$('#goalD').textContent=g.d;if(g.id==='routa')flags.disc.portal1=1;if(g.id==='vartija')flags.disc.circle=1;}}
 
@@ -171,9 +171,9 @@ const ODDQ=[
 ];
 const ODD_BY=Object.fromEntries(ODDQ.map(q=>[q.id,q])),ODD_T={x:0,z:0,yaw:0,top:null,init:0};
 const gameDay=()=>dayN+dayT,oddOn=()=>!!(flags.odq&&flags.odq.on),oddDoneN=()=>oddOn()?ODDQ.filter(q=>flags.odq.d[q.id]).length:0;
-function oddUnlock(){flags.odq={on:1,c:{},d:{},s:{}};msg('Hiiden koetukset paljastuivat: 20 outoa tehtävää (J).','quest');sfx('craft');}
+function oddUnlock(){flags.odq={on:1,c:{},d:{},s:{}};msgA('Hiiden koetukset paljastuivat: 20 outoa tehtävää (J).','quest');sfx('craft');}
 function oddCheck(id){const Q=flags.odq,q=ODD_BY[id];if(Q.d[id]||(Q.c[id]||0)<q.m)return;Q.d[id]=1;Q.c[id]=q.m;
-  msg(`Hiiden koetus: ${q.n}! (+${q.xp} XP)`,'quest');sfx('craft');addXp(q.xp,'Hiiden koetus');if(oddDoneN()===ODDQ.length)msg('Kaikki Hiiden koetukset suoritettu!','loot');}
+  msgA(`Hiiden koetus: ${q.n}! (+${q.xp} XP)`,'quest');sfx('craft');addXp(q.xp,'Hiiden koetus');if(oddDoneN()===ODDQ.length)msgA('Kaikki Hiiden koetukset suoritettu!','loot');}
 function oddAdd(id,n=1){if(!oddOn()||flags.odq.d[id]||!(n>0))return;const c=flags.odq.c;c[id]=(c[id]||0)+n;oddCheck(id);}
 function oddBest(id,v){if(!oddOn()||flags.odq.d[id])return;const c=flags.odq.c;if(v>(c[id]||0)){c[id]=v;oddCheck(id);}}
 function oddEv(k,a){if(!oddOn())return;const S=flags.odq.s;

@@ -120,7 +120,7 @@ flags.tips=flags.tips||{};const el=tipEl();
   TUT.tipCd-=dt;if(TUT.tipCd>0)return;TUT.tipCd=.5;
   const G=tipSeenG();for(const T of TIPS){if(flags.tips[T.id])continue;if(G[T.id]&&!flags.tipsRe){flags.tips[T.id]=1;continue;}let ok=false;try{ok=T.c();}catch(e){}if(!ok)continue;
     /* v4.91 alueen nimi ja vinkki eivät tule päällekkäin: tavallinen vinkki odottaa, kiireellinen näkyy nimen alla (KORJAUKSET 378) */
-    if(zoneBusy&&!TIP_NOW.test(T.id))return;el.classList.toggle('lo',zoneBusy);flags.tips[T.id]=1;tipSeenSet(T.id);
+    if((zoneBusy||ntHold())&&!TIP_NOW.test(T.id))continue;   /* v4.92 myös ison hetken yli (notices.js); kiireellinen vinkki ei jää tavallisen taakse */el.classList.toggle('lo',zoneBusy);flags.tips[T.id]=1;tipSeenSet(T.id);
     const html=T.d();el.querySelector('.tipD').innerHTML=html;el.classList.add('on');TUT.tipT=tipReadT(html);TUT.tipCur=T;TUT.tipCd=6;if(typeof mSnd==='function')mSnd('napit','hover');return;}}
 /* v3.07 käyttäjä: vinkki näkyy lukemiseen riittävän ajan (TIP_BASE + sanat × TIP_WORD, rajat TIP_MIN–TIP_MAX; ennen aina 10 s) ja katoaa TIP_USED_T:ssa,
    kun pelaaja tekee vinkin neuvon (TIPS[].u). Vinkit näkyvät vain uusille pelaajille / opastuksen kanssa (tipSeenG, flags.tipsRe – ennallaan). */

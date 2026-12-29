@@ -2276,3 +2276,16 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Korjaus:** `wakeBg` (gestures.js): heti loppu vain, kun sivu on oikeasti piilossa (`document.hidden`). Muuten nousun kello etenee pätkän verran ja animaatio jatkuu.
 - **Opetus:** `netBgStep` ei tarkoita, että peli on taustalla. Tarkista `document.hidden`, jos jokin pitää keskeyttää.
 - **Testi:** `kohtaustesti.mjs` osa 3 mittaa vieraan oman nousun keston ja sen, milloin nousu loppuu isännän näkymässä.
+
+## 382. Moninpelissä pomon heräämiskarjaisu tuli vieraalle kahdesti tai ei lainkaan (v4.92)
+- **Oire:** vieras sai ilmoituksen "Jäätär herää!" ja karjaisun kahdesti noin kahden sekunnin välein. Kalmanvartijan karjaisu ja ilmoitus saattoivat puuttua kokonaan.
+- **Syy:** nukella oli sama merkki `m.woke` sekä isännän tiedolle (`ex.w`) että omalle animaatiolle. Jos isännän tieto ehti ensin, oma karjaisu jäi pois. Ulottuvuuspomolla karjaisu lisäksi pakotettiin uudelleen nousun lopussa.
+- **Korjaus:** nukella oma merkki `m.nHow` ja yksi funktio `nbHowl` (netboss.js): karjaisu täsmälleen kerran nousua kohti, nollaus vasta kun pomo nukkuu. Jos vieraan kuva pätkii ja nousun loppu jää väliin, karjaisu tulee heti taistelun alkaessa, kunhan vieras näki pomon nukkuvan tai nousevan.
+- **Opetus:** verkosta tuleva tila ja oma "jo näytetty" -merkki pidetään erillään.
+- **Testi:** tarkistusrivi v4.92 (tieto ennen ja jälkeen animaation, molemmat pomolajit) ja `ilmoitustesti.mjs` osa 3.
+
+## 383. Tarkistuksen satunnaiset kaatumiset: kalaton rantaruutu ja päälle jäänyt kuolemattomuus (v4.92)
+- **Oire:** `tarkistus.mjs` kaatui harvoin riveillä "v3.06 iso päivitys" (`null … 'type'`) ja "v2.25 karhu" (osuma 0). Uusi ajo meni läpi.
+- **Syy:** testin arpoma heitto osui matalaan ruutuun, jossa ei ole kalavettä (`wbAt` = null), ja testi pakotti silti tärpin. `fishActivity(null)` kaatui, ja testin asettama `P.invul` jäi päälle, joten karhun isku ei vahingoittanut.
+- **Korjaus:** `fishWaitPlan` kestää kalattoman veden (ei tärppiä, kuten heitossa jo ennestään). Testi arpoo uuden paikan ja nollaa `P.invul`in aina `finally`-lohkossa.
+- **Sääntö:** satunnainen kaatuminen on aina selvitettävä. Ajo tulostaa nyt siemenen: `SIEMEN=<luku>` toistaa saman arvonnan.

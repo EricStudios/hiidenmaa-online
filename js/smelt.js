@@ -33,7 +33,7 @@ function smUnits(s){const it=SM_ITEMS[s.id];return Math.floor(s.n/(it.per||1));}
 function smEta(p){const D=p.data;let t=0;D.q.forEach((s,i)=>{if(!s)return;t+=smUnits(s)*SM_ITEMS[s.id].t;});const f=smFront(D);if(f)t-=Math.min(D.prog,SM_ITEMS[f.id].t);
   return {work:Math.max(0,t),heat:(1-D.heat)*SM_HEAT_T};}
 function smTick(p,dt){const D=p.data;if(!D.q)smInit(p);const burn=smBurning(p);
-  if(burn){D.fuel=Math.max(0,D.fuel-dt);D.heat=Math.min(1,D.heat+dt/SM_HEAT_T*(D.coal>0?SM_COAL_K:1));D.coal=Math.max(0,Math.min(D.fuel,(D.coal||0)-dt));if(D.fuel<=0){D.lit=false;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<30*30)msg('Sulatusuunin polttoaine loppui – uuni jäähtyy.','warn');}}
+  if(burn){D.fuel=Math.max(0,D.fuel-dt);D.heat=Math.min(1,D.heat+dt/SM_HEAT_T*(D.coal>0?SM_COAL_K:1));D.coal=Math.max(0,Math.min(D.fuel,(D.coal||0)-dt));if(D.fuel<=0){D.lit=false;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<30*30)msgA('Sulatusuunin polttoaine loppui – uuni jäähtyy.','warn',{bg:1});}}
   else D.heat=Math.max(0,D.heat-dt/SM_COOL_T);
   const f=smFront(D);
   if(f&&burn&&smHot(p)){const it=SM_ITEMS[f.id],per=it.per||1;if(f.n<per){D.rh+=f.id==='hiekka'?f.n:0;D.q[D.q.indexOf(f)]=null;smCompact(D);D.prog=0;}

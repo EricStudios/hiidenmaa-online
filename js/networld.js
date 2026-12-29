@@ -51,7 +51,7 @@ function nwDropRec(d,o,c){const m=d.mesh.position;return [d.nid,d.id,d.n,d.q||1,
 function netPieceApply(p,d,force){if(!d||typeof d!=='object'||!p||!p.data)return;const o=p.data,allow=Object.keys(pieceSaveData(p));
   if(bt(p.t)==='ovi'){const op=!!d.open,dir=d.dir===-1||d.dir===1?d.dir:(o.dir||1);if(op!==!!o.open){const far=dist2(p.x,p.z,P.pos.x,P.pos.z)>60*60;if(!setDoor(p,op,dir,far)&&force)setDoor(p,op,dir,true);}else o.dir=dir;return;}
   if(PIECES[p.t].store){const was=o.tz>0;o.items=nwItems(d.items);o.lv=PIECES[p.t].trash?0:clamp(d.lv|0,0,STORE_UP.length-1);
-    if(PIECES[p.t].trash){o.tz=isFinite(+d.tz)&&+d.tz>0?+d.tz:0;if(was&&!o.tz&&netGuest()&&!o.items.some(Boolean)&&dist2(p.x,p.z,P.pos.x,P.pos.z)<400)msg('Roskakori tyhjeni.','loot');}   /* v4.59 roskakori (trash.js) */
+    if(PIECES[p.t].trash){o.tz=isFinite(+d.tz)&&+d.tz>0?+d.tz:0;if(was&&!o.tz&&netGuest()&&!o.items.some(Boolean)&&dist2(p.x,p.z,P.pos.x,P.pos.z)<400)msgA('Roskakori tyhjeni.','loot',{bg:1});}   /* v4.59 roskakori (trash.js) */
    while(o.items.length<storeSlots(p))o.items.push(null);if(openPanel==='chest'&&curChest===p)renderChest();return;}
   for(const k of allow)if(k in d)o[k]=d[k];
   if((p.t==='pelto'||p.t==='kohopenkki')&&typeof fieldVis==='function')fieldVis(p);
@@ -137,7 +137,7 @@ function nwTkApply(d,snap){const T=+d.T;if(!isFinite(T)||T<0)return;const tc=NET
   if(d.lk||!(r>0))r=d.lk?0:base;
   const L=typeof NCO!=='undefined'&&NCO.lat&&NCO.lat.get(NET.id),q=L>0?Math.min(.2,L/2000):.02;
   tc.T=T;tc.T0=T;tc.hs=hs;tc.at=(hs+tc.off-q)*1000;tc.r=r;if(snap)nwTimeSet(T+r*(now*1000-tc.at)/1000);}
-function nwTimeSet(T){const n0=dayN;dayN=Math.floor(T);dayT=T-dayN;if(dayN>n0&&started)msg(`Päivä ${dayN}`);}
+function nwTimeSet(T){const n0=dayN;dayN=Math.floor(T);dayT=T-dayN;if(dayN>n0&&started)dayMsg();}
 function nwClockG(now){const tc=NETW.tc;if(tc.T==null||!started)return;const fr=Math.min(.5,Math.max(0,(now-(tc.last||now))/1000));tc.last=now;
   if(netFrozen()){tc.at=now;tc.hs=null;tc.hist=[];return;}   /* isännän tauko: ennuste ei kulje */
   const tgt=tc.T+tc.r*((now-tc.at)/1000),cur=dayN+dayT,e=tgt-cur,es=Math.abs(e)*DAY_LEN;NETW.terr=e*DAY_LEN;if(es<NW_T_DEAD)return;
@@ -268,7 +268,7 @@ function nwPieceAdd(r){const [k,t,x,y,z,rot,f,hp,d]=r;if(NETW.pm.has(k)||!PIECES
 function nwPieceDel(k){const p=NETW.pm.get(k);NETW.pm.delete(k);if(!p)return;if(NETW.mine&&NETW.mine.p===p){NETW.mine=null;if(openPanel)closePanels();}NETW.touch.delete(p);
   if(pieces.includes(p)){removePiece(p);burst(p.x,p.y+.5,p.z,0x8a5a32,8,3);}}
 function nwEnvApply(e){if(!e)return;if(e.sn===0)flags.snw=0;else if(Array.isArray(e.sn)&&e.sn.length===3&&nwFin(...e.sn)&&e.sn[2]>0&&e.sn[2]<=9)flags.snw=[e.sn[0],clamp(e.sn[1],0,1),e.sn[2]];NETW.ts=e.ts>0&&e.ts<=100?+e.ts:1;if(typeof e.dt==='number'){const T=isFinite(e.T)?+e.T:(e.dn|0)+e.dt;nwTkApply({T,ts:e.ts,lk:e.lk,hs:e.hs},!!e.j||NETW.tc.T==null);}
-  if(typeof e.w==='string'&&WEATHERS[e.w]&&weather.cur!==e.w){weather.cur=e.w;if(started&&!P.inDun&&WMSG[e.w])msg(WMSG[e.w]);}weather.until=playTime+1e6;   /* vieraan oma säänvaihto pois */
+  if(typeof e.w==='string'&&WEATHERS[e.w]&&weather.cur!==e.w){weather.cur=e.w;if(started&&!P.inDun&&WMSG[e.w])wxMsg(e.w);}weather.until=playTime+1e6;   /* vieraan oma säänvaihto pois */
   if(e.wd&&typeof e.wd==='object'&&typeof windState==='function'){const w=windState();for(const k of ['a','a0','ta','hold','turn','dur','spd','st','sT'])if(typeof e.wd[k]==='number'&&isFinite(e.wd[k]))w[k]=e.wd[k];}}
 /* vieras: maailman lataus tilannekuvasta (kutsutaan netWorldTickistä heti, kun loadData + startPlay ovat valmiit) */
 function netWorldLoad(w){nwFlPrime();NETW.pm.clear();NETW.dm.clear();NETW.touch.clear();NETW.mine=NETW.want=null;

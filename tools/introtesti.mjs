@@ -65,7 +65,7 @@ if(OSA.includes('3')){
   await p.evaluate(()=>{IV.el.currentTime=IV.el.duration-.5;});ok('puhelin: peli alkaa videon jälkeen',await inGame(p));
   await p.evaluate(()=>{state='play';intro=null;pauseGame();setMenuView('net');$('#netName').value='Testi';});await sl(300);await p.evaluate(()=>$('#bNetNew').scrollIntoView());await p.tap('#bNetNew');ok('puhelin: uusi moninpelimaailma avaa ikkunan (ei näppäimistöä itsestään)',await W(p,()=>WM.open==='new'&&document.activeElement!==$('#netNewName')));
   ok('puhelin: ikkuna mahtuu ruudulle',await p.evaluate(()=>{const r=document.querySelector('.wmBox').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth||JSON.stringify(r);}));
-  await p.tap('#bNetNewGo');ok('puhelin: toinen maailma → video',await playing(p));await sl(800);await p.touchscreen.tap(300,150);ok('puhelin: napautus ohittaa',await W(p,()=>!IV.on||IV.fin,null,1500));await p.waitForLoadState('load');await ready(p).catch(()=>{});
+  await sl(420);/* ikkunan suoja WM_GUARD 350 ms: robotti ei saa napauttaa ihmistä nopeammin */await p.tap('#bNetNewGo');ok('puhelin: toinen maailma → video',await playing(p));await sl(800);await p.touchscreen.tap(300,150);ok('puhelin: napautus ohittaa',await W(p,()=>!IV.on||IV.fin,null,1500));await p.waitForLoadState('load');await ready(p).catch(()=>{});
   ok('moninpelimaailma syntyy omalle listalleen ja huone odottaa avautumista',await inGame(p)&&await p.evaluate(()=>{const m=listMeta('mp');return !!m[0]&&curList==='mp'&&curSlot===0&&slotMeta().filter(Boolean).length===1||JSON.stringify(m);}));await p.context().close();
 }
 ok('ei konsolivirheitä',!er.length||er.slice(0,4).join(' | '));console.log(bad?'VIRHEITÄ: '+bad:'INTROTESTI OK');await b.close();process.exit(bad?1:0);

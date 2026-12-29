@@ -63,7 +63,7 @@ function stbBreak(){const [sc,mc]=STB_LOOK[STB.bio],x=STB.x,y=STB.y,z=STB.z;STB.
   if(dist2(P.pos.x,P.pos.z,x,z)<30*30)shake(.32);for(const q of STB.parts){const l=Math.hypot(q.p.x,q.p.z)||1;q.v.set(q.p.x/l*(2+Math.random()*2.4)+(Math.random()-.5)*1.5,2.6+Math.random()*2.6,q.p.z/l*(2+Math.random()*2.2)+(Math.random()-.5)*1.5);q.w.set((Math.random()-.5)*7,(Math.random()-.5)*5,(Math.random()-.5)*7);}
   if(typeof gaBurst==='function'&&typeof gp==='function'&&MEGA.lvl>=3)for(let i=0;i<34;i++){const a=_gfR()*TAU,v=1.5+_gfR()*4;gp({x:x+Math.cos(a),y:y+.3+_gfR()*.8,z:z+Math.sin(a),vx:Math.cos(a)*v,vy:.6+_gfR()*1.8,vz:Math.sin(a)*v,life:1.4+_gfR()*1.4,s:.5,s1:2.4,c:[.42,.38,.32],a:.24,dr:1.8,g:-.2});}}
 /* tapettu: jokainen mukana ollut (actions.js mobKillStats) */
-function stbKilled(m){if(!m.stoneB)return;if(!flags.sbK){flags.sbK=1;msg('Kivikarhu kaatui. Sen alla on jotain.','loot');}}
+function stbKilled(m){if(!m.stoneB)return;if(!flags.sbK){flags.sbK=1;msg('Kivikarhu kaatui. Sen alla on jotain.','loot');ntEvent();}}
 let stbT=0;
 function stbTick(dt){if(!STB.ok)return;const f=stbF();
   if(stbHost()){

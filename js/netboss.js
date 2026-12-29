@@ -134,9 +134,12 @@ function nbDollEx(m,ex){if(!m.nBoss)return;if(ex.mh>0&&isFinite(+ex.mh))m.maxHp=
   if(ex.p2&&!m.phase2){m.phase2=true;if(m.type==='vartija'&&typeof vartijaRage==='function')vartijaRage(m);}
   if(ex.ph>(m.phase|0))m.phase=ex.ph|0;if(ex.fn&&!m.fin){m.fin=true;bossFinalGlow(m);}   /* v4.52 ulottuvuuspomo (ilmoitukset ja karjaisu tulevat bfx-tapahtumina) */
   if(ex.t!=null)m.nT=+ex.t||0;if(ex.w)m.woke=1;}
+/* v4.92 herätyksen karjaisu ja ilmoitus vieraalla täsmälleen kerran: oma merkki nHow, ei isännän ex.w (ehtii joskus ennen omaa animaatiota, joskus sen jälkeen – KORJAUKSET 382) */
+function nbHowl(m){if(m.nHow)return;m.nHow=1;m.woke=0;bossWakeRoar(m);}
 /* netMobDolls: true = asento hoidettu (ei animMob) */
 function nbDoll(m,dt){if(!m.nBoss)return false;const f=m.f;if(m.def.ai==='rboss')return nbDollR(m,dt);
-  if(m.state==='rise'){m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;const gy=terrainH(m.pos.x,m.pos.z);if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));bossRisePose(m,dt,gy,7.5);return true;}
+  if(m.state==='rise'){m.nRose=1;m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;const gy=terrainH(m.pos.x,m.pos.z);if(m.t>=5.9)nbHowl(m);if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));bossRisePose(m,dt,gy,7.5);return true;}
+  if(m.nRose&&m.state==='chase')nbHowl(m);   /* nousun loppu jäi näkemättä (kuva pätki) */
   if(m.rz)bossRiseFxEnd(m);f.g.visible=true;
   if(m.phase2&&m.state==='chase'&&!(m.act&&m.act.k==='charge'))bossEyes(m,.5);
   const a=m.act;if(!a)return false;a.t+=dt/BOSS_SLOW;nbChargeHold(a);
@@ -152,11 +155,11 @@ function nbDoll(m,dt){if(!m.nBoss)return false;const f=m.f;if(m.def.ai==='rboss'
 function nbDollR(m,dt){const f=m.f,d=m.def;
   if(f.sway)for(const w of f.sway){w.m.rotation.z=w.bz+Math.sin(playTime*w.f+w.p)*w.a;w.m.rotation.x=w.bxr+Math.cos(playTime*w.f*.8+w.p)*w.a*.6;}
   if(m.fin&&m.finMats){const p=.6+.4*Math.sin(playTime*6);for(const mt of m.finMats)mt.emissive.setRGB(.9*p,.08*p,.03*p);}
-  if(m.state==='sleep'){m.nRose=m.nWr=0;if(!m.nSl){m.nSl=1;m.act=null;bossChargeReset(m);m.woke=0;m.pos.y=DUN.y;bossHide(m,(d.fh||4)+1.5);}f.g.visible=false;return true;}
-  m.nSl=0;
-  if(m.state==='rise'||m.state==='intro'){m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));if(bossRisePose(m,dt,DUN.y,(d.fh||4)+1.5))return true;m.nRose=1;return true;}
+  if(m.state==='sleep'){m.nRose=m.nHow=0;if(!m.nSl){m.nSl=1;m.act=null;bossChargeReset(m);m.woke=0;m.pos.y=DUN.y;bossHide(m,(d.fh||4)+1.5);}f.g.visible=false;return true;}
+  if(m.nSl||m.state==='rise'||m.state==='intro')m.nRose=1;m.nSl=0;   /* nähtiin nukkuvana tai nousevana → karjaisu kuuluu tälle vieraalle, vaikka nousun loppu jäisi väliin */
+  if(m.state==='rise'||m.state==='intro'){m.t=Math.max(m.t||0,m.nT||0);m.t+=dt;if(m.t>=5.9)nbHowl(m);if(m.t>5.9)m.yaw=lerpAngle(m.yaw,Math.atan2(P.pos.x-m.pos.x,P.pos.z-m.pos.z),kExp(3,dt));bossRisePose(m,dt,DUN.y,(d.fh||4)+1.5);return true;}
   if(m.rz)bossRiseFxEnd(m);f.g.visible=true;if(m.sinking){m.sinking=0;m.pos.y=DUN.y;}
-  if(m.nRose&&!m.nWr){m.nWr=1;m.woke=0;bossWakeRoar(m);}   /* herätyksen karjaisu ja ilmoitus (nähty nousu) */
+  if(m.nRose)nbHowl(m);   /* jäi nousun aikana väliin (kuva pätki) */
   const a=m.act;if(!a){if(m.chPose)bossChargeReset(m);return false;}const slow=d.kit.includes('throw')?BOSS_SLOW:1;a.t+=dt/slow;nbChargeHold(a);
   if(a.k==='swipe')f.armR.rotation.x=a.t<.8?-2.6*a.t/.8:lerp(-2.6,-.2,Math.min(1,(a.t-.8)/.2));
   else if(a.k==='slam')slamArms(f,a.t,1.1);

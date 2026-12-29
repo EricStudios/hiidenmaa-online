@@ -402,6 +402,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
   zoom rullalla, raahaus, rakennukset ylhäältä pikseleinä. **Merkit näkyvät vain paljastetulla alueella.**
 - **Minikartta:** 3 zoomia (60 / 35 / 110 m, N tai napsautus), taso näkyy alareunassa.
 - **Ilmoitukset:** näkyvät pituuden mukaan pidempään, piiloon valikoissa; L näyttää 10 viimeisintä (v1.18; ennen T).
+  **v4.92 vuorojärjestys:** oman teon ilmoitus ja vaaran varoitus näkyvät heti. Itsestään tulevat ilmoitukset odottavat pomotaistelun ajan ja 8 s sen jälkeen. Sama 8 s viive on
+  ulottuvuuteen, Hautakumpuun ja sieltä ulos mentäessä, uudelleen syntyessä ja maailman alussa. Sitten ne tulevat yksi kerrallaan (väli 1,8 s): ensin XP, tasot, saavutukset, tavoitteet ja löydöt,
+  sitten sää, päivä, koti ja muut pienet asiat. Pienet asiat odottavat myös tavallisen taistelun, kalan väsytyksen ja aluenimen yli, ja vanhentunut jää kokonaan pois. Moninpelissä jokaisella on oma vuoronsa.
 - **Tehtävä ja tavoite piiloon (v1.18):** T kiertää: molemmat → vain tehtävä → vain tavoite → ei kumpaakaan; piilotettuna pieni vihje, valinta muistetaan.
 
 ## Tasot (v2.70, v3.02)

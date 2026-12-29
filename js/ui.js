@@ -109,7 +109,7 @@ function styIf(el,k,v){if(el&&el.style[k]!==v)el.style[k]=v;}
 function updateHUD(dt){
   if(hotSel!==hnSel){if(hnSel>=0)showHotName(hotSel);hnSel=hotSel;}
   if(heldId!==ammoHeld){ammoHeld=heldId;if(heldId&&ITEMS[heldId].cat==='bow')showAmmo(2.5);}
-  hudT-=dt;updateMsgs(dt);updateFloaters(dt);updateMobBars();
+  hudT-=dt;ntTick(dt);updateMsgs(dt);updateFloaters(dt);updateMobBars();
   styIf($('#hurt'),'opacity',String(+Math.min(1,P.hurtFlash*1.5+(P.hp<maxHp()*.25&&!P.dead?.35:0)).toFixed(3)));
   // prompt
   // v1.23 (kohta 17): tähtäysympyrä = nuolen hajonta: iso alussa, pienenee vedettäessä, keltainen → punainen, täysi veto = pieni + piste
@@ -314,7 +314,7 @@ function updateZone(dt){zoneT-=dt;if(zoneT>0)return;zoneT=.4;if(P.inDun||P.dead)
   const z=zoneAt(P.pos.x,P.pos.z);if(z==='sea'&&typeof inlandWater==='function'&&inlandWater(P.pos.x,P.pos.z))return;   /* v3.08 käyttäjä: järvi/lampi ei avaa Meri-aluetta eikä anna ilmoitusta */
   if(z===P.zone&&!zoneQuiet&&(flags.bio&&flags.bio[z]))return;const ch=z!==P.zone;P.zone=z;if(!flags.bio)flags.bio={meadow:1};
   if(!flags.bio[z]&&(zoneQuiet||zoneDeep(z))){flags.bio[z]=1;if(!zoneQuiet)showZoneBanner(BIOMES[z].n);}   // v1.43: löytyy vasta hieman syvemmältä
-  if(ch&&z==='aarni'&&!zoneQuiet&&playTime-(flags.aarniMsg||-99)>60){flags.aarniMsg=playTime;setTimeout(()=>msg('Hirviöt ovat vihaisia Aarnimetsässä – ne liikkuvat täällä nopeammin.','warn'),flags.bio.aarni===1&&$('#zoneBan').classList.contains('on')?1500:0);}
+  if(ch&&z==='aarni'&&!zoneQuiet&&playTime-(flags.aarniMsg||-99)>60){flags.aarniMsg=playTime;msgA('Hirviöt ovat vihaisia Aarnimetsässä – ne liikkuvat täällä nopeammin.','warn',{bg:1,ok:()=>P.zone==='aarni'&&!P.inDun});   /* v4.92 aluenimen jälkeen (notices.js) */}
   zoneQuiet=false;if(ch&&openPanel==='inv')renderBiome();}
 // v1.43: alue löytyy vasta, kun vähintään 5/6 pistettä 6 m säteellä pelaajasta on samaa aluetta (ei heti rajalla).
 function zoneDeep(z){let n=0;for(let i=0;i<6;i++){const a=i/6*TAU;if(zoneAt(P.pos.x+Math.cos(a)*6,P.pos.z+Math.sin(a)*6)===z)n++;}return n>=5;}
@@ -325,7 +325,7 @@ const WB_NEW_MS=5600,WB_OLD_MS=4200,WB_GAP=900;
 function showZoneBanner(name){if(ENDG.mute)return;zoneQ.push(name);if(!zoneBusy)nextZoneBanner();}
 function showWbBanner(name,isNew){if(zoneQ.some(q=>q&&q.wb&&q.name===name))return;zoneQ.push({wb:1,name,isNew});if(!zoneBusy)nextZoneBanner();}
 let zoneWait=0;
-function nextZoneBanner(){if(zoneQ.length&&typeof TUT!=='undefined'&&TUT.tipT>0&&zoneWait<24){zoneWait++;zoneBusy=true;clearTimeout(zoneBanT);zoneBanT=setTimeout(nextZoneBanner,500);return;}zoneWait=0;   /* v4.91 vinkki ruudulla: nimi odottaa (enintään 12 s, KORJAUKSET 378) */
+function nextZoneBanner(){if(zoneQ.length&&typeof TUT!=='undefined'&&(TUT.tipT>0&&zoneWait<24||ntHold()&&zoneWait<240)){   /* v4.92 nimi odottaa myös pomotaistelun ja ison hetken yli (notices.js) */zoneWait++;zoneBusy=true;clearTimeout(zoneBanT);zoneBanT=setTimeout(nextZoneBanner,500);return;}zoneWait=0;   /* v4.91 vinkki ruudulla: nimi odottaa (enintään 12 s, KORJAUKSET 378) */
   const name=zoneQ.shift();if(!name){zoneBusy=false;return;}zoneBusy=true;
   if(name.wb){wbShow(name.name,name.isNew);clearTimeout(zoneBanT);zoneBanT=setTimeout(nextZoneBanner,(name.isNew?WB_NEW_MS:WB_OLD_MS)+WB_GAP);return;}
   const el=$('#zoneBan');$('#zoneBanN').textContent=name;
@@ -717,7 +717,7 @@ function resetFog(){if(explored.every(v=>v)){fogG.clearRect(0,0,FOGS,FOGS);retur
 /* v2.74: r = paljastuksen säde ruutuina (4 m); uuden maailman alussa aloituspaikalta 30 % isompi ympyrä (SPAWN_EXP: näkyvä säde 19 → 25 m) */
 const SPAWN_EXP=4.4;
 function exploreTick(r=3){if(P.inDun)return;const cx=Math.floor((P.pos.x+HALF)/4),cz=Math.floor((P.pos.z+HALF)/4),ri=Math.ceil(r);for(let z=cz-ri;z<=cz+ri;z++)for(let x=cx-ri;x<=cx+ri;x++){if(x<0||z<0||x>=EXN||z>=EXN)continue;if((x-cx)**2+(z-cz)**2>r*r)continue;const i=z*EXN+x;if(!explored[i]){explored[i]=1;fogReveal((x+.5)*4-HALF,(z+.5)*4-HALF,7);}}
-  for(const k of ['ruinF','ruinM','ruinC','barrow','circle',...CAMPS.map(c=>c.k),...STASHES.map(c=>c.k)]){const L=LOC[k];if(!flags.disc[k]&&dist2(L.x,L.z,P.pos.x,P.pos.z)<30*30){flags.disc[k]=1;msg(`Löysit paikan: ${L.name}`,'loot');}}}
+  for(const k of ['ruinF','ruinM','ruinC','barrow','circle',...CAMPS.map(c=>c.k),...STASHES.map(c=>c.k)]){const L=LOC[k];if(!flags.disc[k]&&dist2(L.x,L.z,P.pos.x,P.pos.z)<30*30){flags.disc[k]=1;msgA(`Löysit paikan: ${L.name}`,'loot');}}}
 // Rakennukset kartalle ylhäältä: 1 pikseli / metri (BLDC), päivitetään kun rakennukset muuttuvat
 const BLDC=document.createElement('canvas');BLDC.width=BLDC.height=MAPW;const bldG=BLDC.getContext('2d');
 function drawBld(){bldDirty=false;bldG.clearRect(0,0,MAPW,MAPW);

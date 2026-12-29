@@ -362,7 +362,7 @@ function mobTick(){if(!MOB.on){if(MOB.photo)mobPhotoSet(false);if(MOB.ui&&!MOB.u
   mobHitTick();
 
   /* iPhone Safarissa kerran vinkki kotinäytöstä (siellä ei ole koko näytön tilaa – kotinäytöltä avattuna peli on ilman selainpalkkeja) */
-  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25){MOB.iosTip=1;try{if(!localStorage.getItem('hmo_iostip')){localStorage.setItem('hmo_iostip','1');msg('Vinkki: Jaa › Lisää Koti-valikkoon = koko näyttö.');}}catch(e){}}
+  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25&&!ntBusy()){MOB.iosTip=1;try{if(!localStorage.getItem('hmo_iostip')){localStorage.setItem('hmo_iostip','1');msg('Vinkki: Jaa › Lisää Koti-valikkoon = koko näyttö.');}}catch(e){}}
   /* joystick takaisin lepopaikkaan, kun siihen ei ole koskettu 2 s (pehmeä liuku, css .home) */
   if(MOB.T.joy==null&&MOB.joy.style.left&&performance.now()-(MOB.joyRel||0)>MOB_JOY_HOME_T){MOB.joy.classList.add('home');MOB.joy.style.left='';MOB.joy.style.top='';}   // asettelun luku 4×/s (ei joka ruudussa)
 }
