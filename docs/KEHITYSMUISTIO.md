@@ -1265,6 +1265,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Oikea uudelleenlataus:** maailmaan mentäessä sivu ladataan uudelleen ja jatkaa suoraan valittuun maailmaan, jos grafiikka on vaihtunut tai muistissa on edellinen maailma. Ensikäynnillä ei. Latausruutu odottaa, että Mega ja Giga ovat valmiit (KORJAUKSET 391).
 - **Selaimen avaimet:** `hmo_run` (peli käynnissä), `hmo_crash` (katkokset), istunnon `hmo_play`, `hmo_ctx`.
 - **Testit:** `tools/lapitesti.mjs` (3 osaa), `tools/saatesti.mjs`, `tools/muistitesti.mjs` (5 osaa) ja seitsemän tarkistusriviä v4.93.
+- **Testien ajo:** raskaat grafiikkatestit (`megatest`, `mallitesti`, `vaihtotesti`) kaatuvat aikarajaan, jos samaan aikaan pyörii moninpelitesti. Aja enintään yksi raskas ja yksi kevyt kerrallaan, `mallitesti` ja `vaihtotesti` osissa (`node tools/vaihtotesti.mjs ug`). Moninpelitestit yksin.
 
 ### v4.92 = m0.50 (29.12.) – Itsestään tulevat ilmoitukset odottavat vuoroaan
 - **Käyttäjän sääntö:** ilmoitus, jota pelaaja ei itse juuri aiheuttanut, ei tule heti, jos jotain muuta on meneillään. Pomon voiton jälkeen noin 8 s rauhaa, samoin ulottuvuuteen mentäessä.
