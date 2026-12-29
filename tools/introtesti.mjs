@@ -9,7 +9,7 @@ const er=[];
 async function page(o={}){const c=await b.newContext(o.mob?{viewport:{width:844,height:390},hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'}:{viewport:{width:960,height:540}});
   const p=await c.newPage();p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|net::|ERR_/.test(m.text()))er.push(m.text());});
   if(THREE)await p.route('**/three.min.js',r=>r.fulfill({path:THREE,contentType:'application/javascript'}));await p.route('**/fonts.g*/**',r=>r.abort());
-  if(o.novid)await p.route('**/video/*',r=>r.abort());else if(o.hang)await p.route('**/video/*',()=>{});else if(KL)await p.route('**/video/*.webm*',r=>r.fulfill({path:KL,contentType:'video/webm'}));
+  if(o.novid)await p.route('**/video/*',r=>r.abort());else if(o.hang)await p.route('**/video/*',()=>{});else if(KL)await p.route('**/video/*',r=>r.fulfill({path:KL,contentType:'video/webm'}));
   await p.addInitScript(()=>{Element.prototype.requestPointerLock=function(){};if(!localStorage.getItem('hmo_intro')){localStorage.setItem('hmo_intro','1');localStorage.setItem('hmo_introSeen','1');localStorage.setItem('hmo_map','0');localStorage.setItem('hmo_seed','4321');}});
   await p.goto(B);await ready(p);return p;}
 async function ready(p){await p.waitForFunction('window.__game&&typeof IV!=="undefined"',null,{timeout:90000});await p.evaluate(()=>{const g=document.getElementById('mobGate');if(g)g.remove();SET.noAuto=true;SET.oldLoad=true;applyPreset(0);applyGfx();});await p.waitForFunction(()=>!document.getElementById('loadScr'),null,{timeout:60000});}
@@ -53,7 +53,7 @@ if(OSA.includes('2')){
    /* vanha pelaaja: maailmoja on, videota ei ole nähty → ohitettava */
    await p.evaluate(w=>{const m=slotMeta();m[0]=w;setSlotMeta(m);refreshMenu();},world('Vanha'));ok('vanhalla pelaajalla on jo maailma → video on ohitettava',await p.evaluate(()=>ivFirst()===false));
    await p.evaluate(()=>{setMenuView('worlds');wmMore('sp',0);});await p.fill('#wmName','Uusi nimi');await p.keyboard.press('Enter');ok('⋯: nimen vaihto tallentuu',await p.evaluate(()=>slotMeta()[0].name==='Uusi nimi'&&!WM.open));
-   await p.click('#worlds .wMore');await p.click('[data-act="del"]');ok('⋯: poisto kysyy aina varmistuksen',await p.evaluate(()=>!$('#keyDlg').hidden&&!!slotMeta()[0]&&/pysyvästi/.test($('#keyDlgT').textContent)));await p.evaluate(()=>[...document.querySelectorAll('#keyDlgB .btn')].find(b=>b.textContent==='Peruuta').click());
+   await p.click('#worlds .wMore');await sl(420);await p.click('[data-act="del"]');ok('⋯: poisto kysyy aina varmistuksen',await p.evaluate(()=>!$('#keyDlg').hidden&&!!slotMeta()[0]&&/pysyvästi/.test($('#keyDlgT').textContent)));await p.evaluate(()=>[...document.querySelectorAll('#keyDlgB .btn')].find(b=>b.textContent==='Peruuta').click());
    await p.click('#worlds .wMore');await p.keyboard.press('Escape');ok('Esc sulkee vain ikkunan, näkymä pysyy',await p.evaluate(()=>!WM.open&&$('#menu').dataset.view==='worlds'));
    ok('täysi lista: ohje uuden kortin tilalla',await p.evaluate(w=>{setSlotMeta([0,1,2,3,4,5].map(i=>Object.assign({},w,{name:'M'+i})));renderWorlds();const r=!document.querySelector('#bNewWorld')&&!!document.querySelector('#worlds .wFull')&&wmCreate('sp')===false&&!IV.on;return r;},world('x')));await p.context().close();}
 }

@@ -758,7 +758,7 @@ function mapMarkers(g,sx,ox,oz){
     g.fillStyle='#eee5d3';g.font=`600 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.fillText(L.name,x+8,y+4);g.restore();}}
   fishMapLabels(g,pt,sx);   // v3.06 vesien nimet
   if(typeof netMapPlayers==='function')netMapPlayers(g,pt,sx);   /* v4.54 moninpeli: muut pelaajat kartalla ja minikartalla (netcoop.js) */
-  for(const p of pieces)if(p.t==='tyopenkki'||p.t==='sanky'){const [x,y]=pt(p.x,p.z);g.fillStyle='#e8893b';g.fillRect(x-3,y-3,6,6);}
+  for(const p of pieces)if((p.t==='tyopenkki'||p.t==='sanky')&&isExplored(p.x,p.z)){const [x,y]=pt(p.x,p.z);   /* v4.91 löytämättömän leirin sänky ei näy kartalla */g.fillStyle='#e8893b';g.fillRect(x-3,y-3,6,6);}
   // Pääkallo näkyy kunnes hautakasan tavarat on kerätty.
   for(const gr of graves){if((gr.dim||'world')!=='world'||(typeof ncGraveShown==='function'&&!ncGraveShown(gr)))continue;const [x,y]=pt(gr.x,gr.z),r=sx>1?8:6;g.save();g.translate(x,y);g.fillStyle='#f2ecdc';g.strokeStyle='#7a1a12';g.lineWidth=1.6;g.beginPath();g.arc(0,-r*.15,r*.8,0,TAU);g.fill();g.stroke();g.fillRect(-r*.45,r*.4,r*.9,r*.6);g.strokeRect(-r*.45,r*.4,r*.9,r*.6);g.fillStyle='#1a1410';g.beginPath();g.arc(-r*.33,-r*.2,r*.22,0,TAU);g.arc(r*.33,-r*.2,r*.22,0,TAU);g.fill();g.restore();}
 }
@@ -804,7 +804,7 @@ function drawBigMap(){MAPFK=typeof MOB!=='undefined'&&MOB.on?1.15:1;const c=$('#
   if(out){g.save();g.strokeStyle='rgba(232,164,74,.55)';g.lineWidth=2;g.strokeRect(mx0-1,mx0-1,mx1-mx0+2,mx1-mx0+2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(mx0-3.5,mx0-3.5,mx1-mx0+7,mx1-mx0+7);g.restore();}   // v3.33 kehys
   /* v1.07 tuulikompassi kartan päällä oikeassa yläkulmassa, mutta ei peitä mitään: läpikuultava tausta, häipyy (alfa ~0,12) kun hiiri
      on sen kohdalla, ja kartan merkit + pelaajan nuoli piirretään sen PÄÄLLE (ennen v1.06 kompassi peitti ne) */
-  {const hov=mapMouse&&mapMouse.x>W-175&&mapMouse.y<180;mapWindA+=((hov?.12:.9)-mapWindA)*.25;g.save();g.globalAlpha=mapWindA;drawWindCompass(g,W-90,62,46);g.restore();}
+  {const hov=mapMouse&&mapMouse.x>W-175&&mapMouse.y<180;mapWindA+=((hov?.12:.9)-mapWindA)*.25;g.save();g.globalAlpha=mapWindA;drawWindCompass(g,W-(MAPFK>1?142:90),62,46);g.restore();}
   mapMarkers(g,S,HALF-v.x0,HALF-v.y0);if(!P.inDun)drawPlayerArrow(g,(P.pos.x+HALF-v.x0)*S,(P.pos.z+HALF-v.y0)*S,9);
   g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;g.fillStyle='rgba(238,229,211,.8)';g.font=`700 ${mapFs(12)}px Alegreya Sans, sans-serif`;g.textAlign='left';{const mb=MAPFK>1;g.fillText(mapZ>1?`Zoom ×${mapZ.toFixed(1)} · vedä siirtääksesi · ${mb?'kaksoisnapautus':'kaksoisnapsautus'} keskittää`:mb?'Nipistys = zoom':'Rulla = zoom',10,630);}}
 // Kartan zoom (rulla) ja siirto (vetäminen)

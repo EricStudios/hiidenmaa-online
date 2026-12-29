@@ -2259,3 +2259,13 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Oire:** illalla uudelle alueelle tullessa *Vinkki*-kortti oli alueen nimen päällä.
 - **Syy:** alueiden nimet kulkevat omassa jonossaan (`zoneQ`), eivätkä vinkit tienneet siitä.
 - **Korjaus:** nimi odottaa, kunnes vinkki on luettu (enintään 12 s), ja vinkki odottaa nimeä. Kiireellinen vinkki (`TIP_NOW`: jahti, terveys, uinti) näkyy heti nimen alapuolella (`#tutTip.lo`).
+
+## 379. Puhelimen kosketusohjauksen pienet viat (v4.91)
+- **Virheilmoitus keskeytyneestä kosketuksesta:** kun puhelu tai ilmoitus katkaisi kosketuksen, peli yritti estää tapahtuman, jota ei voi estää (`touchcancel`). Korjaus: `if(e.cancelable)e.preventDefault()`.
+- **Kartan sulkuruksi kompassin päällä:** puhelimella kompassi piirretään nyt ruksin vasemmalle puolelle (`drawWindCompass`, `MAPFK>1`).
+- **Testi:** `puhelintesti.mjs` painaa jokaista nappia oikeilla kosketuksilla neljällä ruutukoolla, myös kolmella sormella yhtä aikaa.
+
+## 380. Kartta näytti löytämättömien leirien sängyt (v4.91)
+- **Oire:** uuden maailman kartalla oli heti oransseja merkkejä pilvien päällä.
+- **Syy:** leirien sängyt ovat tavallisia rakennusosia, ja kartta merkitsi kaikki sängyt ja työpenkit tutkimisesta välittämättä.
+- **Korjaus:** `mapMarkers` (ui.js) piirtää sängyn ja työpenkin vain tutkitulla alueella (`isExplored`). Oma sänky näkyy aina, koska pelaaja on käynyt sen luona.
