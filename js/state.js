@@ -341,10 +341,10 @@ function burst(x,y,z,color,n=8,sp=3){n=Math.round(n*PF);for(let i=0;i<n;i++){if(
 const embers=[],emPool=[],emGeo=new THREE.SphereGeometry(1,5,4);
 function emitEmber(x,y,z,kind){if(embers.length>70*PF||Math.random()>PF)return;const sp=kind==='spark',stm=kind==='steam',c=sp?(Math.random()<.5?0xffb43a:0xff7a1a):stm?0xe4e8ec:0x6a6560;   // v3.02 steam: padan höyry
   const mg=typeof mfxSoft==='function'&&mfxOnQ();let mt=emPool.pop();if(mt&&!!mt.userData.mg!==mg){mt.dispose();mt=null;}if(!mt){mt=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,fog:false});if(mg)mfxSoft(mt);}mt.color.setHex(c);mt.opacity=sp?1:.35;const m=new THREE.Mesh(emGeo,mt);m.position.set(x,y,z);m.scale.setScalar(.001);scene.add(m);
-  embers.push({m,sp,t:0,life:sp?.5+Math.random()*.8:1.1+Math.random()*.9,vx:(Math.random()-.5)*(sp?.8:.3),vy:sp?.9+Math.random()*1.3:.5+Math.random()*.4,vz:(Math.random()-.5)*(sp?.8:.3),r:sp?.018+Math.random()*.014:.07});}
+  embers.push({m,sp,t:0,life:sp?.5+Math.random()*.8:1.7+Math.random()*1.2,vx:(Math.random()-.5)*(sp?.8:.12),vy:sp?.9+Math.random()*1.3:.3+Math.random()*.22,vz:(Math.random()-.5)*(sp?.8:.12),r:sp?.018+Math.random()*.014:.07});}
 function updateEmbers(dt){for(let i=embers.length-1;i>=0;i--){const e=embers[i];e.t+=dt;const k=e.t/e.life;if(k>=1){scene.remove(e.m);emPool.push(e.m.material);embers.splice(i,1);continue;}
-  const wk=(e.sp?.18:.32)*WIND.spd*Math.min(1,e.t*1.5); // v0.84: savu ja kipinät ajautuvat tuulen mukana (savu enemmän)
-  e.m.position.x+=(e.vx+Math.sin(e.t*7+i)*.25+WIND.x*wk)*dt;e.m.position.y+=e.vy*dt;e.m.position.z+=(e.vz+WIND.z*wk)*dt;
+  const wk=airV(.8+e.t)*(e.sp?.75:1)*Math.min(1,e.t*1.5),jt=e.sp?Math.sin(e.t*7+i)*.25:Math.sin(e.t*1.8+i)*.07; // v0.84: savu ja kipinät ajautuvat tuulen mukana (savu enemmän)
+  e.m.position.x+=(e.vx+jt+WIND.x*wk)*dt;e.m.position.y+=e.vy*dt;e.m.position.z+=(e.vz+WIND.z*wk)*dt;
   e.m.scale.setScalar(e.sp?e.r*(1-k*.6):e.r*(1+k*2.6));e.m.material.opacity=e.sp?1-k:.35*(1-k);}}
 // Satunnaistettu välke: arvo hakeutuu satunnaisesti vaihtuvaan tavoitteeseen, joskus pieni "vajaus". Palauttaa kertoimen ~.82–1.04 (vain vähän eloa).
 function flick(u,dt){u.t-=dt;if(u.t<=0){u.t=.04+Math.random()*.16;u.target=.82+Math.random()*.28;if(Math.random()<.04)u.target=.55+Math.random()*.15;}u.cur+=(u.target-u.cur)*kExp(14,dt);return 1+(u.cur-1)*.4;}

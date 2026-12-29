@@ -47,13 +47,13 @@ function merBuild(){if(MER.m)return MER.m;const R=[44,78,130,215],H=[4.2,7,12,20
   /* takimmainen kerros ensin */
   const I=[];for(let l=3;l>=0;l--)I.push(...ix.slice(l*S*6,(l+1)*S*6));
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('aL',new THREE.Float32BufferAttribute(w,2));g.setIndex(I);
-  const U=MER.U={uDep:WATER_U.uDep,uK:{value:0},uT:WATER_U.uT,uSun:WATER_U.uSun,uHor:WATER_U.uSkyHor,uG:{value:new THREE.Color(1,.66,.34)}};
+  const U=MER.U={uAw:{value:new THREE.Vector2()},uDep:WATER_U.uDep,uK:{value:0},uT:WATER_U.uT,uSun:WATER_U.uSun,uHor:WATER_U.uSkyHor,uG:{value:new THREE.Color(1,.66,.34)}};
   const m=MER.m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,   /* yläilmasta katsottuna lähimmät kerrokset häipyvät (muuten niiden alareuna näkyisi kaarena) */
     vertexShader:'attribute vec2 aL;varying vec2 vL;varying vec3 vW;void main(){vL=aL;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform sampler2D uDep;uniform float uK,uT;uniform vec3 uSun,uHor,uG;varying vec2 vL;varying vec3 vW;const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
+    fragmentShader:`uniform sampler2D uDep;uniform float uK,uT;uniform vec2 uAw;uniform vec3 uSun,uHor,uG;varying vec2 vL;varying vec3 vW;const float WH=${HALF.toFixed(1)},WGS=${GS.toFixed(4)},WHN=${HN.toFixed(1)};
       float wDep(vec2 p){vec2 uv=((p+WH)/WGS+.5)/WHN;float e=texture2D(uDep,uv).r;return e*e*64.-1.;}
       float ph(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1.,0.)),f.x),mix(ph(i+vec2(0.,1.)),ph(i+vec2(1.,1.)),f.x),f.y);}
-      void main(){float hq=vL.y<.5?4.2:vL.y<1.5?7.:vL.y<2.5?12.:26.,cy=cameraPosition.y-vW.y+vL.x*hq;float sea=smoothstep(.15,2.6,wDep(vW.xz))*(1.-smoothstep(hq*.7,hq*1.7,cy));if(sea<.01)discard;vec2 p=vW.xz*(.055-.009*vL.y)+vec2(uT*.03,-uT*.021);float n=pn(p+vW.y*.07)*.6+pn(p*2.3-vec2(uT*.03,0.)+vW.y*.16)*.4;
+      void main(){float hq=vL.y<.5?4.2:vL.y<1.5?7.:vL.y<2.5?12.:26.,cy=cameraPosition.y-vW.y+vL.x*hq;float sea=smoothstep(.15,2.6,wDep(vW.xz))*(1.-smoothstep(hq*.7,hq*1.7,cy));if(sea<.01)discard;vec2 p=(vW.xz-uAw)*(.055-.009*vL.y);float n=pn(p+vW.y*.07)*.6+pn(p*2.3-vec2(uT*.01,0.)+vW.y*.16)*.4;
         float h=vL.x,d=smoothstep(0.,.16,h)*pow(1.-h,1.6)*smoothstep(.2,.78,n*1.1-h*.25);vec2 r=normalize(vW.xz-cameraPosition.xz);float az=max(dot(r,normalize(uSun.xz)),0.);
         float s=pow(az,3.);vec3 c=mix(uHor*vec3(1.04,1.,.95),uG*(1.+.55*pow(az,14.)),.25+.7*s);gl_FragColor=vec4(c,d*sea*uK*(.3+.42*s));}`}));
   m.frustumCulled=false;m.renderOrder=2;m.raycast=()=>{};m.visible=false;m.userData.noMerge=true;m.userData.mg=1;scene.add(m);return m;}
@@ -63,9 +63,9 @@ function merTick(dt){const lv=typeof MEGA!=='undefined'?MEGA.lvl:0,y=SKY_U.uSun.
   const tg=ok&&MER.sea?merWin(y)*merDay()*(1-Math.min(1,wDark*1.9))*(1-sstep(.03,.25,wRain))*(1-.55*sstep(.4,.95,wCloud))*(1-moorK*.75):0;
   MER.k=ok?MER.k+(tg-MER.k)*kExp(.7,dt):0;const G=WATER_U.uGold.value;if(MER.k<.004&&tg<.004){if(MER.m&&MER.m.visible)MER.m.visible=false;if(G.w)G.w=0;MER.k=0;return;}
   const lo=1-sstep(0,.2,y);G.set(1,lerp(.78,.55,lo),lerp(.46,.24,lo),MER.k*(lv>=3?1.25:1));
-  const m=merBuild();m.visible=true;m.position.set(camera.position.x,water.position.y-.1,camera.position.z);const U=MER.U;U.uK.value=MER.k*(lv>=3?1:.85);U.uG.value.setRGB(1,lerp(.74,.56,lo),lerp(.46,.3,lo)).multiplyScalar(.55+.5*clamp(sun.intensity,0,1));
+  const m=merBuild();m.visible=true;m.position.set(camera.position.x,water.position.y-.1,camera.position.z);const U=MER.U;U.uAw.value.set(AIR.x,AIR.z);U.uK.value=MER.k*(lv>=3?1:.85);U.uG.value.setRGB(1,lerp(.74,.56,lo),lerp(.46,.3,lo)).multiplyScalar(.55+.5*clamp(sun.intensity,0,1));
   /* Gigassa irrallisia usvahattaroita veden päällä */
-  if(lv>=3&&(MER.g=(MER.g||0)-dt)<=0){MER.g=.35;const a=_gfR()*TAU,r=gfN(9,46),x=camera.position.x+Math.cos(a)*r,z=camera.position.z+Math.sin(a)*r;if(terrainH(x,z)<-.6)gp({x,y:water.position.y+gfN(.35,1.1),z,vx:WIND.x*.25,vy:.03,vz:WIND.z*.25,life:gfN(5,8),s:gfN(1.6,2.8),s1:4.6,c:[1,.8,.56],a:.15*MER.k,k:5});}}
+  if(lv>=3&&(MER.g=(MER.g||0)-dt)<=0){MER.g=.55;const a=_gfR()*TAU,r=gfN(9,46),x=camera.position.x+Math.cos(a)*r,z=camera.position.z+Math.sin(a)*r;if(terrainH(x,z)<-.6)gp({x,y:water.position.y+gfN(.35,1.1),z,vy:.01,w:.25,life:gfN(8,13),s:gfN(1.6,2.8),s1:4.6,c:[1,.8,.56],a:.15*MER.k,k:5});}}
 
 /* ================= JÄTTIKÄSI ================= */
 const HND={on:false,t:0,sw:0,n:-1,x:0,z:0,a:0,m:null,U:null,g:null,parts:[],J:null,snd:false,lv:-1},HND_P=.12,HND_T=17,HND_N=19;
