@@ -548,6 +548,7 @@ const PAUSE3D_GAP=200;let pause3dT=0,pause3dDirty=true;   /* v4.49 ms; pysäytet
 function frame(now){
   requestAnimationFrame(frame);
   const cap=typeof mgCapped==='function'&&mgCapped();if(cap&&now-last<1000/MGO.CAP-4)return;   /* v4.76 puhelimen lisäoptimointi, asteet 3–4: enintään 30 kuvaa sekunnissa (pelin ajan kulku sama, dt) */
+  if(RUN.off)return;   /* v4.93 näytönohjain katkesi ja sivu latautuu: ei piirtoa, ettei virheilmoitus välähdä (muisti.js ctxLost) */
   if(typeof IV!=='undefined'&&IV.on){last=now;return;}   /* v4.91 alkuvideo: peli ei laske eikä piirrä (introvid.js) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */

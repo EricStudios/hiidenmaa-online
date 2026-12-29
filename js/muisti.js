@@ -52,7 +52,7 @@ function mgOther(fn){const u=MGU.tMg,o=u.value;if(MGT.lite&&o===MGT.tex)u.value=
 /* ---------------- 3. KAATUMINEN JA PALUU ---------------- */
 /* Pelin aikana selaimen muistissa on merkki. Tavallinen sulkeminen, uudelleenlataus ja Poistu pyyhkivät sen (pagehide). Jos merkki on yhä jäljellä, kun sivu aukeaa, peli kaatui:
    boot.js crashBack avaa saman maailman, ja tässä grafiikka kevenee portaan. v: 1 = näkyvissä (kaatui), 0 = taustalla (puhelin sulki sivun säästääkseen muistia → sama maailma, grafiikka ennallaan). */
-const RUN_K='hmo_run',RUN_T=4,RUN={t:0,on:false,keep:false};
+const RUN_K='hmo_run',RUN_T=4,RUN={t:0,on:false,keep:false,off:false};   /* off = sivu latautuu, ei enää ruutuja */
 function runMark(v){if(RUN.keep)return;const g=typeof NET!=='undefined'&&NET.mode==='guest';if(!g&&(curSlot<0||NET.dirty))return;try{localStorage.setItem(RUN_K,JSON.stringify({k:g?'':listKey(curList,curSlot),l:curList,s:curSlot,m:g?'guest':NET.mode==='host'?'host':'sp',t:Date.now(),v:v?1:0}));sessionStorage.setItem('hmo_play','1');RUN.on=true;}catch(e){}}
 function runClear(){if(RUN.keep||!RUN.on)return;RUN.on=false;try{localStorage.removeItem(RUN_K);sessionStorage.removeItem('hmo_play');}catch(e){}}
 function runTick(dt){if(!started||state==='menu'||state==='netend'){runClear();return;}RUN.t-=dt;if(RUN.t>0)return;RUN.t=RUN_T;runMark(!document.hidden);}
@@ -70,10 +70,10 @@ if(CRASH&&CRASH.v)try{CRASH.lite=crashLight(CRASH.n);}catch(e){console.warn('cra
 if(window.__crashQ)setTimeout(()=>{let r=null;try{r=localStorage.getItem(RUN_K);}catch(e){}if(r||typeof started==='undefined'||started)return;if(crashLight(1)){applyGfx();const e=$('#saveMsg');if(e)e.textContent='Peli katkesi viimeksi, joten grafiikkaa kevennettiin. Voit muuttaa sitä asetuksissa.';}},(RUN_T+2)*1000);
 /* render.js: näytönohjain katkaisi yhteyden (muisti loppui tai puhelin vapautti sen taustalla). Tallennus ja sama maailma uudelleen, enintään kolme kertaa 10 minuutissa (boot.js laskee). Palauttaa, hoidettiinko asia */
 function ctxLost(){if(typeof started==='undefined'||typeof reloading==='undefined')return false;if(reloading)return true;
-  if(!started){/* valikossa: sivu kerran uudelleen (enintään kerran minuutissa, muuten ohje näytölle) */try{const n=Date.now();if(n-(+sessionStorage.getItem('hmo_ctx')||0)<6e4)return false;sessionStorage.setItem('hmo_ctx',String(n));}catch(e){return false;}reloading=true;setTimeout(()=>location.reload(),250);return true;}
+  if(!started){/* valikossa: sivu kerran uudelleen (enintään kerran minuutissa, muuten ohje näytölle) */try{const n=Date.now();if(n-(+sessionStorage.getItem('hmo_ctx')||0)<6e4)return false;sessionStorage.setItem('hmo_ctx',String(n));}catch(e){return false;}reloading=true;RUN.off=true;setTimeout(()=>location.reload(),250);return true;}
   const g=NET.mode==='guest';
   try{if(g){if(typeof ncSave==='function')ncSave(true);}else if(!ENDG.noSave&&!saveGame(true))return false;}catch(e){return false;}
-  runMark(!document.hidden&&performance.now()-RUN_VIS.t>3000);if(!RUN.on)return false;RUN.keep=true;reloading=true;setTimeout(()=>location.reload(),250);return true;}
+  runMark(!document.hidden&&performance.now()-RUN_VIS.t>3000);if(!RUN.on)return false;RUN.keep=true;reloading=true;RUN.off=true;setTimeout(()=>location.reload(),250);return true;}
 const RUN_VIS={t:-1e9};document.addEventListener('visibilitychange',()=>{RUN_VIS.t=performance.now();});
 
 /* ---------------- 4. OIKEA UUDELLEENLATAUS MAAILMAAN MENTÄESSÄ ---------------- */
