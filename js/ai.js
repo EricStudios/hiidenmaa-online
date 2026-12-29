@@ -471,14 +471,14 @@ function moveMob(m,tx,tz,spd,dt){
 function animMob(m,dt){
   if(!m.f.g.visible)return;
   const f=m.f;f.g.position.copy(m.pos);f.g.rotation.y=m.yaw;
-  const st=m.def.stride,spn=m.speedNow||0;m.walkPh+=spn*dt*(st?1.55:2.2);const sw=Math.sin(m.walkPh)*Math.min(1,spn/3)*(st?.98:.7);
+  const st=m.def.stride,spn=m.speedNow||0;const ak=!!(f.biped&&f.kneeL);if(!ak)m.walkPh+=spn*dt*(st?1.55:2.2);let sw=Math.sin(m.walkPh)*Math.min(1,spn/3)*(st?.98:.7);
   if(st&&f.biped&&m.def.ai!=='boss'){const k=Math.min(1,spn/3);if(f.g.rotation.order!=='YXZ')f.g.rotation.order='YXZ';   // paikallinen kallistus
-    f.g.rotation.z=Math.sin(m.walkPh)*.07*k;f.g.rotation.x=(m.state==='chase'?.12:.04)*k;f.g.position.y+=Math.abs(Math.cos(m.walkPh))*.08*k*(f.s||1);}   // keinunta, kumarrus, pomppu
-  if(f.biped){f.legL.rotation.x=sw;f.legR.rotation.x=-sw;f.armL.rotation.x=-sw*.6;f.armR.rotation.x=sw*.6;
+    f.g.rotation.z=Math.sin(m.walkPh)*.07*k;f.g.rotation.x=(m.state==='chase'?.12:.04)*k;if(!ak)f.g.position.y+=Math.abs(Math.cos(m.walkPh))*.08*k*(f.s||1);}   // keinunta, kumarrus, pomppu
+  if(f.biped){if(ak)sw=akMobStep(m,f,dt);   /* v4.93 jalkapohja maahan ja askelväli vauhdista (askel.js) */else{f.legL.rotation.x=sw;f.legR.rotation.x=-sw;}
     // yksityiskohtaiset mallit (makeHumanoid): polvi koukistuu taakse jäävässä jalassa, kyynärpäät hieman koukussa; viitat ja rievut heiluvat
-    if(f.kneeL){const kb2=st?1.3:.9;f.kneeL.rotation.x=.08+Math.max(0,-sw)*kb2;f.kneeR.rotation.x=.08+Math.max(0,sw)*kb2;f.elbowL.rotation.x=f.elbowR.rotation.x=-.25-(m.wind>0?.5:0);}
+    akMobArms(m,f,sw,dt);
     if(f.sway&&m.def.ai!=='rboss')for(const w of f.sway){w.m.rotation.z=w.bz+Math.sin(playTime*w.f+w.p)*w.a;w.m.rotation.x=w.bxr+Math.cos(playTime*w.f*.8+w.p)*w.a*.6+Math.min(.5,(m.speedNow||0)*.08);}
-    if(m.wind>0){f.armR.rotation.x=-2.6;f.armL.rotation.x=-2.2;}else if(m.wind<=0&&m.atkCd>m.def.cd-.25){f.armR.rotation.x=-.3;}}
+  }
   else if(f.bird){// v0.85 metso: jalat vuorotellen, pää nyökkää kävellessä, siivet räpyttävät lennossa, pyrstö nousee säikähtäessä
     const fl=!!m.fly;f.legs[0].rotation.x=fl?-.9:sw*1.2;f.legs[1].rotation.x=fl?-.9:-sw*1.2;f.head.position.z=.3*f.s+(fl?0:Math.sin(m.walkPh*2)*.04*Math.min(1,(m.speedNow||0)/1.5));
     const fa=fl?Math.sin(playTime*28)*1.1:0;f.wings[0].rotation.z=-fa-(fl?.3:0);f.wings[1].rotation.z=fa+(fl?.3:0);f.tail.rotation.x=m.state==='flee'||m.state==='freeze'?-.2:.35;

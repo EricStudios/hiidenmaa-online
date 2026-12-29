@@ -361,7 +361,7 @@ const SMALL_TREE=.8,BRANCH_C={koivu:0x4f4237};
 function fallDur(n){return (1+.3*n.s)*(n.type==='aarnipuu'?2:1);}   // v2.29: kaatumisen kesto (s) – narina loppuu tähän
 function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.Mesh(typeof mgFall==='function'&&mgFall(n.type)||NGEO_FALL[n.type]||NGEO[n.type],n.type==='koivu'?barkMat:vcMat);m.scale.setScalar(n.s);m.rotation.y=n.rot||0;g.add(m);g.position.set(n.x,n.y,n.z);scene.add(g);
   const a=dir??Math.atan2(n.x-P.pos.x,n.z-P.pos.z);n._fa=a;   /* v4.47 kaatumissuunta moninpelin vieraille (networld.js) */
-  const H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
+  const H=(TREE_H[n.type]||5)*n.s,dur=fallDur(n),fallA=Math.PI/2-clamp(Math.atan2(terrainH(n.x+Math.sin(a)*H*.75,n.z+Math.cos(a)*H*.75)-n.y,H*.75),-.7,.7),   /* v4.93 kaatuu rinteen pintaan asti, ei sen läpi */brs=[],big=n.type==='aarnipuu',small=!big&&n.s<SMALL_TREE;
   const bm=mat(BRANCH_C[n.type]||TRUNK_C[n.type]||0x5a3a22),lc=LEAF_C[n.type],lm=lc?mat(lc):null,nb=big?7:n.type==='koivu'?6:5;
   const lay=TREE_BR[n.type];
   for(let i=0;i<(lay?lay.length:nb);i++){let phi=i/nb*TAU+rng()*.8,h=H*(.28+.55*i/nb),L=(.6+rng()*.5)*n.s*(big?2.5:1),th=.07*n.s*(big?2:1),tilt=.35+rng()*.3;
@@ -373,7 +373,7 @@ function fallTree(n,dir,crush,src){const g=new THREE.Group();const m=new THREE.M
 }}
     b.position.set(Math.cos(phi)*.12*n.s,h,-Math.sin(phi)*.12*n.s);b.rotation.set(0,phi,tilt);g.add(b);brs.push(b);b.userData.det=.3+rng()*.6;}
   if(typeof resinFallAttach==='function')resinFallAttach(n,g);   // v2.96 pihkakuvio kaatuu puun mukana
-  fx.push({obj:g,t:0,update:(f,dt)=>{const k=Math.min(1,f.t/dur);g.rotation.set(0,0,0);g.rotateOnWorldAxis(_tmpV.set(Math.cos(a),0,-Math.sin(a)),Math.pow(k,2.6)*Math.PI/2);if(typeof gaTreeFall==='function')gaTreeFall(n,a,k,H,dt);
+  fx.push({obj:g,t:0,update:(f,dt)=>{const k=Math.min(1,f.t/dur);g.rotation.set(0,0,0);g.rotateOnWorldAxis(_tmpV.set(Math.cos(a),0,-Math.sin(a)),Math.pow(k,2.6)*fallA);if(typeof gaTreeFall==='function')gaTreeFall(n,a,k,H,dt);
     for(const b of brs)if(!b.userData.off&&k>=b.userData.det&&k<1){b.userData.off=1;g.updateMatrixWorld(true);dropBranch(b,Math.sin(a)*k*4,Math.cos(a)*k*4);}
     if(f.t>dur&&!f.dropped){f.dropped=1;if(typeof gaTreeHit==='function')gaTreeHit(n,a,H);{const dd=Math.hypot(P.pos.x-n.x,P.pos.z-n.z);sfx('thud',1/clamp(n.s,.7,1.6),clamp(1.15-dd/90,.12,1));}if(crush)crushPlayer(n,a,src);
       const mx=n.x+Math.sin(a)*H*.5,mz=n.z+Math.cos(a)*H*.5,dd=Math.hypot(P.pos.x-mx,P.pos.z-mz);plSnd('osumat','puu_tomahdys',{pos:{x:mx,y:n.y+.4,z:mz},loc:1,rk:TREE_RK,v:1.5,big:1,p:clamp(1.12-.15*n.s,.8,1.05),v_ix:tomahdysIx(H)});if(!P.inDun&&typeof rumble==='function')rumble('tree',clamp(1-(dd-H*.5)/28,0,1));   /* v4.05 tärähdys kaatuvasta puusta; v2.28 puu iskeytyy maahan (myös karhun kaatama) */if(!P.inDun&&dd<H+8)shake(Math.min(.5,.12+.35*(1-dd/(H+8))*Math.min(1.5,n.s)));

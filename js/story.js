@@ -86,7 +86,7 @@ const XRUNES={
 for(const k in XRUNES){const R=XRUNES[k],L=LOC[k],y=terrainH(L.x,L.z),v=k.charCodeAt(4)%4,r=mulberry32(k.charCodeAt(4)*131);
   let me;
   if(v===0)me=goSt(stoneBox(.9,2.8,.5,L.x,y+1.2,L.z,r()*3,mat(0x6a6c70)),'riimukivi');
-  else if(v===1){me=goSt(stoneBox(1.1,2.2,.55,L.x,y+1,L.z,r()*3,mat(0x706a62)),'riimukivi');me.rotation.z=.12;goSt(stoneBox(.5,.7,.5,L.x+1.2,y+.3,L.z+.4,1,mat(0x5b5853)),'lohkare');}
+  else if(v===1){const ry=r()*3;me=goSt(stoneBox(1.1,2.2,.55,L.x,y+1,L.z,ry,mat(0x706a62),false),'riimukivi');me.rotation.z=.12;stoneHit(1.36,2.2,.55,L.x,y+1,L.z,ry);   /* v4.93 kallistunut kivi */goSt(stoneBox(.5,.7,.5,L.x+1.2,y+.3,L.z+.4,1,mat(0x5b5853)),'lohkare');}
   else if(v===2){me=goSt(stoneBox(.7,3.2,.5,L.x,y+1.5,L.z,r()*3,mat(0x5f6a66)),'riimukivi');goSt(stoneBox(.5,2,.4,L.x+.9,y+.9,L.z-.3,r()*3,mat(0x66706c)),'paasi');}
   else{me=goSt(stoneBox(1.3,1.9,.6,L.x,y+.8,L.z,r()*3,mat(0x78726a)),'riimukivi');me.add(goSt(bx(1.0,.3,.64,mossM,0,.9,0,false),'sammal'));}
   const gl=goSt(bx(.4,.9+v*.2,.04,MAT.glow,0,0,.26,false),'riimu');me.add(gl);runeStone(k,me,[gl]);   /* v4.85 runestone.js */
@@ -157,13 +157,13 @@ function campDress(c,r){const F=campFrame(c),busy=[];
     for(let row=0;row<3;row++)for(let q=0;q<4-row;q++){const lg=new THREE.Group(),cy=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.1,7),lw);cy.rotation.x=Math.PI/2;cy.castShadow=true;goTag(cy,'ltukki'+(row*4+q)%4);lg.add(cy);lg.position.set((q-(3-row)/2)*.23,.11+row*.2,0);wp.add(lg);c.pileLogs.push(lg);
       for(const e of [-.555,.555]){const cap=new THREE.Mesh(new THREE.CircleGeometry(.105,7),cut);cap.position.set(0,0,e);cap.rotation.y=e>0?0:Math.PI;goTag(cap,'lpaa'+(row*4+q)%4);lg.add(cap);}}statics.add(wp);
     const sA=Math.abs(Math.sin(F.A)),cA=Math.abs(Math.cos(F.A)),hx=.5*cA+.58*sA,hz=.5*sA+.58*cA;
-    c.pile={x:wx,y:wy,z:wz,g:wp,col:addBox(wx-hx,wy,wz-hz,wx+hx,wy+.62,wz+hz,'static')};}   // v2.98 kiinteä, kirveellä rikottava (campPileHit)
+    c.pile={x:wx,y:wy,z:wz,g:wp,col:boxTurn(addBox(wx-hx,wy,wz-hz,wx+hx,wy+.62,wz+hz,'static'),wx,wz,1,1.16,F.A)};}   // v2.98 kiinteä, kirveellä rikottava (campPileHit)
   // istuintukki jaloilla nuotion vieressä, tukki nuotion kehän suuntaisesti
   {const o=campPlace(c,F,busy,r,.85,1.7,2.3),ya=o.a+Math.PI/2+(r()-.5)*.35,gy=campGround(o.x,o.z,.8),top=Math.max(terrainH(o.x,o.z),gy)+.42,g=new THREE.Group(),wd=MAT.wood||mat(0x7a5434),lg=mat(0x6b4a2e);
     g.position.set(o.x,gy,o.z);g.rotation.y=ya;const seat=new THREE.Mesh(new THREE.CylinderGeometry(.15,.16,1.6,8),lg);seat.rotation.z=Math.PI/2;seat.position.y=top-gy;seat.castShadow=true;seat.receiveShadow=true;g.add(goTag(seat,'ptukki'));
     for(const e of [-.82,.82]){const cap=new THREE.Mesh(new THREE.CircleGeometry(.15,8),mat(0xc08a52));cap.position.set(e,top-gy,0);cap.rotation.y=e>0?Math.PI/2:-Math.PI/2;g.add(goTag(cap,'ppaa'));}
     for(const lx of [-.55,.55])for(const sd of [-1,1]){const h=top-gy+.05,leg=bx(.07,h/Math.cos(.28),.07,lg,lx,h/2-.04,sd*Math.tan(.28)*h/2);leg.rotation.x=-sd*.28;g.add(goTag(leg,'pjalka',h/Math.cos(.28)));}   // A-jalat maahan asti
-    statics.add(g);const cs=Math.abs(Math.cos(ya)),sn=Math.abs(Math.sin(ya)),hx=.82*cs+.2*sn,hz=.82*sn+.2*cs;addBox(o.x-hx,gy,o.z-hz,o.x+hx,top+.15,o.z+hz,'static');c.bench={x:o.x,z:o.z,y:top,seat:{t:'leiripenkki',x:o.x,y:gy,z:o.z,rot:ya/(Math.PI/4),sh:top+.15-gy,camp:1}};}   // v3.94 istuttava (player.js SEATS.leiripenkki)
+    statics.add(g);const cs=Math.abs(Math.cos(ya)),sn=Math.abs(Math.sin(ya)),hx=.82*cs+.2*sn,hz=.82*sn+.2*cs;boxTurn(addBox(o.x-hx,gy,o.z-hz,o.x+hx,top+.15,o.z+hz,'static'),o.x,o.z,1.64,.4,ya);c.bench={x:o.x,z:o.z,y:top,seat:{t:'leiripenkki',x:o.x,y:gy,z:o.z,rot:ya/(Math.PI/4),sh:top+.15-gy,camp:1}};}   // v3.94 istuttava (player.js SEATS.leiripenkki)
   // säkki satunnaiseen suuntaan
   {const o=campPlace(c,F,busy,r,.4,2.2,3.6),sy=campGround(o.x,o.z,.3),key='camp:'+c.k,sk=new THREE.Group();sk.position.set(o.x,sy,o.z);sk.rotation.y=r()*TAU;
     {const kn=bx(.2,.12,.2,mat(0x6a5434),0,.57,0);sk.add(goTag(bx(.55,.52,.42,mat(0x8a7454),0,.26,0),'sakki'),goTag(kn,'sakkisolmu'));sk.userData.lid=kn;lidReg(key,sk,'sakki');}statics.add(sk);addCircle(o.x,o.z,.32,sy,sy+.63,'static');c.sack={x:o.x,z:o.z};   // säkki (v2.63 kiinteä)
@@ -171,7 +171,7 @@ function campDress(c,r){const F=campFrame(c),busy=[];
   // nahankuivausteline (taljoja), satunnainen suunta
   {const o=campPlace(c,F,busy,r,1,3.2,4.8),rk=new THREE.Group(),rx=o.x,rz=o.z,ra=r()*TAU,ry=campGround(rx,rz,.85);rk.position.set(rx,ry,rz);rk.rotation.y=ra;rk.userData.noMerge=1;   /* v3.00 otetut taljat katoavat (ei yhdistetä) */const st=mat(0x5a3d22),hide=mat(0x9a6a44);
     const ph=1.5+(terrainH(rx,rz)-ry);for(const sx2 of [-.8,.8])rk.add(goTag(bx(.07,ph,.07,st,sx2,ph/2,0),'rtolppa',ph));rk.add(goTag(bx(1.7,.06,.06,st,0,ph-.05,0),'rorsi'),goAdd(mat(0xb39a6c),'rnarut',0,ph-.05));const h1=bx(.7,.8,.03,hide,-.35,ph-.45,.02);h1.rotation.z=.08;rk.add(goTag(h1,'talja0'));const h2=bx(.55,.65,.03,mat(0x7a5232),.42,ph-.38,.02);h2.rotation.z=-.1;rk.add(goTag(h2,'talja1'));statics.add(rk);
-    for(const sx2 of [-.8,.8]){const px=rx+Math.cos(ra)*sx2,pz=rz-Math.sin(ra)*sx2;addCircle(px,pz,.09,ry,ry+ph,'static');}   // v2.98 kiinteät tolpat ja varastettavat taljat (campRackSteal)
+    for(const sx2 of [-.8,.8]){const px=rx+Math.cos(ra)*sx2,pz=rz-Math.sin(ra)*sx2;addCircle(px,pz,.09,ry,ry+ph,'static');}boxTurn(addBox(rx-.8,ry,rz-.8,rx+.8,ry+ph,rz+.8,'static'),rx,rz,1.6,.08,ra);   // v2.98 kiinteät tolpat ja varastettavat taljat (campRackSteal); v4.93 orren ja taljojen läpi ei kävellä
     const rkey='rack:'+c.k;c.rack={x:rx,y:ry,z:rz,hides:[h1,h2],key:rkey};
     interactables.push({x:rx,y:ry+1.1,z:rz,r:2.2,off:()=>!!fo('campX')[rkey],label:()=>'Ota taljat kuivaustelineestä',use:()=>campRackSteal(c)});}
   // kaatunut ämpäri ja oksia/luita maassa

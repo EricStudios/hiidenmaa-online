@@ -166,7 +166,7 @@ function netWorldData(pid,d){const T=d.t;if(typeof T!=='string')return false;if(
     if(d.lg&&(!n||nodeDist(n,gp.x,gp.z)-n.rad>NW_REACH)){let b=null,bd=NW_REACH;for(const l of logs){const e=nodeDist(l,gp.x,gp.z)-l.rad;if(e<bd){bd=e;b=l;}}   /* v4.58 vieraan tukki eri kuin isännän: lähin isännän tukki ja vieraalle oikeat tukit */
       nwTo(pid,nwLogsOut(b?[d.k>>2,b.key>>2]:[d.k>>2]));n=b;}
     if(!n||!n.alive)return true;const kind=n.isLog?'log':n.def.kind;
-    if(nodeDist(n,gp.x,gp.z)-(n.isLog?n.rad:n.def.r*n.s)>NW_REACH)return true;
+    if(nodeDist(n,gp.x,gp.z)-nodeRad(n,gp.x,gp.z)>NW_REACH)return true;
     const w={chop:clamp(d.c|0,0,9),pick:clamp(d.p|0,0,9),q:clamp(+d.q||1,1,5)};NETW.by=pid;
     try{if(kind==='tree'||kind==='log'){const tier=n.isLog?n.tier:(n.def.tier||1);if(w.chop<tier)return true;n.hp-=chopDmg(w);const q={x:n.isLog?gp.x:n.x,y:n.y+1,z:n.isLog?gp.z:n.z};
         /* v4.59 osumaääni tulee vieraan omana äänenä (netSndOut) – isäntä ei soita toista */

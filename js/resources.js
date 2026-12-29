@@ -2,6 +2,24 @@
    Kerättävät resurssit: puut, kivet, malmit, poimittavat; sijoittelu ja uusiutuminen */
 'use strict';
 // v2.20: kohteiden kallistus rinteessä (setNodeMatrix) – määritelty heti alussa, koska kohteet luodaan tiedoston ylimmällä tasolla
+/* v4.93 KIVEN OSUMAMUOTO (collision.js colR/colTop, KORJAUKSET 384): lasketaan perusmallista NGEO ja kiven omasta matriisista vasta, kun joku on lähellä. ROCK_R = suurin mahdollinen säde (ruudukko), ROCK_TOP = korkein kohta,
+   ROCK_H = korkeustasoja. rockVar = jokaisen kiven oma leveys, korkeus ja syvyys tunnisteesta (kaikilla grafiikoilla ja kaikilla pelaajilla sama; ennen vain Mega-varjostin muutti muotoa). Ei satunnaislukuja, ei SET-arvoja. */
+const ROCK_R=1.72,ROCK_TOP=1.85,ROCK_H=24,SHG={},ROCK_V=[.08,.1,.08];
+function rockVar(n){let h=Math.imul((n.id|0)+331,2654435761);const f=()=>{h^=h>>>15;h=Math.imul(h,2246822519);h^=h>>>13;return (h>>>0)/4294967296*2-1;};return n._rv||(n._rv=[1+f()*ROCK_V[0],1+f()*ROCK_V[1],1+f()*ROCK_V[2]]);}
+function rockCol(n){const c=addCircle(n.x,n.z,ROCK_R*n.s,n.y-1,n.y+ROCK_TOP*n.s,n);c.ground=1;c.sh={H:ROCK_H,T:null,y0:0,dy:1};return c;}
+function nodeShape(c){const n=c.owner,s=c.sh,H=s.H,G=SHG[n.type]||(SHG[n.type]=(NGEO[n.type].index?NGEO[n.type].toNonIndexed():NGEO[n.type]).attributes.position.array),E=nodeMat(n,true).elements,V=new Float32Array(G.length),T=new Float32Array(RS_N*H);
+  let y0=1e9,y1=-1e9,rm=0;for(let i=0;i<G.length;i+=3){const x=G[i],y=G[i+1],z=G[i+2];V[i]=E[0]*x+E[4]*y+E[8]*z+E[12]-c.x;const Y=V[i+1]=E[1]*x+E[5]*y+E[9]*z+E[13];V[i+2]=E[2]*x+E[6]*y+E[10]*z+E[14]-c.z;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}
+  const dy=(y1-y0)/(H-1),q=TAU/RS_N,put=(x,z,k)=>{const r=Math.hypot(x,z);let w=Math.atan2(z,x)/q;if(w<0)w+=RS_N;const i=Math.floor(w)%RS_N,j=(i+1)%RS_N;if(r>T[i*H+k])T[i*H+k]=r;if(r>T[j*H+k])T[j*H+k]=r;if(r>rm)rm=r;};   /* kulmat eivät jää kahden suunnan väliin */
+  for(let i=0;i<V.length;i+=3){const k=(V[i+1]-y0)/dy,k0=Math.floor(k);put(V[i],V[i+2],k0);if(k0<H-1&&k-k0>.02)put(V[i],V[i+2],k0+1);}
+  for(let t=0;t<V.length;t+=9){const a=Math.min(V[t+1],V[t+4],V[t+7]),b=Math.max(V[t+1],V[t+4],V[t+7]);
+    for(let k=Math.max(0,Math.ceil((a-y0)/dy));k<H&&y0+k*dy<=b;k++){const y=y0+k*dy;let m=0,ax=0,az=0,bx=0,bz=0;   /* kolmion leikkaus korkeudella y = jana A–B */
+      for(let e=0;e<3;e++){const i=t+e*3,j=t+(e+1)%3*3,ya=V[i+1],yb=V[j+1];if((ya<y)===(yb<y))continue;const u=(y-ya)/(yb-ya),x=V[i]+(V[j]-V[i])*u,z=V[i+2]+(V[j+2]-V[i+2])*u;if(m++){bx=x;bz=z;}else{ax=x;az=z;}}
+      if(m<2)continue;put(ax,az,k);put(bx,bz,k);let w0=Math.atan2(az,ax),d=Math.atan2(bz,bx)-w0;d-=Math.round(d/TAU)*TAU;if(d<0){w0+=d;d=-d;}const vx=bx-ax,vz=bz-az;
+      for(let i=Math.ceil(w0/q-1e-6);i*q<=w0+d+1e-6;i++){const cx=Math.cos(i*q),cz=Math.sin(i*q),D=vx*cz-vz*cx;if(Math.abs(D)<1e-9)continue;const u=clamp((az*cx-ax*cz)/D,0,1),r=(ax+vx*u)*cx+(az+vz*u)*cz,o=(((i%RS_N)+RS_N)%RS_N)*H+k;if(r>T[o]){T[o]=r;if(r>rm)rm=r;}}}}
+  s.y0=y0;s.dy=dy;s.T=T;c.maxY=y1;c.minY=Math.min(n.y-1,y0);c.rm=rm;}
+/* etäisyys keskeltä pintaan pelaajan suunnassa (louhinnan ulottuma): kivelle näkyvä pinta, muille ennallaan */
+function nodeRad(n,x,z){if(n.isLog)return n.rad;const c=n.col;return c&&c.sh?Math.max(n.def.r*n.s,colR(c,x-n.x,z-n.z,n.y,n.y+1.8)):n.def.r*n.s;}
+const _ndQ=new THREE.Quaternion(),_ndS=new THREE.Vector3(),_ndP=new THREE.Vector3(),_ndE=new THREE.Euler(),_ndM=new THREE.Matrix4();   /* omat apumuuttujat: osumamuoto voidaan laskea kesken muun koodin */
 const NTILT={rock:1,pick:1,deco:.8},_gtU=new THREE.Vector3(0,1,0),_gtN=new THREE.Vector3(),_gtQ=new THREE.Quaternion();
 
 /* ---------------- SCENERY (resource nodes) ---------------- */
@@ -11,7 +29,7 @@ const NODE={
   koivu:{kind:'tree',hp:24,drops:[['puu',3,4]],r:.3,respawn:1500},
   kelo:{kind:'tree',hp:18,drops:[['puu',2,3]],r:.32,respawn:1500},
   manty:{kind:'tree',hp:28,drops:[['puu',4,6],['pihka',0,2]],r:.36,respawn:1500},
-  aarnipuu:{kind:'tree',hp:220,drops:[['pihka',1,2]],r:.66,cr:1,respawn:3000,tier:3},   // v2.25 cr: törmäyssäde (runko 1,3 m laatikko: kulmat 0,92, juuret 1,1) – ennen pelaaja meni osin rungon sisään
+  aarnipuu:{kind:'tree',hp:220,drops:[['pihka',1,2]],r:.66,cr:1.15,respawn:3000,tier:3},   // v2.25 cr: törmäyssäde (runko 1,3 m laatikko: kulmat 0,92, juuret 1,1) – ennen pelaaja meni osin rungon sisään
   pensas:{kind:'deco',r:0},
   lampare:{kind:'deco',r:0},
   tukki:{kind:'log',hp:20,drops:[['puu',3,4]],r:0},
@@ -287,17 +305,19 @@ function mergeTick(){if(!SET.mergeSt){if(MERGED.length)unmergeStatics();return;}
 function initNode(n){n.ox=n.x;n.oz=n.z;n.s0=n.s;n.id=NODE_ID_XT.has(n.type)?NODE_ID_X+(nodeIdX++):nodeIdN++;n.def=NODE[n.type];n.maxHp=(n.def.hp||1)*(n.def.kind==='tree'?n.s*n.s*1.2:1);n.hp=n.maxHp;n.alive=true;n.respawnAt=0;
   setNodeMatrix(n,true);
   if(n.def.kind==='tree')n.col=addCircle(n.x,n.z,(n.def.cr||n.def.r)*n.s,n.y-1,n.y+6*n.s,n);
-  else if(n.def.kind==='rock'){n.col=addCircle(n.x,n.z,n.def.r*n.s,n.y-1,n.y+1.2*n.s,n);rockTop(n.col,n.s);}
+  else if(n.def.kind==='rock')n.col=rockCol(n);
   nodes.push(n);}
 /* v2.20: kohteet mukailevat maan muotoa. Kivet, malmit, poimittavat ja koristeet kallistuvat maan normaalin mukaan (pensas 80 %), jotta ne
    eivät jyrkillä rinteillä näytä vinoilta (pystyssä y-akselilla). Puut pysyvät pystyssä, mutta tyvi upotetaan rinteeseen (ei kellu alamäen
    puolella); kivet upotetaan hieman rinteen mukaan. NTILT = kallistuksen osuus lajeittain. */
 function groundSlope(x,z){const e=.8;return [(terrainH(x+e,z)-terrainH(x-e,z))/(2*e),(terrainH(x,z+e)-terrainH(x,z-e))/(2*e)];}
-function setNodeMatrix(n,vis){if(!n.im)return;_q.setFromEuler(_e.set(0,n.rot,0));_s.setScalar(vis?n.s:0.0001);const kd=n.def.kind;let sink=kd==='pick'||kd==='deco'?0:.05;
+function nodeMat(n,vis){const _q=_ndQ,_s=_ndS,_p=_ndP;_q.setFromEuler(_ndE.set(0,n.rot,0));_s.setScalar(vis?n.s:0.0001);const kd=n.def.kind;let sink=kd==='pick'||kd==='deco'?0:.05;
   if(!n.dun&&!n.isLog){const [gx,gz]=groundSlope(n.x,n.z),sl=Math.hypot(gx,gz),tk=NTILT[kd]||0;
     if(tk>0&&sl>.02){_gtN.set(-gx,1,-gz).normalize();if(tk<1)_gtN.lerp(_gtU,1-tk).normalize();_q.premultiply(_gtQ.setFromUnitVectors(_gtU,_gtN));}
     if(kd==='tree')sink+=Math.min(.6,sl*(n.def.r||.3)*n.s*1.3);else if(kd==='rock')sink+=Math.min(.4,sl*(n.def.r||1)*n.s*.25);}
-  _p.set(n.x,n.y-sink,n.z);_m4.compose(_p,_q,_s);n.im.setMatrixAt(n.idx,_m4);n.im.instanceMatrix.needsUpdate=true;}
+  if(kd==='rock'&&vis){const v=rockVar(n);_s.set(n.s*v[0],n.s*v[1],n.s*v[2]);}
+  _p.set(n.x,n.y-sink,n.z);return _ndM.compose(_p,_q,_s);}
+function setNodeMatrix(n,vis){if(!n.im)return;n.im.setMatrixAt(n.idx,nodeMat(n,vis));n.im.instanceMatrix.needsUpdate=true;if(vis&&n.col&&n.col.sh)n.col.sh.T=null;}   /* maa muuttui → osumamuoto uudelleen samasta matriisista */
 const NGRID=new Map();
 function ngridAdd(n){const k=ck(Math.floor(n.x/CELL),Math.floor(n.z/CELL));let a=NGRID.get(k);if(!a)NGRID.set(k,a=[]);a.push(n);n.gk=[k];}
 function ngridRemove(n){for(const k of n.gk||[]){const a=NGRID.get(k);if(a){const i=a.indexOf(n);if(i>=0)a.splice(i,1);}}n.gk=[];}
@@ -335,13 +355,11 @@ function killNode(n){markShadowDirty();if(typeof resinKilled==='function')resinK
 function reviveNode(n){markShadowDirty();n.alive=true;n.hp=n.maxHp;setNodeMatrix(n,true);if(n.col)n.col.off=false;if(typeof netNodeEv==='function')netNodeEv(n);}
 // Siirtää puun/kasvin uuteen paikkaan (törmäys, ruudukko, korkeus, koko).
 function moveNode(n,x,z,s){n.x=x;n.z=z;n.s=s;n.y=terrainH(x,z);n.maxHp=(n.def.hp||1)*(n.def.kind==='tree'?s*s*1.2:1);
-  if(n.col){gridRemove(n.col);const off=n.col.off;if(n.def.kind==='tree')n.col=addCircle(x,z,(n.def.cr||n.def.r)*s,n.y-1,n.y+6*s,n);else{n.col=addCircle(x,z,n.def.r*s,n.y-1,n.y+1.2*s,n);rockTop(n.col,s);}n.col.off=off;}
+  if(n.col){gridRemove(n.col);const off=n.col.off;if(n.def.kind==='tree')n.col=addCircle(x,z,(n.def.cr||n.def.r)*s,n.y-1,n.y+6*s,n);else n.col=rockCol(n);n.col.off=off;}
   ngridRemove(n);ngridAdd(n);
   // Kuva siirtyy törmäyksen ja hakkuukohteen mukana (ennen latauksessa siirretyn puun kuva jäi alkuperäiselle paikalle → haamupuu)
   if(n.alive)setNodeMatrix(n,true);}
 // v1.04 kohteiden suoja-alue (m): puut, kivet, poimittavat ja ruoho eivät kasva/uusiudu näiden päälle (vrt. rakennukset 15 m, kohteilla pienempi).
-// v2.63 kiven päällä voi seistä: kantava alue noin puolet säteestä (gr), pinta laskee reunaa kohti (dr) – ennen pelaaja valui pois, ellei ollut aivan keskellä
-function rockTop(c,s){c.ground=1;c.gr=.5;c.dr=.45*s;}   // (ei ylimmän tason vakiota: kutsutaan jo sijoittelussa ennen tätä riviä)
 const SITE_CLEAR={camp:8,stash:6.5,rock:12,ruin:10,portal:9,rune:3.5};
 function siteBlocked(x,z){for(const k in LOC){const L=LOC[k],r=SITE_CLEAR[L.kind]||(k==='barrow'?13:k==='circle'?15:k.startsWith('rune')?3.5:k.startsWith('ruin')?10:0);if(r&&dist2(x,z,L.x,L.z)<r*r)return true;}return false;}
 function locMin(x,z){let m=1e9;for(const k in LOC)m=Math.min(m,Math.hypot(x-LOC[k].x,z-LOC[k].z));return m;}
@@ -358,7 +376,7 @@ function respawnNode(n){const kind=n.def.kind;
   else if(traceNear(n.x,n.z,n))return false;   /* v3.80 kivi: ei jäljen päälle */
   syncNodeY(n);reviveNode(n);return true;}
 // Palauttaa solmun alkuperäiseen paikkaan ja kokoon (uusi peli / lataus).
-function syncNodeY(n){if(n.isLog||!n.im)return;   /* v3.08 KORJAUKSET 82: maanmuokkaus kaadetun puun vieressä – tukeilla ei ole instanssia (n.im) → setMatrixAt-virhe */const y=terrainH(n.x,n.z);if(Math.abs(y-n.y)<.001)return;n.y=y;if(n.alive)setNodeMatrix(n,true);if(n.col){n.col.minY=y-1;n.col.maxY=n.def.kind==='tree'?y+6*n.s:y+1.2*n.s;}}
+function syncNodeY(n){if(n.isLog||!n.im)return;   /* v3.08 KORJAUKSET 82: maanmuokkaus kaadetun puun vieressä – tukeilla ei ole instanssia (n.im) → setMatrixAt-virhe */const y=terrainH(n.x,n.z);if(Math.abs(y-n.y)<.001)return;n.y=y;if(n.alive)setNodeMatrix(n,true);if(n.col){n.col.minY=y-1;n.col.maxY=n.def.kind==='tree'?y+6*n.s:y+ROCK_TOP*n.s;if(n.col.sh)n.col.sh.T=null;}}
 // Maanmuokkaus (lapio): korkeuskartta, maastoverkko, solmujen korkeudet. Muokatut kärjet tallentuvat (`TERRA`).
 function terraSetVertex(i,h){if(Math.abs(h-HGT0[i])<.005){delete TERRA[i];h=HGT0[i];}else TERRA[i]=h;HGT[i]=h;terrainMesh.geometry.attributes.position.array[i*3+1]=h;waterDepSet(i);}
 function terraFlush(){terrainMesh.geometry.attributes.position.needsUpdate=true;WATER_DEP.needsUpdate=true;   /* v2.18: veden syvyyskartta seuraa lapiota */terrainMesh.geometry.computeBoundingSphere();}
@@ -475,12 +493,14 @@ function spawnLogs(n,a){
   for(let i=0;i<cnt;i++){const s0=L0+i*seg+.1,s1=L0+(i+1)*seg-.1;logAdd(n,i,n.id*4+i,n.x+dx*s0,n.z+dz*s0,n.x+dx*s1,n.z+dz*s1,rad,a);}
   if(typeof netLogsNew==='function')netLogsNew(n);}   /* v4.58 isäntä: tukkien tarkat tiedot vieraille (KORJAUKSET 230) */
 /* v4.58 yksi tukki päätepisteistä (spawnLogs; moninpelissä vieras isännän tiedoista – sama tukki kaikilla) */
-function logAdd(n,i,key,ax,az,bx,bz,rad,a){const len=Math.hypot(bx-ax,bz-az),cx=(ax+bx)/2,cz=(az+bz)/2,y=terrainH(cx,cz);
+/* v4.93 tukin osuma on yhtenäinen (vinot laatikot LOG_SEG m välein, päältä voi kävellä). Ennen ympyröitä .9 m välein: jalat menivät tukin läpi (KORJAUKSET 384). */
+const LOG_SEG=1;
+function logAdd(n,i,key,ax,az,bx,bz,rad,a){const len=Math.hypot(bx-ax,bz-az),cx=(ax+bx)/2,cz=(az+bz)/2,y=terrainH(cx,cz),dx=(bx-ax)/(len||1),dz=(bz-az)/(len||1);
     const geo=new THREE.CylinderGeometry(rad,rad*1.08,len,7);geo.rotateX(Math.PI/2);
-    const mesh=new THREE.Mesh(geo,logMatOf(n.type));mesh.position.set(cx,y+rad*.9,cz);
+    const mesh=new THREE.Mesh(geo,logMatOf(n.type));const ya=terrainH(ax,az),yb=terrainH(bx,bz),ym=Math.max((ya+yb)/2,y-rad*.5);mesh.position.set(cx,ym+rad*.9,cz);mesh.rotation.order='YXZ';mesh.rotation.x=-Math.atan2(yb-ya,len);   /* v4.93 tukki makaa rinteen suuntaisesti (ennen vaakasuorassa: toinen pää ilmassa, toinen maan sisällä) */
     if(n.type==='koivu'){const u=geo.attributes.uv,nv=u.count,ns=16;for(let i=0;i<nv;i++)if(i<ns)u.setXY(i,Math.round(rad*TAU*2.6)*u.getX(i)||0,u.getY(i)*len*.72);else u.setXY(i,2/64,2/128);}   /* v4.71 tuohikuvio, päät tasaiset */mesh.rotation.y=a;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
     const lg={key,type:'tukki',def:NODE.tukki,isLog:true,x:cx,z:cz,y,ax,az,bx,bz,rad,s:n.s,hp:24*n.s*n.s,maxHp:24*n.s*n.s,alive:true,mesh,cols:[],len,a,notches:[],tier:n.def.tier||1,dropId:n.type==='aarnipuu'?'tervaspuu':'puu',src:n.type};
-    for(let t=0;t<=len;t+=.9){const px=ax+(bx-ax)*t/len,pz=az+(bz-az)*t/len;lg.cols.push(addCircle(px,pz,rad,y-1,y+rad*1.8,lg));}
+    for(let i=0,q=Math.max(1,Math.ceil(len/LOG_SEG));i<q;i++){const w=len/q,t=(i+.5)/q,hx=(Math.abs(dx)*w+Math.abs(dz)*rad*2)/2,hz=(Math.abs(dz)*w+Math.abs(dx)*rad*2)/2,px=ax+(bx-ax)*t,pz=az+(bz-az)*t,ty=ym+(yb-ya)*(t-.5)+rad*1.88;lg.cols.push(boxTurn(addBox(px-hx,ty-rad*1.9-1,pz-hz,px+hx,ty,pz+hz,lg),px,pz,rad*2,w,a));}
     lg.gk=[];const ks=new Set();for(let t=0;t<=len;t+=2){ks.add(ck(Math.floor((ax+(bx-ax)*t/len)/CELL),Math.floor((az+(bz-az)*t/len)/CELL)));}ks.add(ck(Math.floor(bx/CELL),Math.floor(bz/CELL)));
     for(const k of ks){let arr=NGRID.get(k);if(!arr)NGRID.set(k,arr=[]);arr.push(lg);lg.gk.push(k);}
     logs.push(lg);if(i===0&&typeof resinLogMark==='function')resinLogMark(n,a,lg);   // v2.96 kaiverruksen jälki tukkiin

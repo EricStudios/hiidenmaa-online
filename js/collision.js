@@ -12,12 +12,38 @@ function gridQuery(x,z,r,out){out.length=0;qid++;const x0=Math.floor((x-r)/CELL)
 function addCircle(x,z,r,y0,y1,owner){const c={t:'c',x,z,r,minX:x-r,maxX:x+r,minZ:z-r,maxZ:z+r,minY:y0,maxY:y1,owner};gridAdd(c);return c;}
 function addBox(minX,minY,minZ,maxX,maxY,maxZ,owner){const c={t:'b',minX,minY,minZ,maxX,maxY,maxZ,owner};gridAdd(c);return c;}
 const STEPUP=.55, _cl=[];
+/* ---------- v4.93 OSUMAMUOTO = NÄKYVÄ MUOTO (käyttäjä: jalat menivät kiven läpi; ei saa riippua grafiikasta – KORJAUKSET 384) ----------
+   c.sh (kivet ja malmisuonet, resources.js nodeShape): kiven todellinen muoto taulukkona – säde suunnan (RS_N kulmaa) ja korkeuden (s.H tasoa) mukaan, laskettu aina PERUSMALLISTA (NGEO),
+     samalla matriisilla kuin piirto (koko, kierto, kallistus rinteeseen). Ei lue grafiikka-asetuksia: isäntä, vieras ja jokainen laatutaso saavat saman pinnan. Mega ja Giga sovittavat kuvansa tähän (mega.js mgRocks).
+   c.o (vinot kiinteät kivet ja muurit, landmarks.js stoneBox): laatikko omassa kulmassaan. min/max on yhä koko ala (ruudukko ja karkea tarkistus) – ennen osuma oli koko tuo ala, siis näkymätön seinä kulmissa.
+   UUSI OSUMATARKISTUS: ympyrälle colR (ei c.r), laatikolle boxNear (ei suora clamp). */
+const RS_N=48,_bn={x:0,z:0};
+/* säde suuntaan (dx,dz) korkeusvälillä y0–y1; 0 = tällä korkeudella ei ole kiveä. Tavallinen ympyrä: c.r */
+function colR(c,dx,dz,y0,y1){const s=c.sh;if(!s)return c.r;if(!s.T)nodeShape(c);const H=s.H,T=s.T;let k0=(y0-s.y0)/s.dy,k1=(y1-s.y0)/s.dy;if(k1<0||k0>H-1)return 0;if(k0<0)k0=0;if(k1>H-1)k1=H-1;
+  let a=Math.atan2(dz,dx)*(RS_N/TAU);if(a<0)a+=RS_N;let i=Math.floor(a);const f=a-i;i%=RS_N;const p=i*H,q=((i+1)%RS_N)*H;let r=0;
+  for(let e=0;e<2;e++){const k=e?k1:k0,j=Math.min(H-2,Math.floor(k)),u=k-j,v=(T[p+j]*(1-u)+T[p+j+1]*u)*(1-f)+(T[q+j]*(1-u)+T[q+j+1]*u)*f;if(v>r)r=v;}
+  for(let k=Math.ceil(k0);k<=k1;k++){const v=T[p+k]*(1-f)+T[q+k]*f;if(v>r)r=v;}return r;}
+/* kiven yläpinnan korkeus kohdassa (dx,dz) keskeltä, −Infinity = ei kiveä */
+function colTop(c,dx,dz){const s=c.sh;if(!s.T)nodeShape(c);const H=s.H,T=s.T,d=Math.hypot(dx,dz);if(d>c.r)return -Infinity;let a=Math.atan2(dz,dx)*(RS_N/TAU);if(a<0)a+=RS_N;let i=Math.floor(a);const f=a-i;i%=RS_N;const p=i*H,q=((i+1)%RS_N)*H;let up=0;
+  for(let k=H-1;k>=0;k--){const v=T[p+k]*(1-f)+T[q+k]*f;if(v>=d&&v>0)return s.y0+s.dy*(k===H-1?k:k+(v-d)/Math.max(1e-6,v-up));up=v;}return -Infinity;}
+/* laatikon lähin piste → _bn (sisällä: piste itse) */
+function boxNear(c,x,z){const o=c.o;if(!o){_bn.x=clamp(x,c.minX,c.maxX);_bn.z=clamp(z,c.minZ,c.maxZ);return _bn;}
+  const dx=x-o.x,dz=z-o.z,lx=clamp(dx*o.c-dz*o.s,-o.w,o.w),lz=clamp(dx*o.s+dz*o.c,-o.d,o.d);_bn.x=o.x+lx*o.c+lz*o.s;_bn.z=o.z-lx*o.s+lz*o.c;return _bn;}
+/* laatikon sisällä: lyhin tie ulos → _bn = suunta (yksikkö), palauttaa matkan reunaan */
+function boxOut(c,x,z){const o=c.o;let l,r,b,f;if(o){const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;l=lx+o.w;r=o.w-lx;b=lz+o.d;f=o.d-lz;}else{l=x-c.minX;r=c.maxX-x;b=z-c.minZ;f=c.maxZ-z;}
+  const m=Math.min(l,r,b,f),ux=m===l?-1:m===r?1:0,uz=ux?0:m===b?-1:1;if(o){_bn.x=ux*o.c+uz*o.s;_bn.z=-ux*o.s+uz*o.c;}else{_bn.x=ux;_bn.z=uz;}return m;}
+/* piste laatikossa, reuna laajennettuna e */
+function boxIn(c,x,z,e){if(!(x>c.minX-e&&x<c.maxX+e&&z>c.minZ-e&&z<c.maxZ+e))return false;const o=c.o;if(!o)return true;const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+e&&Math.abs(dx*o.s+dz*o.c)<o.d+e;}
+/* laatikko (addBox) kulmaan ry: w × d ovat laatikon omat mitat, keskipiste x, z */
+function boxTurn(c,x,z,w,d,ry){const q=Math.abs(Math.sin(2*ry));if(q>1e-3)c.o={x,z,w:w/2,d:d/2,c:Math.cos(ry),s:Math.sin(ry)};return c;}
+const COL_5X=[0,1,-1,0,0],COL_5Z=[0,0,0,1,-1];
 function groundAt(x,z,r,feet){
   let g=terrainH(x,z);
   gridQuery(x,z,r+.1,_cl);
-  for(const c of _cl){if(c.t==='c'&&c.ground){if(c.off||c.maxY>feet+STEPUP+.01||c.maxY<=g)continue;const d2=dist2(x,z,c.x,c.z),rr=c.r*(c.gr||1)+r*.35;if(d2<rr*rr){const gy=c.maxY-(c.dr?c.dr*Math.min(1,d2/(c.r*c.r)):0);if(gy>g)g=gy;}continue;}   // v2.04: ympyrä lattiana (linnakkeen muurin harja); v2.63 kivet (gr = kantava osuus säteestä, dr = pinnan lasku reunalle), tynnyrit
+  for(const c of _cl){if(c.sh){if(c.maxY<=g)continue;const e=r*.35,n=e<.03?1:5;for(let i=0;i<n;i++){const y=colTop(c,x+COL_5X[i]*e-c.x,z+COL_5Z[i]*e-c.z);if(y>g&&y<=feet+STEPUP+.01)g=y;}continue;}   /* v4.93 kiven oma pinta */
+    if(c.t==='c'&&c.ground){if(c.off||c.maxY>feet+STEPUP+.01||c.maxY<=g)continue;const d2=dist2(x,z,c.x,c.z),rr=c.r*(c.gr||1)+r*.35;if(d2<rr*rr){const gy=c.maxY-(c.dr?c.dr*Math.min(1,d2/(c.r*c.r)):0);if(gy>g)g=gy;}continue;}   // v2.04: ympyrä lattiana (linnakkeen muurin harja); v2.63 kivet (gr = kantava osuus säteestä, dr = pinnan lasku reunalle), tynnyrit
     if(c.t!=='b'||c.noGround)continue;if(c.maxY>feet+STEPUP+.01)continue;
-    const cx=clamp(x,c.minX,c.maxX),cz=clamp(z,c.minZ,c.maxZ);if(dist2(x,z,cx,cz)<(r*.7)**2&&c.maxY>g)g=c.maxY;}
+    if(c.maxY>g){boxNear(c,x,z);if(dist2(x,z,_bn.x,_bn.z)<(r*.7)**2)g=c.maxY;}}
   return g;
 }
 /* v2.98 teltta: 'crouch'-laatikko on matala sisäkatto (seisova pelaaja ei mahdu, kyykyssä mahtuu). COL_CROUCH asetetaan pelaajan
@@ -31,14 +57,15 @@ function collideXZ(p,r,h,feet,hitList){
   for(const c of _cl){
     if(c.crouchOk&&COL_CROUCH)continue;   // v2.98 teltan matala katto: kyykyssä mahtuu alle
     if(c.maxY<=feet+STEPUP||c.minY>=feet+h)continue;
-    if(c.t==='c'){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=r+c.r;if(d<m&&d>1e-5){p.x+=dx/d*(m-d);p.z+=dz/d*(m-d);if(hitList)hitList.push(c);}}
-    else{const cx=clamp(p.x,c.minX,c.maxX),cz=clamp(p.z,c.minZ,c.maxZ),dx=p.x-cx,dz=p.z-cz,d2=dx*dx+dz*dz;
+    if(c.t==='c'){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz);let m=r+c.r;if(d<m&&d>1e-5){if(c.sh){m=colR(c,dx,dz,feet+STEPUP,feet+h);if(!m||d>=(m+=r))continue;}p.x+=dx/d*(m-d);p.z+=dz/d*(m-d);if(hitList)hitList.push(c);}}
+    else{boxNear(c,p.x,p.z);const dx=p.x-_bn.x,dz=p.z-_bn.z,d2=dx*dx+dz*dz;
       if(d2<r*r){if(hitList)hitList.push(c);
         if(d2>1e-8){const d=Math.sqrt(d2);p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);}
+        else if(c.o){const m=boxOut(c,p.x,p.z)+r;p.x+=_bn.x*m;p.z+=_bn.z*m;}
         else{const l=p.x-c.minX,rr=c.maxX-p.x,b=p.z-c.minZ,f=c.maxZ-p.z,mn=Math.min(l,rr,b,f);if(mn===l)p.x=c.minX-r;else if(mn===rr)p.x=c.maxX+r;else if(mn===b)p.z=c.minZ-r;else p.z=c.maxZ+r;}}}
   }
 }
-function ceilingAt(x,z,r,head){let m=Infinity;gridQuery(x,z,r,_cl);for(const c of _cl){if(c.t!=='b'||c.crouchOk)continue;if(c.minY>=head-.3&&c.minY<m){const cx=clamp(x,c.minX,c.maxX),cz=clamp(z,c.minZ,c.maxZ);if(dist2(x,z,cx,cz)<r*r*.5)m=c.minY;}}return m;}
+function ceilingAt(x,z,r,head){let m=Infinity;gridQuery(x,z,r,_cl);for(const c of _cl){if(c.t!=='b'||c.crouchOk)continue;if(c.minY>=head-.3&&c.minY<m){boxNear(c,x,z);if(dist2(x,z,_bn.x,_bn.z)<r*r*.5)m=c.minY;}}return m;}
 // Näköyhteys pisteestä A pisteeseen B: ei rakenteita välissä (päiden .4 m ohitetaan).
 // doors=true: ovet (myös suljetut) estävät, esim. iskuissa. Ilman sitä ovet eivät estä näköyhteyttä.
 function losClear(ax,ay,az,bx,by,bz,doors){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);
@@ -47,8 +74,10 @@ function losClear(ax,ay,az,bx,by,bz,doors){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Ma
    dropHit = esineen (säde DROP_R) kohdalla on rakenne: laatikot (seinät, ovet, katot, kalusteet) ja ympyrät (puut, kivet). Avoin ovi on `off`.
    reachClear = käden ulottuma A → B: rakennetun osan laatikko (ei kohteen omaa `ex`) tai linnakkeen muuri estää; lasi estää, kyykkykatto ei. */
 const DROP_R=.15,REACH_END=.3;
-function dropHit(x,y,z,r){r=r??DROP_R;gridQuery(x,z,r+.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY-.05&&y<c.maxY+.05&&(x-c.x)**2+(z-c.z)**2<(c.r+r)**2)return true;continue;}
-    if(x>c.minX-r&&x<c.maxX+r&&z>c.minZ-r&&z<c.maxZ+r&&y>c.minY-.05&&y<c.maxY+.05)return true;}return false;}
+/* piste kiven sisällä (reuna laajennettuna e) */
+function shIn(c,x,y,z,e){const dx=x-c.x,dz=z-c.z,m=colR(c,dx,dz,y-e*.5,y+e*.5);return m>0&&Math.hypot(dx,dz)<m+e;}
+function dropHit(x,y,z,r){r=r??DROP_R;gridQuery(x,z,r+.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY-.05&&y<c.maxY+.05&&(x-c.x)**2+(z-c.z)**2<(c.r+r)**2&&(!c.sh||shIn(c,x,y,z,r)))return true;continue;}
+    if(y>c.minY-.05&&y<c.maxY+.05&&boxIn(c,x,z,r))return true;}return false;}
 function reachClear(ax,ay,az,bx,by,bz,ex){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);
   for(let t=.25;t<L-REACH_END;t+=.12){const k=t/L,x=ax+dx*k,y=ay+dy*k,z=az+dz*k;gridQuery(x,z,.1,_cl);
     for(const c of _cl){if(c.t==='c'){if(c.lw&&y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r)return false;continue;}
@@ -56,7 +85,7 @@ function reachClear(ax,ay,az,bx,by,bz,ex){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Mat
   return true;}
 /* v1.98: nuolen tarkka osuma – laatikot ilman 15 cm:n marginaalia (2 cm), ympyrät (puut, kivet, tukit) tarkalleen, suljetut ovet estävät (avoin ovi on `off`).
    Nuoli pysähtyy siihen pintaan, johon kärki osuu (ei seinän sisään eikä sen läpi; liike pilkotaan askeliin, ks. state.js arrowStep). */
-function arrowBlocked(x,y,z){gridQuery(x,z,.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r)return true;continue;}
-  if(c.t==='b'&&x>c.minX-.02&&x<c.maxX+.02&&z>c.minZ-.02&&z<c.maxZ+.02&&y>c.minY-.02&&y<c.maxY+.02)return true;}return false;}
+function arrowBlocked(x,y,z){gridQuery(x,z,.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r&&(!c.sh||shIn(c,x,y,z,0)))return true;continue;}
+  if(c.t==='b'&&y>c.minY-.02&&y<c.maxY+.02&&boxIn(c,x,z,.02))return true;}return false;}
 // v1.39 (lista 4, extra 1): circ = myös ympyräosumat (puut, kivet, tukit, linnakkeen muuri) – nuolet ja veripisarat eivät mene niiden läpi
-function pointBlocked(x,y,z,doors,circ,seeThru){gridQuery(x,z,.2,_cl);for(const c of _cl){if(c.t==='c'){if(!circ&&!c.lw)continue;   /* v2.63 lw = linnakkeen muuri estää aina (näköyhteys) */if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2)return true;continue;}if(c.t!=='b'||(c.door&&!doors)||(seeThru&&c.glass))continue;if(x>c.minX-.15&&x<c.maxX+.15&&z>c.minZ-.15&&z<c.maxZ+.15&&y>c.minY-.15&&y<c.maxY+.15)return true;}return false;}
+function pointBlocked(x,y,z,doors,circ,seeThru){gridQuery(x,z,.2,_cl);for(const c of _cl){if(c.t==='c'){if(!circ&&!c.lw)continue;   /* v2.63 lw = linnakkeen muuri estää aina (näköyhteys) */if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2&&(!c.sh||shIn(c,x,y,z,.05)))return true;continue;}if(c.t!=='b'||(c.door&&!doors)||(seeThru&&c.glass))continue;if(y>c.minY-.15&&y<c.maxY+.15&&boxIn(c,x,z,.15))return true;}return false;}

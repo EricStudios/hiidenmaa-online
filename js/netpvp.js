@@ -132,7 +132,9 @@ function npFx(o,st,dt){const F=o.f,g=F.g,fl=st.f|0,dead=fl&16;o.fl=fl;
   /* asennot muiden päälle (npAnim asetti perusliikkeen) */
   if(!dead){if(o.eatT>0){o.eatT-=dt;F.armR.rotation.x=-2.1+Math.sin(o.eatT*14)*.12;}
     npFishPose(o,st,dt);   /* v4.65 vavan pito, heitto ja väsytys (poses.js) */
-    if(fl&16384){F.armL.rotation.x=-1.55;F.armR.rotation.x=-1.45;}
+    /* v4.93 jousen veto samalla asennolla kuin omalla (player.js bowAimFig): jousi edessä, jänne poskella, vartalo sivuttain */
+    {const B=o.held&&o.held.userData.bow?o.held:null,k=o.bwK=lerp(o.bwK||0,B&&fl&16384?1:0,kExp(14,dt));if(B&&k>.01){const U=B.userData;if(!U.bq0){U.bq0=B.quaternion.clone();U.bp0=B.position.clone();}B.quaternion.copy(U.bq0);B.position.copy(U.bp0);updateBowMesh(B,k*.9);F.rig.rotation.y=-.55*k;bowAimFig(F,B,k,g.rotation.y,g.position);o.bwO=B;}
+     else if(o.bwO){const U=o.bwO.userData;o.bwK=0;o.bwO.quaternion.copy(U.bq0);o.bwO.position.copy(U.bp0);updateBowMesh(o.bwO,0);o.bwO=null;}else if(!B)o.bwK=0;}
     if(fl&65536)F.armR.rotation.x=-1.2+Math.sin(playTime*9)*.35;
     if(fl&32768){o.sitW=1;const h=st.sh>0?st.sh:.35;F.legL.rotation.x=F.legR.rotation.x=-1.42;F.kneeL.rotation.x=F.kneeR.rotation.x=1.42;F.legL.rotation.z=.08;F.legR.rotation.z=-.08;F.rig.position.y=h+.05-.8;F.rig.rotation.x=-.03;F.armL.rotation.x=F.armR.rotation.x=-.5;F.armL.rotation.z=.1;F.armR.rotation.z=-.1;}   /* v4.58 sama kuin omalla (player.js sitHold/asento): istuimen korkeus tilasta (kohta 14) */
     else if(o.sitW){o.sitW=0;F.legL.rotation.z=F.legR.rotation.z=0;F.armL.rotation.z=F.armR.rotation.z=0;}}

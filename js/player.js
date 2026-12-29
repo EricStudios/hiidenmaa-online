@@ -93,7 +93,7 @@ function updatePlayer(dt){
   else if(lad&&!P.onGround){P.vy=Math.max(P.vy,-1);}
   else{P.vy-=22*dt;gH=11*dt*dt;}   // v3.32: tarkka parabeli (gH) – hypyn korkeus ei riipu ruudunpäivityksestä (KORJAUKSET 103)
   const feet=P.pos.y;
-  P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
+  const _mvx=P.pos.x,_mvz=P.pos.z;P.pos.x+=P.vel.x*dt;P.pos.z+=P.vel.z*dt;
   // v0.86 erillinen tönäisy (hirvi, karhu: def.kb): ei muuta tavallista liikefysiikkaa, vaimenee e^(−4,5 t) → matka ≈ kb / 4,5 m
   if(P.kbx||P.kbz){P.pos.x+=P.kbx*dt;P.pos.z+=P.kbz*dt;const kk=Math.exp(-dt*4.5);P.kbx*=kk;P.kbz*=kk;if(Math.abs(P.kbx)+Math.abs(P.kbz)<.05)P.kbx=P.kbz=0;}
   // v1.92 DEV seinien läpi (noclip): ei törmäyksiä eikä kattoa; maa = maasto tai luolan lattia (esineiden päälle ei nousta)
@@ -101,6 +101,8 @@ function updatePlayer(dt){
   const _ix=P.pos.x,_iz=P.pos.z;
   if(!nc){COL_CROUCH=!!P.crouch;collideXZ(P.pos,.38,P.crouch?1.5:1.8,feet);COL_CROUCH=false;limbPush(feet);}
   if(P.onIce&&dt>0){const cx=P.pos.x-_ix,cz=P.pos.z-_iz;if(Math.abs(cx)>1e-4)P.vel.x*=.35;if(Math.abs(cz)>1e-4)P.vel.z*=.35;}   // v3.06 jäällä seinään törmäys pysäyttää liu'un   // v2.88 raajat (pää, kädet, kyynärpäät, polvet) osana osumalaatikkoa
+  /* v4.93 todellinen eteneminen (1 = vapaasti, 0 = kivi tai seinä edessä): vain animaatiolle, jotta jalat eivät kävele esteen sisään */
+  {const w=Math.hypot(P.vel.x,P.vel.z)*dt;P.mvK=w>.004?lerp(P.mvK??1,clamp(Math.hypot(P.pos.x-_mvx,P.pos.z-_mvz)/w,0,1),kExp(14,dt)):1;}
   P.pos.y+=P.vy*dt+gH;
   const ceil=nc?1e9:ceilingAt(P.pos.x,P.pos.z,.38,feet+1.8);if(P.vy>0&&P.pos.y+1.8>ceil){P.pos.y=ceil-1.8;P.vy=0;}
   const g=nc?(P.inDun?DUN.y:terrainH(P.pos.x,P.pos.z)):groundAt(P.pos.x,P.pos.z,.38,feet);
@@ -128,7 +130,7 @@ function updatePlayer(dt){
   // animate figure
   // v0.93 harppova juoksu: juoksukerroin runK 0 (kävely 4,6) → 1 (juoksu 8); askel pitenee ja tahti harvenee juostessa, kävelyssäkin hieman
   // v1.12 (välilisäys 3): runK pehmennetään (nousu 6/s, lasku 2,2/s), jotta juoksusta kävelyyn etukeno, askel ja kädet palautuvat rauhallisesti
-  const hv=Math.hypot(P.vel.x,P.vel.z),runK0=clamp((hv-4.8)/2.8,0,1)*(P.crouch||P.swim?0:1);P.runKs=lerp(P.runKs||0,runK0,kExp((runK0>(P.runKs||0)?6:2.2),dt));
+  const hv=Math.hypot(P.vel.x,P.vel.z)*(P.mvK??1),runK0=clamp((hv-4.8)/2.8,0,1)*(P.crouch||P.swim?0:1);P.runKs=lerp(P.runKs||0,runK0,kExp((runK0>(P.runKs||0)?6:2.2),dt));
   const runK=P.runKs<.002?0:P.runKs;P.walkPh+=hv*dt*1.8*(1-.28*runK);
   const sw=Math.sin(P.walkPh)*Math.min(1,hv/4)*(.82+.2*runK);
   gesRestore(fig,GSM);   /* v4.85 edellisen ruudun eleet pois ennen jalkoja, runkoa ja käsiä (gestures.js) */
@@ -143,21 +145,12 @@ function updatePlayer(dt){
    P.idleK=lerp(P.idleK||0,still?1:0,kExp(3,dt));P.afkK=lerp(P.afkK||0,still&&P.afkT>3?1:0,kExp((P.afkT>3?.9:2.6),dt));
    P.brPh=(P.brPh||0)+dt*TAU/4.2;P.afkPh=P.afkK>.01?(P.afkPh||0)+dt:0;}
   const brth=Math.sin(P.brPh)*P.idleK,aK=P.afkK,aP=P.afkPh,sway2=Math.sin(aP*.45);
-  {let bobC=0;const K=P.crouchK;P.landT=Math.max(0,(P.landT||0)-dt);const land=Math.min(1,P.landT/.25);
-   let thL=sw,thR=-sw,knL=.08+Math.max(0,-sw)*.9,knR=.08+Math.max(0,sw)*.9,lunge=0;
-   // perinteinen juoksu: takajalka ojentuu taakse (kantapää ylhäällä), etureisi nousee korkealle, polvi koukistuu jalan heilahtaessa eteen
-   if(runK>0&&P.onGround){const leg=ph=>{const s=Math.sin(ph),c=Math.cos(ph);return[-.22-.92*s,.2+Math.max(0,c)*(s<0?1.5:.5)+Math.max(0,s)*.35];};
-     const [a1,b1]=leg(P.walkPh+Math.PI),[a2,b2]=leg(P.walkPh);thL=lerp(thL,a1,runK);knL=lerp(knL,b1,runK);thR=lerp(thR,a2,runK);knR=lerp(knR,b2,runK);}
-   if(!P.onGround&&!P.swim){thL=-.5;thR=.25;knL=.75;knR=.5;}
-   if(land>0){thL=lerp(thL,-.55,land);thR=lerp(thR,-.55,land);knL=lerp(knL,1.0,land);knR=lerp(knR,1.0,land);}
-   if(P.atk&&!(P.turnWait>0)){lunge=Math.sin(Math.PI*clamp(P.atk.t/P.atk.dur,0,1));thL-=.3*lunge;thR+=.2*lunge;knL+=.3*lunge;knR+=.15*lunge;}
-   // Kyykkykävely: isot, hitaat askeleet (reiden heilahdus ±.6, takajalka koukussa kun jalka nousee eteen), runko hieman keinuu
-   if(K>0){const mv=Math.min(1,hv/1.4),ph=P.walkPh*.75,cw=Math.sin(ph)*mv*.6,liftL=Math.max(0,-Math.cos(ph))*.55*mv,liftR=Math.max(0,Math.cos(ph))*.55*mv;
-     thL=lerp(thL,-1.0+cw,K);thR=lerp(thR,-1.0-cw,K);knL=lerp(knL,1.8-cw*.8+liftL,K);knR=lerp(knR,1.8+cw*.8+liftR,K);bobC=Math.abs(Math.sin(ph))*.035*mv*K;}
-   if(aK>0){const bL=aK*(.07+.07*sway2),bR=aK*(.07-.07*sway2);knL+=bL;knR+=bR;thL-=bL*.5;thR-=bR*.5;}   // AFK: polvet joustavat, paino jalalta toiselle
-   if(P.sitK>0){const k=P.sitK;thL=lerp(thL,-1.42,k);thR=lerp(thR,-1.42,k);knL=lerp(knL,1.42,k);knR=lerp(knR,1.42,k);}   // v3.89 istuen reidet vaakaan, sääret alas
-   fig.legL.rotation.x=thL;fig.legR.rotation.x=thR;fig.kneeL.rotation.x=knL;fig.kneeR.rotation.x=knR;
-   const drop=.3*K+.09*land+.05*lunge-bobC-Math.abs(Math.cos(P.walkPh))*.05*runK;fig.rig.position.y=-drop+brth*.006-aK*.022;fig.rig.rotation.x=.1*K+.07*lunge+.05*land+.13*runK+brth*.012;fig.head.rotation.x=-.12*K-.04*lunge-brth*.015+aK*Math.sin(aP*.37)*.09;
+  /* v4.93 jalat: jalkapohjan paikka → nivelet (askel.js akStep), joten tukijalka on maassa kävellessä, juostessa ja kyykyssä; hyppy, alastulo ja tikkaat pehmeästi */
+  {const K=P.crouchK,AS=P.akS||(P.akS={});P.landT=Math.max(0,(P.landT||0)-dt);const land=AS.ld||0,lunge=P.atk&&!(P.turnWait>0)?Math.sin(Math.PI*clamp(P.atk.t/P.atk.dur,0,1)):0,air=!P.onGround&&!P.swim&&!P.flying;
+   fig.rig.rotation.x=.1*K+.07*lunge+.05*land+.13*runK+.06*(P.blockK||0)+brth*.012;
+   akStep(fig,AS,{ph:P.walkPh,v:P.onGround||P.swim?hv:hv*.6,run:runK,K,air,vy:P.vy,land:P.landT>.1,lunge,aK,st:Math.max(P.blockK||0,(P.drawK||0)*.8),cl:P.onLadder&&!P.onGround?P.pos.y*7:null},dt);
+   fig.rig.position.y+=brth*.006;fig.head.rotation.x=-.12*K-.04*lunge-brth*.015+aK*Math.sin(aP*.37)*.09;
+   if(P.sitK>0){const k=P.sitK;fig.legL.rotation.x=lerp(fig.legL.rotation.x,-1.42,k);fig.legR.rotation.x=lerp(fig.legR.rotation.x,-1.42,k);fig.kneeL.rotation.x=lerp(fig.kneeL.rotation.x,1.42,k);fig.kneeR.rotation.x=lerp(fig.kneeR.rotation.x,1.42,k);}   // v3.89 istuen reidet vaakaan, sääret alas
    if(P.sitK>0&&P.sit){const k=P.sitK,S=P.sit,u=1-k;fig.rig.position.y=lerp(fig.rig.position.y,S.h+.05-.8,k);fig.rig.rotation.x=lerp(fig.rig.rotation.x,-.03,k);fig.legL.rotation.z=.08*k;fig.legR.rotation.z=-.08*k;
      fig.g.position.x+=(S.fx-S.x)*u;fig.g.position.z+=(S.fz-S.z)*u;}else{fig.legL.rotation.z=fig.legR.rotation.z=0;}
    // v1.12 (välilisäys 3): sivukeinunta – runko kallistuu sen jalan puolelle, joka on edessä (oikea edessä kun sin(walkPh) > 0, +z = oikealle);
@@ -194,8 +187,9 @@ function updatePlayer(dt){
       let el;[tRx,tRz,el]=swingPose(k,hk,W,H,E,hold);eRo=el;}
     rate=k<hk+.12?30:13;if(two&&(k<hk+.3||hold)){grip=true;tSh=.31;}}
   if(P.sitK>.05&&!P.atk&&!P.blocking&&!P.drawing){const K=P.sitK;tLx=lerp(tLx,-.5,K);tRx=lerp(tRx,-.5,K);tLz=lerp(tLz,.1,K);tRz=lerp(tRz,-.1,K);eLo=lerp(eLo==null?-.1:eLo,-.55,K);eRo=lerp(eRo==null?-.1:eRo,-.55,K);}   // v3.89 istuen kädet reisillä
-  if(P.crouchK>.4&&!P.atk&&!P.blocking&&!P.drawing){const K=P.crouchK;tLx=lerp(tLx,-.5,K);tLz=lerp(tLz,.85,K);tRx=lerp(tRx,-.25,K);tRz=lerp(tRz,-.75,K);eLo=-.95*K;}// kyykky: vasen käsi koukussa sivulla ja alhaalla, oikea sivulla
+  if(P.crouchK>.4&&!P.atk&&!P.blocking&&!P.drawing){const K=P.crouchK;tLx=lerp(tLx,-.42,K);tLz=lerp(tLz,.5,K);tRx=lerp(tRx,-.25,K);tRz=lerp(tRz,-.45,K);eLo=-.8*K;}// kyykky: vasen käsi koukussa sivulla ja alhaalla, oikea sivulla
 
+  if(P.akS&&P.akS.cl>.01&&!P.atk)akClimbArms(fig,P.akS,(aL,eL,aR,eR,w)=>{tLx=lerp(tLx,aL,w);tRx=lerp(tRx,aR,w);tLz=lerp(tLz,-.08,w);tRz=lerp(tRz,.08,w);eLo=lerp(eLo==null?-.2:eLo,eL,w);eRo=lerp(eRo==null?-.2:eRo,eR,w);});   // v4.93 kiipeäminen
   if(P.blocking){tLx=-.65+Math.sin(playTime*3)*.03;tLz=-.8;eLo=-1.2;}// torjunta: vasen käsi koukussa oikealle ruumiin eteen, kilpi eteenpäin
   // Jousen veto: jousikäsi suoraan eteen hieman sisäänpäin (jänne vedetään leuan kohdalle), vetokäsi IK:lla jänteelle
   if(P.drawing){tLx=-1.58;tRx=-1.5;tRz=.5;}
@@ -235,11 +229,11 @@ function updatePlayer(dt){
   if(typeof bookPose==='function')bookPose();
   if(typeof virvPose==='function'){virvPose(dt);rodCastPose(dt);fpBodyLean(dt);}   // v3.27 virveli vasemmassa kädessä, oikea veivaa (fishphys.js)   // v3.15 kalakirja molemmissa käsissä lukiessa
   {const ea=playTime-(P.eT??-9);if(ea>=0&&ea<E_ANIM_T&&!P.atk&&!P.carve&&!P.insp&&!P.drawing&&!P.dead){const k=Math.sin(ea/E_ANIM_T*Math.PI);P._eOff=[-.62*k,-.38*k];fig.armR.rotation.x+=P._eOff[0];fig.elbowR.rotation.x+=P._eOff[1];}}   // v3.06 (käyttäjä): E-toiminnossa käsi käy hieman eteen ja takaisin
-  if(!(P.atk||P.chopW>.05||P.drawK>.2||P.gripK>.3)){fig.g.updateMatrixWorld(true);armWorldClear(fig.armR,fig.elbowR,fig.hand,dt);armWorldClear(fig.armL,fig.elbowL,fig.handL,dt);}else{AWC.R.e=AWC.R.a=AWC.L.e=AWC.L.a=0;}   // v2.88, v3.25 pehmeä kerros
+  if(!(P.atk||P.chopW>.05||P.drawK>.2||P.gripK>.3||P.onLadder)){fig.g.updateMatrixWorld(true);armWorldClear(fig.armR,fig.elbowR,fig.hand,dt);armWorldClear(fig.armL,fig.elbowL,fig.handL,dt);}else{AWC.R.e=AWC.R.a=AWC.L.e=AWC.L.a=0;}   // v2.88, v3.25 pehmeä kerros
   // Jousen veto: oikea käsi jänteellä nuolen kannan kohdalla.
   P.drawK=lerp(P.drawK||0,P.drawing&&heldMesh&&ITEMS[heldId].cat==='bow'?1:0,kExp(14,dt));
-  {const bk=P.drawK>.01&&heldMesh&&heldMesh.userData.bow?P.drawK:0;fig.rig.rotation.y=-.55*bk;fig.head.rotation.y=.55*bk+aK*(Math.sin(aP*.55)*.6+Math.sin(aP*1.3)*.12);if(bk)bowAim(heldMesh,bk);}   // v1.22 ampuja-asento: vartalo sivuttain, pää eteen
-  inspectPose(dt);   // v2.98 F-tarkastelu (inspect.js): käsi IK:lla eteen, esine kääntyy, pää seuraa
+  {const bk=P.drawK>.01&&heldMesh&&heldMesh.userData.bow?P.drawK:0,tw=((P.akS||0).tw||0)*(1-bk)*(P.atk?.3:1);fig.rig.rotation.y=-.55*bk+tw;fig.head.rotation.y=.55*bk-tw*.8+aK*(Math.sin(aP*.55)*.6+Math.sin(aP*1.3)*.12);if(bk)bowAim(heldMesh,bk);}   // v1.22 ampuja-asento: vartalo sivuttain, pää eteen
+  inspectPose(dt);wristMe(dt);   // v2.98 F-tarkastelu (inspect.js): käsi IK:lla eteen, esine kääntyy, pää seuraa
   // Kilpi torjunnassa: käännetään (pehmeästi, blockK) osoittamaan eteenpäin – kämmenen kierto kumotaan niin että kilven normaali (x) on hahmon +z
   if(offMesh&&offId&&ITEMS[offId].cat==='shield'){P.blockK=lerp(P.blockK||0,P.blocking?1:0,kExp(10,dt));
     if(P.blockK>.01){fig.g.updateMatrixWorld(true);fig.handL.getWorldQuaternion(_qh);fig.g.getWorldQuaternion(_qf);_qd.copy(_qf).multiply(_qt.setFromEuler(_eb.set(0,-Math.PI/2,0)));
@@ -284,7 +278,14 @@ const CHOP={WL:[-1.0,.35,-.7],WR:[-1.0,-.3,-.7],HL:[-1.0,-.25,-.25],HR:[-.95,.25
 const REST=[-.2,0,-.3],L3=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)];
 /* iskun avainasennot ja keihään työntö omina funktioina: myös muiden pelaajien hahmot (workpose.js npSwing) */
 const swingKeys=(two,sd)=>[two?(sd>0?CHOP.WL:CHOP.WR):(sd>0?[-2.3,.45,-1.35]:[-2.5,-.3,-1.2]),two?(sd>0?CHOP.HL:CHOP.HR):(sd>0?[-1.0,-.38,-.25]:[-.95,.42,-.25]),two?(sd>0?CHOP.EL:CHOP.ER):(sd>0?[-.72,-.22,-.35]:[-.7,.45,-.35])];
-function spearPose(k,hk,p){let a;if(k<hk*.8)a=lerp(-.1,.5,sstep(0,1,k/(hk*.8)));else if(k<hk)a=lerp(.5,-p,sstep(0,1,(k-hk*.8)/(hk*.2)));else a=lerp(-p,0,Math.min(1,(k-hk)/.3));return [a,-.12,Math.min(0,-p-a)*(k<hk?1:Math.max(0,1-(k-hk)/.3))];}
+/* v4.93 keihäs: käsi vedetään vyötärön viereen ja ojennetaan kohti (ennen käsi vain heilahti sivulla ja kärki nousi). Ranne pitää varren suorassa (wristAt). */
+const SPEAR_W=[.72,-.1,-1.4];
+function spearPose(k,hk,p){const H=[-1.08-p*.7,.12,-.2],q=hk*.72;if(k<q)return L3(REST,SPEAR_W,sstep(0,1,k/q));if(k<hk)return L3(SPEAR_W,H,sstep(0,1,(k-q)/(hk-q)));return L3(H,REST,sstep(0,1,Math.max(0,k-hk-.08)/Math.max(.1,.92-hk)));}
+/* v4.93 ranne: terä seuraa iskua (nostossa taakse, osumassa eteen, lopussa alas) eikä jää osoittamaan ylös. tot = olka + kyynärpää, p = tähtäyskulma. Vain näkymä. */
+function wristAt(k,hk,sp,tot,p){if(sp)return clamp(-tot-p,-1.45,1.45)*Math.min(1,k/(hk*.3));const q=hk*.55;if(k<q)return -.3*sstep(0,1,k/q);if(k<hk)return lerp(-.3,1.05,sstep(0,1,(k-q)/(hk-q)));if(k<hk+.16)return lerp(1.05,1.4,(k-hk)/.16);return 1.4*(1-sstep(0,1,(k-hk-.16)/Math.max(.05,.84-hk)));}
+function wristMe(dt){const A=P.atk,w=A&&A.w,sword=!!(heldMesh&&heldMesh.parent===fig.hand&&heldId&&ITEMS[heldId].cat==='weapon'),on=sword&&!!A&&!P.work&&w&&w.dmg&&!((w.chop||w.pick)&&!A.offBusy),tot=fig.armR.rotation.x+fig.elbowR.rotation.x;
+  /* paluussa ranne seuraa käsivartta, joten terä ei nouse pystyyn */
+  P.wr=lerp(P.wr||0,on?wristAt(A.t/A.dur,A.hitAt/A.dur,w.id==='keihas',tot,A.aimP||0):sword&&!A&&P.recT>0&&P.wr>.05?clamp(-tot-.2,0,1.3)*Math.min(1,P.recT/.4):0,kExp(on?32:9,dt));if(Math.abs(P.wr)<.004){P.wr=0;return;}if(!P.insp)fig.hand.rotation.set(P.wr,0,0);}
 function swingPose(k,hk,W,H,E,hold){const wk=hk*.55;
   if(k<wk)return L3(REST,W,sstep(0,1,k/wk));
   if(k<hk)return L3(W,H,sstep(0,1,(k-wk)/(hk-wk)));
@@ -372,9 +373,9 @@ function limbCapture(){if(!fig||!fig.head)return;fig.g.updateMatrixWorld(true);c
 const _lp={x:0,z:0};
 function limbPen(x,y,z,r,feet){_lp.x=_lp.z=0;let hit=false;gridQuery(x,z,r+.5,_cl);
   for(const c of _cl){if(c.maxY<=feet+STEPUP||y<c.minY-r||y>c.maxY+r||c.crouchOk&&P.crouch)continue;
-    if(c.t==='c'){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz),m=r+c.r;if(d<m&&d>1e-5){const k=(m-d)/d;hit=true;if(Math.abs(dx*k)>Math.abs(_lp.x))_lp.x=dx*k;if(Math.abs(dz*k)>Math.abs(_lp.z))_lp.z=dz*k;}}
-    else{const cx=clamp(x,c.minX,c.maxX),cz=clamp(z,c.minZ,c.maxZ),dx=x-cx,dz=z-cz,d2=dx*dx+dz*dz;if(d2>=r*r)continue;hit=true;
-      let ux,uz,dd;if(d2>1e-8){const d=Math.sqrt(d2);ux=dx/d;uz=dz/d;dd=r-d;}else{const l=x-c.minX,rr=c.maxX-x,b=z-c.minZ,f=c.maxZ-z,mn=Math.min(l,rr,b,f);ux=mn===l?-1:mn===rr?1:0;uz=mn===b?-1:mn===f?1:0;dd=mn+r;}
+    if(c.t==='c'){const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);let m=r+c.r;if(d<m&&c.sh){m=colR(c,dx,dz,y-r,y+r);if(m)m+=r;}if(d<m&&d>1e-5){const k=(m-d)/d;hit=true;if(Math.abs(dx*k)>Math.abs(_lp.x))_lp.x=dx*k;if(Math.abs(dz*k)>Math.abs(_lp.z))_lp.z=dz*k;}}
+    else{boxNear(c,x,z);const dx=x-_bn.x,dz=z-_bn.z,d2=dx*dx+dz*dz;if(d2>=r*r)continue;hit=true;
+      let ux,uz,dd;if(d2>1e-8){const d=Math.sqrt(d2);ux=dx/d;uz=dz/d;dd=r-d;}else{dd=boxOut(c,x,z)+r;ux=_bn.x;uz=_bn.z;}
       if(Math.abs(ux*dd)>Math.abs(_lp.x))_lp.x=ux*dd;if(Math.abs(uz*dd)>Math.abs(_lp.z))_lp.z=uz*dd;}}return hit;}
 /* käsi seinän tai esineen sisällä → kyynärpää koukistuu ja käsivarsi laskee (ojennettu käsi ei mene läpi; pelaajaa ei työnnetä) */
 /* v3.25 käyttäjä: KÄSI EI NYI ESINETTÄ VASTEN. Ennen korjaus (kyynärpää/olka irti seinästä) jäi käden tilaan, ja seuraavan ruudun pehmennys vei käden takaisin

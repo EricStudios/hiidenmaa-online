@@ -533,7 +533,7 @@ function rotLocal(b,rot){const r=((rot%4)+4)%4;let [x,y,z,w,h,d]=b;for(let i=0;i
 function worldBoxes(t,x,y,z,rot,f=0){const R8=((rot%8)+8)%8,boxes=pieceBoxes(t,f);
   if(R8%2===0)return boxes.map(b=>{const[cx,cy,cz,w,h,d]=rotLocal(b,R8/2);return{minX:x+cx-w/2,maxX:x+cx+w/2,minY:y+cy-h/2,maxY:y+cy+h/2,minZ:z+cz-d/2,maxZ:z+cz+d/2,door:b[6]==='door',glass:b[6]==='glass',crouch:b[6]==='crouch'};});
   const ang=R8*Math.PI/4,c=Math.cos(ang),s=Math.sin(ang),out=[];
-  const SL=PIECES[t]&&PIECES[t].fine||.4;   // v2.98 tarkempi pilkonta vinossa (teltta: oviaukko ei tukkeudu)
+  const SL=PIECES[t]&&+PIECES[t].fine||.4;   /* v4.93 fine on hienoilla muunnelmilla teksti (perusosan nimi) → ennen NaN: vinossa ei osumaa lainkaan (KORJAUKSET 385) */   // v2.98 tarkempi pilkonta vinossa (teltta: oviaukko ei tukkeudu)
   const G2=PIECES[t]&&PIECES[t].fine2;   // v2.98 leveä osa (sänky): vinossa ruudukoksi molempiin suuntiin, ettei laatikko paisu sivuille
   for(const b0 of boxes){const sub=[];if(G2&&Math.min(b0[3],b0[5])>G2){const nw=Math.ceil(b0[3]/G2),wl=b0[3]/nw;for(let i=0;i<nw;i++){const q=b0.slice();q[0]=b0[0]-b0[3]/2+wl*(i+.5);q[3]=wl;sub.push(q);}}else sub.push(b0);
    for(const b of sub){const[cx,cy,cz,w,h,d]=b,ax=w>=d,L=ax?w:d,n=Math.max(1,Math.ceil(L/(G2||SL))),l=L/n;
