@@ -246,7 +246,7 @@ function validPlace(t,x,y,z,rot,f=0){
       gridQuery((b.minX+b.maxX)/2,(b.minZ+b.maxZ)/2,Math.max(b.maxX-b.minX,b.maxZ-b.minZ)+.5,_cl);
       for(const c of _cl){if(c.maxY<=b.minY+.05||c.minY>=b.maxY)continue;
         if(c.t==='c'){const cx=clamp(c.x,b.minX-.15,b.maxX+.15),cz=clamp(c.z,b.minZ-.15,b.maxZ+.15);if(dist2(cx,cz,c.x,c.z)<colR(c,cx-c.x,cz-c.z,b.minY,b.maxY)**2){lastInvalid='Tiellä on jotain.';return false;}}
-        else if(c.minX<b.maxX+.15&&c.maxX>b.minX-.15&&c.minZ<b.maxZ+.15&&c.maxZ>b.minZ-.15){lastInvalid='Työpenkki ei mahdu tähän – tiellä on seinä tai esine.';return false;}}
+        else if(boxOver(c,b,-.15)){lastInvalid='Työpenkki ei mahdu tähän – tiellä on seinä tai esine.';return false;}}
       const px=clamp(P.pos.x,b.minX,b.maxX),pz=clamp(P.pos.z,b.minZ,b.maxZ);if(dist2(px,pz,P.pos.x,P.pos.z)<.16){lastInvalid='Seisot tiellä.';return false;}}
     if(!losClear(P.pos.x,P.pos.y+1.3,P.pos.z,x,y+.6,z,true)){lastInvalid='Työpenkki ei mahdu tähän – seinä on tiellä.';return false;}
     if(!devFree())for(const [id,n] of Object.entries(PIECES[t].req))if(invCount(id)<n){lastInvalid=`Tarvitset: ${reqText(PIECES[t].req)}`;return false;}
@@ -263,7 +263,7 @@ function validPlace(t,x,y,z,rot,f=0){
   for(const b of worldBoxes(t,x,y,z,rot,f)){const s=.2;gridQuery((b.minX+b.maxX)/2,(b.minZ+b.maxZ)/2,Math.max(b.maxX-b.minX,b.maxZ-b.minZ),_cl);
     for(const c of _cl){const sy=Math.min(s,(b.maxY-b.minY)*.3,(c.maxY-c.minY)*.3);if(c.maxY<=b.minY+sy||c.minY>=b.maxY-sy)continue;
       if(c.t==='c'){const cx=clamp(c.x,b.minX,b.maxX),cz=clamp(c.z,b.minZ,b.maxZ);if(dist2(cx,cz,c.x,c.z)<Math.max(0,colR(c,cx-c.x,cz-c.z,b.minY,b.maxY)-.05)**2){lastInvalid='Tiellä on jotain.';return false;}}
-      else if(c.minX<b.maxX-s&&c.maxX>b.minX+s&&c.minZ<b.maxZ-s&&c.maxZ>b.minZ+s){lastInvalid='Päällekkäin toisen rakenteen kanssa.';return false;}}
+      else if(boxOver(c,b,s)){lastInvalid=c.thru?'Tiellä on jotain.':'Päällekkäin toisen rakenteen kanssa.';return false;}}
     const px=clamp(P.pos.x,b.minX,b.maxX),pz=clamp(P.pos.z,b.minZ,b.maxZ);if(dist2(px,pz,P.pos.x,P.pos.z)<.16&&b.maxY>P.pos.y+.3&&b.minY<P.pos.y+1.8){lastInvalid='Seisot tiellä.';return false;}}
   return true;
 }

@@ -16,6 +16,7 @@ const STEPUP=.55, _cl=[];
    c.sh (kivet ja malmisuonet, resources.js nodeShape): kiven todellinen muoto taulukkona – säde suunnan (RS_N kulmaa) ja korkeuden (s.H tasoa) mukaan, laskettu aina PERUSMALLISTA (NGEO),
      samalla matriisilla kuin piirto (koko, kierto, kallistus rinteeseen). Ei lue grafiikka-asetuksia: isäntä, vieras ja jokainen laatutaso saavat saman pinnan. Mega ja Giga sovittavat kuvansa tähän (mega.js mgRocks).
    c.o (vinot kiinteät kivet ja muurit, landmarks.js stoneBox): laatikko omassa kulmassaan. min/max on yhä koko ala (ruudukko ja karkea tarkistus) – ennen osuma oli koko tuo ala, siis näkymätön seinä kulmissa.
+   c.thru (kaadetut tukit, leirin taljateline) = kiinteä, mutta näköyhteys, kamera ja lyönti kulkevat läpi kuten puista ja kivistä (pointBlocked ilman circ-ehtoa, mobrules.js sightBlocked).
    UUSI OSUMATARKISTUS: ympyrälle colR (ei c.r), laatikolle boxNear (ei suora clamp). */
 const RS_N=48,_bn={x:0,z:0};
 /* säde suuntaan (dx,dz) korkeusvälillä y0–y1; 0 = tällä korkeudella ei ole kiveä. Tavallinen ympyrä: c.r */
@@ -35,11 +36,15 @@ function boxNear(c,x,z){const o=c.o;if(!o){_bn.x=clamp(x,c.minX,c.maxX);_bn.z=cl
   const dx=x-o.x,dz=z-o.z,lx=clamp(dx*o.c-dz*o.s,-o.w,o.w),lz=clamp(dx*o.s+dz*o.c,-o.d,o.d);_bn.x=o.x+lx*o.c+lz*o.s;_bn.z=o.z-lx*o.s+lz*o.c;return _bn;}
 /* laatikon sisällä: lyhin tie ulos → _bn = suunta (yksikkö), palauttaa matkan reunaan */
 function boxOut(c,x,z){const o=c.o;let l,r,b,f;if(o){const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;l=lx+o.w;r=o.w-lx;b=lz+o.d;f=o.d-lz;}else{l=x-c.minX;r=c.maxX-x;b=z-c.minZ;f=c.maxZ-z;}
+  if(c.thru===2)b=f=1e9;   /* tukin pala: ulos vain sivulle, ei viereisen palan sisään */
   const m=Math.min(l,r,b,f),ux=m===l?-1:m===r?1:0,uz=ux?0:m===b?-1:1;if(o){_bn.x=ux*o.c+uz*o.s;_bn.z=-ux*o.s+uz*o.c;}else{_bn.x=ux;_bn.z=uz;}return m;}
 /* piste laatikossa, reuna laajennettuna e */
 function boxIn(c,x,z,e){if(!(x>c.minX-e&&x<c.maxX+e&&z>c.minZ-e&&z<c.maxZ+e))return false;const o=c.o;if(!o)return true;const dx=x-o.x,dz=z-o.z;return Math.abs(dx*o.c-dz*o.s)<o.w+e&&Math.abs(dx*o.s+dz*o.c)<o.d+e;}
 /* laatikko (addBox) kulmaan ry: w × d ovat laatikon omat mitat, keskipiste x, z */
 function boxTurn(c,x,z,w,d,ry){const q=Math.abs(Math.sin(2*ry));if(q>1e-3)c.o={x,z,w:w/2,d:d/2,c:Math.cos(ry),s:Math.sin(ry)};return c;}
+/* vino tai suora laatikko c ja rakennusosan ala b päällekkäin, kun sallitaan e metriä limitystä (rakentaminen) */
+function boxOver(c,b,e){if(!(c.minX<b.maxX-e&&c.maxX>b.minX+e&&c.minZ<b.maxZ-e&&c.maxZ>b.minZ+e))return false;const o=c.o;if(!o)return true;const dx=(b.minX+b.maxX)/2-o.x,dz=(b.minZ+b.maxZ)/2-o.z,hx=(b.maxX-b.minX)/2-e,hz=(b.maxZ-b.minZ)/2-e,C=Math.abs(o.c),S=Math.abs(o.s);
+  return Math.abs(dx*o.c-dz*o.s)<o.w+hx*C+hz*S&&Math.abs(dx*o.s+dz*o.c)<o.d+hx*S+hz*C;}
 const COL_5X=[0,1,-1,0,0],COL_5Z=[0,0,0,1,-1];
 function groundAt(x,z,r,feet){
   let g=terrainH(x,z);
@@ -92,4 +97,4 @@ function reachClear(ax,ay,az,bx,by,bz,ex){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Mat
 function arrowBlocked(x,y,z){gridQuery(x,z,.1,_cl);for(const c of _cl){if(c.t==='c'){if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<c.r*c.r&&(!c.sh||shIn(c,x,y,z,0)))return true;continue;}
   if(c.t==='b'&&y>c.minY-.02&&y<c.maxY+.02&&boxIn(c,x,z,.02))return true;}return false;}
 // v1.39 (lista 4, extra 1): circ = myös ympyräosumat (puut, kivet, tukit, linnakkeen muuri) – nuolet ja veripisarat eivät mene niiden läpi
-function pointBlocked(x,y,z,doors,circ,seeThru){gridQuery(x,z,.2,_cl);for(const c of _cl){if(c.t==='c'){if(!circ&&!c.lw)continue;   /* v2.63 lw = linnakkeen muuri estää aina (näköyhteys) */if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2&&(!c.sh||shIn(c,x,y,z,.05)))return true;continue;}if(c.t!=='b'||(c.door&&!doors)||(seeThru&&c.glass))continue;if(y>c.minY-.15&&y<c.maxY+.15&&boxIn(c,x,z,.15))return true;}return false;}
+function pointBlocked(x,y,z,doors,circ,seeThru){gridQuery(x,z,.2,_cl);for(const c of _cl){if(c.t==='c'){if(!circ&&!c.lw)continue;   /* v2.63 lw = linnakkeen muuri estää aina (näköyhteys) */if(y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2&&(!c.sh||shIn(c,x,y,z,.05)))return true;continue;}if(c.t!=='b'||(c.door&&!doors)||(seeThru&&c.glass)||(c.thru&&!circ))continue;if(y>c.minY-.15&&y<c.maxY+.15&&boxIn(c,x,z,.15))return true;}return false;}

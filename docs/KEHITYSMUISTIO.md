@@ -1256,6 +1256,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 ### v4.93 = m0.51 (29.12.) – Sama osumamuoto kaikilla, askeleet, oikea sää, puhelimen muisti
 - **Osumamuoto (käyttäjä: jalat menivät kiven läpi, ei eroa grafiikoiden välillä):** kiven ja malmin osuma on nyt sen näkyvä muoto (`nodeShape`/`colR`/`colTop`), ei pystyputki. **PÄÄTÖS:** muoto lasketaan aina perusmallista eikä lue yhtään grafiikka-asetusta, joten isäntä, vieras ja jokainen laatutaso saavat täsmälleen saman. Mega ja Giga sovittavat kuvansa siihen (KORJAUKSET 384).
   - Jokaisella kivellä on oma leveys, korkeus ja syvyys tunnisteesta (`rockVar`, enintään ±10 %) kaikilla grafiikoilla. Ennen vain Mega muutti muotoa, ja vain kuvassa.
+  - Kaadettu tukki on yhtenäinen este, jonka päällä voi kävellä. Näköyhteys, kamera ja lyönti kulkevat sen yli kuten ennen (`c.thru`, KORJAUKSET 392).
   - Vinot kivet, muurit ja rakennusosat törmäävät omassa kulmassaan (`c.o`, `boxNear`). Hienot muunnelmat törmäävät myös vinossa (KORJAUKSET 385).
 - **Animaatiot (`js/askel.js`):** pelin omat askeleet laskettu jalkapohjan paikasta, joten tukijalka on maassa. Sama laskenta omalle hahmolle, muille pelaajille ja olennoille. Jalat, polvet ja kädet väistävät esteet kaikissa animaatioasetuksissa, vain kuvassa (KORJAUKSET 386).
 - **Sää (`airV`, `mistK`):** savu, höyry, usva, pöly, lumi ja pilvet kulkevat saman tuulen mukaan. Maassa ilma liikkuu hitaasti, ylhäällä nopeammin, luolissa ei lainkaan. Tuuli ja sade hajottavat usvan. **SÄÄNTÖ:** uusi savu tai usva liikkuu `airV(korkeus)`:n mukaan, ei suoraan `WIND.spd`:llä. Nuolet ja kalastus lukevat tuulta kuten ennen (KORJAUKSET 387).
@@ -1264,7 +1265,7 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - **Paluu kaatumisen jälkeen:** sama maailma aukeaa itse ja grafiikka kevenee portaan. Kolmas kerta 10 minuutissa → valikkoon ja Low. Toimii myös moninpelissä isännällä ja vieraalla. Puhelimella automaattitallennus 60 s välein (KORJAUKSET 390).
 - **Oikea uudelleenlataus:** maailmaan mentäessä sivu ladataan uudelleen ja jatkaa suoraan valittuun maailmaan, jos grafiikka on vaihtunut tai muistissa on edellinen maailma. Ensikäynnillä ei. Latausruutu odottaa, että Mega ja Giga ovat valmiit (KORJAUKSET 391).
 - **Selaimen avaimet:** `hmo_run` (peli käynnissä), `hmo_crash` (katkokset), istunnon `hmo_play`, `hmo_ctx`.
-- **Testit:** `tools/lapitesti.mjs` (3 osaa), `tools/saatesti.mjs`, `tools/muistitesti.mjs` (5 osaa) ja seitsemän tarkistusriviä v4.93.
+- **Testit:** `tools/lapitesti.mjs` (3 osaa), `tools/saatesti.mjs`, `tools/muistitesti.mjs` (5 osaa) ja kahdeksan tarkistusriviä v4.93.
 - **Testien ajo:** raskaat grafiikkatestit (`megatest`, `mallitesti`, `vaihtotesti`) kaatuvat aikarajaan, jos samaan aikaan pyörii moninpelitesti. Aja enintään yksi raskas ja yksi kevyt kerrallaan, `mallitesti` ja `vaihtotesti` osissa (`node tools/vaihtotesti.mjs ug`). Moninpelitestit yksin.
 
 ### v4.92 = m0.50 (29.12.) – Itsestään tulevat ilmoitukset odottavat vuoroaan

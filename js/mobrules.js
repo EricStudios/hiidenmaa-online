@@ -47,7 +47,7 @@ function tiredNote(T){if(!tiredOn(tiredUid(T))||T.dead)return;const o=TP;TP=T;tr
    ympärillä on SIGHT_PAD m varaa, joten katon ja seinän raoista tai nurkista ei näe. Jo jahtaava olento: yksi linja ja kapeampi vara. */
 const SIGHT_PAD=.24;
 function sightBlocked(x,y,z,pad){gridQuery(x,z,pad+.05,_cl);for(const c of _cl){if(c.t==='c'){if(c.lw&&y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2)return true;continue;}
-    if(c.t!=='b'||c.crouchOk)continue;if(!(x>c.minX-pad&&x<c.maxX+pad&&z>c.minZ-pad&&z<c.maxZ+pad))continue;
+    if(c.t!=='b'||c.crouchOk||c.thru)continue;if(!(x>c.minX-pad&&x<c.maxX+pad&&z>c.minZ-pad&&z<c.maxZ+pad))continue;
     if(c.o&&!boxIn(c,x,z,pad))continue;   /* v4.93 vino muuri */
     if(y>c.minY-pad&&y<c.maxY+pad)return true;
     const o=c.owner;if(o&&o.t&&PIECES[o.t]&&bt(o.t)==='ikkunaseina'&&y>o.y-pad&&y<o.y+WH+pad)return true;}return false;}

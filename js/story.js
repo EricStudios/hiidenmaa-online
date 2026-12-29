@@ -171,7 +171,7 @@ function campDress(c,r){const F=campFrame(c),busy=[];
   // nahankuivausteline (taljoja), satunnainen suunta
   {const o=campPlace(c,F,busy,r,1,3.2,4.8),rk=new THREE.Group(),rx=o.x,rz=o.z,ra=r()*TAU,ry=campGround(rx,rz,.85);rk.position.set(rx,ry,rz);rk.rotation.y=ra;rk.userData.noMerge=1;   /* v3.00 otetut taljat katoavat (ei yhdistetä) */const st=mat(0x5a3d22),hide=mat(0x9a6a44);
     const ph=1.5+(terrainH(rx,rz)-ry);for(const sx2 of [-.8,.8])rk.add(goTag(bx(.07,ph,.07,st,sx2,ph/2,0),'rtolppa',ph));rk.add(goTag(bx(1.7,.06,.06,st,0,ph-.05,0),'rorsi'),goAdd(mat(0xb39a6c),'rnarut',0,ph-.05));const h1=bx(.7,.8,.03,hide,-.35,ph-.45,.02);h1.rotation.z=.08;rk.add(goTag(h1,'talja0'));const h2=bx(.55,.65,.03,mat(0x7a5232),.42,ph-.38,.02);h2.rotation.z=-.1;rk.add(goTag(h2,'talja1'));statics.add(rk);
-    for(const sx2 of [-.8,.8]){const px=rx+Math.cos(ra)*sx2,pz=rz-Math.sin(ra)*sx2;addCircle(px,pz,.09,ry,ry+ph,'static');}boxTurn(addBox(rx-.8,ry,rz-.8,rx+.8,ry+ph,rz+.8,'static'),rx,rz,1.6,.08,ra);   // v2.98 kiinteät tolpat ja varastettavat taljat (campRackSteal); v4.93 orren ja taljojen läpi ei kävellä
+    for(const sx2 of [-.8,.8]){const px=rx+Math.cos(ra)*sx2,pz=rz-Math.sin(ra)*sx2;addCircle(px,pz,.09,ry,ry+ph,'static');}boxTurn(addBox(rx-.8,ry,rz-.8,rx+.8,ry+ph,rz+.8,'static'),rx,rz,1.6,.08,ra).thru=1;   // v2.98 kiinteät tolpat ja varastettavat taljat (campRackSteal); v4.93 orren ja taljojen läpi ei kävellä
     const rkey='rack:'+c.k;c.rack={x:rx,y:ry,z:rz,hides:[h1,h2],key:rkey};
     interactables.push({x:rx,y:ry+1.1,z:rz,r:2.2,off:()=>!!fo('campX')[rkey],label:()=>'Ota taljat kuivaustelineestä',use:()=>campRackSteal(c)});}
   // kaatunut ämpäri ja oksia/luita maassa

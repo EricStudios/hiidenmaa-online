@@ -2342,3 +2342,12 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** uudelleenlatauksen kautta maailmaan mentäessä latausruutu suljettiin suoraan `__ldDone`-kutsulla, eikä `ldMega` ehtinyt odottaa.
 - **Korjaus:** `window.__ldGo` → `ldMega` → `ldPrewarm` → `__ldDone`. Lisäksi `pageStale` päättää, tarvitaanko uudelleenlataus: edellinen maailma muistissa, Mega-taso vaihtunut tai mallien asetukset muuttuneet.
 - **Testi:** `muistitesti.mjs` osa 3 ja tarkistusrivi v4.93.
+
+## 392. Paksua kaadettua tukkia ei voinut hakata (v4.93, löytyi ennen julkaisua)
+- **Oire:** kirveen isku yli 1,3-kertaisen puun tukkiin ei tehnyt mitään. Ohuet tukit toimivat.
+- **Syy:** tukin osuma vaihtui ympyröistä vinoiksi laatikoiksi (KORJAUKSET 384). Laatikko esti näköyhteyden, joten tukki peitti itsensä. Myös kamera ja olentojen katse olisivat pysähtyneet siihen.
+- **Korjaus:** `c.thru` = kiinteä este, jonka läpi näkee kuten ennen (tukit, leirin taljateline). `pointBlocked` ja `sightBlocked` ohittavat sen, nuolet ja veripisarat eivät. Tukin päällä kuuluu puun ääni.
+- **Jumiin tukin sisään:** paloista koottu tukki työnsi hahmon palasta toiseen. `c.thru===2` työntää aina vain sivulle.
+- **Rakentaminen:** vinon esteen vieressä verrataan sen omaa alaa (`boxOver`), ei koko kierrettyä suorakaidetta.
+- **Opetus:** kun törmäyksen muoto vaihtuu ympyrästä laatikoksi, tarkista myös näköyhteys, kamera, lyönti, äänen pinta ja rakentaminen.
+- **Testi:** `nettest.mjs` rivi v4.58 (löysi vian) ja tarkistusrivi v4.93.
