@@ -2325,7 +2325,7 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Testi:** `muistitesti.mjs` osa 1: kuva ja muisti Gigan jälkeen vastaavat tuoretta Low'ta.
 
 ## 389. Puhelimella peli kaatui korkeilla grafiikoilla (v4.93)
-- **Syy:** selain sulkee sivun, kun muisti loppuu. Eniten veivät 4096-varjokartta (lähes 100 Mt), tulen varjot 1024 (lähes 50 Mt), kaikki sään äänet purettuina (113 Mt) ja pintakuvioiden toinen kopio (22 Mt).
+- **Todennäköisin syy (mitattu puhelimen näkymällä, ei oikealla laitteella):** selain sulkee sivun, kun muisti loppuu. Eniten veivät 4096-varjokartta (lähes 100 Mt), tulen varjot 1024 (lähes 50 Mt), kaikki sään äänet purettuina (113 Mt) ja pintakuvioiden toinen kopio (22 Mt).
 - **Korjaus:** `phSun` 3072, `phPt` 512, äänet vasta tarvittaessa ja pois, kun niitä ei ole käytetty (`ambLiteTick`), kuvioiden kopio pois lähetyksen jälkeen (`mgSlim`). Tietokoneella kaikki ennallaan.
 - **Sääntö:** uusi iso tekstuuri tai varjokartta → raja puhelimelle `phMem()`-ehdolla.
 - **Testi:** `muistitesti.mjs` osa 4.
