@@ -450,12 +450,12 @@ function gfxRows(){const sub=t=>`<h4 class="setSub">${t}</h4>`,sec=(t,h)=>sub(t)
       setRow('Muiden pelaajien animaatiot','npAnim',null,'moninpeli: hengitys, eleet ja esineiden tarkastelu (F). Pois = vain liikkuminen, uinti, kalastus ja taistelu')+
       setRow('Pomojen tehosteet','bossHQ',[['true','Kaikki (liekit, kivet, usva)'],['false','Kevyt']],'kiertävät kivet, liekit ja sankka usva pomoalueilla (Ultra)')+
       sub('Varjot')+
-      setRow('Auringon varjojen tarkkuus','sunRes',[[1024,'Matala (1024)'],[2048,'Normaali (2048)'],[4096,'Korkea (4096)']])+
+      setRow('Auringon varjojen tarkkuus','sunRes',[[1024,'Matala (1024)'],[2048,'Normaali (2048)'],[4096,phMem()?'Korkea (3072)':'Korkea (4096)']]/* v4.93 puhelimen muistiraja phSun */)+
       setRow('Auringon varjojen etäisyys','shDist',[[35,'Lähellä (35 m)'],[55,'Normaali (55 m)'],[80,'Kaukana (80 m)'],[110,'Hyvin kaukana (110 m)'],[140,'Erittäin kaukana (140 m)'],[160,'Laaja (160 m)'],[220,'Ultra (220 m)']],'kauempana varjot ovat epätarkempia')+
       setRow('Varjojen päivitystiheys','shRate',[['fast','Nopea'],['normal','Normaali'],['slow','Hidas']],'hidas = kevyempi, varjot liikkuvat nykien')+
       setRow('Automaattinen varjojen laatu','autoQ',null,'laskee varjojen laatua jos peli nykii'+autoN())+
       setRow('Tulien ja soihtujen varjot','ptShadow',null,'pimeällä')+
-      setRow('Tulien varjojen tarkkuus','ptRes',[[256,'Matala (256)'],[384,'Normaali (384)'],[768,'Korkea (768)'],[1024,'Ultra (1024)']])+
+      setRow('Tulien varjojen tarkkuus','ptRes',[[256,'Matala (256)'],[384,'Normaali (384)'],...(phMem()?[[+SET.ptRes===1024?1024:768,'Korkea (512)']]:[[768,'Korkea (768)'],[1024,'Ultra (1024)']])])+
       sub('Kevennykset')+
       setRow('Kaukainen maasto kevennetty','terrLod',null,'yli 100 m päässä maasto piirretään 8 m lohkoina (sumu peittää eron)')+
       setRow('Staattisten kohteiden yhdistäminen','mergeSt',null,'kivet, rauniot ja linnakkeet yhdistetään – vähemmän piirtokutsuja, ulkoasu sama')+
