@@ -118,10 +118,13 @@ flags.tips=flags.tips||{};const el=tipEl();
   if(TUT.tipT>0){const C=TUT.tipCur;if(C&&C.u&&TUT.tipT>TIP_USED_T){let used=false;try{used=C.u();}catch(e){}if(used)TUT.tipT=TIP_USED_T;}   // v3.07 vinkkiä käytettiin → pois nopeasti
     TUT.tipT-=dt;if(TUT.tipT<=0)el.classList.remove('on');return;}
   TUT.tipCd-=dt;if(TUT.tipCd>0)return;TUT.tipCd=.5;
-  const G=tipSeenG();for(const T of TIPS){if(flags.tips[T.id])continue;if(G[T.id]&&!flags.tipsRe){flags.tips[T.id]=1;continue;}let ok=false;try{ok=T.c();}catch(e){}if(!ok)continue;flags.tips[T.id]=1;tipSeenSet(T.id);
+  const G=tipSeenG();for(const T of TIPS){if(flags.tips[T.id])continue;if(G[T.id]&&!flags.tipsRe){flags.tips[T.id]=1;continue;}let ok=false;try{ok=T.c();}catch(e){}if(!ok)continue;
+    /* v4.91 alueen nimi ja vinkki eivät tule päällekkäin: tavallinen vinkki odottaa, kiireellinen näkyy nimen alla (KORJAUKSET 378) */
+    if((zoneBusy||ntHold())&&!TIP_NOW.test(T.id))continue;   /* v4.92 myös ison hetken yli (notices.js); kiireellinen vinkki ei jää tavallisen taakse */el.classList.toggle('lo',zoneBusy);flags.tips[T.id]=1;tipSeenSet(T.id);
     const html=T.d();el.querySelector('.tipD').innerHTML=html;el.classList.add('on');TUT.tipT=tipReadT(html);TUT.tipCur=T;TUT.tipCd=6;if(typeof mSnd==='function')mSnd('napit','hover');return;}}
 /* v3.07 käyttäjä: vinkki näkyy lukemiseen riittävän ajan (TIP_BASE + sanat × TIP_WORD, rajat TIP_MIN–TIP_MAX; ennen aina 10 s) ja katoaa TIP_USED_T:ssa,
    kun pelaaja tekee vinkin neuvon (TIPS[].u). Vinkit näkyvät vain uusille pelaajille / opastuksen kanssa (tipSeenG, flags.tipsRe – ennallaan). */
+const TIP_NOW=/^(jahti|hp|uinti)$/;
 const TIP_BASE=1.2,TIP_WORD=.27,TIP_MIN=2.6,TIP_MAX=9,TIP_USED_T=.7;   // v3.20 käyttäjä: lyhyet vinkit lähtevät nopeammin (esim. 8 sanaa 3,4 s, ennen 4,2 s)
 function tipDismiss(){if(TUT.tipT>0&&TUT.tipEl){TUT.tipT=0;TUT.tipEl.classList.remove('on');}}   // v3.08 käyttäjä: valikon avaus/sulku vie vinkin pois
 function tipReadT(html){const w=String(html).replace(/<[^>]+>/g,' ').trim().split(/\s+/).length;return clamp(TIP_BASE+w*TIP_WORD,TIP_MIN,TIP_MAX);}

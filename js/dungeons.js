@@ -271,7 +271,7 @@ function portalLabel(id){const D=REALMS[id];if(D.locks.length<2)return `Lukittu 
    lukko avataan heti, jolloin portti myös näyttää avoimelta (ennen se näytti lukitulta ja aukesi vasta käytettäessä). Kutsu: story.js valuableCensus. */
 function portalAutoOpen(){for(const id in REALMS){const D=REALMS[id];if(!D.locks||!portalLocked(id))continue;let opened=false;
     for(const L of portalNeed(id))if(countAll(L.it)===0&&(L.alt()||fo('rs')[id])){lockSet(id,L.it);opened=true;}
-    if(opened&&!portalNeed(id).length){fo('rl')[id]=1;setPortalLook(id);msg(`${D.n}: portti tunnistaa tekosi – se on nyt auki.`,'loot');}else if(opened)setPortalLook(id);}}
+    if(opened&&!portalNeed(id).length){fo('rl')[id]=1;setPortalLook(id);msgA(`${D.n}: portti tunnistaa tekosi – se on nyt auki.`,'loot');}else if(opened)setPortalLook(id);}}
 function setPortalLook(id){const p=PORTALS.find(q=>q.id===id);if(!p)return;const lk=portalLocked(id);p.lock.visible=lk;p.plane.material.color.setHex(lk?0x7a1a14:REALMS[id].glow);
   if(p.pads)for(const it in p.pads)p.pads[it].visible=!lockOpen(id,it);}
 /* v4.52 portti kahdessa osassa: portalCore muuttaa maailman tilaa (lukot) ja kertoo tuloksen, portalShow näyttää sen pelaajalle.
@@ -302,18 +302,18 @@ function enterRealm(id){fadeTo(()=>{
   if(!(typeof netDunMobs==='function'&&netDunMobs())){   /* v4.52 moninpeli: isäntä lataa ulottuvuuden olennot, kun joku on siellä (netdun.js); vieraalla nuket */
   for(const m of [...mobs])if(m.dun)mobRemove(m);
   if(R.spw){R.spw.t=SPW_T-2;R.spw.list=[];}
-  spawnRealmMobs(id);}msg(`${REALMS[id].n}. Portin suoja: et ole haavoittuva 3 sekuntiin.`);realmIntro(id);});}
+  spawnRealmMobs(id);}ntEvent();msg(`${REALMS[id].n}. Portin suoja: et ole haavoittuva 3 sekuntiin.`);realmIntro(id);});}
 // v1.42 (lista 4, kohta 17): ensimmäisellä käynnillä iso animoitu otsikko (ulottuvuuden värein, riimut, värinä); myöhemmin vain sivuviesti.
 const RUNE_ROW='ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ'.split(' ');
 let realmBanT=0;
 function realmGoalText(id){const R=REALMS[id],b=MOBDEF[R.boss],it=ITEMS[R.key];return fo('rb')[id]?`${b.n} on kukistettu. Tutki rauhassa.`:`Kukista ${b.n} ja ota ${it?it.n:'sen aarre'}.`;}
-function realmIntro(id){const t=realmGoalText(id);
-  if(fo('ri')[id]){setTimeout(()=>msg(t),900);return;}fo('ri')[id]=1;
-  const el=$('#realmBan');if(!el){msg(t);return;}const c='#'+REALMS[id].glow.toString(16).padStart(6,'0');el.style.setProperty('--rc',c);
+function realmIntro(id){const t=realmGoalText(id),W={ok:()=>P.inDun&&P.realm===id&&realmGoalText(id)===t};   /* v4.92 odottava ohje jää pois, jos pomo ehti kaatua tai pelaaja lähti */
+  if(fo('ri')[id]){msgA(t,'',W);return;}   /* v4.92 vasta hetken kuluttua saapumisesta (notices.js) */fo('ri')[id]=1;
+  const el=$('#realmBan');if(!el){msgA(t,'',W);return;}const c='#'+REALMS[id].glow.toString(16).padStart(6,'0');el.style.setProperty('--rc',c);
   const rr=()=>Array.from({length:13},()=>RUNE_ROW[Math.random()*RUNE_ROW.length|0]).join('');$('#realmBanR1').textContent=rr();$('#realmBanR2').textContent=rr();
   $('#realmBanN').textContent=REALMS[id].n;$('#realmBanT').textContent=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');sfx('roar');realmSnd(id);shake(.35);
-  clearTimeout(realmBanT);realmBanT=setTimeout(()=>el.classList.remove('on'),6500);msg(t,'warn');}
-function exitRealm(){fadeTo(()=>{for(const f of FIRELINES)f.t=0;
+  clearTimeout(realmBanT);realmBanT=setTimeout(()=>el.classList.remove('on'),6500);msgA(t,'warn',W);}
+function exitRealm(){fadeTo(()=>{ntEvent();for(const f of FIRELINES)f.t=0;
   const id=P.realm,F=portalFront(id);P.inDun=false;P.realm=null;{const S=safeSpot(F.x,F.z);P.pos.set(S.x,S.y,S.z);}P.vy=0;   /* v4.15 ei kiven sisään */P.vel.set(0,0,0);camYaw=Math.atan2(-F.fx,-F.fz);P.spawnProt=3.2;
   if(!(typeof netDunMobs==='function'&&netDunMobs()))for(const m of [...mobs])if(m.dun){if(m.def.ai==='rboss'&&!m.dead)delete fo('rbHp')[m.realm];mobRemove(m);}   /* v4.52 netdun.js */
   if(fo('rb')[id]&&typeof musDuskExit==='function')musDuskExit();});}// v1.33 (kohta 7): poistuminen parantaa pomon täyteen

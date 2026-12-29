@@ -145,7 +145,7 @@ const KNIFE_INFO_MSG='Puukolla voi kerätä pihkaa – ohje puukon tiedoissa (re
 const KNIFE_INFO_TXT='<b>Sait puukon – voit kerätä pihkaa!</b> Lisätietoa löydät esineen tiedoista repusta.';
 function knifeInfoTick(dt){if(RES.tipT>0){RES.tipT-=dt;if(RES.tipT<=0&&TUT.tipEl)TUT.tipEl.classList.remove('on');}
   if(flags.knifeInfo||state!=='play'||P.dead)return;if(invCount('puukko')<=0){RES.knifeT=KNIFE_INFO_DELAY;return;}
-  RES.knifeT=(RES.knifeT??KNIFE_INFO_DELAY)-dt;if(RES.knifeT>0)return;flags.knifeInfo=1;if(tipSeenG().puukko&&!flags.tipsRe)return;tipSeenSet('puukko');msg(KNIFE_INFO_MSG,'loot');
+  RES.knifeT=(RES.knifeT??KNIFE_INFO_DELAY)-dt;if(RES.knifeT>0||ntHold()||zoneBusy)return;/* v4.92 ei ison hetken päälle */flags.knifeInfo=1;if(tipSeenG().puukko&&!flags.tipsRe)return;tipSeenSet('puukko');msg(KNIFE_INFO_MSG,'loot');
   const el=tipEl();el.querySelector('.tipD').innerHTML=KNIFE_INFO_TXT;el.classList.add('on');TUT.tipT=KNIFE_INFO_SHOW;RES.tipT=KNIFE_INFO_SHOW;if(typeof mSnd==='function')mSnd('napit','hover');}
 
 /* ---------- kertyminen, kaatuminen ja hiipuminen ---------- */
@@ -167,7 +167,7 @@ function resinKilled(n){const vv=RES.vis.get(n.id);if(vv){RES.vis.delete(n.id);}
   if(vv||e0)RES.fallen.set(n.id,{v:vv||null,e:e0?{...e0}:null,t:playTime});
   if(!e0)return;const e=e0;delete st[n.id];if(P.carve&&P.carve.id===n.id)P.carve=null;
   if(!e.b||(typeof netGuest==='function'&&netGuest()))return;   /* v4.47 vieras: kulhon ja pihkan pudottaa isäntä */const k=Math.floor(e.acc||0),y=resinBase(n)+.3;spawnDrop('kulho',1,n.x+.6,y,n.z);spawnDrop('naru',1,n.x-.5,y,n.z+.3);if(k>0)spawnDrop('pihka',k,n.x,y,n.z+.6);
-  msg(`${n._storm?'Myrsky kaatoi pihkapuusi':'Pihkapuusi kaatui'} – kulho, naru${k>0?` ja ${k} pihkaa`:''} putosivat maahan.`,'warn');}
+  (n._storm?msgA:msg)(`${n._storm?'Myrsky kaatoi pihkapuusi':'Pihkapuusi kaatui'} – kulho, naru${k>0?` ja ${k} pihkaa`:''} putosivat maahan.`,'warn');}
 
 /* ---------- ulkoasu ---------- */
 const RES_MAT={hint:mat(0xa9863e),   // v2.97 pihkavalumat 10 % kirkkaammat (ennen 0x9a7a38)

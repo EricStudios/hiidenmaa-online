@@ -90,7 +90,7 @@ function serialize(){return{v:12,seed:SEED,vdrops:drops.filter(d=>isValuable(d.i
   nodes:nodes.filter(n=>!n.alive&&!n.thin).map(n=>n.respD!=null?[n.id,0,+(n.respD-dayN-dayT).toFixed(3)]:[n.id,isFinite(n.respawnAt)?Math.round(n.respawnAt-playTime):-1]),   /* v2.99 kivet: jäljellä olevat päivät; -1 = kaukouusiutuva poiminta */graves:graves.map(g=>({x:g.x,y:g.y,z:g.z,items:g.items,dim:g.dim,own:g.own,on:g.on}))   /* v4.51 own/on = omistaja (moninpeli: 'h' = maailman pelaaja, muuten pelaajan tunniste) */,dk:dunKilled,
   explored:btoa(String.fromCharCode.apply(null,packBits(explored))),...(typeof nchrOut==='function'&&nchrOut()?{nchr:nchrOut()}:{})};}   /* v4.61 vieraiden hahmot isännän maailmassa (netchar.js) */
 function packBits(a){const o=new Uint8Array(Math.ceil(a.length/8));for(let i=0;i<a.length;i++)if(a[i])o[i>>3]|=1<<(i&7);return Array.from(o);}
-function saveGame(silent){if(ENDG.noSave||bkLoading)return false;   /* v4.61 varmuuskopion avaus kesken: vanha maailma ei tallennu uuden päälle */   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&NET.mode==='guest')return false;   /* v4.44 vieras ei tallenna (isännän maailma) */try{if(typeof ldTipNote==='function')ldTipNote(flags,playerLevel(),NET.mode!=='off');if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
+function saveGame(silent){if(ENDG.noSave||bkLoading)return false;   /* v4.61 varmuuskopion avaus kesken: vanha maailma ei tallennu uuden päälle */   /* v3.61 loppujakso: ei tallennusta (poistuminen → pomo palaa maahan) */if(typeof NET!=='undefined'&&(NET.mode==='guest'||NET.dirty))return false;   /* v4.44 vieras ei tallenna (isännän maailma); v4.91 eikä sen jälkeenkään, kun isännän maailma on vielä muistissa */try{if(typeof ldTipNote==='function')ldTipNote(flags,playerLevel(),NET.mode!=='off');if(curSlot<0){const f=listMeta(curList).findIndex(x=>!x);setCurSlot(f<0?0:f);}localStorage.setItem(listKey(curList,curSlot),JSON.stringify(serialize()));{const m=listMeta(curList),o=m[curSlot]||{name:'Maailma '+(curSlot+1)};if(DEV)o.dev=1;   /* v4.49 DEV käytetty (worldMarkDev) */Object.assign(o,{at:Date.now(),day:dayN,lvl:typeof lvlInfo==='function'?lvlInfo().L:0,mapId:MAP_ID,seed:SEED,min:Math.round(playTime/60)});m[curSlot]=o;setListMeta(curList,m);}if(!silent)msg('Peli tallennettu.','loot');return true;}catch(e){if(!silent)msg('Tallennus selaimeen ei onnistunut. Käytä tallennuskoodia valikossa.','warn');return false;}}
 /* v4.80 VIOITTUNUT TALLENNUS (KORJAUKSET 325): yksi väärä kenttä ei saa kaataa latausta (latausruutu jäisi päälle) eikä jättää NaN:ää peliin. svClean tarkistaa
    jokaisen kentän tyypin ja jättää viallisen pois tai palauttaa sen oletukseen; ehjään tallennukseen se ei koske (testi tools/kriittinen.mjs rikki).
    Uusi tallennettava lista tai olio → rivi tänne. */
@@ -141,7 +141,7 @@ function loadData(s){bkLoading=false;s=svClean(s);
   if(!flags.wl)planLoot(true);else if(!flags.wlCap){capWlMetals(flags.wl);flags.wlCap=1;}   /* v2.99 arkkujen metallit */for(const d of s.vdrops||[])if(ITEMS[d.id])relocateValuable(d.id,d.n,d.q);   // v1.34: arvoesineiden suunnitelma ja maassa olleet arvoesineet arkkuun
   resetFog();invDirty=true;updateGear();goalShown=-1;syncAltar();ensureCamps();syncChests();
 }
-function resetWorld(){endPlayerDeath();wakeEnd();RUT.on=RUT.cb=null;if(P.gearLock&&typeof gearUnlock==='function')gearUnlock();   /* v3.08 kuoleman varustelukko pois (lataus/uusi peli kuolleena) */for(const s of [...splats]){scene.remove(s.m);}splats.length=0;
+function resetWorld(){endPlayerDeath();wakeEnd();ntClear();RUT.on=RUT.cb=null;if(P.gearLock&&typeof gearUnlock==='function')gearUnlock();   /* v3.08 kuoleman varustelukko pois (lataus/uusi peli kuolleena) */for(const s of [...splats]){scene.remove(s.m);}splats.length=0;
   for(const p of [...pieces])removePiece(p);for(const m of [...mobs])mobRemove(m);for(const d of [...drops])removeDrop(d);drops=[];for(const g of [...graves])removeGrave(g);graves=[];
   clearLogs();unplantAll();resetTerra();for(const n of nodes)restoreNode(n);for(const k in dunKilled)delete dunKilled[k];resetRealms();for(const m of [...mobs])mobRemove(m);explored.fill(0);
   for(const p of projs)scene.remove(p.m);projs.length=0;
@@ -155,7 +155,7 @@ function newGame(){if(typeof nchrIn==='function')nchrIn(null);
   // start with a few mobs around
   ensureCamps();syncChests();   // v0.99 hylätyt leirit
   for(let i=0;i<3;i++){const a=i*2.1,d=30+i*6;spawnMob('peura',LOC.spawn.x+Math.cos(a)*d,LOC.spawn.z+Math.sin(a)*d,{noBorn:1});}
-  setTimeout(()=>{msg('Rannalla seisoo riimukivi. Lue se (E).');},800);
+  setTimeout(()=>{msgA('Rannalla seisoo riimukivi. Lue se (E).');},800);
 }
 
 /* ---------------- TALLENNUSKOODI (pakattu) ---------------- */

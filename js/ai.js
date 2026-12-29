@@ -603,13 +603,13 @@ function peaceTick(){if(ENDG.lock)return;if(flags.peacePend&&!peaceTimer&&state=
 // maailman tyhjennetyt arkut (avattu ja kaikki otettu) täyttyvät: 8 eri tavaraa satunnaisin määrin, harvinaisia pienellä todennäköisyydellä
 const PEACE_LOOT=[['kupari',3,8],['rauta',2,5],['nuolet',10,25],['sulkanuolet',6,14],['tulinuolet',4,10],['liha',2,5],['nahka',2,5],['luu',3,8],['pihka',2,6],
   ['hiili',3,8],['rautamalmi',2,6],['kivi',5,12],['piikivi',2,6],['sulka',2,6],['karhuntalja',1,1,.3]];   // v2.62 hiidenkivi pois (tasan 9 kätkettyä)
-function peaceRefill(){peaceTimer=0;if(!flags.peacePend)return;flags.peacePend=0;if(typeof netGuest==='function'&&netGuest()){sfx('pickup',.7,.9);msg('Hiidenmaa on rauhoittunut. Tyhjennetyt arkut ovat täyttyneet uusilla tarvikkeilla.','loot');return;}   /* v4.53 vieras: isäntä täyttää arkut (KORJAUKSET 219) */const fc=fo('fc');let n=0;
+function peaceRefill(){peaceTimer=0;if(!flags.peacePend)return;flags.peacePend=0;if(typeof netGuest==='function'&&netGuest()){sfx('pickup',.7,.9);msgA('Hiidenmaa on rauhoittunut. Tyhjennetyt arkut ovat täyttyneet uusilla tarvikkeilla.','loot');return;}   /* v4.53 vieras: isäntä täyttää arkut (KORJAUKSET 219) */const fc=fo('fc');let n=0;
   for(const c of worldChests()){const it=fc[c.key];if(!it||it.some(Boolean))continue;
     const pool=PEACE_LOOT.filter(e=>ITEMS[e[0]]&&(e[3]==null||Math.random()<e[3])).sort(()=>Math.random()-.5).slice(0,8);
     fc[c.key]=pool.map(([id,lo,hi])=>({id,n:lo+Math.floor(Math.random()*(hi-lo+1)),q:1}));while(fc[c.key].length<8)fc[c.key].push(null);n++;}
   sfx('pickup',.7,.9);
-  msg(n?`Hiidenmaa on rauhoittunut. ${n} tyhjennettyä arkkua on täyttynyt uusilla tarvikkeilla – tutki saaren vanhat arkut.`:'Hiidenmaa on rauhoittunut. Maa lepää.','loot');
-  if(n)setTimeout(()=>msg('Vanhoissa arkuissa on nyt kahdeksan tavaraa kussakin.','loot'),1600);saveGame(true);}
+  msgA(n?`Hiidenmaa on rauhoittunut. ${n} tyhjennettyä arkkua on täyttynyt uusilla tarvikkeilla – tutki saaren vanhat arkut.`:'Hiidenmaa on rauhoittunut. Maa lepää.','loot');
+  if(n)msgA('Vanhoissa arkuissa on nyt kahdeksan tavaraa kussakin.','loot');saveGame(true);}
 
 /* ---------------- SPAWNER ---------------- */
 let spawnT=0;
@@ -687,7 +687,7 @@ let fireRainMsgT=-99;
 function fireRainTick(p,dt){const d=p.data;if(!fireLit(p)){d.wetT=0;return;}if(!fireRainOut(p)){d.wetT=0;return;}d.wetT=(d.wetT||0)+dt;
   if(dist2(p.x,p.z,P.pos.x,P.pos.z)<35*35&&Math.random()<dt*4)emitEmber(p.x+(Math.random()-.5)*.5,p.y+.5,p.z+(Math.random()-.5)*.5,'smoke');
   if(d.wetT>=4){d.out=1;d.wetT=0;const near=dist2(p.x,p.z,P.pos.x,P.pos.z)<25*25;if(near){burst(p.x,p.y+.5,p.z,0x9a9a9a,10,2);sfx('hit',.6,.5);}
-    if(near&&playTime-fireRainMsgT>20){fireRainMsgT=playTime;msg('Sade sammutti nuotion (E sytyttää).','warn');}}}
+    if(near&&playTime-fireRainMsgT>20){fireRainMsgT=playTime;msgA('Sade sammutti nuotion (E sytyttää).','warn',{bg:1,ttl:30,ok:()=>!!d.out});}}}
 // v2.99 käyttäjä: äänimerkki, kun sulatusuunista tulee valmis harkko tai lasi (paikkamerkki p/rakentaminen/sulatin_valmis)
 function smeltDone(p){plSnd('rakentaminen','sulatin_valmis',{pos:{x:p.x,y:p.y+1,z:p.z}});}
 function updateStations(dt){if(typeof trashTick==='function')trashTick(dt);   // v4.59 roskakorin tyhjennys (trash.js)

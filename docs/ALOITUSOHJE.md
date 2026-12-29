@@ -19,7 +19,7 @@ Tämän jälkeen peli päivittyy itsestään noin minuutissa aina, kun hyväksyt
 1. Molemmat avaavat osoitteen https://ericstudios.github.io/hiidenmaa-online/ (tietokone tai puhelin).
 2. **Isäntä:** Moninpeli → **Uusi moninpelimaailma** tai valitse maailma ja **Isännöi**. Ruudulle tulee 6-merkkinen koodi
    (näkyy myös taukovalikossa ja Moninpeli-näkymässä).
-   - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: Esc → Moninpeli →
+   - Vanhan yksinpelimaailman saa moninpeliin: Moninpeli → **Tuo yksinpelistä** → Siirrä tai Kopioi. Kesken pelin: P → Moninpeli →
      **Avaa tämä maailma moninpeliin**.
    - **Liittymislinkki ja QR-koodi (v4.57):** isännän Moninpeli-näkymässä on QR-koodi ja nappi **Kopioi liittymislinkki** (puhelimella jakovalikko).
      Kaveri skannaa koodin puhelimen kameralla tai avaa linkin → peli aukeaa ja liittyy suoraan (jos nimi puuttuu, peli pyytää sen ensin).

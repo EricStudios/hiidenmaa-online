@@ -33,7 +33,7 @@ function smUnits(s){const it=SM_ITEMS[s.id];return Math.floor(s.n/(it.per||1));}
 function smEta(p){const D=p.data;let t=0;D.q.forEach((s,i)=>{if(!s)return;t+=smUnits(s)*SM_ITEMS[s.id].t;});const f=smFront(D);if(f)t-=Math.min(D.prog,SM_ITEMS[f.id].t);
   return {work:Math.max(0,t),heat:(1-D.heat)*SM_HEAT_T};}
 function smTick(p,dt){const D=p.data;if(!D.q)smInit(p);const burn=smBurning(p);
-  if(burn){D.fuel=Math.max(0,D.fuel-dt);D.heat=Math.min(1,D.heat+dt/SM_HEAT_T*(D.coal>0?SM_COAL_K:1));D.coal=Math.max(0,Math.min(D.fuel,(D.coal||0)-dt));if(D.fuel<=0){D.lit=false;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<30*30)msg('Sulatusuunin polttoaine loppui – uuni jäähtyy.','warn');}}
+  if(burn){D.fuel=Math.max(0,D.fuel-dt);D.heat=Math.min(1,D.heat+dt/SM_HEAT_T*(D.coal>0?SM_COAL_K:1));D.coal=Math.max(0,Math.min(D.fuel,(D.coal||0)-dt));if(D.fuel<=0){D.lit=false;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<30*30)msgA('Sulatusuunin polttoaine loppui – uuni jäähtyy.','warn',{bg:1});}}
   else D.heat=Math.max(0,D.heat-dt/SM_COOL_T);
   const f=smFront(D);
   if(f&&burn&&smHot(p)){const it=SM_ITEMS[f.id],per=it.per||1;if(f.n<per){D.rh+=f.id==='hiekka'?f.n:0;D.q[D.q.indexOf(f)]=null;smCompact(D);D.prog=0;}
@@ -69,19 +69,21 @@ function smRefresh(force){if(openPanel!=='smelt'||!curSmelt)return;const p=curSm
   const tTxt=hot?`${c} °C – sulatuslämpö`:burn?`${c} °C – lämpenee, kuuma noin ${mmss(e.heat)}`:D.heat>0?`${c} °C – jäähtyy`:`${c} °C – kylmä`;
   const it=f&&SM_ITEMS[f.id],prog=f&&it?Math.min(1,D.prog/it.t):0;
   const etaTxt=!f?'Jono on tyhjä':!burn?'Pysähtynyt – uuni ei pala':`Koko jono valmis noin ${mmss(need)}${short?` · polttoaine ei riitä (puuttuu ${Math.ceil((need-D.fuel)/SM_PUU_S)} puuta)`:''}`;
-  $('#smSt').innerHTML=`<table class="props"><tr><td>Lämpötila</td><td>${tTxt}</td></tr><tr><td>Polttoaine</td><td>${fuelTxt}</td></tr><tr><td>Nyt</td><td>${f?`${ITEMS[f.id].n}${hot&&burn?' sulaa':' odottaa'} (${Math.round(prog*100)} %)`:'–'}</td></tr><tr><td>Arvio</td><td class="${short?'warnTxt':''}">${etaTxt}</td></tr></table>`;
+  /* v4.91 sama tieto vain kerran: arvo mittarin yllä, alla yksi rivi arvioille */
+  $('#smHeatT').textContent=tTxt;$('#smFuelT').textContent=fuelTxt;$('#smProgT').textContent=f?`${ITEMS[f.id].n} ${Math.round(prog*100)} %${hot&&burn?'':' – odottaa'}`:'–';
+  $('#smSt').innerHTML=`<p class="note keep ${short?'warnTxt':''}">${etaTxt}</p>`;
   $('#smHeatF').style.width=Math.round(D.heat*100)+'%';$('#smHeat').classList.toggle('hot',hot);$('#smFuelF').style.width=Math.round(D.fuel/SM_FUEL_MAX*100)+'%';$('#smProgF').style.width=Math.round(prog*100)+'%';
   const sig=[burn,hot,D.q.map(s=>s?s.id+s.n:'-').join(),smOutN(D),['puu','hiili','malmi','rautamalmi','hiekka','pilapata'].map(invCount).join(),Math.floor(D.fuel/SM_PUU_S)].join(';');
   if(!force&&sig===smSig)return;smSig=sig;
   $('#smQ').innerHTML=D.q.map((s,i)=>s?`<button class="smSlot${s===f?' cur':''}" data-smq="${i}" title="${ITEMS[s.id].n} – palauta reppuun"><img src="${icon(s.id)}" alt=""><span>${s.n}</span>${s===f?'<em>sulaa</em>':''}</button>`:`<div class="smSlot empty"><em>${i+1}</em></div>`).join('');
   const B=[],btn=(a,t,ok,pri,tt)=>B.push(`<button class="btn${pri?' pri':''}" data-sm="${a}"${ok?'':' disabled'}${tt?` title="${tt}"`:''}>${t}</button>`);
   const why=hot?'':'Uuni ei ole vielä kuuma';
-  for(const id of ['malmi','rautamalmi','hiekka','pilapata']){const n=invCount(id),per=SM_ITEMS[id].per||1;if(!n&&id==='pilapata')continue;btn('add1:'+id,`+${per} ${ITEMS[id].n.toLowerCase()}`,hot&&n>=per,0,why);btn('addA:'+id,`Kaikki (${n-n%per})`,hot&&n>=per*2,0,why);}
-  $('#smAdd').innerHTML=B.join('');B.length=0;
+  for(const id of ['malmi','rautamalmi','hiekka','pilapata']){const n=invCount(id),per=SM_ITEMS[id].per||1;if(!n)continue;btn('add1:'+id,`+${per} ${ITEMS[id].n.toLowerCase()}`,hot&&n>=per,0,why);btn('addA:'+id,`Kaikki (${n-n%per})`,hot&&n>=per*2,0,why);}
+  const have=B.length;$('#smAdd').innerHTML=have?(hot?'':'<p class="note keep">Aineita voi lisätä, kun uuni on kuuma (noin 45 s sytytyksestä).</p>')+B.join(''):'<p class="note keep">Repussasi ei ole sulatettavaa. Uuni sulattaa malmia ja hiekkaa.</p>';B.length=0;
   btn('f1:puu',`+1 puu (${invCount('puu')})`,invCount('puu')>0&&D.fuel+SM_PUU_S<=SM_FUEL_MAX);btn('f5:puu','+5 puuta',invCount('puu')>0&&D.fuel+SM_PUU_S<=SM_FUEL_MAX);btn('f1:hiili',`+1 hiili (${invCount('hiili')})`,invCount('hiili')>0&&D.fuel+SM_HIILI_S<=SM_FUEL_MAX);
   btn('lit',D.lit?'Sammuta':'Sytytä',D.lit||D.fuel>0);$('#smFuelB').innerHTML=B.join('');B.length=0;
   const o=Object.entries(SM_OUT_KEY).filter(([,k])=>D[k]>0).map(([id,k])=>`${D[k]} ${ITEMS[id].n.toLowerCase()}`);if(D.rh)o.push(`${D.rh} hiekka`);
-  $('#smOut').innerHTML=`<span>${o.length?'Valmiina: '+o.join(', '):'Ei valmiita'}</span>`+(o.length?'<button class="btn pri" data-sm="take">Ota valmiit</button>':'');}
+  $('#smOut').innerHTML=`<span>${o.length?'Valmiina: '+o.join(', '):'Valmiit tulevat tähän'}</span>`+(o.length?'<button class="btn pri" data-sm="take">Ota valmiit</button>':'');}
 function smClick(e){const b=e.target.closest('[data-sm],[data-smq]');if(!b||b.disabled||!curSmelt)return;const p=curSmelt;
   if(b.dataset.smq!=null){smUnqueue(p,+b.dataset.smq);return;}const [a,id]=b.dataset.sm.split(':');
   switch(a){case 'add1':smAdd(p,id,false);break;case 'addA':smAdd(p,id,true);break;case 'f1':smFuel(p,id,1);break;case 'f5':smFuel(p,id,5);break;case 'lit':smToggle(p);break;case 'take':smTake(p);break;}}

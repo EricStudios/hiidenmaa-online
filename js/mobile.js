@@ -274,7 +274,7 @@ function mobBtnAt(x,y,t){let best=null,bd=1e9;const rr=Math.min(22,Math.max(0,(t
 function mobEvT(e){const t=e&&e.timeStamp;return t>0&&t<performance.now()+1000?t:performance.now();}
 function mobLookTouches(){const L=[];for(const id in MOB.T){const T=MOB.T[id];if(T&&T.k==='l')L.push(T);}return L;}
 function mobPinchStart(){const L=mobLookTouches();MOB.pinch=L.length>=2?{d:Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y)}:null;if(MOB.pinch)for(const T of L)T.mv=99;}   // nipistys ei ole napautus
-function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
+function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;if(e.cancelable)e.preventDefault();
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;
     if(T.k==='j'){let dx=t.clientX-T.x0,dy=t.clientY-T.y0;const d=Math.hypot(dx,dy),R=MOB_JOY_R;if(d>R){const fx=dx*(1-R/d)*MOB_JOY_FOLLOW,fy=dy*(1-R/d)*MOB_JOY_FOLLOW;T.x0+=fx;T.y0+=fy;if(Math.hypot(T.x0-T.bx,T.y0-T.by)>=MOB_RUN_EX*2*R)MOB.jrun=true;dx*=R/d;dy*=R/d;}   // pohja seuraa sormea vain vähän (v3.50); v4.07 pohjan siirtymä → juoksu
       else if(d<R*MOB_RUN_OFF){MOB.jrun=false;T.bx=T.x0;T.by=T.y0;}   // v4.09 uusi juoksu vaatii taas pohjan siirron tästä kohdasta
@@ -283,7 +283,7 @@ function mobTouchMove(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.iden
       if(!MOB.pinch&&T.mv>MOB_TAP_PX*.5)mobLook(dx,dy);}
     else if(T.k==='b'&&(T.id==='atk'||T.id==='sec')){const dx=t.clientX-T.x,dy=t.clientY-T.y;T.x=t.clientX;T.y=t.clientY;if(dx||dy)mobLook(dx,dy);}}   // hyökkäysnapista voi samalla kääntää kameraa (tähtäys)
   if(MOB.pinch){const L=mobLookTouches();if(L.length>=2){const d=Math.hypot(L[0].x-L[1].x,L[0].y-L[1].y);if(state==='play'&&!P.subm)camDist=clamp(camDist-(d-MOB.pinch.d)*MOB_PINCH_K,2.2,10);MOB.pinch.d=d;}}}
-function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;e.preventDefault();
+function mobTouchEnd(e){if(!MOB.on||![...e.changedTouches].some(t=>MOB.T[t.identifier]))return;if(e.cancelable)e.preventDefault();   /* v4.91 keskeytynyttä kosketusta (touchcancel) ei voi estää: ennen virhe konsoliin */
   for(const t of e.changedTouches){const T=MOB.T[t.identifier];if(!T)continue;delete MOB.T[t.identifier];
     if(T.k==='j'){MOB.T.joy=null;MOB.jrun=false;MOB.joyRel=performance.now();MOB.joy.classList.remove('on');mobJoySet(0,0);}
     else if(T.k==='l'){if(e.type==='touchend'&&!MOB.pinch&&T.mv<MOB_TAP_PX&&mobEvT(e)-T.t0<MOB_TAP_T*1000)mobTapAct(t.clientX,t.clientY);}
@@ -362,7 +362,7 @@ function mobTick(){if(!MOB.on){if(MOB.photo)mobPhotoSet(false);if(MOB.ui&&!MOB.u
   mobHitTick();
 
   /* iPhone Safarissa kerran vinkki kotinäytöstä (siellä ei ole koko näytön tilaa – kotinäytöltä avattuna peli on ilman selainpalkkeja) */
-  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25){MOB.iosTip=1;try{if(!localStorage.getItem('hmo_iostip')){localStorage.setItem('hmo_iostip','1');msg('Vinkki: Jaa › Lisää Koti-valikkoon = koko näyttö.');}}catch(e){}}
+  if(MOB.ios&&!MOB.pwa&&!MOB.iosTip&&playTime>25&&!ntBusy()){MOB.iosTip=1;try{if(!localStorage.getItem('hmo_iostip')){localStorage.setItem('hmo_iostip','1');msg('Vinkki: Jaa › Lisää Koti-valikkoon = koko näyttö.');}}catch(e){}}
   /* joystick takaisin lepopaikkaan, kun siihen ei ole koskettu 2 s (pehmeä liuku, css .home) */
   if(MOB.T.joy==null&&MOB.joy.style.left&&performance.now()-(MOB.joyRel||0)>MOB_JOY_HOME_T){MOB.joy.classList.add('home');MOB.joy.style.left='';MOB.joy.style.top='';}   // asettelun luku 4×/s (ei joka ruudussa)
 }

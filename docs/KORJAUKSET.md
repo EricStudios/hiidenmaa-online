@@ -2222,3 +2222,70 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `shakeAmt` pienenee vain tavallisessa kamerassa. Kuolin- ja heräämiskamera palaavat ennen sitä, joten tärähdys jäi odottamaan.
 - **Korjaus:** jokainen kamera kuluttaa tärähdystä, ja `wakeStart` nollaa sen.
 - **Sääntö:** satunnaisesti kaatuva rivi selvitetään aina. Se oli tässäkin oikea vika.
+
+## 372. Kamera hyppäsi herätessä seinän tai puun vieressä (v4.91)
+- **Oire:** heräämisen aikana kuva hypähti jopa metrin, jos vieressä oli puu tai seinä.
+- **Syy:** kamera kiertää hahmon ympäri. Kun este tuli väliin, kamera siirtyi eteen yhdessä ruudussa.
+- **Korjaus:** `camFree(tgt,yaw,dist)` katsoo kierron 0,1–0,7 s eteenpäin (`wakeOrbit(ahead)`), ja kamera lähestyy hahmoa jo ennen estettä. Hyppy on nyt enintään 0,26 m.
+- **Näin se löytyi:** tarkistusrivi kaatui kerran satunnaisesti. Uusi rivi pystyttää seinän viereen joka kerta.
+
+## 373. Puhelimen napautus avasi ikkunan ja sulki sen saman tien (v4.91)
+- **Oire:** *Uusi maailma* -ikkuna välähti ja katosi, tai napautus painoi ikkunan nappia sen alta.
+- **Syy:** ikkuna aukeaa sormen noustessa (`pointerup`), mutta selain lähettää vielä perään hiiritapahtumat (`mousedown`, `mouseup`, `click`) samaan kohtaan. Ne osuivat jo uuteen ikkunaan.
+- **Korjaus:** `wmDlg` nielee hiiritapahtumat 350 ms avaamisen jälkeen (`WM_GUARD`).
+- **Sääntö:** ikkuna, joka aukeaa `pointerup`-tapahtumasta, tarvitsee saman suojan. Testaa aina oikealla `tap`-painalluksella, ei `click()`-kutsulla.
+
+## 374. Pienen puhelimen reppu näytti kuusi ruutua rivillä (v4.91)
+- **Oire:** alle 700 pikselin levyisellä puhelimella pikapaikat 1–8 jakautuivat kahdelle riville.
+- **Syy:** ruudukon leveys laski sarakkeet itse (`auto-fill`), vaikka repussa on aina kahdeksan saraketta.
+- **Korjaus:** `#inv .grid` on aina 8 × 52 px, ja koko reppu pienennetään ruudulle (`fitInv`).
+
+## 375. Paneeli muutaman pikselin ruutua leveämpi (v4.91)
+- **Oire:** 1024 pikselin näytöllä kalastajan pöydän ja kalakirjan reunat jäivät ruudun ulkopuolelle.
+- **Syy:** `max-width` ei laske mukaan täytettä ja reunusta.
+- **Korjaus:** vara 64 px (täyte, reunus ja marginaali). `valikkotesti.mjs` mittaa jokaisen näkymän seitsemällä näytöllä.
+
+## 376. Saaliin lappu ehti kadota paneelin takana (v4.91)
+- **Oire:** kalastuksen saalislappu oli poissa, kun sulki repun tai kartan.
+- **Syy:** lapun aika kului, vaikka paneeli peitti sen.
+- **Korjaus:** aika pysähtyy, kun paneeli on auki (`lappu`, fishphys.js).
+
+## 377. Videon testaus paikallisella palvelimella (v4.91)
+- **Oire:** testi kelasi videon loppuun, mutta se hyppäsi takaisin alkuun.
+- **Syy:** `python3 -m http.server` ei tue osittaisia latauksia (Range). GitHub Pages tukee.
+- **Ohje:** `introtesti.mjs` ajetaan lyhyellä pätkällä (`KLIPPI=`), tai oikealla videolla palvelimesta, joka tukee Range-pyyntöjä. Testiselain ei osaa H.264:ää, joten se toistaa webm-version.
+
+## 378. Vinkki peitti löydetyn alueen nimen (v4.91)
+- **Oire:** illalla uudelle alueelle tullessa *Vinkki*-kortti oli alueen nimen päällä.
+- **Syy:** alueiden nimet kulkevat omassa jonossaan (`zoneQ`), eivätkä vinkit tienneet siitä.
+- **Korjaus:** nimi odottaa, kunnes vinkki on luettu (enintään 12 s), ja vinkki odottaa nimeä. Kiireellinen vinkki (`TIP_NOW`: jahti, terveys, uinti) näkyy heti nimen alapuolella (`#tutTip.lo`).
+
+## 379. Puhelimen kosketusohjauksen pienet viat (v4.91)
+- **Virheilmoitus keskeytyneestä kosketuksesta:** kun puhelu tai ilmoitus katkaisi kosketuksen, peli yritti estää tapahtuman, jota ei voi estää (`touchcancel`). Korjaus: `if(e.cancelable)e.preventDefault()`.
+- **Kartan sulkuruksi kompassin päällä:** puhelimella kompassi piirretään nyt ruksin vasemmalle puolelle (`drawWindCompass`, `MAPFK>1`).
+- **Testi:** `puhelintesti.mjs` painaa jokaista nappia oikeilla kosketuksilla neljällä ruutukoolla, myös kolmella sormella yhtä aikaa.
+
+## 380. Kartta näytti löytämättömien leirien sängyt (v4.91)
+- **Oire:** uuden maailman kartalla oli heti oransseja merkkejä pilvien päällä.
+- **Syy:** leirien sängyt ovat tavallisia rakennusosia, ja kartta merkitsi kaikki sängyt ja työpenkit tutkimisesta välittämättä.
+- **Korjaus:** `mapMarkers` (ui.js) piirtää sängyn ja työpenkin vain tutkitulla alueella (`isExplored`). Oma sänky näkyy aina, koska pelaaja on käynyt sen luona.
+
+## 381. Moninpelissä herääminen katkesi, kun kuva pätkähti (v4.91)
+- **Oire:** hahmo hyppäsi kesken heräämisen seisomaan, eivätkä muut välttämättä nähneet nousua lainkaan. Näkyi hitaalla koneella ja puhelimella juuri uudelleen syntyessä.
+- **Syy:** kun ruutua ei piirretä puoleen sekuntiin, moninpelin ajastin (`netBgStep`) olettaa pelin olevan taustalla ja lopetti heräämisen heti. Sama ajastin käy myös näkyvissä olevassa pelissä, joka vain pätkii.
+- **Korjaus:** `wakeBg` (gestures.js): heti loppu vain, kun sivu on oikeasti piilossa (`document.hidden`). Muuten nousun kello etenee pätkän verran ja animaatio jatkuu.
+- **Opetus:** `netBgStep` ei tarkoita, että peli on taustalla. Tarkista `document.hidden`, jos jokin pitää keskeyttää.
+- **Testi:** `kohtaustesti.mjs` osa 3 mittaa vieraan oman nousun keston ja sen, milloin nousu loppuu isännän näkymässä.
+
+## 382. Moninpelissä pomon heräämiskarjaisu tuli vieraalle kahdesti tai ei lainkaan (v4.92)
+- **Oire:** vieras sai ilmoituksen "Jäätär herää!" ja karjaisun kahdesti noin kahden sekunnin välein. Kalmanvartijan karjaisu ja ilmoitus saattoivat puuttua kokonaan.
+- **Syy:** nukella oli sama merkki `m.woke` sekä isännän tiedolle (`ex.w`) että omalle animaatiolle. Jos isännän tieto ehti ensin, oma karjaisu jäi pois. Ulottuvuuspomolla karjaisu lisäksi pakotettiin uudelleen nousun lopussa.
+- **Korjaus:** nukella oma merkki `m.nHow` ja yksi funktio `nbHowl` (netboss.js): karjaisu täsmälleen kerran nousua kohti, nollaus vasta kun pomo nukkuu. Jos vieraan kuva pätkii ja nousun loppu jää väliin, karjaisu tulee heti taistelun alkaessa, kunhan vieras näki pomon nukkuvan tai nousevan.
+- **Opetus:** verkosta tuleva tila ja oma "jo näytetty" -merkki pidetään erillään.
+- **Testi:** tarkistusrivi v4.92 (tieto ennen ja jälkeen animaation, molemmat pomolajit) ja `ilmoitustesti.mjs` osa 3.
+
+## 383. Tarkistuksen satunnaiset kaatumiset: kalaton rantaruutu ja päälle jäänyt kuolemattomuus (v4.92)
+- **Oire:** `tarkistus.mjs` kaatui harvoin riveillä "v3.06 iso päivitys" (`null … 'type'`) ja "v2.25 karhu" (osuma 0). Uusi ajo meni läpi.
+- **Syy:** testin arpoma heitto osui matalaan ruutuun, jossa ei ole kalavettä (`wbAt` = null), ja testi pakotti silti tärpin. `fishActivity(null)` kaatui, ja testin asettama `P.invul` jäi päälle, joten karhun isku ei vahingoittanut.
+- **Korjaus:** `fishWaitPlan` kestää kalattoman veden (ei tärppiä, kuten heitossa jo ennestään). Testi arpoo uuden paikan ja nollaa `P.invul`in aina `finally`-lohkossa.
+- **Sääntö:** satunnainen kaatuminen on aina selvitettävä. Ajo tulostaa nyt siemenen: `SIEMEN=<luku>` toistaa saman arvonnan.

@@ -1,5 +1,5 @@
 /* Layout: full-screen WebGL world; HUD pinned to corners; panels float centered like carved boards. Single deliberate dark look. */
-:root{--css-v:'4.90';
+:root{--css-v:'4.92';
   --peat:#13110e; --bark:#221d18; --panel:rgba(22,19,15,.9); --line:#4b4034; --line2:#6b5a46;
   --bone:#eee5d3; --dim:#a99d89; --ember:#e8893b; --frost:#8fd8cf; --blood:#c8463b; --stam:#e3bf50; --hunger:#c08a4d; --moss:#86a457; --bad:#d0584a;
   --font-d:'Uncial Antiqua', 'Palatino Linotype', Georgia, serif;
@@ -91,7 +91,7 @@ button:focus-visible{outline:2px solid var(--frost);outline-offset:2px}
 .close{position:absolute;right:10px;top:10px;background:none;border:1px solid var(--line);color:var(--dim);width:28px;height:28px;border-radius:3px}
 /* v1.32 (lista 3, kohta 2): reppu on kiinteän kokoinen – mikään ei liiku tai veny valittaessa/siirrettäessä. Tiedot näkyvät keskisarakkeessa.
    Pienemmällä näytöllä koko paneeli skaalataan (fitInv), ei rivitetä. */
-#inv{display:grid;grid-template-columns:451px 300px 320px;gap:18px;width:1089px;height:690px;overflow:hidden;box-sizing:content-box;max-width:none;max-height:none;transform:translate(-50%,-50%) scale(var(--invK,1))}
+#inv{display:grid;grid-template-columns:451px 300px 320px;gap:18px;width:1107px;height:690px;overflow:hidden;box-sizing:content-box;max-width:none;max-height:none;transform:translate(-50%,-50%) scale(var(--invK,1))}
 #inv .invCol{display:flex;flex-direction:column;min-height:0}
 #invGrid{height:337px;align-content:start}
 #invUp{height:34px;flex:none}
@@ -989,6 +989,7 @@ button:focus,select:focus{outline:none}
 #oddHint kbd{display:inline-block;padding:0 4px;border:1px solid rgba(255,230,180,.45);border-radius:3px;background:rgba(0,0,0,.4);font:700 10.5px var(--font-b,sans-serif);color:#ffd36a}
 body.noHelp #oddHint{display:none!important}
 #oddHint.hi{top:calc(50% + 34px)}html.mob #oddHint{font-size:11px;top:calc(50% + 54px)}html.mob #oddHint.hi{top:calc(50% + 24px)}
+#tutTip.lo{top:36%!important}
 #tutTip{position:fixed;left:50%;top:14%;transform:translate(-50%,-8px);z-index:55;max-width:min(520px,calc(calc(var(--vw,1vw)*100) - 24px));padding:9px 14px;border-radius:7px;pointer-events:none;
   background:rgba(24,19,13,.92);border:1px solid #b88a3c;color:#efe4cc;font-size:14px;line-height:1.4;opacity:0;transition:opacity .4s,transform .4s}
 #tutTip.on{opacity:1;transform:translate(-50%,0)}
@@ -1152,7 +1153,7 @@ body.noActH #prompt{display:none!important}
 #keyDlgB .btn.big{padding:12px 34px;font-size:17px;min-width:150px}
 
 /* v3.14 Kalastajan pöytä, pakki, wow-ilmoitus (tackle.js) */
-#tkP{max-width:min(1180px,calc(calc(var(--vw,1vw)*100) - 32px));width:1180px;background:linear-gradient(180deg,rgba(60,90,110,.14),transparent 45%),var(--panel)}
+#tkP{max-width:min(1180px,calc(calc(var(--vw,1vw)*100) - 64px));width:1180px;background:linear-gradient(180deg,rgba(60,90,110,.14),transparent 45%),var(--panel)}
 #tkBody{display:grid;grid-template-columns:1.25fr 1fr .9fr;gap:14px;align-items:start}
 @media (max-width:900px){:where(html:not(.rot)) #tkBody{grid-template-columns:1fr}}@media (max-height:900px){:where(html.rot) #tkBody{grid-template-columns:1fr}}
 #tkBody .ic{display:inline-block;width:26px;height:26px;background-size:contain;background-repeat:no-repeat;vertical-align:middle;flex:none}
@@ -1184,7 +1185,7 @@ body.noActH #prompt{display:none!important}
 @keyframes tkWowGlow{from{text-shadow:0 0 8px rgba(255,190,60,.5)}to{text-shadow:0 0 22px rgba(255,210,90,1)}}
 
 /* v3.15 Kalastajan kirja: nahkakannet, aukeama, sivunumerot, kääntyvä lehti */
-#fishP.fbPanel{max-width:min(1100px,calc(calc(var(--vw,1vw)*100) - 24px));width:1100px;overflow:hidden;padding:18px 18px 12px;background:radial-gradient(ellipse at 50% 40%,#4a2c18,#2a170c 75%);border:2px solid #6a4428;box-shadow:0 0 0 3px #1a0e06,0 12px 40px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.6)}
+#fishP.fbPanel{max-width:min(1100px,calc(calc(var(--vw,1vw)*100) - 64px));width:1100px;overflow:hidden;padding:18px 18px 12px;background:radial-gradient(ellipse at 50% 40%,#4a2c18,#2a170c 75%);border:2px solid #6a4428;box-shadow:0 0 0 3px #1a0e06,0 12px 40px rgba(0,0,0,.7),inset 0 0 40px rgba(0,0,0,.6)}
 #fishP.fbPanel .close{z-index:5}
 .fbBook{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;perspective:2200px;min-height:min(calc(var(--vh,1vh)*70),640px);height:min(calc(var(--vh,1vh)*70),640px)}   /* v3.22 kiinteä korkeus: sivun vaihto ei venytä ikkunaa */
 .fbPg{position:relative;overflow:hidden;box-sizing:border-box;background:linear-gradient(90deg,#efe3c4,#f6ecd2 12%,#f3e7c8 88%,#e2d2ac);color:#2e2014;padding:22px 28px 34px;font-family:'Alegreya Sans',sans-serif;box-shadow:inset 0 0 30px rgba(120,80,30,.18)}
@@ -1950,3 +1951,121 @@ html.mob .gStep{margin:14px 0 6px;font-size:16px}html.mob .smoB{padding:8px 10px
 .sfHit{animation:sfHit 1.8s ease-out}@keyframes sfHit{0%,40%{box-shadow:0 0 0 2px #f0b860,0 0 22px rgba(240,184,96,.5)}to{box-shadow:0 0 0 2px transparent}}
 html.mob #menu .mvBody .stRow{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 58px;gap:12px}html.mob #menu .mvBody .seg button{min-height:calc(30px / var(--mobK,1));padding:4px 7px;font-size:12.5px}html.mob #menu .mvBody .segR{grid-template-columns:minmax(0,1fr) minmax(0,2.6fr)}html.mob #menu .mvBody .gStepB{min-height:calc(34px / var(--mobK,1))}html.mob #menu .mvHead #setFind{height:calc(34px / var(--mobK,1));width:min(230px,34%)}html.mob .tg3{gap:8px 22px}
 html.mob .sGrp{grid-template-columns:repeat(2,minmax(0,1fr))}.sGrp .mgSec:not(.open) .mgSecB span:not(.chgTag){font-size:12.5px;text-align:right}
+
+/* ================= v4.91 YKSINKERTAISET VALIKOT (js/worldmenu.js, introvid.js) ================= */
+/* päävalikko: kolme päävalintaa isoina, Hahmo ja Asetukset puolikkaina; taukovalikossa kaikki pareittain */
+#menu.hasW .lede{display:none}
+html:not(.mob) #menu .menuBtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:470px}html:not(.mob) #menu .menuBtns>.mbtn{max-width:none}
+html.mob #bWorldsS .bh,#menu.inGame #bWorldsS .bh{display:none}
+html:not(.mob) #menu .menuBtns>*{grid-column:1/-1}
+html:not(.mob) #menu .menuBtns>#bLook,html:not(.mob) #menu .menuBtns>#bMenuToggle,html:not(.mob) #menu.inGame .menuBtns>.mbtn:not(.mHero){grid-column:auto;padding-left:56px;padding-right:10px}
+html:not(.mob) #menu.inGame .menuBtns>.mbtn small,html:not(.mob) #menu .menuBtns>#bLook small,html:not(.mob) #menu .menuBtns>#bMenuToggle small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu.inGame .menuBtns>#bMenuToggle{order:-1}#menu.inGame .menuBtns>.mHero{order:-2}
+/* maailmakortti: kuva ylhäällä, yksi päänappi, muu ⋯-napin takana */
+#menu .world.wCard{padding:0 0 14px;gap:0;min-height:0;overflow:hidden}
+#menu .world.wCard::after{content:none}
+#menu .wCard .wPic{position:relative;height:104px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 120%,rgba(232,164,74,.28),transparent 62%),linear-gradient(180deg,#1a2430,#241a12 78%);background-size:cover;background-position:center;border-bottom:1px solid rgba(232,164,74,.28)}
+#menu .wCard .wPic i{font:400 40px serif;font-style:normal;color:#e8a44a;opacity:.4;text-shadow:0 0 14px rgba(255,150,60,.5)}
+#menu .wCard .wPic.has{background-size:cover}#menu .wCard .wPic.has i{display:none}
+#menu .wCard .wPic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22),transparent 40%,rgba(20,12,6,.55))}
+#menu .wCard .wTags{position:absolute;left:10px;top:10px;margin:0;z-index:2}
+#menu .wCard .wTag.last{background:rgba(20,13,7,.72);color:#f0dfbf}#menu .wCard .wTag.dev{background:rgba(70,20,14,.8)}
+#menu .wCard .wMore{position:absolute;right:8px;top:8px;z-index:3;width:38px;height:34px;padding:0;display:grid;place-items:center;border-radius:6px;border:1px solid rgba(232,164,74,.35);background:rgba(20,13,7,.72);color:#f0dfbf;cursor:pointer;transition:border-color .15s,background .15s}
+#menu .wCard .wMore svg{width:22px;height:22px;fill:currentColor}
+#menu .wCard .wMore:hover,#menu .wCard .wMore:focus-visible{border-color:#e8a44a;background:rgba(90,52,23,.9);outline:none}
+#menu .world.wCard .wInfo{padding:11px 16px 0}#menu .world.wCard .wCode{margin:5px 16px 0}#menu .world.wCard .wBtns{display:flex;margin-top:12px;padding:0 16px}
+#menu .world.wCard .wBtns .btn{padding:10px 12px;font-size:16px}
+#menu .world .wToast{white-space:normal;width:max-content;max-width:86%;text-align:center;box-sizing:border-box}
+/* uusi maailma = listan viimeinen kortti */
+#menu .world.wAdd{align-items:center;justify-content:center;gap:6px;padding:18px;min-height:150px;border:1px dashed rgba(232,164,74,.55);background:rgba(232,164,74,.05);color:#f6ecd2;font:inherit;text-align:center;box-shadow:none}
+#menu .world.wAdd::after{content:none}#menu .world.wAdd b{font:800 18px 'Cinzel',serif}#menu .world.wAdd small{font-size:13px;color:#b9aa8e}
+#menu .world.wAdd:hover,#menu .world.wAdd:focus-visible{background:rgba(232,164,74,.12);border-style:solid;outline:none}
+.wPlus{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #e8a44a;box-shadow:0 0 14px rgba(255,150,60,.3);margin-bottom:4px}
+.wPlus::before,.wPlus::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:3px;margin:-1.5px 0 0 -9px;border-radius:2px;background:#ffd28a}.wPlus::after{transform:rotate(90deg)}
+#menu .netCodeRow .btn,#menu .netCodeRow input.search{margin:0}
+#menu .worlds.wEmpty .wAdd{margin-top:calc(var(--vh,1vh)*8);grid-column:1/-1;justify-self:center;width:min(420px,100%);min-height:210px}
+#menu .wFull{grid-column:1/-1;margin:0}
+@media (min-width:701px){:where(html:not(.rot)) #menu[data-view="worlds"] .mvBody{overflow-y:auto}}@media (min-height:701px){:where(html.rot) #menu[data-view="worlds"] .mvBody{overflow-y:auto}}
+#wmSay{position:absolute;left:50%;bottom:26px;z-index:6;transform:translate(-50%,10px);max-width:80%;padding:10px 18px;border-radius:8px;border:1px solid #e8a44a;background:rgba(30,20,10,.95);color:#ffe3b0;font:600 15px/1.3 var(--font-b);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#wmSay.on{opacity:1;transform:translate(-50%,0)}
+/* ikkuna: nimi, tiedot, toiminnot riveinä */
+#wmDlg{z-index:58}#wmDlg[hidden]{display:none}
+.wmBox{width:min(440px,calc(var(--vw,1vw)*94));max-width:none!important;box-sizing:border-box;max-height:calc(var(--vh,1vh)*90);overflow:auto;padding:16px 18px 18px!important;display:flex;flex-direction:column;gap:12px;border-radius:6px;background:linear-gradient(180deg,#3a2615,#241709)!important}
+.wmHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.wmHead b{font:700 20px 'Cinzel',serif;color:#f6ecd2}
+.wmX{width:36px;height:36px;padding:0;display:grid;place-items:center;border-radius:6px;border:1px solid rgba(232,164,74,.3);background:rgba(0,0,0,.25);color:#e8dcc0;cursor:pointer}.wmX svg{width:18px;height:18px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}.wmX:hover{border-color:#e8a44a}
+.wmField{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#cbbd9f}.wmField input.search{width:100%;max-width:none;box-sizing:border-box;height:44px;font-size:17px;margin:0}
+.wmFacts{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:#f0e4c8}.wmFacts span{display:flex;flex-direction:column}.wmFacts small{font-size:12px;color:#a99d89}
+.wmActs{display:flex;flex-direction:column;gap:6px}
+.wmAct{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:5px;border:1px solid rgba(232,164,74,.22);background:rgba(0,0,0,.22);color:#f1e6cc;font:inherit;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.wmAct b{font-size:16px;font-weight:700}.wmAct small{font-size:13px;color:#b0a183}
+.wmAct:hover,.wmAct:focus-visible{border-color:#e8a44a;background:rgba(122,75,28,.4);outline:none}.wmAct.danger{margin-top:6px;border-color:rgba(208,88,74,.4)}.wmAct.danger b{color:#f0a090}.wmAct.danger:hover{border-color:#d0584a;background:rgba(120,36,26,.4)}.wmAct:disabled{opacity:.5;cursor:default}
+.wmTut{gap:12px;margin:0;padding:9px 12px;border-radius:5px;background:rgba(0,0,0,.2)}.wmTut input{width:20px;height:20px;flex:none}.wmTut span{display:flex;flex-direction:column}.wmTut small{font-size:13px;color:#b0a183}
+.wmGo{height:52px;font:800 19px 'Cinzel',serif;letter-spacing:.04em}.wmBox .note{margin:0;text-align:center;font-size:13px}
+.wmBox details.netAdv{font-size:14px}.wmBox details.netAdv summary{cursor:pointer}.wmBox details.netAdv label{display:flex;gap:8px;align-items:center;margin:6px 0}
+/* moninpeli: tuonti ja huoneen asetukset riveinä */
+#menu .netAdv>summary{padding:6px 0;font-size:15px;color:#d8c49a}
+.wmImpRow,.nmRow{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:5px;border-radius:5px;background:rgba(0,0,0,.2);font-size:15px}.wmImpRow b{color:#f1e6cc}.wmImpRow span{flex:1;color:#a99d89;font-size:13px}
+.nmRow span{flex:1;display:flex;flex-direction:column;min-width:0}.nmRow b{color:#f1e6cc}.nmRow small{font-size:13px;color:#a99d89}.nmRow .btn{min-width:128px}
+#menu .nmRoom{opacity:1;padding:2px 14px;border:1px solid rgba(232,164,74,.25);border-radius:5px;background:rgba(232,164,74,.04)}#menu .nmRoom[open]{padding-bottom:9px}#menu .nmRoom>summary{margin:0}
+#menu .netPl .lnk{margin-left:4px;padding:4px 9px;border-radius:5px;border:1px solid rgba(232,164,74,.3);background:rgba(0,0,0,.25);color:#d8c49a;font:600 13px var(--font-b);cursor:pointer}#menu .netPl .lnk:hover{border-color:#e8a44a;color:#ffe3b0}#menu .netPl .netKick{color:#e0998a;border-color:rgba(208,88,74,.4)}
+html.mob #menu .world.wCard .wPic{height:64px}html.mob #menu .wCard .wMore{width:44px;height:38px}html.mob #menu .world.wCard{padding-bottom:10px}html.mob #menu .world.wCard .wInfo{padding:8px 12px 0}html.mob #menu .world.wCard .wCode{margin:3px 12px 0}html.mob #menu .world.wCard .wBtns{margin-top:8px;padding:0 12px}
+html.mob #menu .world.wAdd{min-height:110px;padding:12px}html.mob .wmBox{gap:9px;padding:12px 14px!important}html.mob .wmBox.wide,html.mob #wmDlg .wmActs{gap:5px}
+html.mob #wmDlg .wmActs{display:grid;grid-template-columns:1fr 1fr}html.mob #wmDlg .wmAct.danger{margin-top:0}html.mob #wmDlg .wmBox{width:min(620px,calc(var(--vw,1vw)*92))}
+/* ALKUVIDEO: koko ruutu, musta tausta, ei osoitinta */
+#introVid{position:fixed;inset:0;z-index:8990;background:#000;opacity:0;transition:opacity .5s ease;cursor:none;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#introVid.on{opacity:1}#introVid.gone{opacity:0;transition:opacity .5s ease;pointer-events:none}
+#introVid video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .3s ease}#introVid.play video{opacity:1}#introVid.dark video{opacity:0;transition:opacity .55s ease}
+#introVid .ivHint{position:absolute;right:max(26px,var(--sar,env(safe-area-inset-right,0px)));bottom:max(20px,var(--sab,env(safe-area-inset-bottom,0px)));padding:7px 14px;border-radius:16px;background:rgba(0,0,0,.45);color:#d8cdb4;font:500 14px var(--font-b);letter-spacing:.02em;opacity:0;transition:opacity .6s ease}#introVid .ivHint.on{opacity:.9}#introVid.dark .ivHint{opacity:0}
+#introVid .ivSpin{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(232,164,74,.2);border-top-color:#e8a44a;opacity:0;transition:opacity .3s}#introVid .ivSpin.on{opacity:1;animation:ivSpin 1s linear infinite}#introVid.dark .ivSpin{opacity:0}
+@keyframes ivSpin{to{transform:rotate(360deg)}}
+
+/* ================= v4.91 PANEELIT YKSINKERTAISIKSI (js/panels.js) =================
+   Paneelin ollessa auki taustalta häipyy se, mikä ei auta: tavoite, tehtävä, vihjekortit. Palkit, viestit ja pikapaikat jäävät. */
+#goal,#quest,#status,#gameHint,#lappuBox,#mini,#hotbar{transition:opacity .18s}
+body.pnl :is(#goal,#quest,#status,#gameHint,#lappuBox,#oddHint,#hotName,#ammoT){opacity:0!important;pointer-events:none}
+body.pnl[data-pnl="map"] #mini{opacity:0}body.pnl[data-pnl="inv"] #hotbar{opacity:.3}
+.hlp{margin:10px 0 0;font-size:13px;line-height:1.45;color:var(--dim)}
+.hlp>summary{display:inline-flex;align-items:center;gap:7px;padding:4px 10px 4px 0;cursor:pointer;color:#e8b872;font-weight:700;list-style:none;user-select:none;-webkit-user-select:none}
+.hlp>summary::-webkit-details-marker{display:none}.hlp>summary::before{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.hlp[open]>summary::before{transform:rotate(45deg)}.hlp>summary:hover,.hlp>summary.vh{color:#ffd9a0}.hlp ul{margin:4px 0 0;padding:0 0 0 16px}.hlp li{margin:3px 0}.hlp li b{color:var(--bone)}
+.hlp ul.mobT{display:none}html.mob .hlp ul.mobT{display:block}
+html.mob .hlp>summary{min-height:calc(34px / var(--mobK,1));box-sizing:border-box}
+/* reppu */
+.gearL{display:flex;flex-direction:column;gap:5px;margin:4px 0 10px}
+.gearR{display:grid;grid-template-columns:36px 1fr auto;gap:9px;align-items:center;width:100%;box-sizing:border-box;padding:5px 9px 5px 6px;text-align:left;background:rgba(0,0,0,.22);border:1px solid rgba(140,100,60,.45);border-radius:4px;color:var(--bone);font:700 14px var(--font-b,sans-serif);min-height:46px}
+button.gearR{cursor:pointer}button.gearR:hover,button.gearR.vh{border-color:#e8a44a;background:rgba(232,164,74,.12)}
+.gearR i{width:36px;height:34px;background:center/32px no-repeat}.gearR small{display:block;font-size:11px;font-weight:600;color:var(--dim)}.gearR em{font-style:normal;font-size:12px;color:#cfe8b0;white-space:nowrap}.gearR.no{opacity:.55}
+#detail{overflow:auto}#detail .note{font-size:13px;margin:8px 0}
+/* ryhmänapit tasaiseen ruudukkoon */
+#craftTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#craftTabs .tab,html.mob #inv #craftTabs .tab{padding-left:6px;padding-right:5px}#craftTabs .tab{font-size:12px;letter-spacing:-.01em;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;white-space:nowrap}
+#buildTabs{display:grid;grid-template-columns:repeat(5,auto);gap:4px;max-width:none}#buildTabs .tab{padding:5px 6px;font-size:12px;letter-spacing:-.015em;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;white-space:nowrap}
+#craftTabs .tab span:first-child,#buildTabs .tab span:first-child{overflow:hidden;text-overflow:ellipsis}
+#craftTabs .cIco,#buildTabs .cIco{flex:none;width:13px;height:13px;margin:0}html.mob #buildTabs .tab{font-size:11.5px;letter-spacing:-.025em;padding:3px 5px}html.mob #buildTabs .cIco{width:11px;height:11px}
+#stationLine{margin-bottom:6px}#buildSearch{width:100%;max-width:none;box-sizing:border-box}
+/* rakennus */
+#build,#buildTabs,#build .cards{width:auto}#build{width:min(780px,calc(calc(var(--vw,1vw)*100) - 32px))}#build .cards{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+#buildNote{margin:0 0 10px;padding:7px 11px;border-left:3px solid #e8a44a;background:rgba(232,164,74,.12);color:#f0dcb4;font-size:13px}
+#build .card{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:0 10px 9px;overflow:hidden}
+#build .cPic{align-self:stretch;display:block;width:calc(100% + 20px);height:84px;margin:0 -10px 6px;object-fit:contain;background:radial-gradient(ellipse at 50% 62%,rgba(255,214,150,.13),transparent 68%),rgba(0,0,0,.22);opacity:0;transition:opacity .2s}
+#build .cPic.on{opacity:1}#build .card.na .cPic.on{opacity:.45;filter:grayscale(.5)}
+#inv .grid{grid-template-columns:repeat(8,52px)}#inv .grid .slot{width:52px;height:52px}   /* v4.91 reppu skaalautuu itse: pienelläkin puhelimella 8 rinnakkain kuten pikapaikat */
+.tkAv:empty{display:none}
+/* taso ja saavutukset */
+html:not(.mob) #progP{box-sizing:border-box;max-height:calc(calc(var(--vh,1vh)*100) - 20px)}
+#progP .lv{flex-wrap:wrap}#progP .lv .track{flex:1;width:auto;min-width:120px}#progP .cols h3{margin:14px 0 4px}#progP .cols>div>h3:first-child{margin-top:0}
+#progP .cols>div{min-width:0}.ach b small{float:right;margin-left:8px;font-weight:600;color:var(--dim)}#progP .ach{padding:6px 10px;margin:5px 0;border-radius:0 3px 3px 0;font-size:12.5px}#progP .hlp{margin-top:4px}#progP .ach.fut{opacity:.7}
+.aBar{display:block;height:4px;margin:4px 0 3px;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden}.aBar i{display:block;height:100%;background:#e8a44a}
+/* sulatusuuni ja pata */
+#smeltP,#potP{grid-template-columns:minmax(250px,300px) minmax(320px,430px);gap:26px;padding-bottom:18px}
+.smMeter{grid-template-columns:auto 1fr;gap:2px 10px;margin:9px 0}.smMeter span{text-align:right;font-size:12.5px;color:var(--bone)}.smMeter .smBar{grid-column:1/-1}
+#smSt .note,#smAdd .note,.potWhy{margin:8px 0;font-size:13px}#smAdd .note{flex-basis:100%}.potWhy{padding:7px 11px;border-left:3px solid #e8a44a;background:rgba(232,164,74,.12);color:#f0dcb4}
+.potRow{display:grid;grid-template-columns:40px 1fr auto}.potRow .ic{width:40px;height:40px;background:center/36px no-repeat}
+@media (max-width:760px){:where(html:not(.rot)):not(.mob) :is(#smeltP,#potP){grid-template-columns:1fr}}@media (max-height:760px){:where(html.rot):not(.mob) :is(#smeltP,#potP){grid-template-columns:1fr}}
+/* v4.91 puhelin: jokainen painettava kohta riittävän korkea (tools/valikkotesti.mjs mittaa) */
+html.mob #menu :is(.netAdv,.netTcD,details)>summary{min-height:calc(34px / var(--mobK,1));display:flex;align-items:center;gap:7px;list-style:none;box-sizing:border-box;margin:0}html.mob #menu details>summary::-webkit-details-marker{display:none}
+html.mob #menu details>summary::before{content:'';flex:none;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}html.mob #menu details[open]>summary::before{transform:rotate(45deg)}
+html.mob :is(#menu,#wmDlg,#lookDlg,.panel:not(#inv)) :is(input.search,input[type=text],input[type=number]){min-height:calc(32px / var(--mobK,1));box-sizing:border-box}
+html.mob #inv .search{min-height:calc(28px / var(--invK,.7));box-sizing:border-box}html.mob #inv .gearR{min-height:calc(30px / var(--invK,.7))}html.mob #inv .hlp>summary{min-height:calc(30px / var(--invK,.7))}
+html.mob .wmX{width:calc(34px / var(--mobK,1));height:calc(34px / var(--mobK,1))}html.mob #menu .netPl .lnk{min-height:calc(30px / var(--mobK,1));padding:2px 11px}html.mob #menu .wMore{min-width:calc(34px / var(--mobK,1));min-height:calc(34px / var(--mobK,1))}
+html.mob #menu .menuBtns{width:calc(calc(var(--vw,1vw)*62) / var(--mobK,1));max-width:min(calc(calc(var(--vw,1vw)*62) / var(--mobK,1)),500px)}html.mob #menu .menuBtns>.mbtn:not(.mHero){padding-left:50px;padding-right:8px}html.mob #menu .menuBtns>.mbtn:not(.mHero) small{letter-spacing:-.02em}
+html.mob .panel:not(#inv) :is(.btn,.tkRod),html.mob #allKeys .btn{min-height:calc(30px / var(--mobK,1));box-sizing:border-box}html.mob .panel.fbPanel :is(.close,.fbNav .btn,.btn){min-height:calc(30px / var(--mobK,1));min-width:calc(30px / var(--mobK,1))}
+html.mob .tkCombos>summary{min-height:calc(32px / var(--mobK,1));display:flex;align-items:center}

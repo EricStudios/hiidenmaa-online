@@ -53,7 +53,7 @@ function cycStart(){const n=cycN()+1;flags.cyc=n;
   CYC_W.on=true;CYC_W.t=0;flags.moorHeal=0;
   if(typeof netCycEv==='function')netCycEv(n);   /* v4.53 moninpeli: sama kierros kaikille (netend.js) */
   msg(`Pahuus herää! ${n}. kierros – pomot ${cycPct(cycK())} % vahvempia.`,'warn');
-  setTimeout(()=>msg('Portit sulkeutuivat ja Jääavain on taas kätketty.','warn'),2400);
+  ntEvent();msgA('Portit sulkeutuivat ja Jääavain on taas kätketty.','warn');   /* v4.92 purkaus ensin rauhassa (notices.js) */
   sfx('roar');shake(.9);if(typeof rumble==='function')rumble('slam',rumbleK(LOC.circle.x,LOC.circle.z,10,60));   // v4.08 maa järisee
   if(typeof shockwave==='function')shockwave(LOC.circle.x,6,LOC.circle.z,14);
   try{saveGame(true);}catch(e){console.error(e);}}

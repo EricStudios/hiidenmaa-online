@@ -54,5 +54,5 @@ function chatWheel(e){if(!NETC.open||!NETC.list||e.ctrlKey||e.metaKey)return;con
 addEventListener('wheel',chatWheel,{passive:false,capture:true});
 function chatKeyName(){const k=typeof BIND!=='undefined'&&BIND.chat;return k?keyLabel(k):'Enter';}
 /* ilmoitus CHAT_TIP_T s liittymisen / pelin avautumisen jälkeen */
-function chatTipLater(){clearTimeout(NETC.tipTm);NETC.tipTm=setTimeout(()=>{if(!netOn())return;msg(typeof MOB!=='undefined'&&MOB.on?'Chat auki: napauta Lisää › Chat.':`Chat auki: paina ${chatKeyName()} ja kirjoita viesti.`,'loot');},CHAT_TIP_T*1000);}
+function chatTipLater(){clearTimeout(NETC.tipTm);NETC.tipTm=setTimeout(()=>{if(!netOn())return;msgA(typeof MOB!=='undefined'&&MOB.on?'Chat auki: napauta Lisää › Chat.':`Chat auki: paina ${chatKeyName()} ja kirjoita viesti.`,'loot',{bg:1,ttl:1e9,ok:netOn});},CHAT_TIP_T*1000);}
 function chatReset(){clearTimeout(NETC.tipTm);chatClose();NETC.lines=[];if(NETC.el){NETC.el.remove();NETC.el=null;}}

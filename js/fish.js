@@ -124,7 +124,7 @@ function fishCast(pw){const rod=rodDef();if(!rod)return;FS.Lf=0;FS.landM=0;   /*
   Object.assign(FS,{st:'fly',t:0,body:null,ox:P.pos.x,oz:P.pos.z,bx:tip.x,bz:tip.z,E:{x:tip.x,y:tip.y,z:tip.z},V:{x:dir.x*v0,y:dir.y*v0,z:dir.z*v0},where:'air',noFish:false,drift:0,landM:0,fin:0,botT:0,
     bait:!rod.spin&&!!(slot.rig&&slot.rig.bait),rod,slot,spin:!!rod.spin,sp:null,bsp:null,bph:null,deepK:1,fdT:0,ftT:null,ten:0,prog:0,reelT:0,tired:0,ld:0,cm:0,kelT:0});if(typeof tkWear==='function')tkWear(.25);P.yaw=camYaw+Math.PI;P.castT=playTime;   /* v3.27 oma heittoanimaatio (fishphys.js rodCastPose / virvPose), ei yleistä lyöntiä */
   if(!(FS.spin&&typeof tkSnd==='function'&&tkSnd('virveli_heitto')))plSnd('onkiminen','heitto',{v:.8});fishMeshes(true);}
-function fishWaitPlan(first){const wb=FS.body,base=FISH_WAIT[0]+Math.random()*(FISH_WAIT[1]-FISH_WAIT[0]);let t=base*FS.rod.k*(FS.bait?FISH_BAIT_K:1)/fishActivity(wb);
+function fishWaitPlan(first){const wb=FS.body;if(!wb){FS.noFish=true;FS.biteAt=FS.nibAt=1e12;return;}   /* v4.92 ei kalavettä → ei tärppiä (KORJAUKSET 383) */const base=FISH_WAIT[0]+Math.random()*(FISH_WAIT[1]-FISH_WAIT[0]);let t=base*FS.rod.k*(FS.bait?FISH_BAIT_K:1)/fishActivity(wb);
   if(typeof fpBaitDepth==='function'&&FS.E)t/=fishDepthFit(wb,fpBaitDepth());   /* v3.27 syvyys */{const F=fishF();if(F.relB&&F.relB[wb.id]){t*=FISH_REL_K;delete F.relB[wb.id];}}   /* v3.27 vapautus: seuraava tärppi 10 % nopeammin */
   if(!first)t*=.45;if(DEV&&typeof DEVF!=='undefined'&&DEVF.fishFast)t=3;FS.biteAt=FS.t+Math.max(DEV&&DEVF.fishFast?3:FISH_MIN,t);FS.nibAt=FS.t+4+Math.random()*12;}
 /* v3.95 käyttäjä: ongella (ei kelaa) EI kelausääniä – vain heitto, koho veteen, siima poikki; kela-äänet vain kelalla (tackle.js tkReelOn) */
@@ -223,7 +223,7 @@ function fishSpoilTick(dt){if((fishSpoilTick.t=(fishSpoilTick.t||0)-dt)>0)return
   const scan=(arr,isInv)=>{if(!Array.isArray(arr))return;for(let i=0;i<arr.length;i++){const s=arr[i];if(!isFishSlot(s))continue;flNorm(s);const keep=s.fl.filter(f=>now-(f.t??now)<FISH_SPOIL_D),k=s.fl.length-keep.length;if(!k)continue;
       s.fl=keep;s.n=keep.length;if(s.n<=0){if(s.eq&&isInv)s.eq=false;arr[i]=null;}if(isInv)nInv+=k;else{const j=arr.findIndex(x=>x&&x.id==='pilakala'&&x.n<ITEMS.pilakala.s);if(j>=0)arr[j].n+=k;else{const e=arr.indexOf(null);if(e>=0)arr[e]={id:'pilakala',n:k,q:1};}}}};
   scan(inv,true);for(const p of pieces)if(p.data&&Array.isArray(p.data.items))scan(p.data.items,false);
-  if(nInv){const left=invAdd('pilakala',nInv);if(left)spawnDrop('pilakala',left,P.pos.x,P.pos.y+1,P.pos.z);invDirty=true;updateGear();msg(`Raakaa kalaa pilaantui (${nInv}).`,'warn');}}
+  if(nInv){const left=invAdd('pilakala',nInv);if(left)spawnDrop('pilakala',left,P.pos.x,P.pos.y+1,P.pos.z);invDirty=true;updateGear();msgA(`Raakaa kalaa pilaantui (${nInv}).`,'warn',{bg:1,ttl:1e9});}}
 // v3.27: kala kädessä – E veden äärellä vapauttaa sen takaisin veteen; HUD-vihje
 function fishHeldWater(){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw),wy=water.position.y;for(const d of [.8,1.6,2.4,3.2]){const x=P.pos.x+fx*d,z=P.pos.z+fz*d;if(terrainH(x,z)<wy-.12)return {x,z};}return null;}
 function fishRelease(){const s=equipped('weapon');if(!s||!ITEMS[s.id]||ITEMS[s.id].cat!=='fish'||FS.st!=='idle')return false;const w=fishHeldWater();if(!w){msg('Mene veden äärelle.');return true;}
@@ -243,7 +243,7 @@ const FISH_GOALS=[{id:'eka',t:'Ongi ensimmäinen kala',xp:10,ok:F=>fishTotal(F)>
   {id:'vedet',t:'Löydä viisi nimettyä vettä',xp:20,ok:F=>Object.keys(F.wb).length>=5},{id:'arkku',t:'Avaa uponnut arkku',xp:40,ok:F=>!!F.sunkO},
   {id:'kaikki',t:`Ongi kaikki ${Object.keys(FISH_B).length} lajia`,xp:60,ok:F=>Object.keys(FISH_B).every(s=>F.n[s])}];
 function fishTotal(F){return Object.values(F.n).reduce((a,b)=>a+b,0);}
-function fishGoals(){const F=fishF();for(const g of FISH_GOALS)if(!F.g[g.id]&&g.ok(F)){F.g[g.id]=1;addXp(g.xp,'kalatavoite');msg(`Kalastajan tavoite: ${g.t} (+${g.xp} XP)`,'quest');}}
+function fishGoals(){const F=fishF();for(const g of FISH_GOALS)if(!F.g[g.id]&&g.ok(F)){F.g[g.id]=1;addXp(g.xp,'kalatavoite');msgA(`Kalastajan tavoite: ${g.t} (+${g.xp} XP)`,'quest');}}
 /* ---------------- 3D: koho ja siima ---------------- */
 function fishMeshes(on){if(on&&!FS.bob){const g=new THREE.Group(),t=new THREE.Mesh(new THREE.SphereGeometry(.07,10,6,0,TAU,0,Math.PI/2),mat(0xd83a2a)),b=new THREE.Mesh(new THREE.SphereGeometry(.07,10,6,0,TAU,Math.PI/2,Math.PI/2),mat(0xf2f0e8));
     const st=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.14,4),mat(0x2a2a2a));st.position.y=.1;g.add(t,b,st);scene.add(g);FS.bob=g;
@@ -289,9 +289,9 @@ function wbArrive(wb){const F=fishF(),now=dayN+dayT;F.wbSeen=F.wbSeen||{};
 const FISH_HINT_P=.2,FISH_HINT_GAP=.5;
 function fishHintTry(wb){const F=fishF(),now=fishNow();if(now-(F.hintT??-9)<FISH_HINT_GAP||Math.random()>=FISH_HINT_P)return;F.hint=F.hint||{};
   const L=Object.keys(FISH_B).filter(sp=>!F.n[sp]&&!F.hint[sp]&&fishW(sp,wb)>0);if(!L.length)return;const tot=L.reduce((a,sp)=>a+fishW(sp,wb),0);let r=Math.random()*tot,sp=L[0];for(const x of L){r-=fishW(x,wb);if(r<=0){sp=x;break;}}
-  F.hint[sp]=1;F.hintT=now;setTimeout(()=>msg(`Huhu: täältä saa lajia ${ITEMS[sp].n}.`,'quest'),3500);}
+  F.hint[sp]=1;F.hintT=now;setTimeout(()=>msgA(`Huhu: täältä saa lajia ${ITEMS[sp].n}.`,'quest',{bg:1,ttl:1e9}),3500);}
 function wbShow(name,isNew){const el=document.getElementById('wbName');if(!el)return;el.innerHTML=isNew?`<small>Vesistö löydetty</small><b>${name}</b>`:`<b>${name}</b>`;el.classList.toggle('big',!!isNew);
-  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.onanimationend=()=>el.classList.remove('on');   /* v3.25 käyttäjä: animaatio ei toistu, kun HUD palaa valikosta (display none → näkyviin käynnisti sen alusta) */if(isNew)msg(`Löysit veden: ${name}`,'loot');}
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');el.onanimationend=()=>el.classList.remove('on');   /* v3.25 käyttäjä: animaatio ei toistu, kun HUD palaa valikosta (display none → näkyviin käynnisti sen alusta) */if(isNew)msgA(`Löysit veden: ${name}`,'loot');}
 // kartta: löydettyjen vesien nimet (kuten muut nimet, kursiivilla ja sinertävinä)
 function fishMapLabels(g,pt,sx){   /* v3.08 käyttäjä: nimet kaikilla zoomeilla (koko pienenee ulos zoomatessa) */const F=fishF();for(const w of WBS){if(!F.wb[w.id])continue;const [x,y]=pt(w.x,w.z);g.save();g.shadowColor='rgba(0,0,0,.9)';g.shadowBlur=3;g.shadowOffsetX=1;g.shadowOffsetY=1;
     g.fillStyle='#a9d8f2';g.font=`italic 600 ${(sx>1.6?13:sx>1?12:10)*(typeof MAPFK!=='undefined'?MAPFK:1)}px Alegreya Sans, sans-serif`;g.textAlign='center';g.fillText(w.name,x,y+4);g.restore();}

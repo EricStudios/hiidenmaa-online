@@ -50,7 +50,7 @@ function potRemove(p){const d=p.data;if(!d.pot)return;if(!d.spo&&potBusy(p)){msg
   giveOrDrop(d.spo?'pilapata':'keittopata',1,p.x,p.y+1,p.z);if(d.char){giveOrDrop('hiili',1,p.x,p.y+1,p.z);d.char=0;}d.pot=0;d.spo=0;d.lid=0;d.job=null;d.cook=[];d.doneT=0;potLidPose(p.mesh,false);sfx('build');potRefresh(true);}
 function potInstall(p){const d=p.data;if(d.pot)return;if(!invCount('keittopata')){msg('Tarvitset keittopadan (ahjo, taso 10).','warn');return;}invRemove('keittopata',1);d.pot=1;d.spo=0;d.lid=0;flags.potBuilt=1;sfx('build');plSnd('rakentaminen','kansi_kiinni',potSndAt(p));msg('Asensit keittopadan.','loot');potRefresh(true);}
 function potSpoil(p){const d=p.data;d.cook=[];d.job=null;d.spo=1;d.char=1;d.doneT=0;d.rdy=0;
-  if(dist2(p.x,p.z,P.pos.x,P.pos.z)<40*40)msg('Ruoka pilaantui – pata on pilalla (sulata uunissa).','warn');potRefresh(true);}
+  if(dist2(p.x,p.z,P.pos.x,P.pos.z)<40*40)msgA('Ruoka pilaantui – pata on pilalla (sulata uunissa).','warn',{bg:1});potRefresh(true);}
 // Hiilos kaikille tulipaikoille: kesto, sade, paisto −20 % (nuotio/grilli), hiilipeti ja valo.
 function emberTick(p,dt){const d=p.data,cb=p.mesh.userData.coal,lit=fireLit(p);if(lit)d.ember=0;   // tila luetaan uudelleen (polttoaine voi loppua samassa ruudussa)
   const on=!lit&&(d.ember||0)>0;
@@ -62,7 +62,7 @@ function emberTick(p,dt){const d=p.data,cb=p.mesh.userData.coal,lit=fireLit(p);i
 function potTick(p,dt){const d=p.data;potVis(p);if(!d.pot||d.spo)return;const r=potRate(p),near=dist2(p.x,p.z,P.pos.x,P.pos.z)<35*35;
   if(r>0){for(const c of d.cook)if(c.t<c.need)c.t=Math.min(c.need,c.t+dt*r);if(d.job&&d.job.t<d.job.need){d.job.t=Math.min(d.job.need,d.job.t+dt*r);if(d.lid)d.job.lid=1;}}
   const done=potAnyDone(p);
-  if(done&&!d.rdy){d.rdy=1;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<60*60){plSnd('rakentaminen',d.lid?'pata_valmis_kansi':'pata_valmis',potSndAt(p));if(near)msg(`${potName(p)} on valmis – höyryä nousee padasta.`,'loot');}}
+  if(done&&!d.rdy){d.rdy=1;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<60*60){plSnd('rakentaminen',d.lid?'pata_valmis_kansi':'pata_valmis',potSndAt(p));if(near)msgA(`${potName(p)} on valmis – höyryä nousee padasta.`,'loot',{bg:1,ok:()=>!!d.rdy});}}
   if(!done)d.rdy=0;
   if(done&&!d.lid){d.doneT=(d.doneT||0)+dt;if(d.doneT>=DAY_LEN)potSpoil(p);}
   if(near){const busy=potBusy(p),rate=done?5:busy&&r>0?1.2:0;   // höyry: valmis = runsas, kypsyy = vähän; kansi päällä reunan raosta
@@ -101,7 +101,9 @@ function potRefresh(force){if(openPanel!=='pot'||!curPot)return;const p=curPot;i
   if(d.pot&&(d.spo||!busy))btn('remove',d.spo?'Irrota pilaantunut pata':'Irrota pata',true,d.spo);
   btn('fuel',d.out&&d.fuel>0?'Sytytä uudelleen':'Lisää polttoainetta',true);
   $('#potBtns').innerHTML=B.join('');
-  const R=RECIPES.filter(r=>r.st==='pata');$('#potRec').innerHTML=R.map(r=>{const why=potWhy(p,r);return `<div class="potRow${why?' na':''}"><div><b>${ITEMS[r.id].n}${r.n>1?' ×'+r.n:''}</b><small>${fmtMin(r.pt*POT_K_OPEN)} / kansi ${fmtMin(r.pt*POT_K_LID)}${r.lvl?' · taso '+r.lvl:''}</small><div class="rq">${costChips(r.req)}</div></div><button class="btn" data-potr="${r.id}"${why?` disabled title="${why}"`:''}>${why||'Keitä'}</button></div>`;}).join('')+`<p class="note">Sienet kypsyvät vain padassa (enintään ${POT_MAX}). Valmis ruoka ei pala, mutta ilman kantta se pilaantuu vuorokaudessa.</p>`;}
+  /* v4.91 kaikille yhteinen este sanotaan kerran listan yllä, ei joka rivillä */
+  const R=RECIPES.filter(r=>r.st==='pata'),W=R.map(r=>potWhy(p,r)),same=W.length&&W[0]&&W.every(w=>w===W[0])?W[0]:'';
+  $('#potRec').innerHTML=(same?`<p class="note keep potWhy">${same}.</p>`:'')+R.map((r,ri)=>{const why=W[ri];return `<div class="potRow${why?' na':''}"><i class="ic" style="background-image:url(${icon(r.id)})"></i><div><b>${ITEMS[r.id].n}${r.n>1?' ×'+r.n:''}</b><small>${fmtMin(r.pt*POT_K_OPEN)} / kansi ${fmtMin(r.pt*POT_K_LID)}${r.lvl?' · taso '+r.lvl:''}</small><div class="rq">${costChips(r.req)}</div></div><button class="btn" data-potr="${r.id}"${why?` disabled title="${why}"`:''}>${why&&!same?why:'Keitä'}</button></div>`;}).join('')+`<p class="note">Sienet kypsyvät vain padassa (enintään ${POT_MAX}). Valmis ruoka ei pala, mutta ilman kantta se pilaantuu vuorokaudessa.</p>`;}
 function potClick(e){const b=e.target.closest('[data-pot],[data-potr]');if(!b||b.disabled||!curPot)return;const p=curPot;
   if(b.dataset.potr){potCraft(RECIPE_BY[b.dataset.potr],p);return;}
   switch(b.dataset.pot){case 'install':potInstall(p);break;case 'lid':potLid(p);break;case 'take':potTake(p);break;case 'm1':potAddMush(p,false);break;case 'mall':potAddMush(p,true);break;

@@ -26,7 +26,7 @@ function trashPanel(){const el=$('#chestUp');if(!el||!curChest||!isTrash(curChes
 function trashEmpty(p){const it=p.data.items;let lost=0,val=0;
   for(let i=0;i<it.length;i++){const s=it[i];if(!s)continue;if(isValuable(s.id)){relocateValuable(s.id,s.n,s.q||1);val+=s.n;}else lost+=s.n;it[i]=null;}
   p.data.tz=0;if(dist2(p.x,p.z,P.pos.x,P.pos.z)<20*20||openPanel==='chest'&&curChest===p){burst(p.x,p.y+.7,p.z,0x8a6a44,10,2.5);
-    msg(val?'Roskakori tyhjeni. Arvoesine katosi – se löytyy myöhemmin muualta.':'Roskakori tyhjeni.',val?'warn':'loot');}
+    msgA(val?'Roskakori tyhjeni. Arvoesine katosi – se löytyy myöhemmin muualta.':'Roskakori tyhjeni.',val?'warn':'loot',val?null:{bg:1});}
   if(openPanel==='chest'&&curChest===p)renderChest();return lost;}
 let trashT=0;
 function trashTick(dt){if(openPanel==='chest'&&curChest&&isTrash(curChest)){const e=$('#trashCd'),s=trashLeft(curChest);if(e&&s>0)e.textContent='Tyhjenee '+trashFmt(s);else if(e&&!s&&curChest.data.tz>0)trashPanel();}

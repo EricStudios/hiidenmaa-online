@@ -549,7 +549,7 @@ function respawn(){if(!P.dead||state!=='dead')return;if(typeof deathDimReset==='
   /* v1.78: herätessä läheiset viholliset (≤ 35 m) katoavat savuna, jottei pelaaja kuole heti uudelleen. Pomot, vartijat ja
      ulottuvuuksien viholliset jäävät; eläimet jäävät, paitsi suuttunut neutraali. v4.48 moninpelin vieras: isäntä siivoaa (netRespawnG → respawnClear). */
   if(!(typeof netRespawnG==='function'&&netRespawnG(P.pos.x,P.pos.z)))respawnClear(P.pos.x,P.pos.z);
-  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();wakeStart(wakeRespBed());   /* v4.85 silmät aukeavat ja hahmo nousee makuulta (gestures.js) */msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&!bk.mp&&bk.c===bk.mn)setTimeout(()=>msg(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn'),1200);}   // v2.55 armon ilmoitus
+  fig.g.rotation.x=0;P.vy=0;state='play';requestLock();wakeStart(wakeRespBed());   /* v4.85 silmät aukeavat ja hahmo nousee makuulta (gestures.js) */ntEvent();msg('Heräät uudelleen. Hae tavarasi hautakasasta.');{const bk=P.bossKill;if(bk&&!bk.mp&&bk.c===bk.mn)msgA(`${bk.n} on uupunut – ei enää parane (${bk.c} kaatumista).`,'warn');}   // v2.55 armon ilmoitus
 }
 /* v4.64 käyttäjä 17.12.: herätyspaikka (oma sänky tai aloituspiste) yhdestä paikasta. Sääntö voimaan heti kuollessa: kuolinruudun aikana tallennus
    kirjoittaa pelaajan tähän paikkaan herätyksen arvoin (save.js serialize, DEATH_SAVE), joten sivun sulkeminen kuolleena ei palauta kuolinpaikkaa eikä kuolemaa edeltävää tallennusta. */

@@ -48,7 +48,7 @@ function fbWishMake(){const F=fishF(),T=fbWorldTypes(),rnd=mulberry32(seedMix(90
   F.wish={d0:dayN,L:out};return F.wish;}
 function fbWish(){const F=fishF();if(!F.wish||!F.wish.L||dayN>=F.wish.d0+FB_WISH_DAYS)fbWishMake();return F.wish;}
 function fbWishCheck(sp,V){const W=fbWish();for(const w of W.L){if(w.ok||w.sp!==sp||V.cls<w.c)continue;w.ok=1;const F=fishF();F.wishN=(F.wishN||0)+1;if(w.c>=3)F.wishH=(F.wishH||0)+1;
-    addXp(w.xp,'toive');msg(`Toive täyttyi: ${ITEMS[sp].n} +${w.xp} XP!`,'quest');}}
+    addXp(w.xp,'toive');msgA(`Toive täyttyi: ${ITEMS[sp].n} +${w.xp} XP!`,'quest');}}
 /* ---------------- KALAKUVITUS (piirretty, myös repun kuvakkeet) ---------------- */
 // piirtää kalan kontekstiin g: keskipiste (cx, cy), puolipituus R px. o.sil = siluetti (tuntematon), o.ck = paistettu, o.icon = kuvake (vähemmän yksityiskohtia)
 function fishArtDraw(g,sp,cx,cy,R,o={}){const S=FISH_SHAPE[sp],f=FISH_DEF[sp];if(!S||!f)return;const h=S.h/S.l*(S.eel?1.1:1),ck=!!o.ck,sil=!!o.sil,ic=!!o.icon;

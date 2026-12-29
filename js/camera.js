@@ -40,6 +40,8 @@ function camUwTick(dt,own){
      scene.fog.near=0;scene.fog.far=lerp(13,6,k)   /* v4.81 käyttäjä: veden alla sameampaa, vain lähellä olevat asiat erottuvat (ennen 30…9 m); sama kaikilla grafiikoilla */*(1+1.6*(1-UWF_K)*(1-UWF_K));scene.background.copy(scene.fog.color);
      for(const o of [skyDome,horizonBand,stars,moon,sunDisc,sunGlow,cloudDeck,rain,snow])o.visible=false;for(const c of CLOUDS)c.visible=false;}}   // taivas ei näy pinnan läpi (environment palauttaa joka ruutu)
 }
+/* vapaa etäisyys kohteesta suuntaan yaw (sama kallistus): sama näytteistys kuin updateCamerassa */
+function camFree(tgt,yaw,dist){const c=Math.cos(camPitch),dx=Math.sin(yaw)*c,dy=Math.sin(camPitch),dz=Math.cos(yaw)*c;for(let i=1;i<=30;i++){const t=dist*i/30,x=tgt.x+dx*t,y=tgt.y+dy*t,z=tgt.z+dz*t;if(pointBlocked(x,y,z)||(!P.inDun&&y<terrainH(x,z)+.3))return Math.max(.6,t-dist/30-CAM_GAP);}return dist;}
 function updateCamera(dt){
   if(typeof pDeath!=='undefined'&&pDeath&&!pDeath.water&&pDeath.c){deathCam(dt);camUwTick(dt,true);shakeAmt=Math.max(0,shakeAmt-dt*1.5);return;}   // v2.73; v4.90 tärähdys kuluu myös täällä (KORJAUKSET 371)
   if(wakeCam()){camUwTick(dt,true);shakeAmt=Math.max(0,shakeAmt-dt*1.5);return;}const wkO=wakeOrbit();camYaw+=wkO;   /* v4.85 herääminen: ensin silmistä, sitten kierto selän taakse (gestures.js) */
@@ -57,7 +59,9 @@ function updateCamera(dt){
   let dh=dist;for(let i=1;i<=30;i++){const t=dist*i/30;const x=tgt.x+dir.x*t,y=tgt.y+dir.y*t,z=tgt.z+dir.z*t;if(pointBlocked(x,y,z)||(!P.inDun&&y<terrainH(x,z)+.3)){dh=Math.max(.6,t-dist/30-CAM_GAP);break;}}
   /* v2.88 kameran "pallo": lähitaso on 0,1 m ja n. 0,23 m leveä – jos kameran sivulla tai ylä/alapuolella on seinä, kamera tulee lähemmäs (ei läpinäkyvää seinää) */
   for(let n=0;n<16&&dh>CAM_MIN;n++){const x=tgt.x+dir.x*dh,y=tgt.y+dir.y*dh,z=tgt.z+dir.z*dh;let hit=false;for(const [ox,oy,oz] of [[0,0,0],[right.x,0,right.z],[-right.x,0,-right.z],[0,1,0],[0,-1,0]])if(pointBlocked(x+ox*CAM_R,y+oy*CAM_R,z+oz*CAM_R)){hit=true;break;}if(!hit)break;dh=Math.max(CAM_MIN,dh-.12);}
-  camD=camD===null?dh:lerp(camD,dh,kExp((dh<camD?22:3.5),dt));const d=camD;
+  /* v4.91 heräämisen kierto: seuraavien 0,7 sekunnin esteet katsotaan valmiiksi, joten kamera tulee lähemmäs rauhallisesti ennen puuta tai seinää eikä hyppää sen kohdalla (KORJAUKSET 372) */
+  let cr=dh<camD?22:3.5;if(wkO>.001&&camD!==null){const d0=dh;for(let q=.1;q<.75;q+=.1){const y=camYaw-wkO+wakeOrbit(q);dh=Math.min(dh,camFree(tgt,y,dist));}if(dh<camD&&camD<d0+.1)cr=6;}
+  camD=camD===null?dh:lerp(camD,dh,kExp(cr,dt));const d=camD;
   camera.position.copy(tgt).addScaledVector(dir,d);
   if(!P.inDun){const th=terrainH(camera.position.x,camera.position.z)+.35;if(camera.position.y<th)camera.position.y=th;camWaterSide(th);}else camWS=1;
   camera.lookAt(tgt.x-dir.x,tgt.y-dir.y,tgt.z-dir.z);

@@ -29,10 +29,10 @@ const LVL_REW={2:{w:10},3:{hp:10,w:8},4:{stam:5},5:{hp:10},8:{stam:5},10:{hp:15}
 const lvlRew=L=>L<2||L>LVL_REW_MAX?{}:LVL_REW[L]||{w:LVL_W};   // v3.16 tason 30 jälkeen ei palkintoja
 function lvlBon(L){const o={hp:0,stam:0,w:0};for(let i=2;i<=Math.min(LVL_REW_MAX,L||playerLevel());i++){const r=lvlRew(i);for(const k in r)o[k]+=r[k];}return o;}
 function addXp(n,why){if(!n||P.dead)return;fixFlags();const b=playerLevel(),h0=maxHp();flags.xp+=n;const a=playerLevel();if(maxHp()>h0)P.hp+=maxHp()-h0;   /* v1.20: terveyslisä heti */
-  if(n>=10&&why)msg(`+${n} XP · ${why}`,'xp');
-  if(a>b){if(typeof gfiLevel==='function')gfiLevel();sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msg(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msg(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msg(`Uusia ohjeita: ${un.join(', ')}`,'loot');
-    for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msg(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
-    for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msg(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
+  if(n>=10&&why)msgA(`+${n} XP · ${why}`,'xp',{xp:n});   /* v4.92 ison hetken jälkeen vasta viiveellä (notices.js) */
+  if(a>b){if(typeof gfiLevel==='function')gfiLevel();sfx('craft');recalcMaxW();const rw=[];for(let i=b+1;i<=a;i++){const r=lvlRew(i);for(const k in r)rw.push(bonText({[k]:r[k]}));}msgA(`Taso ${a}!${rw.length?' '+rw.join(', '):''}`,'loot');if(lvlTitle(a)!==lvlTitle(b))msgA(`Uusi nimike: ${lvlTitle(a)}`,'quest');const un=RECIPES.filter(r=>r.lvl>b&&r.lvl<=a).map(r=>ITEMS[r.id].n);if(un.length)msgA(`Uusia ohjeita: ${un.join(', ')}`,'loot');
+    for(const [t,d] of Object.entries(PIECES))if(d.lvl>LVL_REW_MAX&&d.lvl>b&&d.lvl<=a)msgA(`Uusi rakennusohje: ${d.n}`,'loot');   /* v3.88 hienot kalusteet 35…85 */
+    for(const o of ARMOR_ORN)if(o.lvl>b&&o.lvl<=a)msgA(`Panssarin koristelu auki: ${o.n} (reppu › panssari)`,'loot');
     if(typeof heroPlaqueRefresh==='function')heroPlaqueRefresh();}}
 function xpFirst(key,n,why){fixFlags();if(flags.first[key])return;flags.first[key]=1;addXp(n,why);}
 const recipeOpen=r=>!r.lvl||playerLevel()>=r.lvl;
@@ -77,7 +77,7 @@ function recalcMaxW(){MAXW=W_BASE+W_PACK*P.packLv+BON.w+lvlBon().w;}   // v2.70 
 function recalcBon(){fixFlags();BON.hp=BON.stam=BON.w=BON.spd=0;for(const a of ACH)if(flags.ach[a.id])for(const k in a.b)BON[k]+=a.b[k];recalcMaxW();}
 const bonText=b=>Object.entries(b).map(([k,v])=>({hp:`+${v} enimmäisterveys`,stam:`+${v} enimmäiskestävyys`,w:`+${v} kantokyky`,spd:`+${v} % nopeus`}[k])).join(', ')||'kunniamaininta';   // v3.15 kalakirjan saavutukset ilman bonusta
 function checkAch(){fixFlags();let any=false;
-  for(const a of ACH){if(flags.ach[a.id])continue;const [c,m]=a.pr();if(c>=m){flags.ach[a.id]=1;any=true;msg(`Saavutus: ${a.n} (${bonText(a.b)})`,'loot');addXp(50,'saavutus');sfx('craft');}}
+  for(const a of ACH){if(flags.ach[a.id])continue;const [c,m]=a.pr();if(c>=m){flags.ach[a.id]=1;any=true;msgA(`Saavutus: ${a.n} (${bonText(a.b)})`,'loot');addXp(50,'saavutus');sfx('craft');}}
   if(any)recalcBon();}
 
 /* ---------------- TAVOITTEET ---------------- */
@@ -138,7 +138,7 @@ function migrateProgress(){fixFlags();
   xpMigrate();recalcBon();}
 let goalShown=-1;
 function updateGoals(){fixFlags();
-  while(flags.goal<GOALS.length-1&&GOALS[flags.goal].ok()){const g=GOALS[flags.goal];flags.goal++;msg('Tavoite saavutettu!','loot');sfx('craft');addXp(g.xp,g.t);}
+  while(flags.goal<GOALS.length-1&&GOALS[flags.goal].ok()){const g=GOALS[flags.goal];flags.goal++;msgA('Tavoite saavutettu!','loot');sfx('craft');addXp(g.xp,g.t);}
   checkAch();
   if(goalShown!==flags.goal){goalShown=flags.goal;const g=GOALS[flags.goal];$('#goalT').textContent=g.t;$('#goalD').textContent=g.d;if(g.id==='routa')flags.disc.portal1=1;if(g.id==='vartija')flags.disc.circle=1;}}
 
@@ -171,9 +171,9 @@ const ODDQ=[
 ];
 const ODD_BY=Object.fromEntries(ODDQ.map(q=>[q.id,q])),ODD_T={x:0,z:0,yaw:0,top:null,init:0};
 const gameDay=()=>dayN+dayT,oddOn=()=>!!(flags.odq&&flags.odq.on),oddDoneN=()=>oddOn()?ODDQ.filter(q=>flags.odq.d[q.id]).length:0;
-function oddUnlock(){flags.odq={on:1,c:{},d:{},s:{}};msg('Hiiden koetukset paljastuivat: 20 outoa tehtävää (J).','quest');sfx('craft');}
+function oddUnlock(){flags.odq={on:1,c:{},d:{},s:{}};msgA('Hiiden koetukset paljastuivat: 20 outoa tehtävää (J).','quest');sfx('craft');}
 function oddCheck(id){const Q=flags.odq,q=ODD_BY[id];if(Q.d[id]||(Q.c[id]||0)<q.m)return;Q.d[id]=1;Q.c[id]=q.m;
-  msg(`Hiiden koetus: ${q.n}! (+${q.xp} XP)`,'quest');sfx('craft');addXp(q.xp,'Hiiden koetus');if(oddDoneN()===ODDQ.length)msg('Kaikki Hiiden koetukset suoritettu!','loot');}
+  msgA(`Hiiden koetus: ${q.n}! (+${q.xp} XP)`,'quest');sfx('craft');addXp(q.xp,'Hiiden koetus');if(oddDoneN()===ODDQ.length)msgA('Kaikki Hiiden koetukset suoritettu!','loot');}
 function oddAdd(id,n=1){if(!oddOn()||flags.odq.d[id]||!(n>0))return;const c=flags.odq.c;c[id]=(c[id]||0)+n;oddCheck(id);}
 function oddBest(id,v){if(!oddOn()||flags.odq.d[id])return;const c=flags.odq.c;if(v>(c[id]||0)){c[id]=v;oddCheck(id);}}
 function oddEv(k,a){if(!oddOn())return;const S=flags.odq.s;
@@ -211,23 +211,30 @@ function oddTick(dt){if(!oddOn()){if(playerLevel()>=ODD_LVL&&state==='play'&&!P.
 const oddProg=q=>{const c=Math.min(q.m,(flags.odq.c[q.id]||0)),f=q.u==='vrk'||q.u==='krs'||q.u==='s'&&q.m<60?c.toFixed(1).replace('.',','):Math.floor(c);
   return q.m===1?(flags.odq.d[q.id]?'tehty':'ei vielä'):`${q.best&&!flags.odq.d[q.id]?'paras ':''}${f} / ${q.m.toLocaleString('fi')}${q.u?' '+q.u:''}`;};
 function oddPick(){if(!oddOn())return null;let b=null,bf=-1;for(const q of ODDQ){if(flags.odq.d[q.id])continue;const f=(flags.odq.c[q.id]||0)/q.m;if(f>bf+.001){bf=f;b=q;}}return b;}
-function oddRows(){if(!oddOn())return '';const D=flags.odq.d;
-  return `<h3 style="margin-top:12px">Hiiden koetukset ${oddDoneN()}/${ODDQ.length}</h3>`+ODDQ.map(q=>`<div class="ach ${D[q.id]?'ok':''}"><b>${D[q.id]?'✔ ':''}${q.n}</b><span>${q.d} (${oddProg(q)})</span><em>+${q.xp.toLocaleString('fi')} XP</em></div>`).join('');}
+function oddRow(q){const ok=!!flags.odq.d[q.id];return `<div class="ach ${ok?'ok':''}"><b>${ok?'✔ ':''}${q.n}</b><span>${q.d} (${oddProg(q)})</span>${ok?'':achBar((flags.odq.c[q.id]||0)/q.m)}<em>+${q.xp.toLocaleString('fi')} XP</em></div>`;}
+function oddRows(){if(!oddOn())return '';const D=flags.odq.d,near=ODDQ.filter(q=>!D[q.id]).map(q=>[q,(flags.odq.c[q.id]||0)/q.m]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  return `<h3>Hiiden koetukset ${oddDoneN()}/${ODDQ.length}</h3>`+near.map(oddRow).join('')+hlpFold('odd',ODDQ.map(oddRow).join(''),'Kaikki koetukset');}
 
 /* ---------------- EDISTYMISPANEELI (J) ---------------- */
-function renderProg(){const li=lvlInfo(),el=$('#progP');
-  const done=ACH.filter(a=>flags.ach[a.id]).length;
-  el.querySelector('#progBody').innerHTML=`<div class="lv"><b>Taso ${li.L}</b> <i class="lvlT">${lvlTitle(li.L)}</i><span class="num note">${li.need?`${li.xp} / ${li.need} XP`:'huipputaso'}</span><div class="track"><i style="width:${li.need?li.xp/li.need*100:100}%"></i></div></div>
-  <div class="cols"><div><h3>Saavutukset ${done}/${ACH.length}</h3>${ACH.map(a=>{const ok=!!flags.ach[a.id],[c,m]=a.pr();return `<div class="ach ${ok?'ok':''}"><b>${ok?'✔ ':''}${a.n}</b><span>${a.d} ${ok?'':`(${Math.min(c,m)}/${m})`}</span><em>${bonText(a.b)}</em></div>`;}).join('')}</div>
-  <div><h3>Tavoitteet</h3>${GOALS.map((g,i)=>`<div class="ach ${i<flags.goal?'ok':i===flags.goal?'cur':'fut'}"><b>${i<flags.goal?'✔ ':i===flags.goal?'▶ ':''}${g.t}</b>${i===flags.goal?`<span>${g.d}</span>`:''}</div>`).join('')}
-  ${oddRows()}
-  <h3 style="margin-top:12px">Taso avaa</h3>${lvlUnlockRows()}</div></div>`;if(typeof catHeads==='function')catHeads(el.querySelector('#progBody'));}
+/* v4.91 (käyttäjä: valikot helpoiksi): näkyvissä vain se, mikä on nyt lähellä – tavoite, seuraavat tasot ja lähimmät saavutukset palkkeina. Täydet listat suljettuina kohtina (hlpFold, panels.js) */
+const achBar=f=>`<i class="aBar"><i style="width:${Math.round(clamp(f,0,1)*100)}%"></i></i>`;
+function achRow(a){const ok=!!flags.ach[a.id],[c,m]=a.pr();return `<div class="ach ${ok?'ok':''}"><b>${ok?'✔ ':''}${a.n}${ok?'':`<small>${Math.min(c,m)} / ${m}</small>`}</b><span>${a.d}</span>${ok?'':achBar(c/m)}<em>${bonText(a.b)}</em></div>`;}
+function goalRow(g,i){const c=flags.goal;return `<div class="ach ${i<c?'ok':i===c?'cur':'fut'}"><b>${i<c?'✔ ':''}${g.t}</b>${i===c?`<span>${g.d}</span>`:''}</div>`;}
+function renderProg(){const li=lvlInfo(),el=$('#progP'),c=flags.goal,L=playerLevel();
+  const done=ACH.filter(a=>flags.ach[a.id]).length,near=ACH.filter(a=>!flags.ach[a.id]).map(a=>{const [x,m]=a.pr();return [a,m?x/m:0];}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(x=>x[0]);
+  el.querySelector('#progBody').innerHTML=`<div class="lv"><b>Taso ${li.L}</b> <i class="lvlT">${lvlTitle(li.L)}</i><div class="track"><i style="width:${li.need?li.xp/li.need*100:100}%"></i></div><span class="num note">${li.need?`${li.xp} / ${li.need} XP`:'huipputaso'}</span></div>
+  <div class="cols"><div><h3>Tavoitteet ${Math.min(c,GOALS.length)}/${GOALS.length}</h3>${c<GOALS.length?GOALS.slice(c,c+4).map((g,i)=>goalRow(g,c+i)).join(''):'<div class="ach ok"><b>✔ Kaikki tavoitteet tehty</b></div>'}
+  ${hlpFold('goals',GOALS.map(goalRow).join(''),'Kaikki tavoitteet')}
+  <h3>Taso avaa</h3>${lvlUnlockList().filter(r=>r.l>L).slice(0,3).map(r=>{const x=r.t.split(' · ');return lvlRow(x.length>5?{l:r.l,t:x.slice(0,4).join(' · ')+` · ja ${x.length-4} muuta`}:r);}).join('')}${hlpFold('lvls',lvlUnlockRows(),'Kaikki tasot ja nimikkeet')}</div>
+  <div>${oddRows()}<h3>Saavutukset ${done}/${ACH.length}</h3>${near.map(achRow).join('')}${hlpFold('ach',ACH.map(achRow).join(''),'Kaikki saavutukset')}</div></div>`;if(typeof catHeads==='function')catHeads(el.querySelector('#progBody'));}
 // v2.70 tasoittain: palkinto + aukeavat reseptit
-function lvlUnlockRows(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
-  o.push(`<div class="ach ${L>=i?'ok':'fut'}"><b>${L>=i?'✔ ':''}Taso ${i}</b><span>${[rw,...rs].filter(Boolean).join(' · ')}</span></div>`);}
+const lvlRow=r=>{const ok=playerLevel()>=r.l;return `<div class="ach ${ok?'ok':'fut'}"><b>${ok?'✔ ':''}Taso ${r.l}</b><span>${r.t}</span></div>`;};
+function lvlUnlockList(){const L=playerLevel(),o=[];for(let i=2;i<=LVL_REW_MAX;i++){const rs=RECIPES.filter(r=>r.lvl===i).map(r=>ITEMS[r.id].n+(ITEMS[r.id].rare?' ★':'')),rw=bonText(lvlRew(i));
+  o.push({l:i,t:[rw,...rs].filter(Boolean).join(' · ')});}
   /* v3.88 tason 30 jälkeen: hieno kaluste 5 tason välein (35…80), sankarin laatta 85, panssarin koristelu 90/100/110 */
   const late=[];for(const d of Object.values(PIECES))if(d.lvl>LVL_REW_MAX)late.push([d.lvl,`Rakennusohje: ${d.n}`]);for(const r of RECIPES)if(r.lvl>LVL_REW_MAX&&!recipeHidden(r))late.push([r.lvl,`Ohje: ${ITEMS[r.id].n}`]);
   late.push([ODD_LVL,L>=ODD_LVL?'Hiiden koetukset (20 outoa tehtävää)':'??? – jotain outoa paljastuu']);CYC_LVL.forEach((l,i)=>late.push([l,`Pahuuden herätys: ${i+2}. kierros (pomot +${cycPct(cycKOf(i+1))} %)`]));for(const o of ARMOR_ORN)late.push([o.lvl,`Panssarin koristelu: ${o.n}`]);
-  late.sort((x,y)=>x[0]-y[0]);for(const [l,t] of late)o.push(`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}Taso ${l}</b><span>${t}</span></div>`);
-  const top=late.length?late[late.length-1][0]:30;if(top<LVL_MAX)o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
+  late.sort((x,y)=>x[0]-y[0]);for(const [l,t] of late)o.push({l,t});return o;}
+function lvlUnlockRows(){const L=playerLevel(),all=lvlUnlockList(),o=all.map(lvlRow),late=all.filter(r=>r.l>LVL_REW_MAX);
+  const top=late.length?late[late.length-1].l:30;if(top<LVL_MAX)o.push(`<div class="ach ${L>top?'ok':'fut'}"><b>Tasot ${top+1}–${LVL_MAX}</b><span>vain kunnia ja nimikkeet</span></div>`);   // v3.16
   o.push(`<h4 class="lvlTH">Nimikkeet</h4>`+LVL_TITLES.map(([l,n])=>`<div class="ach ${L>=l?'ok':'fut'}"><b>${L>=l?'✔ ':''}${n}</b><span>taso ${l}</span></div>`).join(''));return o.join('');}

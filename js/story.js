@@ -65,7 +65,7 @@ let siteT=0;
 function updateSites(dt){
   siteT-=dt;if(siteT>0)return;siteT=1;const mp=typeof netGuardNear==='function';if(P.inDun&&!mp)return;   /* v4.48 moninpeli: vartijat myös vieraiden lähelle (isäntä), vieras ei synnytä */
   for(const k of SITE_KEYS){const L=LOC[k],d2=P.inDun?1e12:dist2(L.x,L.z,P.pos.x,P.pos.z);
-    if(d2<30*30&&!flags.disc[k]){flags.disc[k]=1;msg(`Löysit paikan: ${L.name}`,'loot');}
+    if(d2<30*30&&!flags.disc[k]){flags.disc[k]=1;msgA(`Löysit paikan: ${L.name}`,'loot');}
     if(mp?!netGuardNear(L.x,L.z,75,d2):d2>75*75)continue;
     (GUARDS[k]||[]).forEach((type,i)=>{if(fo('gk')[k+':'+i]||mobs.some(m=>m.siteK===k&&m.gi===i))return;
       const a=i/(GUARDS[k].length)*TAU+k.charCodeAt(k.length-1),R=L.kind==='portal'?8:7,x=L.x+Math.cos(a)*R,z=L.z+Math.sin(a)*R;
@@ -117,7 +117,7 @@ function updateStory(dt){
   lidTick(dt);updateSites(dt);valuableCensus(dt);if(KEEPER.fx&&!P.inDun){KEEPER.fx.rotation.y+=dt*.9;KEEPER.fx.position.y=KEEPER.y+Math.sin(playTime*1.3)*.12;}
   questT-=dt;if(questT>0)return;questT=1;keeperTick();
   const quiet=flags.qi===undefined;let qi=flags.qi|0;
-  while(qi<QUESTS.length&&QUESTS[qi].done()){if(!quiet){msg(`Tehtävä suoritettu: ${QUESTS[qi].t}`,'loot');addXp(60,'Tehtävä');sfx('craft');}qi++;}
+  while(qi<QUESTS.length&&QUESTS[qi].done()){if(!quiet){msgA(`Tehtävä suoritettu: ${QUESTS[qi].t}`,'loot');addXp(60,'Tehtävä');sfx('craft');}qi++;}
   flags.qi=qi;
   const q=QUESTS[qi],el=$('#quest');
   if(!q){const o=oddPick(),key=o?'odd|'+o.id+'|'+oddProg(o):'end';if(key!==questKey){questKey=key;   /* v3.89 tarinan jälkeen lähin Hiiden koetus */
@@ -284,13 +284,13 @@ function chestPut(fc,key,id,n,q){const it=fc[key];for(let i=0;i<it.length;i++)if
 function realmChestN(realm){const c=fo('rnc')[realm];if(c)return c;try{return ensureRealm(realm).nChest|0;}catch(e){return 0;}}
 function relocateRealm(id,n,q,realm){if(!fo('rs')[realm])return false;const N=realmChestN(realm);if(!N)return false;const fc=fo('fc');
   for(let t=0;t<40;t++){const key=realm+':'+(Math.random()*N|0);let ok=false;if(fc[key])ok=chestPut(fc,key,id,n,q);else{(fo('xadd')[key]=fo('xadd')[key]||[]).push([id,n,q||1]);ok=true;}
-    if(ok){fo('vloc')[id]=key;msg(`${ITEMS[id].n} on hukattu – sen voi löytää jostain ${REALM_GEN[realm]} arkusta.`,'warn');return true;}}return false;}
+    if(ok){fo('vloc')[id]=key;msgA(`${ITEMS[id].n} on hukattu – sen voi löytää jostain ${REALM_GEN[realm]} arkusta.`,'warn');return true;}}return false;}
 function relocateValuable(id,n,q){const home=VAL_HOME[id];if(home&&home!=='barrow'&&relocateRealm(id,n,q,home))return;
   if(!flags.wl)planLoot(true);const fc=fo('fc'),bar=home==='barrow',C=worldChests().filter(c=>bar?c.barrow:!c.barrow);
   for(let t=0;t<40&&n>0;t++){const c=C[Math.random()*C.length|0];
     if(fc[c.key]){if(chestPut(fc,c.key,id,n,q))n=0;}
     else{(flags.wl[c.key]=flags.wl[c.key]||[]).push([id,n,q||1]);n=0;}
-    if(n===0){fo('vloc')[id]=c.key;msg(bar?`${ITEMS[id].n} on hukattu – se on palannut kuolleiden luo, johonkin Hautakummun kirstuun.`:`${ITEMS[id].n} on hukattu – sen voi löytää jostain saaren vanhasta arkusta.`,'warn');}}}
+    if(n===0){fo('vloc')[id]=c.key;msgA(bar?`${ITEMS[id].n} on hukattu – se on palannut kuolleiden luo, johonkin Hautakummun kirstuun.`:`${ITEMS[id].n} on hukattu – sen voi löytää jostain saaren vanhasta arkusta.`,'warn');}}}
 // Kaikkialla olevien kappaleiden määrä (reppu, arkut, rakennetut säiliöt, haudat, maassa, avaamattomien arkkujen suunnitelma).
 function countAll(id){let n=0;const add=a=>{for(const s of a||[])if(s&&s.id===id)n+=s.n;};add(inv);for(const k in fo('fc'))add(fo('fc')[k]);
   for(const p of pieces)if(p.data&&p.data.items)add(p.data.items);for(const g of graves)add(g.items);for(const d of drops)if(d.id===id)n+=d.n;
@@ -354,7 +354,7 @@ const KEEPER={fx:null};
   const cr=new THREE.Mesh(new THREE.OctahedronGeometry(.32,0),new THREE.MeshBasicMaterial({color:0xd8c8ff,transparent:true,opacity:.85}));cr.position.set(L.x,y+4.85,L.z);statics.add(cr);KEEPER.fx=cr;KEEPER.y=y+4.85;
   lightSources.push({x:L.x,y:y+4.6,z:L.z,c:0xb89aff,i:1.6,on:()=>true});
   interactables.push({x:L.x,y:y+1.2,z:L.z,r:2.8,label:()=>'Lue riimukivi – Avaimen kätkijä',use:()=>runeUse('runeK',()=>{const h=keeperHint();showLore('Avaimen kätkijä',h.txt);flags.runes.runeK=1;flags.kpRead=h.sig+'|'+h.tier;
-    if(!flags.disc.runeK){flags.disc.runeK=1;msg('Löysit paikan: Avaimen kätkijä','loot');}})});runeStone('runeK',me,G,{c:0xb89aff});})();
+    if(!flags.disc.runeK){flags.disc.runeK=1;msgA('Löysit paikan: Avaimen kätkijä','loot');}})});runeStone('runeK',me,G,{c:0xb89aff});})();
 const ylimysDead=()=>{const i=dunSpawns.findIndex(s=>s.type==='ylimys');return i>=0&&!!dunKilled[i];};
 function sinettiHint(){return 'Kalmon sinettiä kantaa Hautakummun ylimys – se hohtaa sen vyöllä haudan pimeydessä.';}
 const placeWord=k=>!k?'vanhassa':k.startsWith('stash:')?'kiviröykkiön':k.startsWith('poi:poiK')?'kivilinnakkeen':k.startsWith('sarc')?'kuolleiden':'raunioiden';
@@ -380,5 +380,5 @@ function keeperHint(){const K=LOC.runeK,rb=fo('rb'),T=flags.kpT==null?playTime:f
 // 15 min ilman edistymistä → vihje tarkentuu ja ilmoitus (kerran vaihetta kohden)
 function keeperTick(){if(state!=='play')return;if(flags.kpT==null)flags.kpT=playTime;const h0=keeperHint(),s=h0.sig;
   if(s!==flags.kpS){flags.kpS=s;flags.kpT=playTime;flags.kpN=0;return;}
-  if(!flags.kpN&&playTime-flags.kpT>=KEEPER_T&&s!=='I'){flags.kpN=1;msg(flags.disc.runeK?'Avaimen kätkijä -riimukivi antaa uuden vihjeen…':'Tuulet kuiskaavat vuorella seisovasta kivestä, joka muistaa kaikki kätköt…','loot');}
-  if(!flags.disc.runeK&&!P.inDun&&dist2(LOC.runeK.x,LOC.runeK.z,P.pos.x,P.pos.z)<25*25){flags.disc.runeK=1;msg('Löysit paikan: Avaimen kätkijä','loot');}}
+  if(!flags.kpN&&playTime-flags.kpT>=KEEPER_T&&s!=='I'){flags.kpN=1;msgA(flags.disc.runeK?'Avaimen kätkijä -riimukivi antaa uuden vihjeen…':'Tuulet kuiskaavat vuorella seisovasta kivestä, joka muistaa kaikki kätköt…','loot',{bg:1,ttl:1e9});}
+  if(!flags.disc.runeK&&!P.inDun&&dist2(LOC.runeK.x,LOC.runeK.z,P.pos.x,P.pos.z)<25*25){flags.disc.runeK=1;msgA('Löysit paikan: Avaimen kätkijä','loot');}}

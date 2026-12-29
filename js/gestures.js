@@ -113,6 +113,9 @@ function wakeStart(bed,wait=0){if(P.dead||P.inDun||typeof ENDG!=='undefined'&&EN
   if(!bed)P.yaw=camYaw+Math.PI;WK.on=true;WK.t=-wait;WK.G=wakeGeo(bed,P.pos.x,P.pos.y,P.pos.z,bed?Math.atan2(P.pos.x-bed.x,P.pos.z-bed.z):P.yaw);if(bed)P.yaw=WK.G.yaw;WK.x=P.pos.x;WK.y=P.pos.y;WK.z=P.pos.z;WK.hp=P.hp;WK.snd=0;
   P.spawnProt=Math.max(P.spawnProt||0,wait+WK_T+.6);if(typeof NETPV!=='undefined'&&typeof pvNow==='function')NETPV.protU=Math.max(NETPV.protU||0,pvNow()+wait+WK_T);P.atk=null;P.drawing=false;P.vel.set(0,0,0);P.crouch=false;shakeAmt=0;   /* kuoleman tärähdys ei jatku herätessä (KORJAUKSET 371) */wakeLids();}
 function wakeEnd(){if(!WK.on)return;WK.on=false;wakeHands(heldMesh,offMesh,1,false);gesRestore(fig,GSM);GSM.sv=null;fig.rig.position.z=0;fig.g.position.copy(P.pos);fig.g.rotation.y=P.yaw;wakeLids();}
+/* moninpelin ajastin (netpvp.js netBgStep), kun ruutuja ei tule: taustalla nousu loppuu heti. Näkyvissä oleva peli vain pätki hetken (hidas puhelin,
+   maailman lataus uudelleen syntyessä) → nousu jatkuu kellon mukaan eikä katkea (KORJAUKSET 381) */
+function wakeBg(dt){if(!WK.on)return;WK.t+=dt;if(document.hidden||WK.t>=WK_T)wakeEnd();}
 /* player.js updatePlayer: paikka pysyy; kesken jää, jos jokin muu siirtää pelaajan tai hän kuolee */
 function wakeHold(dt){if(!WK.on)return;WK.t+=dt;if(P.dead||P.inDun||P.swim||Math.hypot(P.pos.x-WK.x,P.pos.z-WK.z)>.6||Math.abs(P.pos.y-WK.y)>1.2||typeof ENDG!=='undefined'&&ENDG.lock||WK.t>=WK_T||WK.G.b&&!pieces.includes(WK.G.b)){wakeEnd();return;}
   P.pos.x=WK.x;P.pos.z=WK.z;P.vel.set(0,0,0);P.kbx=P.kbz=0;P.crouch=false;P.yaw=WK.G.yaw;WK.G.y=P.pos.y;P.afkT=0;if(!WK.snd&&WK.t>.2){WK.snd=1;plSnd('tarina','heraaminen',{v:.6});}}
@@ -127,7 +130,7 @@ function wakeLids(){const E=$('#gsLids');if(!E)return;const t=WK.t,on=WK.on&&t<W
 function wakeCam(){if(!WK.on||WK.t>=WK_PV)return false;const t=Math.max(0,WK.t),G=WK.G,yw=G.b?G.by:G.yaw;fig.head.updateWorldMatrix(true,false);camera.position.setFromMatrixPosition(fig.head.matrixWorld);camera.position.y+=.16;
   const a=yw+Math.sin(t*1.7)*.16,u=.66+.05*Math.sin(t*2.1),q=.7+.35*sstep(.3,1.4,t);_geA.set(camera.position.x+Math.sin(a)*q,camera.position.y+u,camera.position.z+Math.cos(a)*q);camera.up.set(0,1,0);camera.lookAt(_geA);camera.rotateZ(Math.sin(t*1.3)*.05);
   camera.fov=60;camera.updateProjectionMatrix();fig.g.visible=false;camD=null;camTY=null;return true;}
-const wakeOrbit=()=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));},
+const wakeOrbit=(ahead)=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t+(ahead||0)-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));},
   /* v4.90 kamera alkaa läheltä ja loittonee pelaajan omaan etäisyyteen */
   /* ja katsoo ensin makaavaa hahmoa, sitten nousee sen mukana (m alaspäin) */
   wakeLow=()=>!WK.on||WK.t<WK_PV?0:(WK.G.b?.5:.95)*(1-sstep(.28,.92,(WK.t-WK_PV)/WK_UP)),
