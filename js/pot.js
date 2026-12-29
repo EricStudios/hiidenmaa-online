@@ -101,7 +101,9 @@ function potRefresh(force){if(openPanel!=='pot'||!curPot)return;const p=curPot;i
   if(d.pot&&(d.spo||!busy))btn('remove',d.spo?'Irrota pilaantunut pata':'Irrota pata',true,d.spo);
   btn('fuel',d.out&&d.fuel>0?'Sytytä uudelleen':'Lisää polttoainetta',true);
   $('#potBtns').innerHTML=B.join('');
-  const R=RECIPES.filter(r=>r.st==='pata');$('#potRec').innerHTML=R.map(r=>{const why=potWhy(p,r);return `<div class="potRow${why?' na':''}"><div><b>${ITEMS[r.id].n}${r.n>1?' ×'+r.n:''}</b><small>${fmtMin(r.pt*POT_K_OPEN)} / kansi ${fmtMin(r.pt*POT_K_LID)}${r.lvl?' · taso '+r.lvl:''}</small><div class="rq">${costChips(r.req)}</div></div><button class="btn" data-potr="${r.id}"${why?` disabled title="${why}"`:''}>${why||'Keitä'}</button></div>`;}).join('')+`<p class="note">Sienet kypsyvät vain padassa (enintään ${POT_MAX}). Valmis ruoka ei pala, mutta ilman kantta se pilaantuu vuorokaudessa.</p>`;}
+  /* v4.91 kaikille yhteinen este sanotaan kerran listan yllä, ei joka rivillä */
+  const R=RECIPES.filter(r=>r.st==='pata'),W=R.map(r=>potWhy(p,r)),same=W.length&&W[0]&&W.every(w=>w===W[0])?W[0]:'';
+  $('#potRec').innerHTML=(same?`<p class="note keep potWhy">${same}.</p>`:'')+R.map((r,ri)=>{const why=W[ri];return `<div class="potRow${why?' na':''}"><i class="ic" style="background-image:url(${icon(r.id)})"></i><div><b>${ITEMS[r.id].n}${r.n>1?' ×'+r.n:''}</b><small>${fmtMin(r.pt*POT_K_OPEN)} / kansi ${fmtMin(r.pt*POT_K_LID)}${r.lvl?' · taso '+r.lvl:''}</small><div class="rq">${costChips(r.req)}</div></div><button class="btn" data-potr="${r.id}"${why?` disabled title="${why}"`:''}>${why&&!same?why:'Keitä'}</button></div>`;}).join('')+`<p class="note">Sienet kypsyvät vain padassa (enintään ${POT_MAX}). Valmis ruoka ei pala, mutta ilman kantta se pilaantuu vuorokaudessa.</p>`;}
 function potClick(e){const b=e.target.closest('[data-pot],[data-potr]');if(!b||b.disabled||!curPot)return;const p=curPot;
   if(b.dataset.potr){potCraft(RECIPE_BY[b.dataset.potr],p);return;}
   switch(b.dataset.pot){case 'install':potInstall(p);break;case 'lid':potLid(p);break;case 'take':potTake(p);break;case 'm1':potAddMush(p,false);break;case 'mall':potAddMush(p,true);break;

@@ -102,8 +102,9 @@ function binfoShow(t){const el=binfoEl(),d=PIECES[t];BI.cur=t;binfoPlace(el);el.
   $('#biName').textContent=d.n;$('#biCost').innerHTML=costChips(d.req);$('#biRows').innerHTML=binfoRows(t).map(([k,v])=>`<tr><td>${k}</td><td>${v}</td></tr>`).join('');
   const X=PIECE_INFO[t]||PIECE_INFO[pInfoKey(t)];$('#biDesc').textContent=X?X.d:CAT_DESC[d.cat]||'';$('#biMore').hidden=!$('#biDesc').textContent;$('#biMore').open=false;
   binfoPinUi();try{binfo3D(t);}catch(e){console.warn('binfo 3D',e);}}
-function binfo3D(t){const cv=$('#biCan');if(!BI.r){BI.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});BI.r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));BI.r.setSize(220,150,false);
-    BI.sc=new THREE.Scene();BI.sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a2a1a,.95));const dl=new THREE.DirectionalLight(0xffe0b0,.9);dl.position.set(3,5,4);BI.sc.add(dl);BI.cam=new THREE.PerspectiveCamera(32,220/150,.05,200);}
+function biRenderer(){const cv=(typeof binfoEl==='function'&&binfoEl(),$('#biCan'));if(!cv)return null;if(!BI.r){BI.r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});BI.r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));BI.r.setSize(220,150,false);
+    BI.sc=new THREE.Scene();BI.sc.add(new THREE.HemisphereLight(0xfff1dc,0x3a2a1a,.95));const dl=new THREE.DirectionalLight(0xffe0b0,.9);dl.position.set(3,5,4);BI.sc.add(dl);BI.cam=new THREE.PerspectiveCamera(32,220/150,.05,200);}return BI.r;}
+function binfo3D(t){biRenderer();
   if(BI.obj){BI.sc.remove(BI.obj);BI.obj.traverse(m=>{if(m.isMesh&&m.geometry)m.geometry.dispose();});}
   const o=buildPieceMesh(t,0);o.traverse(m=>{if(m.isMesh)m.castShadow=false;});if(o.userData.coal)o.userData.coal.visible=isFirePiece(t);const fl=o.userData.flame;if(fl)for(const f of fl)f.visible=true;
   const pv=new THREE.Group();pv.add(o);const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new V3()),sz=bb.getSize(new V3());o.position.sub(c);BI.sc.add(pv);BI.obj=pv;

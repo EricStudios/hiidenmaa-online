@@ -127,7 +127,7 @@ function wakeLids(){const E=$('#gsLids');if(!E)return;const t=WK.t,on=WK.on&&t<W
 function wakeCam(){if(!WK.on||WK.t>=WK_PV)return false;const t=Math.max(0,WK.t),G=WK.G,yw=G.b?G.by:G.yaw;fig.head.updateWorldMatrix(true,false);camera.position.setFromMatrixPosition(fig.head.matrixWorld);camera.position.y+=.16;
   const a=yw+Math.sin(t*1.7)*.16,u=.66+.05*Math.sin(t*2.1),q=.7+.35*sstep(.3,1.4,t);_geA.set(camera.position.x+Math.sin(a)*q,camera.position.y+u,camera.position.z+Math.cos(a)*q);camera.up.set(0,1,0);camera.lookAt(_geA);camera.rotateZ(Math.sin(t*1.3)*.05);
   camera.fov=60;camera.updateProjectionMatrix();fig.g.visible=false;camD=null;camTY=null;return true;}
-const wakeOrbit=()=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));},
+const wakeOrbit=(ahead)=>{if(!WK.on||WK.t<WK_PV)return 0;const u=clamp((WK.t+(ahead||0)-WK_PV)/WK_UP,0,1);return 2.05*(1-sstep(0,1,u*1.02));},
   /* v4.90 kamera alkaa läheltä ja loittonee pelaajan omaan etäisyyteen */
   /* ja katsoo ensin makaavaa hahmoa, sitten nousee sen mukana (m alaspäin) */
   wakeLow=()=>!WK.on||WK.t<WK_PV?0:(WK.G.b?.5:.95)*(1-sstep(.28,.92,(WK.t-WK_PV)/WK_UP)),

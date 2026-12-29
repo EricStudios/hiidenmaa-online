@@ -1,7 +1,7 @@
 /* Hiidenmaa – main.js
    Valikko, pääsilmukka ja testirajapinta window.__game */
 'use strict';
-window.__JSV2='4.90';   // v1.58: versiotarkistus (viimeinen skripti)
+window.__JSV2='4.91';   // v1.58: versiotarkistus (viimeinen skripti)
 // v1.24 KORJAUS (KORJAUKSET 22): valikkokameran tila esitellään ennen kuin startPlay voidaan kutsua (karttavaihdon jälkeinen automaattinen
 // aloitus tapahtuu jo tiedoston alussa; ennen let-muuttujat olivat vielä alustamatta → ReferenceError → peli jäi mustaksi).
 let frameErrShown=false;
@@ -19,16 +19,16 @@ function hasSave(){return slotMeta().some(Boolean);}
 let pauseRun=false,intro=null,menuVis=true,uiAlt=false;   // intro ennen karttavaihdon jatkoa (KORJAUKSET 22)
 try{pauseRun=localStorage.getItem('hmo_prun')==='1';}catch(e){}
 function refreshMenu(){const inGame=started;$('#bResume').hidden=!inGame;$('#bSave').hidden=!inGame||(typeof NET!=='undefined'&&NET.mode==='guest');   /* v4.44 vieras ei tallenna */{const b=$('#bRun');if(b){const gst=typeof NET!=='undefined'&&NET.mode==='guest',bh=b.querySelector('.bh');const pq=gst&&typeof netPauseAskState==='function'?netPauseAskState():'';b.hidden=!inGame;b.disabled=gst&&pq!=='';b.classList.toggle('netAsk',gst);b.classList.toggle('sent',pq==='sent');b.classList.toggle('held',pq==='held');   /* v4.58 käyttäjä: vieras pyytää taukoa (net.js netPauseAsk), palaute napissa */
-    $('#bRunT').textContent=gst?(pq==='held'?'Isäntä piti tauon':pq==='sent'?'Taukopyyntö lähetetty':'Pyydä taukoa'):'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?(pq==='held'?'Peli on pysähdyksissä':pq==='sent'?'Odotetaan isännän vastausta…':'Isäntä saa ilmoituksen'):'Käynnissä: maailma jatkuu valikon takana';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
+    $('#bRunT').textContent=gst?(pq==='held'?'Isäntä piti tauon':pq==='sent'?'Taukopyyntö lähetetty':'Pyydä taukoa'):'Tila: '+(pauseRun?'Käynnissä':'Tauko');if(bh)bh.textContent=gst?(pq==='held'?'Peli on pysähdyksissä':pq==='sent'?'Odotetaan isännän vastausta…':'Isäntä saa ilmoituksen'):pauseRun?'Maailma jatkuu valikon takana':'Maailma odottaa';b.classList.toggle('on',!gst&&(typeof NET!=='undefined'&&NET.mode==='host'?!pauseRun:pauseRun));}}   /* v4.51 käyttäjä: moninpelissä tauko sininen, käynnissä tavallinen; yksinpelissä ennallaan */
   const m=slotMeta(),cm=listMeta(curList);$('#mapName').textContent='';   /* v4.51 käyttäjä: kartta vain maailmakorteissa (worldMapLine) */
   $('#curWorld').textContent=(typeof NET!=='undefined'&&NET.mode==='guest')?`Vieraana: ${NET.hostName}`:(inGame&&curSlot>=0&&cm[curSlot]?`${curList==='mp'?'Moninpeli':'Maailma'}: ${cm[curSlot].name}${typeof NET!=='undefined'&&NET.mode==='host'?' · koodi '+NET.code:''}`:'');renderWorlds();
   // v1.46: sankaripainike – jatka viimeisintä maailmaa tai aloita ensimmäinen; Maailmat-painikkeen alateksti
   {const used=m.filter(Boolean).length,li=lastWorld(m),c=$('#bContinue');if(c){c.hidden=inGame;
     if(li>=0){const w=m[li];$('#bContT').textContent='Jatka seikkailua';$('#bContS').textContent=`${w.name} · päivä ${w.day||1} · taso ${w.lvl||1} · ${(MAPS[w.mapId||0]||MAPS[0]).name}`;}
-    else{$('#bContT').textContent='Aloita seikkailu';$('#bContS').textContent='Uusi maailma – haaksirikko, ranta ja arvottu saari';}}
-   const ws=$('#bWorldsS');if(ws)ws.innerHTML=used?`${used} / ${SLOTS} maailmaa<span class="bh"> – pelaa, nimeä tai aloita uusi</span>`:'Ei vielä maailmoja<span class="bh"> – aloita uusi</span>';}
+    else{$('#bContT').textContent='Aloita seikkailu';$('#bContS').textContent='Haaksirikko, ranta ja uusi saari';}}
+   const ws=$('#bWorldsS');if(ws)ws.innerHTML=used?`${used} / ${SLOTS} maailmaa<span class="bh"> – pelaa tai aloita uusi</span>`:'Ei vielä maailmoja<span class="bh"> – aloita uusi</span>';}
   bhApply();if(typeof netMenuRender==='function')netMenuRender();
-  $('#menu').classList.toggle('inGame',inGame);$('#menu').classList.toggle('animKeep',!!SET.menuAnimKeep);   /* v4.49 pelin aikana koristeanimaatiot pois (css) */menuStagger();}
+  $('#menu').classList.toggle('inGame',inGame);$('#menu').classList.toggle('hasW',m.some(Boolean)||listMeta('mp').some(Boolean));   /* v4.91 tarinateksti vain ennen ensimmäistä maailmaa */$('#menu').classList.toggle('animKeep',!!SET.menuAnimKeep);   /* v4.49 pelin aikana koristeanimaatiot pois (css) */menuStagger();}
 /* v3.21 käyttäjä: valikon nappien itsestäänselvät ohjerivit (.bh) näkyvät vain siihen asti, kun nappia on käytetty kerran (localStorage BH_KEY, kaikille maailmoille).
    Asetukset › Ohjaus › Näytä valikon nappien ohjeet aina (SET.alwaysBtnHints, body.showBH). */
 const BH_KEY='hmo_btnUsed',BH_IDS=['bRun','bSave','bWorlds','bNet','bMenuToggle','bNewWorld'];
@@ -43,7 +43,7 @@ function setMenuView(v){const M=$('#menu');if(!M||M.dataset.view===v)return;M.da
   if(v==='worlds')$('#mvTitle').textContent='Yksinpeli';else if(v==='net'){$('#mvTitle').textContent='Moninpeli';if(typeof NETQ!=='undefined')NETQ.bw=0;   /* v4.57 QR takaisin teeman väreihin */if(typeof netMenuRender==='function')netMenuRender();}else if(v==='settings')$('#mvTitle').textContent=setTab==='keys'?'Näppäimet':'Asetukset';
   else{M.classList.remove('anim');void M.offsetWidth;M.classList.add('anim');}
   if(typeof sfx==='function')sfx('pickup',v==='main'?.8:1.2,.25);}
-function menuBack(){const M=$('#menu');if(!M||M.dataset.view==='main')return false;if(!$('#settings').hidden)$('#settings').hidden=true;setMenuView('main');return true;}
+function menuBack(){const M=$('#menu');if(typeof wmClose==='function'&&wmClose())return true;if(!M||M.dataset.view==='main')return false;if(!$('#settings').hidden)$('#settings').hidden=true;setMenuView('main');return true;}
 function menuStagger(){let i=0;for(const b of $('#menu').querySelectorAll('.menuBtns>*'))if(!b.hidden)b.style.setProperty('--i',i++);}
 (function(){const M=$('#menu');if(!M)return;
   for(const b of M.querySelectorAll('.mbtn[data-rune]')){if(b.querySelector('.mIco'))continue;const i=document.createElement('i');i.className='mIco';i.textContent=b.dataset.rune;b.prepend(i);const sh=document.createElement('b');sh.className='mSheen';b.appendChild(sh);}
@@ -55,33 +55,7 @@ function menuStagger(){let i=0;for(const b of $('#menu').querySelectorAll('.menu
   $('#bContinue').onclick=()=>{const m=slotMeta(),li=lastWorld(m);if(li>=0){const b=$(`#worlds [data-play="${li}"]`);if(b){b.click();return;}}if(!NEWW.go)renderWorlds();if(NEWW.go)NEWW.go();};
   M.classList.add('anim');})();
 const fmtAt=t=>{try{return new Date(t).toLocaleString('fi-FI',{dateStyle:'short',timeStyle:'short'});}catch(e){return '';}};
-function worldMapLine(w){return `<span class="wMap">Kartta: <i>${esc((MAPS[w&&w.mapId||0]||MAPS[0]).name)}</i></span>`;}   // v4.51 käyttäjä: kartta omalla rivillä selkeästi
-function renderWorlds(){const el=$('#worlds');if(!el)return;const m=slotMeta(),used=m.filter(Boolean).length,free=m.findIndex(x=>!x);const lw=started?-1:lastWorld(m);   /* v3.08 käyttäjä: pelissä oleva maailma kirkas ääriviiva + "Pelaat nyt", muuten viimeksi pelattu vaalea + "Viimeksi pelattu" */
-  el.innerHTML=`<h3>Maailmat <span class="note">${used} / ${SLOTS}</span></h3>`+m.map((w,i)=>!w?'':`<div class="world${isCurWorld('sp',i)?' cur':i===lw?' last':''}" data-i="${i}" title="Tuplaklikkaus: pelaa · pidä pohjassa 1 s: kopioi varmuuskopio">
-    ${(()=>{const t=(isCurWorld('sp',i)?'<span class="wTag cur">Pelaat nyt</span>':i===lw?'<span class="wTag last">Viimeksi pelattu</span>':'')+(w.dev?'<span class="wTag dev" title="Maailmassa on käytetty DEV-tilaa">DEV käytetty</span>':'');return t?`<div class="wTags">${t}</div>`:'';})()}<div class="wInfo"><b class="wName">${esc(w.name)}</b><span>${fmtAt(w.at)} · päivä ${w.day||1} · taso ${w.lvl||1}${w.seed?` · seed ${w.seed}`:''}${w.min?` · ${w.min} min`:''}</span>${worldMapLine(w)}</div>
-    <div class="wBtns"><button class="btn pri" data-play="${i}">${isCurWorld('sp',i)?'Pelissä':'Pelaa'}</button><button class="btn" data-ren="${i}">Nimeä</button><button class="btn" data-del="${i}">Poista</button></div></div>`).join('')+
-    spImpHtml(free)+(free>=0?`<div class="wNew"><input id="newName" class="search" maxlength="28" placeholder="Maailma ${free+1}"><label class="wTut"><input type="checkbox" id="newTut"${tutDefault()?' checked':''}> Opastus uuden maailman alkuun</label><button class="mbtn holdBtn" id="bNewWorld"><i class="mIco">ᚨ</i>Uusi maailma<small class="bh">Aloita rannalta ilman mitään – kartta arvotaan · pidä pohjassa = heti</small><b class="mSheen"></b></button></div>`
-      :`<div class="note">Kaikki ${SLOTS} paikkaa ovat käytössä. Poista maailma tehdäksesi uuden.</div>`)+madvHtml('sp',free>=0&&DEV?madvSeed('newSeed'):'');   /* v4.51 käyttäjä: Lisäasetukset myös yksinpelissä (DEV-seed sinne) */
-  madvBind(el);
-  el.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{const i=+b.dataset.play;if(isCurWorld('sp',i)){$('#bResume').click();return;}
-    const go=()=>{const d=slotData(i);if(!d){$('#saveMsg').textContent='Tallennus puuttuu tai on rikki.';return;}setCurList('sp');setCurSlot(i);playSave(d,`Tervetuloa takaisin: ${m[i].name}.`);};
-    const ask=()=>{if(started)keyDialog(`Siirrytäänkö maailmaan «${m[i].name}»? Nykyinen maailma tallennetaan ensin.`,[['Vahvista',()=>{saveGame(true);go();}],['Peruuta',null]]);else go();};fairGate('sp',i,ask);});   /* v4.49 reilu peli */
-  el.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ren,row=el.querySelector(`.world[data-i="${i}"] .wName`);const inp=document.createElement('input');inp.className='search';inp.maxLength=28;inp.value=m[i].name;row.replaceWith(inp);inp.focus();inp.select();
-    const done=ok=>{if(inp.dataset.done)return;inp.dataset.done=1;if(ok&&inp.value.trim()){const mm=slotMeta();mm[i].name=inp.value.trim();setSlotMeta(mm);}refreshMenu();};
-    inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')done(true);else if(e.key==='Escape')done(false);};inp.onblur=()=>done(true);});
-  el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;keyDialog(`Poistetaanko maailma «${m[i].name}» pysyvästi?`,[['Vahvista',()=>{deleteSlot(i);refreshMenu();}],['Peruuta',null]],'Poistoa ei voi perua.');});
-  {const ib=$('#bSpImport');if(ib)ib.onclick=()=>{if(started)saveGame(true);ib.disabled=true;spImport((n,full)=>{refreshMenu();renderWorlds();
-    const h=$('#worlds h3'),d=document.createElement('div');d.className='note wImpDone';d.textContent=(n?`Tuotu ${n} yksinpelin maailmaa. Alkuperäiset säilyivät.`:'Ei uusia tuotavia maailmoja.')+(full?` ${full} jäi tuomatta: vapaat paikat loppuivat.`:'');if(h)h.after(d);});};}
-  const nb=$('#bNewWorld');if(nb){const ni=$('#newName');ni.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nb.click();};
-    const si=$('#newSeed');if(si)si.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')nb.click();};
-    const go=()=>{const name=ni.value.trim()||`Maailma ${free+1}`,sv=si?clamp(Math.floor(+si.value)||0,0,SEED_MAX):0;if(started)saveGame(true);const mm=slotMeta();mm[free]={name,at:Date.now(),day:1,lvl:1,mapId:MAP_ID,min:0};if(DEV)mm[free].dev=1;setSlotMeta(mm);setCurList('sp');setCurSlot(free);{const tc=$('#newTut');tutChoose(!!(tc&&tc.checked));}startNewGame(sv?{seed:sv}:null);};
-    /* v3.13 käyttäjä: Uusi maailma – napsautus = varmistus isolla Aloita-napilla, pohjassa NEW_HOLD s = aloitus heti (palkki napin taustalla, vihje napissa) */
-    const ask=()=>{const name=ni.value.trim()||`Maailma ${free+1}`;keyDialog(`Aloitetaanko uusi maailma «${name}»?`,[['Aloita',go],['Peruuta',null]],started?'Nykyinen maailma tallennetaan ensin. Vinkki: pidä Uusi maailma -nappia pohjassa, niin maailma alkaa heti.':'Vinkki: pidä Uusi maailma -nappia pohjassa, niin maailma alkaa heti.');const y=document.querySelector('#keyDlgB .btn');if(y)y.classList.add('pri','big');};
-    nb.onclick=e=>e.preventDefault();ni.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ask();};if(si)si.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')ask();};
-    holdBtn(nb,NEW_HOLD,go,ask);NEWW.go=go;}
-  // v3.13 käyttäjä: kortin tuplaklikkaus = Pelaa (tai jatka, jos käynnissä); kortti pohjassa 1 s = maailman tallennuskoodi leikepöydälle
-  el.querySelectorAll('.world[data-i]').forEach(c=>{const i=+c.dataset.i;c.ondblclick=e=>{if(e.target.closest('button,input'))return;const b=c.querySelector('[data-play]');if(b)b.click();};
-    holdBtn(c,CODE_HOLD,()=>worldCodeCopy(i,c),null,e=>!e.target.closest('button,input'));});bhApply();}
+/* v4.91 maailmakortit, renderWorlds ja uuden maailman luonti: js/worldmenu.js */
 /* v4.43 ONLINE vaihe 0: "Tuo yksinpelin maailmat" (save.js spImport) – näkyy, kun yksinpelissä on maailmoja, joita ei vielä ole tuotu */
 function spImpHtml(free){const w=spPending();if(!w.length)return '';return `<div class="wImp"><button class="btn pri" id="bSpImport"${free<0?' disabled':''}>Tuo yksinpelin maailmat (${w.length})</button>
   <span class="note">${free<0?'Kaikki paikat ovat käytössä – poista ensin maailma.':'Kopioi Hiidenmaa-yksinpelin maailmat tänne. Alkuperäiset säilyvät yksinpelissä.'}</span></div>`;}
@@ -92,9 +66,10 @@ function holdBtn(b,T,done,tap,ok){let t0=0,raf=0,fired=false;const stop=()=>{t0=
   b.addEventListener('pointerdown',e=>{if(e.button!==0||(ok&&!ok(e)))return;fired=false;t0=performance.now();b.classList.add('holding');raf=requestAnimationFrame(step);});
   b.addEventListener('pointerup',()=>{if(!t0)return;const short=performance.now()-t0<T*1000;stop();if(short&&tap&&!fired)tap();});
   for(const ev of ['pointerleave','pointercancel','blur'])b.addEventListener(ev,()=>{if(t0)stop();});}
-async function worldCodeCopy(i,card,L){L=L||'sp';let code='';worldToast(card,'Kopioidaan varmuuskopiota…');try{code=await bkMake(L,i);if(!code)throw 0;}catch(e){worldToast(card,'Varmuuskopiota ei voitu tehdä','bad');return;}   /* v4.61 sama muoto kuin Asetukset › Tallennus (nimi ja tiedot mukana) */
-  let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){try{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(e2){}}
-  worldToast(card,ok?'Varmuuskopio kopioitu leikepöydälle ✓':'Kopiointi estetty – käytä Asetukset › Tallennus',ok?'':'bad');if(ok&&typeof mSnd==='function')mSnd('valikko','klikkaus');}
+/* maailman varmuuskopio leikepöydälle: 'ok' | 'esto' (selain ei salli) | 'virhe' */
+async function worldCode(i,L){let code='';try{code=await bkMake(L||'sp',i);if(!code)return 'virhe';}catch(e){return 'virhe';}   /* v4.61 sama muoto kuin Asetukset › Tallennus (nimi ja tiedot mukana) */
+  let ok=false;try{await navigator.clipboard.writeText(code);ok=true;}catch(e){try{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove();}catch(e2){}}return ok?'ok':'esto';}
+async function worldCodeCopy(i,card,L){worldToast(card,'Kopioidaan varmuuskopiota…');const r=await worldCode(i,L);worldToast(card,r==='ok'?'Varmuuskopio kopioitu leikepöydälle ✓':r==='esto'?'Kopiointi estetty – käytä Asetukset › Tallennus':'Varmuuskopiota ei voitu tehdä',r==='ok'?'':'bad');if(r==='ok'&&typeof mSnd==='function')mSnd('valikko','klikkaus');}
 function worldToast(card,t,cls){let e=card.querySelector('.wToast');if(!e){e=document.createElement('div');e.className='wToast';card.appendChild(e);}e.textContent=t;e.className='wToast on '+(cls||'');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
 // Valikon vierityksen vihjeet: ohuet, raaputetun näköiset tikkunuolet ylä- ja alareunassa, jotka sykkivät rauhallisesti,
 // kun sivua on piilossa ylhäällä tai alhaalla. Vierityspalkki on piilotettu CSS:llä.
@@ -571,6 +546,7 @@ const PAUSE3D_GAP=200;let pause3dT=0,pause3dDirty=true;   /* v4.49 ms; pysäytet
 function frame(now){
   requestAnimationFrame(frame);
   const cap=typeof mgCapped==='function'&&mgCapped();if(cap&&now-last<1000/MGO.CAP-4)return;   /* v4.76 puhelimen lisäoptimointi, asteet 3–4: enintään 30 kuvaa sekunnissa (pelin ajan kulku sama, dt) */
+  if(typeof IV!=='undefined'&&IV.on){last=now;return;}   /* v4.91 alkuvideo: peli ei laske eikä piirrä (introvid.js) */
   const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;let skip3d=false;seeThruSync();crossDeathSync();if(typeof mobTick==='function')try{mobTick();}catch(err){}   /* v3.49 mobiili */if(typeof netTick==='function')try{netTick(raw);}catch(err){console.error(err);}   /* v4.44 moninpeli (NET.mode 'off' → ei mitään) */
   if(NOPT.on!==noptWant())applyGfx();   /* v4.71 DEV: optimoinnit pois vain yksinpelissä */
   let gldSkip=false;if(typeof gldTick==='function')try{gldSkip=gldTick(raw);}catch(err){console.error(err);gldOff();}const hold=typeof gldHold==='function'&&gldHold();   /* v4.79 grafiikan vaihto kesken pelin: maailma odottaa latauksen ajan */

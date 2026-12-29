@@ -1253,6 +1253,20 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.91 = m0.49 (29.12.) – Alkuvideo peliin, valikot ja paneelit yksinkertaisiksi, vakaustestit
+- **Alkuvideo** (`js/introvid.js`, `video/`): tarinan avaus (3 min 44 s) soi ennen latausruutua aina, kun tehdään uusi maailma (yksin- ja moninpeli). **PÄÄTÖS (käyttäjä):** koko pelin ensimmäisellä maailmalla sitä ei voi ohittaa, myöhemmin mikä tahansa painallus ohittaa.
+  - Ensimmäinen kerta = videota ei ole nähty (`hmo_alkuvideo`) eikä yhtään maailmaa ole. Vanhoilla pelaajilla video on siis heti ohitettavissa. Kesken suljettu ensimmäinen video alkaa alusta.
+  - Maailma syntyy listalle vasta videon jälkeen (`ivWorld(go)`). Jatkaminen, tuonti ja liittyminen eivät näytä videota.
+  - Video ei saa koskaan estää pelaamista: puuttuva tiedosto, tuntematon muoto tai katkennut verkko → kevyempi versio → peli alkaa ilman videota (`ivNext`, `ivGive`).
+  - Tiedostot: `avaus-1080.webm` (VP9, 68 Mt, tietokone) ja `avaus-720.mp4` (H.264, 33 Mt, puhelin ja Safari). Uusi versio → sama nimi ja `IV_V` + 1. Tiedosto alle 100 Mt (GitHubin raja).
+- **Maailmavalikko** (`js/worldmenu.js`): sama yksin- ja moninpelille. **PÄÄTÖS (käyttäjä: yksinkertaisia, helppoja, ei sekavia):** kortissa kuva, nimi, yksi tietorivi ja yksi päänappi (Pelaa tai Isännöi). Kaikki muu on ⋯-napin ikkunassa (`wmActs`). Uusi maailma on listan viimeinen kortti: napautus avaa pienen ikkunan, pito 0,6 s aloittaa heti.
+- **Moninpeli:** nimi ja liittyminen ylhäällä, maailmat alla, huoneen asetukset, tuonti ja lisäasetukset suljettuina.
+- **Paneelit** (`js/panels.js`): **sääntö:** pitkä ohje aina suljettuun *Ohjeet*-kohtaan (`hlpFold`), sama syy sanotaan kerran eikä joka rivillä, seuraava askel näkyvissä ja loput avattavissa.
+  - Reppu: *Käytössä nyt* tyhjällä tietoalueella. Rakennus: kuva jokaisesta osasta (`pthFill`, yksi kuva per ruutu, välimuisti), työpenkin puute kerran. Taso (J): nykyinen ja kolme seuraavaa tavoitetta, viisi lähintä saavutusta, kolme seuraavaa tasoa. Uuni, pata, kalastajan pöytä ja arkku: vähemmän tekstiä.
+  - Muu näyttö väistyy paneelin takaa (`pnlSync`, body `pnl`).
+- **Korjatut viat:** KORJAUKSET 372–378.
+- **Uudet testit:** `introtesti.mjs` (3 osaa), `valikkotesti.mjs` (9 osaa: jokainen näkymä 7 näytöllä, painallukset hiirellä ja sormella) ja `vakaustesti.mjs` (4 osaa: satunnainen pelaaja yksin ja kahdestaan, uusi maailma kesken yhteispelin).
+
 ### v4.90 = m0.48 (28.12.) – Käyttäjän palaute: herääminen, hanki, eläimet, taistelu, asetukset, soihtu
 - **Herääminen** (KORJAUKSET 361, 363): vedenalainen sinisyys ja kuplat häviävät heti (`camUwTick`, `uwReset`). Nousu liukuu pelin omaan asentoon. Muilla koneilla nousu viedään aina loppuun.
 - **Hanki** (`js/hanki.js`, KORJAUKSET 364–365): ei näkyvää reunaa. Koko `hkSize`: Giga 44 m, Ei optimointia 64 m, optimoituna ja puhelimessa pienempi. Kolmioita kolmasosa entisestä, laskenta 0,02–0,13 ms ruudussa.

@@ -2222,3 +2222,40 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** `shakeAmt` pienenee vain tavallisessa kamerassa. Kuolin- ja heräämiskamera palaavat ennen sitä, joten tärähdys jäi odottamaan.
 - **Korjaus:** jokainen kamera kuluttaa tärähdystä, ja `wakeStart` nollaa sen.
 - **Sääntö:** satunnaisesti kaatuva rivi selvitetään aina. Se oli tässäkin oikea vika.
+
+## 372. Kamera hyppäsi herätessä seinän tai puun vieressä (v4.91)
+- **Oire:** heräämisen aikana kuva hypähti jopa metrin, jos vieressä oli puu tai seinä.
+- **Syy:** kamera kiertää hahmon ympäri. Kun este tuli väliin, kamera siirtyi eteen yhdessä ruudussa.
+- **Korjaus:** `camFree(tgt,yaw,dist)` katsoo kierron 0,1–0,7 s eteenpäin (`wakeOrbit(ahead)`), ja kamera lähestyy hahmoa jo ennen estettä. Hyppy on nyt enintään 0,26 m.
+- **Näin se löytyi:** tarkistusrivi kaatui kerran satunnaisesti. Uusi rivi pystyttää seinän viereen joka kerta.
+
+## 373. Puhelimen napautus avasi ikkunan ja sulki sen saman tien (v4.91)
+- **Oire:** *Uusi maailma* -ikkuna välähti ja katosi, tai napautus painoi ikkunan nappia sen alta.
+- **Syy:** ikkuna aukeaa sormen noustessa (`pointerup`), mutta selain lähettää vielä perään hiiritapahtumat (`mousedown`, `mouseup`, `click`) samaan kohtaan. Ne osuivat jo uuteen ikkunaan.
+- **Korjaus:** `wmDlg` nielee hiiritapahtumat 350 ms avaamisen jälkeen (`WM_GUARD`).
+- **Sääntö:** ikkuna, joka aukeaa `pointerup`-tapahtumasta, tarvitsee saman suojan. Testaa aina oikealla `tap`-painalluksella, ei `click()`-kutsulla.
+
+## 374. Pienen puhelimen reppu näytti kuusi ruutua rivillä (v4.91)
+- **Oire:** alle 700 pikselin levyisellä puhelimella pikapaikat 1–8 jakautuivat kahdelle riville.
+- **Syy:** ruudukon leveys laski sarakkeet itse (`auto-fill`), vaikka repussa on aina kahdeksan saraketta.
+- **Korjaus:** `#inv .grid` on aina 8 × 52 px, ja koko reppu pienennetään ruudulle (`fitInv`).
+
+## 375. Paneeli muutaman pikselin ruutua leveämpi (v4.91)
+- **Oire:** 1024 pikselin näytöllä kalastajan pöydän ja kalakirjan reunat jäivät ruudun ulkopuolelle.
+- **Syy:** `max-width` ei laske mukaan täytettä ja reunusta.
+- **Korjaus:** vara 64 px (täyte, reunus ja marginaali). `valikkotesti.mjs` mittaa jokaisen näkymän seitsemällä näytöllä.
+
+## 376. Saaliin lappu ehti kadota paneelin takana (v4.91)
+- **Oire:** kalastuksen saalislappu oli poissa, kun sulki repun tai kartan.
+- **Syy:** lapun aika kului, vaikka paneeli peitti sen.
+- **Korjaus:** aika pysähtyy, kun paneeli on auki (`lappu`, fishphys.js).
+
+## 377. Videon testaus paikallisella palvelimella (v4.91)
+- **Oire:** testi kelasi videon loppuun, mutta se hyppäsi takaisin alkuun.
+- **Syy:** `python3 -m http.server` ei tue osittaisia latauksia (Range). GitHub Pages tukee.
+- **Ohje:** `introtesti.mjs` ajetaan lyhyellä pätkällä (`KLIPPI=`), tai oikealla videolla palvelimesta, joka tukee Range-pyyntöjä. Testiselain ei osaa H.264:ää, joten se toistaa webm-version.
+
+## 378. Vinkki peitti löydetyn alueen nimen (v4.91)
+- **Oire:** illalla uudelle alueelle tullessa *Vinkki*-kortti oli alueen nimen päällä.
+- **Syy:** alueiden nimet kulkevat omassa jonossaan (`zoneQ`), eivätkä vinkit tienneet siitä.
+- **Korjaus:** nimi odottaa, kunnes vinkki on luettu (enintään 12 s), ja vinkki odottaa nimeä. Kiireellinen vinkki (`TIP_NOW`: jahti, terveys, uinti) näkyy heti nimen alapuolella (`#tutTip.lo`).

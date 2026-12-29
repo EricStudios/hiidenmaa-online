@@ -1035,7 +1035,8 @@ try{
   await w.goto(BASE+Q);await ready(w);await sleep(800);
   await w.evaluate(()=>{window.__game.newGame();const d=serialize();d.seed=999;localStorage.setItem('hmo_mp_save_0',JSON.stringify(d));});   /* oikea tallennus, eri seed → uudelleenlataus */
   await w.evaluate(()=>{const s=document.getElementById('loadScr');if(s)s.remove();$('#bNet').click();});await sleep(500);
-  ok('v4.50 Uusi moninpelimaailma kuten yksinpelissä: pitonappi, opastusvalinta',await w.evaluate(()=>{const b=document.querySelector('#bNetNew');return !!b&&b.classList.contains('holdBtn')&&!!document.querySelector('#netNewTut')&&/pidä pohjassa/.test(b.textContent);})||'uusi mp');
+  ok('v4.50/v4.91 Uusi moninpelimaailma kuten yksinpelissä: pitonappi, nimi vaaditaan ensin, ikkunassa nimi ja opastusvalinta',await w.evaluate(()=>{const b=document.querySelector('#bNetNew');if(!b||!b.classList.contains('holdBtn'))return 'nappi';wmNew('mp');if(WM.open||!/Kirjoita ensin nimesi/.test(NET.st))return 'ilman nimeä '+NET.st;$('#netName').value='Isäntä';wmNew('mp');
+    const r=WM.open==='new'&&!!document.querySelector('#netNewName')&&!!document.querySelector('#netNewTut')&&!!document.querySelector('#bNetNewGo');wmClose();$('#netName').value='';NET.st='';return r||'ikkuna '+WM.open;}));
   ok('nimi vaaditaan ennen isännöintiä',await w.evaluate(()=>{document.querySelector('#netView [data-mhost="0"]').click();return /Kirjoita ensin nimesi/.test(NET.st)&&!sessionStorage.getItem('hmo_nethost');})||'nimi');
   await w.evaluate(()=>{$('#netName').value='Isäntä';document.querySelector('#netView [data-mhost="0"]').click();});
   await w.waitForNavigation({timeout:60000}).catch(()=>{});await ready(w);await w.waitForFunction('NET.mode==="host"',null,{timeout:60000}).catch(()=>{});

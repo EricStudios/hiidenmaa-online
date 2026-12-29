@@ -360,7 +360,7 @@ function lappu(img,html,o){o=o||{};let box=document.getElementById('lappuBox');i
   const el=document.createElement('div');el.className='lappu'+(o.cls?' '+o.cls:'');el.innerHTML=`${img?`<img src="${img}" alt="">`:''}<div class="lpT">${html}</div>`;box.prepend(el);
   while(box.children.length>LAPPU_MAX){const x=box.lastElementChild;x.remove();}
   requestAnimationFrame(()=>el.classList.add('on'));tkSnd('lappu_liuku');const T=(o.t||LAPPU_T)*1000;
-  setTimeout(()=>{el.classList.remove('on');el.classList.add('off');setTimeout(()=>el.remove(),450);},T);return el;}
+  let left=T;const tick=()=>{if(!openPanel)left-=250;if(left>0&&el.isConnected){setTimeout(tick,250);return;}el.classList.remove('on');el.classList.add('off');setTimeout(()=>el.remove(),450);};setTimeout(tick,250);return el;}   /* v4.91 aika ei kulu, kun valikko on auki: lappu on silloin piilossa (panels.js) */
 // ennätyskalan teema (music/raw/tapahtumat/ennatyskala; main.js musicCtx 'rec' soi kerran loppuun) – ei pomotaistelun aikana
 function fpRecordMusic(){const M=window.__mus;if(!M||!M.has||!M.has('mu/tapahtumat/ennatyskala_'))return;if(typeof BB!=='undefined'&&BB.m&&!BB.m.dead)return;MUS_FB.rec={t:playTime,seen:false};}
 /* ---------------- VIRVELIN ASENTO (player.js kutsuu bookPosen jälkeen) ----------------

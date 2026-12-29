@@ -462,7 +462,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 
 ## Moninpeli (Online v4.44 = m0.01, vaihe 1)
 - **Valikko:** Yksinpeli (omat maailmat, 6) ja Moninpeli (moninpelimaailmat omassa listassaan, 6). Moninpeli-näkymä: Nimesi, Liity peliin (6-merkkinen koodi),
-  Moninpelimaailmat (Isännöi, Nimeä, Yksinpeliin, Poista, Uusi moninpelimaailma), Tuo yksinpelistä (Siirrä / Kopioi), Lisäasetukset (yhteyspalvelin).
+  Moninpelimaailmat (v4.91: Isännöi ja ⋯, uusi maailma viimeisenä korttina), Tuo yksinpelistä (Siirrä / Kopioi), Lisäasetukset (yhteyspalvelin).
   Pelissä yksinpelimaailman voi avata moninpeliin (Siirrä tai Kopioi). Koodi näkyy Moninpeli-näkymässä ja päävalikossa ("Moninpeli: nimi · koodi X").
 - **Isäntä** pyörittää maailmaa ja tallentaa sen moninpelilistaan. **Vieras** (enintään 3) näkee isännän maailman (sama kartta, seed ja tilanne liittyessä),
   liikkuu vapaasti ja muuttaa maailmaa isännän kautta (v4.46, ks. Yhteinen maailma). Vieras ei tallenna isännän maailmaa eikä muuta
@@ -545,10 +545,10 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Pelistä putoaminen (v4.46):** vieras ei lataa sivua uudelleen – peli jäätyy, häipyy mustaan ja palaa päävalikkoon (ei maailmaa auki), ilmoitus
   "Yhteys katkesi. Syy: …" (isäntä sulki moninpelin / vaihtoi maailmaa / sulki pelin / ei kuulunut 20 s). Chat-viestistä ilmoitusääni.
 - **Pysyvä koodi (v4.49):** jokaisella moninpelimaailmalla on oma liittymiskoodi, joka säilyy tallennuksessa – sama koodi joka kerta, kun maailmaa
-  isännöidään. "Uusi koodi" (maailman kortissa tai pelissä) vaihtaa sen pysyvästi; vanha lakkaa toimimasta. Kopioitu maailma saa oman koodin.
+  isännöidään. "Vaihda koodi" (maailman ⋯-valikossa, v4.91) vaihtaa sen pysyvästi; vanha lakkaa toimimasta. Kopioitu maailma saa oman koodin.
   Jos koodi on hetkellisesti varattu (esim. sivun uudelleenlataus), sitä yritetään uudelleen ennen tilapäistä koodia.
 - **Moninpeli-näkymä (v4.49):** sama teema kuin Maailmat-näkymässä: yläosassa kaksi lohkoa (Nimesi + Liity koodilla), maailmakortit (nimi, merkit, koodi,
-  napit 2×2: Isännöi, Nimeä, Yksinpeliin, Poista; tuplaklikkaus isännöi), yksinpelin maailmat omina kortteinaan (Siirrä / Kopioi). Pelissä olevaa maailmaa
+  v4.91 yksi nappi Isännöi, muut ⋯-valikossa; tuplaklikkaus isännöi), yksinpelin maailmat omina kortteinaan (Siirrä / Kopioi). Pelissä olevaa maailmaa
   ei voi poistaa; muut voi.
 - **DEV moninpelissä (v4.49, `netdev.js`):** isännän DEV-valikossa "Anna muille DEV" / "Ota muilta DEV": vieraiden peli latautuu uudelleen DEV-tilassa
   (tai ilman) ja liittyy automaattisesti samaan peliin samalle paikalle samalla repulla (ei arvoesineitä). Vieras ei voi laittaa DEViä itse ("DEV-tilan antaa
@@ -699,7 +699,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Muutokset näkyvät heti myös tauolla. Automaattitallennus 2 min välein. Lumisade kulkee tuulen mukana.
 
 ## Valikko ja hiiri v1.36
-- Päävalikon maailmalista: enintään 5 maailmaa (nimi, viimeksi pelattu, päivä, taso, kartta). Pelaa / Nimeä / Poista (vahvistus) / Uusi maailma.
+- Päävalikon maailmalista: 6 maailmaa. Nykyinen ulkoasu ks. Maailmavalikko (v4.91).
 - Tallenna nyt valikosta, automaattisesti 2 min välein nykyiseen maailmaan.
 - Reppu, arkku, rakennusvalikko ja kartta pitävät hiiren lukittuna ja näyttävät pelin oman osoittimen: suljettaessa (Tab, E, M, B…) kamera
   kääntyy heti ilman napsautusta. Esc-taukovalikon jälkeen selain vaatii yhden napsautuksen.
@@ -1701,7 +1701,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - Kala sätkii koukussa 3 s, osat näkyvät vavassa, uudet madot, ensimmäisestä ongesta juhlava ilmoitus.
 
 ## v3.13 – maailmat, äänet, Käynnissä-tila ja intro (Early Access 1.2)
-- **Maailmoja 6** (3 × 2 korttia, ei vieritystä). Uusi maailma: napsautus = varmistus (iso Aloita-nappi), pidä pohjassa 0,6 s = aloita heti.
+- **Maailmoja 6** (3 × 2 korttia, ei vieritystä). Uusi maailma: napsautus = pieni ikkuna (nimi, opastus, Aloita), pidä pohjassa 0,6 s = aloita heti.
   Kortti: tuplaklikkaus = pelaa (tai jatka), pidä pohjassa 1 s = maailman tallennuskoodi leikepöydälle.
 - **Pelaajan omat äänet** (askeleet, keho, toiminnot) kuuluvat monona keskeltä; ympäristön ja olentojen äänet 3D.
 - **Käynnissä-tila:** päävalikon takana maailma on aito – nälkä, viholliset ja vahinko toimivat, pelaaja voi kuolla (valikko sulkeutuu).
@@ -1739,6 +1739,9 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Metsä Mega- ja Giga-grafiikassa (v4.78):** jokaisen puun tarkkuus etäisyyden mukaan, muiden puiden taakse jäävät kevyempinä tai pois kuvasta, kaukaiset lehdet pehmeinä. Törmäykset ja osumat ennallaan.
 - **Malmikivet Mega- ja Giga-grafiikassa (v4.78):** kupari ja rauta kiiltävinä juonina kiven pinnassa, ei ulkonevia piikkejä.
 - **Grafiikka-asetukset (v4.83):** **Grafiikka-sivu:** 1 Laatu (Low–Ultra, omat muutokset nimeltä ja palautusnappi), 2 Ulkoasu (Tavallinen, Mega-mallit, Mega-tekstuurit, Giga), 3 Sujuvuus (Automaattinen, Tasainen, Paras kuva sekä Megalle ja Gigalle Lisäoptimointi), 4 Säädä itse: Kuvan tarkkuus, Näkyvyys, Mallien tarkkuus, Pintojen tarkkuus, Varjot, Ruoho (vasen kevyin, oikea hienoin), Animaatiot ja FPS-näyttö. **Tarkat säädöt:** kaikki muut aiheittain ja haku. **Rasitusmittari (v4.79):** 0–100 %, vasen reuna = kevyimmät mahdolliset asetukset, oikea reuna = kaikki raskaimmillaan. Jokainen kuvaan vaikuttava asetus, Mega/Giga, Lisäoptimointi, kuvaefektit ja näytön koko ovat mukana. Mittari liikkuu heti, kun säädintä vetää.
+- **Alkuvideo (v4.91):** uuden maailman alussa soi tarinan avaus (3 min 44 s) ennen latausruutua. Koko pelin ensimmäisellä maailmalla sitä ei voi ohittaa (painallus näyttää jäljellä olevan ajan), myöhemmin mikä tahansa näppäin, napsautus tai napautus ohittaa. Äänenvoimakkuus ja mykistys kuten pelissä. Jos video ei lataudu, peli alkaa ilman sitä.
+- **Maailmavalikko (v4.91):** maailman kortissa on kuva, nimi, päivä, taso, viimeksi pelattu, kartta ja yksi nappi: Pelaa (yksinpeli) tai Isännöi (moninpeli). ⋯-napista: nimen vaihto, varmuuskopio leikepöydälle, siirto tai kopio toiseen listaan, moninpelissä pelaajat ja koodin vaihto, poisto varmistuksella. *Uusi maailma* -kortti kysyy nimen ja opastuksen; kortin pito 0,6 s aloittaa heti. Kortin pito 1 s kopioi varmuuskopion kuten ennen.
+- **Paneelit (v4.91):** pitkät ohjeet ovat *Ohjeet*-kohdan takana ja pysyvät auki, jos ne avaa. Repussa näkyy *Käytössä nyt* (ase, kilpi, haarniska, nuolet). Rakennusvalikon korteissa on kuva osasta. Taso ja saavutukset näyttää nykyisen ja kolme seuraavaa tavoitetta, viisi lähintä saavutusta ja kolme seuraavaa tasoa; täydet listat avataan alta. Paneelin ollessa auki tavoite ja vihjeet väistyvät taustalta.
 - **Asetusvalikko (v4.90):** Grafiikka-sivulla kolme valintaa näkyvissä (Laatu, Ulkoasu ja animaatiot, Sujuvuus ja FPS-näyttö), Säädä itse ja Tarkat säädöt avataan tarvittaessa. Äänissä ja ohjauksessa tavallisimmat ylhäällä, muut suljetuissa osioissa. Lyhyet valinnat ovat nappeja. Muutetun rivin vieressä on *palauta*. Yläreunan haku löytää jokaisen asetuksen kaikilta sivuilta, ja Enter vie ensimmäiseen.
 - **Mallien vaihtuminen (v4.79):** Mega- ja Giga-taso alkaa valmistua heti, kun se valitaan (myös päävalikossa ja tauolla), ja Mega-sivu näyttää edistymisen prosentteina. Latausruutu odottaa mallien valmistumista enintään 20 sekuntia. Olento on aina kokonaan vanhaa tai kokonaan uutta mallia.
 - **Grafiikan vaihto kesken pelin (v4.79):** kun malleja tai pintoja vaihtava asetus muuttuu tauolla, peliin palatessa näkyy tavallinen pyörivä latausrengas, kunnes kaikki uusi on ladattu (enintään 25 s). Yksinpelissä maailma on sen ajan paikallaan. Lyhyessä latauksessa rengasta ei näy. Moninpelissä peli jatkuu, ja ruudulla on vain pieni rengas. Sama rengas näkyy, jos siirtyminen luolastoon tai ulottuvuuteen kestää.

@@ -246,11 +246,12 @@ function netGuestResume(){let j=null;try{j=JSON.parse(sessionStorage.getItem('hm
 /* v4.46 käyttäjä: vieras palaa päävalikkoon ILMAN sivun uudelleenlatausta (ennen latautui koko sivu → puhelimessa "napauta pelataksesi").
    Peli jäätyy ja häipyy mustaan, valikko ilman avointa maailmaa + ilmoitus syystä (netmenu.js nmLeave). Muistissa on yhä isännän maailma →
    NET.dirty: seuraava maailman avaus lataa sivun (main.js netDirty). own = pelaaja poistui itse (ei "Yhteys katkesi" -ilmoitusta). */
-function netGuestEnd(why,own){if(NET.ending)return;if(typeof ncSave==='function')ncSave(true);   /* v4.53 true = varmuuskopio myös isännälle */
+function netGuestEnd(why,own,quiet){if(NET.ending)return;if(typeof ncSave==='function')ncSave(true);   /* v4.53 true = varmuuskopio myös isännälle */
   NET.reCode=own?'':NET.code||netJoinInfo().code||'';   /* v4.53 Yhdistä uudelleen (netmenu.js) */if(typeof netEndAbort==='function')netEndAbort();   /* v4.51 hahmo talteen ennen lähtöä (kirjanpidon sääntö) */NET.ending=true;try{sessionStorage.removeItem('hmo_netjoin');sessionStorage.removeItem('hmo_pending');sessionStorage.removeItem('hmo_devg');sessionStorage.removeItem('hmo_netcarry');}catch(e){}
   netSend(NET.r,{t:'bye'});clearTimeout(NET.joinTm);const pr=NET.peer;setTimeout(()=>{try{if(pr)pr.destroy();}catch(e){}},300);
   Object.assign(NET,{mode:'off',peer:null,r:null,u:null,code:'',hostId:'',hostName:'',snap:null,busy:false,dirty:true});NET.names.clear();
   if(typeof npClear==='function')npClear();if(typeof chatReset==='function')chatReset();if(typeof netWorldReset==='function')netWorldReset();if(typeof ncReset==='function')ncReset();NET.hostPause=false;{const e=$('#netPause');if(e)e.hidden=true;}netRunForce(false);
+  if(quiet){NET.ending=false;return;}   /* v4.91 uuden maailman alkuvideo (introvid.js ivWorld): ei paluuta päävalikkoon, seuraava maailma latautuu puhtaalta pöydältä (NET.dirty) */
   if(typeof nmLeave==='function')nmLeave(why,own);else NET.ending=false;}
 function netGuestTick(dt,now){
   NET.sendT-=dt;if(NET.sendT>0||!started)return;NET.sendT=1/NET_HZ;if(!NET.rdy&&!(typeof ldActive==='function'&&ldActive())){NET.rdy=true;netSend(NET.r,{t:'rdy'});}netGuestSend();}
