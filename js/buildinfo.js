@@ -113,5 +113,5 @@ function binfoAnim(now){if(!BI.cur||!BI.obj){BI.raf=0;return;}const dt=Math.min(
   const o=BI.obj;o.rotation.y=.6+t*.55;o.position.y=Math.sin(t*1.3)*.012*BI.dist;   // hidas kääntö ja keinunta
   const g=o.children[0],fl=g&&g.userData.flame;if(fl){const s=.85+.2*Math.sin(t*13)+.1*Math.sin(t*23.7);fl[0].scale.set(1,s,1);if(fl[1])fl[1].scale.set(1,1.1-(s-.85),1);}
   const cb=g&&g.userData.coal;if(cb&&cb.visible)cb.material.emissiveIntensity=.7+.3*Math.sin(t*2.2);
-  const a=.35;BI.cam.position.set(Math.sin(a)*BI.dist,BI.dist*.42,Math.cos(a)*BI.dist);BI.cam.lookAt(0,0,0);BI.r.render(BI.sc,BI.cam);BI.raf=requestAnimationFrame(binfoAnim);}
+  const a=.35;BI.cam.position.set(Math.sin(a)*BI.dist,BI.dist*.42,Math.cos(a)*BI.dist);BI.cam.lookAt(0,0,0);mgOther(()=>BI.r.render(BI.sc,BI.cam));BI.raf=requestAnimationFrame(binfoAnim);}
 window.addEventListener('resize',()=>{const el=document.getElementById('binfo');if(el&&!el.hidden)binfoPlace(el);});

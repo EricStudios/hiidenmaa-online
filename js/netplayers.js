@@ -61,22 +61,23 @@ function npTick(dt,now){if(!NP.size)return;const T=now-NP_DELAY,myDim=P.inDun?St
 /* yksinkertainen animaatio: kävely/juoksu (askeltahti nopeuden mukaan), kyykky, hyppy, uinti, kuollut */
 function npAnim(o,fl,dt){const F=o.f,run=fl&1,cr=fl&2,sw=fl&4,air=fl&8,dead=fl&16,sp=o.spd;
   if(dead){F.rig.position.y=0;F.rig.rotation.x=0;return;}   /* v4.52 kuolleen asento npDeathStep (raajat liukuvat kuten omalla) */
-  o.ph+=dt*sp*(run?1.45:1.9);const m=Math.min(1,sp/3.5)*(run?.95:.6),s=Math.sin(o.ph)*m;
-  let hip=s,hipR=-s,kn=Math.max(0,-Math.sin(o.ph))*m*1.1,knR=Math.max(0,Math.sin(o.ph))*m*1.1,arm=-s*lerp(.58,.792,o.rK=lerp(o.rK||0,run?1:0,kExp(run?6:2.2,dt))),ry=0,rx=0;
+  /* v4.93 askeleet samalla laskennalla ja tahdilla kuin omalla (askel.js akStep) */
+  const rK=o.rK=lerp(o.rK||0,run&&!cr&&!sw?clamp((sp-4.2)/2.8,0,1):0,kExp(run?6:2.2,dt)),AS=o.akS||(o.akS={});o.ph+=dt*sp*1.8*(1-.28*rK);
+  const m=Math.min(1,sp/4)*(.82+.2*rK);let arm=-Math.sin(o.ph)*m*(ARM_WALK+(ARM_RUN-ARM_WALK)*rK);
   /* v4.64 käyttäjä 17.12.: kyykky ja torjunta muille samoin kuin omalla (player.js): kyykky pehmeästi (kExp 9), isot hitaat kyykkyaskeleet, lantio .3 alas,
      kädet sivuilla (vasen koukussa); kilpi (kExp 10) vasen käsi koukussa ruumiin eteen, kilpi kääntyy eteenpäin. Kyykyssä torjunta peittää kyykkykädet. */
   const cK=o.cK=lerp(o.cK||0,cr&&!dead?1:0,kExp(9,dt)),bK=o.bK=lerp(o.bK||0,(fl&1024)&&!dead?1:0,kExp(10,dt));
-  if(cK>.002){const mv=Math.min(1,sp/1.4),ph=o.ph*.75,cw=Math.sin(ph)*mv*.6,uL=Math.max(0,-Math.cos(ph))*.55*mv,uR=Math.max(0,Math.cos(ph))*.55*mv;
-    hip=lerp(hip,-1+cw,cK);hipR=lerp(hipR,-1-cw,cK);kn=lerp(kn,1.8-cw*.8+uL,cK);knR=lerp(knR,1.8+cw*.8+uR,cK);ry=-.3*cK;rx=.1*cK;}
-  if(air&&!sw){hip=-.45;hipR=.15;kn=.9;knR=.5;arm=-.5;}
-  F.legL.rotation.x=hip;F.legR.rotation.x=hipR;F.kneeL.rotation.x=kn;F.kneeR.rotation.x=knR;F.armL.rotation.x=arm;F.armR.rotation.x=-arm;
+  if(air&&!sw){o.vy=lerp(o.vy||0,dt>0&&o.py0!=null?clamp((F.g.position.y-o.py0)/dt,-14,9):0,kExp(20,dt));if((o.lT=(o.lT||0)-dt)<=0){o.lT=.2;o.lad=!!ladderAt(F.g.position);}}else{if(o.air&&(o.vy||0)<-4)o.lnT=.25;o.vy=0;o.lad=false;o.lT=0;}o.air=air&&!sw;o.py0=F.g.position.y;o.lnT=Math.max(0,(o.lnT||0)-dt);
+  F.rig.rotation.x=.1*cK+.13*rK+.05*(AS.ld||0)+.06*bK;
+  akStep(F,AS,{ph:o.ph,v:o.air?sp*.6:sp,run:rK,K:cK,air:o.air,vy:o.vy,land:o.lnT>.1,lunge:0,aK:0,st:Math.max(bK,(o.bwK||0)*.8),cl:o.lad?F.g.position.y*7:null},dt);const ry=F.rig.position.y,rx=F.rig.rotation.x;
+  F.armL.rotation.x=arm;F.armR.rotation.x=-arm;F.rig.rotation.y=(AS.tw||0)*(1-bK);
   /* v4.48 taistelu näkyy muille: lyönti (liput 512, käsi ylös → alas viistoon) ja torjunta (1024, kilpikäsi eteen) */
   o.at=(fl&512)&&!dead?(o.at||0)+dt:0;   /* online 2.0 lyönti samoilla käyrillä kuin omalla: workpose.js npSwing */
   const zA=o.zA||(o.zA=[0,0]);zA[0]=zA[1]=0;const cA=sw||o.at>0?0:cK*(1-bK);
-  if(cA>.002){F.armL.rotation.x=lerp(F.armL.rotation.x,-.5,cA);F.armR.rotation.x=lerp(F.armR.rotation.x,-.25,cA);zA[0]=.85*cA;zA[1]=-.75*cA;}
-  let eL=-(.14+clamp(-F.armL.rotation.x,0,2.8)*.28);if(cA>.002)eL=lerp(eL,-.95,cA);
+  if(cA>.002){F.armL.rotation.x=lerp(F.armL.rotation.x,-.42,cA);F.armR.rotation.x=lerp(F.armR.rotation.x,-.25,cA);zA[0]=.6*cA;zA[1]=-.55*cA;}
+  let eL=-(.14+clamp(-F.armL.rotation.x,0,2.8)*.28);if(rK>.02)eL=lerp(eL,-1.15,rK);if(cA>.002)eL=lerp(eL,-.8,cA);
   if(bK>.002){F.armL.rotation.x=lerp(F.armL.rotation.x,-1.05,bK);zA[0]=lerp(zA[0],-.8,bK);eL=lerp(eL,-1.2,bK);}
-  F.elbowL.rotation.x=eL;npShieldFace(o,bK);
+  F.elbowL.rotation.x=eL;npShieldFace(o,bK);akClimbArms(F,AS,(aL,e1,aR,e2,w)=>{F.armL.rotation.x=lerp(F.armL.rotation.x,aL,w);F.armR.rotation.x=lerp(F.armR.rotation.x,aR,w);F.elbowL.rotation.x=lerp(F.elbowL.rotation.x,e1,w);});
   F.rig.position.y=ry;F.rig.rotation.x=rx;if(!dead)F.g.rotation.z=0;}
 /* torjunnassa kilpi kääntyy eteen kuten omalla (player.js offMesh, blockK) */
 const _nbQh=new THREE.Quaternion(),_nbQf=new THREE.Quaternion(),_nbQd=new THREE.Quaternion(),_nbQt=new THREE.Quaternion(),_nbE=new THREE.Euler();
@@ -92,11 +93,11 @@ const _nlA=new THREE.Vector3(),_nlX=new THREE.Vector3(),_nlY=new THREE.Vector3()
 function npLifeOn(){return !!SET.npAnim;}   /* v4.65 oma kytkin (Asetukset › Grafiikka: Muiden pelaajien animaatiot), kulkee esiasetuksen mukana */
 function netInspX(){const I=P.insp;if(!I||!I.a||typeof INSP_ANIMS==='undefined')return 0;const i=INSP_ANIMS.indexOf(I.a);return i<0?0:[i,I.S<0?-1:1,+I.R[0].toFixed(2),+I.R[1].toFixed(2),+I.R[2].toFixed(2)];}
 function npLife(o,st,dt){const F=o.f,fl=st.f;if(fl&16)return;if(o.eR0===undefined)o.eR0=F.elbowR.rotation.x;
-  F.elbowR.rotation.x=-(.14+clamp(-F.armR.rotation.x,0,2.8)*.28);F.armR.rotation.y=0;   /* v4.64 kyynärpään luonnollinen koukku kuten omalla (player.js bendR) */F.armL.rotation.y=0;if(o.hq){F.hand.quaternion.identity();o.hq=false;}   /* edellisen ruudun IK pois (npAnim asettaa vain x-kulmat) */
+  F.elbowR.rotation.x=lerp(-(.14+clamp(-F.armR.rotation.x,0,2.8)*.28),-1.15,(fl&(512|1024))?0:(o.rK||0));F.armR.rotation.y=0;   /* v4.64 kyynärpään luonnollinen koukku kuten omalla (player.js bendR) */F.armL.rotation.y=0;if(o.hq){F.hand.quaternion.identity();o.hq=false;}   /* edellisen ruudun IK pois (npAnim asettaa vain x-kulmat) */
   const on=npLifeOn(),still=on&&!(fl&(1|2|4|8|512|1024|16384|32768|65536|131072))&&o.spd<.3;
   o.lI=lerp(o.lI||0,still?1:0,kExp(3,dt));const afk=still&&!!(fl&NP_AFK_F)&&!o.ins;o.lA=lerp(o.lA||0,afk?1:0,kExp(afk?.9:2.6,dt));if(o.lA<.002)o.lA=0;
   o.brPh=(o.brPh??Math.random()*TAU)+dt*TAU/4.2;o.aP=o.lA>.01?(o.aP||0)+dt:0;
-  let hx=-.12*(o.cK||0),hy=0,zL=o.zA?o.zA[0]:0,zR=o.zA?o.zA[1]:0;
+  let hx=-.12*(o.cK||0),hy=.55*(o.bwK||0),zL=o.zA?o.zA[0]:0,zR=o.zA?o.zA[1]:0;
   if(o.lI>.003){const b=Math.sin(o.brPh)*o.lI,aK=o.lA,aP=o.aP,sw2=Math.sin(aP*.45);
     F.rig.position.y+=b*.006-aK*.022;F.rig.rotation.x+=b*.012;F.rig.rotation.z=aK*sw2*.03;hx+=-b*.015+aK*Math.sin(aP*.37)*.09;hy=aK*(Math.sin(aP*.55)*.6+Math.sin(aP*1.3)*.12);zL=b*.035;zR=-b*.035;
     if(aK>0){const s2=Math.sin(aP*.7)*.1*aK;F.armL.rotation.x+=s2-.06*aK;F.armR.rotation.x-=s2+.06*aK;zL+=.09*aK;zR-=.09*aK;
@@ -104,7 +105,7 @@ function npLife(o,st,dt){const F=o.f,fl=st.f;if(fl&16)return;if(o.eR0===undefine
       const seg=Math.floor(aP/5.5),u=aP-seg*5.5-1.1,env=sstep(0,.8,u)*(1-sstep(2.6,3.4,u))*aK,gs=['sway','scratch','sway','stretch'][seg%4];
       if(env>0&&gs==='scratch'&&!st.h){F.armR.rotation.x=lerp(F.armR.rotation.x,-2.75,env);zR=lerp(zR,-.55,env);F.elbowR.rotation.x=lerp(o.eR0,-2.25+Math.sin(aP*11)*.12*sstep(.7,1,u)*(1-sstep(2.3,2.6,u)),env);}
       if(env>0&&gs==='stretch'){zL+=1.25*env;zR-=1.25*env;F.armL.rotation.x=lerp(F.armL.rotation.x,-.15,env);F.armR.rotation.x=lerp(F.armR.rotation.x,-.15,env);}}}
-  else F.rig.rotation.z=0;
+  else F.rig.rotation.z=Math.sin(o.ph)*((o.akS||0).a||0)*(1-(o.cK||0))*(.012+.033*(o.rK||0))*(fl&(4|8)?0:1);   /* v4.93 sama sivukeinunta kuin omalla */
   F.armL.rotation.z=zL;F.armR.rotation.z=zR;const hk=kExp(6,dt);F.head.rotation.x=lerp(F.head.rotation.x,hx,hk);F.head.rotation.y=lerp(F.head.rotation.y,hy,hk);F.head.rotation.z=0;
   npInsp(o,st,dt,on&&!(fl&(4|8|512|1024|16384|32768|65536|131072)));}
 /* F-tarkastelu nukelle: käsi IK:lla, käden suunta ja pää seuraa (kuten inspect.js inspectPose); v4.65 myös heitot, otteen vaihdot ja pyöritys (poses.js npInspItem) */

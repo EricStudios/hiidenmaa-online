@@ -18,7 +18,7 @@ const texLodN=()=>clamp(SET.texLod==null?2:+SET.texLod|0,0,4);
 const SURF={tex:null,on:false,u:{tSurf:{value:null},uTexD:{value:60},uTexB:{value:0}},A:[.34,.42,.3,.17]};
 let texLodV=-1;function texLodApply(){const n=texLodN(),q=TEX_LOD[n];SURF.u.uTexD.value=(typeof megaLvl==='function'&&megaLvl()>=2?Math.max(22,q.d):q.d)/* v4.79 Mega: Lowkin vähintään 22 m, liuku pehmeä (mega.js mF) */*(typeof mgOp==='function'?mgV('T'):1);SURF.u.uTexB.value=q.b;if(n===texLodV)return;texLodV=n;const mx=renderer.capabilities.getMaxAnisotropy();
   for(const k in TEX){const t=TEX[k];if(!t||!t.isTexture)continue;t.anisotropy=Math.min(mx,q.a);t.minFilter=n?THREE.LinearMipmapLinearFilter:THREE.LinearMipmapNearestFilter;t.needsUpdate=true;}
-  if(typeof MGT!=='undefined'&&MGT.tex){MGT.tex.anisotropy=Math.min(mx,q.a);MGT.tex.needsUpdate=true;}}   /* A: kivi, kaarna, lehdet, maa */
+  if(typeof MGT!=='undefined'&&MGT.tex)mgAniso(Math.min(mx,q.a));}   /* A: kivi, kaarna, lehdet, maa */
 function surfTexMake(){if(SURF.tex)return SURF.tex;const S=64,D=new Uint8Array(S*S*4),q=mulberry32(9127),A=[0,1,2].map(()=>new Float32Array(S*S).fill(.5)),W=v=>((v%S)+S)%S,
     dab=(a,x,y,w,h,v)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)a[W(y+j)*S+W(x+i)]=v;};
   for(let i=0;i<230;i++)dab(A[0],q()*S|0,q()*S|0,1+q()*4|0,1+q()*3|0,.2+q()*.6);for(let i=0;i<5;i++){let x=q()*S|0,y=q()*S|0;for(let k=0;k<16;k++){dab(A[0],x,y,1,1,.05);x+=q()<.6?1:0;y+=q()<.5?1:q()<.3?-1:0;}}

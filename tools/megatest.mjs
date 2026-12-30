@@ -17,6 +17,7 @@ await p.evaluate(()=>{newGame();startPlay();mbgShow(false);state='play';TUT.hold
   T.head=m=>{const h=m.f.head;if(!h)return 0;const c=h.getWorldPosition(new THREE.Vector3()),hit=(k,o)=>headShot({v:{x:0,y:0,z:180}},{x:c.x+(k?0:o),y:c.y+(k?o:0),z:c.z+3},1/30)===m,edge=(k,s)=>{let a=null;for(let o=0;o<2.5;o+=.02)if(hit(k,s*o))a=o;if(a===null)return null;let b=a+.02;for(let i=0;i<14;i++){const q=(a+b)/2;if(hit(k,s*q))a=q;else b=q;}return a;};return [edge(0,1),edge(0,-1),edge(1,1),edge(1,-1)].map(v=>v===null?null:+v.toFixed(4));};
   T.old=T.put();
   T.measure=()=>{const R={},f=v=>typeof v==='number'?+v.toFixed(4):v;
+    for(const n of nodes)if(n.col&&n.col.sh&&!n.col.sh.T)nodeShape(n.col);   /* v4.93 kiven muoto lasketaan vasta tarvittaessa: kaikki valmiiksi ennen vertailua */
     {const s=new Set();for(const a of CG.values())for(const c of a)s.add([c.t,c.minX,c.maxX,c.minY,c.maxY,c.minZ,c.maxZ,c.r||0,c.ground?1:0,c.off?1:0].map(f).join());R.tormaykset=[...s].sort();}
     R.luonto=nodes.map(n=>[n.type,n.x,n.y,n.z,n.s,n.def.r,n.def.cr||0,n.hp,n.alive?1:0].map(f).join());
     R.maa=[];for(let i=0;i<900;i++){const x=T.bx+(i%30-15)*.7,z=T.bz+((i/30|0)-15)*.7,g=terrainH(x,z);R.maa.push([g,groundAt(x,z,.38,g+.6),pointBlocked(x,g+1,z,true,true)?1:0,i%7?0:sheltered(x,g,z)?1:0].map(f).join());}

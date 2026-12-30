@@ -251,7 +251,7 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Rakennusnäppäimet** (R, Shift+R, G, H, Q, Z) toimivat ja ilmoittavat vain rakennustilassa: vasara kädessä ja osa valittuna (`isBuilding`).
 - **Säännöt (`validPlace`):** sama osa samaan paikkaan kielletty, ei liian syvälle veteen, katto ei pelaajan päälle, maksu repusta.
 - **Kunto:** 3 vauriotasoa näkyvät tekstuurissa; vasara: X purkaa (materiaalit takaisin), F korjaa. Paaluaita kestää mobit (piikit vahingoittavat).
-- **Kivet ja säiliöt (v2.63):** kiven päällä voi seistä noin puolen säteen alueella (reunalta valuu); kaikki säiliöt (arkut, kirstut, tynnyrit,
+- **Kivet ja säiliöt (v2.63, v4.93):** kiven osuma on sen näkyvä muoto kaikilla grafiikoilla ja kaikilla pelaajilla: päällä voi seistä siellä, missä pinta on, ja viistosta kyljestä pääsee viereen; kaikki säiliöt (arkut, kirstut, tynnyrit,
   leirin säkki) ovat kiinteitä ja niiden päällä voi seistä.
 - **Ovet:** kaksipuoliset, aukeavat pelaajasta poispäin. Katoilla voi kävellä.
   **v2.60:** ovi kääntyy 0,6 s pehmeästi (liike hidastuu loppua kohti, `DOOR_T`, `doorTick`). Avatessa oviaukko vapautuu heti, sulkiessa este
@@ -382,6 +382,8 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Tuuli (v0.84):** suunta pysyy 2–6 min ja kääntyy hitaasti (40–90 s, enint. 120°); nopeus säästä (selkeä 1–4 … myrsky 15–22 m/s) + puuskat.
   Pilvet (myös kartalla) liikkuvat tuulen suuntaan, puut kallistuvat ja heiluvat, sade viistää, savu ja kipinät ajautuvat, nuolet kallistuvat
   (13 m/s ≈ 0,5 m / 30 m). Ison kartan oikeassa yläkulmassa iso kompassi, "Tuuli suunnasta / X m/s" ja voimakkuuspalkki – läpikuultava, häipyy kun hiiri viedään sen päälle, ja kartan merkit + pelaajan nuoli näkyvät sen päällä (v1.07); kartan päällä liukuvat tuuliviirut (v1.04); minikartan reunalla tuulinuoli + m/s.
+- **Ilmavirta (v4.93):** savu, höyry, usva, pöly ja lumi kulkevat tuulen mukaan, mutta maan pinnassa hitaammin: tyynellä 0,14 m/s, tavallisessa säässä 0,4, tuulisella 1,4 ja myrskyssä 2,4 m/s. Ylempänä ilma liikkuu nopeammin, luolissa ja ulottuvuuksissa se seisoo.
+  Usva kuuluu tyyneen säähän: kova tuuli hajottaa sen ja sade pesee sen pois, sumusäässä sitä on eniten. Sade putoaa 5–11 m/s sään mukaan ja viistää tuulessa, lumi leijuu noin 1 m/s. Vain ulkonäkö: nuoliin ja kalastukseen tuuli vaikuttaa kuten ennen.
 - **Pilvet** isoina kerroksina sään mukaan, kaukana häipyvät; pilvikansi rankassa säässä; salaman välähdys kevyt.
 - **Aurinko:** pyöreä hehku (`sunGlow`). **v2.35 säteet** selkeällä säällä: pehmeät kiilat auringosta näytöllä; kääntyvät kameran mukana eri
   nopeuksilla, osa piiloutuu ja ilmestyy katsesuunnan mukaan, mäki auringon edessä peittää. Asetus "Auringon valonsäteet" (pois Low–Medium-).
@@ -1764,7 +1766,11 @@ kun ominaisuus tai arvo muuttuu (tiedosto ja funktio suluissa, jotta kohta löyt
 - **Poron vihreät silmät (v4.86, Mega ja Giga):** yöllä Kalmannummella ja sen reunoilla. Vain ulkonäkö.
 - **Pomot Gigassa (v4.84):** neljällä pomolla omat, kokonaan uudelleen muotoillut mallit: kivijätti Kalmanvartija, pakkasen kuningatar Jäätär, kuivunut kuningas Kalmaherra ja juurista kasvanut Aarnihirviö. Vain ulkonäkö: iskut, osumat ja nopeudet eivät muutu. Kuuluu asetukseen Uudet olennot.
 - **Karvat, viitat ja kaulat Gigassa (v4.84):** kaula kaartuu, kun eläin laskee päänsä. Pitkät karvat, sammal ja riekaleet roikkuvat alaspäin asennosta riippumatta.
-- **Animaatiot (v4.81/v4.90):** Automaattinen (Gigassa realistinen, Mega-malleissa ja -tekstuureissa hillitty, muuten pelin omat), Pelin omat, Hillitty, Realistinen, Elokuvamainen. Vain ulkonäkö: osumat, nopeudet ja ajoitus eivät muutu. Moninpelissä jokainen näkee oman valintansa.
+- **Low ja Tavallinen (v4.93):** Laatu-säätimen Low ja Low+ sekä Ulkoasun Tavallinen ottavat pois myös Mega- tai Giga-grafiikan, kuvan efektit ja raskaat lisät. Valikko kertoo, mitä lähti, ja *Ota takaisin* palauttaa ne. Medium–Ultra eivät koske niihin.
+- **Uudelleenlataus (v4.93):** kun grafiikka on vaihtunut tai samalla sivulla on jo pelattu, maailmaan meno lataa sivun oikeasti uudelleen ja jatkaa suoraan valittuun maailmaan. Vanhat mallit ja kuviot eivät jää muistiin.
+- **Katkennut peli (v4.93):** jos selain tai puhelin sulkee pelin kesken, sama maailma aukeaa itse viimeisestä tallennuksesta ja grafiikka kevenee portaan. Kolmannella kerralla 10 minuutin sisällä avautuu päävalikko ja grafiikka on Low. Jos puhelin sulki pelin taustalla, grafiikka pysyy ennallaan.
+- **Puhelimen rajat (v4.93):** auringon varjot enintään 3072 ja tulien varjot 512, sään äänet ladataan vasta kun niitä tarvitaan, automaattitallennus minuutin välein.
+- **Animaatiot (v4.81/v4.90):** Automaattinen (Gigassa realistinen, Mega-malleissa ja -tekstuureissa hillitty, muuten pelin omat), Pelin omat, Hillitty, Realistinen, Elokuvamainen. Vain ulkonäkö: osumat, nopeudet ja ajoitus eivät muutu. Moninpelissä jokainen näkee oman valintansa. **v4.93:** myös pelin omissa askelissa tukijalka on maassa, hyppy ja kyykky vaihtuvat pehmeästi ja tikkailla kädet kiipeävät vuorotellen. Jalat, polvet ja kädet väistävät kivet, seinät, puut ja tukit kaikissa vaihtoehdoissa.
 - **Taistelun animaatiot (v4.90, Realistinen ja Elokuvamainen):** isku lähtee jaloista ja lantiosta, neljä eri miekaniskua vuorotellen, keihäällä pisto, nyrkeillä suorat lyönnit. Lähellä vihollista hahmo ottaa taisteluasennon. Osumassa terä pysähtyy hetkeksi, ja siitä lentää kipinöitä tai siruja kohteen mukaan. Koskee omaa hahmoa, muita pelaajia ja aseellisia olentoja. Vahinko ja ajoitus ovat samat kaikilla animaatioilla.
 - **Eläinten askellajit (v4.90, kaikki grafiikat):** käynti, ravi ja laukka vauhdin ja eläimen koon mukaan. Tassut eivät liu'u maassa. Animaatioasetus lisää painon, maaston muodon ja katseen.
 - **Mallien tarkkuus (v4.81):** Kevyt, Kevyehkö, Normaali, Tarkka, Erittäin tarkka, Paras. Vaikuttaa puihin, kiviin, kasveihin, rakennuksiin, olentoihin, maastoon ja varjoihin.

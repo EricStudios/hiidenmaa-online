@@ -615,21 +615,21 @@ function updateMist(dt){
   let ax=P.pos.x,az=P.pos.z,on=dun,col=D?D.mist:0xa8a49a;const ult=!!SET.smokeUltra;let near=1;
   if(!dun){const R0=NOPT.on?NOPT_SMALL_R:ult?60:SMK_R0;let bd=R0*R0;for(const k in LOC){const L=LOC[k];if(L.kind!=='portal'&&k!=='barrow')continue;   /* v3.38 käyttäjä: usva vain erityisissä paikoissa (portit, Hautakumpu) – ei tavallisilla raunioilla (talonpohjat) eikä arkkukivillä */const d2=dist2(L.x,L.z,P.pos.x,P.pos.z);if(d2<bd){bd=d2;ax=L.x;az=L.z;on=true;}}col=0xc9d6da;
     if(!ult)near=on?SMK_K*sstep(SMK_R0,SMK_R1,Math.sqrt(bd)):0;}   /* v2.43: ilmestyy lähestyttäessä, 80 % */
-  const n=MIST.length*q*near;
+  const n=MIST.length*q*near,mv=airV(.4)*.6,mk=mistK();   /* v4.93 usva ajelehtii ilman mukana ja ohenee tuulessa ja sateessa (environment.js airV) */
   MIST.forEach((s,i)=>{
     if(i>=n||(!on&&s.life<=0)){s.m.visible=false;return;}
-    if(s.life<=0){if(!on)return;const a=Math.random()*TAU,rr=Math.random()*(dun?15:10);s.x=ax+Math.cos(a)*rr;s.z=az+Math.sin(a)*rr;s.y=(dun?DUN.y:terrainH(s.x,s.z))+.3+Math.random()*1.1;const sp=dun?.9:.5;s.vx=(Math.random()-.5)*sp;s.vz=(Math.random()-.5)*sp;s.max=s.life=6+Math.random()*6;s.size=dun?4+Math.random()*3.5:5+Math.random()*4;s.op=dun?.17:.11;s.ph=Math.random()*6;}
-    s.life-=dt;const k=s.life/s.max,f=Math.sin(Math.PI*(1-k));s.x+=(s.vx+Math.sin(playTime*.7+s.ph)*.25)*dt;s.z+=(s.vz+Math.cos(playTime*.6+s.ph)*.25)*dt;s.y+=Math.sin(playTime*.9+s.ph)*.05*dt;
-    s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar(s.size*(1+.25*(1-k)));s.m.material.opacity=s.op*f;s.m.material.color.setHex(col);s.m.visible=true;});
-  for(const v of VENTS){const vd2=dist2(v.x,v.z,P.pos.x,P.pos.z),vr=NOPT.on&&!dun?60:ult||dun?30:SMK_R0-4;if(!!v.dun!==dun||vd2>vr*vr)continue;v.acc+=dt*v.rate*fxN*(ult||dun?1:SMK_K*sstep(vr,SMK_R1-6,Math.sqrt(vd2)));
-    while(v.acc>=1){v.acc--;const s=STEAM.find(o=>o.life<=0);if(!s)break;s.x=v.x+(Math.random()-.5)*.5;s.y=v.y;s.z=v.z+(Math.random()-.5)*.5;s.vx=(Math.random()-.5)*.3;s.vz=(Math.random()-.5)*.3;s.vy=.9+Math.random()*.7;s.max=s.life=2.4+Math.random()*1.2;s.col=v.col;s.szK=szK;s.opK=opK;}}
+    if(s.life<=0){if(!on)return;const a=Math.random()*TAU,rr=Math.random()*(dun?15:10);s.x=ax+Math.cos(a)*rr;s.z=az+Math.sin(a)*rr;s.y=(dun?DUN.y:terrainH(s.x,s.z))+.3+Math.random()*1.1;const sp=dun?.08:.06;s.vx=(Math.random()-.5)*sp;s.vz=(Math.random()-.5)*sp;s.max=s.life=14+Math.random()*12;s.size=dun?4+Math.random()*3.5:5+Math.random()*4;s.op=dun?.17:.11;s.ph=Math.random()*6;}
+    s.life-=dt;const k=s.life/s.max,f=Math.sin(Math.PI*(1-k));s.x+=(s.vx+Math.sin(playTime*.17+s.ph)*.03+WIND.x*mv)*dt;s.z+=(s.vz+Math.cos(playTime*.15+s.ph)*.03+WIND.z*mv)*dt;s.y+=Math.sin(playTime*.3+s.ph)*.012*dt;
+    s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar(s.size*(1+.25*(1-k)));s.m.material.opacity=s.op*f*mk;s.m.material.color.setHex(col);s.m.visible=true;});
+  for(const v of VENTS){const vd2=dist2(v.x,v.z,P.pos.x,P.pos.z),vr=NOPT.on&&!dun?60:ult||dun?30:SMK_R0-4;if(!!v.dun!==dun||vd2>vr*vr)continue;v.acc+=dt*v.rate*.46*fxN*(ult||dun?1:SMK_K*sstep(vr,SMK_R1-6,Math.sqrt(vd2)));
+    while(v.acc>=1){v.acc--;const s=STEAM.find(o=>o.life<=0);if(!s)break;s.x=v.x+(Math.random()-.5)*.5;s.y=v.y;s.z=v.z+(Math.random()-.5)*.5;s.vx=(Math.random()-.5)*.1;s.vz=(Math.random()-.5)*.1;s.vy=.36+Math.random()*.28;s.y0=v.y;s.max=s.life=5.2+Math.random()*2.6;s.col=v.col;s.szK=szK;s.opK=opK;}}
   // Usvakiehkurat: pienet, nopeammin kiertelevät hattarat sisätiloissa (lattiasta noin 3,5 m korkeuteen)
   WISP.forEach((s,i)=>{if(!dun||i>=WISP.length*fxN){if(s.life>0)s.life-=dt*3;s.m.visible=s.life>0&&dun;return;}
-    if(s.life<=0){const a=Math.random()*TAU,rr=2+Math.random()*12;s.x=P.pos.x+Math.cos(a)*rr;s.z=P.pos.z+Math.sin(a)*rr;s.y=DUN.y+.2+Math.random()*3.3;s.ang=Math.random()*TAU;s.spd=.5+Math.random()*.9;s.turn=(Math.random()-.5)*1.6;s.max=s.life=4+Math.random()*4;s.size=1+Math.random()*1.4;}
-    s.life-=dt;s.ang+=s.turn*dt;const k=s.life/s.max;s.x+=Math.cos(s.ang)*s.spd*dt;s.z+=Math.sin(s.ang)*s.spd*dt;s.y+=Math.sin(playTime*1.3+s.ang)*.12*dt;
+    if(s.life<=0){const a=Math.random()*TAU,rr=2+Math.random()*12;s.x=P.pos.x+Math.cos(a)*rr;s.z=P.pos.z+Math.sin(a)*rr;s.y=DUN.y+.2+Math.random()*3.3;s.ang=Math.random()*TAU;s.spd=.05+Math.random()*.11;s.turn=(Math.random()-.5)*.4;s.max=s.life=10+Math.random()*9;s.size=1+Math.random()*1.4;}
+    s.life-=dt;s.ang+=s.turn*dt;const k=s.life/s.max;s.x+=Math.cos(s.ang)*s.spd*dt;s.z+=Math.sin(s.ang)*s.spd*dt;s.y+=Math.sin(playTime*.35+s.ang)*.02*dt;
     s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar(s.size*szK*(1+.4*(1-k)));s.m.material.opacity=Math.min(.6,.2*opK)*Math.sin(Math.PI*(1-k));s.m.material.color.setHex(col);s.m.visible=true;});
   for(const s of STEAM){if(s.life<=0){s.m.visible=false;continue;}
-    s.life-=dt;const k=s.life/s.max;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt;
+    s.life-=dt;const k=s.life/s.max,w=dun?0:airV(s.y-(s.y0??s.y))*Math.min(1,s.max-s.life);s.x+=(s.vx+WIND.x*w)*dt;s.y+=s.vy*(.55+.45*k)*dt;s.z+=(s.vz+WIND.z*w)*dt;
     s.m.position.set(s.x,s.y,s.z);s.m.scale.setScalar((.7+(1-k)*2.8)*(s.szK||1));s.m.material.opacity=.3*(s.opK||1)*Math.sin(Math.PI*(1-k));s.m.material.color.setHex(s.col);s.m.visible=true;}
   if(dun&&typeof GX!=='undefined'&&GX.rl){for(const L of [MIST,STEAM,WISP])for(const s of L)s.m.visible=false;SMK.m.visible=false;SMK.g.instanceCount=0;return;}   /* v4.74 käyttäjä: Gigan ulottuvuuksissa ei vaaleita liikkuvia sumuja (simulointi kulkee silti, sama satunnaisjono) */
   if(!dun&&typeof GX!=='undefined'&&GX.wx){for(const L of [MIST,STEAM])for(const s of L)s.m.visible=false;SMK.m.visible=false;SMK.g.instanceCount=0;return;}   /* v4.81 käyttäjä: portin ympärillä ei vaaleaa sumukasaa huippugrafiikassa (giganight.js gnPortals) */

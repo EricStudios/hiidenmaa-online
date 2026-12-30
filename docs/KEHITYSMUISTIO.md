@@ -1253,6 +1253,21 @@ myös vajotessaan. Heikkoudet (`weak`): ks. `MOBDEF`. Pelaaja: kävely 4,6, juok
 - Mediasoittimen kuva (iPhonen Dynamic Island, lukitusnäyttö): boot.js `muMeta` antaa `artwork: MU_ART` = sovelluskuvake `icons/icon-192/512.png`. Ilman sitä iOS otti
   välilehden pyöreän kuvakkeen, jonka läpinäkyvät kulmat näkyivät valkoisina. boot.js-linkki `?v=4.52b`. Tarkistusrivi "16.12. mediasoittimen kuva".
 
+### v4.93 = m0.51 (29.12.) – Sama osumamuoto kaikilla, askeleet, oikea sää, puhelimen muisti
+- **Osumamuoto (käyttäjä: jalat menivät kiven läpi, ei eroa grafiikoiden välillä):** kiven ja malmin osuma on nyt sen näkyvä muoto (`nodeShape`/`colR`/`colTop`), ei pystyputki. **PÄÄTÖS:** muoto lasketaan aina perusmallista eikä lue yhtään grafiikka-asetusta, joten isäntä, vieras ja jokainen laatutaso saavat täsmälleen saman. Mega ja Giga sovittavat kuvansa siihen (KORJAUKSET 384).
+  - Jokaisella kivellä on oma leveys, korkeus ja syvyys tunnisteesta (`rockVar`, enintään ±10 %) kaikilla grafiikoilla. Ennen vain Mega muutti muotoa, ja vain kuvassa.
+  - Kaadettu tukki on yhtenäinen este, jonka päällä voi kävellä. Näköyhteys, kamera ja lyönti kulkevat sen yli kuten ennen (`c.thru`, KORJAUKSET 392).
+  - Vinot kivet, muurit ja rakennusosat törmäävät omassa kulmassaan (`c.o`, `boxNear`). Hienot muunnelmat törmäävät myös vinossa (KORJAUKSET 385).
+- **Animaatiot (`js/askel.js`):** pelin omat askeleet laskettu jalkapohjan paikasta, joten tukijalka on maassa. Sama laskenta omalle hahmolle, muille pelaajille ja olennoille. Jalat, polvet ja kädet väistävät esteet kaikissa animaatioasetuksissa, vain kuvassa (KORJAUKSET 386).
+- **Sää (`airV`, `mistK`):** savu, höyry, usva, pöly, lumi ja pilvet kulkevat saman tuulen mukaan. Maassa ilma liikkuu hitaasti, ylhäällä nopeammin, luolissa ei lainkaan. Tuuli ja sade hajottavat usvan. **SÄÄNTÖ:** uusi savu tai usva liikkuu `airV(korkeus)`:n mukaan, ei suoraan `WIND.spd`:llä. Nuolet ja kalastus lukevat tuulta kuten ennen (KORJAUKSET 387).
+- **Low on oikeasti Low (`js/muisti.js`):** **PÄÄTÖS:** Laatu-säätimen Low ja Low+ sekä Ulkoasun "Tavallinen" vievät myös Mega- tai Giga-grafiikan ja kuvan efektit. Valikko kertoo sen ja tarjoaa "Ota takaisin". Medium ja sitä ylemmät eivät koske niihin, joten Gigan ja Mediumin saa yhä yhdessä. Profiilit ja `applyPreset` ennallaan (KORJAUKSET 388).
+- **Puhelimen kaatuminen:** todennäköisin syy oli muisti (oikealla puhelimella ei ole vielä varmistettu). Mitattu puhelimen näkymällä: Giga + Ultra 240 → 162 Mt näytönohjaimen muistia, Gigasta Low'hun 57 → 22 Mt. Lisäksi 113 Mt sään ääniä puretaan vain tarvittaessa (KORJAUKSET 389).
+- **Paluu kaatumisen jälkeen:** sama maailma aukeaa itse ja grafiikka kevenee portaan. Kolmas kerta 10 minuutissa → valikkoon ja Low. Toimii myös moninpelissä isännällä ja vieraalla. Puhelimella automaattitallennus 60 s välein (KORJAUKSET 390).
+- **Oikea uudelleenlataus:** maailmaan mentäessä sivu ladataan uudelleen ja jatkaa suoraan valittuun maailmaan, jos grafiikka on vaihtunut tai muistissa on edellinen maailma. Ensikäynnillä ei. Latausruutu odottaa, että Mega ja Giga ovat valmiit (KORJAUKSET 391).
+- **Selaimen avaimet:** `hmo_run` (peli käynnissä), `hmo_crash` (katkokset), istunnon `hmo_play`, `hmo_ctx`.
+- **Testit:** `tools/lapitesti.mjs` (3 osaa), `tools/saatesti.mjs`, `tools/muistitesti.mjs` (5 osaa) ja kahdeksan tarkistusriviä v4.93.
+- **Testien ajo:** raskaat grafiikkatestit (`megatest`, `mallitesti`, `vaihtotesti`) kaatuvat aikarajaan, jos samaan aikaan pyörii moninpelitesti. Aja enintään yksi raskas ja yksi kevyt kerrallaan, `mallitesti` ja `vaihtotesti` osissa (`node tools/vaihtotesti.mjs ug`). Moninpelitestit yksin.
+
 ### v4.92 = m0.50 (29.12.) – Itsestään tulevat ilmoitukset odottavat vuoroaan
 - **Käyttäjän sääntö:** ilmoitus, jota pelaaja ei itse juuri aiheuttanut, ei tule heti, jos jotain muuta on meneillään. Pomon voiton jälkeen noin 8 s rauhaa, samoin ulottuvuuteen mentäessä.
 - **Toteutus:** uusi `js/notices.js`. `msg` = heti (oma teko, vaara, pyydetty tieto). `msgA` = itsestään tuleva, kulkee jonon kautta. `ntEvent()` = iso hetki (`NT_QUIET` 8 s).

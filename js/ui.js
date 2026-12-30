@@ -793,7 +793,7 @@ function drawBigMap(){MAPFK=typeof MOB!=='undefined'&&MOB.on?1.15:1;const c=$('#
   g.imageSmoothingEnabled=true;g.drawImage(MAPC,v.x0,v.y0,v.sw,v.sw,0,0,W,W);
   if(bldDirty)drawBld();g.imageSmoothingEnabled=false;g.drawImage(BLDC,v.x0,v.y0,v.sw,v.sw,0,0,W,W);g.imageSmoothingEnabled=true;
   const t=FOGTMP.getContext('2d');t.globalCompositeOperation='source-over';t.clearRect(0,0,W,W);t.drawImage(FOGC,v.x0*FOGK,v.y0*FOGK,v.sw*FOGK,v.sw*FOGK,0,0,W,W);
-  t.globalCompositeOperation='source-atop';{const now=performance.now()/1000,dd=Math.min(.1,now-(mapCO.t||now));mapCO.t=now;const ws=.6+WIND.spd*.12;mapCO.x+=WIND.x*ws*dd;mapCO.y+=WIND.z*ws*dd;
+  t.globalCompositeOperation='source-atop';{const now=performance.now()/1000,dd=Math.min(.1,now-(mapCO.t||now));mapCO.t=now;const ws=.18+WIND.spd*.045;   /* v4.93 kartan pilvet samaan tahtiin kuin taivaan */mapCO.x+=WIND.x*ws*dd;mapCO.y+=WIND.z*ws*dd;
     // v0.84: kartan pilvet liikkuvat tuulen suuntaan (kertynyt siirtymä, joten suunnan kääntyminen ei hyppää)
     const lay=(img,sp,dx,dy,sc,al)=>{t.save();t.globalAlpha=al;t.scale(sc,sc);t.translate((mapCO.x*sp*dx+mapCO.y*sp*(1-dx)*.3)%256,(mapCO.y*sp*dx-mapCO.x*sp*(1-dx)*.3)%256);t.fillStyle=t.createPattern(img,'repeat');t.fillRect(-256,-256,W/sc+512,W/sc+512);t.restore();};
     lay(CLOUDSH,6,1,.45,2.2,.22);lay(CLOUDC2,4,.8,.6,2.6,.55);lay(CLOUDC,7,1,.4,2,.85);}

@@ -2289,3 +2289,65 @@ if(d.t==='welcome'){if(!resume){done(true,d);try{c.close();}catch(e){}return;}
 - **Syy:** testin arpoma heitto osui matalaan ruutuun, jossa ei ole kalavettä (`wbAt` = null), ja testi pakotti silti tärpin. `fishActivity(null)` kaatui, ja testin asettama `P.invul` jäi päälle, joten karhun isku ei vahingoittanut.
 - **Korjaus:** `fishWaitPlan` kestää kalattoman veden (ei tärppiä, kuten heitossa jo ennestään). Testi arpoo uuden paikan ja nollaa `P.invul`in aina `finally`-lohkossa.
 - **Sääntö:** satunnainen kaatuminen on aina selvitettävä. Ajo tulostaa nyt siemenen: `SIEMEN=<luku>` toistaa saman arvonnan.
+
+## 384. Jalat menivät kiven läpi, ja kiven osuma riippui katsojan grafiikasta (v4.93)
+- **Oire:** hahmo upposi viistoon kiveen polvia myöten tai seisoi ilmassa kiven vieressä. Megalla ja Gigalla kivi näytti eri kokoiselta kuin se, johon törmättiin.
+- **Syy:** kiven osuma oli pystysuora putki (yksi säde), ja päällä seisottiin puolen säteen tasaisella kiekolla. Megan varjostin muutti lisäksi kiven muotoa vain kuvassa.
+- **Korjaus:** `nodeShape` (resources.js) laskee kiven todellisen muodon kerran perusmallista: säde 48 suuntaan ja 24 korkeudella. `colR` kertoo säteen, `colTop` pinnan korkeuden suoraan kolmioista. Koon vaihtelu `rockVar` on nyt kiven omassa matriisissa, joten se on sama kaikille.
+- **Kuopat:** säde-taulukko täyttää kuopat, joten jalat leijuivat paikoin 0,3–0,7 m. `colTop` lukee pinnan kolmioista, kuitenkin enintään `COL_DIP` 0,45 m taulukkoa alempaa, ettei kuopan reuna työnnä seisojaa ulos.
+- **Sääntö:** osumakoodi ei lue `SET`- eikä Mega-arvoja. Uusi osumatarkistus ympyrälle `colR` (ei `c.r`), laatikolle `boxNear` (ei `clamp`).
+- **Testi:** `lapitesti.mjs` osa 1 vertaa törmäyksiä Low'sta Gigaan ja puhelimeen: täsmälleen samat.
+
+## 385. Hienoilla rakennusosilla ei ollut osumaa 45 asteen kulmassa (v4.93)
+- **Oire:** vinoon rakennetun hienon seinän tai pöydän läpi käveltiin.
+- **Syy:** `worldBoxes` luki pilkonnan tarkkuuden kentästä `fine`. Hienoilla muunnelmilla sama kenttä on teksti (perusosan nimi), joten laskusta tuli NaN ja laatikot jäivät pois.
+- **Korjaus:** `+PIECES[t].fine||.4`.
+- **Testi:** tarkistusrivi v4.93 käy läpi kaikki hienot osat vinossa, `lapitesti.mjs` osa 3 vertaa näkyvää mallia ja osumaa.
+
+## 386. Peruspelin askeleet leijuivat ja raajat menivät esteiden läpi (v4.93)
+- **Oire:** pelin omissa animaatioissa juoksevan jalat olivat 5–21 cm ilmassa, kyykyssä jalka meni maan sisään ja hyppyyn siirryttiin yhdessä ruudussa. Keihäs taittui kädessä, tikkailla kädet eivät liikkuneet.
+- **Syy:** jalkojen kulmat olivat pelkkiä siniaaltoja, joita ei verrattu maahan.
+- **Korjaus:** `js/askel.js`: `akStep` ja `akMobStep` laskevat ensin jalkapohjan paikan ja sitten nivelet. `akFreeAll` nostaa tai siirtää jalan esteestä juuri ennen piirtoa ja palauttaa asennon heti sen jälkeen.
+- **Sääntö:** uusi kaksijalkainen asento kulkee samaa reittiä (`anSave`/`anRest`), jotta osumat, tallennus ja verkko eivät näe sitä.
+- **Testi:** `lapitesti.mjs` osa 2 kävelee esteitä päin joka suunnasta kaikissa animaatioasetuksissa.
+
+## 387. Usva ja savu liikkuivat liian nopeasti eivätkä välittäneet säästä (v4.93)
+- **Oire:** maausva kiisi, savu kallistui eri suuntaan kuin puut ja sade putosi 26–35 m/s.
+- **Syy:** jokaisella efektillä oli oma nopeuskertoimensa suoraan tuulen huippunopeudesta.
+- **Korjaus:** yksi ilmavirta `airV(korkeus)` ja usvan määrä `mistK()` (environment.js). Sade `rainV()` 5–11 m/s, lumi noin 1 m/s.
+- **Testi:** `saatesti.mjs` mittaa nopeudet m/s eri säillä ja kahdella FPS:llä.
+
+## 388. Giga → Low jätti kuvan efektit ja Gigan muistin (v4.93)
+- **Oire:** yksinkertaisessa valikossa Low ei poistanut kuvan efektejä eikä Gigaa, ja peli pysyi raskaana.
+- **Syy:** esiasetukset eivät tarkoituksella koske Mega-kytkimiin eivätkä BETA-efekteihin. Lisäksi `megaApply` vain piilotti mallit: noin 140 Mt jäi muistiin.
+- **Korjaus:** `presetPick` (settings.js:n säädin) siivoaa Low'ssa ja Low+:ssa kaiken, `lookBack` palauttaa. `memFree` vapauttaa ylemmän tason mallit ja kuviot 1,5 s kuluttua vaihdosta.
+- **Sääntö:** uusi Mega- tai Giga-välimuisti (Map, tekstuuri, geometria) → rivi `memFree`en. Uusi raskas lisä → `XGFX_MAX`, jolloin Low poistaa sen itse.
+- **Testi:** `muistitesti.mjs` osa 1: kuva ja muisti Gigan jälkeen vastaavat tuoretta Low'ta.
+
+## 389. Puhelimella peli kaatui korkeilla grafiikoilla (v4.93)
+- **Todennäköisin syy (mitattu puhelimen näkymällä, ei oikealla laitteella):** selain sulkee sivun, kun muisti loppuu. Eniten veivät 4096-varjokartta (lähes 100 Mt), tulen varjot 1024 (lähes 50 Mt), kaikki sään äänet purettuina (113 Mt) ja pintakuvioiden toinen kopio (22 Mt).
+- **Korjaus:** `phSun` 3072, `phPt` 512, äänet vasta tarvittaessa ja pois, kun niitä ei ole käytetty (`ambLiteTick`), kuvioiden kopio pois lähetyksen jälkeen (`mgSlim`). Tietokoneella kaikki ennallaan.
+- **Sääntö:** uusi iso tekstuuri tai varjokartta → raja puhelimelle `phMem()`-ehdolla.
+- **Testi:** `muistitesti.mjs` osa 4.
+
+## 390. Kaatunut peli palasi alkuun eikä samaan maailmaan (v4.93)
+- **Oire:** puhelin latasi sivun itse uudelleen, ja pelaaja löysi itsensä päävalikosta.
+- **Korjaus:** pelin aikana merkki `hmo_run`, jonka tavallinen sulkeminen pyyhkii. Jos merkki on jäljellä sivun auetessa, boot.js `crashBack` avaa saman maailman tai huoneen, ja `crashLight` keventää grafiikkaa. Kolmas kaatuminen 10 minuutissa jää valikkoon, ettei synny silmukkaa.
+- **Näytönohjaimen katkos** (`webglcontextlost`): peli tallentaa ja lataa sivun itse (`ctxLost`). Vieras varmistaa hahmonsa isännälle ennen latausta.
+- **Sääntö:** tarkoituksellinen uudelleenlataus kesken pelin ei saa näyttää kaatumiselta: `pagehide` pyyhkii merkin.
+- **Testi:** `muistitesti.mjs` osat 2, 3 ja 5.
+
+## 391. Latausruutu loppui ennen kuin Giga oli valmis (v4.93)
+- **Oire:** sivun uudelleenlatauksen jälkeen peli alkoi tavallisilla malleilla ja nyki, kun Giga laskettiin vasta pelin aikana.
+- **Syy:** uudelleenlatauksen kautta maailmaan mentäessä latausruutu suljettiin suoraan `__ldDone`-kutsulla, eikä `ldMega` ehtinyt odottaa.
+- **Korjaus:** `window.__ldGo` → `ldMega` → `ldPrewarm` → `__ldDone`. Lisäksi `pageStale` päättää, tarvitaanko uudelleenlataus: edellinen maailma muistissa, Mega-taso vaihtunut tai mallien asetukset muuttuneet.
+- **Testi:** `muistitesti.mjs` osa 3 ja tarkistusrivi v4.93.
+
+## 392. Paksua kaadettua tukkia ei voinut hakata (v4.93, löytyi ennen julkaisua)
+- **Oire:** kirveen isku yli 1,3-kertaisen puun tukkiin ei tehnyt mitään. Ohuet tukit toimivat.
+- **Syy:** tukin osuma vaihtui ympyröistä vinoiksi laatikoiksi (KORJAUKSET 384). Laatikko esti näköyhteyden, joten tukki peitti itsensä. Myös kamera ja olentojen katse olisivat pysähtyneet siihen.
+- **Korjaus:** `c.thru` = kiinteä este, jonka läpi näkee kuten ennen (tukit, leirin taljateline). `pointBlocked` ja `sightBlocked` ohittavat sen, nuolet ja veripisarat eivät. Tukin päällä kuuluu puun ääni.
+- **Jumiin tukin sisään:** paloista koottu tukki työnsi hahmon palasta toiseen. `c.thru===2` työntää aina vain sivulle.
+- **Rakentaminen:** vinon esteen vieressä verrataan sen omaa alaa (`boxOver`), ei koko kierrettyä suorakaidetta.
+- **Opetus:** kun törmäyksen muoto vaihtuu ympyrästä laatikoksi, tarkista myös näköyhteys, kamera, lyönti, äänen pinta ja rakentaminen.
+- **Testi:** `nettest.mjs` rivi v4.58 (löysi vian) ja tarkistusrivi v4.93.

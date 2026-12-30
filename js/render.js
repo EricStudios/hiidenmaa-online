@@ -37,7 +37,7 @@ THREE.ShaderChunk.shadowmask_pars_fragment=THREE.ShaderChunk.shadowmask_pars_fra
 let SUN_SH_BASE=1;   // auringon varjon perussäde (settings.js applyGfx; pehmeä tila 3,5)
 const HM_OK=/hmLift\( getShadow/.test(THREE.ShaderChunk.lights_fragment_begin)&&/hmLift\( getShadow/.test(THREE.ShaderChunk.shadowmask_pars_fragment)&&/float hmLift/.test(THREE.ShaderChunk.shadowmap_pars_fragment);   // tarkistus
 $('#game').appendChild(renderer.domElement);
-renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(!document.getElementById('webglErr'))webglFail(true);});   // v1.28
+renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();if(typeof ctxLost==='function'&&ctxLost())return;   /* v4.93 tallennus ja sama maailma uudelleen (muisti.js) */if(!document.getElementById('webglErr'))webglFail(true);});   // v1.28
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8fbfe0);
 scene.fog=new THREE.Fog(0x8fbfe0,60,220);
@@ -80,7 +80,7 @@ function torchShadowApply(){const c=torchSharpOn()?TORCH_SH.sharp:TORCH_SH.def,s
 function setQuality(l){QUAL.lvl=l;const ps=l<3&&SET.shadow==='high'&&SET.ptShadow!==false,ts=ps||torchSharpOn();
   if(ps!==QUAL.pointShadow||LIGHTS[0].castShadow!==ps||torchLight.castShadow!==ts){LIGHTS[0].castShadow=ps;if(ps)LIGHTS[0].shadow.needsUpdate=true;torchLight.castShadow=ts;if(ts)torchLight.shadow.needsUpdate=true;}
   torchShadowApply();
-  QUAL.pointShadow=ps;const uh=SET.shUltra&&SET.shUltra!=='off',base=uh?Math.min(8192,renderer.capabilities.maxTextureSize||4096):(+SET.sunRes||2048),ss=Math.min(typeof mgOp==='function'&&mgOp(4)?mgV('S'):8192,!uh&&(l>=2||SET.shadow==='low')?Math.max(512,base/2):base);/* v1.76 shUltra: aina 8192 (tai suurin tuettu) */if(ss!==QUAL.sunSize){QUAL.sunSize=ss;sun.shadow.mapSize.set(ss,ss);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
+  QUAL.pointShadow=ps;const uh=SET.shUltra&&SET.shUltra!=='off',base=uh?Math.min(8192,renderer.capabilities.maxTextureSize||4096):(+SET.sunRes||2048),ss=Math.min(typeof phSun==='function'?phSun(8192,uh):8192,typeof mgOp==='function'&&mgOp(4)?mgV('S'):8192,!uh&&(l>=2||SET.shadow==='low')?Math.max(512,base/2):base);/* v1.76 shUltra: aina 8192 (tai suurin tuettu) */if(ss!==QUAL.sunSize){QUAL.sunSize=ss;sun.shadow.mapSize.set(ss,ss);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}}}
 
 function canvasTex(fn,size=64){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');fn(g,size);const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
 const texR=mulberry32(77);

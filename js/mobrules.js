@@ -47,7 +47,8 @@ function tiredNote(T){if(!tiredOn(tiredUid(T))||T.dead)return;const o=TP;TP=T;tr
    ympärillä on SIGHT_PAD m varaa, joten katon ja seinän raoista tai nurkista ei näe. Jo jahtaava olento: yksi linja ja kapeampi vara. */
 const SIGHT_PAD=.24;
 function sightBlocked(x,y,z,pad){gridQuery(x,z,pad+.05,_cl);for(const c of _cl){if(c.t==='c'){if(c.lw&&y>c.minY&&y<c.maxY&&(x-c.x)**2+(z-c.z)**2<(c.r+.05)**2)return true;continue;}
-    if(c.t!=='b'||c.crouchOk)continue;if(!(x>c.minX-pad&&x<c.maxX+pad&&z>c.minZ-pad&&z<c.maxZ+pad))continue;
+    if(c.t!=='b'||c.crouchOk||c.thru)continue;if(!(x>c.minX-pad&&x<c.maxX+pad&&z>c.minZ-pad&&z<c.maxZ+pad))continue;
+    if(c.o&&!boxIn(c,x,z,pad))continue;   /* v4.93 vino muuri */
     if(y>c.minY-pad&&y<c.maxY+pad)return true;
     const o=c.owner;if(o&&o.t&&PIECES[o.t]&&bt(o.t)==='ikkunaseina'&&y>o.y-pad&&y<o.y+WH+pad)return true;}return false;}
 function sightClear(ax,ay,az,bx,by,bz,pad){const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);
@@ -97,7 +98,7 @@ const WC_TYPES=new Set(['susi','routasusi']),WC_T=[20,30],WC_OUT=10,WC_HOLD=1.1,
 /* kivi pelaajan jalkojen alla: luonnonkivi tai rauniokivi (ei pelaajan rakennus) */
 function wcRock(T){const x=T.pos.x,z=T.pos.z,y=T.pos.y;if(y-terrainH(x,z)<WC_H)return null;let b=null;gridQuery(x,z,.5,_wcL);
   for(const c of _wcL){const o=c.owner;if(o&&o!=='static'&&!(o.def&&o.def.kind==='rock'))continue;if(Math.abs(c.maxY-y)>.6&&!(c.t==='c'&&c.maxY>y-.8&&c.minY<y))continue;
-    if(c.t==='c'){if(dist2(x,z,c.x,c.z)<(c.r+.45)**2&&(!b||c.r>b.r))b={x:c.x,z:c.z,r:c.r};}
+    if(c.t==='c'){const q=c.rm||c.r;if(dist2(x,z,c.x,c.z)<(q+.45)**2&&(!b||q>b.r))b={x:c.x,z:c.z,r:q};}
     else if(x>c.minX-.4&&x<c.maxX+.4&&z>c.minZ-.4&&z<c.maxZ+.4){const w=(c.maxX-c.minX)/2,d=(c.maxZ-c.minZ)/2,r=Math.hypot(w,d);if(r<7&&(!b||r>b.r))b={x:(c.minX+c.maxX)/2,z:(c.minZ+c.maxZ)/2,r};}}
   return b;}
 const wcEnd=m=>{m.wc=null;m.wcH=0;};

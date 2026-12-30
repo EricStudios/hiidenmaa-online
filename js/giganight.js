@@ -105,7 +105,7 @@ function gnPortals(dt){const on=GX.wx&&!P.inDun&&!(CAM_UW>0);if(!on){gnPortOff()
     if(d<40&&dt>0){const cl=lk?[.75,.16,.08]:e.c,y0=terrainH(L.x,L.z);if(gfP(dt*(lk?3:15))){const a=gfN(0,TAU),r=gfN(2.4,6),x=L.x+Math.cos(a)*r,z=L.z+Math.sin(a)*r,T=gfN(1.8,3),y=Math.max(terrainH(x,z),y0)+gfN(.1,.9);gp({x,y,z,vx:-Math.cos(a)*r/T*.92+Math.sin(a)*.5,vy:lk?.12:(y0+2.2-y)/T,vz:-Math.sin(a)*r/T*.92-Math.cos(a)*.5,life:T,s:gfN(.035,.08),s1:.015,c:cl,a:.95,k:1,add:1,sw:.25,tw:5});}
       if(!lk&&gfP(dt*2.2)){const a=gfN(0,TAU);gp({x:L.x+Math.cos(a)*1.4,y:y0+gfN(.6,4),z:L.z+Math.sin(a)*1.4,vx:Math.cos(a)*.8,vy:.3,vz:Math.sin(a)*.8,life:.7,s:.5,s1:.05,c:cl,a:.4,k:12,add:1});}}}
   /* Hautakummun suu: tumma savu valuu ulos maata pitkin */
-  const B=LOC.barrow,bx_=B.x+10.8,d=Math.hypot(bx_-c.x,B.z-c.z);if(d<42&&gfP(dt*4.5)){const y=terrainH(bx_,B.z),l=.25+.75*lightK;gp({x:bx_-.3,y:y+gfN(.9,1.6),z:B.z+gfN(-1.2,1.2),vx:gfN(.35,.8),vy:-.16,vz:gfN(-.25,.25),life:gfN(4,7),s:1.1,s1:3.6,c:[.10*l,.105*l,.115*l],a:.3,k:5,w:.12,in:.35,g:y});}}
+  const B=LOC.barrow,bx_=B.x+10.8,d=Math.hypot(bx_-c.x,B.z-c.z);if(d<42&&gfP(dt*2.1)){const y=terrainH(bx_,B.z),l=.25+.75*lightK;gp({x:bx_-.3,y:y+gfN(.9,1.6),z:B.z+gfN(-1.2,1.2),vx:gfN(.1,.24),vy:-.05,vz:gfN(-.07,.07),life:gfN(9,15),s:1.1,s1:3.4,c:[.10*l,.105*l,.115*l],a:.3,k:5,w:.12,in:.35,g:y});}}
 function gnPortOff(){for(const [id,e] of GNT.pf)if(e.G[0].visible){for(const m of e.G)m.visible=false;const p=PORTALS.find(q=>q.id===id);if(p)p.plane.visible=true;}}
 /* gfTickin perässä (gigafx.js): lumi myös pelkillä Mega-tekstuureilla */
 /* lunta ei näytetä ennen kuin maan oma lumipinta on ladattu (muuten valkoinen hanki vihreiden puiden keskellä) */

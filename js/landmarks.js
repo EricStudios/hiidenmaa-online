@@ -10,7 +10,9 @@ const statics=new THREE.Group();scene.add(statics);
 const goSt=(m,k)=>{const q=m.geometry.parameters;m.geometry.userData.goB=k;m.geometry.userData.goD=[q.width,q.height,q.depth];return m;};
 /* goTag / goAdd (v4.81 siirretty pieces.js:stä: tarvitaan myös täällä) */
 const goTag=(m,k,h)=>{m.geometry.userData.goB=k;if(h)m.geometry.userData.goH=h;return m;},goAdd=(m,k,x=0,y=0,z=0)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(0),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(0),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(0),2));g.boundingSphere=new THREE.Sphere(new THREE.Vector3(),0);const o=goTag(new THREE.Mesh(g,m),k);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;return o;};   /* v4.81 goAdd = osa vain Gigassa (tyhjä geometria: ei piirtokutsua) */   /* v4.76 Gigan tarkka malli (gigaprop.js GQ_T) */
-function stoneBox(w,h,d,x,y,z,ry=0,m=MAT.stone,col=true){const me=bx(w,h,d,m,x,y,z);me.rotation.y=ry;statics.add(me);if(col){const hw=(Math.abs(Math.cos(ry))*w+Math.abs(Math.sin(ry))*d)/2,hd=(Math.abs(Math.sin(ry))*w+Math.abs(Math.cos(ry))*d)/2;addBox(x-hw,y-h/2,z-hd,x+hw,y+h/2,z+hd,'static');}return me;}
+/* v4.93 kiven osuma omassa kulmassaan (ennen koko kierretyn kiven ala: kulmissa näkymätön seinä) */
+function stoneHit(w,h,d,x,y,z,ry){const hw=(Math.abs(Math.cos(ry))*w+Math.abs(Math.sin(ry))*d)/2,hd=(Math.abs(Math.sin(ry))*w+Math.abs(Math.cos(ry))*d)/2;return boxTurn(addBox(x-hw,y-h/2,z-hd,x+hw,y+h/2,z+hd,'static'),x,z,w,d,ry);}
+function stoneBox(w,h,d,x,y,z,ry=0,m=MAT.stone,col=true){const me=bx(w,h,d,m,x,y,z);me.rotation.y=ry;statics.add(me);if(col)stoneHit(w,h,d,x,y,z,ry);return me;}
 // Kiven sävy: kerrotaan värin kanavat luvulla 0,85–1,15 (ei lisätä lukua, ettei kanavat vuoda toisiinsa)
 const rockC=(c,t)=>{const k=.85+t*.3,f=v=>Math.min(255,v*k|0);return(f(c>>16&255)<<16)|(f(c>>8&255)<<8)|f(c&255);};
 const RUNES=[

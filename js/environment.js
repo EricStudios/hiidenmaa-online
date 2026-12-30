@@ -101,7 +101,7 @@ function updateClouds(dt,cover,light,el){deckTick();cover*=cloudDayTick(dt);   /
   cloudClrK=lerp(cloudClrK,weather.cur==='selkea'?1:0,kExp(.05,dt));const clrOp=1-CLOUD_CLR_T*cloudClrK;   /* v2.47: selkeällä 10 % läpinäkyvämmät */const vis=!P.inDun;let cx=camera.position.x,cz=camera.position.z;
   _cc.copy(cCloudNight).lerp(cCloudDay,light).lerp(cCloudGrey,Math.min(1,wDark/.6)*.85);
   const dusk=sstep(.5,.0,el)*sstep(-.3,0,el);_cc.lerp(cSunLow,dusk*.45);
-  const drift=dt*(1.2+WIND.spd*.55),R=CLOUD_R,grow=.75+.55*cover,hor=scene.background;
+  const drift=dt*(.3+WIND.spd*.13),R=CLOUD_R,grow=.75+.55*cover,hor=scene.background;
   const nC=CLOUDS.length*(SET.clouds??1);
   for(let ci=0;ci<CLOUDS.length;ci++){const c=CLOUDS[ci],u=c.userData;if(!vis||ci>=nC){c.visible=false;continue;}
     u.ox+=drift*u.sp*WIND.x;u.oz+=drift*u.sp*WIND.z;const mod=(v)=>((v%(2*R))+2*R)%(2*R);
@@ -114,7 +114,7 @@ function updateClouds(dt,cover,light,el){deckTick();cover*=cloudDayTick(dt);   /
     if(flash>0){const near=sstep(240,60,d);m.emissive.lerp(cFlash,Math.min(1,flash*(.5+.5*near)));}}
   // pilvikansi rankassa säässä
   const deck=sstep(.82,1,cover)*Math.min(1,wDark/.4),dop=Math.max(deck*.92,deckRnd);cloudDeck.visible=vis&&dop>.02;if(cloudDeck.visible){cloudDeck.position.set(cx,128,cz);cloudDeck.material.opacity=dop;   /* v2.44: myös satunnaisina päivinä (deckRnd) */cloudDeck.material.color.copy(_cc);if(flash>0)cloudDeck.material.color.lerp(cFlash,flash*.6);
-    cloudDeck.material.map.offset.x+=drift*.0004;}
+    const o=cloudDeck.material.map.offset;o.x=(o.x-drift*WIND.x*.0015)%1;o.y=(o.y+drift*WIND.z*.0015)%1;}   /* v4.93 samaan suuntaan kuin tuuli */
   if(boltGrp){boltT-=dt;boltGrp.visible=boltT>0&&((boltT*40|0)%3!==0);if(boltT<=0){scene.remove(boltGrp);boltGrp=null;}}}
 // Taivaskupoli ja auringonsäteet (vain selkeällä/puolipilvisellä säällä päivällä, ei sisällä).
 const _sky=new THREE.Color(),_skyS=new THREE.Vector3(),_up=new THREE.Vector3(0,1,0),_camD=new THREE.Vector3();
@@ -153,7 +153,16 @@ function updateWind(dt){const w=windState(),nG=typeof netGuest==='function'&&net
   const t=playTime;WIND.gust=Math.max(0,Math.sin(t*.37)*.5+Math.sin(t*1.13+1.7)*.35+Math.sin(t*2.9)*.15)*.25;
   WIND.spd=w.spd*(1+WIND.gust);WIND.a=w.a+Math.sin(t*.05)*.1+Math.sin(t*.13+2)*.04;WIND.x=Math.sin(WIND.a);WIND.z=Math.cos(WIND.a);
   // puiden (ja tulevan ruohon) kallistus tuulen suuntaan: voimakkuus 0–1 (22 m/s = 1)
-  SWAY.uWDir.value.set(WIND.x,0,WIND.z);SWAY.uLean.value=SET.sway?3.4*Math.pow(Math.min(1.1,WIND.spd/22),1.6):0;}   /* v1.19: myrskyssä latva n. 12–17° (puuskat), 8 m/s n. 2–3° */
+  SWAY.uWDir.value.set(WIND.x,0,WIND.z);SWAY.uLean.value=SET.sway?3.4*Math.pow(Math.min(1.1,WIND.spd/22),1.6):0;airTick(dt);}   /* v1.19: myrskyssä latva n. 12–17° (puuskat), 8 m/s n. 2–3° */
+/* ---------- v4.93 ILMAVIRTA (käyttäjä: "savut ja usvat liikkuvat realistisen hitaasti tai ei ollenkaan, ja eri säät vaikuttavat" – KORJAUKSET 387) ----------
+   airV(h) = ilman nopeus m/s korkeudella h maasta: maan pinnassa tuuli on heikko (kitka, puut, maasto suojaa) ja voimistuu ylöspäin. Sisällä ja luolissa ilma seisoo.
+     tyyni 1 m/s → maassa 0,14 m/s · tavallinen 3 m/s → 0,4 · tuulinen 10 m/s → 1,4 · myrsky 18 m/s → 2,4 (1 m korkeudella noin puolitoistakertainen, 10 m:ssä 2,7-kertainen)
+   mistK() = usvan määrä: usva kuuluu tyyneen säähän – tuuli hajottaa sen ja sade pesee sen pois, sumusäässä sitä on eniten.
+   AIR.x/z = usvan kertynyt siirtymä metreinä (varjostinusvat: Gigan maausva, merisumu). SÄÄNTÖ: uusi savu, höyry, usva tai pöly liikkuu airV:n mukaan, ei suoraan WIND.spd:llä. Vain näkymä – nuolet ja kalastus lukevat WINDiä kuten ennen. */
+const AIR_SH=.45,AIR={x:0,z:0};
+function airV(h){return P.inDun?0:WIND.spd*AIR_SH*Math.min(1,.3+.29*Math.log(1+Math.max(0,h||0)));}
+function mistK(){return P.inDun?1:(1-.8*sstep(4,11,WIND.spd))*(1-.55*Math.min(1,wRain))*(wFog<.45?1.2:1);}
+function airTick(dt){const v=P.inDun?0:airV(.3)*.7;AIR.x=(AIR.x+WIND.x*v*dt)%2e4;AIR.z=(AIR.z+WIND.z*v*dt)%2e4;}
 const WIND_DIRS=['pohjoisesta','koillisesta','idästä','kaakosta','etelästä','lounaasta','lännestä','luoteesta'];
 // Mistä tuuli tulee (vastakkainen puhallussuunnalle). Kartan pohjoinen = −z (kuten minikartta "P").
 function windFromText(){const from=Math.atan2(-WIND.x,WIND.z);return WIND_DIRS[((Math.round(from/(Math.PI/4))%8)+8)%8];}
@@ -238,10 +247,10 @@ const RAIN_STOP=new Float32Array(900);let rainInit=false;
    alue ei näkyvästi seuraa kameraa), putoavat ja liikkuvat tuulen mukana; maahan osuttuaan palaavat ylös. Väri: pimeässä tummempi,
    Medium+ -tasolla lähellä olevat valot (myös pelaajan soihtu) värjäävät hiutaleet ja pisarat lämpimiksi (precipTint). */
 let snowInit=false;
-function updateSnow(dt){coverTick(dt);const g=snow.geometry,a=g.attributes.position.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,wv=WIND.spd*.32,wx=WIND.x*wv,wz=WIND.z*wv;
+function updateSnow(dt){coverTick(dt);const g=snow.geometry,a=g.attributes.position.array,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z,wv=airV(6),wx=WIND.x*wv,wz=WIND.z*wv;
   if(snow.position.lengthSq()>0)snow.position.set(0,0,0);
   for(let i=0;i<a.length;i+=3){if(!snowInit){a[i]=cx+(Math.random()-.5)*50;a[i+1]=cy-6+Math.random()*26;a[i+2]=cz+(Math.random()-.5)*50;const ch=coverH(a[i],a[i+2]);if(a[i+1]<ch)a[i+1]=ch+1+Math.random()*6;continue;}
-    a[i+1]-=2.2*dt;a[i]+=(wx+Math.sin(playTime*.8+i)*.4)*dt;a[i+2]+=(wz+Math.cos(playTime*.7+i)*.25)*dt;
+    a[i+1]-=(.95+(i%7)*.07)*dt;if(a[i+1]>cy+24)a[i+1]-=24;a[i]+=(wx+Math.sin(playTime*.8+i)*.4)*dt;a[i+2]+=(wz+Math.cos(playTime*.7+i)*.25)*dt;
     // kääre: x/z pysyvät 50 m ruudussa pelaajan ympärillä (silmukka), y: maahan tai alueen alle → takaisin ylös
     let dx=a[i]-cx;if(dx>25)a[i]-=50;else if(dx<-25)a[i]+=50;let dz=a[i+2]-cz;if(dz>25)a[i+2]-=50;else if(dz<-25)a[i+2]+=50;
     if(a[i+1]<cy-8||(a[i+1]<cy+2&&a[i+1]<terrainH(a[i],a[i+2]))||a[i+1]<coverH(a[i],a[i+2])){a[i+1]=Math.max(cy+14+Math.random()*6,coverH(a[i],a[i+2])+1);}}   // v2.90 ei katon läpi
@@ -266,14 +275,16 @@ function coverBuild(cx,cz){const C=COVER,n=C.n,cs=C.cs,h=C.h;C.x0=cx-n*cs/2;C.z0
 function coverTick(dt){const C=COVER;C.t-=dt;const cx=camera.position.x,cz=camera.position.z;if(C.t<=0||Math.abs(cx-C.cx)>6||Math.abs(cz-C.cz)>6){C.t=.5;coverBuild(cx,cz);}}
 function coverH(x,z){const C=COVER;if(!C.any)return -1e9;const i=Math.floor((x-C.x0)/C.cs),j=Math.floor((z-C.z0)/C.cs);if(i<0||j<0||i>=C.n||j>=C.n)return -1e9;return C.h[j*C.n+i];}
 function roofTopAt(x,z){let h=terrainH(x,z);gridQuery(x,z,.15,_cl);for(const c of _cl)if(c.t==='b'&&c.owner&&c.owner.t&&c.maxY>h&&x>=c.minX&&x<=c.maxX&&z>=c.minZ&&z<=c.maxZ)h=c.maxY;return h;}
-const RAIN_SIDE=.7;   // v3.08 käyttäjä: sade tuulessa enemmän sivuttain (ennen 0,45); vino viiru samassa suhteessa
-function updateRain(dt){coverTick(dt);const a=rain.geometry.attributes.position.array,sp=26*(wRain>1.1?1.35:1),cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
+/* v4.93 pisaran putoamisnopeus m/s: tihku 5, sade 9, myrsky 11 (oikea sade 4–9; ennen 26–35). Viirun pituus = matka 0,055 s:ssa, joten kova sade näyttää yhä viiruilta. */
+const rainV=()=>5+4*sstep(.35,1,wRain)+2*sstep(1,1.2,wRain),RAIN_STREAK=.055;
+const RAIN_SIDE=.42;   // v4.93 osuus tuulesta (ennen .7, kun pisara putosi 26 m/s: nyt sade on silti vinompi, 6 m/s tuulessa 16° ja myrskyssä 37°); v3.08 käyttäjä: sade tuulessa enemmän sivuttain (ennen 0,45); vino viiru samassa suhteessa
+function updateRain(dt){coverTick(dt);const a=rain.geometry.attributes.position.array,sp=rainV(),ln=sp*RAIN_STREAK,cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
   if(rain.position.lengthSq()>0)rain.position.set(0,0,0);
   for(let i=0,k=0;i<a.length;i+=6,k++){
     if(rainInit){const dx=WIND.x*WIND.spd*RAIN_SIDE*dt,dz=WIND.z*WIND.spd*RAIN_SIDE*dt;a[i+1]-=sp*dt;a[i+4]-=sp*dt;a[i]+=dx;a[i+2]+=dz;a[i+3]+=dx;a[i+5]+=dz;}
     const out=Math.abs(a[i]-cx)>26||Math.abs(a[i+2]-cz)>26;
     if(!rainInit||out||a[i+1]<RAIN_STOP[k]||a[i+1]<coverH(a[i],a[i+2])||a[i+4]<coverH(a[i+3],a[i+5])){const x=cx+(Math.random()-.5)*50,z=cz+(Math.random()-.5)*50,stop=Math.max(roofTopAt(x,z),coverH(x,z)),y=Math.max(cy+(rainInit&&!out?14+Math.random()*8:Math.random()*22-2),stop+.5+Math.random()*3);
-      const sl=.03+WIND.spd*RAIN_SIDE*.7/sp;a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=x-WIND.x*sl;a[i+4]=y+.7;a[i+5]=z-WIND.z*sl;RAIN_STOP[k]=stop;}}
+      const sl=WIND.spd*RAIN_SIDE*RAIN_STREAK;a[i]=x;a[i+1]=y;a[i+2]=z;a[i+3]=x-WIND.x*sl;a[i+4]=y+ln;a[i+5]=z-WIND.z*sl;RAIN_STOP[k]=stop;}}
   precipTint(rain.geometry,a,6,.67,.77,.85);   // v1.41: sade yöllä hyvin tumma, valot värjäävät
   rainInit=true;rain.geometry.attributes.position.needsUpdate=true;}
 /* v4.33 käyttäjä ("varjojen suunta muuttuu ilkeästi heti sen mukaan, minkä valonlähteen vieressä olen"): vain LIGHTS[0] heittää varjon, ja se

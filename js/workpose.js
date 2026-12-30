@@ -78,7 +78,8 @@ function npSwing(o,st,dt){const F=o.f,fl=st.f,d=ITEMS[o.heldId]||{},wk=fl>>WORK_
     wpSave(F,S,o.held);armIK(F.armR,F.elbowR,F.rig.localToWorld(_wA.copy(o.sh)),w,o.sh.x>-.05?_poleChopX:_poleChop);_wD.copy(o.sd).applyQuaternion(F.rig.quaternion);workHeldQ(F,o.held,S.sv.q,_wD,w);
     F.g.updateMatrixWorld(true);armIK(F.armL,F.elbowL,o.held.localToWorld(_wA.set(0,0,.3)),w,_wPoleL);}
   else{if(A){const k=A.t/A.dur,hk=A.hit/A.dur,T=A.sp?spearPose(k,hk,A.p):swingPose(k,hk,...swingKeys(false,A.sd),false),e=o.sA?kExp(k<hk+.12?30:13,dt):1;if(!o.sA)o.sA=[F.armR.rotation.x,F.armR.rotation.z,F.elbowR.rotation.x];for(let i=0;i<3;i++)o.sA[i]=lerp(o.sA[i],T[i],e);}
-    if(!o.sA)return;wpSave(F,S,o.held);F.armR.rotation.set(lerp(F.armR.rotation.x,o.sA[0],w),0,lerp(F.armR.rotation.z,o.sA[1],w));F.elbowR.rotation.x=lerp(F.elbowR.rotation.x,o.sA[2],w);}
+    if(!o.sA)return;wpSave(F,S,o.held);F.armR.rotation.set(lerp(F.armR.rotation.x,o.sA[0],w),0,lerp(F.armR.rotation.z,o.sA[1],w));F.elbowR.rotation.x=lerp(F.elbowR.rotation.x,o.sA[2],w);
+    if(A&&o.held&&o.held.parent===F.hand){F.hand.rotation.set(wristAt(A.t/A.dur,A.hit/A.dur,A.sp,F.armR.rotation.x+F.elbowR.rotation.x,A.p||0)*w,0,0);o.hq=true;}}   /* v4.93 ranne kuten omalla (player.js wristMe) */
   /* askel iskuun kuten omalla */
   if(A&&o.spd<.8){const l=Math.sin(Math.PI*clamp(A.t/A.dur,0,1));F.legL.rotation.x-=.3*l;F.legR.rotation.x+=.2*l;F.kneeL.rotation.x+=.3*l;F.kneeR.rotation.x+=.15*l;F.rig.rotation.x+=.07*l;F.rig.position.y-=.05*l;}}
 const sd2=(s,k)=>CHOP_K[k+(s>0?'L':'R')];

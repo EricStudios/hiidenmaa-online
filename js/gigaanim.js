@@ -18,7 +18,8 @@ function anStep(s,t,k,d,dt){const n=Math.max(1,Math.ceil(dt/.017)),h=dt/n;for(le
 /* kehon kallistus lantiosta: N = runko (rig tai g), jalat jäävät paikoilleen */
 function anLean(f,N,h,x,y,z){_aq.setFromEuler(_aE.set(x,y,z,'YXZ'));anSave(N);_av.set(0,h,0);_av2.copy(_av).applyQuaternion(_aq);_av.sub(_av2).applyQuaternion(N.quaternion).multiply(N.scale);N.position.add(_av);N.quaternion.multiply(_aq);_aq2.copy(_aq).invert();for(const l of [f.legL,f.legR])if(l){anSave(l);l.quaternion.premultiply(_aq2);}}
 /* jalan lyhennys d metriä (säilyttää jalkapohjan paikan) */
-function anBend(leg,kn,d,L){if(!kn||d<.002)return;const a=Math.acos(clamp((L-Math.min(d,L*.55))/L,-1,1));anSave(leg);anSave(kn);leg.rotation.x-=a;kn.rotation.x+=a*2;}
+function anBend(f,leg,kn,d,ln){if(!kn||d<.002)return;const G=akGeo(f),k0=kn.rotation.x,t0=leg.rotation.x+ln,V=G.a*Math.cos(t0)+G.b*Math.cos(t0+k0),z=G.a*Math.sin(t0)+G.b*Math.sin(t0+k0),v=Math.max(V-d,G.h*.34),l=clamp(Math.hypot(v,z),Math.abs(G.a-G.b)+.14*G.a,(G.a+G.b)*.9985);if(V<=v)return;   /* v4.93 lasketaan jalan nykyisestä asennosta: jo koukussa oleva jalka nousi ennen alastulossa ilmaan */
+  const A=Math.acos(clamp((G.a*G.a+l*l-G.b*G.b)/(2*G.a*l),-1,1)),B=Math.PI-Math.acos(clamp((G.a*G.a+G.b*G.b-l*l)/(2*G.a*G.b),-1,1));anSave(leg);anSave(kn);leg.rotation.x+=Math.atan2(z,v)-A-t0;kn.rotation.x+=B-k0;}
 
 /* ---------------- KAATUMINEN (nivelpisteet) ---------------- */
 /* pisteet: 0 lantio 1 niska 2 pää 3 olka v 4 olka o 5 kyynär v 6 kyynär o 7 käsi v 8 käsi o 9 lonkka v 10 lonkka o 11 polvi v 12 polvi o 13 jalka v 14 jalka o */
@@ -62,7 +63,7 @@ function anFigure(f,N,I,K){const s=anState(f,I),dt=clamp(playTime-s.t,0,.1),big=
   if(dt>0){const jx=I.x-s.x,jz=I.z-s.z,far=jx*jx+jz*jz>9,vx=far?0:jx/dt,vz=far?0:jz/dt,vy=far?0:clamp((I.y-s.y)/dt,-30,12),k=1-Math.exp(-dt*22);const nx=s.vx+(vx-s.vx)*k,nz=s.vz+(vz-s.vz)*k;
     const ax=clamp((nx-s.vx)/dt,-45,45),az=clamp((nz-s.vz)/dt,-45,45),sn=Math.sin(I.yaw),cs=Math.cos(I.yaw);s.aF=ax*sn+az*cs;s.aS=ax*cs-az*sn;let w=I.yaw-s.yaw;w-=Math.round(w/TAU)*TAU;s.w=lerp(s.w||0,clamp(w/dt,-9,9),1-Math.exp(-dt*10));s.vx=nx;s.vz=nz;const sp=Math.hypot(nx,nz);s.sp=sp;
     /* alastulo: vauhti muuttuu polvien joustoksi */
-    if(s.air&&!I.air){const L=clamp((-s.mv-2.2)/9,0,1);if(L>0){s.d.w+=(1.5+2.6*L)*L**.35*K;s.px.w+=2.6*L*K;s.hx.w+=5*L*K;s.a.w-=3.2*L*K;s.pz.w+=(anR()-.5)*1.6*L*K;if(I.me)s.cam=Math.max(s.cam||0,L);}s.mv=0;}
+    if(s.air&&!I.air){const L=clamp((-s.mv-2.2)/9,0,1);if(L>0){s.d.w+=(1.5+2.6*L)*L**.35*K*(1-.45*(I.run||0));s.px.w+=2.6*L*K;s.hx.w+=5*L*K;s.a.w-=3.2*L*K;s.pz.w+=(anR()-.5)*1.6*L*K;if(I.me)s.cam=Math.max(s.cam||0,L);}s.mv=0;}
     if(I.air){s.mv=Math.min(s.mv||0,I.vy??vy);s.airT=(s.airT||0)+dt;}else s.airT=0;s.air=I.air;s.vy=vy;
     if(I.hit){const H=I.hit,hf=H.x*sn+H.z*cs,hs=H.x*cs-H.z*sn,q=clamp(H.s,.15,1.6)*K;s.px.w+=hf*4.6*q;s.pz.w-=hs*4.6*q;s.py.w+=(anR()<.5?-1:1)*(1.4+anR()*2)*q;s.hx.w-=hf*8*q-1.5*q;s.hz.w+=hs*7*q;s.a.w+=4.5*q;s.d.w+=1.1*q;}
     const tP=clamp(s.aF*.011,-.2,.2)*K-(I.wind||0)*.24*K+(I.lunge||0)*.3*K+(I.air?clamp((s.mv||0)*-.02,0,.2)*K:0),tR=(clamp(-sp*s.w*.014,-.22,.22)-clamp(s.aS*.007,-.12,.12))*K;
@@ -74,12 +75,12 @@ function anFigure(f,N,I,K){const s=anState(f,I),dt=clamp(playTime-s.t,0,.1),big=
   s.x=I.x;s.y=I.y;s.z=I.z;s.yaw=I.yaw;
   if(I.quad){if(!(f.animal&&gtQuad(f,s,I,K,dt)))anQuad(f,s,I,K);return;}   /* v4.90 askellajit (gaits.js) */
   const mg=K>=.99&&dt>=0?gtMan(f,s,I,dt):0;   /* v4.90 askel pysyy maassa (gaits.js) */
-  const hip=f.legL.position.y,L=hip*.985,ws=Math.min(1,(s.sp||0)/4)*(I.air?0:1)*K,ph=I.ph||0,x=clamp(s.px.v,-.62,.72)+(D?D[1]:0)+(mg&&I.rk?.075*mg*s.mq*(1-.5*(I.run||0)):0),y=s.py.v+Math.sin(ph)*.075*ws*(I.atk||I.sw?0:1)+(D?D[0]:0),z=clamp(s.pz.v,-.5,.5)+Math.sin(ph)*.018*ws+(D?D[2]:0),dd=(D?D[3]*big:0)+(mg?s.ml*mg*big:0);
+  const hip=f.legL.position.y,ws=Math.min(1,(s.sp||0)/4)*(I.air?0:1)*K,ph=I.ph||0,x=clamp(s.px.v,-.62,.72)+(D?D[1]:0)+(mg&&I.rk?.075*mg*s.mq*(1-.5*(I.run||0)):0),y=s.py.v+Math.sin(ph)*(I.rk?.03:.075)*ws*(I.atk||I.sw?0:1)+(D?D[0]:0),z=clamp(s.pz.v,-.5,.5)+Math.sin(ph)*.018*ws+(D?D[2]:0),dd=(D?D[3]*big:0)+(mg?s.ml*mg*big:0);
   if(Math.abs(x)+Math.abs(y)+Math.abs(z)>.003)anLean(f,N,hip,x,y,z);
-  if(mg&&N===f.g){anSave(N);N.position.y=lerp(N.position.y,I.y,mg);}
+  if(mg&&N===f.g){anSave(N);N.position.y=lerp(N.position.y,I.y,mg);}else if(mg&&I.gd){anSave(N);N.position.y+=I.gd*mg;}   /* v4.93 pelin oman askeleen jousto pois, kun askel lasketaan täällä */
   if(D&&Math.abs(D[4])>.002){anSave(N);if(N===f.g){N.position.x+=Math.sin(I.yaw)*D[4]*big;N.position.z+=Math.cos(I.yaw)*D[4]*big;}else N.position.z+=D[4]*big;}
   const dr=Math.max(0,s.d.v)*big+s.fd+dd;if(dr>.002){anSave(N);N.position.y-=dr;}
-  anBend(f.legL,f.kneeL,Math.max(0,s.d.v)*big+s.fl+dd,L);anBend(f.legR,f.kneeR,Math.max(0,s.d.v)*big+s.fr+dd,L);
+  if(!mg||mg<.99){const q=Math.max(0,s.d.v)*big+dd,ln=N.rotation.x;anBend(f,f.legL,f.kneeL,q+s.fl,ln);anBend(f,f.legR,f.kneeR,q+s.fr,ln);}
   if(I.air&&f.kneeL){const t=s.airT||0,fall=clamp(-(s.mv||0)/12,0,1),c=Math.min(1,t*4)*Math.min(1.2,K),w=Math.sin(t*9)*.38*fall;anSave(f.legL);anSave(f.legR);anSave(f.kneeL);anSave(f.kneeR);f.legL.rotation.x+=(-.28*(1-fall)+w)*c;f.legR.rotation.x+=(.12*(1-fall)-w)*c;f.kneeL.rotation.x+=(.3*(1-fall)+.25*fall)*c;f.kneeR.rotation.x+=.3*c;}
   const A=s.a.v*s.arm;if(Math.abs(A)>.004&&f.armL){anSave(f.armL);anSave(f.armR);const fl=I.air?Math.sin((s.airT||0)*11)*.22*clamp(-(s.mv||0)/12,0,1):0;f.armL.rotation.z+=A*.95+fl;f.armR.rotation.z-=A*.95-fl;f.armL.rotation.x-=A*.35;f.armR.rotation.x-=A*.35;if(f.elbowL){anSave(f.elbowL);anSave(f.elbowR);f.elbowL.rotation.x-=Math.abs(A)*.5;f.elbowR.rotation.x-=Math.abs(A)*.5;}}
   if(f.head&&Math.abs(s.hx.v)+Math.abs(s.hz.v)+Math.abs(s.py.v)+(D?1:0)>.003){anSave(f.head);f.head.rotation.x+=clamp(s.hx.v,-.6,.6)-(D?D[1]*.55:0);f.head.rotation.z+=clamp(s.hz.v,-.5,.5)-(D?D[2]*.6:0);f.head.rotation.y-=clamp(s.py.v*.75+(D?D[0]*.85:0),-.62,.62);}
@@ -102,15 +103,16 @@ function anQuadDeath(m,f,K){const t=m.deadT,g=f.g,D=m.da;if(!D||t>7)return;const
 /* mihin eläin katsoo: jahdatessa ja vahtiessa lähin pelaaja (maailman kulma), muuten null */
 function anPrey(m){if(m.wc||m.state!=='chase'&&m.state!=='watch')return null;let b=null,d=16*16;const t=(p)=>{const q=(p.x-m.pos.x)**2+(p.z-m.pos.z)**2;if(q<d){d=q;b=p;}};if(!P.dead)t(P.pos);if(typeof NP!=='undefined')for(const o of NP.values())if(o.f.g.visible&&!o.dD)t(o.f.g.position);return b?Math.atan2(b.x-m.pos.x,b.z-m.pos.z):null;}
 /* ---------------- KUKA JA MITÄ (joka piirto) ---------------- */
-function anPose(){const K=anK();if(AN.S.length)anRest();duBegin();if(!K||!started||state==='menu'){duEnd(0);return;}AN.fr=(AN.fr%1e9)+1;const R=anR0(),c=camera.position,near=(p,r)=>(p.x-c.x)**2+(p.z-c.z)**2<r*r;
+function anPose(){const K=anK();if(AN.S.length)anRest();duBegin();if(!started||state==='menu'){duEnd(0);return;}AN.fr=(AN.fr%1e9)+1;if(K)anPoseK(K);else duEnd(0);akFreeAll();}   /* v4.93 jalat irti esteistä kaikissa asetuksissa (askel.js) */
+function anPoseK(K){const R=anR0(),c=camera.position,near=(p,r)=>(p.x-c.x)**2+(p.z-c.z)**2<r*r;
   /* oma hahmo */
-  if(typeof fig!=='undefined'){const f=fig,D=typeof pDeath!=='undefined'?pDeath:null,s0=AN.st.get(f),I={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:f.g.rotation.y,air:!P.onGround&&!P.swim&&!P.flying,vy:P.vy,ph:P.walkPh,rk:1.8*(1-.28*(P.runKs||0)),run:P.runKs||0,crouch:P.crouchK>.3,me:1,near:1,dun:P.inDun,sit:!!P.sit,arm:P.atk||P.drawing||P.blocking||P.carve||P.insp||P.work||P.sit||P.swim||P.gripK>.3||P.drawK>.05||gesArms(GSM)||typeof FS!=='undefined'&&FS.st&&FS.st!=='idle'?0:1};
+  if(typeof fig!=='undefined'){const f=fig,D=typeof pDeath!=='undefined'?pDeath:null,s0=AN.st.get(f),I={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:f.g.rotation.y,air:!P.onGround&&!P.swim&&!P.flying,vy:P.vy,ph:P.walkPh,rk:1.8*(1-.28*(P.runKs||0)),gd:(P.akS||0).gd||0,run:P.runKs||0,crouch:P.crouchK>.3,me:1,near:1,dun:P.inDun,sit:!!P.sit,arm:P.atk||P.drawing||P.blocking||P.carve||P.insp||P.work||P.sit||P.swim||P.gripK>.3||P.drawK>.05||gesArms(GSM)||typeof FS!=='undefined'&&FS.st&&FS.st!=='idle'?0:1};
     if(D&&P.dead){const sk=.85*.62;I.dead=D.water||D.void||D.ash?{skip:1}:{dx:D.fx,dz:D.fz,s:clamp((D.w0-.45)/1.6,.2,1.2),t:D.t,tx:P.pos.x+D.fx*sk,tz:P.pos.z+D.fz*sk};I.yaw=D.yaw;I.y=D.y;}
     else{if(P.atk&&!P.drawing){const k=P.atk.t/P.atk.dur,hk=P.atk.hitAt/P.atk.dur||.4,sd=P.atk.w&&P.atk.w.id==='keihas'?-1:-(P.atk.side||1);I.atk=(k<hk*.75?-sstep(0,hk*.75,k):-1+2.1*sstep(hk*.75,Math.min(1,hk+.16),k)*(1-sstep(hk+.2,1,k)*.5)-sstep(hk+.2,1,k)*-.45)*sd*(P.atk.w&&(P.atk.w.chop||P.atk.w.pick)?.55:1);if(!isFinite(I.atk))I.atk=0;}
       const hp=P.hp,o=s0&&s0.hp;if(o!=null&&hp<o-1.5&&P.push&&playTime-P.push.t<.3)I.hit={x:P.push.x,z:P.push.z,s:clamp((o-hp)/22,.3,1.3)+(Math.hypot(P.kbx||0,P.kbz||0)>2?.5:0)};if(K>=.99&&!P.flying){duPlayer(I);I.du=1;}}
     if((!P.swim&&!P.flying||I.dead)&&!wakeOn())anFigure(f,f.rig,I,K);else if(s0){s0.x=P.pos.x;s0.y=P.pos.y;s0.z=P.pos.z;s0.t=playTime;}{const s=AN.st.get(f);if(s)s.hp=P.hp;}}
   /* muut pelaajat */
-  if(typeof NP!=='undefined')for(const o of NP.values()){const f=o.f,g=f.g;if(!g.visible||!near(g.position,R)||!o.buf.length)continue;const st=o.buf[o.buf.length-1],fl=st.f,D=o.dD,s0=AN.st.get(f),I={x:g.position.x,y:g.position.y,z:g.position.z,yaw:g.rotation.y,air:!!(fl&8)&&!(fl&4),ph:o.ph,rk:fl&1?1.45:1.9,run:o.rK||0,crouch:(o.cK||0)>.3,near:near(g.position,16),dun:P.inDun,arm:fl&(4|512|1024|32768)||o.ins||gesArms(o.gS)?0:1};if(fl&(4|GS_WAKE)&&!D)continue;
+  if(typeof NP!=='undefined')for(const o of NP.values()){const f=o.f,g=f.g;if(!g.visible||!near(g.position,R)||!o.buf.length)continue;const st=o.buf[o.buf.length-1],fl=st.f,D=o.dD,s0=AN.st.get(f),I={x:g.position.x,y:g.position.y,z:g.position.z,yaw:g.rotation.y,air:!!(fl&8)&&!(fl&4),ph:o.ph,rk:1.8*(1-.28*(o.rK||0)),gd:(o.akS||0).gd||0,run:o.rK||0,crouch:(o.cK||0)>.3,near:near(g.position,16),dun:P.inDun,arm:fl&(4|512|1024|32768)||o.ins||gesArms(o.gS)?0:1};if(fl&(4|GS_WAKE)&&!D)continue;
     if(D){const sk=.53;I.dead=D.kind?{skip:1}:{dx:D.fx,dz:D.fz,s:clamp((D.w-.45)/1.6,.2,1.2),t:D.t,tx:g.position.x+D.fx*sk,tz:g.position.z+D.fz*sk};I.y=D.y;}
     else{if(o.at>0)I.atk=o.at<.18?-o.at/.18:Math.max(0,1-(o.at-.18)/.35);if(s0&&s0.hp!=null&&st.hp<s0.hp-1.5){const v=Math.hypot(s0.vx,s0.vz);I.hit=v>1?{x:s0.vx/v,z:s0.vz/v,s:.6}:{x:-Math.sin(I.yaw),z:-Math.cos(I.yaw),s:.45};}if(K>=.99){duOther(o,I,fl);I.du=1;}}
     anFigure(f,f.rig,I,K);{const s=AN.st.get(f);if(s)s.hp=st.hp;}}
